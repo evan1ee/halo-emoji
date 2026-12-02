@@ -10,7 +10,8 @@ struct EffectScriptTests {
     static let phone = CGSize(width: 390, height: 844)
     static let effects = EffectRegistry.ids
     /// Effects whose show is ambient: no buzz at all.
-    static let still: Set<String> = ["snow", "cherry_blossom", "sparkles"]
+    static let still: Set<String> = ["snow", "cherry_blossom", "sparkles", "golden_rain", "rose_petals", "sunshine", "rain", "good_night",
+                                      "autumn_leaves", "butterflies", "fireflies", "aurora"]
 
     func fingerprint(_ script: EffectScript) -> [Double] {
         (script.back + script.light + script.front).flatMap { [$0.origin.x, $0.origin.y, $0.velocity.dx, $0.velocity.dy, $0.delay, $0.life] }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// `hug` (D158): two arms of warm light close in from the sides, a big 🤗 squeezes twice (a warm hum and a long, soft buzz
-/// each time), and little hearts pop out of each squeeze.
+/// each time) in front of a glowing heart, and little hearts pop out of each squeeze.
 extension EffectStage {
     static let hugGlyphs = ["🤗", "💗", "💞"]  // l10n:exempt: emoji drawn as particles
     static let hugWarmth: [[Color]] = [
@@ -21,6 +21,9 @@ extension EffectStage {
                        velocity: CGVector(dx: -side * travel * 2.6, dy: 0), drag: 2.6, delay: 0, life: 2.3, size: 230 * scale))
         }
         let squeezes = [0.55, 1.2]
+        // A warm drawn heart glows behind the hug from the first squeeze (D159).
+        front(.init(kind: .heart, color: warmth[0], origin: center, velocity: .zero, delay: squeezes[0] - 0.05, life: 1.7, size: 200 * scale,
+                    twinkle: true, spin: 0.05, swayRate: 2, beats: squeezes.map { $0 - squeezes[0] + 0.05 }))
         front(.init(kind: .glyph, color: .orange, origin: center, velocity: .zero, delay: 0.15, life: 1.9, size: 130 * scale, trail: 0,
                     beats: squeezes.map { $0 - 0.15 }))
         for (index, time) in squeezes.enumerated() {
