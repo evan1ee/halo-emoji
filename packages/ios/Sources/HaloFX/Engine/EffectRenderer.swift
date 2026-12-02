@@ -4,6 +4,9 @@ import SwiftUI
 /// the script and the time since the show started, so the picture can't drift from the sound and haptics, which were
 /// scheduled from the same script at the same moment. Layers, back to front: the veil and screen flashes, smoke and glows,
 /// added light (sparks, comets, burst flashes), then paper, emoji, balloons, snow and stars.
+///
+/// Express (D159) adds drawn shapes so effects have their own look rather than emoji on a path: hearts with a glow, soap
+/// bubbles that pop, butterflies that flap, rain streaks, shock rings, comic bursts, lightning, sun rays and aurora curtains.
 enum EffectRenderer {
     static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext, size: CGSize) {
         let screen = Path(CGRect(origin: .zero, size: size))
@@ -17,7 +20,7 @@ enum EffectRenderer {
             let strength = flash.strength * (1 - age / flash.life)
             context.fill(screen, with: .color(flash.color.opacity(strength)))
         }
-        for particle in script.back { drawBack(particle, at: time, in: context) }
+        for particle in script.back { drawBack(particle, at: time, in: context, width: size.width) }
         var light = context
         light.blendMode = .plusLighter
         for (index, particle) in script.light.enumerated() { drawLight(particle, index: index, at: time, in: light) }
@@ -31,11 +34,16 @@ enum EffectRenderer {
 
     // MARK: Back
 
-    private static func drawBack(_ particle: EffectScript.Particle, at time: TimeInterval, in context: GraphicsContext) {
+    private static func drawBack(_ particle: EffectScript.Particle, at time: TimeInterval, in context: GraphicsContext, width: Double) {
         let age = time - particle.delay
         guard age >= 0, age <= particle.life else { return }
         let progress = age / particle.life
         let center = particle.position(at: age)
+        switch particle.kind {
+        case .ray: return drawRays(particle, age: age, progress: progress, center: center, in: context)
+        case .ribbon: return drawRibbon(particle, age: age, progress: progress, width: width, in: context)
+        default: break
+        }
         let radius: Double, alpha: Double
         if particle.kind == .glow {
             radius = particle.size * (0.8 + 0.2 * progress)
@@ -56,6 +64,19 @@ enum EffectRenderer {
         guard age >= 0, age <= particle.life else { return }
         let progress = age / particle.life
         let head = particle.position(at: age)
+        if particle.kind == .bolt, particle.points.count > 1 {
+            // Bright at once, then flickering out.
+            let flicker = progress < 0.2 ? 1 : (sin(age * 70 + particle.phase) > -0.2 ? 1 - progress : 0.15 * (1 - progress))
+            var bolt = Path()
+            bolt.addLines(particle.points)
+            context.stroke(bolt, with: .color(particle.color.opacity(0.35 * flicker)),
+                           style: StrokeStyle(lineWidth: particle.size * 5, lineCap: .round, lineJoin: .round))
+            context.stroke(bolt, with: .color(particle.color.opacity(0.8 * flicker)),
+                           style: StrokeStyle(lineWidth: particle.size * 1.8, lineCap: .round, lineJoin: .round))
+            context.stroke(bolt, with: .color(.white.opacity(flicker)),
+                           style: StrokeStyle(lineWidth: particle.size * 0.7, lineCap: .round, lineJoin: .round))
+            return
+        }
         if particle.kind == .flash {
             let radius = particle.size * (0.35 + 0.9 * progress)
             let alpha = 1 - progress
@@ -110,6 +131,7 @@ enum EffectRenderer {
                 if since >= 0, since < 0.2 { scale *= 1 + 0.2 * sin(since / 0.2 * .pi) }
             }
             local.opacity = progress < 0.7 ? 1 : (1 - progress) / 0.3
+            if particle.spin != 0 { local.rotate(by: .radians(particle.spin * age + particle.phase)) }
             local.scaleBy(x: scale, y: scale)
             local.draw(glyphs[min(Int(particle.trail), glyphs.count - 1)], at: .zero)
         case .balloon:
@@ -151,12 +173,46 @@ enum EffectRenderer {
             star.closeSubpath()
             local.fill(star, with: .color(particle.color))
             local.fill(circle(.zero, side * 0.16), with: .color(.white.opacity(0.9)))
+        case .heart: drawHeart(particle, age: age, progress: progress, in: local)
+        case .bubble: drawBubble(particle, progress: progress, in: local)
+        case .butterfly: drawButterfly(particle, age: age, progress: progress, in: local)
+        case .ring:
+            let eased = 1 - pow(1 - progress, 3)
+            let radius = side * (0.15 + 0.85 * eased)
+            if particle.flip > 0 { local.scaleBy(x: 1, y: particle.flip) }
+            local.stroke(circle(.zero, radius), with: .color(particle.color.opacity(0.85 * (1 - progress))),
+                         lineWidth: max(1, side * 0.05 * (1 - progress) + 1))
+        case .drop:
+            let tail = particle.position(at: max(0, age - particle.trail))
+            var streak = Path()
+            streak.move(to: CGPoint(x: tail.x - point.x, y: tail.y - point.y))
+            streak.addLine(to: .zero)
+            local.opacity = min(1, age / 0.1) * (progress < 0.85 ? 1 : (1 - progress) / 0.15)
+            local.stroke(streak, with: .color(particle.color), style: StrokeStyle(lineWidth: side, lineCap: .round))
+        case .burst:
+            let late = min(1, age / 0.18) - 1
+            let pop = max(0.01, 1 + 2.4 * late * late * late + 1.4 * late * late)
+            local.opacity = progress < 0.75 ? 1 : (1 - progress) / 0.25
+            local.rotate(by: .radians(particle.spin * age + particle.phase))
+            local.scaleBy(x: pop, y: pop)
+            var burst = Path()
+            let spikes = 12
+            for corner in 0..<(spikes * 2) {
+                let angle = Double(corner) * .pi / Double(spikes)
+                let jag = 0.82 + 0.18 * sin(Double(corner) * 2.3 + particle.phase * 3)
+                let reach = corner % 2 == 0 ? side * jag : side * 0.56
+                let vertex = CGPoint(x: cos(angle) * reach, y: sin(angle) * reach)
+                if corner == 0 { burst.move(to: vertex) } else { burst.addLine(to: vertex) }
+            }
+            burst.closeSubpath()
+            local.fill(burst, with: .color(particle.color))
+            local.stroke(burst, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: max(1.5, side * 0.03), lineJoin: .round))
         default:
             let turn = cos(particle.flip * age * 2 * .pi + particle.phase)
             local.rotate(by: .radians(particle.spin * age + particle.phase))
             local.scaleBy(x: 1, y: max(abs(turn), 0.12))
             // Petals (shape 3) fade in where they appear; paper bursts out of a cannon or popper at full strength.
-            let fadeIn = Int(particle.trail) == 3 ? min(1, age / 0.4) : 1
+            let fadeIn = Int(particle.trail) >= 3 ? min(1, age / 0.4) : 1
             local.opacity = fadeIn * (progress < 0.75 ? 1 : (1 - progress) / 0.25) * (turn < 0 ? 0.7 : 1)
             let shape: Path
             switch Int(particle.trail) {
@@ -168,9 +224,137 @@ enum EffectRenderer {
                 petal.addQuadCurve(to: CGPoint(x: 0, y: side * 0.7), control: CGPoint(x: side * 0.75, y: -side * 0.1))
                 petal.addQuadCurve(to: CGPoint(x: 0, y: -side * 0.7), control: CGPoint(x: -side * 0.75, y: -side * 0.1))
                 shape = petal
+            case 4:
+                var leaf = Path()
+                leaf.move(to: CGPoint(x: 0, y: -side))
+                leaf.addQuadCurve(to: CGPoint(x: 0, y: side), control: CGPoint(x: side * 0.8, y: -side * 0.1))
+                leaf.addQuadCurve(to: CGPoint(x: 0, y: -side), control: CGPoint(x: -side * 0.8, y: side * 0.1))
+                local.fill(leaf, with: .color(particle.color))
+                var rib = Path()
+                rib.move(to: CGPoint(x: 0, y: -side * 0.85))
+                rib.addLine(to: CGPoint(x: 0, y: side * 1.25))
+                local.stroke(rib, with: .color(.black.opacity(0.22)), lineWidth: max(0.6, side * 0.08))
+                return
             default: shape = Path(CGRect(x: -side / 2, y: -side * 0.75, width: side, height: side * 1.5))
             }
             local.fill(shape, with: .color(particle.color))
         }
+    }
+
+    // MARK: Express shapes (D159)
+
+    /// A heart `size` wide, its point down, centred on the origin.
+    static func heartPath(_ size: Double) -> Path {
+        let s = size / 2
+        var path = Path()
+        path.move(to: CGPoint(x: 0, y: s * 0.95))
+        path.addCurve(to: CGPoint(x: -s, y: -s * 0.15), control1: CGPoint(x: -s * 0.25, y: s * 0.65), control2: CGPoint(x: -s, y: s * 0.3))
+        path.addCurve(to: CGPoint(x: 0, y: -s * 0.55), control1: CGPoint(x: -s, y: -s * 0.85), control2: CGPoint(x: -s * 0.15, y: -s * 0.95))
+        path.addCurve(to: CGPoint(x: s, y: -s * 0.15), control1: CGPoint(x: s * 0.15, y: -s * 0.95), control2: CGPoint(x: s, y: -s * 0.85))
+        path.addCurve(to: CGPoint(x: 0, y: s * 0.95), control1: CGPoint(x: s, y: s * 0.3), control2: CGPoint(x: s * 0.25, y: s * 0.65))
+        path.closeSubpath()
+        return path
+    }
+
+    /// A drawn heart: it eases in, rocks gently, swells on each beat, and glows when `twinkle` is set.
+    private static func drawHeart(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let late = min(1, age / 0.3) - 1
+        var scale = max(0.01, 1 + 2 * late * late * late + 1.1 * late * late)
+        for beat in particle.beats {
+            let since = age - beat
+            if since >= 0, since < 0.24 { scale *= 1 + 0.28 * sin(since / 0.24 * .pi) }
+        }
+        local.opacity = progress < 0.72 ? 1 : (1 - progress) / 0.28
+        local.rotate(by: .radians(particle.spin * sin(particle.swayRate * age + particle.phase)))
+        local.scaleBy(x: scale, y: scale)
+        let side = particle.size
+        if particle.twinkle {
+            local.fill(circle(.zero, side * 1.1),
+                       with: .radialGradient(Gradient(colors: [particle.color.opacity(0.45), particle.color.opacity(0)]),
+                                             center: .zero, startRadius: side * 0.2, endRadius: side * 1.1))
+        }
+        let heart = heartPath(side)
+        local.fill(heart, with: .linearGradient(Gradient(colors: [particle.color.opacity(0.85), particle.color]),
+                                                startPoint: CGPoint(x: 0, y: -side / 2), endPoint: CGPoint(x: 0, y: side / 2)))
+        local.fill(Path(ellipseIn: CGRect(x: -side * 0.34, y: -side * 0.3, width: side * 0.2, height: side * 0.13)),
+                   with: .color(.white.opacity(0.45)))
+    }
+
+    /// A soap bubble: a thin tinted rim, a faint fill and a highlight; it pops (swells and vanishes) at the end.
+    private static func drawBubble(_ particle: EffectScript.Particle, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let side = particle.size
+        let popping = max(0, progress - 0.9) / 0.1
+        local.opacity = min(1, progress / 0.08) * (1 - popping)
+        local.scaleBy(x: 1 + popping * 0.5, y: 1 + popping * 0.5)
+        let ball = circle(.zero, side)
+        local.fill(ball, with: .color(particle.color.opacity(0.1)))
+        local.stroke(ball, with: .color(particle.color.opacity(0.65)), lineWidth: max(1, side * 0.07))
+        local.fill(Path(ellipseIn: CGRect(x: -side * 0.55, y: -side * 0.6, width: side * 0.4, height: side * 0.26)),
+                   with: .color(.white.opacity(0.75)))
+    }
+
+    /// A butterfly seen from above: four wings that flap (narrowing and widening) around a dark body, facing where it flies.
+    private static func drawButterfly(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let side = particle.size
+        local.opacity = min(1, age / 0.3) * (progress < 0.8 ? 1 : (1 - progress) / 0.2)
+        local.rotate(by: .radians(particle.spin * sin(particle.swayRate * age + particle.phase)))
+        let flap = 0.22 + 0.78 * abs(sin(particle.flip * .pi * age + particle.phase))
+        var wings = local
+        wings.scaleBy(x: flap, y: 1)
+        let edge = Color.black.opacity(0.3)
+        for direction in [-1.0, 1.0] {
+            let upper = Path(ellipseIn: CGRect(x: direction < 0 ? -side * 1.05 : side * 0.05, y: -side * 0.85, width: side, height: side * 0.85))
+            let lower = Path(ellipseIn: CGRect(x: direction < 0 ? -side * 0.8 : side * 0.08, y: -side * 0.05, width: side * 0.72, height: side * 0.7))
+            wings.fill(upper, with: .color(particle.color))
+            wings.stroke(upper, with: .color(edge), lineWidth: 1)
+            wings.fill(lower, with: .color(particle.color.opacity(0.85)))
+            wings.stroke(lower, with: .color(edge), lineWidth: 1)
+            wings.fill(circle(CGPoint(x: direction * side * 0.55, y: -side * 0.45), side * 0.14), with: .color(.white.opacity(0.6)))
+        }
+        local.fill(Path(roundedRect: CGRect(x: -side * 0.08, y: -side * 0.7, width: side * 0.16, height: side * 1.3), cornerRadius: side * 0.08),
+                   with: .color(Color(white: 0.15)))
+    }
+
+    /// Soft beams fanning out from a sun, turning slowly.
+    private static func drawRays(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint, in context: GraphicsContext) {
+        let alpha = 0.28 * pow(sin(progress * .pi), 0.7)
+        let count = max(Int(particle.trail), 1)
+        var beams = Path()
+        for index in 0..<count {
+            let angle = Double(index) / Double(count) * 2 * .pi + particle.spin * age + particle.phase
+            let width = 0.07 + 0.04 * sin(Double(index) * 1.7)
+            beams.move(to: center)
+            beams.addLine(to: CGPoint(x: center.x + cos(angle - width) * particle.size, y: center.y + sin(angle - width) * particle.size))
+            beams.addLine(to: CGPoint(x: center.x + cos(angle + width) * particle.size, y: center.y + sin(angle + width) * particle.size))
+            beams.closeSubpath()
+        }
+        context.fill(beams, with: .radialGradient(Gradient(colors: [particle.color.opacity(alpha), particle.color.opacity(0)]),
+                                                  center: center, startRadius: 0, endRadius: particle.size))
+    }
+
+    /// An aurora curtain: a wavy band across the whole sky (at the particle's height) that fades downwards and ripples as it glows and fades.
+    private static func drawRibbon(_ particle: EffectScript.Particle, age: Double, progress: Double, width: Double, in context: GraphicsContext) {
+        let alpha = 0.6 * pow(sin(progress * .pi), 1.2)
+        guard alpha > 0.01 else { return }
+        let base = particle.position(at: age)
+        let wave = particle.sway, rate = particle.swayRate, depth = particle.size
+        var band = Path()
+        var top: [CGPoint] = []
+        var x = -width * 0.1
+        while x <= width * 1.1 {
+            let y = base.y + wave * sin(x / width * 5.5 + age * rate + particle.phase) + wave * 0.4 * sin(x / width * 13 - age * rate * 1.6)
+            top.append(CGPoint(x: x, y: y))
+            x += width / 24
+        }
+        band.addLines(top)
+        for point in top.reversed() { band.addLine(to: CGPoint(x: point.x, y: point.y + depth)) }
+        band.closeSubpath()
+        let minimum = base.y - wave * 1.4
+        context.fill(band, with: .linearGradient(Gradient(colors: [particle.color.opacity(0), particle.color.opacity(alpha),
+                                                                   particle.color.opacity(alpha * 0.35), particle.color.opacity(0)]),
+                                                 startPoint: CGPoint(x: 0, y: minimum), endPoint: CGPoint(x: 0, y: minimum + depth + wave * 2.8)))
     }
 }

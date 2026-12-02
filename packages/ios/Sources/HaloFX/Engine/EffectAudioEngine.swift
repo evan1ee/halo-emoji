@@ -4,7 +4,7 @@ import Foundation
 
 /// The engine's audio (D157, D158): the sound of a show, synthesised from its script's cues (no bundled audio): booms with a
 /// low thump and a rolling tail, crackle, rocket hiss and whistle, firecracker pops, confetti poppers, chimes, heartbeats,
-/// meteor rushes, wind and a hug's warm hum, panned to where they happen and given a little room echo. Rendered once, off the main thread, before the show starts, then played by one
+/// meteor rushes, wind, a hug's warm hum, thunder, fizz, claps, boings, fanfares, rain and a lullaby (D159), panned to where they happen and given a little room echo. Rendered once, off the main thread, before the show starts, then played by one
 /// `AVAudioPlayerNode` started together with the picture and the haptics.
 ///
 /// It is polite: the `.ambient` category follows the Ring/Silent switch and mixes with other audio, and nothing plays while
@@ -225,6 +225,94 @@ final class EffectAudioEngine {
                 phase += 2 * .pi * (58 - 14 * time) / sampleRate
                 let envelope = min(1, time / 0.012) * exp(-time * 16)
                 return Float(sin(phase) * envelope) * 1.1 * level + lowPass(white(), 0.02) * Float(envelope) * 0.6 * level
+            }
+        case .thunder:
+            // A sharp crack, then a deep rumble that rolls unevenly away.
+            let roll = 2.5 + Double(noise.next() % 100) / 50
+            return samples(2.4) { time, _ in
+                let crack = highPass(white()) * Float(exp(-time * 22)) * 0.7
+                let rolling = 0.65 + 0.35 * sin(2 * .pi * roll * time) * sin(2 * .pi * 1.1 * time)
+                let rumble = lowPass(white(), 0.018) * Float(min(1, time / 0.06) * exp(-time * 1.3) * rolling) * 4.2
+                return (crack + rumble) * level
+            }
+        case .zap:
+            // An electric crack with a short mains buzz.
+            return samples(0.3) { time, _ in
+                let crack = highPass(white()) * Float(exp(-time * 26)) * 1.1
+                let buzz = Float(sin(2 * .pi * 110 * time) > 0 ? 1 : -1) * Float(exp(-time * 14)) * 0.12
+                return (crack + buzz) * level
+            }
+        case .fizz:
+            // Dozens of tiny bubbles popping: short sine blips that rise in pitch.
+            var output = [Float](repeating: 0, count: Int(2.4 * sampleRate))
+            for _ in 0..<60 {
+                let at = Int(noise.next() % UInt64(output.count - Int(0.05 * sampleRate)))
+                let note = 700 + Double(noise.next() % 1_500)
+                let fade = 1 - Double(at) / Double(output.count)
+                for offset in 0..<Int(0.04 * sampleRate) {
+                    let age = Double(offset) / sampleRate
+                    let blip = sin(2 * .pi * note * (1 + age * 6) * age) * exp(-age * 90) * min(1, age / 0.001)
+                    output[at + offset] += Float(blip * fade) * 0.16 * level
+                }
+            }
+            return output
+        case .clap:
+            // Two hands meeting: three quick bursts of bright noise and a short body.
+            let bursts = [0.0, 0.009, 0.019]
+            return samples(0.35) { time, _ in
+                let crack = bursts.reduce(0.0) { sum, start in time >= start ? sum + exp(-(time - start) * 130) : sum }
+                let body = lowPass(white(), 0.2) * Float(exp(-time * 20)) * 0.5
+                return (highPass(white()) * Float(crack) * 1.2 + body) * level
+            }
+        case .boing:
+            // A cartoon spring: a sliding, wobbling tone.
+            var phase = 0.0
+            let base = 130 + Double(noise.next() % 80)
+            return samples(0.5) { time, _ in
+                let frequency = base + 170 * (1 - exp(-time * 12)) + 35 * sin(2 * .pi * 15 * time) * exp(-time * 4)
+                phase += 2 * .pi * frequency / sampleRate
+                let envelope = min(1, time / 0.006) * exp(-time * 5.5)
+                return Float((sin(phase) + 0.25 * sin(phase * 2)) * envelope) * 0.45 * level
+            }
+        case .fanfare:
+            // A short brass call up a major chord, the last note held.
+            let notes: [(start: Double, frequency: Double, length: Double)] = [(0, 523.3, 0.16), (0.13, 659.3, 0.16), (0.26, 784, 0.16), (0.42, 1_046.5, 0.9)]
+            return samples(1.45) { time, _ in
+                var sum = 0.0
+                for note in notes where time >= note.start {
+                    let age = time - note.start
+                    let envelope = min(1, age / 0.025) * (age < note.length ? 1 : exp(-(age - note.length) * 9)) * (1 + 0.04 * sin(2 * .pi * 5.5 * age))
+                    for harmonic in 1...5 {
+                        sum += sin(2 * .pi * note.frequency * Double(harmonic) * age) / Double(harmonic * harmonic) * envelope
+                    }
+                }
+                return Float(sum * 0.11) * level
+            }
+        case .rain:
+            // Steady rain: soft hiss with a few nearby drips, fading in and out.
+            var output = samples(3.2) { time, _ in
+                let swell = Float(min(1, time / 0.6) * min(1, (3.2 - time) / 0.8))
+                return lowPass(highPass(white()), 0.35) * swell * 0.32 * level
+            }
+            for _ in 0..<26 {
+                let at = Int(noise.next() % UInt64(output.count - 2_000))
+                let note = 1_800 + Double(noise.next() % 1_600)
+                for offset in 0..<1_800 {
+                    let age = Double(offset) / sampleRate
+                    output[at + offset] += Float(sin(2 * .pi * note * age) * exp(-age * 70)) * 0.08 * level
+                }
+            }
+            return output
+        case .lullaby:
+            // A music box: a few soft notes falling gently.
+            let melody: [(Double, Double)] = [(0, 783.99), (0.34, 659.26), (0.68, 523.25), (1.02, 587.33), (1.5, 523.25)]
+            return samples(2.6) { time, _ in
+                var sum = 0.0
+                for (start, note) in melody where time >= start {
+                    let age = time - start
+                    sum += (sin(2 * .pi * note * age) + 0.18 * sin(2 * .pi * note * 3 * age)) * exp(-age * 3.2) * min(1, age / 0.004)
+                }
+                return Float(sum * 0.13) * level
             }
         }
     }

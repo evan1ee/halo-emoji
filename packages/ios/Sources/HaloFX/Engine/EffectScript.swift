@@ -17,6 +17,11 @@ struct EffectScript: Sendable {
             case confetti, glyph, balloon, flake, star
             /// Back layer: drifting smoke, soft coloured glows.
             case smoke, glow
+            /// Added with Express (D159). Front: drawn hearts, soap bubbles, butterflies, rain streaks, expanding rings, comic
+            /// bursts. Light: lightning bolts. Back: sun rays, aurora curtains.
+            case heart, bubble, butterfly, drop, ring, burst
+            case bolt
+            case ray, ribbon
         }
         var kind: Kind
         var color: Color
@@ -27,7 +32,8 @@ struct EffectScript: Sendable {
         var delay: Double
         var life: Double
         var size: Double
-        /// Sparks: seconds of path drawn behind the head. Confetti: 0 rectangle, 1 circle, 2 streamer, 3 petal. Glyphs: which glyph.
+        /// Sparks and drops: seconds of path drawn behind the head. Confetti: 0 rectangle, 1 circle, 2 streamer, 3 petal, 4 leaf.
+        /// Glyphs: which glyph. Rays: how many.
         var trail: Double = 0
         var twinkle = false
         var spin: Double = 0
@@ -37,6 +43,10 @@ struct EffectScript: Sendable {
         var phase: Double = 0
         /// Glyphs: when their scale pulses (a heartbeat, a squeeze), seconds after `delay`; empty for none.
         var beats: [Double] = []
+        /// An up-and-down drift like `sway`'s side to side (fireflies, butterflies), at 0.73 × `swayRate`.
+        var bob: Double = 0
+        /// Bolts: the jagged path, in screen points.
+        var points: [CGPoint] = []
 
         func position(at age: Double) -> CGPoint {
             var x: Double, y: Double
@@ -49,6 +59,7 @@ struct EffectScript: Sendable {
                 y = origin.y + (velocity.dy - gravity / drag) * reach + gravity / drag * age
             }
             if sway != 0 { x += sway * sin(swayRate * age + phase) }
+            if bob != 0 { y += bob * cos(swayRate * 0.73 * age + phase) }
             return CGPoint(x: x, y: y)
         }
     }
@@ -67,6 +78,9 @@ struct EffectScript: Sendable {
             case launch, whistle, boom, crackle, pop, bang, cannon, chime, heartbeat, shimmer
             /// Added with the engine (D158): a meteor's rush, a soft wind, a hug's warm squeeze.
             case swoosh, breeze, squeeze
+            /// Added with Express (D159): thunder, an electric crack, champagne fizz, a clap, a cartoon boing, a brass fanfare,
+            /// rain, a music-box lullaby.
+            case thunder, zap, fizz, clap, boing, fanfare, rain, lullaby
         }
         var time: Double
         var kind: Kind
@@ -112,7 +126,7 @@ struct EffectScript: Sendable {
                 var index = 0
                 particles.removeAll { particle in
                     defer { index += 1 }
-                    guard [.spark, .confetti, .smoke, .flake, .star].contains(particle.kind) else { return false }
+                    guard [.spark, .confetti, .smoke, .flake, .star, .drop, .bubble].contains(particle.kind) else { return false }
                     return Double((UInt64(index) &* 0x9E37_79B9_7F4A_7C15) >> 54) / 1024 >= density
                 }
             }

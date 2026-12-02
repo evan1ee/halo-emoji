@@ -3,8 +3,9 @@ import CoreHaptics
 
 /// The engine's haptics (D157, D158): the buzz of a show, from the same cues as its sound: a firm tap with a short rumble for
 /// each boom and bang, light sharp taps for pops, a soft double beat for hearts, a feather tap for each meteor, a long soft
-/// squeeze for a hug. Kept sparse so it adds to the show without nagging: no two taps closer than `spacing`, at most `limit`
-/// of them, nothing for hisses, whistles, crackle, chimes or wind (so snow and petals don't buzz at all).
+/// squeeze for a hug, a crack and a long rumble for lightning, a firm clap for a high five, light boings for laughter, a full
+/// tap for a fanfare's last note. Kept sparse so it adds to the show without nagging: no two taps closer than `spacing`, at most `limit`
+/// of them, nothing for hisses, whistles, crackle, chimes, wind, fizz, rain or lullabies (so calm shows don't buzz at all).
 @MainActor
 final class EffectHapticsEngine {
     nonisolated static let spacing = 0.11
@@ -50,7 +51,12 @@ final class EffectHapticsEngine {
             case .heartbeat: shape = (0.75 * cue.intensity, 0.15, 0)
             case .swoosh: shape = (0.15 + 0.25 * cue.intensity, 0.6, 0)
             case .squeeze: shape = (0.3 + 0.35 * cue.intensity, 0.1, 0.55)
-            case .launch, .whistle, .crackle, .chime, .shimmer, .breeze: continue
+            case .thunder: shape = (0.55 + 0.4 * cue.intensity, 0.2, 0.4)
+            case .zap: shape = (0.5 + 0.4 * cue.intensity, 0.95, 0)
+            case .clap: shape = (0.6 + 0.4 * cue.intensity, 0.75, 0)
+            case .boing: shape = (0.2 + 0.2 * cue.intensity, 0.3, 0)
+            case .fanfare: shape = (0.5 + 0.4 * cue.intensity, 0.5, 0.15)
+            case .launch, .whistle, .crackle, .chime, .shimmer, .breeze, .fizz, .rain, .lullaby: continue
             }
             // Big moments may sit close to the previous tap; small ones keep their distance.
             guard cue.time - last >= (shape.intensity > 0.8 ? 0.06 : spacing) else { continue }
