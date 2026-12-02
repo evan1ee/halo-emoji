@@ -29,14 +29,14 @@ extension EffectStage {
         script.backdrop = 0.32
         script.backdropColor = Color(red: 0.12, green: 0.16, blue: 0.24)
         let slant = range(-0.2, 0.05)
-        let blue = Color(red: 0.62, green: 0.72, blue: 0.86)
-        for _ in 0..<count(110) {
+        let blue = Color(red: 0.84, green: 0.9, blue: 1)
+        for _ in 0..<count(120) {
             let speed = height * range(1.1, 1.5)
-            front(.init(kind: .drop, color: blue.opacity(range(0.45, 0.8)), origin: CGPoint(x: width * range(-0.1, 1.2), y: -height * range(0.02, 0.2)),
+            front(.init(kind: .drop, color: blue.opacity(range(0.55, 0.9)), origin: CGPoint(x: width * range(-0.1, 1.2), y: -height * range(0.02, 0.2)),
                         velocity: CGVector(dx: speed * slant, dy: speed), delay: range(0, 3.0), life: range(0.7, 1.0),
-                        size: range(0.8, 1.6) * scale, trail: range(0.03, 0.05)))
+                        size: range(1.2, 2.2) * scale, trail: range(0.05, 0.08)))
         }
-        for _ in 0..<count(26) {
+        for _ in 0..<count(34) {
             front(.init(kind: .ring, color: blue, origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.8, 0.97)), velocity: .zero,
                         delay: range(0.6, 3.4), life: range(0.45, 0.65), size: range(10, 20) * scale, flip: 0.3))
         }

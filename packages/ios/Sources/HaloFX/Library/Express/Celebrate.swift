@@ -17,27 +17,26 @@ extension EffectStage {
         cue(.cannon, at: pop + 0.02, intensity: 0.55, x: mouth.x)
         light(.init(kind: .flash, color: Self.goldPalette[0], origin: mouth, velocity: .zero, delay: pop, life: 0.35, size: 120 * scale))
         // The spray: golden drops that fountain up and fall back.
-        for _ in 0..<count(90) {
-            let angle = -.pi / 2 + range(-0.38, 0.38)
-            let speed = range(0.75, 1.15) * height
+        for _ in 0..<count(130) {
+            let angle = -.pi / 2 + range(-0.42, 0.42)
+            let speed = range(0.75, 1.2) * height
             front(.init(kind: .confetti, color: pick(Self.goldPalette), origin: mouth, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
-                        gravity: height * 1.25, drag: 0.9, delay: pop + range(0, 0.35), life: range(1.6, 2.2), size: range(3, 6) * scale,
+                        gravity: height * 1.25, drag: 0.9, delay: pop + range(0, 0.4), life: range(1.6, 2.2), size: range(4, 8) * scale,
                         trail: 1, spin: range(-2, 2), flip: range(0.8, 1.6), phase: range(0, 6.28)))
         }
         // Bubbles fizzing up from the bottom.
         for _ in 0..<count(34) {
             let size = range(4, 11) * scale
-            front(.init(kind: .bubble, color: Self.goldPalette[2], origin: CGPoint(x: width * range(0.05, 0.95), y: height + size),
+            front(.init(kind: .bubble, color: Color(red: 0.92, green: 0.66, blue: 0.16), origin: CGPoint(x: width * range(0.05, 0.95), y: height + size),
                         velocity: CGVector(dx: 0, dy: -height * range(0.22, 0.4)), delay: pop + range(0.2, 2.2), life: range(1.6, 2.4),
                         size: size, sway: range(4, 12) * scale, swayRate: range(3, 6), phase: range(0, 6.28)))
         }
         cue(.fizz, at: pop + 0.15, intensity: 0.7, x: width / 2)
         let clink = 2.1
-        for side in [-1.0, 1.0] {
-            front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: width / 2 + side * 34 * scale, y: height * 0.4),
-                        velocity: CGVector(dx: -side * 40 * scale, dy: 0), drag: 3, delay: clink - 0.45, life: 1.9, size: 62 * scale,
-                        trail: 1, beats: [0.45]))
-        }
+        light(.init(kind: .flash, color: Self.goldPalette[2], origin: CGPoint(x: width / 2, y: height * 0.38), velocity: .zero, delay: clink,
+                    life: 0.4, size: 110 * scale))
+        front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: width / 2, y: height * 0.46), velocity: CGVector(dx: 0, dy: -height * 0.06 * 3),
+                    drag: 3, delay: clink - 0.45, life: 1.9, size: 96 * scale, trail: 1, beats: [0.45]))
         cue(.chime, at: clink, intensity: 0.65, x: width / 2)
         for _ in 0..<count(16) {
             let angle = range(0, 2 * .pi), reach = range(30, 90) * scale

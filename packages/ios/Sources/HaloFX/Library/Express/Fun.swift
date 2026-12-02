@@ -73,19 +73,20 @@ extension EffectStage {
         let center = CGPoint(x: width / 2, y: height * 0.42)
         let hit = 0.42
         cue(.swoosh, at: 0.05, intensity: 0.8, x: center.x + side * width * 0.4)
-        // Fast in, a small rebound after the hit.
+        // The smack behind the hand: a burst and a ring.
+        front(.init(kind: .burst, color: Color(red: 1, green: 0.9, blue: 0.2), origin: center, velocity: .zero, delay: hit, life: 0.9,
+                    size: 150 * scale, spin: 0.2, phase: range(0, 6.28)))
+        front(.init(kind: .ring, color: .orange, origin: center, velocity: .zero, delay: hit, life: 0.6, size: 190 * scale))
+        // Fast in (with drag it eases to a stop in the middle as it lands).
         front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: center.x + side * width * 0.9, y: center.y - 30 * scale),
-                    velocity: CGVector(dx: -side * width * 0.9 * 6, dy: 30 * scale * 6), drag: 6, delay: 0.0, life: 1.7,
+                    velocity: CGVector(dx: -side * width * 0.9 * 7, dy: 30 * scale * 7), drag: 7, delay: 0.0, life: 1.5,
                     size: 120 * scale, trail: 0, spin: 0, phase: side * 0.3, beats: [hit]))
         cue(.clap, at: hit, intensity: 1, x: center.x)
         script.flashes.append(.init(time: hit, color: .white, strength: 0.3, life: 0.18))
-        front(.init(kind: .burst, color: Color(red: 1, green: 0.9, blue: 0.2), origin: center, velocity: .zero, delay: hit, life: 0.9,
-                    size: 140 * scale, spin: 0.2, phase: range(0, 6.28)))
-        front(.init(kind: .ring, color: .orange, origin: center, velocity: .zero, delay: hit, life: 0.6, size: 180 * scale))
         // Dizzy stars circle above the impact.
         for index in 0..<5 {
             let angle = Double(index) / 5 * 2 * .pi
-            front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: center.x + cos(angle) * 70 * scale, y: center.y - 110 * scale + sin(angle) * 22 * scale),
+            front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: center.x, y: center.y - 110 * scale),
                         velocity: .zero, delay: hit + 0.25, life: 1.5, size: 30 * scale, trail: 1, sway: 70 * scale, swayRate: 5,
                         phase: angle, bob: 22 * scale))
         }

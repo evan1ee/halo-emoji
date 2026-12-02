@@ -11,7 +11,7 @@ extension EffectStage {
             let reach = width * 0.6
             // Rushes in, eased (drag), stopping 34 points short of the middle, then fades.
             front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: center.x + side * (reach + 34 * scale), y: center.y),
-                        velocity: CGVector(dx: -side * reach * 7, dy: 0), drag: 7, delay: 0, life: 1.0, size: 96 * scale,
+                        velocity: CGVector(dx: -side * reach * 7, dy: 0), drag: 7, delay: 0, life: 0.85, size: 96 * scale,
                         trail: Double(index), beats: [meet]))
         }
         cue(.swoosh, at: 0.05, intensity: 0.5, x: width / 2)

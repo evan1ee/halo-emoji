@@ -19,6 +19,11 @@ extension EffectStage {
         script.backdrop = 0.58
         script.backdropColor = Color(red: 0.05, green: 0.05, blue: 0.14)
         let electric = Color(red: 0.65, green: 0.75, blue: 1)
+        // Storm clouds rolling along the top.
+        for _ in 0..<count(16) {
+            back(.init(kind: .smoke, color: Color(red: 0.2, green: 0.22, blue: 0.3), origin: CGPoint(x: width * range(-0.1, 1.1), y: height * range(-0.04, 0.1)),
+                       velocity: CGVector(dx: range(-12, 12) * scale, dy: 0), delay: range(0, 0.6), life: range(3.0, 3.6), size: range(70, 120) * scale))
+        }
         var strikes = [0.35, 1.55]
         if intensity == .epic || chance(0.5) { strikes.append(2.45) }
         for (index, time) in strikes.enumerated() {
