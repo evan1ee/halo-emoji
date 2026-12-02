@@ -1,0 +1,209 @@
+#if os(iOS)
+import AVFoundation
+import Foundation
+
+/// The sound of a celebration, synthesised from its script's cues (no bundled audio): booms with a low thump and a rolling
+/// tail, crackle, rocket hiss and whistle, firecracker pops, confetti poppers, chimes and heartbeats, panned to where they
+/// happen and given a little room echo. Rendered once, off the main thread, before the show starts, then played by one
+/// `AVAudioPlayerNode` started together with the picture and the haptics.
+///
+/// It is polite: the `.ambient` category follows the Ring/Silent switch and mixes with other audio, and nothing plays while
+/// another app's audio or Halo's own voice, video or recording session is active.
+@MainActor
+final class EffectSound {
+    nonisolated static let sampleRate = 44_100.0
+
+    private let engine = AVAudioEngine()
+    private let player = AVAudioPlayerNode()
+
+    /// Ready to `play()`, or nil when sound shouldn't or can't play now.
+    init?(script: EffectScript) async {
+        let session = AVAudioSession.sharedInstance()
+        guard !session.isOtherAudioPlaying, session.category == .soloAmbient || session.category == .ambient else { return nil }
+        do { try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers]) } catch { return nil }
+        let cues = script.cues, duration = script.duration
+        let channels = await Self.renderOffMain(cues, duration: duration)
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 2),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(channels.left.count)),
+              let data = buffer.floatChannelData
+        else { return nil }
+        buffer.frameLength = AVAudioFrameCount(channels.left.count)
+        for (index, samples) in [channels.left, channels.right].enumerated() {
+            samples.withUnsafeBufferPointer { source in
+                if let base = source.baseAddress { data[index].update(from: base, count: source.count) }
+            }
+        }
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        guard start(buffer) else { return nil }
+    }
+
+    /// Queues the whole show and starts the engine (synchronous, so the buffer is queued before `play()`).
+    private func start(_ buffer: AVAudioPCMBuffer) -> Bool {
+        player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        do { try engine.start() } catch { return false }
+        return true
+    }
+
+    func play() { player.play() }
+
+    func stop() {
+        player.stop()
+        engine.stop()
+    }
+
+    // MARK: Synthesis
+
+    struct Channels: Sendable { var left: [Float]; var right: [Float] }
+
+    /// A few milliseconds of arithmetic, kept off the main thread.
+    @concurrent nonisolated private static func renderOffMain(_ cues: [EffectScript.Cue], duration: Double) async -> Channels {
+        render(cues, duration: duration)
+    }
+
+    nonisolated static func render(_ cues: [EffectScript.Cue], duration: Double) -> Channels {
+        let frames = Int((duration + 0.4) * sampleRate)
+        var left = [Float](repeating: 0, count: frames)
+        var right = [Float](repeating: 0, count: frames)
+        for cue in cues {
+            var noise = SplitMix(seed: cue.variation)
+            let voice = Self.voice(cue, noise: &noise)
+            let start = Int(cue.time * sampleRate)
+            let angle = (cue.pan * 0.7 + 1) * .pi / 4
+            let gainLeft = Float(cos(angle)), gainRight = Float(sin(angle))
+            for index in voice.indices where start + index < frames {
+                left[start + index] += voice[index] * gainLeft
+                right[start + index] += voice[index] * gainRight
+            }
+        }
+        echo(&left, delays: [0.093, 0.151, 0.237], gains: [0.22, 0.15, 0.09])
+        echo(&right, delays: [0.107, 0.173, 0.211], gains: [0.22, 0.15, 0.09])
+        for index in 0..<frames {
+            left[index] = tanhf(left[index] * 1.1) * 0.8
+            right[index] = tanhf(right[index] * 1.1) * 0.8
+        }
+        return Channels(left: left, right: right)
+    }
+
+    /// A few soft, low-passed reflections: the "outdoors at night" tail that makes booms sound far away.
+    nonisolated private static func echo(_ samples: inout [Float], delays: [Double], gains: [Float]) {
+        let dry = samples
+        for (delay, gain) in zip(delays, gains) {
+            let offset = Int(delay * sampleRate)
+            var smooth: Float = 0
+            for index in offset..<samples.count {
+                smooth += 0.25 * (dry[index - offset] - smooth)
+                samples[index] += smooth * gain
+            }
+        }
+    }
+
+    nonisolated private static func voice(_ cue: EffectScript.Cue, noise: inout SplitMix) -> [Float] {
+        let level = Float(cue.intensity)
+        func white() -> Float { Float(Double(noise.next() >> 11) / Double(UInt64(1) << 53)) * 2 - 1 }
+        func samples(_ seconds: Double, _ body: (Double, Int) -> Float) -> [Float] {
+            (0..<Int(seconds * sampleRate)).map { body(Double($0) / sampleRate, $0) }
+        }
+        var low: Float = 0, high: Float = 0, previous: Float = 0
+        func lowPass(_ input: Float, _ amount: Float) -> Float { low += amount * (input - low); return low }
+        func highPass(_ input: Float) -> Float { high = 0.92 * (high + input - previous); previous = input; return high }
+
+        switch cue.kind {
+        case .boom:
+            var phase = 0.0
+            return samples(1.8) { time, _ in
+                phase += 2 * .pi * (38 + 34 * exp(-time * 5)) / sampleRate
+                let thump = Float(sin(phase) * exp(-time * 5.5)) * 0.9
+                let rumble = lowPass(white(), Float(0.02 + 0.2 * exp(-time * 6))) * Float(exp(-time * 2.6)) * 3.2
+                let crack = time < 0.03 ? white() * Float(1 - time / 0.03) * 0.6 : 0
+                let attack = Float(min(1, time / 0.004))
+                return (thump + rumble + crack) * attack * level
+            }
+        case .bang:
+            var phase = 0.0
+            return samples(1.2) { time, _ in
+                phase += 2 * .pi * (60 + 40 * exp(-time * 8)) / sampleRate
+                let thump = Float(sin(phase) * exp(-time * 7)) * 0.8
+                let snap = highPass(white()) * Float(exp(-time * 38)) * 1.4
+                let tail = lowPass(white(), 0.08) * Float(exp(-time * 4)) * 1.6
+                return (thump + snap + tail) * level
+            }
+        case .pop:
+            var phase = 0.0
+            let tone = 1_400 + Double(noise.next() % 900)
+            return samples(0.22) { time, _ in
+                phase += 2 * .pi * tone / sampleRate
+                let snap = highPass(white()) * Float(exp(-time * 70)) * 1.3
+                let body = lowPass(white(), 0.25) * Float(exp(-time * 22)) * 0.9
+                let ring = Float(sin(phase) * exp(-time * 90)) * 0.25
+                return (snap + body + ring) * level
+            }
+        case .crackle:
+            var output = [Float](repeating: 0, count: Int(0.9 * sampleRate))
+            for _ in 0..<70 {
+                let at = Int(Double(noise.next() % UInt64(output.count - 200)))
+                let loudness = Float(0.15 + 0.5 * Double(noise.next() % 1000) / 1000) * level
+                let length = 40 + Int(noise.next() % 90)
+                for offset in 0..<length {
+                    output[at + offset] += highPass(white()) * loudness * Float(exp(-Double(offset) / 18))
+                }
+            }
+            return output
+        case .launch:
+            return samples(0.8) { time, _ in
+                let swell = Float(min(1, time / 0.08) * exp(-time * 2.8))
+                let hiss = highPass(lowPass(white(), 0.35)) * swell * 0.45
+                let thump = time < 0.06 ? lowPass(white(), 0.05) * Float(1 - time / 0.06) * 2 : 0
+                return (hiss + thump) * level
+            }
+        case .whistle:
+            var phase = 0.0
+            let lowNote = 1_200 + Double(noise.next() % 500)
+            return samples(0.75) { time, _ in
+                let frequency = lowNote + 1_500 * time / 0.75 + 40 * sin(2 * .pi * 18 * time)
+                phase += 2 * .pi * frequency / sampleRate
+                let envelope = Float(min(1, time / 0.05) * min(1, (0.75 - time) / 0.1))
+                return (Float(sin(phase)) * 0.2 + highPass(white()) * 0.05) * envelope * level
+            }
+        case .cannon:
+            var phase = 0.0
+            return samples(0.9) { time, _ in
+                phase += 2 * .pi * (180 * exp(-time * 20) + 70) / sampleRate
+                let pop = Float(sin(phase) * exp(-time * 25)) * 0.8 + highPass(white()) * Float(exp(-time * 45)) * 0.9
+                let rustle = highPass(white()) * Float(min(1, time / 0.05) * exp(-time * 4.5)) * 0.22
+                return (pop + rustle) * level
+            }
+        case .chime:
+            let notes = [1_046.5, 1_318.5, 1_568.0, 2_093.0]
+            return samples(1.6) { time, _ in
+                var sum = 0.0
+                for (index, note) in notes.enumerated() {
+                    let start = Double(index) * 0.07
+                    guard time >= start else { continue }
+                    let age = time - start
+                    sum += (sin(2 * .pi * note * age) + 0.3 * sin(2 * .pi * note * 2.01 * age)) * exp(-age * 3.5) * min(1, age / 0.003)
+                }
+                return Float(sum * 0.11) * level
+            }
+        case .shimmer:
+            var output = [Float](repeating: 0, count: Int(1.2 * sampleRate))
+            for _ in 0..<14 {
+                let at = Int(noise.next() % UInt64(output.count / 2))
+                let note = 2_000 + Double(noise.next() % 2_400)
+                for offset in 0..<Int(0.35 * sampleRate) where at + offset < output.count {
+                    let age = Double(offset) / sampleRate
+                    output[at + offset] += Float(sin(2 * .pi * note * age) * exp(-age * 12) * min(1, age / 0.002)) * 0.06 * level
+                }
+            }
+            return output
+        case .heartbeat:
+            var phase = 0.0
+            return samples(0.35) { time, _ in
+                phase += 2 * .pi * (58 - 14 * time) / sampleRate
+                let envelope = min(1, time / 0.012) * exp(-time * 16)
+                return Float(sin(phase) * envelope) * 1.1 * level + lowPass(white(), 0.02) * Float(envelope) * 0.6 * level
+            }
+        }
+    }
+}
+#endif
