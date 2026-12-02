@@ -1,0 +1,83 @@
+import SwiftUI
+
+/// What a choreography composes a show on (D158): a seeded random stream, the screen's size and scale, the intensity, and
+/// primitives to add particles, flashes and cues. Everything a show does goes through here, so the same seed always gives the
+/// same calls in the same order, on every device.
+///
+/// Rules for choreographies (`Library/`): draw every random number from the stage (never `random()` or the clock); keep
+/// positions relative to `width`, `height` and `scale`, and cue times independent of the screen's size; keep the show under
+/// `EffectPlayer.maximumDuration`; scale counts with `count(_:)`.
+struct EffectStage {
+    var script = EffectScript()
+    var random: SplitMix
+    let width: Double
+    let height: Double
+    /// Points per "design point": motion is designed for a 390-point-wide phone and scales with the screen.
+    let scale: Double
+    let intensity: EffectPlayer.Intensity
+
+    init(seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal) {
+        random = SplitMix(seed: seed)
+        width = max(size.width, 1)
+        height = max(size.height, 1)
+        scale = min(width, height) / 390
+        self.intensity = intensity
+    }
+
+    // MARK: Randomness
+
+    mutating func unit() -> Double { Double(random.next() >> 11) / Double(UInt64(1) << 53) }
+    mutating func range(_ low: Double, _ high: Double) -> Double { low + (high - low) * unit() }
+    mutating func chance(_ probability: Double) -> Bool { unit() < probability }
+    mutating func pick<T>(_ values: [T]) -> T { values[Int(random.next() % UInt64(values.count))] }
+
+    // MARK: Intensity
+
+    /// `base` particles at normal intensity; fewer when subtle, more when epic.
+    func count(_ base: Double) -> Int { Int(base * intensity.particles) }
+
+    // MARK: Adding
+
+    func pan(_ x: Double) -> Double { min(max((x / width) * 2 - 1, -1), 1) }
+
+    /// A sound (and, for the kinds `EffectHapticsEngine` plays, a buzz) at `time`, panned to `x`.
+    mutating func cue(_ kind: EffectScript.Cue.Kind, at time: Double, intensity: Double, x: Double) {
+        let level = intensity * self.intensity.loudness
+        script.cues.append(.init(time: time, kind: kind, intensity: min(max(level, 0), 1), pan: pan(x), variation: random.next()))
+    }
+
+    mutating func light(_ particle: EffectScript.Particle) { script.light.append(particle) }
+    mutating func front(_ particle: EffectScript.Particle) { script.front.append(particle) }
+    mutating func back(_ particle: EffectScript.Particle) { script.back.append(particle) }
+    mutating func flash(at time: Double, color: Color, strength: Double, life: Double) {
+        script.flashes.append(.init(time: time, color: color, strength: strength, life: life))
+    }
+
+    /// One piece of paper (or a petal, `shape` 3) that tumbles and flutters as it falls.
+    mutating func confetti(at origin: CGPoint, velocity: CGVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
+        let shape = Double(random.next() % 6 == 0 ? 2 : random.next() % 4 == 0 ? 1 : 0)
+        front(.init(kind: .confetti, color: pick(palette), origin: origin, velocity: velocity, gravity: gravity, drag: drag,
+                    delay: time, life: range(2.4, 3.1), size: range(5, 8) * scale, trail: shape,
+                    spin: range(-7, 7), flip: range(1.2, 3.5), sway: range(6, 18) * scale, swayRate: range(2, 5),
+                    phase: range(0, 6.28)))
+    }
+}
+
+extension EffectPlayer.Intensity {
+    /// How many particles, relative to normal.
+    var particles: Double {
+        switch self {
+        case .subtle: 0.55
+        case .normal: 1
+        case .epic: 1.3
+        }
+    }
+
+    /// How loud and how firm, relative to normal (epic is bigger, not louder: the limiter is already near full scale).
+    var loudness: Double {
+        switch self {
+        case .subtle: 0.7
+        case .normal, .epic: 1
+        }
+    }
+}

@@ -2,15 +2,15 @@
 import AVFoundation
 import Foundation
 
-/// The sound of a celebration, synthesised from its script's cues (no bundled audio): booms with a low thump and a rolling
-/// tail, crackle, rocket hiss and whistle, firecracker pops, confetti poppers, chimes and heartbeats, panned to where they
-/// happen and given a little room echo. Rendered once, off the main thread, before the show starts, then played by one
+/// The engine's audio (D157, D158): the sound of a show, synthesised from its script's cues (no bundled audio): booms with a
+/// low thump and a rolling tail, crackle, rocket hiss and whistle, firecracker pops, confetti poppers, chimes, heartbeats,
+/// meteor rushes, wind and a hug's warm hum, panned to where they happen and given a little room echo. Rendered once, off the main thread, before the show starts, then played by one
 /// `AVAudioPlayerNode` started together with the picture and the haptics.
 ///
 /// It is polite: the `.ambient` category follows the Ring/Silent switch and mixes with other audio, and nothing plays while
 /// another app's audio or Halo's own voice, video or recording session is active.
 @MainActor
-final class EffectSound {
+final class EffectAudioEngine {
     nonisolated static let sampleRate = 44_100.0
 
     private let engine = AVAudioEngine()
@@ -196,6 +196,29 @@ final class EffectSound {
                 }
             }
             return output
+        case .swoosh:
+            // Air rushing past: band-limited noise whose brightness rises then falls.
+            return samples(0.7) { time, _ in
+                let swell = Float(min(1, time / 0.12) * exp(-max(0, time - 0.12) * 5))
+                let bright = Float(0.05 + 0.35 * sin(min(time / 0.7, 1) * .pi))
+                return highPass(lowPass(white(), bright)) * swell * 0.55 * level
+            }
+        case .breeze:
+            // A soft wind: low-passed noise breathing in and out.
+            let rate = 0.6 + Double(noise.next() % 100) / 200
+            return samples(2.6) { time, _ in
+                let breath = Float((0.55 + 0.45 * sin(2 * .pi * rate * time)) * min(1, time / 0.5) * min(1, (2.6 - time) / 0.6))
+                return lowPass(white(), 0.03) * breath * 1.4 * level
+            }
+        case .squeeze:
+            // A warm, low hum that swells and lets go, like a long exhale.
+            var root = 0.0, fifth = 0.0
+            return samples(0.8) { time, _ in
+                root += 2 * .pi * 130 / sampleRate
+                fifth += 2 * .pi * 195 / sampleRate
+                let envelope = sin(min(time / 0.8, 1) * .pi)
+                return Float((sin(root) * 0.6 + sin(fifth) * 0.3) * envelope * envelope) * 0.5 * level
+            }
         case .heartbeat:
             var phase = 0.0
             return samples(0.35) { time, _ in
