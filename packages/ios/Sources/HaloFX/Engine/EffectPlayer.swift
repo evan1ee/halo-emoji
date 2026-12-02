@@ -1,0 +1,97 @@
+import SwiftUI
+
+/// Plays one show of the Halo Effects Engine (D157, D158), full-screen over the timeline or inline in a card or a preview:
+/// whatever frame it is given. The engine's parts, all in this folder:
+///
+/// - `EffectRegistry`: effect ID → choreography (`Library/`), composed on an `EffectStage` into an `EffectScript`.
+/// - `EffectRenderer`: draws the script's frame at a time, in one `Canvas`.
+/// - `EffectAudioEngine`, `EffectHapticsEngine`: the script's cues as sound and buzz.
+/// - This view: builds the script off the main thread, starts the picture, sound and haptics at the same moment, and ends,
+///   stops and releases them all when the show is over or the view goes away (`onFinished` runs once in both cases).
+///
+/// Which show plays, when, and how often is decided by the app (`EffectPlaybackCoordinator` in FeatureTimeline).
+/// Cost: one `Canvas` drawn asynchronously with closed-form motion (no views or state per particle); at most
+/// `maximumDuration`; Low Power Mode thins the particles. Never hit-testable. The caller doesn't show it with Reduce Motion.
+public struct EffectPlayer: View {
+    /// How big the show is (`EffectIntensity` on the wire).
+    public enum Intensity: Sendable, Equatable, CaseIterable { case subtle, normal, epic }
+
+    nonisolated public static let maximumDuration: TimeInterval = 5
+
+    private let effect: String
+    private let seed: UInt64
+    private let intensity: Intensity
+    private let sound: Bool
+    private let haptics: Bool
+    private let onFinished: () -> Void
+    @State private var show: Show?
+
+    private struct Show {
+        let script: EffectScript
+        let start: Date
+    }
+
+    /// `effect` is an `EffectRegistry` ID (an unknown one finishes at once); `seed` and `intensity` make the show repeatable;
+    /// `sound` and `haptics` false keep it silent or still (the reader's settings, previews, tests).
+    public init(effect: String, seed: UInt64, intensity: Intensity = .normal, sound: Bool = true, haptics: Bool = true,
+                onFinished: @escaping () -> Void) {
+        self.effect = effect
+        self.seed = seed
+        self.intensity = intensity
+        self.sound = sound
+        self.haptics = haptics
+        self.onFinished = onFinished
+    }
+
+    public var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                if let show {
+                    TimelineView(.animation) { timeline in
+                        Canvas(rendersAsynchronously: true) { context, size in
+                            EffectRenderer.draw(show.script, at: timeline.date.timeIntervalSince(show.start), in: &context, size: size)
+                        }
+                    }
+                }
+            }
+            .task { await run(size: geometry.size) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func run(size: CGSize) async {
+        let effect = effect, seed = seed, intensity = intensity
+        let density = ProcessInfo.processInfo.isLowPowerModeEnabled ? 0.55 : 1
+        let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density)
+        #if os(iOS)
+        let audio = sound && !Task.isCancelled ? await EffectAudioEngine(script: script) : nil
+        let buzz = haptics && !Task.isCancelled ? EffectHapticsEngine(script: script) : nil
+        #endif
+        if !Task.isCancelled, script.duration > 0 {
+            show = Show(script: script, start: .now)
+            #if os(iOS)
+            audio?.play()
+            buzz?.play()
+            #endif
+            try? await Task.sleep(for: .seconds(script.duration))  // best-effort: a cancelled show just ends
+        }
+        onFinished()
+        #if os(iOS)
+        buzz?.stop()
+        // Let the last echo ring out after the picture ends, even though this view is going away.
+        if let audio {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                audio.stop()
+            }
+        }
+        #endif
+    }
+
+    /// Builds the script off the main thread (a few hundred particles: well under a frame, but never on the main actor).
+    @concurrent nonisolated private static func build(effect: String, seed: UInt64, size: CGSize, intensity: Intensity,
+                                                      density: Double) async -> EffectScript {
+        EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density)
+    }
+}
