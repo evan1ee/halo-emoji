@@ -21,6 +21,7 @@ public struct EffectPlayer: View {
     private let effect: String
     private let seed: UInt64
     private let intensity: Intensity
+    private let message: String?
     private let sound: Bool
     private let haptics: Bool
     private let onFinished: () -> Void
@@ -32,12 +33,14 @@ public struct EffectPlayer: View {
     }
 
     /// `effect` is an `EffectRegistry` ID (an unknown one finishes at once); `seed` and `intensity` make the show repeatable;
+    /// `message` optionally forms text on screen out of the effect's elements (nil = original show unchanged);
     /// `sound` and `haptics` false keep it silent or still (the reader's settings, previews, tests).
-    public init(effect: String, seed: UInt64, intensity: Intensity = .normal, sound: Bool = true, haptics: Bool = true,
-                onFinished: @escaping () -> Void) {
+    public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil, sound: Bool = true,
+                haptics: Bool = true, onFinished: @escaping () -> Void) {
         self.effect = effect
         self.seed = seed
         self.intensity = intensity
+        self.message = message
         self.sound = sound
         self.haptics = haptics
         self.onFinished = onFinished
@@ -61,9 +64,9 @@ public struct EffectPlayer: View {
     }
 
     private func run(size: CGSize) async {
-        let effect = effect, seed = seed, intensity = intensity
+        let effect = effect, seed = seed, intensity = intensity, message = message
         let density = ProcessInfo.processInfo.isLowPowerModeEnabled ? 0.55 : 1
-        let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density)
+        let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message)
         #if os(iOS)
         let audio = sound && !Task.isCancelled ? await EffectAudioEngine(script: script) : nil
         let buzz = haptics && !Task.isCancelled ? EffectHapticsEngine(script: script) : nil
@@ -91,7 +94,7 @@ public struct EffectPlayer: View {
 
     /// Builds the script off the main thread (a few hundred particles: well under a frame, but never on the main actor).
     @concurrent nonisolated private static func build(effect: String, seed: UInt64, size: CGSize, intensity: Intensity,
-                                                      density: Double) async -> EffectScript {
-        EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density)
+                                                      density: Double, message: String?) async -> EffectScript {
+        EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message)
     }
 }

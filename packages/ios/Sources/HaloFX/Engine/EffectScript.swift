@@ -89,9 +89,94 @@ struct EffectScript: Sendable {
         var variation: UInt64
     }
 
+    /// One element particle forming an optional message on screen (`EffectTextFormation`, Style A).
+    struct TextParticle: Sendable {
+        var shape: EffectTextFormation.Shape
+        var disperse: EffectTextFormation.Disperse
+        var color: Color
+        var origin: CGPoint
+        var target: CGPoint
+        var delay: Double
+        var assembleDuration: Double
+        var holdEnd: Double
+        var life: Double
+        var size: Double
+        var arcHeight: Double
+        var phase: Double
+        var spin: Double
+        var twinkleRate: Double
+        var disperseVelocity: CGVector
+
+        func state(at time: TimeInterval) -> (position: CGPoint, previous: CGPoint, alpha: Double, scale: Double)? {
+            let age = time - delay
+            guard age >= 0, age <= life else { return nil }
+
+            let holdLocalEnd = holdEnd - delay
+            if age < assembleDuration {
+                let u = 1 - pow(1 - age / assembleDuration, 3)
+                let prevAge = max(0, age - 0.04)
+                let pu = 1 - pow(1 - prevAge / assembleDuration, 3)
+                let arc = arcHeight > 0 ? -sin(u * .pi) * arcHeight : 0
+                let prevArc = arcHeight > 0 ? -sin(pu * .pi) * arcHeight : 0
+                let x = origin.x + (target.x - origin.x) * u
+                let y = origin.y + (target.y - origin.y) * u + arc
+                let px = origin.x + (target.x - origin.x) * pu
+                let py = origin.y + (target.y - origin.y) * pu + prevArc
+                return (CGPoint(x: x, y: y), CGPoint(x: px, y: py), min(1, age / 0.14), 0.65 + 0.35 * u)
+            } else if age < holdLocalEnd {
+                let bobAmp: Double = shape == .balloon ? 1.3 : (shape == .firefly ? 1.1 : 0.55)
+                let x = target.x + cos(time * 3.1 + phase) * bobAmp * 0.7
+                let y = target.y + sin(time * 3.6 + phase) * bobAmp
+                var alpha = 1.0
+                if shape == .spark || shape == .firefly {
+                    alpha = 0.70 + 0.30 * sin(time * twinkleRate + phase)
+                }
+                let point = CGPoint(x: x, y: y)
+                return (point, point, alpha, 1.0)
+            } else {
+                let dt = max(0, age - holdLocalEnd)
+                let pdt = max(0, dt - 0.04)
+                let disperseSpan = max(0.2, life - holdLocalEnd)
+                let prog = min(1, dt / disperseSpan)
+                let pos = dispersedPosition(dt: dt)
+                let prev = dispersedPosition(dt: pdt)
+                var alpha = max(0, 1 - pow(prog, 1.35))
+                if shape == .spark {
+                    alpha *= 0.45 + 0.55 * sin(time * 26 + phase)
+                }
+                return (pos, prev, alpha, max(0.3, 1 - prog * 0.35))
+            }
+        }
+
+        private func dispersedPosition(dt: Double) -> CGPoint {
+            switch disperse {
+            case .gravity:
+                return CGPoint(x: target.x + disperseVelocity.dx * dt * 0.65,
+                               y: target.y + disperseVelocity.dy * dt * 0.75 + 210 * dt * dt)
+            case .floatUp:
+                return CGPoint(x: target.x + disperseVelocity.dx * dt + sin(dt * 4 + phase) * 16,
+                               y: target.y + disperseVelocity.dy * dt)
+            case .windRight:
+                return CGPoint(x: target.x + disperseVelocity.dx * dt,
+                               y: target.y + disperseVelocity.dy * dt + sin(dt * 5 + phase) * 18)
+            case .flutterDown:
+                return CGPoint(x: target.x + disperseVelocity.dx * dt + sin(dt * 6 + phase) * 14,
+                               y: target.y + disperseVelocity.dy * dt + 140 * dt * dt)
+            case .crackle:
+                return CGPoint(x: target.x + disperseVelocity.dx * dt,
+                               y: target.y + disperseVelocity.dy * dt + 165 * dt * dt)
+            case .wander:
+                return CGPoint(x: target.x + disperseVelocity.dx * dt + cos(phase + dt * 2.5) * 24,
+                               y: target.y + disperseVelocity.dy * dt + sin(phase + dt * 2.1) * 24)
+            }
+        }
+    }
+
     var back: [Particle] = []
     var light: [Particle] = []
     var front: [Particle] = []
+    var textParticles: [TextParticle] = []
+    var textAdditive = false
     var flashes: [Flash] = []
     var cues: [Cue] = []
     var glyphs: [String] = []
@@ -100,14 +185,16 @@ struct EffectScript: Sendable {
     var backdropColor = Color(red: 0.02, green: 0.03, blue: 0.1)
     var duration: Double = 0
 
-    var particleCount: Int { back.count + light.count + front.count }
+    var particleCount: Int { back.count + light.count + front.count + textParticles.count }
 
     /// Empty, for the stage to fill.
     init() {}
 
     /// The show for `effect` (an `EffectRegistry` ID; an unknown one gives an empty, zero-length show). `density` below 1 thins
-    /// the particles (Low Power Mode) without changing the show's timing or sound.
-    init(effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, density: Double = 1) {
+    /// the particles (Low Power Mode) without changing the show's timing or sound. When `message` is non-empty, element particles
+    /// form the message on screen (Style A); when `message` is nil or empty, the original show is untouched.
+    init(effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, density: Double = 1,
+         message: String? = nil) {
         guard let definition = EffectRegistry.definition(effect) else { self.init(); return }
         var stage = EffectStage(seed: seed, size: size, intensity: intensity)
         definition.compose(&stage)
@@ -132,7 +219,25 @@ struct EffectScript: Sendable {
             }
             thin(&back); thin(&light); thin(&front)
         }
-        let ends = (back + light + front).map { $0.delay + $0.life } + flashes.map { $0.time + $0.life } + cues.map { $0.time + 0.6 }
+        let trimmedMessage = message?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let trimmedMessage, !trimmedMessage.isEmpty {
+            let formation = EffectTextFormation.build(
+                message: trimmedMessage,
+                effect: effect,
+                seed: seed,
+                size: size,
+                intensity: intensity,
+                density: density
+            )
+            textParticles = formation.particles
+            textAdditive = formation.additive
+            if !textParticles.isEmpty {
+                if backdrop == 0 { backdropColor = formation.backdropColor }
+                backdrop = max(backdrop, formation.minBackdrop)
+            }
+        }
+        let textEnds = textParticles.map { $0.delay + $0.life }
+        let ends = (back + light + front).map { $0.delay + $0.life } + textEnds + flashes.map { $0.time + $0.life } + cues.map { $0.time + 0.6 }
         duration = min(ends.max() ?? 0, EffectPlayer.maximumDuration)
     }
 }

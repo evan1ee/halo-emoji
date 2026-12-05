@@ -10,8 +10,12 @@ struct EffectScriptTests {
     static let phone = CGSize(width: 390, height: 844)
     static let effects = EffectRegistry.ids
     /// Effects whose show is ambient: no buzz at all.
-    static let still: Set<String> = ["snow", "cherry_blossom", "sparkles", "golden_rain", "rose_petals", "sunshine", "rain", "good_night",
-                                      "autumn_leaves", "butterflies", "fireflies", "aurora"]
+    static let still: Set<String> = [
+        "snow", "cherry_blossom", "sparkles", "golden_rain", "rose_petals", "sunshine", "rain", "good_night",
+        "autumn_leaves", "butterflies", "fireflies", "aurora",
+        "sky_lanterns", "ring_sparkle", "wind_gust", "rainbow", "cozy_steam", "sleepy_zzz",
+        "ocean_wave", "dandelion_wishes", "lucky_clovers", "holiday_lights", "crystal_aura", "get_well_soon",
+    ]
 
     func fingerprint(_ script: EffectScript) -> [Double] {
         (script.back + script.light + script.front).flatMap { [$0.origin.x, $0.origin.y, $0.velocity.dx, $0.velocity.dy, $0.delay, $0.life] }
@@ -120,4 +124,53 @@ struct EffectScriptTests {
         for (earlier, later) in zip(taps, taps.dropFirst()) { #expect(later.relativeTime - earlier.relativeTime >= 0.06) }
     }
     #endif
+
+    @Test("element-formed text: nil or blank leaves the original show untouched; text forms deterministic particles for every effect")
+    func elementFormedText() {
+        let original = EffectScript(effect: "fireworks", seed: 7, size: Self.phone)
+        let blank = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "   ")
+        #expect(blank.textParticles.isEmpty)
+        #expect(hash(original) == hash(blank))
+
+        let withEnglish = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR")
+        let repeatEnglish = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR")
+        #expect(!withEnglish.textParticles.isEmpty)
+        #expect(withEnglish.textParticles.count == repeatEnglish.textParticles.count)
+        #expect(withEnglish.duration <= EffectPlayer.maximumDuration)
+        #expect(withEnglish.textAdditive)
+
+        let withCJK = EffectScript(effect: "balloons", seed: 7, size: Self.phone, message: "新年快乐")
+        #expect(!withCJK.textParticles.isEmpty)
+        #expect(!withCJK.textAdditive)
+        #expect(withCJK.duration <= EffectPlayer.maximumDuration)
+
+        let thin = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, density: 0.55, message: "HAPPY NEW YEAR")
+        #expect(!thin.textParticles.isEmpty && thin.textParticles.count < withEnglish.textParticles.count)
+
+        for effect in Self.effects {
+            let show = EffectScript(effect: effect, seed: 3, size: Self.phone, message: "HALO")
+            #expect(!show.textParticles.isEmpty, "\(effect) forms text particles")
+            #expect(show.duration <= EffectPlayer.maximumDuration)
+        }
+    }
+
+    @Test("element-formed text: sampled glyphs are right-side up in screen coordinates")
+    func glyphOrientationIsUpright() {
+        // Capital "L" has a horizontal foot at the bottom, so its bottom half contains strictly more pixels than its top half.
+        let points = EffectTextFormation.samplePoints(
+            message: "L",
+            canvasSize: Self.phone,
+            shape: .spark,
+            seed: 1,
+            intensity: .normal,
+            density: 1
+        )
+        #expect(points.count > 20)
+        let minY = points.map(\.y).min() ?? 0
+        let maxY = points.map(\.y).max() ?? 0
+        let midY = (minY + maxY) * 0.5
+        let topHalf = points.filter { $0.y < midY }.count
+        let bottomHalf = points.filter { $0.y > midY }.count
+        #expect(bottomHalf > topHalf, "L's horizontal foot should sit at the bottom (\(bottomHalf) vs \(topHalf))")
+    }
 }
