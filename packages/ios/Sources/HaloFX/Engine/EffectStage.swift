@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What a choreography composes a show on (D158): a seeded random stream, the screen's size and scale, the intensity, and
+/// What a choreography composes a show on: a seeded random stream, the screen's size and scale, the intensity, and
 /// primitives to add particles, flashes and cues. Everything a show does goes through here, so the same seed always gives the
 /// same calls in the same order, on every device.
 ///

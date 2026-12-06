@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `fireworks` (D157): rockets with trails and drips, then 4–6 shells of seven kinds (peony, chrysanthemum, willow, ring,
+/// `fireworks`: rockets with trails and drips, then 4–6 shells of seven kinds (peony, chrysanthemum, willow, ring,
 /// palm, heart, glitter) and a three-shell finale, each with its flash, boom and crackle.
 extension EffectStage {
     // MARK: Fireworks
@@ -20,7 +20,7 @@ extension EffectStage {
 
     mutating func fireworks() {
         let base = 4 + Int(random.next() % 3)
-        // Normal keeps the D157 show exactly; subtle has fewer shells, epic one more, closer together, and a bigger finale.
+        // Normal keeps the default show; subtle has fewer shells, epic one more, closer together, and a bigger finale.
         let shells = switch intensity { case .subtle: max(2, base - 2); case .normal: base; case .epic: base + 1 }
         let spacing = intensity == .epic ? 0.85 : 1
         var times: [Double] = []

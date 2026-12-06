@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Draws one frame of a script into a `Canvas` (the engine's visual renderer, D158). Stateless: a frame is a pure function of
+/// Draws one frame of a script into a `Canvas` (the engine's visual renderer). Stateless: a frame is a pure function of
 /// the script and the time since the show started, so the picture can't drift from the sound and haptics, which were
 /// scheduled from the same script at the same moment. Layers, back to front: the veil and screen flashes, smoke and glows,
 /// added light (sparks, comets, burst flashes), then paper, emoji, balloons, snow and stars.
 ///
-/// Express (D159) adds drawn shapes so effects have their own look rather than emoji on a path: hearts with a glow, soap
+/// Express effects add drawn shapes so effects have their own look rather than emoji on a path: hearts with a glow, soap
 /// bubbles that pop, butterflies that flap, rain streaks, shock rings, comic bursts, lightning, sun rays and aurora curtains.
 enum EffectRenderer {
     static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext, size: CGSize) {
@@ -246,7 +246,7 @@ enum EffectRenderer {
         }
     }
 
-    // MARK: Express shapes (D159)
+    // MARK: Express shapes
 
     /// A heart `size` wide, its point down, centred on the origin.
     static func heartPath(_ size: Double) -> Path {

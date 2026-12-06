@@ -1,7 +1,7 @@
 #if canImport(CoreHaptics) && os(iOS)
 import CoreHaptics
 
-/// The engine's haptics (D157, D158): the buzz of a show, from the same cues as its sound: a firm tap with a short rumble for
+/// The engine's haptics: the buzz of a show, from the same cues as its sound: a firm tap with a short rumble for
 /// each boom and bang, light sharp taps for pops, a soft double beat for hearts, a feather tap for each meteor, a long soft
 /// squeeze for a hug, a crack and a long rumble for lightning, a firm clap for a high five, light boings for laughter, a full
 /// tap for a fanfare's last note. Kept sparse so it adds to the show without nagging: no two taps closer than `spacing`, at most `limit`

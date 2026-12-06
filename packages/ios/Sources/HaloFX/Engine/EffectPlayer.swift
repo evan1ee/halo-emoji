@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Plays one show of the Halo Effects Engine (D157, D158), full-screen over the timeline or inline in a card or a preview:
+/// Plays one show of the Halo Effects Engine, full-screen over the timeline or inline in a card or a preview:
 /// whatever frame it is given. The engine's parts, all in this folder:
 ///
 /// - `EffectRegistry`: effect ID → choreography (`Library/`), composed on an `EffectStage` into an `EffectScript`.

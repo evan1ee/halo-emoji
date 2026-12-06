@@ -6,7 +6,7 @@ struct EffectDefinition: Sendable {
     let compose: @Sendable (inout EffectStage) -> Void
 }
 
-/// Every effect the engine can play, by ID (Halo Effects Engine, D158). The protocol side (emoji, fallback sentence,
+/// Every effect the engine can play, by ID. The protocol side (emoji, fallback sentence,
 /// category, inline or full-screen) is `HaloDomain.EffectCatalog`; a test keeps the two lists the same.
 ///
 /// Adding an effect: write a choreography in `Library/` (an `EffectStage` extension), add one line here and a descriptor in
@@ -24,7 +24,7 @@ public enum EffectRegistry {
         .init(id: "star_shower") { $0.starShower() },
         .init(id: "cherry_blossom") { $0.cherryBlossom() },
         .init(id: "snow") { $0.snow() },
-        // Express (D159).
+        // Express effects.
         .init(id: "champagne") { $0.champagne() },
         .init(id: "golden_rain") { $0.goldenRain() },
         .init(id: "victory") { $0.victory() },

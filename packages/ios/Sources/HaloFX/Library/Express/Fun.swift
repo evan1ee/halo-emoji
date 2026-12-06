@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Express fun effects (D159): a storm of laughter, a comic BOOM and a cartoon slap.
+/// Express fun effects: a storm of laughter, a comic BOOM and a cartoon slap.
 extension EffectStage {
     /// `lol`: laughing faces bounce up from the bottom in springy arcs, spinning, each launch a little boing.
     mutating func lol() {

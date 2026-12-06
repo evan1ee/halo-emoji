@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Express nature effects (D159): autumn leaves, butterflies and fireflies.
+/// Express nature effects: autumn leaves, butterflies and fireflies.
 extension EffectStage {
     /// `autumn_leaves`: leaves in amber, rust and gold blow across the screen in gusts, tumbling end over end, a few 🍁 among them.
     mutating func autumnLeaves() {

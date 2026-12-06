@@ -2,9 +2,9 @@
 import AVFoundation
 import Foundation
 
-/// The engine's audio (D157, D158): the sound of a show, synthesised from its script's cues (no bundled audio): booms with a
+/// The engine's audio: the sound of a show, synthesised from its script's cues (no bundled audio): booms with a
 /// low thump and a rolling tail, crackle, rocket hiss and whistle, firecracker pops, confetti poppers, chimes, heartbeats,
-/// meteor rushes, wind, a hug's warm hum, thunder, fizz, claps, boings, fanfares, rain and a lullaby (D159), panned to where they happen and given a little room echo. Rendered once, off the main thread, before the show starts, then played by one
+/// meteor rushes, wind, a hug's warm hum, thunder, fizz, claps, boings, fanfares, rain and a lullaby, panned to where they happen and given a little room echo. Rendered once, off the main thread, before the show starts, then played by one
 /// `AVAudioPlayerNode` started together with the picture and the haptics.
 ///
 /// It is polite: the `.ambient` category follows the Ring/Silent switch and mixes with other audio, and nothing plays while

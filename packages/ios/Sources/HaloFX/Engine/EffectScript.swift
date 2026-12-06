@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Everything one show does, worked out once before it starts (Halo Effects Engine, D157, D158): the particles to draw, the
+/// Everything one show does, worked out once before it starts: the particles to draw, the
 /// screen flashes and veil, and the sound and haptic cues. The picture (`EffectRenderer`), the sound (`EffectAudioEngine`) and
 /// the buzz (`EffectHapticsEngine`) all read this one script, so they stay in step, and the same effect, seed and intensity
 /// give every device the same show (scaled to its screen). Pure and `Sendable`: it is built off the main thread.
@@ -17,7 +17,7 @@ struct EffectScript: Sendable {
             case confetti, glyph, balloon, flake, star
             /// Back layer: drifting smoke, soft coloured glows.
             case smoke, glow
-            /// Added with Express (D159). Front: drawn hearts, soap bubbles, butterflies, rain streaks, expanding rings, comic
+            /// Express shapes. Front: drawn hearts, soap bubbles, butterflies, rain streaks, expanding rings, comic
             /// bursts. Light: lightning bolts. Back: sun rays, aurora curtains.
             case heart, bubble, butterfly, drop, ring, burst
             case bolt
@@ -76,9 +76,9 @@ struct EffectScript: Sendable {
     struct Cue: Sendable, Equatable {
         enum Kind: Sendable, Equatable, CaseIterable {
             case launch, whistle, boom, crackle, pop, bang, cannon, chime, heartbeat, shimmer
-            /// Added with the engine (D158): a meteor's rush, a soft wind, a hug's warm squeeze.
+            /// Continuous motion cues: a meteor's rush, a soft wind, a hug's warm squeeze.
             case swoosh, breeze, squeeze
-            /// Added with Express (D159): thunder, an electric crack, champagne fizz, a clap, a cartoon boing, a brass fanfare,
+            /// Express audio cues: thunder, an electric crack, champagne fizz, a clap, a cartoon boing, a brass fanfare,
             /// rain, a music-box lullaby.
             case thunder, zap, fizz, clap, boing, fanfare, rain, lullaby
         }

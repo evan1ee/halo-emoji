@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `star_shower` (D158): the screen darkens to a night sky with twinkling stars, and meteors streak across it, each with its
+/// `star_shower`: the screen darkens to a night sky with twinkling stars, and meteors streak across it, each with its
 /// rush of air; the bigger ones leave glittering dust. Ends on a chime.
 extension EffectStage {
     static let meteorColors = [Color.white, Color(red: 0.7, green: 0.85, blue: 1), Color(red: 1, green: 0.9, blue: 0.7)]

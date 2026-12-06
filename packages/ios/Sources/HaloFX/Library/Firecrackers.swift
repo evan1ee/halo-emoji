@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `firecrackers` (D157): one or two strings of pops wandering over the lower screen, red paper and smoke, then a bang.
+/// `firecrackers`: one or two strings of pops wandering over the lower screen, red paper and smoke, then a bang.
 extension EffectStage {
     // MARK: Firecrackers
 

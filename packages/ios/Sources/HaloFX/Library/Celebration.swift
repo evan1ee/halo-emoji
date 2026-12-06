@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `celebration` (D157): confetti from two corner cannons, one centre burst, or a shower from the top, with twinkles and
+/// `celebration`: confetti from two corner cannons, one centre burst, or a shower from the top, with twinkles and
 /// a chime.
 extension EffectStage {
     // MARK: Celebration

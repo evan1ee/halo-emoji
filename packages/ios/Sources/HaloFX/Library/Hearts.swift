@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `heart` (D157): a big beating heart with sparks on its beats and emoji hearts rising around it.
+/// `heart`: a big beating heart with sparks on its beats and emoji hearts rising around it.
 extension EffectStage {
     // MARK: Hearts
 

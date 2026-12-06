@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `cherry_blossom` (D158): pink petals carried across the screen by a breeze, tumbling and fluttering, with a few whole
+/// `cherry_blossom`: pink petals carried across the screen by a breeze, tumbling and fluttering, with a few whole
 /// blossoms among them; a soft wind and a chime, no buzz.
 extension EffectStage {
     static let blossomColors = [Color(red: 1, green: 0.66, blue: 0.77), Color(red: 1, green: 0.8, blue: 0.86),

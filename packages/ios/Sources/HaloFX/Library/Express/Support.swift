@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Express support effects (D159): high five, thank you and you got this.
+/// Express support effects: high five, thank you and you got this.
 extension EffectStage {
     /// `high_five`: two hands rush in from the sides and meet in the middle with a clap, a ring of light and a spray of stars.
     mutating func highFive() {

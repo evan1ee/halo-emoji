@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Express love effects (D159): heartbeat, rose petals and love bubbles.
+/// Express love effects: heartbeat, rose petals and love bubbles.
 extension EffectStage {
     static let loveReds = [Color(red: 1, green: 0.23, blue: 0.4), Color(red: 0.95, green: 0.15, blue: 0.3), Color(red: 1, green: 0.42, blue: 0.6),
                            Color(red: 1, green: 0.6, blue: 0.75)]
@@ -85,7 +85,7 @@ extension EffectStage {
         cue(.fizz, at: 0.3, intensity: 0.4, x: width / 2)
     }
 
-    /// Upgraded `heart_rain` hearts (D159): drawn hearts of many sizes and shades, some glowing, drifting down with the emoji.
+    /// Drawn `heart_rain` hearts: drawn hearts of many sizes and shades, some glowing, drifting down with the emoji.
     mutating func drawnHeartRain() {
         for _ in 0..<count(26) {
             let size = range(12, 34) * scale

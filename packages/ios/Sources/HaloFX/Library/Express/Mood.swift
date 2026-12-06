@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Express mood effects (D159): sunshine, rainy mood, good night, fired up and mind blown.
+/// Express mood effects: sunshine, rainy mood, good night, fired up and mind blown.
 extension EffectStage {
     /// `sunshine`: the screen warms, a sun glows in the top corner with soft beams turning slowly, and motes of light drift.
     mutating func sunshine() {

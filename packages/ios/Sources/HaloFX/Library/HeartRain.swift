@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `heart_rain` (D158, drawn hearts D159): hearts of many sizes and shades, drawn and emoji, some glowing, falling and swaying
+/// `heart_rain`: hearts of many sizes and shades, drawn and emoji, some glowing, falling and swaying
 /// from the top, with a soft double heartbeat and a chime.
 extension EffectStage {
     mutating func heartRain() {

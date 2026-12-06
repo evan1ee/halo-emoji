@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `balloons` (D158): balloons float up from the bottom, swaying on their strings; some pop on the way up with a bang, a puff
+/// `balloons`: balloons float up from the bottom, swaying on their strings; some pop on the way up with a bang, a puff
 /// of paper and a tap; a little paper drifts down from the top.
 extension EffectStage {
     static let balloonColors = [Color(red: 0.95, green: 0.25, blue: 0.3), Color(red: 1, green: 0.62, blue: 0.2),

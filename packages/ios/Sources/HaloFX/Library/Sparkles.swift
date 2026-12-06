@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `sparkles` (D158), an inline effect: four-point stars twinkle over the message's own card for a moment, with a shimmer.
+/// `sparkles`, an inline effect: four-point stars twinkle over the message's own card for a moment, with a shimmer.
 /// Sizes are in points, not scaled: the card is small whatever the screen.
 extension EffectStage {
     static let sparklePalettes: [[Color]] = [

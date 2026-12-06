@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// `snow` (D158): snowflakes of every size fading in all over the top of the screen and drifting down (the bigger, the faster), a few ❄️ among them; a soft wind and
+/// `snow`: snowflakes of every size fading in all over the top of the screen and drifting down (the bigger, the faster), a few ❄️ among them; a soft wind and
 /// bells, no buzz.
 extension EffectStage {
     static let snowGlyphs = ["❄️"]  // l10n:exempt: emoji drawn as particles

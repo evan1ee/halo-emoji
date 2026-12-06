@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Express magic effects (D159): lightning and the aurora.
+/// Express magic effects: lightning and the aurora.
 extension EffectStage {
     /// A jagged bolt from `start` down to `end`, in screen points (each kink placed by the stage, so it is the same everywhere).
     mutating func boltPath(from start: CGPoint, to end: CGPoint, kinks: Int, jitter: Double) -> [CGPoint] {
