@@ -321,10 +321,11 @@ extension EffectStage {
         for _ in 0..<max(10, count(24)) {
             let x = width * range(0.15, 0.85)
             let popTime = range(0.05, 1.8)
-            front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: x, y: height + 20 * scale),
+            front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: x, y: height * 0.89),
                         velocity: CGVector(dx: range(-110, 110) * scale, dy: -height * range(0.72, 1.12)),
-                        gravity: height * 1.18, drag: 0.5, delay: popTime, life: range(1.6, 2.3),
-                        size: range(34, 58) * scale, trail: 0, spin: range(-5, 5), phase: range(0, 6.28)))
+                        gravity: height * 1.18, delay: popTime, life: range(1.6, 2.3),
+                        size: range(34, 58) * scale, trail: 0, spin: range(-5, 5), phase: range(0, 6.28),
+                        motion: .bounce(floorY: height * 0.90, restitution: 0.54)))
         }
         for _ in 0..<count(80) {
             let x = width * range(0.15, 0.85)

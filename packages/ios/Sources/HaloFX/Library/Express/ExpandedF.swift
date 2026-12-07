@@ -230,11 +230,13 @@ extension EffectStage {
                     size: 112 * scale, trail: 0, spin: 3.6, beats: [collapse]))
         for _ in 0..<count(64) {
             let angle = range(0, 2 * .pi), radius = range(110, 240) * scale
+            let life = range(0.65, 1.05)
             let start = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
-            light(.init(kind: .spark, color: pick(voidColors), origin: start,
-                        velocity: CGVector(dx: (center.x - start.x) * 1.4, dy: (center.y - start.y) * 1.4),
-                        drag: 1.1, delay: range(0, collapse - 0.1), life: range(0.65, 1.05),
-                        size: range(2, 3.8) * scale, trail: 0.08, twinkle: true))
+            light(.init(kind: .spark, color: pick(voidColors), origin: start, velocity: .zero,
+                        delay: range(0, collapse - 0.1), life: life,
+                        size: range(2, 3.8) * scale, trail: 0.08, twinkle: true, phase: angle,
+                        motion: .orbital(center: center, startRadius: radius,
+                                         radialVelocity: -radius / life, angularVelocity: range(4.2, 6.8))))
         }
         light(.init(kind: .flash, color: voidColors[1], origin: center, velocity: .zero, delay: collapse, life: 0.4, size: 210 * scale))
         front(.init(kind: .ring, color: voidColors[0], origin: center, velocity: .zero, delay: collapse, life: 0.85, size: 280 * scale))

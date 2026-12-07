@@ -525,6 +525,75 @@ enum EffectRenderer {
             drop.move(to: CGPoint(x: pos.x, y: pos.y - side * 1.5))
             drop.addLine(to: CGPoint(x: pos.x, y: pos.y + side * 1.5))
             context.stroke(drop, with: .color(particle.color.opacity(alpha)), style: StrokeStyle(lineWidth: side * 0.85, lineCap: .round))
+
+        case .crystal:
+            var local = context
+            local.translateBy(x: pos.x, y: pos.y)
+            local.opacity = alpha
+            local.rotate(by: .radians(particle.spin * 0.18 * age + particle.phase * 0.35))
+            var diamond = Path()
+            diamond.move(to: CGPoint(x: 0, y: -side * 1.15))
+            diamond.addLine(to: CGPoint(x: side * 0.68, y: 0))
+            diamond.addLine(to: CGPoint(x: 0, y: side * 1.15))
+            diamond.addLine(to: CGPoint(x: -side * 0.68, y: 0))
+            diamond.closeSubpath()
+            local.fill(diamond, with: .color(particle.color.opacity(0.88)))
+            local.stroke(diamond, with: .color(.white.opacity(0.75)), lineWidth: 0.8)
+
+        case .pixel:
+            var local = context
+            local.translateBy(x: pos.x, y: pos.y)
+            local.opacity = alpha
+            let rect = CGRect(x: -side * 0.62, y: -side * 0.62, width: side * 1.24, height: side * 1.24)
+            local.fill(Path(rect), with: .color(particle.color))
+            local.fill(Path(CGRect(x: -side * 0.3, y: -side * 0.3, width: side * 0.6, height: side * 0.32)),
+                       with: .color(.white.opacity(0.45)))
+
+        case .ember:
+            let glowRadius = side * 1.8
+            context.fill(
+                circle(pos, glowRadius),
+                with: .radialGradient(
+                    Gradient(colors: [Color.white.opacity(alpha * 0.9), particle.color.opacity(alpha * 0.55), particle.color.opacity(0)]),
+                    center: pos, startRadius: 0, endRadius: glowRadius
+                )
+            )
+            var flame = Path()
+            flame.move(to: CGPoint(x: pos.x, y: pos.y - side * 1.15))
+            flame.addQuadCurve(to: CGPoint(x: pos.x, y: pos.y + side * 0.85), control: CGPoint(x: pos.x + side * 0.72, y: pos.y + side * 0.15))
+            flame.addQuadCurve(to: CGPoint(x: pos.x, y: pos.y - side * 1.15), control: CGPoint(x: pos.x - side * 0.72, y: pos.y + side * 0.15))
+            context.fill(flame, with: .color(particle.color.opacity(alpha)))
+
+        case .wisp:
+            let radius = side * 1.55
+            context.fill(
+                circle(pos, radius),
+                with: .radialGradient(
+                    Gradient(colors: [particle.color.opacity(alpha * 0.78), particle.color.opacity(alpha * 0.28), particle.color.opacity(0)]),
+                    center: pos, startRadius: 0, endRadius: radius
+                )
+            )
+
+        case .coin:
+            var local = context
+            local.translateBy(x: pos.x, y: pos.y)
+            local.opacity = alpha
+            let flip = max(0.22, abs(cos(time * 5.5 + particle.phase)))
+            local.scaleBy(x: flip, y: 1)
+            let disc = circle(.zero, side * 0.82)
+            local.fill(disc, with: .color(particle.color))
+            local.stroke(disc, with: .color(.white.opacity(0.75)), lineWidth: 0.9)
+
+        case .wing:
+            var local = context
+            local.translateBy(x: pos.x, y: pos.y)
+            local.opacity = alpha
+            let flap = sin(time * 10 + particle.phase) * side * 0.55
+            var path = Path()
+            path.move(to: CGPoint(x: -side * 1.05, y: -flap))
+            path.addQuadCurve(to: .zero, control: CGPoint(x: -side * 0.45, y: -side * 0.65 - flap * 0.4))
+            path.addQuadCurve(to: CGPoint(x: side * 1.05, y: -flap), control: CGPoint(x: side * 0.45, y: -side * 0.65 - flap * 0.4))
+            local.stroke(path, with: .color(particle.color), style: StrokeStyle(lineWidth: max(1.3, side * 0.34), lineCap: .round, lineJoin: .round))
         }
     }
 }

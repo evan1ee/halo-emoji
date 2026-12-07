@@ -192,4 +192,109 @@ struct EffectScriptTests {
             #expect(EffectScript(effect: classic, seed: 7, size: Self.phone).shakes.isEmpty)
         }
     }
+
+    @Test("text-formation profiles: all 119 effects have explicit profiles and exercise every behavior model with finite states")
+    func textFormationBehaviorCoverage() {
+        var usedShapes = Set<EffectTextFormation.Shape>()
+        var usedSpawns = Set<EffectTextFormation.Spawn>()
+        var usedHolds = Set<EffectTextFormation.Hold>()
+        var usedDisperses = Set<EffectTextFormation.Disperse>()
+
+        for effect in Self.effects {
+            let profile = EffectTextFormation.explicitProfile(for: effect)
+            #expect(profile != nil, "\(effect) must have an explicit text-formation profile")
+            if let profile {
+                usedShapes.insert(profile.shape)
+                usedSpawns.insert(profile.spawn)
+                usedHolds.insert(profile.hold)
+                usedDisperses.insert(profile.disperse)
+            }
+        }
+
+        #expect(usedShapes == Set(EffectTextFormation.Shape.allCases))
+        #expect(usedSpawns == Set(EffectTextFormation.Spawn.allCases))
+        #expect(usedHolds == Set(EffectTextFormation.Hold.allCases))
+        #expect(usedDisperses == Set(EffectTextFormation.Disperse.allCases))
+
+        // Spot-check key thematic pairings.
+        let blackHole = EffectTextFormation.profile(for: "black_hole")
+        #expect(blackHole.spawn == .vortexIn && blackHole.hold == .vortexHum && blackHole.disperse == .implode)
+        let glitch = EffectTextFormation.profile(for: "glitch_rain")
+        #expect(glitch.shape == .pixel && glitch.spawn == .matrixDrop && glitch.hold == .glitchJitter && glitch.disperse == .glitchOut)
+        let freeze = EffectTextFormation.profile(for: "freeze")
+        #expect(freeze.shape == .crystal && freeze.spawn == .edgeFreeze && freeze.hold == .freezeLock && freeze.disperse == .shatter)
+        let steam = EffectTextFormation.profile(for: "cozy_steam")
+        #expect(steam.shape == .wisp && steam.spawn == .bottom && steam.hold == .heatRise && steam.disperse == .steamDissipate)
+
+        // Verify finite coordinates, valid alpha and positive scale across assemble, hold and disperse for every behavior.
+        let sampleEffects = [
+            "fireworks", "black_hole", "glitch_rain", "freeze", "cozy_steam",
+            "high_five", "champagne", "lol", "ocean_wave", "heartbeat",
+            "fired_up", "spooky_bats", "snow", "balloons", "butterflies",
+        ]
+        for effect in sampleEffects {
+            let script = EffectScript(effect: effect, seed: 7, size: Self.phone, message: "HALO")
+            #expect(!script.textParticles.isEmpty, "\(effect) particles")
+            for t in [0.35, 0.75, 1.8, 3.6, 4.2] {
+                for particle in script.textParticles {
+                    if let state = particle.state(at: t) {
+                        #expect(state.position.x.isFinite && state.position.y.isFinite)
+                        #expect(state.previous.x.isFinite && state.previous.y.isFinite)
+                        #expect(state.alpha >= 0 && state.alpha <= 1.0001)
+                        #expect(state.scale > 0 && state.scale.isFinite)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test("core particle motion modes: orbital spirals inward, homing lands on target, bounce never crosses floorY")
+    func coreParticleMotionModes() {
+        let blackHole = EffectScript(effect: "black_hole", seed: 7, size: Self.phone)
+        let orbitalSparks = blackHole.light.filter {
+            if case .orbital = $0.motion { return true }
+            return false
+        }
+        #expect(!orbitalSparks.isEmpty)
+        for spark in orbitalSparks {
+            if case let .orbital(center, startRadius, _, _) = spark.motion {
+                let p0 = spark.position(at: 0)
+                let pEnd = spark.position(at: spark.life)
+                #expect(abs(hypot(p0.x - center.x, p0.y - center.y) - startRadius) < 0.01)
+                #expect(hypot(pEnd.x - center.x, pEnd.y - center.y) < startRadius)
+            }
+        }
+
+        let redThread = EffectScript(effect: "red_thread", seed: 7, size: Self.phone)
+        let homingSparks = redThread.light.filter {
+            if case .homing = $0.motion { return true }
+            return false
+        }
+        #expect(!homingSparks.isEmpty)
+        for spark in homingSparks {
+            if case let .homing(target, _) = spark.motion {
+                let p0 = spark.position(at: 0)
+                let pEnd = spark.position(at: spark.life)
+                #expect(hypot(p0.x - spark.origin.x, p0.y - spark.origin.y) < 0.01)
+                #expect(hypot(pEnd.x - target.x, pEnd.y - target.y) < 0.01)
+            }
+        }
+
+        let popcorn = EffectScript(effect: "popcorn_pop", seed: 7, size: Self.phone)
+        let bouncingKernels = popcorn.front.filter {
+            if case .bounce = $0.motion { return true }
+            return false
+        }
+        #expect(!bouncingKernels.isEmpty)
+        for kernel in bouncingKernels {
+            if case let .bounce(floorY, _) = kernel.motion {
+                for step in 0...20 {
+                    let age = kernel.life * Double(step) / 20.0
+                    let pos = kernel.position(at: age)
+                    #expect(pos.x.isFinite && pos.y.isFinite)
+                    #expect(pos.y <= floorY + 0.01)
+                }
+            }
+        }
+    }
 }

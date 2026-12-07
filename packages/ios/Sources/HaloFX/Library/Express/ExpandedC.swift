@@ -62,8 +62,9 @@ extension EffectStage {
             let angle = range(0, 2 * .pi), speed = range(120, 320) * scale
             front(.init(kind: .glyph, color: .white, origin: center,
                         velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 120 * scale),
-                        gravity: height * 0.55, drag: 1.2, delay: smash + range(0, 0.12), life: range(1.6, 2.3),
-                        size: range(26, 40) * scale, trail: chance(0.5) ? 1 : 2, spin: range(-5, 5), phase: range(0, 6.28)))
+                        gravity: height * 0.85, delay: smash + range(0, 0.12), life: range(1.6, 2.3),
+                        size: range(26, 40) * scale, trail: chance(0.5) ? 1 : 2, spin: range(-5, 5), phase: range(0, 6.28),
+                        motion: .bounce(floorY: height * 0.88, restitution: 0.50)))
         }
         for _ in 0..<count(80) {
             let angle = range(0, 2 * .pi), speed = range(140, 420) * scale
@@ -231,11 +232,14 @@ extension EffectStage {
         light(.init(kind: .flash, color: crimson[0], origin: center, velocity: .zero, delay: meet, life: 0.4, size: 150 * scale))
         front(.init(kind: .ring, color: crimson[0], origin: center, velocity: .zero, delay: meet, life: 0.9, size: 220 * scale))
         for _ in 0..<count(44) {
+            let fromLeft = chance(0.5)
+            let start = CGPoint(x: fromLeft ? -range(10, 45) * scale : width + range(10, 45) * scale,
+                                y: center.y + range(-95, 95) * scale)
             light(.init(kind: .spark, color: pick(crimson),
-                        origin: CGPoint(x: width * range(0.08, 0.92), y: center.y + range(-70, 70) * scale),
-                        velocity: CGVector(dx: range(-25, 25) * scale, dy: -range(40, 110) * scale),
-                        drag: 1.0, delay: range(0.15, 2.0), life: range(0.9, 1.5),
-                        size: range(2, 3.6) * scale, trail: 0.06, twinkle: true))
+                        origin: start, velocity: .zero,
+                        delay: range(0.05, meet - 0.12), life: range(0.75, 1.25),
+                        size: range(2, 3.6) * scale, trail: 0.08, twinkle: true,
+                        motion: .homing(target: center, arcHeight: range(-55, 55) * scale)))
         }
         cue(.swoosh, at: 0.08, intensity: 0.65, x: width * 0.25)
         cue(.squeeze, at: meet, intensity: 0.8, x: center.x)

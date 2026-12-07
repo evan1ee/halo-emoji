@@ -162,11 +162,13 @@ extension EffectStage {
         for _ in 0..<count(60) {
             let angle = range(0, 2 * .pi)
             let radius = range(90, 210) * scale
+            let life = range(0.55, 0.95)
             let start = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
-            light(.init(kind: .spark, color: pick(rift), origin: start,
-                        velocity: CGVector(dx: (center.x - start.x) * 1.6, dy: (center.y - start.y) * 1.6),
-                        drag: 1.4, delay: range(0, open), life: range(0.55, 0.95),
-                        size: range(2, 3.8) * scale, trail: 0.08, twinkle: true))
+            light(.init(kind: .spark, color: pick(rift), origin: start, velocity: .zero,
+                        delay: range(0, open), life: life,
+                        size: range(2, 3.8) * scale, trail: 0.08, twinkle: true, phase: angle,
+                        motion: .orbital(center: center, startRadius: radius,
+                                         radialVelocity: -radius * 0.9 / life, angularVelocity: range(3.8, 6.2))))
         }
         light(.init(kind: .flash, color: rift[1], origin: center, velocity: .zero, delay: open, life: 0.35, size: 185 * scale))
         cue(.swoosh, at: 0.08, intensity: 0.75, x: center.x)
@@ -277,11 +279,11 @@ extension EffectStage {
         cue(.swoosh, at: 0.04, intensity: 0.7, x: width * 0.2)
         cue(.swoosh, at: 0.06, intensity: 0.7, x: width * 0.8)
         front(.init(kind: .glyph, color: .white, origin: CGPoint(x: -50 * scale, y: center.y),
-                    velocity: CGVector(dx: (center.x + 25 * scale) * 5.2, dy: 0), drag: 5.2,
-                    delay: 0, life: hit + 0.1, size: 92 * scale, trail: 0))
+                    velocity: .zero, delay: 0, life: hit + 0.1, size: 92 * scale, trail: 0,
+                    motion: .homing(target: CGPoint(x: center.x - 24 * scale, y: center.y), arcHeight: 16 * scale)))
         front(.init(kind: .glyph, color: .white, origin: CGPoint(x: width + 50 * scale, y: center.y),
-                    velocity: CGVector(dx: -(center.x + 25 * scale) * 5.2, dy: 0), drag: 5.2,
-                    delay: 0, life: hit + 0.1, size: 92 * scale, trail: 1))
+                    velocity: .zero, delay: 0, life: hit + 0.1, size: 92 * scale, trail: 1,
+                    motion: .homing(target: CGPoint(x: center.x + 24 * scale, y: center.y), arcHeight: 16 * scale)))
         front(.init(kind: .burst, color: energy[0], origin: center, velocity: .zero, delay: hit, life: 0.65,
                     size: 165 * scale, spin: 0.3, phase: range(0, 6.28)))
         front(.init(kind: .ring, color: energy[0], origin: center, velocity: .zero, delay: hit, life: 0.7, size: 230 * scale))
