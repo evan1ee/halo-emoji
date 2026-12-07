@@ -373,14 +373,17 @@ enum EffectTextFormation {
                          .init(red: 0.22, green: 0.74, blue: 0.97), .init(red: 0.98, green: 0.80, blue: 0.08)],
                 minBackdrop: 0.44, backdropColor: Color(red: 0.05, green: 0.06, blue: 0.13)
             )
-        case "heart", "heart_rain", "heartbeat", "hug", "flying_kisses", "love_letter":
+        case "heart", "heart_rain", "heartbeat", "hug", "flying_kisses", "love_letter",
+             "cupid_arrow", "blush", "red_thread",
+             "love_lock", "cuddle_bear", "starry_kiss", "forever_infinity":
             return Profile(
                 shape: .heart, spawn: .swirl, disperse: .floatUp, additive: false,
                 colors: [.init(red: 1, green: 0.18, blue: 0.39), .init(red: 1, green: 0.42, blue: 0.62),
                          .init(red: 1, green: 0.62, blue: 0.73), .init(red: 0.96, green: 0.25, blue: 0.37)],
                 minBackdrop: 0.52, backdropColor: Color(red: 0.11, green: 0.03, blue: 0.07)
             )
-        case "cherry_blossom", "flower_bouquet":
+        case "cherry_blossom", "flower_bouquet", "tropical_bloom", "zen_lotus",
+             "wedding_bells", "sakura_night", "housewarming":
             return Profile(
                 shape: .petal, spawn: .windLeft, disperse: .windRight, additive: false,
                 colors: [.init(red: 1, green: 0.72, blue: 0.84), .init(red: 1, green: 0.56, blue: 0.72),
@@ -401,20 +404,20 @@ enum EffectTextFormation {
                          .init(red: 0.96, green: 0.68, blue: 0.14), .init(red: 0.76, green: 0.32, blue: 0.10)],
                 minBackdrop: 0.48, backdropColor: Color(red: 0.09, green: 0.05, blue: 0.03)
             )
-        case "lucky_clovers", "make_it_rain":
+        case "lucky_clovers", "make_it_rain", "spring_sprout":
             return Profile(
                 shape: .leaf, spawn: .top, disperse: .flutterDown, additive: false,
                 colors: [.init(red: 0.16, green: 0.78, blue: 0.38), .init(red: 0.38, green: 0.90, blue: 0.52),
                          .init(red: 1, green: 0.86, blue: 0.32), .init(red: 0.10, green: 0.62, blue: 0.28)],
                 minBackdrop: 0.50, backdropColor: Color(red: 0.03, green: 0.09, blue: 0.05)
             )
-        case "snow", "freeze", "dandelion_wishes":
+        case "snow", "freeze", "dandelion_wishes", "brain_freeze", "alpine_gust":
             return Profile(
                 shape: .flake, spawn: .top, disperse: .windRight, additive: false,
                 colors: [.white, .init(red: 0.88, green: 0.95, blue: 1), .init(red: 0.73, green: 0.90, blue: 0.99)],
                 minBackdrop: 0.56, backdropColor: Color(red: 0.04, green: 0.08, blue: 0.16)
             )
-        case "love_bubbles", "ocean_wave":
+        case "love_bubbles", "ocean_wave", "jellyfish", "bubble_tea", "coral_reef", "duck_parade":
             return Profile(
                 shape: .bubble, spawn: .bottom, disperse: .floatUp, additive: false,
                 colors: [.init(red: 0.44, green: 0.88, blue: 0.98), .init(red: 0.70, green: 0.94, blue: 1),
@@ -429,42 +432,49 @@ enum EffectTextFormation {
                 minBackdrop: 0.48, backdropColor: Color(red: 0.04, green: 0.07, blue: 0.10)
             )
         case "star_shower", "sparkles", "good_night", "victory", "thank_you", "you_got_this",
-             "ring_sparkle", "magic_wand", "standing_ovation", "sleepy_zzz":
+             "ring_sparkle", "magic_wand", "standing_ovation", "sleepy_zzz",
+             "full_moon", "slow_dance", "chefs_kiss", "gold_star", "time_warp",
+             "crown_royalty", "first_place", "new_journey", "solar_eclipse":
             return Profile(
                 shape: .star, spawn: .swirl, disperse: .wander, additive: true,
                 colors: [.init(red: 1, green: 0.90, blue: 0.48), .init(red: 1, green: 0.78, blue: 0.22),
                          .white, .init(red: 0.76, green: 0.88, blue: 1)],
                 minBackdrop: 0.62, backdropColor: Color(red: 0.03, green: 0.04, blue: 0.12)
             )
-        case "fireflies", "sky_lanterns", "holiday_lights":
+        case "fireflies", "sky_lanterns", "holiday_lights", "diwali_lamps", "sunset_glow":
             return Profile(
                 shape: .firefly, spawn: .random, disperse: .wander, additive: true,
                 colors: [.init(red: 0.99, green: 0.94, blue: 0.54), .init(red: 0.98, green: 0.76, blue: 0.24),
                          .init(red: 1, green: 0.48, blue: 0.30), .init(red: 0.75, green: 0.95, blue: 0.46)],
                 minBackdrop: 0.64, backdropColor: Color(red: 0.03, green: 0.05, blue: 0.08)
             )
-        case "golden_rain", "champagne", "sunshine", "cozy_steam", "popcorn_pop":
+        case "golden_rain", "champagne", "sunshine", "cozy_steam", "popcorn_pop",
+             "cheers", "warm_bowl", "fist_bump", "spotlight", "pizza_party":
             return Profile(
                 shape: .spark, spawn: .top, disperse: .gravity, additive: true,
                 colors: [.init(red: 1, green: 0.86, blue: 0.38), .init(red: 0.98, green: 0.74, blue: 0.16),
                          .init(red: 1, green: 0.95, blue: 0.72), .white],
                 minBackdrop: 0.58, backdropColor: Color(red: 0.07, green: 0.05, blue: 0.02)
             )
-        case "fired_up", "boom", "mind_blown", "steam_puff", "spooky_bats":
+        case "fired_up", "boom", "mind_blown", "steam_puff", "spooky_bats",
+             "volcano", "phoenix", "red_alert", "rocket_launch", "campfire", "ribbon_cut":
             return Profile(
                 shape: .spark, spawn: .burst, disperse: .crackle, additive: true,
                 colors: [.init(red: 1, green: 0.34, blue: 0.14), .init(red: 1, green: 0.62, blue: 0.12),
                          .init(red: 1, green: 0.88, blue: 0.34), .white],
                 minBackdrop: 0.60, backdropColor: Color(red: 0.10, green: 0.03, blue: 0.02)
             )
-        case "lightning", "crystal_aura", "ghost_boo", "disco_ball":
+        case "lightning", "crystal_aura", "ghost_boo", "disco_ball",
+             "portal", "music_vibe", "mic_drop", "ninja_vanish",
+             "level_up", "spellbook", "black_hole", "prism_beam":
             return Profile(
                 shape: .spark, spawn: .burst, disperse: .crackle, additive: true,
                 colors: [.init(red: 0.66, green: 0.44, blue: 1), .init(red: 0.38, green: 0.86, blue: 1),
                          .init(red: 1, green: 0.42, blue: 0.84), .white],
                 minBackdrop: 0.66, backdropColor: Color(red: 0.03, green: 0.04, blue: 0.11)
             )
-        case "aurora", "ufo_beam", "get_well_soon", "rainbow":
+        case "aurora", "ufo_beam", "get_well_soon", "rainbow", "recharge", "glitch_rain",
+             "dragon_flight", "shield_up":
             return Profile(
                 shape: .firefly, spawn: .windLeft, disperse: .windRight, additive: true,
                 colors: [.init(red: 0.20, green: 0.92, blue: 0.72), .init(red: 0.34, green: 0.78, blue: 0.98),

@@ -1,0 +1,394 @@
+import SwiftUI
+
+/// Expanded Express Pack 2 choreographies — Nature & Seasons, Magic, and Support (12 effects).
+extension EffectStage {
+    // MARK: - Nature & Seasons (4)
+
+    /// `jellyfish`: bioluminescent jellyfish pulse upward through a deep-ocean indigo veil with trailing bubbles and cyan glows.
+    mutating func jellyfish() {
+        script.glyphs = ["🪼"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.64
+        script.backdropColor = Color(red: 0.02, green: 0.05, blue: 0.16)
+        let bio = [Color(red: 0.22, green: 0.90, blue: 1), Color(red: 0.66, green: 0.46, blue: 1),
+                   Color(red: 1, green: 0.44, blue: 0.82)]
+
+        for _ in 0..<max(6, count(12)) {
+            let x = width * range(0.1, 0.9)
+            let startY = height + range(20, 140) * scale
+            let speed = height * range(0.22, 0.34)
+            let delay = range(0, 1.2)
+            let life = range(2.6, 3.4)
+            let size = range(42, 68) * scale
+            let sway = range(12, 26) * scale
+            let swayRate = range(1.2, 2.0)
+            let phase = range(0, 6.28)
+            back(.init(kind: .glow, color: pick(bio), origin: CGPoint(x: x, y: startY),
+                       velocity: CGVector(dx: 0, dy: -speed), delay: delay, life: life,
+                       size: size * 1.4, sway: sway, swayRate: swayRate, phase: phase))
+            front(.init(kind: .glyph, color: .white, origin: CGPoint(x: x, y: startY),
+                        velocity: CGVector(dx: 0, dy: -speed), delay: delay, life: life,
+                        size: size, trail: 0, sway: sway, swayRate: swayRate, phase: phase, beats: [0.4, 1.2, 2.0]))
+        }
+        for _ in 0..<count(42) {
+            front(.init(kind: .bubble, color: pick(bio + [.white]),
+                        origin: CGPoint(x: width * range(0.08, 0.92), y: height + range(0, 60) * scale),
+                        velocity: CGVector(dx: range(-14, 14) * scale, dy: -range(90, 210) * scale),
+                        delay: range(0, 1.8), life: range(1.6, 2.5), size: range(6, 16) * scale,
+                        sway: range(6, 16) * scale, swayRate: range(2, 4), phase: range(0, 6.28)))
+        }
+        cue(.breeze, at: 0.08, intensity: 0.45, x: width * 0.5)
+        cue(.shimmer, at: 0.7, intensity: 0.55, x: width * 0.4)
+        cue(.shimmer, at: 1.7, intensity: 0.5, x: width * 0.6)
+    }
+
+    /// `tropical_bloom`: hibiscus blossoms and palm fronds sweep in on a warm island breeze with sunlit bubbles and sparkles.
+    mutating func tropicalBloom() {
+        script.glyphs = ["🌺", "🌴"]  // l10n:exempt: emoji drawn as particles
+        let island = [Color(red: 1, green: 0.28, blue: 0.52), Color(red: 1, green: 0.76, blue: 0.20),
+                      Color(red: 0.14, green: 0.84, blue: 0.78), Color(red: 0.22, green: 0.80, blue: 0.42)]
+
+        back(.init(kind: .ray, color: island[1], origin: CGPoint(x: width * 0.85, y: height * 0.08),
+                   velocity: .zero, delay: 0, life: 2.8, size: height * 0.75, trail: 8, spin: 0.06, phase: 0.4))
+        for _ in 0..<max(8, count(15)) {
+            front(.init(kind: .glyph, color: .white,
+                        origin: CGPoint(x: -40 * scale, y: height * range(0.14, 0.82)),
+                        velocity: CGVector(dx: width * range(0.38, 0.58), dy: range(-40, 40) * scale),
+                        delay: range(0, 1.1), life: range(2.0, 2.8), size: range(36, 58) * scale,
+                        trail: chance(0.75) ? 0 : 1, spin: range(-2.5, 2.5), sway: range(10, 20) * scale,
+                        swayRate: range(2, 3.5), phase: range(0, 6.28)))
+        }
+        for _ in 0..<count(38) {
+            confetti(at: CGPoint(x: -20 * scale, y: height * range(0.1, 0.85)),
+                     velocity: CGVector(dx: width * range(0.32, 0.55), dy: range(-60, 60) * scale),
+                     time: range(0, 1.3), palette: island, gravity: 70 * scale, drag: 0.7)
+        }
+        for _ in 0..<count(20) {
+            front(.init(kind: .bubble, color: island[2],
+                        origin: CGPoint(x: width * range(0.1, 0.9), y: height * range(0.5, 0.95)),
+                        velocity: CGVector(dx: range(20, 60) * scale, dy: -range(80, 160) * scale),
+                        delay: range(0.2, 1.5), life: range(1.2, 1.9), size: range(8, 16) * scale,
+                        sway: range(6, 12) * scale, swayRate: 2.5, phase: range(0, 6.28)))
+        }
+        cue(.breeze, at: 0.05, intensity: 0.55, x: width * 0.3)
+        cue(.pop, at: 0.6, intensity: 0.55, x: width * 0.5)
+        cue(.chime, at: 1.1, intensity: 0.55, x: width * 0.7)
+    }
+
+    /// `spring_sprout`: a quick spring shower falls, then fresh green sprouts, petals, and golden sunbeams rise from below.
+    mutating func springSprout() {
+        script.glyphs = ["🌱", "🌷"]  // l10n:exempt: emoji drawn as particles
+        let spring = [Color(red: 0.24, green: 0.84, blue: 0.42), Color(red: 0.62, green: 0.94, blue: 0.44),
+                      Color(red: 1, green: 0.58, blue: 0.74), Color(red: 1, green: 0.88, blue: 0.36)]
+        let bloom = 0.75
+
+        for _ in 0..<count(44) {
+            front(.init(kind: .drop, color: Color(red: 0.56, green: 0.82, blue: 1).opacity(0.75),
+                        origin: CGPoint(x: width * range(0.05, 0.95), y: -20 * scale),
+                        velocity: CGVector(dx: 25 * scale, dy: height * range(0.95, 1.3)),
+                        delay: range(0, 0.7), life: range(0.55, 0.85), size: range(1.5, 2.6) * scale, trail: 0.06))
+        }
+        back(.init(kind: .ray, color: spring[3], origin: CGPoint(x: width / 2, y: 0), velocity: .zero,
+                   delay: bloom, life: 2.6, size: height * 0.8, trail: 9, spin: 0.05, phase: 0.2))
+        for index in 0..<max(7, count(13)) {
+            let x = width * (0.1 + 0.8 * (Double(index) / Double(max(6, count(13) - 1)))) + range(-14, 14) * scale
+            front(.init(kind: .glyph, color: .white, origin: CGPoint(x: x, y: height + 30 * scale),
+                        velocity: CGVector(dx: 0, dy: -range(180, 320) * scale), drag: 2.2,
+                        delay: bloom + range(0, 0.6), life: range(2.0, 2.7), size: range(40, 62) * scale,
+                        trail: chance(0.6) ? 0 : 1, sway: range(5, 12) * scale, swayRate: 2.0, phase: range(0, 6.28)))
+        }
+        for _ in 0..<count(28) {
+            front(.init(kind: .star, color: pick(spring),
+                        origin: CGPoint(x: width * range(0.1, 0.9), y: height * range(0.3, 0.88)),
+                        velocity: CGVector(dx: 0, dy: -range(20, 60) * scale),
+                        delay: bloom + range(0.1, 1.4), life: range(0.8, 1.3),
+                        size: range(4, 9) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
+        }
+        cue(.rain, at: 0.04, intensity: 0.5, x: width * 0.5)
+        cue(.shimmer, at: bloom, intensity: 0.6, x: width * 0.5)
+        cue(.chime, at: bloom + 0.35, intensity: 0.6, x: width * 0.5)
+    }
+
+    /// `volcano`: deep rumble and screen shake as magma sparks and glowing embers erupt from below, followed by ash smoke.
+    mutating func volcano() {
+        script.glyphs = ["🌋"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.56
+        script.backdropColor = Color(red: 0.12, green: 0.03, blue: 0.02)
+        let vent = CGPoint(x: width / 2, y: height * 0.76)
+        let lava = [Color(red: 1, green: 0.24, blue: 0.08), Color(red: 1, green: 0.56, blue: 0.10),
+                    Color(red: 1, green: 0.88, blue: 0.28)]
+        let erupt = 0.32
+
+        front(.init(kind: .glyph, color: .white, origin: CGPoint(x: vent.x, y: vent.y + 10 * scale),
+                    velocity: .zero, delay: 0, life: 2.8, size: 112 * scale, trail: 0, beats: [erupt, erupt + 0.5]))
+        flash(at: erupt, color: lava[1], strength: 0.34, life: 0.3)
+        shake(at: erupt, amplitude: 15, life: 0.55, frequency: 28)
+        shake(at: erupt + 0.6, amplitude: 8, life: 0.4, frequency: 24)
+        for _ in 0..<count(28) {
+            back(.init(kind: .smoke, color: Color(white: range(0.28, 0.48)), origin: CGPoint(x: vent.x + range(-30, 30) * scale, y: vent.y - 30 * scale),
+                       velocity: CGVector(dx: range(-90, 90) * scale, dy: -range(130, 290) * scale),
+                       drag: 1.1, delay: erupt + range(0, 0.6), life: range(1.5, 2.4), size: range(48, 92) * scale))
+        }
+        for _ in 0..<count(76) {
+            let angle = range(-2.25, -0.89), speed = range(260, 660) * scale
+            light(.init(kind: .spark, color: pick(lava), origin: CGPoint(x: vent.x + range(-18, 18) * scale, y: vent.y - 25 * scale),
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        gravity: height * 0.62, drag: 0.9, delay: erupt + range(0, 0.55), life: range(1.0, 1.9),
+                        size: range(2.4, 4.8) * scale, trail: 0.08, twinkle: true))
+        }
+        cue(.boom, at: erupt, intensity: 1.0, x: vent.x)
+        cue(.crackle, at: erupt + 0.15, intensity: 0.85, x: vent.x)
+        cue(.thunder, at: erupt + 0.3, intensity: 0.75, x: vent.x)
+    }
+
+    // MARK: - Magic (4)
+
+    /// `portal`: swirling violet and cyan concentric rings and orbiting sparks spiral around a glowing rift, then burst outward.
+    mutating func portal() {
+        script.glyphs = ["🌀"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.62
+        script.backdropColor = Color(red: 0.04, green: 0.02, blue: 0.14)
+        let center = CGPoint(x: width / 2, y: height * 0.46)
+        let rift = [Color(red: 0.56, green: 0.28, blue: 1), Color(red: 0.20, green: 0.86, blue: 1),
+                    Color(red: 0.96, green: 0.36, blue: 0.88), .white]
+        let open = 0.95
+
+        back(.init(kind: .glow, color: rift[0], origin: center, velocity: .zero, delay: 0.05, life: 2.9, size: 175 * scale))
+        front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: 0.05, life: 2.6,
+                    size: 108 * scale, trail: 0, spin: 4.2, beats: [open]))
+        for index in 0..<6 {
+            front(.init(kind: .ring, color: rift[index % 3], origin: center, velocity: .zero,
+                        delay: 0.1 + Double(index) * 0.22, life: 0.95, size: (140 + Double(index) * 24) * scale))
+        }
+        for _ in 0..<count(60) {
+            let angle = range(0, 2 * .pi)
+            let radius = range(90, 210) * scale
+            let start = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
+            light(.init(kind: .spark, color: pick(rift), origin: start,
+                        velocity: CGVector(dx: (center.x - start.x) * 1.6, dy: (center.y - start.y) * 1.6),
+                        drag: 1.4, delay: range(0, open), life: range(0.55, 0.95),
+                        size: range(2, 3.8) * scale, trail: 0.08, twinkle: true))
+        }
+        light(.init(kind: .flash, color: rift[1], origin: center, velocity: .zero, delay: open, life: 0.35, size: 185 * scale))
+        cue(.swoosh, at: 0.08, intensity: 0.75, x: center.x)
+        cue(.zap, at: open, intensity: 0.85, x: center.x)
+        cue(.shimmer, at: open + 0.25, intensity: 0.65, x: center.x)
+    }
+
+    /// `phoenix`: twin fiery ribbons rise like wings from below as a phoenix ascends in a blaze of golden embers.
+    mutating func phoenix() {
+        script.glyphs = ["🐦‍🔥"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.58
+        script.backdropColor = Color(red: 0.12, green: 0.03, blue: 0.03)
+        let center = CGPoint(x: width / 2, y: height * 0.45)
+        let flame = [Color(red: 1, green: 0.30, blue: 0.10), Color(red: 1, green: 0.62, blue: 0.12),
+                     Color(red: 1, green: 0.90, blue: 0.36), .white]
+        let rise = 0.55
+
+        for index in 0..<3 {
+            back(.init(kind: .ribbon, color: flame[index], origin: CGPoint(x: center.x, y: height * 0.72),
+                       velocity: CGVector(dx: 0, dy: -height * 0.22), delay: Double(index) * 0.1, life: 2.7,
+                       size: 62 * scale, sway: 32 * scale, swayRate: 3.2, phase: Double(index) * 1.5))
+        }
+        front(.init(kind: .glyph, color: .white, origin: CGPoint(x: center.x, y: height * 0.82),
+                    velocity: CGVector(dx: 0, dy: -height * 0.38 * 2.6), drag: 2.6, delay: 0.05, life: 2.9,
+                    size: 118 * scale, trail: 0, beats: [rise, rise + 0.55]))
+        light(.init(kind: .flash, color: flame[1], origin: center, velocity: .zero, delay: rise, life: 0.4, size: 190 * scale))
+        shake(at: rise, amplitude: 10, life: 0.38, frequency: 28)
+        for _ in 0..<count(68) {
+            let angle = range(0, 2 * .pi), speed = range(100, 360) * scale
+            light(.init(kind: .spark, color: pick(flame), origin: CGPoint(x: center.x + range(-40, 40) * scale, y: center.y + range(-20, 60) * scale),
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 80 * scale),
+                        drag: 1.5, delay: rise + range(0, 0.6), life: range(0.8, 1.5),
+                        size: range(2, 4.2) * scale, trail: 0.07, twinkle: true))
+        }
+        cue(.launch, at: 0.05, intensity: 0.75, x: center.x)
+        cue(.boom, at: rise, intensity: 0.9, x: center.x)
+        cue(.shimmer, at: rise + 0.3, intensity: 0.65, x: center.x)
+    }
+
+    /// `time_warp`: golden hourglass sands cascade through center while silver time rings ripple outward in steady beats.
+    mutating func timeWarp() {
+        script.glyphs = ["⏳"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.56
+        script.backdropColor = Color(red: 0.04, green: 0.05, blue: 0.14)
+        let center = CGPoint(x: width / 2, y: height * 0.46)
+        let chrono = [Color(red: 1, green: 0.84, blue: 0.36), Color(red: 0.72, green: 0.88, blue: 1), .white]
+
+        back(.init(kind: .glow, color: chrono[0], origin: center, velocity: .zero, delay: 0.1, life: 3.1, size: 150 * scale))
+        front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: 0.05, life: 3.0,
+                    size: 108 * scale, trail: 0, spin: 1.05, beats: [0.4, 1.2, 2.0]))
+        for beat in [0.35, 1.05, 1.75] {
+            front(.init(kind: .ring, color: chrono[1], origin: center, velocity: .zero, delay: beat, life: 1.1, size: 250 * scale))
+        }
+        for _ in 0..<count(58) {
+            let x = center.x + range(-24, 24) * scale
+            light(.init(kind: .spark, color: pick(chrono), origin: CGPoint(x: x, y: center.y - 60 * scale),
+                        velocity: CGVector(dx: range(-35, 35) * scale, dy: range(80, 210) * scale),
+                        drag: 0.7, delay: range(0.1, 2.1), life: range(0.8, 1.4),
+                        size: range(1.8, 3.4) * scale, trail: 0.05, twinkle: true))
+        }
+        cue(.clink, at: 0.35, intensity: 0.7, x: center.x)
+        cue(.swoosh, at: 1.05, intensity: 0.65, x: center.x)
+        cue(.clink, at: 1.75, intensity: 0.6, x: center.x)
+        cue(.shimmer, at: 1.9, intensity: 0.5, x: center.x)
+    }
+
+    /// `glitch_rain`: vertical emerald digital rain streams down in staggered columns with brief cyan glitch flashes.
+    mutating func glitchRain() {
+        script.glyphs = ["👾"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.68
+        script.backdropColor = Color(red: 0.01, green: 0.06, blue: 0.04)
+        let center = CGPoint(x: width / 2, y: height * 0.45)
+        let matrix = [Color(red: 0.14, green: 0.96, blue: 0.46), Color(red: 0.42, green: 1, blue: 0.68),
+                      Color(red: 0.22, green: 0.92, blue: 1)]
+
+        for _ in 0..<count(74) {
+            let col = Double(Int(range(0, 12))) / 12.0
+            let x = width * (0.06 + col * 0.88)
+            front(.init(kind: .drop, color: pick(matrix), origin: CGPoint(x: x, y: -30 * scale),
+                        velocity: CGVector(dx: 0, dy: height * range(0.55, 1.05)),
+                        delay: range(0, 1.8), life: range(1.0, 1.6), size: range(2.2, 4.2) * scale, trail: 0.12))
+        }
+        for _ in 0..<count(28) {
+            light(.init(kind: .spark, color: pick(matrix),
+                        origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.1, 0.88)),
+                        velocity: .zero, delay: range(0.1, 2.2), life: range(0.35, 0.7),
+                        size: range(2.2, 4.0) * scale, twinkle: true))
+        }
+        front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: 0.25, life: 2.3,
+                    size: 98 * scale, trail: 0, sway: 12 * scale, swayRate: 18, beats: [0.5, 1.3]))
+        flash(at: 0.45, color: matrix[2], strength: 0.18, life: 0.12)
+        flash(at: 1.25, color: matrix[0], strength: 0.18, life: 0.12)
+        cue(.zap, at: 0.12, intensity: 0.7, x: width * 0.35)
+        cue(.crackle, at: 0.55, intensity: 0.65, x: width * 0.5)
+        cue(.zap, at: 1.25, intensity: 0.65, x: width * 0.65)
+    }
+
+    // MARK: - Support (4)
+
+    /// `fist_bump`: two fists rush in from left and right, collide at center with a radial shockwave, burst, sparks, and shake.
+    mutating func fistBump() {
+        script.glyphs = ["🤜", "🤛", "👊"]  // l10n:exempt: emoji drawn as particles
+        let center = CGPoint(x: width / 2, y: height * 0.46)
+        let hit = 0.44
+        let energy = [Color(red: 1, green: 0.76, blue: 0.18), Color(red: 1, green: 0.46, blue: 0.20),
+                      Color(red: 0.28, green: 0.82, blue: 1), .white]
+
+        cue(.swoosh, at: 0.04, intensity: 0.7, x: width * 0.2)
+        cue(.swoosh, at: 0.06, intensity: 0.7, x: width * 0.8)
+        front(.init(kind: .glyph, color: .white, origin: CGPoint(x: -50 * scale, y: center.y),
+                    velocity: CGVector(dx: (center.x + 25 * scale) * 5.2, dy: 0), drag: 5.2,
+                    delay: 0, life: hit + 0.1, size: 92 * scale, trail: 0))
+        front(.init(kind: .glyph, color: .white, origin: CGPoint(x: width + 50 * scale, y: center.y),
+                    velocity: CGVector(dx: -(center.x + 25 * scale) * 5.2, dy: 0), drag: 5.2,
+                    delay: 0, life: hit + 0.1, size: 92 * scale, trail: 1))
+        front(.init(kind: .burst, color: energy[0], origin: center, velocity: .zero, delay: hit, life: 0.65,
+                    size: 165 * scale, spin: 0.3, phase: range(0, 6.28)))
+        front(.init(kind: .ring, color: energy[0], origin: center, velocity: .zero, delay: hit, life: 0.7, size: 230 * scale))
+        front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: hit + 0.04, life: 1.9,
+                    size: 108 * scale, trail: 2, beats: [0.04]))
+        flash(at: hit, color: energy[0], strength: 0.3, life: 0.22)
+        shake(at: hit, amplitude: 12, life: 0.36, frequency: 32)
+        for _ in 0..<count(48) {
+            let angle = range(0, 2 * .pi), speed = range(140, 420) * scale
+            light(.init(kind: .spark, color: pick(energy), origin: center,
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        drag: 2.0, delay: hit + range(0, 0.08), life: range(0.6, 1.1),
+                        size: range(2, 4.2) * scale, trail: 0.06, twinkle: true))
+        }
+        cue(.boom, at: hit, intensity: 0.9, x: center.x)
+        cue(.clap, at: hit + 0.04, intensity: 0.85, x: center.x)
+    }
+
+    /// `rocket_launch`: smoke billows at bottom as a rocket climbs diagonally with a bright comet tail and bursts into stars.
+    mutating func rocketLaunch() {
+        script.glyphs = ["🚀"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.56
+        script.backdropColor = Color(red: 0.03, green: 0.04, blue: 0.14)
+        let pad = CGPoint(x: width * 0.22, y: height * 0.84)
+        let apex = CGPoint(x: width * 0.78, y: height * 0.20)
+        let flight = 1.25
+        let exhaust = [Color(red: 1, green: 0.64, blue: 0.16), Color(red: 1, green: 0.32, blue: 0.18),
+                       Color(red: 0.38, green: 0.86, blue: 1), .white]
+
+        shake(at: 0.08, amplitude: 8, life: 0.55, frequency: 26)
+        for _ in 0..<count(24) {
+            back(.init(kind: .smoke, color: Color(white: range(0.65, 0.9)),
+                       origin: CGPoint(x: pad.x + range(-35, 35) * scale, y: pad.y + range(-10, 25) * scale),
+                       velocity: CGVector(dx: range(-70, 70) * scale, dy: range(-20, 40) * scale),
+                       drag: 1.4, delay: range(0, 0.55), life: range(1.3, 2.1), size: range(42, 80) * scale))
+        }
+        let vx = (apex.x - pad.x) / flight
+        let vy = (apex.y - pad.y) / flight
+        front(.init(kind: .glyph, color: .white, origin: pad, velocity: CGVector(dx: vx, dy: vy),
+                    delay: 0.05, life: flight, size: 82 * scale, trail: 0))
+        light(.init(kind: .comet, color: exhaust[0], origin: pad, velocity: CGVector(dx: vx, dy: vy),
+                    delay: 0.08, life: flight, size: 5.5 * scale, trail: 0.22))
+        light(.init(kind: .flash, color: exhaust[2], origin: apex, velocity: .zero, delay: flight + 0.05, life: 0.4, size: 170 * scale))
+        for _ in 0..<count(56) {
+            let angle = range(0, 2 * .pi), speed = range(90, 340) * scale
+            light(.init(kind: .spark, color: pick(exhaust), origin: apex,
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        gravity: 160 * scale, drag: 1.6, delay: flight + 0.05 + range(0, 0.1), life: range(0.9, 1.6),
+                        size: range(2, 4) * scale, trail: 0.06, twinkle: true))
+        }
+        cue(.launch, at: 0.05, intensity: 0.9, x: pad.x)
+        cue(.whistle, at: 0.35, intensity: 0.65, x: width * 0.5)
+        cue(.boom, at: flight + 0.05, intensity: 0.9, x: apex.x)
+    }
+
+    /// `warm_bowl`: a cozy amber glow rises around a steaming noodle bowl with gentle curls of steam and floating hearts.
+    mutating func warmBowl() {
+        script.glyphs = ["🍜"]  // l10n:exempt: emoji drawn as particles
+        let center = CGPoint(x: width / 2, y: height * 0.54)
+        let cozy = [Color(red: 1, green: 0.72, blue: 0.32), Color(red: 1, green: 0.50, blue: 0.56),
+                    Color(red: 1, green: 0.92, blue: 0.76)]
+
+        back(.init(kind: .glow, color: cozy[0], origin: center, velocity: .zero, delay: 0.08, life: 3.1, size: 170 * scale))
+        front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: 0.05, life: 3.0,
+                    size: 112 * scale, trail: 0, beats: [0.4, 1.3]))
+        for _ in 0..<count(24) {
+            back(.init(kind: .smoke, color: cozy[2],
+                       origin: CGPoint(x: center.x + range(-36, 36) * scale, y: center.y - 34 * scale),
+                       velocity: CGVector(dx: range(-12, 12) * scale, dy: -range(65, 135) * scale),
+                       drag: 0.5, delay: range(0.1, 1.6), life: range(1.3, 2.0), size: range(24, 48) * scale,
+                       sway: range(10, 22) * scale, swayRate: range(1.8, 3.0), phase: range(0, 6.28)))
+        }
+        for _ in 0..<count(22) {
+            front(.init(kind: .heart, color: pick(cozy),
+                        origin: CGPoint(x: center.x + range(-70, 70) * scale, y: center.y - range(20, 60) * scale),
+                        velocity: CGVector(dx: range(-16, 16) * scale, dy: -range(55, 120) * scale),
+                        drag: 0.7, delay: range(0.25, 1.8), life: range(1.2, 1.9), size: range(12, 22) * scale,
+                        sway: range(6, 14) * scale, swayRate: range(2, 3.5), phase: range(0, 6.28)))
+        }
+        cue(.squeeze, at: 0.15, intensity: 0.7, x: center.x)
+        cue(.shimmer, at: 0.7, intensity: 0.5, x: center.x)
+    }
+
+    /// `gold_star`: an oversized gleaming gold star stamps into center with halo rays, a crisp sparkle ring, and fanfare.
+    mutating func goldStar() {
+        script.glyphs = ["⭐"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.38
+        script.backdropColor = Color(red: 0.06, green: 0.05, blue: 0.14)
+        let center = CGPoint(x: width / 2, y: height * 0.45)
+        let stamp = 0.34
+        let gold = [Color(red: 1, green: 0.86, blue: 0.22), Color(red: 1, green: 0.95, blue: 0.62), .white]
+
+        back(.init(kind: .ray, color: gold[0], origin: center, velocity: .zero, delay: stamp, life: 2.5,
+                   size: 250 * scale, trail: 12, spin: 0.35, phase: range(0, 6.28)))
+        front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: stamp - 0.04, life: 2.6,
+                    size: 124 * scale, trail: 0, spin: 0.25, beats: [0.06, 0.55]))
+        light(.init(kind: .flash, color: gold[0], origin: center, velocity: .zero, delay: stamp, life: 0.35, size: 175 * scale))
+        front(.init(kind: .ring, color: gold[0], origin: center, velocity: .zero, delay: stamp, life: 0.75, size: 220 * scale))
+        for _ in 0..<count(44) {
+            let angle = range(0, 2 * .pi), speed = range(110, 350) * scale
+            front(.init(kind: .star, color: pick(gold), origin: center,
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        drag: 1.8, delay: stamp + range(0, 0.2), life: range(0.8, 1.5),
+                        size: range(5, 11) * scale, spin: range(-4, 4), phase: range(0, 6.28)))
+        }
+        cue(.pop, at: stamp, intensity: 0.8, x: center.x)
+        cue(.clink, at: stamp + 0.08, intensity: 0.85, x: center.x)
+        cue(.fanfare, at: stamp + 0.2, intensity: 0.8, x: center.x)
+    }
+}

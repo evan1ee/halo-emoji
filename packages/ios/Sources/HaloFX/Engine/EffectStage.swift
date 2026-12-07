@@ -53,6 +53,17 @@ struct EffectStage {
         script.flashes.append(.init(time: time, color: color, strength: strength, life: life))
     }
 
+    /// A damped screen shake at `time` (amplitude in design points, scaled by screen and intensity).
+    mutating func shake(at time: Double, amplitude: Double, life: Double, frequency: Double = 28) {
+        let factor: Double = switch intensity {
+        case .subtle: 0.55
+        case .normal: 1
+        case .epic: 1.25
+        }
+        script.shakes.append(.init(time: time, amplitude: amplitude * scale * factor, life: life,
+                                   frequency: frequency, phase: range(0, 6.28)))
+    }
+
     /// One piece of paper (or a petal, `shape` 3) that tumbles and flutters as it falls.
     mutating func confetti(at origin: CGPoint, velocity: CGVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
         let shape = Double(random.next() % 6 == 0 ? 2 : random.next() % 4 == 0 ? 1 : 0)

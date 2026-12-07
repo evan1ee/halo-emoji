@@ -15,6 +15,8 @@ struct EffectScriptTests {
         "autumn_leaves", "butterflies", "fireflies", "aurora",
         "sky_lanterns", "ring_sparkle", "wind_gust", "rainbow", "cozy_steam", "sleepy_zzz",
         "ocean_wave", "dandelion_wishes", "lucky_clovers", "holiday_lights", "crystal_aura", "get_well_soon",
+        "diwali_lamps", "full_moon", "blush", "slow_dance", "zen_lotus", "sunset_glow", "jellyfish", "spring_sprout",
+        "forever_infinity", "campfire", "sakura_night", "coral_reef", "alpine_gust",
     ]
 
     func fingerprint(_ script: EffectScript) -> [Double] {
@@ -172,5 +174,22 @@ struct EffectScriptTests {
         let topHalf = points.filter { $0.y < midY }.count
         let bottomHalf = points.filter { $0.y > midY }.count
         #expect(bottomHalf > topHalf, "L's horizontal foot should sit at the bottom (\(bottomHalf) vs \(topHalf))")
+    }
+
+    @Test("screen shake: heavy impacts emit deterministic scaled shakes; golden classics stay shake-free")
+    func screenShake() {
+        for effect in ["mic_drop", "volcano", "fist_bump", "pinata", "red_alert", "slap",
+                       "drumroll", "dragon_flight", "black_hole"] {
+            let subtle = EffectScript(effect: effect, seed: 7, size: Self.phone, intensity: .subtle)
+            let normal = EffectScript(effect: effect, seed: 7, size: Self.phone, intensity: .normal)
+            let epic = EffectScript(effect: effect, seed: 7, size: Self.phone, intensity: .epic)
+            #expect(!normal.shakes.isEmpty, "\(effect) has shakes")
+            #expect(subtle.shakes[0].amplitude < normal.shakes[0].amplitude)
+            #expect(normal.shakes[0].amplitude < epic.shakes[0].amplitude)
+            #expect(normal.shakes.allSatisfy { $0.time >= 0 && $0.life > 0 && $0.time + $0.life <= normal.duration })
+        }
+        for classic in ["fireworks", "firecrackers", "celebration", "heart"] {
+            #expect(EffectScript(effect: classic, seed: 7, size: Self.phone).shakes.isEmpty)
+        }
     }
 }

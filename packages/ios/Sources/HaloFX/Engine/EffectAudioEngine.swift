@@ -314,6 +314,60 @@ final class EffectAudioEngine {
                 }
                 return Float(sum * 0.13) * level
             }
+        case .clink:
+            // A crisp glass/ceramic clink: bright inharmonic overtones with a sharp tap transient.
+            let fundamental = 2_200 + Double(noise.next() % 500)
+            return samples(0.65) { time, _ in
+                let tap = time < 0.005 ? highPass(white()) * Float(1 - time / 0.005) * 0.45 : 0
+                let attack = min(1, time / 0.002)
+                let ring1 = sin(2 * .pi * fundamental * time) * exp(-time * 8.5)
+                let ring2 = 0.55 * sin(2 * .pi * fundamental * 2.76 * time) * exp(-time * 16)
+                let ring3 = 0.25 * sin(2 * .pi * fundamental * 5.4 * time) * exp(-time * 28)
+                return (tap + Float((ring1 + ring2 + ring3) * attack) * 0.26) * level
+            }
+        case .siren:
+            // A short sweeping alert tone oscillating between two pitches.
+            var phase = 0.0
+            return samples(1.15) { time, _ in
+                let freq = 750 + 210 * sin(2 * .pi * 2.4 * time)
+                phase += 2 * .pi * freq / sampleRate
+                let envelope = min(1, time / 0.04) * min(1, max(0, (1.15 - time) / 0.18))
+                return Float((sin(phase) + 0.18 * sin(phase * 2)) * envelope) * 0.24 * level
+            }
+        case .drumroll:
+            // Rapid accelerating snare taps building tension to a peak.
+            let hitCount = 14
+            var output = [Float](repeating: 0, count: Int(1.1 * sampleRate))
+            for hit in 0..<hitCount {
+                let frac = Double(hit) / Double(hitCount - 1)
+                let startSec = 0.96 * pow(frac, 0.88)
+                let startIdx = Int(startSec * sampleRate)
+                let gain = Float(0.45 + 0.55 * frac) * level
+                let hitLen = Int(0.08 * sampleRate)
+                for offset in 0..<hitLen where startIdx + offset < output.count {
+                    let age = Double(offset) / sampleRate
+                    let snare = highPass(white()) * Float(exp(-age * 110)) * 0.55
+                    let body = Float(sin(2 * .pi * 185 * age) * exp(-age * 45)) * 0.35
+                    output[startIdx + offset] += (snare + body) * gain
+                }
+            }
+            return output
+        case .arcade:
+            // Retro 8-bit rising arpeggio (C5 -> E5 -> G5 -> C6).
+            let notes: [(start: Double, freq: Double, length: Double)] = [
+                (0.0, 523.25, 0.10), (0.095, 659.25, 0.10), (0.19, 783.99, 0.10), (0.285, 1_046.5, 0.42),
+            ]
+            return samples(0.85) { time, _ in
+                var sum = 0.0
+                for note in notes where time >= note.start {
+                    let age = time - note.start
+                    let env = min(1, age / 0.004) * (age < note.length ? 1 : exp(-(age - note.length) * 14))
+                    let sine = sin(2 * .pi * note.freq * age)
+                    let square = sine >= 0 ? 1.0 : -1.0
+                    sum += (0.62 * sine + 0.22 * square) * env
+                }
+                return Float(sum * 0.24) * level
+            }
         }
     }
 }

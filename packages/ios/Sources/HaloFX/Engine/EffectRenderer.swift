@@ -20,14 +20,28 @@ enum EffectRenderer {
             let strength = flash.strength * (1 - age / flash.life)
             context.fill(screen, with: .color(flash.color.opacity(strength)))
         }
-        for particle in script.back { drawBack(particle, at: time, in: context, width: size.width) }
-        var light = context
+        var scene = context
+        if !script.shakes.isEmpty {
+            var dx = 0.0, dy = 0.0
+            for shake in script.shakes {
+                let age = time - shake.time
+                guard age >= 0, age < shake.life else { continue }
+                let decay = pow(1 - age / shake.life, 2)
+                let amp = shake.amplitude * decay
+                let angle = age * shake.frequency * 2 * .pi + shake.phase
+                dx += cos(angle) * amp
+                dy += sin(angle * 1.37 + 1.1) * amp * 0.75
+            }
+            if dx != 0 || dy != 0 { scene.translateBy(x: dx, y: dy) }
+        }
+        for particle in script.back { drawBack(particle, at: time, in: scene, width: size.width) }
+        var light = scene
         light.blendMode = .plusLighter
         for (index, particle) in script.light.enumerated() { drawLight(particle, index: index, at: time, in: light) }
-        let glyphs = script.glyphs.map { context.resolve(Text($0).font(.system(size: 64))) }
-        for particle in script.front { drawFront(particle, glyphs: glyphs, at: time, in: context) }
+        let glyphs = script.glyphs.map { scene.resolve(Text($0).font(.system(size: 64))) }
+        for particle in script.front { drawFront(particle, glyphs: glyphs, at: time, in: scene) }
         if !script.textParticles.isEmpty {
-            var textContext = context
+            var textContext = scene
             if script.textAdditive { textContext.blendMode = .plusLighter }
             for particle in script.textParticles { drawTextParticle(particle, at: time, in: textContext) }
         }

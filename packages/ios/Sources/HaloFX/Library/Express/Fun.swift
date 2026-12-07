@@ -77,6 +77,7 @@ extension EffectStage {
         front(.init(kind: .burst, color: Color(red: 1, green: 0.9, blue: 0.2), origin: center, velocity: .zero, delay: hit, life: 0.9,
                     size: 150 * scale, spin: 0.2, phase: range(0, 6.28)))
         front(.init(kind: .ring, color: .orange, origin: center, velocity: .zero, delay: hit, life: 0.6, size: 190 * scale))
+        shake(at: hit, amplitude: 10, life: 0.32, frequency: 32)
         // Fast in (with drag it eases to a stop in the middle as it lands).
         front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: center.x + side * width * 0.9, y: center.y - 30 * scale),
                     velocity: CGVector(dx: -side * width * 0.9 * 7, dy: 30 * scale * 7), drag: 7, delay: 0.0, life: 1.5,

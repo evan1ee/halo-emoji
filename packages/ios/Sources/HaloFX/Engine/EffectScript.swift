@@ -72,6 +72,15 @@ struct EffectScript: Sendable {
         var life: Double
     }
 
+    /// A damped screen-space shake offset for heavy impacts (mic drop, volcano, fist bump, boom).
+    struct Shake: Sendable {
+        var time: Double
+        var amplitude: Double
+        var life: Double
+        var frequency: Double
+        var phase: Double
+    }
+
     /// A sound (and maybe a buzz) at `time`. `pan` is −1 (left) … 1 (right), from where it happens on screen.
     struct Cue: Sendable, Equatable {
         enum Kind: Sendable, Equatable, CaseIterable {
@@ -79,8 +88,8 @@ struct EffectScript: Sendable {
             /// Continuous motion cues: a meteor's rush, a soft wind, a hug's warm squeeze.
             case swoosh, breeze, squeeze
             /// Express audio cues: thunder, an electric crack, champagne fizz, a clap, a cartoon boing, a brass fanfare,
-            /// rain, a music-box lullaby.
-            case thunder, zap, fizz, clap, boing, fanfare, rain, lullaby
+            /// rain, a music-box lullaby, a glass clink, an alert siren sweep, a snare drumroll, and a retro arcade arpeggio.
+            case thunder, zap, fizz, clap, boing, fanfare, rain, lullaby, clink, siren, drumroll, arcade
         }
         var time: Double
         var kind: Kind
@@ -178,6 +187,7 @@ struct EffectScript: Sendable {
     var textParticles: [TextParticle] = []
     var textAdditive = false
     var flashes: [Flash] = []
+    var shakes: [Shake] = []
     var cues: [Cue] = []
     var glyphs: [String] = []
     /// A dark veil behind the show (a night sky, so light shows up in Light Mode too): its strongest opacity, 0 for none.
@@ -237,7 +247,8 @@ struct EffectScript: Sendable {
             }
         }
         let textEnds = textParticles.map { $0.delay + $0.life }
-        let ends = (back + light + front).map { $0.delay + $0.life } + textEnds + flashes.map { $0.time + $0.life } + cues.map { $0.time + 0.6 }
+        let ends = (back + light + front).map { $0.delay + $0.life } + textEnds + flashes.map { $0.time + $0.life }
+            + shakes.map { $0.time + $0.life } + cues.map { $0.time + 0.6 }
         duration = min(ends.max() ?? 0, EffectPlayer.maximumDuration)
     }
 }

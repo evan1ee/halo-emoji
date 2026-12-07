@@ -56,7 +56,10 @@ final class EffectHapticsEngine {
             case .clap: shape = (0.6 + 0.4 * cue.intensity, 0.75, 0)
             case .boing: shape = (0.2 + 0.2 * cue.intensity, 0.3, 0)
             case .fanfare: shape = (0.5 + 0.4 * cue.intensity, 0.5, 0.15)
-            case .launch, .whistle, .crackle, .chime, .shimmer, .breeze, .fizz, .rain, .lullaby: continue
+            case .clink: shape = (0.25 + 0.25 * cue.intensity, 0.92, 0)
+            case .drumroll: shape = (0.35 + 0.35 * cue.intensity, 0.8, 0.25)
+            case .arcade: shape = (0.4 + 0.35 * cue.intensity, 0.85, 0)
+            case .launch, .whistle, .crackle, .chime, .shimmer, .breeze, .fizz, .rain, .lullaby, .siren: continue
             }
             // Big moments may sit close to the previous tap; small ones keep their distance.
             guard cue.time - last >= (shape.intensity > 0.8 ? 0.06 : spacing) else { continue }
