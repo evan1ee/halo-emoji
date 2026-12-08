@@ -26,10 +26,33 @@ public struct EffectPlayer: View {
     private let haptics: Bool
     private let onFinished: () -> Void
     @State private var show: Show?
+    @State private var stageSize: StageSize?
+    @State private var finished = false
 
     private struct Show {
         let script: EffectScript
         let start: Date
+    }
+
+    /// Rounded container size that keys `.task(id:)` so a show rebuilds if layout settles after an initial transient pass
+    /// (for example inside a presenting `.sheet` + `NavigationStack`) without restarting on sub-pixel jitter.
+    struct StageSize: Equatable, Sendable {
+        let width: Int
+        let height: Int
+
+        var cgSize: CGSize { CGSize(width: width, height: height) }
+
+        /// Returns the updated stage size for `size`, ignoring degenerate pre-layout sizes (`< 2pt`) and `< 4pt` jitter.
+        static func resolved(from size: CGSize, previous: StageSize?) -> StageSize? {
+            guard size.width.isFinite, size.height.isFinite, size.width >= 2, size.height >= 2 else { return previous }
+            let candidate = StageSize(width: Int(size.width.rounded()), height: Int(size.height.rounded()))
+            if let previous,
+               abs(previous.width - candidate.width) < 4,
+               abs(previous.height - candidate.height) < 4 {
+                return previous
+            }
+            return candidate
+        }
     }
 
     /// `effect` is an `EffectRegistry` ID (an unknown one finishes at once); `seed` and `intensity` make the show repeatable;
@@ -47,8 +70,8 @@ public struct EffectPlayer: View {
     }
 
     public var body: some View {
-        GeometryReader { geometry in
-            ZStack {
+        Color.clear
+            .overlay {
                 if let show {
                     TimelineView(.animation) { timeline in
                         Canvas(rendersAsynchronously: true) { context, size in
@@ -57,10 +80,28 @@ public struct EffectPlayer: View {
                     }
                 }
             }
-            .task { await run(size: geometry.size) }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+            .onGeometryChange(for: CGSize.self) { proxy in
+                proxy.size
+            } action: { newSize in
+                let next = StageSize.resolved(from: newSize, previous: stageSize)
+                if next != stageSize {
+                    show = nil
+                    stageSize = next
+                }
+            }
+            .task(id: stageSize) {
+                guard let stageSize else { return }
+                await run(size: stageSize.cgSize)
+            }
+            .onDisappear { finishOnce() }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private func finishOnce() {
+        guard !finished else { return }
+        finished = true
+        onFinished()
     }
 
     private func run(size: CGSize) async {
@@ -79,17 +120,24 @@ public struct EffectPlayer: View {
             #endif
             try? await Task.sleep(for: .seconds(script.duration))  // best-effort: a cancelled show just ends
         }
-        onFinished()
+        let cancelled = Task.isCancelled
         #if os(iOS)
         buzz?.stop()
-        // Let the last echo ring out after the picture ends, even though this view is going away.
         if let audio {
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(600))
+            if cancelled {
                 audio.stop()
+            } else {
+                // Let the last echo ring out after the picture ends, even though this view is going away.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(600))
+                    audio.stop()
+                }
             }
         }
         #endif
+        // Only finish on natural completion here; dismissal fires `finishOnce()` via `onDisappear`, whereas a layout-size
+        // update cancels and restarts this task without ending the show.
+        if !cancelled { finishOnce() }
     }
 
     /// Builds the script off the main thread (a few hundred particles: well under a frame, but never on the main actor).

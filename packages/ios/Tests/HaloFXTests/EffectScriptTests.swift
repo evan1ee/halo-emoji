@@ -411,4 +411,32 @@ struct EffectScriptTests {
             #expect(pos.x.isFinite && pos.y.isFinite)
         }
     }
+
+    @Test("EffectPlayer.StageSize ignores degenerate sizes, absorbs sub-4pt jitter, and updates when layout settles")
+    func playerStageSizeSettlement() {
+        #expect(EffectPlayer.StageSize.resolved(from: .zero, previous: nil) == nil)
+        #expect(EffectPlayer.StageSize.resolved(from: CGSize(width: 0, height: 250), previous: nil) == nil)
+        #expect(EffectPlayer.StageSize.resolved(from: CGSize(width: 1.5, height: 250), previous: nil) == nil)
+
+        // Initial narrow transient sheet layout pass is replaced once full sheet width arrives.
+        let narrow = EffectPlayer.StageSize.resolved(from: CGSize(width: 60, height: 250), previous: nil)
+        #expect(narrow == EffectPlayer.StageSize(width: 60, height: 250))
+
+        let settled = EffectPlayer.StageSize.resolved(from: CGSize(width: 360, height: 250), previous: narrow)
+        #expect(settled == EffectPlayer.StageSize(width: 360, height: 250))
+        #expect(settled != narrow)
+
+        // Sub-4pt rounding/safe-area jitter does not trigger a show restart.
+        let jittered = EffectPlayer.StageSize.resolved(from: CGSize(width: 361.4, height: 248.8), previous: settled)
+        #expect(jittered == settled)
+
+        // Height resize (e.g. keyboard opening in EffectPicker) updates the stage size.
+        let compact = EffectPlayer.StageSize.resolved(from: CGSize(width: 360, height: 196), previous: settled)
+        #expect(compact == EffectPlayer.StageSize(width: 360, height: 196))
+
+        // At settled preview width, fireworks shells span well past the left quarter of the card.
+        let preview = EffectScript(effect: "fireworks", seed: 1, size: settled!.cgSize)
+        let maxBurstX = preview.light.filter { $0.kind == .flash }.map(\.origin.x).max() ?? 0
+        #expect(maxBurstX > 220, "Fireworks bursts should spread across the full preview width, got max x \(maxBurstX)")
+    }
 }
