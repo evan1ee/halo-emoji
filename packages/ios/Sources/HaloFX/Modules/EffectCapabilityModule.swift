@@ -66,6 +66,6 @@ struct ParticleTrack: Sendable, Equatable, CustomStringConvertible {
         let checksum = zip(xs, ys).reduce(UInt64(0xcbf2_9ce4_8422_2325)) { acc, p in
             ((acc ^ UInt64(p.0.bitPattern)) &* 0x0000_0100_0000_01B3 ^ UInt64(p.1.bitPattern)) &* 0x0000_0100_0000_01B3
         }
-        return "track(\(count)@\(step),\(String(checksum, radix: 16)))"
+        return "track(\(count)@\(step),\(String(checksum, radix: 16)))"  // l10n:exempt: diagnostic for tests and logs
     }
 }

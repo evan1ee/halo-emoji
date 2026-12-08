@@ -9,7 +9,11 @@ import SwiftUI
 /// `EffectPlayer.maximumDuration`; scale counts with `count(_:)`.
 struct EffectStage {
     var script = EffectScript()
+    /// The visual stream: every particle draw. Sound, touch and interaction draw from their own streams (`stream(_:)`), so
+    /// adding or changing them never moves a particle.
     var random: SplitMix
+    /// The show's seed (fresh per sent effect, fixed in tests).
+    let seed: UInt64
     let width: Double
     let height: Double
     /// Points per "design point": motion is designed for a 390-point-wide phone and scales with the screen.
@@ -23,6 +27,7 @@ struct EffectStage {
     init(seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, tier: EffectTier = .high) {
         self.tier = tier
         random = SplitMix(seed: seed)
+        self.seed = seed
         width = max(size.width, 1)
         height = max(size.height, 1)
         scale = min(width, height) / 390
@@ -35,6 +40,13 @@ struct EffectStage {
     mutating func range(_ low: Double, _ high: Double) -> Double { low + (high - low) * unit() }
     mutating func chance(_ probability: Double) -> Bool { unit() < probability }
     mutating func pick<T>(_ values: [T]) -> T { values[Int(random.next() % UInt64(values.count))] }
+
+    /// Independent random streams per modality ([Procedural Variation](docs/effects/experience/HALO_PROCEDURAL_VARIATION_SPECIFICATION.md)).
+    enum Stream: UInt64 { case audio = 0xA0D1, haptic = 0x4A71, interaction = 0x1A7E }
+
+    func stream(_ stream: Stream, _ index: Int = 0) -> SplitMix {
+        SplitMix(seed: EffectNoise.derive(seed, stream.rawValue &+ UInt64(index)))
+    }
 
     // MARK: Intensity
 

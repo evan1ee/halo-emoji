@@ -15,16 +15,35 @@ final class EffectAudioEngine {
 
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
+    /// Interaction sounds, on their own node so they never queue behind the show's buffer. Attached on first use.
+    private var live: AVAudioPlayerNode?
+    private let format: AVAudioFormat
+    private let space: EffectScript.AcousticSpace
+    private var observers: [any NSObjectProtocol] = []
+    /// Called once if the system takes the sound away (interruption, route change, engine reset). The show plays on silently.
+    var onStopped: (() -> Void)?
+    private(set) var isStopped = false
 
-    /// Ready to `play()`, or nil when sound shouldn't or can't play now.
-    init?(script: EffectScript) async {
+    /// Ready to `play(atHost:)`, or nil when sound shouldn't or can't play now. `gain` (0…1) is the resolved volume.
+    init?(script: EffectScript, gain: Double = 1) async {
         let session = AVAudioSession.sharedInstance()
         guard !session.isOtherAudioPlaying, session.category == .soloAmbient || session.category == .ambient else { return nil }
         do { try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers]) } catch { return nil }
         let cues = script.cues, duration = script.duration, space = script.acousticSpace
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 2) else { return nil }
+        self.format = format
+        self.space = space
         let channels = await Self.renderOffMain(cues, duration: duration, space: space)
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 2),
-              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(channels.left.count)),
+        guard let buffer = Self.buffer(channels, format: format) else { return nil }
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        engine.mainMixerNode.outputVolume = Float(min(max(gain, 0), 1))
+        guard start(buffer) else { return nil }
+        observe(session)
+    }
+
+    private static func buffer(_ channels: Channels, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(channels.left.count)),
               let data = buffer.floatChannelData
         else { return nil }
         buffer.frameLength = AVAudioFrameCount(channels.left.count)
@@ -33,22 +52,94 @@ final class EffectAudioEngine {
                 if let base = source.baseAddress { data[index].update(from: base, count: source.count) }
             }
         }
-        engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: format)
-        guard start(buffer) else { return nil }
+        return buffer
     }
 
-    /// Queues the whole show and starts the engine (synchronous, so the buffer is queued before `play()`).
+    /// Queues the whole show and starts the engine (synchronous, so the buffer is queued before `play`).
     private func start(_ buffer: AVAudioPCMBuffer) -> Bool {
         player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
         do { try engine.start() } catch { return false }
         return true
     }
 
-    func play() { player.play() }
+    /// The system can take the sound away at any moment: a call, Siri, an alarm, AirPods out, a media-services reset. The
+    /// show's sound then stops for good (no resume: a show is a few seconds long), and the picture and haptics carry on.
+    private func observe(_ session: AVAudioSession) {
+        let center = NotificationCenter.default
+        let stop: @Sendable (Notification) -> Void = { [weak self] _ in Task { @MainActor in self?.systemStopped() } }
+        observers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: session, queue: nil, using: stop),
+            center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: nil, using: stop),
+            center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil, using: stop),
+            center.addObserver(forName: AVAudioSession.routeChangeNotification, object: session, queue: nil) { note in
+                let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+                guard raw.flatMap(AVAudioSession.RouteChangeReason.init(rawValue:)) == .oldDeviceUnavailable else { return }
+                stop(note)
+            },
+        ]
+    }
+
+    private func systemStopped() {
+        guard !isStopped else { return }
+        stop()
+        onStopped?()
+    }
+
+    /// Starts so the first sample reaches the speaker at host time `host` (the experience clock's start): the output
+    /// latency is taken off, so sound lines up with the picture rather than trailing it.
+    func play(atHost host: Double) {
+        guard !isStopped else { return }
+        let latency = AVAudioSession.sharedInstance().outputLatency
+        let when = host - latency
+        if when > ExperienceClock.now() + 0.002 {
+            player.play(at: AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: when)))
+        } else {
+            player.play()
+        }
+    }
+
+    /// Starts now (callers without a shared experience clock, such as the lucky wheel).
+    func play() { play(atHost: ExperienceClock.now()) }
+
+    func pause() {
+        player.pause()
+        live?.pause()
+    }
+
+    func resume() {
+        guard !isStopped else { return }
+        player.play()
+        live?.play()
+    }
+
+    /// The resolved volume changed mid-show.
+    func setGain(_ gain: Double) { engine.mainMixerNode.outputVolume = Float(min(max(gain, 0), 1)) }
+
+    /// An interaction's sound, now: rendered off the main thread (one voice, a few ms) and played on its own node.
+    func playLive(_ cue: EffectScript.Cue) async {
+        guard !isStopped else { return }
+        let space = space, format = format
+        let channels = await Self.renderOffMain([cue], duration: 0.6, space: space)
+        guard !isStopped, let buffer = Self.buffer(channels, format: format) else { return }
+        let node: AVAudioPlayerNode
+        if let live {
+            node = live
+        } else {
+            node = AVAudioPlayerNode()
+            engine.attach(node)
+            engine.connect(node, to: engine.mainMixerNode, format: format)
+            live = node
+        }
+        node.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        node.play()
+    }
 
     func stop() {
+        isStopped = true
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
+        observers = []
         player.stop()
+        live?.stop()
         engine.stop()
     }
 
@@ -69,7 +160,8 @@ final class EffectAudioEngine {
         var right = [Float](repeating: 0, count: frames)
         for cue in cues {
             var noise = SplitMix(seed: cue.variation)
-            let voice = Self.voice(cue, noise: &noise)
+            var voice = Self.voice(cue, noise: &noise)
+            if let shape = cue.shape { voice = Self.shaped(voice, shape, from: cue.time) }
             let start = Int(cue.time * sampleRate)
             let angle = (cue.pan * 0.72 + 1) * .pi / 4
             let gainLeft = Float(cos(angle)), gainRight = Float(sin(angle))
@@ -100,6 +192,38 @@ final class EffectAudioEngine {
     }
 
     /// Tailored stereo low-passed reflections matching each effect's acoustic space.
+    /// Loops a voice until `loopUntil` (crossfading each repeat) and applies an attack/release envelope over the result.
+    nonisolated static func shaped(_ voice: [Float], _ shape: EffectScript.Cue.Shape, from start: Double) -> [Float] {
+        guard !voice.isEmpty else { return voice }
+        var out = voice
+        if let until = shape.loopUntil, until > start {
+            let total = Int((until - start) * sampleRate)
+            let fade = min(max(1, Int(shape.crossfade * sampleRate)), voice.count / 2)
+            let stride = max(1, voice.count - fade)
+            out = [Float](repeating: 0, count: max(total, voice.count))
+            var offset = 0
+            while offset < out.count {
+                for index in voice.indices where offset + index < out.count {
+                    var gain: Float = 1
+                    if offset > 0, index < fade { gain = Float(index) / Float(fade) }
+                    if offset + stride < out.count, index >= stride { gain *= Float(voice.count - index) / Float(fade) }
+                    out[offset + index] += voice[index] * gain
+                }
+                offset += stride
+            }
+            out = Array(out.prefix(total))
+        }
+        let attack = Int(max(0, shape.attack) * sampleRate), release = Int(max(0, shape.release) * sampleRate)
+        for index in out.indices {
+            var gain: Float = 1
+            if attack > 0, index < attack { gain = Float(index) / Float(attack) }
+            let left = out.count - index
+            if release > 0, left < release { gain *= Float(left) / Float(release) }
+            out[index] *= gain
+        }
+        return out
+    }
+
     nonisolated private static func echo(_ samples: inout [Float], delays: [Double], gains: [Float], damping: Float = 0.25) {
         let dry = samples
         for (delay, gain) in zip(delays, gains) {

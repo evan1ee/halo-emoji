@@ -167,7 +167,8 @@ struct EffectCinematicTests {
         let shards = stage.script.light
         #expect(shards.count == 40 && shards.allSatisfy { $0.kind == .shard })
         let ordered = shards.sorted { $0.origin.x < $1.origin.x }
-        #expect(ordered.first!.delay < ordered.last!.delay, "the left edge goes first")
+        let (left, right) = (try #require(ordered.first), try #require(ordered.last))
+        #expect(left.delay < right.delay, "the left edge goes first")
         #expect(shards.allSatisfy { $0.delay >= 0.5 && $0.delay <= 1.5 })
         #expect(shards.allSatisfy { if case .track = $0.motion { true } else { false } })
     }
@@ -309,7 +310,7 @@ struct EffectCinematicTests {
         let portal = Self.book[0]
         let checks: [(String, String)] = [
             (portal.replacingOccurrences(of: #""schema": 2"#, with: #""schema": 1"#), "cinematic keys need schema 2"),
-            (portal.replacingOccurrences(of: #""schema": 2"#, with: #""schema": 3"#), "newer"),
+            (portal.replacingOccurrences(of: #""schema": 2"#, with: #""schema": 4"#), "newer"),
             (portal.replacingOccurrences(of: #"{"at": "flare"}"#, with: #"{"at": "flair"}"#), "flair"),
             (portal.replacingOccurrences(of: #""ref": "portal""#, with: #""ref": "portl""#), "portl"),
         ]

@@ -70,14 +70,27 @@ enum EffectRenderer {
             if dx != 0 || dy != 0 { scene.translateBy(x: dx, y: dy) }
         }
         let env = FrameEnv(lightMode: lightMode, lights: script.lights, time: time)
-        for particle in script.back { drawBack(particle, at: time, in: scene, width: size.width, env: env) }
+        // Temporal variation: soft kinds breathe with coherent noise of show time (zero cost when the instance has none).
+        let variation = script.variation
+        let breathes = variation.flicker > 0
+        func organic(_ particle: EffectScript.Particle, _ index: Int) -> EffectScript.Particle {
+            guard breathes, EffectScript.breathing.contains(particle.kind) else { return particle }
+            var copy = particle
+            copy.size *= 1 + variation.temporal(at: time, index: index)
+            return copy
+        }
+        for (index, particle) in script.back.enumerated() {
+            drawBack(organic(particle, index), at: time, in: scene, width: size.width, env: env)
+        }
         var light = scene
         light.blendMode = .plusLighter
         for (index, particle) in script.light.enumerated() {
-            drawLight(particle, index: index, at: time, in: light, width: size.width, env: env)
+            drawLight(organic(particle, 10_000 + index), index: index, at: time, in: light, width: size.width, env: env)
         }
         let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
-        for particle in script.front { drawFront(particle, glyphs: glyphs, at: time, in: scene, env: env) }
+        for (index, particle) in script.front.enumerated() {
+            drawFront(organic(particle, 20_000 + index), glyphs: glyphs, at: time, in: scene, env: env)
+        }
         for vignette in script.vignettes {
             let age = time - vignette.time
             guard age >= 0, age < vignette.life else { continue }

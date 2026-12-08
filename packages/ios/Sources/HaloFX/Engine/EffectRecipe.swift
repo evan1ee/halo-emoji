@@ -38,9 +38,21 @@ struct EffectRecipe: Decodable, Sendable {
     var environment: [EnvironmentModule.Block]?
     /// Light & Surface passes.
     var passes: [EffectPassSpec]?
+    // Schema 3, the experience layer (`EffectRecipe+Experience.swift`).
+    var name: String?
+    var version: Int?
+    var category: String?
+    var summary: String?
+    var loop: String?
+    var audio: AudioSpec?
+    var haptic: HapticSpec?
+    var interaction: [InteractionSpec]?
+    var variation: VariationSpec?
+    var quality: QualitySpec?
+    var requires: Requires?
 
-    /// The newest recipe format this interpreter plays.
-    static let supportedSchema = 2
+    /// The newest recipe format this interpreter plays (3 adds the experience layer).
+    static let supportedSchema = 3
 
     struct Backdrop: Decodable, Sendable {
         let opacity: Double
@@ -124,7 +136,7 @@ struct EffectRecipe: Decodable, Sendable {
         let kind: String
         /// `back`, `light` or `front`.
         let layer: String
-        let count: Double
+        var count: Double
         /// When true, `count` is exact; otherwise it scales with intensity.
         var fixed: Bool?
         let colors: [RGB]
@@ -277,6 +289,7 @@ struct EffectRecipe: Decodable, Sendable {
                 for label in param.problems(line, named: named) { found.append("pass \(index) names unknown \(label)") }  // l10n:exempt: recipe diagnostic for tests
             }
         }
+        found += experienceProblems(line)
         for (index, block) in (environment ?? []).enumerated() where block.kind == .accumulate && block.layer == nil {
             found.append("environment \(index) accumulate needs a layer")  // l10n:exempt: recipe diagnostic for tests
         }
@@ -383,6 +396,7 @@ extension EffectStage {
             self.haptic(kind, at: haptic.t, intensity: haptic.intensity, sharpness: haptic.sharpness ?? 0.5,
                         duration: haptic.duration ?? 0.08)
         }
+        performExperience(recipe)
     }
 
     mutating func perform(layer: EffectRecipe.Layer) {

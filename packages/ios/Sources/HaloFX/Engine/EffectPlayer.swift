@@ -22,19 +22,24 @@ public struct EffectPlayer: View {
     private let seed: UInt64
     private let intensity: Intensity
     private let message: String?
-    private let sound: Bool
-    private let haptics: Bool
+    private let preferences: EffectSensoryPreferences
+    private let interactive: Bool
     private let onFinished: () -> Void
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.effectScreenPassSource) private var screenPasses
-    @State private var show: Show?
+    @State private var session = ExperienceSession()
     @State private var stageSize: StageSize?
     @State private var finished = false
+    @State private var press: Press?
 
-    private struct Show {
-        let script: EffectScript
+    /// A finger on an interactive experience: where and when it went down, and when the last drag response was made.
+    private struct Press {
         let start: Date
-        let size: CGSize
+        let location: CGPoint
+        var lastDrag: Date?
+        var dragged = false
     }
 
     /// Rounded container size that keys `.task(id:)` so a show rebuilds if layout settles after an initial transient pass
@@ -63,26 +68,50 @@ public struct EffectPlayer: View {
     /// `sound` and `haptics` false keep it silent or still (the reader's settings, previews, tests).
     public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil, sound: Bool = true,
                 haptics: Bool = true, onFinished: @escaping () -> Void) {
+        self.init(effect: effect, seed: seed, intensity: intensity, message: message,
+                  preferences: EffectSensoryPreferences(sound: sound, haptics: haptics), onFinished: onFinished)
+    }
+
+    /// The full form: the reader's sensory `preferences` (each modality independent; see `EffectSensoryPreferences`), and
+    /// `interactive` to let gestures reach an experience that defines interactions (otherwise touches pass through).
+    public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil,
+                preferences: EffectSensoryPreferences, interactive: Bool = false, onFinished: @escaping () -> Void) {
         self.effect = effect
         self.seed = seed
         self.intensity = intensity
         self.message = message
-        self.sound = sound
-        self.haptics = haptics
+        self.preferences = preferences
+        self.interactive = interactive
         self.onFinished = onFinished
     }
 
     public var body: some View {
+        let accepting = interactive && session.show.map { !$0.script.interactions.isEmpty } == true
         Color.clear
             .overlay {
-                if let show {
-                    TimelineView(.animation) { timeline in
-                        // Script time: the show's clock through its timeline's remap (identity unless remapped).
-                        let t = show.script.timeline.scriptTime(at: timeline.date.timeIntervalSince(show.start))
-                        EffectPassLayer(passes: show.script.passes, time: t, size: show.size) {
-                            Canvas(rendersAsynchronously: true) { context, size in
-                                EffectRenderer.draw(show.script, at: t, in: &context, size: size, lightMode: colorScheme == .light)
+                if let show = session.show, let visual = session.visual {
+                    TimelineView(AnimationTimelineSchedule(paused: session.isPaused)) { _ in
+                        let showTime = session.clock.showTime()
+                        switch visual {
+                        case .full:
+                            // Script time: the show's clock through its timeline's remap (identity unless remapped).
+                            let t = show.script.timeline.scriptTime(at: showTime)
+                            EffectPassLayer(passes: show.script.passes, time: t, size: show.size) {
+                                Canvas(rendersAsynchronously: true) { context, size in
+                                    let light = colorScheme == .light
+                                    EffectRenderer.draw(show.script, at: t, in: &context, size: size, lightMode: light)
+                                    for response in session.responses {
+                                        EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size,
+                                                            lightMode: light)
+                                    }
+                                }
                             }
+                        case .reduced:
+                            Canvas(rendersAsynchronously: true) { context, size in
+                                EffectRenderer.draw(show.poster, at: show.posterTime, in: &context, size: size,
+                                                    lightMode: colorScheme == .light)
+                            }
+                            .opacity(ExperienceSession.stillOpacity(at: showTime, duration: show.script.duration))
                         }
                     }
                 }
@@ -92,70 +121,71 @@ public struct EffectPlayer: View {
             } action: { newSize in
                 let next = StageSize.resolved(from: newSize, previous: stageSize)
                 if next != stageSize {
-                    show = nil
+                    session = ExperienceSession()
                     stageSize = next
                 }
             }
             .task(id: stageSize) {
                 guard let stageSize else { return }
-                await run(size: stageSize.cgSize)
+                let completed = await session.run(effect: effect, seed: seed, intensity: intensity, message: message,
+                                                  size: stageSize.cgSize, preferences: preferences,
+                                                  system: .current(reduceMotion: reduceMotion), screenPasses: screenPasses)
+                // Only finish on natural completion here; dismissal fires `finishOnce()` via `onDisappear`, whereas a
+                // layout-size update cancels and restarts this task without ending the show.
+                if completed { finishOnce() }
             }
+            .onChange(of: preferences) { _, value in
+                session.update(preferences: value, system: .current(reduceMotion: reduceMotion))
+            }
+            .onChange(of: reduceMotion) { _, value in
+                session.update(preferences: preferences, system: .current(reduceMotion: value))
+            }
+            .onChange(of: scenePhase) { _, phase in
+                // Control Center or a system alert over the app: every modality holds on the shared clock.
+                if phase == .active { session.resume() } else { session.pause() }
+            }
+            .gesture(interaction, isEnabled: accepting)
             .onDisappear { finishOnce() }
-            .allowsHitTesting(false)
+            .allowsHitTesting(accepting)
             .accessibilityHidden(true)
+    }
+
+    /// One drag recogniser reads all three gestures: a short still press is a tap, a long still press a long press (its
+    /// length the strength), and movement a drag (responses every 60 ms along the path, speed the strength).
+    private var interaction: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                let now = Date.now
+                guard var current = press else {
+                    press = Press(start: now, location: value.startLocation)
+                    return
+                }
+                let moved = hypot(value.translation.width, value.translation.height)
+                if moved > 10 {
+                    current.dragged = true
+                    if now.timeIntervalSince(current.lastDrag ?? .distantPast) > 0.06 {
+                        let speed = hypot(value.velocity.width, value.velocity.height)
+                        session.interact(.drag, at: value.location, strength: min(1, speed / 1500))
+                        current.lastDrag = now
+                    }
+                }
+                press = current
+            }
+            .onEnded { value in
+                defer { press = nil }
+                guard let current = press, !current.dragged else { return }
+                let held = Date.now.timeIntervalSince(current.start)
+                if held >= 0.35 {
+                    session.interact(.longPress, at: value.location, strength: min(1, held / 1.2))
+                } else {
+                    session.interact(.tap, at: value.location, strength: 0.6)
+                }
+            }
     }
 
     private func finishOnce() {
         guard !finished else { return }
         finished = true
         onFinished()
-    }
-
-    private func run(size: CGSize) async {
-        let effect = effect, seed = seed, intensity = intensity, message = message
-        let density = ProcessInfo.processInfo.isLowPowerModeEnabled ? 0.55 : 1
-        // Critical heat plays no show, as with Reduce Motion; otherwise the tier comes from the device and its state.
-        guard let tier = EffectQuality.tier(for: .current) else { finishOnce(); return }
-        let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
-                                      tier: tier)
-        #if os(iOS)
-        let audio = sound && !Task.isCancelled ? await EffectAudioEngine(script: script) : nil
-        let buzz = haptics && !Task.isCancelled ? EffectHapticsEngine(script: script) : nil
-        #endif
-        if !Task.isCancelled, script.duration > 0 {
-            let start = Date.now
-            show = Show(script: script, start: start, size: size)
-            screenPasses?.publish(script, start: start)
-            #if os(iOS)
-            audio?.play()
-            buzz?.play()
-            #endif
-            try? await Task.sleep(for: .seconds(script.duration))  // best-effort: a cancelled show just ends
-        }
-        let cancelled = Task.isCancelled
-        screenPasses?.clear()
-        #if os(iOS)
-        buzz?.stop()
-        if let audio {
-            if cancelled {
-                audio.stop()
-            } else {
-                // Let the last echo ring out after the picture ends, even though this view is going away.
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(600))
-                    audio.stop()
-                }
-            }
-        }
-        #endif
-        // Only finish on natural completion here; dismissal fires `finishOnce()` via `onDisappear`, whereas a layout-size
-        // update cancels and restarts this task without ending the show.
-        if !cancelled { finishOnce() }
-    }
-
-    /// Builds the script off the main thread (a few hundred particles: well under a frame, but never on the main actor).
-    @concurrent nonisolated private static func build(effect: String, seed: UInt64, size: CGSize, intensity: Intensity,
-                                                      density: Double, message: String?, tier: EffectTier) async -> EffectScript {
-        EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message, tier: tier)
     }
 }

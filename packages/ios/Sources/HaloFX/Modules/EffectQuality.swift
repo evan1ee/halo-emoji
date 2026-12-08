@@ -1,7 +1,4 @@
 import Foundation
-#if canImport(Metal)
-import Metal
-#endif
 
 /// Quality tiers ([iOS Rendering Strategy §3](docs/effects/cinematic/HALO_IOS_CINEMATIC_RENDERING_STRATEGY.md)). A tier is
 /// resolved once per show, from the device and its state, and stored in the script, so a show never changes tier mid-play.
@@ -61,15 +58,8 @@ public struct EffectDeviceFacts: Sendable, Equatable {
         return Self(gpuFamily: Self.detectedGPUFamily, thermal: thermal, lowPower: info.isLowPowerModeEnabled)
     }
 
-    private static let detectedGPUFamily: Int = {
-        #if canImport(Metal)
-        guard let device = MTLCreateSystemDefaultDevice() else { return 0 }
-        let families: [(MTLGPUFamily, Int)] = [(.apple9, 9), (.apple8, 8), (.apple7, 7), (.apple6, 6)]
-        return families.first { device.supportsFamily($0.0) }?.1 ?? 0
-        #else
-        return 0
-        #endif
-    }()
+    /// From the shared Metal context, so the effects system has one device ([GPU architecture](docs/effects/gpu/HALO_GPU_SHARED_METAL_RESOURCE_ARCHITECTURE.md)).
+    private static var detectedGPUFamily: Int { EffectGPU.shared?.gpuFamily ?? 0 }
 }
 
 enum EffectQuality {

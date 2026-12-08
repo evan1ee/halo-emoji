@@ -64,9 +64,9 @@ struct EffectBudget: Sendable {
         case particles(Int, limit: Int), softFill(Double, limit: Double), trackSamples(Int, limit: Int)
         var description: String {
             switch self {
-            case let .particles(n, limit): "\(n) live particles (limit \(limit))"
-            case let .softFill(a, limit): String(format: "%.1f screens of soft fill (limit %.1f)", a, limit)
-            case let .trackSamples(n, limit): "\(n) track samples (limit \(limit))"
+            case let .particles(n, limit): "\(n) live particles (limit \(limit))"  // l10n:exempt: diagnostic for tests and logs
+            case let .softFill(a, limit): String(format: "%.1f screens of soft fill (limit %.1f)", a, limit)  // l10n:exempt: diagnostic for tests and logs
+            case let .trackSamples(n, limit): "\(n) track samples (limit \(limit))"  // l10n:exempt: diagnostic for tests and logs
             }
         }
     }

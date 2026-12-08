@@ -295,6 +295,16 @@ struct EffectScript: Sendable {
         var pan: Double
         var variation: UInt64
         var pitch: Double = 1.0
+        /// Optional shaping (schema 3): an envelope and a loop. nil plays the voice as synthesised.
+        var shape: Shape?
+
+        struct Shape: Sendable, Equatable {
+            var attack: Double = 0
+            var release: Double = 0
+            /// Repeat the voice until this show time, crossfading each repeat over `crossfade` seconds.
+            var loopUntil: Double?
+            var crossfade: Double = 0.02
+        }
     }
 
     /// One element particle forming an optional message on screen (`EffectTextFormation`, Style A).
@@ -534,6 +544,14 @@ struct EffectScript: Sendable {
     var passes: [EffectPass] = []
     /// The quality tier the show was built for.
     var tier: EffectTier = .high
+    /// Experience layer (schema 3): what a gesture does, the Reduce Motion still, the recipe's own mix.
+    var interactions: [EffectInteraction] = []
+    var posterTime: Double?
+    var defaults = ExperienceDefaults()
+    /// The show's seed (interaction responses derive theirs from it).
+    var seed: UInt64 = 0
+    /// The instance's variation, applied at creation; the renderer reads its temporal part each frame.
+    var variation = EffectVariation.neutral
 
     var particleCount: Int { back.count + light.count + front.count + textParticles.count }
 
@@ -544,19 +562,22 @@ struct EffectScript: Sendable {
     /// the particles (Low Power Mode) without changing the show's timing or sound. When `message` is non-empty, element particles
     /// form the message on screen (Style A); when `message` is nil or empty, the original show is untouched.
     init(effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, density: Double = 1,
-         message: String? = nil, tier: EffectTier = .high) {
+         message: String? = nil, tier: EffectTier = .high, variation: EffectVariation = .neutral) {
         guard let definition = EffectRegistry.definition(effect) else { self.init(); return }
         var stage = EffectStage(seed: seed, size: size, intensity: intensity, tier: tier)
         definition.compose(&stage)
         self.init(composed: stage.script, effect: effect, seed: seed, size: size, intensity: intensity, density: density,
-                  message: message, tier: tier)
+                  message: message, tier: tier, variation: variation)
     }
 
     /// Finishes a composed script: sorts cues, fits lives into the show, thins for Low Power, forms the message, fits passes
     /// to the tier and measures the duration. Shared by registry effects and test-only recipe books.
     init(composed: EffectScript, effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal,
-         density: Double = 1, message: String? = nil, tier: EffectTier = .high) {
+         density: Double = 1, message: String? = nil, tier: EffectTier = .high, variation: EffectVariation = .neutral) {
         self = composed
+        self.seed = seed
+        // The instance's variation goes on before anything is fitted or thinned, so every later step sees the final show.
+        apply(variation, scale: min(size.width, size.height) / 390)
         fitPasses(to: tier)
         cues.sort { $0.time < $1.time }
         haptics.sort { $0.time < $1.time }

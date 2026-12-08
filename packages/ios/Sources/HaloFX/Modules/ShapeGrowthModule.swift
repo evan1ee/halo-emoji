@@ -128,14 +128,11 @@ enum ShapeGrowthModule: EffectCapabilityModule {
             let sweepLength = max(1e-6, hypot(sweep.dx, sweep.dy))
             let release = block.release.map { stage.time($0) } ?? delay
             let span = block.releaseSpan ?? 0.6
-            // Sites on a jittered sunflower spiral fill the disc evenly; each site's cell area is the disc's share.
+            // Sites from the shared seeded distribution (a jittered sunflower: even, never a grid); each cell is the disc's share.
             let cellSize = sqrt(Double.pi * r * r / Double(cells))
             let field = block.then.map { FlowFieldModule.Field($0, stage: stage, seed: rng.next()) }
-            for k in 0..<cells {
-                let rr = r * sqrt((Double(k) + 0.5) / Double(cells))
-                let theta = Double(k) * 2.39996 + unit() * 0.4
-                let site = CGPoint(x: c.x + cos(theta) * rr + (unit() - 0.5) * cellSize * 0.3,
-                                   y: c.y + sin(theta) * rr + (unit() - 0.5) * cellSize * 0.3)
+            let sites = EffectDistribution.disc(count: cells, center: c, radius: r, unit: unit)
+            for (k, site) in sites.enumerated() {
                 let along = ((site.x - c.x) * sweep.dx + (site.y - c.y) * sweep.dy) / (sweepLength * r)  // −1…1
                 let outward = CGVector(dx: (site.x - c.x) / max(r, 1), dy: (site.y - c.y) / max(r, 1))
                 var particle = EffectScript.Particle(

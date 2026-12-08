@@ -12,27 +12,71 @@ final class EffectHapticsEngine {
     nonisolated static let limit = 28
 
     private let engine: CHHapticEngine
-    private let player: CHHapticPatternPlayer
+    private let player: any CHHapticAdvancedPatternPlayer
+    private let scale: Float
+    /// Called once if the haptic server stops or resets mid-show. The pattern is dropped (no resume); the rest plays on.
+    var onStopped: (() -> Void)?
+    private(set) var isStopped = false
 
-    /// Ready to `play()`, or nil without haptic hardware (the simulator, iPad) or when the pattern is empty.
-    init?(script: EffectScript) {
+    /// Ready to `play(atHost:)`, or nil without haptic hardware (the simulator, iPad) or when the pattern is empty.
+    /// `scale` (0…1) is the resolved haptic intensity, applied to every event's intensity.
+    init?(script: EffectScript, scale: Double = 1) {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return nil }
-        let (events, curves) = Self.patternComponents(for: script)
-        guard !events.isEmpty,
+        let scale = Float(min(max(scale, 0), 1))
+        let (events, curves) = Self.patternComponents(for: script, scale: scale)
+        guard scale > 0, !events.isEmpty,
               let engine = try? CHHapticEngine(),
               let pattern = try? CHHapticPattern(events: events, parameterCurves: curves),
-              let player = try? engine.makePlayer(with: pattern)
+              let player = try? engine.makeAdvancedPlayer(with: pattern)
         else { return nil }
         engine.isAutoShutdownEnabled = true
         engine.playsHapticsOnly = true
         do { try engine.start() } catch { return nil }
         self.engine = engine
         self.player = player
+        self.scale = scale
+        engine.stoppedHandler = { [weak self] _ in Task { @MainActor in self?.systemStopped() } }
+        engine.resetHandler = { [weak self] in Task { @MainActor in self?.systemStopped() } }
     }
 
-    func play() { try? player.start(atTime: CHHapticTimeImmediate) }
+    private func systemStopped() {
+        guard !isStopped else { return }
+        isStopped = true
+        onStopped?()
+    }
+
+    /// Starts so the first event lands at host time `host` (the experience clock's start).
+    func play(atHost host: Double) {
+        guard !isStopped else { return }
+        let delay = max(0, host - ExperienceClock.now())
+        try? player.start(atTime: delay > 0.002 ? engine.currentTime + delay : CHHapticTimeImmediate)
+    }
+
+    /// Starts now (callers without a shared experience clock, such as the lucky wheel).
+    func play() { play(atHost: ExperienceClock.now()) }
+
+    func pause() { try? player.pause(atTime: CHHapticTimeImmediate) }
+
+    func resume() {
+        guard !isStopped else { return }
+        try? player.resume(atTime: CHHapticTimeImmediate)
+    }
+
+    /// An interaction's tap, now (one transient, at the resolved scale).
+    func playLive(intensity: Double, sharpness: Double) {
+        guard !isStopped else { return }
+        let event = CHHapticEvent(eventType: .hapticTransient, parameters: [
+            .init(parameterID: .hapticIntensity, value: Float(min(max(intensity, 0.05), 1)) * scale),
+            .init(parameterID: .hapticSharpness, value: Float(min(max(sharpness, 0), 1))),
+        ], relativeTime: 0)
+        guard let pattern = try? CHHapticPattern(events: [event], parameters: []),
+              let tap = try? engine.makePlayer(with: pattern)
+        else { return }
+        try? tap.start(atTime: CHHapticTimeImmediate)
+    }
 
     func stop() {
+        isStopped = true
         try? player.stop(atTime: CHHapticTimeImmediate)
         engine.stop()
     }
@@ -47,7 +91,7 @@ final class EffectHapticsEngine {
         return patternComponents(for: dummy).events
     }
 
-    nonisolated private static func patternComponents(for script: EffectScript) -> (events: [CHHapticEvent], curves: [CHHapticParameterCurve]) {
+    nonisolated private static func patternComponents(for script: EffectScript, scale: Float = 1) -> (events: [CHHapticEvent], curves: [CHHapticParameterCurve]) {
         var events: [CHHapticEvent] = []
         var curves: [CHHapticParameterCurve] = []
         var transientTimes: [Double] = []
@@ -147,6 +191,11 @@ final class EffectHapticsEngine {
             }
         }
         events.sort { $0.relativeTime < $1.relativeTime }
+        if scale < 1 {
+            for event in events {
+                for parameter in event.eventParameters where parameter.parameterID == .hapticIntensity { parameter.value *= scale }
+            }
+        }
         return (events, curves)
     }
 
