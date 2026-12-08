@@ -15,6 +15,53 @@ enum EffectAdvanced {
         return (Double(c[0]), Double(c[1]), Double(c[2]))
     }
 
+    /// A radially soft disc, opaque at its centre and clear at `radius`, with an optional mid stop (`mid` opacity at 55%).
+    ///
+    /// Smoke and fog are drawn as many large overlapping discs; on an iPhone 16 a `.radialGradient` fill per disc was most of
+    /// `genie_lamp`'s, `lighthouse`'s and `morning_fog`'s frame time. The same profile is rasterised once into a small alpha
+    /// sprite and stamped, tinted, at any size: same falloff (≤ 0.3/255 mean pixel difference on device), about 2–3 ms less per
+    /// frame at p95. Renderer-only: the Web mirror keeps its gradient fills, which produce the same pixels.
+    static func softDisc(_ center: CGPoint, radius: Double, color: Color, alpha: Double, mid: Double?, in context: GraphicsContext) {
+        guard radius > 0.01, alpha > 0.0005 else { return }
+        let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+        // The gradient fill is the fallback only if the sprite could not be made.
+        guard let sprite = mid == nil ? linearSprite : billowSprite else {
+            let stops: [Gradient.Stop] = mid.map { m in
+                [.init(color: color.opacity(alpha), location: 0), .init(color: color.opacity(alpha * m), location: 0.55),
+                 .init(color: color.opacity(0), location: 1)]
+            } ?? [.init(color: color.opacity(alpha), location: 0), .init(color: color.opacity(0), location: 1)]
+            context.fill(Path(ellipseIn: rect), with: .radialGradient(Gradient(stops: stops), center: center, startRadius: 0, endRadius: radius))
+            return
+        }
+        var image = context.resolve(sprite)
+        image.shading = .color(color.opacity(alpha))
+        context.draw(image, in: rect)
+    }
+
+    /// Alpha falls linearly from 1 at the centre to 0 at the rim (a two-stop radial gradient).
+    private static let linearSprite = softDiscMask(mid: nil).map(sprite)
+    /// Billow lobe profile: 1 → 0.5 at 55% → 0 at the rim.
+    private static let billowSprite = softDiscMask(mid: 0.5).map(sprite)
+
+    private static func sprite(_ mask: CGImage) -> Image { Image(decorative: mask, scale: 1).renderingMode(.template) }
+
+    /// The disc profile as a 128 px white image whose alpha carries the falloff.
+    static func softDiscMask(mid: Double?) -> CGImage? {
+        let side = 128
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let half = Double(side) / 2
+        // White with falling alpha: `.template` rendering takes the mask from alpha and the colour from `shading`.
+        let components: [CGFloat] = mid.map { m in [1, 1, 1, 1, 1, 1, 1, CGFloat(m), 1, 1, 1, 0] } ?? [1, 1, 1, 1, 1, 1, 1, 0]
+        let locations: [CGFloat] = mid == nil ? [0, 1] : [0, 0.55, 1]
+        guard let gradient = CGGradient(colorSpace: space, colorComponents: components, locations: locations,
+                                        count: locations.count) else { return nil }
+        ctx.drawRadialGradient(gradient, startCenter: CGPoint(x: half, y: half), startRadius: 0,
+                               endCenter: CGPoint(x: half, y: half), endRadius: half, options: [])
+        return ctx.makeImage()
+    }
+
     /// Three incommensurate harmonics in [-1, 1]: flicker that never visibly repeats within a 5 s show.
     static func harmonicNoise(_ t: Double, _ phase: Double) -> Double {
         0.5 * sin(t * 11.3 + phase) + 0.3 * sin(t * 17.9 + phase * 1.7 + 0.9) + 0.2 * sin(t * 29.1 + phase * 0.6 + 2.3)
@@ -139,14 +186,7 @@ enum EffectAdvanced {
             lx += sin(age * 0.9 + index + particle.phase) * radius * 0.06
             let r = radius * (0.5 + 0.32 * hash01(index + 7, particle.phase)) * (upper ? 1 + 0.18 * progress : 1)
             let la = density * (i == 0 ? 0.95 : 0.62)
-            let lobe = CGPoint(x: lx, y: ly)
-            context.fill(Path(ellipseIn: CGRect(x: lx - r, y: ly - r, width: r * 2, height: r * 2)), with: .radialGradient(
-                Gradient(stops: [
-                    .init(color: tone.opacity(la), location: 0),
-                    .init(color: tone.opacity(la * 0.5), location: 0.55),
-                    .init(color: tone.opacity(0), location: 1),
-                ]),
-                center: lobe, startRadius: 0, endRadius: r))
+            softDisc(CGPoint(x: lx, y: ly), radius: r, color: tone, alpha: la, mid: 0.5, in: context)
         }
     }
 

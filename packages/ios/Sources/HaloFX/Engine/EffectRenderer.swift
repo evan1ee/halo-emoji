@@ -162,9 +162,7 @@ enum EffectRenderer {
         for (idx, lobe) in lobes.enumerated() {
             let r = radius * (idx == 0 ? 1.0 : 0.76)
             let la = alpha * (idx == 0 ? 0.75 : 0.45)
-            context.fill(circle(lobe, r),
-                         with: .radialGradient(Gradient(colors: [particle.color.opacity(la), particle.color.opacity(0)]),
-                                               center: lobe, startRadius: 0, endRadius: r))
+            EffectAdvanced.softDisc(lobe, radius: r, color: particle.color, alpha: la, mid: nil, in: context)
         }
     }
 

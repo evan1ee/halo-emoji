@@ -169,4 +169,31 @@ struct EffectAdvancedTests {
         #expect(abs(moving.x - 32.337014177114845) < 1e-9 && abs(moving.y - 278.7193433015808) < 1e-9)
         #expect(abs(late.x - -3.8936490542750235) < 1e-9 && abs(late.y - 562.4694455956434) < 1e-9)
     }
+
+    @Test("soft-disc sprites carry the same radial falloff as the gradient fills they replace")
+    func softDiscProfile() throws {
+        func alphaProfile(_ mid: Double?) throws -> (Double) -> Double {
+            let mask = try #require(EffectAdvanced.softDiscMask(mid: mid))
+            let side = mask.width
+            let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+            let ctx = try #require(CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                             space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            ctx.draw(mask, in: CGRect(x: 0, y: 0, width: side, height: side))
+            let raw = try #require(ctx.data).bindMemory(to: UInt8.self, capacity: side * side * 4)
+            let bytes = Array(UnsafeBufferPointer(start: raw, count: side * side * 4))  // copied: the context dies on return
+            // Alpha along the centre row at a fraction of the radius.
+            return { f in
+                let x = min(side - 1, Int((Double(side) / 2) * (1 + f)))
+                return Double(bytes[(side / 2 * side + x) * 4 + 3]) / 255
+            }
+        }
+        let linear = try alphaProfile(nil), billow = try alphaProfile(0.5)
+        for f in [0.0, 0.25, 0.5, 0.75] {
+            #expect(abs(linear(f) - (1 - f)) < 0.03, "linear falloff at \(f)")
+        }
+        #expect(abs(billow(0) - 1) < 0.03)
+        #expect(abs(billow(0.55) - 0.5) < 0.03)
+        #expect(abs(billow(0.775) - 0.25) < 0.03)
+        #expect(linear(0.99) < 0.03 && billow(0.99) < 0.03)
+    }
 }
