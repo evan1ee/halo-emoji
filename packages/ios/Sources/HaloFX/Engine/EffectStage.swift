@@ -44,7 +44,46 @@ struct EffectStage {
     mutating func cue(_ kind: EffectScript.Cue.Kind, at time: Double, intensity: Double, x: Double, pitch: Double = 1.0) {
         let level = intensity * self.intensity.loudness
         script.cues.append(.init(time: time, kind: kind, intensity: min(max(level, 0), 1), pan: pan(x),
-                                 variation: random.next(), pitch: max(0.4, min(2.4, pitch))))
+                                 variation: random.next(), pitch: max(0.25, min(4.0, pitch))))
+    }
+
+    /// Emits a custom melodic motif of pitched notes (each tuple: `(time, pitchMultiplier, intensity)`).
+    mutating func motif(_ notes: [(Double, Double, Double)], kind: EffectScript.Cue.Kind = .notePluck, x: Double? = nil) {
+        let count = max(1, notes.count - 1)
+        for (idx, note) in notes.enumerated() {
+            let pos = x ?? width * (0.25 + 0.5 * Double(idx) / Double(count))
+            cue(kind, at: note.0, intensity: note.2, x: pos, pitch: note.1)
+        }
+    }
+
+    /// An explicit physical haptic beat synchronized with visual motion.
+    mutating func haptic(_ kind: EffectScript.Haptic.Kind, at time: Double, intensity: Double,
+                         sharpness: Double = 0.5, duration: Double = 0.08) {
+        let level = min(max(intensity * self.intensity.loudness, 0.04), 1)
+        script.haptics.append(.init(time: time, kind: kind, intensity: level,
+                                    sharpness: min(max(sharpness, 0), 1), duration: max(0.02, duration)))
+    }
+
+    /// A radial screen-edge vignette (frost, heat, rose blush, crimson alarm, warm embrace).
+    mutating func vignette(at time: Double, color: Color, strength: Double, life: Double) {
+        script.vignettes.append(.init(time: time, color: color, strength: strength, life: life))
+    }
+
+    /// One piece of fluttery blossom petal (`trail: 3`).
+    mutating func petal(at origin: CGPoint, velocity: CGVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
+        front(.init(kind: .confetti, color: pick(palette), origin: origin, velocity: velocity, gravity: gravity, drag: drag,
+                    delay: time, life: range(2.3, 3.2), size: range(6, 10) * scale, trail: 3,
+                    spin: range(-4.5, 4.5), flip: range(1.0, 2.6), sway: range(10, 26) * scale, swayRate: range(1.8, 3.8),
+                    phase: range(0, 6.28)))
+    }
+
+    /// A glowing calligraphic trim-path drawn smoothly along `points`.
+    mutating func stroke(points: [CGPoint], color: Color, delay: Double, life: Double, width: Double,
+                         segment: Double = 0, twinkle: Bool = true, additive: Bool = true) {
+        let particle = EffectScript.Particle(kind: .stroke, color: color, origin: .zero, velocity: .zero,
+                                             delay: delay, life: life, size: width, trail: segment,
+                                             twinkle: twinkle, points: points)
+        if additive { light(particle) } else { front(particle) }
     }
 
     mutating func light(_ particle: EffectScript.Particle) { script.light.append(particle) }

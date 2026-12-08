@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// `celebration`: confetti from two corner cannons, one centre burst, or a shower from the top, with twinkles and
-/// a chime.
+/// `celebration`: luminous confetti cannons with twirling ribbon streamers, diamond glints, a bespoke joyous major-9th
+/// chime motif, crowd cheers, and punchy cannon haptics.
 extension EffectStage {
     // MARK: Celebration
 
@@ -14,13 +14,14 @@ extension EffectStage {
     ]
 
     mutating func celebration() {
+        script.acousticSpace = .studio
         let palette = pick(Self.confettiPalettes)
         let variant = random.next() % 3
-        let pieces = count(150)
+        let pieces = count(145)
         switch variant {
         case 0:  // two cannons from the bottom corners
             let left = CGPoint(x: -4, y: height * 0.92), right = CGPoint(x: width + 4, y: height * 0.92)
-            let second = range(0.05, 0.2)
+            let second = range(0.06, 0.18)
             cannon(from: left, aim: -.pi * range(0.28, 0.36), time: 0, pieces: pieces / 2, palette: palette)
             cannon(from: right, aim: -.pi * range(0.64, 0.72), time: second, pieces: pieces - pieces / 2, palette: palette)
         case 1:  // one burst from the bottom centre
@@ -32,29 +33,54 @@ extension EffectStage {
                          velocity: CGVector(dx: range(-40, 40) * scale, dy: range(60, 160) * scale), time: range(0, 0.7),
                          palette: palette, gravity: 120 * scale, drag: 1.3)
             }
-            cue(.cannon, at: 0, intensity: 0.5, x: width / 2)
+            cue(.cannon, at: 0, intensity: 0.65, x: width / 2, pitch: 1.08)
+            haptic(.thud, at: 0, intensity: 0.72, sharpness: 0.65, duration: 0.1)
         }
-        // Second-act mid-air sparkle burst and golden star glints for a festive crescendo.
+        // Twirling calligraphic party streamers arcing up toward the center.
+        for side in [-1.0, 1.0] {
+            var pts: [CGPoint] = []
+            for step in 0...14 {
+                let u = Double(step) / 14.0
+                let x = (side < 0 ? width * 0.08 : width * 0.92) - side * width * 0.38 * u + sin(u * 10) * 14 * scale
+                let y = height * (0.9 - 0.62 * sin(u * .pi * 0.65))
+                pts.append(CGPoint(x: x, y: y))
+            }
+            stroke(points: pts, color: pick(palette), delay: side < 0 ? 0.04 : 0.14, life: 1.45,
+                   width: 4.0 * scale, segment: 0.45, twinkle: true, additive: false)
+        }
+        // Second-act apex glow + celebratory ring + glittering stars & diamond confetti.
         let apex = CGPoint(x: width / 2, y: height * 0.34)
-        front(.init(kind: .ring, color: pick(palette), origin: apex, velocity: .zero, delay: 0.42, life: 0.7, size: 170 * scale))
-        for _ in 0..<count(26) {
+        back(.init(kind: .glow, color: pick(palette), origin: apex, velocity: .zero, delay: 0.25, life: 1.9, size: 175 * scale))
+        light(.init(kind: .ring, color: pick(palette), origin: apex, velocity: .zero, delay: 0.38, life: 0.72, size: 175 * scale))
+        for _ in 0..<count(28) {
             front(.init(kind: .star, color: pick(palette), origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.12, 0.65)),
-                        velocity: CGVector(dx: 0, dy: range(8, 28) * scale), delay: range(0.32, 1.9), life: range(0.55, 0.95),
-                        size: range(4.5, 9) * scale, spin: range(-2.5, 2.5), phase: range(0, 6.28)))
+                        velocity: CGVector(dx: 0, dy: range(8, 28) * scale), delay: range(0.3, 1.9), life: range(0.55, 0.95),
+                        size: range(4.5, 9.5) * scale, spin: range(-2.5, 2.5), phase: range(0, 6.28)))
         }
-        cue(.fanfare, at: 0.22, intensity: 0.68, x: width / 2, pitch: 1.12)
-        cue(.applause, at: 0.72, intensity: 0.55, x: width / 2)
-        cue(.shimmer, at: 1.15, intensity: 0.48, x: width * range(0.3, 0.7))
+        // Joyous ascending major-9th celebration motif (C5-E5-G5-B5-D6-C6).
+        motif([(0.20, 1.189, 0.62), (0.31, 1.498, 0.68), (0.42, 1.782, 0.74), (0.54, 2.245, 0.80), (0.68, 2.378, 0.86)], x: width / 2)
+        cue(.applause, at: 0.58, intensity: 0.62, x: width / 2, pitch: 1.05)
+        cue(.shimmer, at: 1.05, intensity: 0.46, x: width * range(0.3, 0.7), pitch: 1.18)
+        haptic(.flutter, at: 0.55, intensity: 0.36, sharpness: 0.82, duration: 0.32)
     }
 
     mutating func cannon(from origin: CGPoint, aim: Double, time: Double, pieces: Int, palette: [Color], spread: Double = 0.32) {
-        for _ in 0..<pieces {
+        light(.init(kind: .flash, color: pick(palette), origin: origin, velocity: .zero, delay: time, life: 0.22, size: 62 * scale))
+        for idx in 0..<pieces {
             let angle = aim + range(-spread, spread)
-            // Fast out of the cannon, then air drag takes over: the paper peaks high and flutters down slowly (terminal ≈ 80 pt/s).
             let speed = range(1_250, 2_050) * scale
-            confetti(at: origin, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), time: time + range(0, 0.06),
-                     palette: palette, gravity: 260 * scale, drag: 3.2)
+            if idx % 9 == 0 {
+                front(.init(kind: .confetti, color: pick(palette), origin: origin,
+                            velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 260 * scale, drag: 3.2,
+                            delay: time + range(0, 0.06), life: range(2.4, 3.1), size: range(6, 9) * scale, trail: 10,
+                            spin: range(-7, 7), flip: range(1.2, 3.5), sway: range(6, 18) * scale, swayRate: range(2, 5),
+                            phase: range(0, 6.28)))
+            } else {
+                confetti(at: origin, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), time: time + range(0, 0.06),
+                         palette: palette, gravity: 260 * scale, drag: 3.2)
+            }
         }
-        cue(.cannon, at: time, intensity: 0.9, x: origin.x)
+        cue(.cannon, at: time, intensity: 0.92, x: origin.x, pitch: range(0.94, 1.12))
+        haptic(.thud, at: time, intensity: 0.82, sharpness: 0.62, duration: 0.11)
     }
 }

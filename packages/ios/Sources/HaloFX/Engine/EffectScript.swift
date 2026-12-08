@@ -17,10 +17,13 @@ struct EffectScript: Sendable {
             case confetti, glyph, balloon, flake, star
             /// Back layer: drifting smoke, soft coloured glows.
             case smoke, glow
-            /// Express shapes. Front: drawn hearts, soap bubbles, butterflies, rain streaks, expanding rings, comic
-            /// bursts, crystalline shards, organic flames, musical notes. Light: lightning bolts. Back: sun rays, aurora curtains,
+            /// Express shapes. Front: drawn hearts, soap bubbles, butterflies (and bats/feathers/seeds via trail), rain streaks,
+            /// expanding rings, comic bursts, crystalline shards, organic flames, musical notes, glowing calligraphic trim-paths,
+            /// volumetric 3D spheres/orbs, cinematic lens bokeh, retro pixels, and hexagonal force-field tiles.
+            /// Light: lightning bolts (plus any drawn shape rendered additively). Back: sun rays, aurora curtains,
             /// directional light beams, luminous arcs.
             case heart, bubble, butterfly, drop, ring, burst, shard, flame, note
+            case stroke, orb, bokeh, pixel, hex
             case bolt
             case ray, ribbon, beam, arc
         }
@@ -57,8 +60,10 @@ struct EffectScript: Sendable {
         var beats: [Double] = []
         /// An up-and-down drift like `sway`'s side to side (fireflies, butterflies), at 0.73 × `swayRate`.
         var bob: Double = 0
-        /// Bolts: the jagged path, in screen points.
+        /// Bolts & strokes: the path points in screen coordinates.
         var points: [CGPoint] = []
+        /// When true, rotates the drawn shape to face its instantaneous direction of travel (+ `phase` angle offset).
+        var orientToPath = false
         var motion: Motion = .ballistic
 
         func position(at age: Double) -> CGPoint {
@@ -167,6 +172,31 @@ struct EffectScript: Sendable {
         var phase: Double
     }
 
+    /// A radial edge glow / frost / heat / alarm vignette framing the screen borders.
+    struct Vignette: Sendable {
+        var time: Double
+        var color: Color
+        var strength: Double
+        var life: Double
+    }
+
+    /// Room/acoustic reverb space for audio rendering so intimate shows feel close and cosmic shows feel vast.
+    enum AcousticSpace: Sendable, Equatable {
+        case intimate, studio, outdoor, cathedral
+    }
+
+    /// An explicit physical haptic choreography event, synchronized with picture and sound.
+    struct Haptic: Sendable, Equatable {
+        enum Kind: Sendable, Equatable {
+            case tap, thud, swell, flutter, pulse
+        }
+        var time: Double
+        var kind: Kind
+        var intensity: Double
+        var sharpness: Double
+        var duration: Double
+    }
+
     /// A sound (and maybe a buzz) at `time`. `pan` is −1 (left) … 1 (right), from where it happens on screen.
     struct Cue: Sendable, Equatable {
         enum Kind: Sendable, Equatable, CaseIterable {
@@ -180,6 +210,11 @@ struct EffectScript: Sendable {
             /// cosmic vortex, crowd applause, bubble pop, delicate sparkle ping, comic honk, digital glitch, temple gong,
             /// sub-bass drop, and pentatonic wind chimes.
             case bell, harp, splash, fire, ice, vortex, applause, bubblePop, sparklePing, honk, glitch, gong, bassDrop, windChime
+            /// Bespoke musical & foley voices: pitched melodic pluck, warm harmonic pad swell, playful kiss pop,
+            /// metallic scissor snip, mechanical padlock latch, pressurized steam hiss, hollow bottle cork pop,
+            /// bubbly marimba giggle, mythic breath roar, papery wing/page flutter, punchy disco groove beat,
+            /// stage spotlight/camera shutter snap, and ethereal glass-harmonica crystal choir.
+            case notePluck, padSwell, kissPop, snip, lockClick, steamHiss, corkPop, laughChime, roar, flutter, discoBeat, cameraSnap, crystalChoir
         }
         var time: Double
         var kind: Kind
@@ -407,11 +442,17 @@ struct EffectScript: Sendable {
     var textAdditive = false
     var flashes: [Flash] = []
     var shakes: [Shake] = []
+    var vignettes: [Vignette] = []
     var cues: [Cue] = []
+    var haptics: [Haptic] = []
     var glyphs: [String] = []
     /// A dark veil behind the show (a night sky, so light shows up in Light Mode too): its strongest opacity, 0 for none.
     var backdrop: Double = 0
     var backdropColor = Color(red: 0.02, green: 0.03, blue: 0.1)
+    var backdropDelay: Double = 0
+    var backdropFadeIn: Double = 0.35
+    var backdropHoldEnd: Double?
+    var acousticSpace: AcousticSpace = .outdoor
     var duration: Double = 0
 
     var particleCount: Int { back.count + light.count + front.count + textParticles.count }
@@ -429,6 +470,7 @@ struct EffectScript: Sendable {
         definition.compose(&stage)
         self = stage.script
         cues.sort { $0.time < $1.time }
+        haptics.sort { $0.time < $1.time }
         // Nothing outlives the show: a late particle just fades a little sooner.
         let limit = EffectPlayer.maximumDuration - 0.05
         func fit(_ particles: inout [Particle]) {
@@ -442,7 +484,7 @@ struct EffectScript: Sendable {
                 var index = 0
                 particles.removeAll { particle in
                     defer { index += 1 }
-                    guard [.spark, .confetti, .smoke, .flake, .star, .drop, .bubble].contains(particle.kind) else { return false }
+                    guard [.spark, .confetti, .smoke, .flake, .star, .drop, .bubble, .bokeh, .pixel].contains(particle.kind) else { return false }
                     return Double((UInt64(index) &* 0x9E37_79B9_7F4A_7C15) >> 54) / 1024 >= density
                 }
             }
@@ -467,7 +509,8 @@ struct EffectScript: Sendable {
         }
         let textEnds = textParticles.map { $0.delay + $0.life }
         let ends = (back + light + front).map { $0.delay + $0.life } + textEnds + flashes.map { $0.time + $0.life }
-            + shakes.map { $0.time + $0.life } + cues.map { $0.time + 0.6 }
+            + shakes.map { $0.time + $0.life } + vignettes.map { $0.time + $0.life }
+            + cues.map { $0.time + 0.6 } + haptics.map { $0.time + $0.duration }
         duration = min(ends.max() ?? 0, EffectPlayer.maximumDuration)
     }
 }

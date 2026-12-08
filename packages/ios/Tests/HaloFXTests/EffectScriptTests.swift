@@ -9,15 +9,6 @@ import Testing
 struct EffectScriptTests {
     static let phone = CGSize(width: 390, height: 844)
     static let effects = EffectRegistry.ids
-    /// Effects whose show is ambient: no buzz at all.
-    static let still: Set<String> = [
-        "snow", "cherry_blossom", "sparkles", "golden_rain", "rose_petals", "sunshine", "rain", "good_night",
-        "autumn_leaves", "butterflies", "fireflies", "aurora",
-        "sky_lanterns", "ring_sparkle", "wind_gust", "rainbow", "cozy_steam", "sleepy_zzz",
-        "ocean_wave", "dandelion_wishes", "lucky_clovers", "holiday_lights", "crystal_aura", "get_well_soon",
-        "diwali_lamps", "full_moon", "blush", "slow_dance", "zen_lotus", "sunset_glow", "jellyfish", "spring_sprout",
-        "forever_infinity", "campfire", "sakura_night", "coral_reef", "alpine_gust",
-    ]
 
     func fingerprint(_ script: EffectScript) -> [Double] {
         (script.back + script.light + script.front).flatMap { [$0.origin.x, $0.origin.y, $0.velocity.dx, $0.velocity.dy, $0.delay, $0.life] }
@@ -100,10 +91,11 @@ struct EffectScriptTests {
     }
 
     #if os(iOS)
-    @Test("the synthesised sound is audible, never clips, and is silent before the first cue", arguments: effects)
+    @Test("the synthesised sound is audible, never clips, uses its acoustic space, and is silent before the first cue",
+          arguments: effects)
     func sound(effect: String) {
         let script = EffectScript(effect: effect, seed: 3, size: Self.phone)
-        let channels = EffectAudioEngine.render(script.cues, duration: script.duration)
+        let channels = EffectAudioEngine.render(script.cues, duration: script.duration, space: script.acousticSpace)
         #expect(channels.left.count == channels.right.count)
         let peak = max(channels.left.map(abs).max() ?? 0, channels.right.map(abs).max() ?? 0)
         #expect(peak > 0.02 && peak <= 0.8, "\(effect) peak \(peak)")
@@ -111,22 +103,81 @@ struct EffectScriptTests {
         #expect(channels.left.prefix(first).allSatisfy { $0 == 0 })
     }
 
-    @Test("every cue kind has a voice", arguments: EffectScript.Cue.Kind.allCases)
+    @Test("every one of the 52 cue kinds has an audible voice that responds to pitch",
+          arguments: EffectScript.Cue.Kind.allCases)
     func voices(kind: EffectScript.Cue.Kind) {
-        let channels = EffectAudioEngine.render([.init(time: 0, kind: kind, intensity: 1, pan: 0, variation: 5)], duration: 1)
-        #expect((channels.left.map(abs).max() ?? 0) > 0.01)
+        let low = EffectAudioEngine.render([.init(time: 0, kind: kind, intensity: 1, pan: 0, variation: 5, pitch: 0.7)], duration: 1)
+        let high = EffectAudioEngine.render([.init(time: 0, kind: kind, intensity: 1, pan: 0, variation: 5, pitch: 1.5)], duration: 1)
+        let lowPeak = low.left.map(abs).max() ?? 0
+        let highPeak = high.left.map(abs).max() ?? 0
+        #expect(lowPeak > 0.01 && lowPeak <= 0.8, "\(kind) low pitch peak \(lowPeak)")
+        #expect(highPeak > 0.01 && highPeak <= 0.8, "\(kind) high pitch peak \(highPeak)")
+        let diff = zip(low.left, high.left).reduce(Float(0)) { max($0, abs($1.0 - $1.1)) }
+        #expect(diff > 0.005, "\(kind) must respond to pitch")
     }
 
-    @Test("haptics: taps on booms, pops, cannons, beats, meteors and hugs only; spaced and capped; none for ambient shows",
+    @Test("haptics: every effect produces bespoke synchronized physical feedback, bounded and properly spaced",
           arguments: effects)
     func haptics(effect: String) {
         let script = EffectScript(effect: effect, seed: 5, size: Self.phone)
-        let taps = EffectHapticsEngine.events(script.cues).filter { $0.type == .hapticTransient }
-        #expect(Self.still.contains(effect) ? taps.isEmpty : !taps.isEmpty)
+        let events = EffectHapticsEngine.events(for: script)
+        #expect(!events.isEmpty, "\(effect) must emit haptic events")
+        let taps = events.filter { $0.type == .hapticTransient }
         #expect(taps.count <= EffectHapticsEngine.limit)
-        for (earlier, later) in zip(taps, taps.dropFirst()) { #expect(later.relativeTime - earlier.relativeTime >= 0.06) }
+        for (earlier, later) in zip(taps, taps.dropFirst()) {
+            #expect(later.relativeTime - earlier.relativeTime >= EffectHapticsEngine.fastSpacing - 0.001)
+        }
     }
     #endif
+
+    @Test("handcrafted quality invariants: no jittery high-stiffness springs, all new primitives exercised, and bug regressions fixed")
+    func handcraftedQualityInvariants() {
+        var usedKinds = Set<EffectScript.Particle.Kind>()
+        var usedSpaces = Set<EffectScript.AcousticSpace>()
+        var vignetteEffects = 0
+
+        for effect in Self.effects {
+            let script = EffectScript(effect: effect, seed: 7, size: Self.phone)
+            usedSpaces.insert(script.acousticSpace)
+            if !script.vignettes.isEmpty { vignetteEffects += 1 }
+            let allParticles = script.back + script.light + script.front
+            for p in allParticles {
+                usedKinds.insert(p.kind)
+                if case let .spring(_, stiffness, damping) = p.motion {
+                    #expect(stiffness <= 15, "\(effect) spring stiffness \(stiffness) must be smooth (<= 15)")
+                    #expect(damping >= 2.0, "\(effect) spring damping \(damping) must prevent ringing")
+                }
+            }
+        }
+
+        // All new primitives and acoustic spaces are genuinely used across the 119 effects.
+        for requiredKind in [EffectScript.Particle.Kind.stroke, .orb, .bokeh, .pixel, .hex] {
+            #expect(usedKinds.contains(requiredKind), "missing primitive \(requiredKind)")
+        }
+        #expect(usedSpaces == Set([.intimate, .studio, .outdoor, .cathedral]))
+        #expect(vignetteEffects > 40)
+
+        // Left-facing emojis moving left-to-right are mirrored via negative flip.
+        let ducks = EffectScript(effect: "duck_parade", seed: 7, size: Self.phone)
+        #expect(ducks.front.filter { $0.kind == .glyph }.allSatisfy { $0.flip < 0 })
+        let dragon = EffectScript(effect: "dragon_flight", seed: 7, size: Self.phone)
+        #expect(dragon.front.filter { $0.kind == .glyph }.allSatisfy { $0.flip < 0 })
+        let reef = EffectScript(effect: "coral_reef", seed: 7, size: Self.phone)
+        let rightMovingFish = reef.front.filter { $0.kind == .glyph && $0.velocity.dx > 0 }
+        #expect(!rightMovingFish.isEmpty && rightMovingFish.allSatisfy { $0.flip < 0 })
+
+        // Bespoke visual upgrades stay intact.
+        let eclipse = EffectScript(effect: "solar_eclipse", seed: 7, size: Self.phone)
+        #expect(eclipse.front.filter { $0.kind == .orb }.count == 2)
+        let blackHole = EffectScript(effect: "black_hole", seed: 7, size: Self.phone)
+        #expect(blackHole.front.contains { $0.kind == .orb && $0.trail == 2 })
+        let loveLock = EffectScript(effect: "love_lock", seed: 7, size: Self.phone)
+        #expect(loveLock.glyphs.count == 2)
+        let rocket = EffectScript(effect: "rocket_launch", seed: 7, size: Self.phone)
+        #expect(rocket.front.contains { $0.kind == .glyph && $0.orientToPath })
+        let rainbow = EffectScript(effect: "rainbow", seed: 7, size: Self.phone)
+        #expect(rainbow.light.filter { $0.kind == .stroke }.count == 6)
+    }
 
     @Test("element-formed text: nil or blank leaves the original show untouched; text forms deterministic particles for every effect")
     func elementFormedText() {

@@ -11,8 +11,16 @@ enum EffectRenderer {
     static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext, size: CGSize) {
         let screen = Path(CGRect(origin: .zero, size: size))
         if script.backdrop > 0, script.duration > 0 {
-            let fadeIn = min(1, time / 0.35), fadeOut = min(1, max(0, script.duration - time) / 0.6)
-            context.fill(screen, with: .color(script.backdropColor.opacity(script.backdrop * min(fadeIn, fadeOut))))
+            let bAge = time - script.backdropDelay
+            if bAge > 0 {
+                let fadeIn = min(1, bAge / max(0.05, script.backdropFadeIn))
+                let holdEnd = script.backdropHoldEnd ?? script.duration
+                let fadeOut = min(1, max(0, holdEnd - time) / 0.6)
+                let strength = script.backdrop * min(fadeIn, fadeOut)
+                if strength > 0.002 {
+                    context.fill(screen, with: .color(script.backdropColor.opacity(strength)))
+                }
+            }
         }
         for flash in script.flashes {
             let age = time - flash.time
@@ -37,9 +45,27 @@ enum EffectRenderer {
         for particle in script.back { drawBack(particle, at: time, in: scene, width: size.width) }
         var light = scene
         light.blendMode = .plusLighter
-        for (index, particle) in script.light.enumerated() { drawLight(particle, index: index, at: time, in: light) }
+        for (index, particle) in script.light.enumerated() {
+            drawLight(particle, index: index, at: time, in: light, width: size.width)
+        }
         let glyphs = script.glyphs.map { scene.resolve(Text($0).font(.system(size: 64))) }
         for particle in script.front { drawFront(particle, glyphs: glyphs, at: time, in: scene) }
+        for vignette in script.vignettes {
+            let age = time - vignette.time
+            guard age >= 0, age < vignette.life else { continue }
+            let progress = age / vignette.life
+            let alpha = vignette.strength * pow(sin(progress * .pi), 0.75)
+            guard alpha > 0.003 else { continue }
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let radius = hypot(size.width, size.height) * 0.56
+            scene.fill(
+                screen,
+                with: .radialGradient(
+                    Gradient(colors: [vignette.color.opacity(0), vignette.color.opacity(alpha * 0.32), vignette.color.opacity(alpha)]),
+                    center: center, startRadius: radius * 0.42, endRadius: radius
+                )
+            )
+        }
         if !script.textParticles.isEmpty {
             var textContext = scene
             if script.textAdditive { textContext.blendMode = .plusLighter }
@@ -63,28 +89,76 @@ enum EffectRenderer {
         case .ribbon: return drawRibbon(particle, age: age, progress: progress, width: width, in: context)
         case .beam: return drawBeam(particle, age: age, progress: progress, origin: center, in: context)
         case .arc: return drawArc(particle, age: age, progress: progress, center: center, in: context)
+        case .bokeh: return drawBokeh(particle, age: age, progress: progress, center: center, in: context)
+        case .orb:
+            var local = context
+            local.translateBy(x: center.x, y: center.y)
+            drawOrb(particle, age: age, progress: progress, in: local)
+            return
+        case .stroke: return drawStroke(particle, age: age, progress: progress, in: context)
         default: break
         }
         let radius: Double, alpha: Double
         if particle.kind == .glow {
             radius = particle.size * (0.8 + 0.2 * progress)
             alpha = 0.55 * pow(sin(progress * .pi), 0.8)
+            context.fill(circle(center, radius),
+                         with: .radialGradient(Gradient(colors: [particle.color.opacity(alpha), particle.color.opacity(alpha * 0.35), particle.color.opacity(0)]),
+                                               center: center, startRadius: 0, endRadius: radius))
         } else {
-            radius = particle.size * (0.4 + 1.2 * progress)
-            alpha = 0.3 * (1 - progress) * min(1, age / 0.1)
+            // Soft volumetric multi-lobe smoke puff.
+            radius = particle.size * (0.42 + 1.18 * progress)
+            alpha = 0.28 * (1 - progress) * min(1, age / 0.1)
+            let drift = radius * 0.24
+            let a = particle.phase + age * 0.6
+            let lobes = [
+                center,
+                CGPoint(x: center.x + cos(a) * drift, y: center.y + sin(a) * drift * 0.7),
+                CGPoint(x: center.x - cos(a + 1.1) * drift * 0.85, y: center.y - sin(a + 1.1) * drift * 0.6),
+            ]
+            for (idx, lobe) in lobes.enumerated() {
+                let r = radius * (idx == 0 ? 1.0 : 0.76)
+                let la = alpha * (idx == 0 ? 0.75 : 0.45)
+                context.fill(circle(lobe, r),
+                             with: .radialGradient(Gradient(colors: [particle.color.opacity(la), particle.color.opacity(0)]),
+                                                   center: lobe, startRadius: 0, endRadius: r))
+            }
         }
-        context.fill(circle(center, radius),
-                     with: .radialGradient(Gradient(colors: [particle.color.opacity(alpha), particle.color.opacity(0)]),
-                                           center: center, startRadius: 0, endRadius: radius))
     }
 
     // MARK: Light
 
-    private static func drawLight(_ particle: EffectScript.Particle, index: Int, at time: TimeInterval, in context: GraphicsContext) {
+    private static func drawLight(_ particle: EffectScript.Particle, index: Int, at time: TimeInterval,
+                                  in context: GraphicsContext, width: Double) {
         let age = time - particle.delay
         guard age >= 0, age <= particle.life else { return }
         let progress = age / particle.life
         let head = particle.position(at: age)
+        switch particle.kind {
+        case .stroke:
+            drawStroke(particle, age: age, progress: progress, in: context)
+            return
+        case .ray:
+            drawRays(particle, age: age, progress: progress, center: head, in: context)
+            return
+        case .beam:
+            drawBeam(particle, age: age, progress: progress, origin: head, in: context)
+            return
+        case .arc:
+            drawArc(particle, age: age, progress: progress, center: head, in: context)
+            return
+        case .ribbon:
+            drawRibbon(particle, age: age, progress: progress, width: width, in: context)
+            return
+        case .bokeh:
+            drawBokeh(particle, age: age, progress: progress, center: head, in: context)
+            return
+        case .flame, .shard, .note, .star, .heart, .ring, .orb, .pixel, .hex:
+            drawFront(particle, glyphs: [], at: time, in: context)
+            return
+        default:
+            break
+        }
         if particle.kind == .bolt, particle.points.count > 1 {
             // Bright at once, then flickering out.
             let flicker = progress < 0.2 ? 1 : (sin(age * 70 + particle.phase) > -0.2 ? 1 - progress : 0.15 * (1 - progress))
@@ -138,8 +212,24 @@ enum EffectRenderer {
         guard age >= 0, age <= particle.life else { return }
         let progress = age / particle.life
         let point = particle.position(at: age)
+        if particle.kind == .stroke {
+            drawStroke(particle, age: age, progress: progress, in: context)
+            return
+        }
+        if particle.kind == .bokeh {
+            drawBokeh(particle, age: age, progress: progress, center: point, in: context)
+            return
+        }
         var local = context
         local.translateBy(x: point.x, y: point.y)
+        if particle.orientToPath {
+            let nextPt = particle.position(at: min(particle.life, age + 0.012))
+            let prevPt = particle.position(at: max(0, age - 0.012))
+            let dx = nextPt.x - prevPt.x, dy = nextPt.y - prevPt.y
+            if dx * dx + dy * dy > 0.0001 {
+                local.rotate(by: .radians(atan2(dy, dx) + particle.phase))
+            }
+        }
         let side = particle.size
         switch particle.kind {
         case .glyph:
@@ -152,8 +242,8 @@ enum EffectRenderer {
                 if since >= 0, since < 0.2 { scale *= 1 + 0.2 * sin(since / 0.2 * .pi) }
             }
             local.opacity = progress < 0.7 ? 1 : (1 - progress) / 0.3
-            if particle.spin != 0 { local.rotate(by: .radians(particle.spin * age + particle.phase)) }
-            local.scaleBy(x: scale, y: scale)
+            if !particle.orientToPath, particle.spin != 0 { local.rotate(by: .radians(particle.spin * age + particle.phase)) }
+            local.scaleBy(x: particle.flip < 0 ? -scale : scale, y: scale)
             local.draw(glyphs[min(Int(particle.trail), glyphs.count - 1)], at: .zero)
         case .balloon:
             local.rotate(by: .radians(0.12 * sin(particle.swayRate * age + particle.phase)))
@@ -206,28 +296,37 @@ enum EffectRenderer {
             local.opacity = swell
             local.rotate(by: .radians(particle.spin * age + particle.phase))
             local.scaleBy(x: 0.4 + 0.6 * swell, y: 0.4 + 0.6 * swell)
+            local.fill(circle(.zero, side * 1.15),
+                       with: .radialGradient(Gradient(colors: [particle.color.opacity(0.35), particle.color.opacity(0)]),
+                                             center: .zero, startRadius: 0, endRadius: side * 1.15))
             var star = Path()
             for corner in 0..<8 {
                 let angle = Double(corner) * .pi / 4 - .pi / 2
-                let reach = corner % 2 == 0 ? side : side * 0.28
+                let reach = corner % 2 == 0 ? side : side * 0.24
                 let vertex = CGPoint(x: cos(angle) * reach, y: sin(angle) * reach)
                 if corner == 0 { star.move(to: vertex) } else { star.addLine(to: vertex) }
             }
             star.closeSubpath()
             local.fill(star, with: .color(particle.color))
-            local.fill(circle(.zero, side * 0.16), with: .color(.white.opacity(0.9)))
+            local.fill(circle(.zero, side * 0.2), with: .color(.white.opacity(0.95)))
         case .heart: drawHeart(particle, age: age, progress: progress, in: local)
         case .bubble: drawBubble(particle, progress: progress, in: local)
         case .butterfly: drawButterfly(particle, age: age, progress: progress, in: local)
         case .shard: drawShard(particle, age: age, progress: progress, in: local)
         case .flame: drawFlame(particle, age: age, progress: progress, in: local)
         case .note: drawNote(particle, age: age, progress: progress, in: local)
+        case .orb: drawOrb(particle, age: age, progress: progress, in: local)
+        case .pixel: drawPixel(particle, age: age, progress: progress, in: local)
+        case .hex: drawHex(particle, age: age, progress: progress, in: local)
         case .ring:
             let eased = 1 - pow(1 - progress, 3)
             let radius = side * (0.15 + 0.85 * eased)
             if particle.flip > 0 { local.scaleBy(x: 1, y: particle.flip) }
-            local.stroke(circle(.zero, radius), with: .color(particle.color.opacity(0.85 * (1 - progress))),
-                         lineWidth: max(1, side * 0.05 * (1 - progress) + 1))
+            let ringPath = circle(.zero, radius)
+            let lineW = max(1, side * 0.048 * (1 - progress) + 1)
+            local.stroke(ringPath, with: .color(particle.color.opacity(0.32 * (1 - progress))), lineWidth: lineW * 2.6)
+            local.stroke(ringPath, with: .color(particle.color.opacity(0.9 * (1 - progress))), lineWidth: lineW)
+            local.stroke(ringPath, with: .color(.white.opacity(0.45 * (1 - progress))), lineWidth: max(0.6, lineW * 0.35))
         case .drop:
             let tail = particle.position(at: max(0, age - particle.trail))
             var streak = Path()
@@ -307,6 +406,40 @@ enum EffectRenderer {
                 local.stroke(Path(roundedRect: rect.insetBy(dx: side * 0.18, dy: side * 0.16), cornerRadius: side * 0.06),
                              with: .color(.white.opacity(0.55)), lineWidth: max(0.7, side * 0.08))
                 return
+            case 8:
+                // Glossy wrapped candy with twisted side tails.
+                var leftTail = Path()
+                leftTail.move(to: CGPoint(x: -side * 0.65, y: 0))
+                leftTail.addLine(to: CGPoint(x: -side * 1.25, y: -side * 0.48))
+                leftTail.addLine(to: CGPoint(x: -side * 1.25, y: side * 0.48))
+                leftTail.closeSubpath()
+                var rightTail = Path()
+                rightTail.move(to: CGPoint(x: side * 0.65, y: 0))
+                rightTail.addLine(to: CGPoint(x: side * 1.25, y: -side * 0.48))
+                rightTail.addLine(to: CGPoint(x: side * 1.25, y: side * 0.48))
+                rightTail.closeSubpath()
+                local.fill(leftTail, with: .color(particle.color.opacity(0.82)))
+                local.fill(rightTail, with: .color(particle.color.opacity(0.82)))
+                let body = Path(ellipseIn: CGRect(x: -side * 0.72, y: -side * 0.52, width: side * 1.44, height: side * 1.04))
+                local.fill(body, with: .color(particle.color))
+                local.fill(Path(ellipseIn: CGRect(x: -side * 0.4, y: -side * 0.34, width: side * 0.52, height: side * 0.22)),
+                           with: .color(.white.opacity(0.55)))
+                return
+            case 9:
+                // Mini heart confetti.
+                local.fill(heartPath(side * 1.4), with: .color(particle.color))
+                return
+            case 10:
+                // Faceted diamond confetti glint.
+                var gem = Path()
+                gem.move(to: CGPoint(x: 0, y: -side))
+                gem.addLine(to: CGPoint(x: side * 0.7, y: 0))
+                gem.addLine(to: CGPoint(x: 0, y: side))
+                gem.addLine(to: CGPoint(x: -side * 0.7, y: 0))
+                gem.closeSubpath()
+                local.fill(gem, with: .color(particle.color))
+                local.stroke(gem, with: .color(.white.opacity(0.65)), lineWidth: 0.7)
+                return
             default: shape = Path(CGRect(x: -side / 2, y: -side * 0.75, width: side, height: side * 1.5))
             }
             local.fill(shape, with: .color(particle.color))
@@ -353,41 +486,115 @@ enum EffectRenderer {
                    with: .color(.white.opacity(0.45)))
     }
 
-    /// A soap bubble: a thin tinted rim, a faint fill and a highlight; it pops (swells and vanishes) at the end.
+    /// A soap bubble: iridescent rim, luminous inner sheen, twin specular highlights, and delicate pop droplets.
     private static func drawBubble(_ particle: EffectScript.Particle, progress: Double, in context: GraphicsContext) {
         var local = context
         let side = particle.size
-        let popping = max(0, progress - 0.9) / 0.1
-        local.opacity = min(1, progress / 0.08) * (1 - popping)
-        local.scaleBy(x: 1 + popping * 0.5, y: 1 + popping * 0.5)
+        let popping = max(0, progress - 0.88) / 0.12
+        local.opacity = min(1, progress / 0.08) * (1 - popping * 0.92)
+        local.scaleBy(x: 1 + popping * 0.45, y: 1 + popping * 0.45)
         let ball = circle(.zero, side)
-        local.fill(ball, with: .color(particle.color.opacity(0.1)))
-        local.stroke(ball, with: .color(particle.color.opacity(0.65)), lineWidth: max(1, side * 0.07))
-        local.fill(Path(ellipseIn: CGRect(x: -side * 0.55, y: -side * 0.6, width: side * 0.4, height: side * 0.26)),
-                   with: .color(.white.opacity(0.75)))
+        local.fill(ball, with: .radialGradient(
+            Gradient(colors: [particle.color.opacity(0.04), particle.color.opacity(0.14), particle.color.opacity(0.32)]),
+            center: CGPoint(x: -side * 0.2, y: -side * 0.2), startRadius: 0, endRadius: side
+        ))
+        local.stroke(ball, with: .color(particle.color.opacity(0.75)), lineWidth: max(1, side * 0.075))
+        local.fill(Path(ellipseIn: CGRect(x: -side * 0.56, y: -side * 0.62, width: side * 0.42, height: side * 0.26)),
+                   with: .color(.white.opacity(0.82)))
+        local.fill(circle(CGPoint(x: side * 0.36, y: side * 0.36), side * 0.11), with: .color(.white.opacity(0.5)))
+        if popping > 0.08 {
+            for dot in 0..<6 {
+                let a = Double(dot) * .pi / 3 + particle.phase
+                let dist = side * (1.05 + popping * 0.65)
+                local.fill(circle(CGPoint(x: cos(a) * dist, y: sin(a) * dist), max(0.9, side * 0.11 * (1 - popping))),
+                           with: .color(.white.opacity(0.75 * (1 - popping))))
+            }
+        }
     }
 
-    /// A butterfly seen from above: four wings that flap (narrowing and widening) around a dark body, facing where it flies.
+    /// Winged/organic aerial silhouettes (`trail`: 0 butterfly, 1 gothic flapping bat, 2 fiery phoenix plume, 3 dandelion parachute seed).
     private static func drawButterfly(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
         var local = context
         let side = particle.size
-        local.opacity = min(1, age / 0.3) * (progress < 0.8 ? 1 : (1 - progress) / 0.2)
-        local.rotate(by: .radians(particle.spin * sin(particle.swayRate * age + particle.phase)))
-        let flap = 0.22 + 0.78 * abs(sin(particle.flip * .pi * age + particle.phase))
-        var wings = local
-        wings.scaleBy(x: flap, y: 1)
-        let edge = Color.black.opacity(0.3)
-        for direction in [-1.0, 1.0] {
-            let upper = Path(ellipseIn: CGRect(x: direction < 0 ? -side * 1.05 : side * 0.05, y: -side * 0.85, width: side, height: side * 0.85))
-            let lower = Path(ellipseIn: CGRect(x: direction < 0 ? -side * 0.8 : side * 0.08, y: -side * 0.05, width: side * 0.72, height: side * 0.7))
-            wings.fill(upper, with: .color(particle.color))
-            wings.stroke(upper, with: .color(edge), lineWidth: 1)
-            wings.fill(lower, with: .color(particle.color.opacity(0.85)))
-            wings.stroke(lower, with: .color(edge), lineWidth: 1)
-            wings.fill(circle(CGPoint(x: direction * side * 0.55, y: -side * 0.45), side * 0.14), with: .color(.white.opacity(0.6)))
+        local.opacity = min(1, age / 0.25) * (progress < 0.8 ? 1 : (1 - progress) / 0.2)
+        if !particle.orientToPath {
+            local.rotate(by: .radians(particle.spin * sin(particle.swayRate * age + particle.phase)))
         }
-        local.fill(Path(roundedRect: CGRect(x: -side * 0.08, y: -side * 0.7, width: side * 0.16, height: side * 1.3), cornerRadius: side * 0.08),
-                   with: .color(Color(white: 0.15)))
+        switch Int(particle.trail) {
+        case 1:
+            // Gothic flapping bat with pointed ears and scalloped wings.
+            let flap = sin(particle.flip * .pi * age + particle.phase) * side * 0.55
+            var bat = Path()
+            bat.move(to: CGPoint(x: 0, y: -side * 0.22))
+            bat.addLine(to: CGPoint(x: -side * 0.18, y: -side * 0.48))
+            bat.addLine(to: CGPoint(x: -side * 0.28, y: -side * 0.18))
+            bat.addQuadCurve(to: CGPoint(x: -side * 1.35, y: -side * 0.35 + flap),
+                             control: CGPoint(x: -side * 0.75, y: -side * 0.65 + flap * 0.6))
+            bat.addQuadCurve(to: CGPoint(x: -side * 0.65, y: side * 0.22 + flap * 0.3),
+                             control: CGPoint(x: -side * 0.95, y: side * 0.15 + flap * 0.5))
+            bat.addQuadCurve(to: CGPoint(x: 0, y: side * 0.32), control: CGPoint(x: -side * 0.3, y: side * 0.08))
+            bat.addQuadCurve(to: CGPoint(x: side * 0.65, y: side * 0.22 + flap * 0.3),
+                             control: CGPoint(x: side * 0.3, y: side * 0.08))
+            bat.addQuadCurve(to: CGPoint(x: side * 1.35, y: -side * 0.35 + flap),
+                             control: CGPoint(x: side * 0.95, y: side * 0.15 + flap * 0.5))
+            bat.addQuadCurve(to: CGPoint(x: side * 0.28, y: -side * 0.18),
+                             control: CGPoint(x: side * 0.75, y: -side * 0.65 + flap * 0.6))
+            bat.addLine(to: CGPoint(x: side * 0.18, y: -side * 0.48))
+            bat.closeSubpath()
+            local.fill(bat, with: .color(particle.color))
+            local.stroke(bat, with: .color(Color(red: 1, green: 0.62, blue: 0.2).opacity(0.45)), lineWidth: 0.9)
+            return
+        case 2:
+            // Luminous curved phoenix feather plume.
+            let sway = sin(age * 6 + particle.phase) * side * 0.16
+            var feather = Path()
+            feather.move(to: CGPoint(x: 0, y: -side * 1.35))
+            feather.addQuadCurve(to: CGPoint(x: sway, y: side * 1.25), control: CGPoint(x: side * 0.72, y: -side * 0.1))
+            feather.addQuadCurve(to: CGPoint(x: 0, y: -side * 1.35), control: CGPoint(x: -side * 0.52, y: side * 0.2))
+            local.fill(feather, with: .linearGradient(
+                Gradient(colors: [.white.opacity(0.95), particle.color, Color(red: 1, green: 0.22, blue: 0.08).opacity(0.8)]),
+                startPoint: CGPoint(x: 0, y: -side * 1.3), endPoint: CGPoint(x: 0, y: side * 1.2)
+            ))
+            var quill = Path()
+            quill.move(to: CGPoint(x: 0, y: -side * 1.15))
+            quill.addQuadCurve(to: CGPoint(x: sway, y: side * 1.35), control: CGPoint(x: side * 0.1, y: 0))
+            local.stroke(quill, with: .color(.white.opacity(0.7)), lineWidth: max(0.9, side * 0.08))
+            return
+        case 3:
+            // Delicate dandelion parachute seed (pappus filaments + slender stalk + achene).
+            var pappus = Path()
+            for filament in 0..<7 {
+                let angle = -.pi * 0.85 + Double(filament) / 6.0 * (.pi * 0.7)
+                pappus.move(to: CGPoint(x: 0, y: -side * 0.25))
+                pappus.addLine(to: CGPoint(x: cos(angle) * side * 0.95, y: -side * 0.25 + sin(angle) * side * 0.85))
+            }
+            pappus.move(to: CGPoint(x: 0, y: -side * 0.25))
+            pappus.addLine(to: CGPoint(x: 0, y: side * 0.82))
+            local.stroke(pappus, with: .color(particle.color.opacity(0.88)),
+                         style: StrokeStyle(lineWidth: max(0.8, side * 0.08), lineCap: .round))
+            local.fill(Path(ellipseIn: CGRect(x: -side * 0.12, y: side * 0.7, width: side * 0.24, height: side * 0.36)),
+                       with: .color(Color(red: 0.96, green: 0.86, blue: 0.62)))
+            local.fill(circle(CGPoint(x: 0, y: -side * 0.55), side * 0.42),
+                       with: .radialGradient(Gradient(colors: [.white.opacity(0.45), .white.opacity(0)]),
+                                             center: CGPoint(x: 0, y: -side * 0.55), startRadius: 0, endRadius: side * 0.42))
+            return
+        default:
+            let flap = 0.22 + 0.78 * abs(sin(particle.flip * .pi * age + particle.phase))
+            var wings = local
+            wings.scaleBy(x: flap, y: 1)
+            let edge = Color.black.opacity(0.28)
+            for direction in [-1.0, 1.0] {
+                let upper = Path(ellipseIn: CGRect(x: direction < 0 ? -side * 1.05 : side * 0.05, y: -side * 0.85, width: side, height: side * 0.85))
+                let lower = Path(ellipseIn: CGRect(x: direction < 0 ? -side * 0.8 : side * 0.08, y: -side * 0.05, width: side * 0.72, height: side * 0.7))
+                wings.fill(upper, with: .color(particle.color))
+                wings.stroke(upper, with: .color(edge), lineWidth: 1)
+                wings.fill(lower, with: .color(particle.color.opacity(0.85)))
+                wings.stroke(lower, with: .color(edge), lineWidth: 1)
+                wings.fill(circle(CGPoint(x: direction * side * 0.55, y: -side * 0.45), side * 0.14), with: .color(.white.opacity(0.65)))
+            }
+            local.fill(Path(roundedRect: CGRect(x: -side * 0.08, y: -side * 0.7, width: side * 0.16, height: side * 1.3), cornerRadius: side * 0.08),
+                       with: .color(Color(white: 0.15)))
+        }
     }
 
     /// Soft beams fanning out from a sun, turning slowly.
@@ -528,6 +735,221 @@ enum EffectRenderer {
         stem.addLine(to: CGPoint(x: side * 0.12, y: -side * 0.78))
         stem.addQuadCurve(to: CGPoint(x: side * 0.56, y: -side * 0.22), control: CGPoint(x: side * 0.62, y: -side * 0.62))
         local.stroke(stem, with: .color(particle.color), style: StrokeStyle(lineWidth: max(1.4, side * 0.13), lineCap: .round, lineJoin: .round))
+    }
+
+    /// A glowing calligraphic trim-path (`points` drawn progressively from 0 to 1, optionally trailing as a luminous segment).
+    private static func drawStroke(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        let pts = particle.points
+        guard pts.count >= 2 else { return }
+        let alpha = min(1, age / 0.1) * (progress < 0.78 ? 1 : (1 - progress) / 0.22)
+        guard alpha > 0.005 else { return }
+        let headFrac: Double
+        let tailFrac: Double
+        if particle.trail > 0.01 {
+            headFrac = min(1, progress / (1 - particle.trail * 0.45))
+            tailFrac = max(0, headFrac - particle.trail)
+        } else {
+            headFrac = min(1, progress / 0.42)
+            tailFrac = 0
+        }
+        guard headFrac > tailFrac + 0.002 else { return }
+        let segs = Double(pts.count - 1)
+        func sample(_ frac: Double) -> CGPoint {
+            let scaled = max(0, min(segs, frac * segs))
+            let i0 = min(pts.count - 2, Int(floor(scaled)))
+            let t = scaled - Double(i0)
+            let p0 = pts[i0], p1 = pts[i0 + 1]
+            return CGPoint(x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t)
+        }
+        let startIdx = Int(ceil(tailFrac * segs))
+        let endIdx = Int(floor(headFrac * segs))
+        var path = Path()
+        let startPt = sample(tailFrac)
+        let endPt = sample(headFrac)
+        path.move(to: startPt)
+        if startIdx <= endIdx {
+            for idx in startIdx...endIdx where idx >= 0 && idx < pts.count {
+                path.addLine(to: pts[idx])
+            }
+        }
+        path.addLine(to: endPt)
+        let w = max(1, particle.size)
+        context.stroke(path, with: .color(particle.color.opacity(alpha * 0.28)),
+                       style: StrokeStyle(lineWidth: w * 3.2, lineCap: .round, lineJoin: .round))
+        context.stroke(path, with: .color(particle.color.opacity(alpha * 0.92)),
+                       style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
+        context.stroke(path, with: .color(.white.opacity(alpha * 0.65)),
+                       style: StrokeStyle(lineWidth: max(0.8, w * 0.35), lineCap: .round, lineJoin: .round))
+        if particle.twinkle, headFrac < 0.995 {
+            context.fill(circle(endPt, w * 2.2),
+                         with: .radialGradient(Gradient(colors: [.white.opacity(alpha), particle.color.opacity(alpha * 0.55), particle.color.opacity(0)]),
+                                               center: endPt, startRadius: 0, endRadius: w * 2.2))
+        }
+    }
+
+    /// Volumetric 3D spheres & celestial props (`trail`: 0 moon, 1 boba pearl, 2 black hole, 3 eclipse disc, 4 disco ball, 5 sky lantern, 6 sun core).
+    private static func drawOrb(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let r = particle.size
+        let alpha = min(1, age / 0.2) * (progress < 0.8 ? 1 : (1 - progress) / 0.2)
+        guard alpha > 0.005 else { return }
+        local.opacity = alpha
+        for beat in particle.beats {
+            let since = age - beat
+            if since >= 0, since < 0.24 {
+                let pulse = 1 + 0.14 * sin(since / 0.24 * .pi)
+                local.scaleBy(x: pulse, y: pulse)
+            }
+        }
+        switch Int(particle.trail) {
+        case 1:
+            // Glossy dark boba tapioca pearl.
+            let ball = circle(.zero, r)
+            local.fill(ball, with: .radialGradient(
+                Gradient(colors: [Color(red: 0.38, green: 0.22, blue: 0.12), Color(red: 0.14, green: 0.07, blue: 0.04), Color(red: 0.06, green: 0.03, blue: 0.02)]),
+                center: CGPoint(x: -r * 0.28, y: -r * 0.28), startRadius: 0, endRadius: r
+            ))
+            local.fill(Path(ellipseIn: CGRect(x: -r * 0.45, y: -r * 0.52, width: r * 0.38, height: r * 0.24)),
+                       with: .color(.white.opacity(0.62)))
+        case 2:
+            // Black hole event horizon with glowing relativistic photon ring.
+            local.fill(circle(.zero, r * 2.1), with: .radialGradient(
+                Gradient(colors: [particle.color.opacity(0.95), particle.color.opacity(0.35), particle.color.opacity(0)]),
+                center: .zero, startRadius: r * 0.72, endRadius: r * 2.1
+            ))
+            local.fill(circle(.zero, r * 0.92), with: .color(.black))
+            local.stroke(circle(.zero, r * 0.98), with: .color(.white.opacity(0.85)), lineWidth: max(1.5, r * 0.07))
+            local.stroke(circle(.zero, r * 1.15), with: .color(particle.color.opacity(0.75)), lineWidth: max(2.0, r * 0.1))
+        case 3:
+            // Solar eclipse occulting lunar disc with blazing golden corona rim.
+            local.fill(circle(.zero, r * 1.65), with: .radialGradient(
+                Gradient(colors: [particle.color.opacity(0.9), particle.color.opacity(0.35), particle.color.opacity(0)]),
+                center: .zero, startRadius: r * 0.85, endRadius: r * 1.65
+            ))
+            local.fill(circle(.zero, r), with: .color(Color(red: 0.02, green: 0.02, blue: 0.05)))
+            local.stroke(circle(.zero, r * 1.02), with: .color(particle.color.opacity(0.9)), lineWidth: max(1.4, r * 0.055))
+        case 4:
+            // Faceted rotating disco mirror ball suspended from a ceiling cord.
+            var cord = Path()
+            cord.move(to: CGPoint(x: 0, y: -r * 6))
+            cord.addLine(to: CGPoint(x: 0, y: -r))
+            local.stroke(cord, with: .color(.white.opacity(0.45)), lineWidth: 1.5)
+            local.fill(circle(.zero, r * 1.4), with: .radialGradient(
+                Gradient(colors: [particle.color.opacity(0.35), particle.color.opacity(0)]),
+                center: .zero, startRadius: r * 0.4, endRadius: r * 1.4
+            ))
+            local.fill(circle(.zero, r), with: .radialGradient(
+                Gradient(colors: [.white, Color(white: 0.72), Color(white: 0.28)]),
+                center: CGPoint(x: -r * 0.25, y: -r * 0.25), startRadius: 0, endRadius: r
+            ))
+            let rot = age * max(0.8, abs(particle.spin))
+            for row in -2...2 {
+                let y = Double(row) * r * 0.34
+                let rowW = sqrt(max(0, r * r - y * y)) * 0.88
+                for col in 0..<5 {
+                    let phase = (Double(col) / 5.0 * .pi) + rot
+                    let x = cos(phase) * rowW
+                    let glint = pow(max(0, sin(phase * 2 + Double(row))), 3)
+                    let tileW = r * 0.22 * max(0.25, abs(sin(phase)))
+                    let tile = Path(CGRect(x: x - tileW / 2, y: y - r * 0.12, width: tileW, height: r * 0.24))
+                    local.fill(tile, with: .color(.white.opacity(0.22 + 0.72 * glint)))
+                }
+            }
+        case 5:
+            // Glowing golden Kongming paper sky lantern with flickering inner flame.
+            let flicker = 0.85 + 0.15 * sin(age * 14 + particle.phase)
+            let h = r * 1.35
+            var lantern = Path()
+            lantern.move(to: CGPoint(x: -r * 0.65, y: -h * 0.5))
+            lantern.addQuadCurve(to: CGPoint(x: r * 0.65, y: -h * 0.5), control: CGPoint(x: 0, y: -h * 0.68))
+            lantern.addQuadCurve(to: CGPoint(x: r * 0.42, y: h * 0.45), control: CGPoint(x: r * 0.85, y: 0))
+            lantern.addLine(to: CGPoint(x: -r * 0.42, y: h * 0.45))
+            lantern.addQuadCurve(to: CGPoint(x: -r * 0.65, y: -h * 0.5), control: CGPoint(x: -r * 0.85, y: 0))
+            lantern.closeSubpath()
+            local.fill(lantern, with: .radialGradient(
+                Gradient(colors: [.white.opacity(0.95 * flicker), Color(red: 1, green: 0.84, blue: 0.35), particle.color]),
+                center: CGPoint(x: 0, y: h * 0.22), startRadius: 0, endRadius: h * 0.82
+            ))
+            local.stroke(lantern, with: .color(Color(red: 0.72, green: 0.28, blue: 0.08).opacity(0.45)), lineWidth: 0.9)
+            local.fill(circle(CGPoint(x: 0, y: h * 0.36), r * 0.16 * flicker), with: .color(.white.opacity(0.92)))
+        case 6:
+            // Blazing golden sun core.
+            local.fill(circle(.zero, r * 1.9), with: .radialGradient(
+                Gradient(colors: [.white, particle.color.opacity(0.9), particle.color.opacity(0.3), particle.color.opacity(0)]),
+                center: .zero, startRadius: 0, endRadius: r * 1.9
+            ))
+        default:
+            // Luminous celestial harvest moon with subtle maria craters.
+            local.fill(circle(.zero, r * 1.6), with: .radialGradient(
+                Gradient(colors: [particle.color.opacity(0.55), particle.color.opacity(0)]),
+                center: .zero, startRadius: r * 0.65, endRadius: r * 1.6
+            ))
+            local.fill(circle(.zero, r), with: .radialGradient(
+                Gradient(colors: [.white, particle.color, particle.color.opacity(0.82)]),
+                center: CGPoint(x: -r * 0.22, y: -r * 0.22), startRadius: 0, endRadius: r
+            ))
+            for (cx, cy, cr) in [(-0.28, -0.15, 0.22), (0.24, 0.18, 0.26), (0.12, -0.34, 0.14), (-0.12, 0.32, 0.16)] {
+                local.fill(circle(CGPoint(x: cx * r, y: cy * r), cr * r),
+                           with: .color(Color(red: 0.68, green: 0.62, blue: 0.5).opacity(0.18)))
+            }
+        }
+    }
+
+    /// Soft out-of-focus cinematic lens bokeh with delicate luminous rim.
+    private static func drawBokeh(_ particle: EffectScript.Particle, age: Double, progress: Double,
+                                  center: CGPoint, in context: GraphicsContext) {
+        let shimmer = particle.twinkle ? (0.7 + 0.3 * sin(age * 4.5 + particle.phase)) : 1.0
+        let alpha = 0.42 * pow(sin(progress * .pi), 0.7) * shimmer
+        guard alpha > 0.004 else { return }
+        let r = particle.size * (0.9 + 0.12 * sin(age * 2.2 + particle.phase))
+        let disc = circle(center, r)
+        context.fill(disc, with: .radialGradient(
+            Gradient(colors: [particle.color.opacity(alpha * 0.28), particle.color.opacity(alpha * 0.55), particle.color.opacity(alpha * 0.95)]),
+            center: center, startRadius: 0, endRadius: r
+        ))
+        context.stroke(disc, with: .color(.white.opacity(alpha * 0.45)), lineWidth: max(0.8, r * 0.06))
+    }
+
+    /// Crisp 8-bit glowing pixel cube (`trail: 0`) or upward XP chevron (`trail: 1`).
+    private static func drawPixel(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let side = particle.size
+        local.opacity = min(1, age / 0.12) * (progress < 0.78 ? 1 : (1 - progress) / 0.22)
+        if Int(particle.trail) == 1 {
+            var chev = Path()
+            chev.move(to: CGPoint(x: -side, y: side * 0.45))
+            chev.addLine(to: CGPoint(x: 0, y: -side * 0.55))
+            chev.addLine(to: CGPoint(x: side, y: side * 0.45))
+            local.stroke(chev, with: .color(particle.color),
+                         style: StrokeStyle(lineWidth: max(2.0, side * 0.32), lineCap: .square, lineJoin: .miter))
+            local.stroke(chev, with: .color(.white.opacity(0.65)),
+                         style: StrokeStyle(lineWidth: max(1.0, side * 0.12), lineCap: .square, lineJoin: .miter))
+        } else {
+            let rect = CGRect(x: -side * 0.5, y: -side * 0.5, width: side, height: side)
+            local.fill(Path(rect), with: .color(particle.color))
+            local.fill(Path(CGRect(x: -side * 0.3, y: -side * 0.35, width: side * 0.6, height: side * 0.22)),
+                       with: .color(.white.opacity(0.55)))
+        }
+    }
+
+    /// Faceted glowing hexagonal force-field / arcane tile.
+    private static func drawHex(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let side = particle.size
+        let alpha = min(1, age / 0.16) * (progress < 0.74 ? 1 : (1 - progress) / 0.26)
+        guard alpha > 0.004 else { return }
+        local.opacity = alpha
+        local.rotate(by: .radians(particle.spin * age + particle.phase))
+        var hex = Path()
+        for corner in 0..<6 {
+            let a = Double(corner) * .pi / 3 - .pi / 6
+            let pt = CGPoint(x: cos(a) * side, y: sin(a) * side)
+            if corner == 0 { hex.move(to: pt) } else { hex.addLine(to: pt) }
+        }
+        hex.closeSubpath()
+        local.fill(hex, with: .color(particle.color.opacity(0.24)))
+        local.stroke(hex, with: .color(particle.color.opacity(0.92)), lineWidth: max(1.2, side * 0.09))
+        local.stroke(hex, with: .color(.white.opacity(0.55)), lineWidth: max(0.6, side * 0.035))
     }
 
     // MARK: Element-Formed Text Particles (Style A)
