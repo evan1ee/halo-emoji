@@ -136,6 +136,16 @@ public enum EffectRegistry {
         .init(id: "housewarming") { $0.housewarming() },
         .init(id: "first_place") { $0.firstPlace() },
         .init(id: "new_journey") { $0.newJourney() },
+        // iOS-first expansion, Wave A (9 effects; after the original 119, which the similarity census relies on).
+        .init(id: "blow_candles") { $0.blowCandles() },
+        .init(id: "baby_arrival") { $0.babyArrival() },
+        .init(id: "paper_cranes") { $0.paperCranes() },
+        .init(id: "sun_after_rain") { $0.sunAfterRain() },
+        .init(id: "morning_fog") { $0.morningFog() },
+        .init(id: "genie_lamp") { $0.genieLamp() },
+        .init(id: "lighthouse") { $0.lighthouse() },
+        .init(id: "umbrella") { $0.umbrella() },
+        .init(id: "puzzle_piece") { $0.puzzlePiece() },
     ]
 
     private static let byID = Dictionary(uniqueKeysWithValues: definitions.map { ($0.id, $0) })

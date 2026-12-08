@@ -91,18 +91,21 @@ struct EffectAdvancedTests {
     func materialScope() {
         let fire: Set<String> = ["campfire", "fired_up", "volcano"]
         let sheets: Set<String> = ["celebration", "champagne", "golden_rain", "victory", "make_it_rain"]
+        // iOS-first Wave A effects opt in too (docs/effects/expansion/HALO_EFFECTS_EXPANSION_PLAN.md).
+        let beamLit: Set<String> = ["spotlight", "sun_after_rain", "morning_fog", "lighthouse"]
         let allowed: [EffectScript.Particle.Material: Set<String>] = [
-            .combustion: fire, .ember: fire, .billow: ["campfire"], .dust: ["spotlight"], .defocus: ["snow"],
-            .foil: sheets, .paper: sheets,
+            .combustion: fire.union(["blow_candles"]), .ember: fire,
+            .billow: ["campfire", "blow_candles", "genie_lamp", "lighthouse"], .dust: beamLit, .defocus: ["snow"],
+            .foil: sheets.union(["blow_candles", "puzzle_piece"]), .paper: sheets.union(["blow_candles", "puzzle_piece", "paper_cranes"]),
         ]
         for effect in EffectRegistry.ids {
             let script = EffectScript(effect: effect, seed: 11, size: Self.phone)
             for particle in script.back + script.light + script.front {
                 if let material = particle.material { #expect(allowed[material]?.contains(effect) == true, "\(effect) uses \(material)") }
-                if case .glide = particle.motion { #expect(["autumn_leaves", "cherry_blossom"].contains(effect)) }
+                if case .glide = particle.motion { #expect(["autumn_leaves", "cherry_blossom", "paper_cranes"].contains(effect)) }
                 if case .gust = particle.motion { #expect(effect == "snow") }
             }
-            if !script.lights.isEmpty { #expect(effect == "spotlight") }
+            if !script.lights.isEmpty { #expect(beamLit.contains(effect)) }
         }
         let campfire = EffectScript(effect: "campfire", seed: 11, size: Self.phone)
         let stars = campfire.light.filter { $0.kind == .spark && !EffectScript.isWarmEmber($0.color) }

@@ -553,7 +553,7 @@ enum EffectTextFormation {
                          .init(red: 0.24, green: 0.78, blue: 0.98), .init(red: 0.68, green: 0.48, blue: 0.98)],
                 minBackdrop: 0.50, backdropColor: Color(red: 0.05, green: 0.06, blue: 0.12)
             )
-        case "balloons":
+        case "balloons", "baby_arrival":
             return Profile(
                 shape: .balloon, spawn: .bottom, hold: .gentleBob, disperse: .floatUp, additive: false,
                 colors: [.init(red: 1, green: 0.36, blue: 0.56), .init(red: 1, green: 0.62, blue: 0.11),
@@ -591,7 +591,7 @@ enum EffectTextFormation {
                 minBackdrop: 0.52, backdropColor: Color(red: 0.11, green: 0.02, blue: 0.05)
             )
         // Petals & botanicals
-        case "cherry_blossom", "sakura_night":
+        case "cherry_blossom", "sakura_night", "paper_cranes":
             return Profile(
                 shape: .petal, spawn: .windLeft, hold: .gentleBob, disperse: .windRight, additive: false,
                 colors: [.init(red: 1, green: 0.72, blue: 0.84), .init(red: 1, green: 0.56, blue: 0.72),
@@ -654,7 +654,7 @@ enum EffectTextFormation {
                          .init(red: 0.80, green: 0.94, blue: 1), .init(red: 1, green: 0.78, blue: 0.88)],
                 minBackdrop: 0.60, backdropColor: Color(red: 0.04, green: 0.04, blue: 0.12)
             )
-        case "crystal_aura", "prism_beam", "magic_wand", "spellbook":
+        case "crystal_aura", "prism_beam", "magic_wand", "spellbook", "genie_lamp":
             return Profile(
                 shape: .crystal, spawn: .vortexIn, hold: .shimmer, disperse: .wander, additive: true,
                 colors: [.init(red: 0.68, green: 0.46, blue: 1), .init(red: 0.36, green: 0.88, blue: 1),
@@ -676,7 +676,7 @@ enum EffectTextFormation {
                          .init(red: 0.66, green: 0.62, blue: 1), .white],
                 minBackdrop: 0.54, backdropColor: Color(red: 0.02, green: 0.07, blue: 0.15)
             )
-        case "rain":
+        case "rain", "umbrella":
             return Profile(
                 shape: .drop, spawn: .matrixDrop, hold: .wave, disperse: .gravity, additive: false,
                 colors: [.init(red: 0.68, green: 0.85, blue: 0.98), .init(red: 0.52, green: 0.74, blue: 0.95), .white],
@@ -712,14 +712,14 @@ enum EffectTextFormation {
                          .white, .init(red: 0.76, green: 0.88, blue: 1)],
                 minBackdrop: 0.62, backdropColor: Color(red: 0.03, green: 0.04, blue: 0.12)
             )
-        case "thank_you", "you_got_this", "new_journey", "slow_dance", "get_well_soon":
+        case "thank_you", "you_got_this", "new_journey", "slow_dance", "get_well_soon", "puzzle_piece":
             return Profile(
                 shape: .star, spawn: .swirl, hold: .gentleBob, disperse: .floatUp, additive: true,
                 colors: [.init(red: 1, green: 0.86, blue: 0.48), .init(red: 0.56, green: 0.90, blue: 0.82),
                          .init(red: 1, green: 0.68, blue: 0.78), .white],
                 minBackdrop: 0.56, backdropColor: Color(red: 0.04, green: 0.05, blue: 0.11)
             )
-        case "sunshine", "spotlight":
+        case "sunshine", "spotlight", "sun_after_rain", "lighthouse":
             return Profile(
                 shape: .spark, spawn: .beamDown, hold: .shimmer, disperse: .wander, additive: true,
                 colors: [.init(red: 1, green: 0.88, blue: 0.36), .init(red: 1, green: 0.74, blue: 0.18),
@@ -734,7 +734,7 @@ enum EffectTextFormation {
                          .init(red: 1, green: 0.48, blue: 0.30), .init(red: 0.75, green: 0.95, blue: 0.46)],
                 minBackdrop: 0.64, backdropColor: Color(red: 0.03, green: 0.05, blue: 0.08)
             )
-        case "sky_lanterns", "diwali_lamps":
+        case "sky_lanterns", "diwali_lamps", "blow_candles":
             return Profile(
                 shape: .ember, spawn: .bottom, hold: .heatRise, disperse: .emberAscend, additive: true,
                 colors: [.init(red: 1, green: 0.76, blue: 0.26), .init(red: 1, green: 0.52, blue: 0.18),
@@ -757,7 +757,7 @@ enum EffectTextFormation {
                 minBackdrop: 0.62, backdropColor: Color(red: 0.09, green: 0.02, blue: 0.03)
             )
         // Steam, mist & breeze
-        case "cozy_steam", "warm_bowl", "steam_puff", "sleepy_zzz":
+        case "cozy_steam", "warm_bowl", "steam_puff", "sleepy_zzz", "morning_fog":
             return Profile(
                 shape: .wisp, spawn: .bottom, hold: .heatRise, disperse: .steamDissipate, additive: false,
                 colors: [.init(red: 1, green: 0.94, blue: 0.86), .init(red: 0.96, green: 0.84, blue: 0.70),
