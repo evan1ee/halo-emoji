@@ -587,6 +587,8 @@ extension EffectStage {
         cue(.zap, at: 0.15, intensity: 0.7, x: center.x, pitch: 1.15)
         cue(.bang, at: 0.85, intensity: 0.66, x: center.x, pitch: 0.95)
         cue(.siren, at: 1.3, intensity: 0.78, x: center.x, pitch: 1.22)
+        // Third alarm beat (flash + thud at 1.55) gets the same accent as the first two.
+        cue(.zap, at: 1.55, intensity: 0.6, x: center.x, pitch: 1.05)
     }
 
     // MARK: - Mood (4)

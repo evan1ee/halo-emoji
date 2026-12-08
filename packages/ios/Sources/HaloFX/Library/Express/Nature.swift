@@ -16,12 +16,15 @@ extension EffectStage {
                    velocity: .zero, delay: 0.05, life: 3.8, size: 235 * scale))
         // Two swirling gusts of purely drawn veined autumn leaves (zero neon wire strokes).
         for gust in [0.05, 1.32] {
-            for _ in 0..<count(42) {
-                front(.init(kind: .confetti, color: pick(leaves), origin: CGPoint(x: width * range(-0.2, 1.2) - wind, y: height * range(-0.15, 0.35)),
-                            velocity: CGVector(dx: wind * range(0.85, 1.45), dy: height * range(0.16, 0.26)), delay: gust + range(0, 0.85),
-                            life: range(2.8, 3.4), size: range(9.5, 16.5) * scale, trail: 4, spin: range(-3.2, 3.2), flip: range(0.55, 1.3),
-                            sway: range(10, 24) * scale, swayRate: range(1.2, 2.4), phase: range(0, 6.28),
-                            motion: .wave(amplitude: range(14, 30) * scale, frequency: range(1.8, 3.2))))
+            for index in 0..<count(42) {
+                let leaf = EffectScript.Particle(
+                    kind: .confetti, color: pick(leaves), origin: CGPoint(x: width * range(-0.2, 1.2) - wind, y: height * range(-0.15, 0.35)),
+                    velocity: CGVector(dx: wind * range(0.85, 1.45), dy: height * range(0.16, 0.26)), delay: gust + range(0, 0.85),
+                    life: range(2.8, 3.4), size: range(9.5, 16.5) * scale, trail: 4, spin: range(-3.2, 3.2), flip: range(0.55, 1.3),
+                    sway: range(10, 24) * scale, swayRate: range(1.2, 2.4), phase: range(0, 6.28),
+                    motion: .wave(amplitude: range(14, 30) * scale, frequency: range(1.8, 3.2)))
+                // Half the leaves flutter-and-glide (falling plates), half tumble on the gust.
+                front(leaf.fallingPlate(flutter: index % 2 == 0))
             }
             cue(.breeze, at: gust, intensity: gust < 0.5 ? 0.65 : 0.52, x: dir > 0 ? width * 0.2 : width * 0.8, pitch: gust < 0.5 ? 0.92 : 1.08)
             haptic(.swell, at: gust, intensity: 0.24, sharpness: 0.22, duration: 0.52)

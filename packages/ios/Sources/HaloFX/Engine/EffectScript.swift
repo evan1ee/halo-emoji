@@ -37,6 +37,17 @@ struct EffectScript: Sendable {
             case figureEight(center: CGPoint, radiusX: Double, radiusY: Double, rate: Double)
             case bezier(control1: CGPoint, control2: CGPoint, target: CGPoint)
             case wave(amplitude: Double, frequency: Double)
+            /// Falling-plate glide on top of ballistic drift: a lateral swing, descent fastest at the swing centre.
+            case glide(amplitude: Double, rate: Double, lift: Double)
+            /// A shared wind gust front on top of ballistic drift: one-sided push sin²(ωt − kx) integrated in closed form.
+            case gust(strength: Double, rate: Double, lag: Double)
+        }
+        /// Opt-in material. `nil` keeps the original look, so shared kinds (spark, smoke, confetti) only change in the
+        /// effects that ask for it. combustion: layered flame. ember: black-body cooling spark. billow: rolling smoke.
+        /// paper / foil: flip-angle shading (foil adds a specular glint). dust: lit only inside the script's light cones.
+        /// defocus: a near-lens snowflake drawn as a soft blur.
+        enum Material: Sendable, Equatable {
+            case combustion, ember, billow, paper, foil, dust, defocus
         }
         var kind: Kind
         var color: Color
@@ -65,6 +76,7 @@ struct EffectScript: Sendable {
         /// When true, rotates the drawn shape to face its instantaneous direction of travel (+ `phase` angle offset).
         var orientToPath = false
         var motion: Motion = .ballistic
+        var material: Material?
 
         func position(at age: Double) -> CGPoint {
             var x: Double, y: Double
@@ -143,6 +155,19 @@ struct EffectScript: Sendable {
                 let t2 = t * t
                 x = mt2 * mt * origin.x + 3 * mt2 * t * control1.x + 3 * mt * t2 * control2.x + t2 * t * target.x
                 y = mt2 * mt * origin.y + 3 * mt2 * t * control1.y + 3 * mt * t2 * control2.y + t2 * t * target.y
+            case let .glide(amplitude, rate, lift):
+                (x, y) = ballistic(at: age)
+                // vy = v0 + lift·cos 2θ: fastest through the bottom of the swing, near-stall (or a small climb) at each end.
+                let w = max(0.05, rate)
+                let theta = w * age + phase
+                x += amplitude * (sin(theta) - sin(phase))
+                y += lift / (2 * w) * (sin(2 * theta) - sin(2 * phase))
+            case let .gust(strength, rate, lag):
+                (x, y) = ballistic(at: age)
+                // ∫ sin²(ωs + φ) ds = s/2 − sin(2(ωs + φ))/(4ω): wind only ever pushes one way, with lulls between gusts.
+                let w = max(0.05, rate)
+                let phi = -lag * origin.x
+                x += strength * (age / 2 - (sin(2 * (w * age + phi)) - sin(2 * phi)) / (4 * w))
             case let .wave(amplitude, frequency):
                 if drag < 0.001 {
                     x = origin.x + velocity.dx * age
@@ -173,6 +198,26 @@ struct EffectScript: Sendable {
             }
             return CGPoint(x: x, y: y)
         }
+
+        private func ballistic(at age: Double) -> (Double, Double) {
+            if drag < 0.001 {
+                return (origin.x + velocity.dx * age, origin.y + velocity.dy * age + 0.5 * gravity * age * age)
+            }
+            let reach = (1 - exp(-drag * age)) / drag
+            return (origin.x + velocity.dx * reach, origin.y + (velocity.dy - gravity / drag) * reach + gravity / drag * age)
+        }
+    }
+
+    /// A volumetric light cone dust can be lit by (`material: .dust`). Angles are radians, screen space; `spin` matches
+    /// the beam particle's sweep so the lit region follows a moving beam.
+    struct LightCone: Sendable, Equatable {
+        var origin: CGPoint
+        var angle: Double
+        var spin: Double
+        var spread: Double
+        var reach: Double
+        var start: Double
+        var life: Double
     }
 
     /// A short full-screen wash of light, for big bursts and bangs.
@@ -465,6 +510,7 @@ struct EffectScript: Sendable {
     var vignettes: [Vignette] = []
     var cues: [Cue] = []
     var haptics: [Haptic] = []
+    var lights: [LightCone] = []
     var glyphs: [String] = []
     /// A dark veil behind the show (a night sky, so light shows up in Light Mode too): its strongest opacity, 0 for none.
     var backdrop: Double = 0

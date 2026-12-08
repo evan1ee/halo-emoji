@@ -58,6 +58,8 @@ extension EffectStage {
                         velocity: .zero, delay: clink + range(0, 0.4), life: range(0.6, 1.0), size: range(5, 9.5) * scale,
                         spin: range(-2, 2), phase: range(0, 6.28)))
         }
+        // Advanced materials: gold/silver sheets flash like foil as they flip; coloured sheets shade like paper.
+        script.assignSheetMaterials()
     }
 
     /// `golden_rain`: warm gilded dusk with diagonal sunbeams, two-wave crescendo of golden streaks, coins & diamond glints,
@@ -101,6 +103,8 @@ extension EffectStage {
         haptic(.flutter, at: 0.35, intensity: 0.18, sharpness: 0.86, duration: 0.28)
         haptic(.flutter, at: 1.35, intensity: 0.24, sharpness: 0.92, duration: 0.36)
         haptic(.tap, at: 1.76, intensity: 0.22, sharpness: 0.94, duration: 0.03)
+        // Advanced materials: gold/silver sheets flash like foil as they flip; coloured sheets shade like paper.
+        script.assignSheetMaterials()
     }
 
     /// `victory`: stadium spotlight triumph — rising trophy with anticipation swell, radiant golden rays, twin corner cannons,
@@ -152,5 +156,7 @@ extension EffectStage {
         }
         cue(.applause, at: finale + 0.14, intensity: 0.78, x: width / 2, pitch: 1.04)
         cue(.shimmer, at: finale + 0.42, intensity: 0.52, x: width / 2, pitch: 1.15)
+        // Advanced materials: gold/silver sheets flash like foil as they flip; coloured sheets shade like paper.
+        script.assignSheetMaterials()
     }
 }

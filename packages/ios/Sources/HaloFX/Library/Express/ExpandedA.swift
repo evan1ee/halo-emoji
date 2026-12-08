@@ -534,6 +534,8 @@ extension EffectStage {
         haptic(.flutter, at: 0.04, intensity: 0.48, sharpness: 0.78, duration: 0.42)
         haptic(.thud, at: 0.14, intensity: 0.72, sharpness: 0.35, duration: 0.16)
         haptic(.flutter, at: 0.62, intensity: 0.42, sharpness: 0.82, duration: 0.38)
+        // Advanced materials: gold/silver sheets flash like foil as they flip; coloured sheets shade like paper.
+        script.assignSheetMaterials()
     }
 
     /// `silly_honk`: comedic circus timing — deadpan pause -> double pitch-stepped clown honk -> wild rainbow

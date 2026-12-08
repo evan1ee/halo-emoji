@@ -211,6 +211,12 @@ extension EffectStage {
         cue(.thunder, at: erupt + 0.32, intensity: 0.78, x: vent.x, pitch: 0.88)
         haptic(.thud, at: erupt, intensity: 1.0, sharpness: 0.35, duration: 0.32)
         haptic(.thud, at: erupt + 0.62, intensity: 0.68, sharpness: 0.28, duration: 0.24)
+        // Advanced materials: layered combustion tongues and black-body cooling embers. (Billowing ash was rejected here:
+        // the eruption's huge puffs are fill-rate bound and five lobes doubled p95 frame time for a marginal visual gain.)
+        script.assignMaterial([.flame], .combustion)
+        script.assignMaterial([.spark], .ember) { EffectScript.isWarmEmber($0.color) }
+        // The aftershock (shake + thud at erupt + 0.62) needs its own low rumble, or the hand feels a hit the ear never hears.
+        cue(.bassDrop, at: erupt + 0.62, intensity: 0.52, x: vent.x, pitch: 0.78)
     }
 
     // MARK: - Magic (4)
@@ -449,7 +455,8 @@ extension EffectStage {
         shake(at: 0.45, amplitude: 5.5, life: 0.16, frequency: 40)
         shake(at: 1.25, amplitude: 5.5, life: 0.16, frequency: 40)
         cue(.glitch, at: 0.12, intensity: 0.78, x: width * 0.35, pitch: 1.0)
-        cue(.zap, at: 0.55, intensity: 0.66, x: width / 2, pitch: 0.88)
+        // The zap is the accent of the 0.45 s glitch hit (flash, shake, tap); at 0.55 it trailed the picture by 100 ms.
+        cue(.zap, at: 0.45, intensity: 0.66, x: width / 2, pitch: 0.88)
         cue(.glitch, at: 1.25, intensity: 0.74, x: width * 0.65, pitch: 1.35)
         haptic(.flutter, at: 0.12, intensity: 0.45, sharpness: 0.98, duration: 0.28)
         haptic(.tap, at: 0.45, intensity: 0.65, sharpness: 0.98, duration: 0.03)

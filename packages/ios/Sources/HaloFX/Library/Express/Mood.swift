@@ -173,6 +173,9 @@ extension EffectStage {
         haptic(.thud, at: 0.32, intensity: 0.88, sharpness: 0.3, duration: 0.26)
         haptic(.flutter, at: 1.15, intensity: 0.32, sharpness: 0.45, duration: 0.55)
         cue(.fire, at: 1.32, intensity: 0.72, x: width * 0.6, pitch: 1.08)
+        // Advanced materials: layered combustion tongues, black-body cooling embers.
+        script.assignMaterial([.flame], .combustion)
+        script.assignMaterial([.spark], .ember) { EffectScript.isWarmEmber($0.color) }
     }
 
     /// `mind_blown`: coiled anticipation tremor + rising whistle + haptic swell -> cataclysmic psychedelic supernova.

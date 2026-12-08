@@ -62,6 +62,8 @@ extension EffectStage {
         cue(.applause, at: 0.56, intensity: 0.62, x: width / 2, pitch: 1.05)
         cue(.shimmer, at: 1.05, intensity: 0.46, x: width * range(0.3, 0.7), pitch: 1.18)
         haptic(.flutter, at: 0.55, intensity: 0.36, sharpness: 0.82, duration: 0.32)
+        // Advanced materials: gold/silver sheets flash like foil as they flip; coloured sheets shade like paper.
+        script.assignSheetMaterials()
     }
 
     mutating func cannon(from origin: CGPoint, aim: Double, time: Double, pieces: Int, palette: [Color], spread: Double = 0.32) {

@@ -24,14 +24,22 @@ extension EffectStage {
             let earlyEntry = index < count(28)
             let spawnY = earlyEntry ? height * range(-0.02, 0.42) : height * range(-0.14, 0.04)
             let delay = earlyEntry ? range(0, 0.22) : range(0.08, 1.35)
-            let tint = isCrystal ? Color(red: 0.76, green: 0.88, blue: 0.99) : Color(red: 0.80, green: 0.90, blue: 0.99)
-            front(.init(kind: .flake, color: tint,
-                        origin: CGPoint(x: width * range(-0.1, 1.1), y: spawnY),
-                        velocity: CGVector(dx: gust * (0.65 + 0.35 * Double(layer)) + range(-10, 10) * scale, dy: fall),
-                        delay: delay, life: range(2.4, 2.85), size: size * scale,
-                        trail: Double(index % 3), twinkle: isCrystal,
-                        spin: isCrystal ? range(-0.95, 0.95) : 0,
-                        sway: range(9, 24) * scale, swayRate: range(0.55, 1.65), phase: range(0, 6.28)))
+            // Far flakes are fainter (aerial perspective); the near crystal layer stays crisp.
+            let tint = isCrystal ? Color(red: 0.76, green: 0.88, blue: 0.99)
+                : Color(red: 0.80, green: 0.90, blue: 0.99).opacity(layer == 0 ? 0.62 : 1)
+            var flake = EffectScript.Particle(kind: .flake, color: tint,
+                                              origin: CGPoint(x: width * range(-0.1, 1.1), y: spawnY),
+                                              velocity: CGVector(dx: gust * (0.65 + 0.35 * Double(layer)) + range(-10, 10) * scale, dy: fall),
+                                              delay: delay, life: range(2.4, 2.85), size: size * scale,
+                                              trail: Double(index % 3), twinkle: isCrystal,
+                                              spin: isCrystal ? range(-0.95, 0.95) : 0,
+                                              sway: range(9, 24) * scale, swayRate: range(0.55, 1.65), phase: range(0, 6.28))
+            // One shared gust front sweeps the whole field (near layers ride it harder: parallax), replacing most of the
+            // per-flake sway, and crystal plates tumble in 3D. Derived from values already drawn: the stream is unchanged.
+            flake.motion = .gust(strength: Self.gustSign(gust) * 46 * (0.45 + 0.4 * Double(layer)) * scale, rate: 1.25, lag: 0.006 / scale)
+            flake.sway *= 0.45
+            if isCrystal { flake.flip = 0.25 + 0.05 * Double(index % 7) }
+            front(flake)
         }
         // Sparse cold diamond glints catching twilight light.
         for _ in 0..<count(10) {
@@ -45,5 +53,18 @@ extension EffectStage {
         motif([(0.24, 1.498, 0.28), (0.88, 2.0, 0.32), (1.58, 1.782, 0.30), (2.34, 1.335, 0.28)], kind: .windChime)
         // Snow is weightless and hushed: one barely perceptible silky breath rather than mechanical taps.
         haptic(.swell, at: 0.45, intensity: 0.08, sharpness: 0.06, duration: 0.65)
+        // Near-lens flakes: a few large defocused blurs crossing fast in front of everything give the scene depth.
+        // Drawn last from the seeded stream so every earlier particle, cue and haptic is unchanged.
+        for _ in 0..<count(8) {
+            front(.init(kind: .flake, color: Color(red: 0.9, green: 0.95, blue: 1),
+                        origin: CGPoint(x: width * range(0, 1), y: height * range(-0.3, 0.35)),
+                        velocity: CGVector(dx: gust * 1.4, dy: height * range(0.36, 0.48)),
+                        delay: range(0, 1.7), life: range(1.8, 2.4), size: range(15, 24) * scale, phase: range(0, 6.28),
+                        motion: .gust(strength: Self.gustSign(gust) * 80 * scale, rate: 1.25, lag: 0.006 / scale),
+                        material: .defocus))
+        }
     }
+
+    /// Direction of the snow's wind (`Math.sign(gust || 1)` on the web): a still day still drifts one way.
+    static func gustSign(_ gust: Double) -> Double { gust < 0 ? -1 : 1 }
 }

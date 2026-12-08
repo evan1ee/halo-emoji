@@ -634,6 +634,14 @@ extension EffectStage {
         motif([(snap + 0.3, 1.189, 0.44), (snap + 0.46, 1.498, 0.48), (snap + 0.62, 1.782, 0.52), (snap + 0.80, 2.378, 0.56)], kind: .bell, x: center.x)
         haptic(.tap, at: snap, intensity: 0.78, sharpness: 0.95, duration: 0.04)
         haptic(.flutter, at: snap + 0.22, intensity: 0.28, sharpness: 0.75, duration: 0.38)
+        // Volumetric light: the motes are dust in the air, so they only show where a beam passes through them.
+        script.lights = [
+            .init(origin: CGPoint(x: width * 0.14, y: -12 * scale), angle: 1.18, spin: 0.1, spread: 0.28, reach: height * 0.95,
+                  start: 0.05, life: 3.15),
+            .init(origin: CGPoint(x: width * 0.86, y: -12 * scale), angle: 1.96, spin: -0.1, spread: 0.28, reach: height * 0.95,
+                  start: 0.12, life: 3.05),
+        ]
+        script.assignMaterial([.spark], .dust)
     }
 
     /// `bubble_tea`: handcrafted glossy opaque chewy dark boba tapioca pearls (`.orb trail: 1`) bobbing up through
@@ -742,5 +750,9 @@ extension EffectStage {
         cue(.breeze, at: 0.4, intensity: 0.24, x: width / 2, pitch: 0.82)
         haptic(.flutter, at: 0.16, intensity: 0.18, sharpness: 0.74, duration: 0.36)
         haptic(.flutter, at: 1.18, intensity: 0.16, sharpness: 0.70, duration: 0.38)
+        // Advanced materials: layered combustion tongues, black-body cooling embers, billowing smoke.
+        script.assignMaterial([.flame], .combustion)
+        script.assignMaterial([.spark], .ember) { EffectScript.isWarmEmber($0.color) }
+        script.assignMaterial([.smoke], .billow)
     }
 }

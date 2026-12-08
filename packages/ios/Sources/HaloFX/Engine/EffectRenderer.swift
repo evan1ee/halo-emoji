@@ -8,6 +8,17 @@ import SwiftUI
 /// Express effects add drawn shapes so effects have their own look rather than emoji on a path: hearts with a glow, soap
 /// bubbles that pop, butterflies that flap, rain streaks, shock rings, comic bursts, lightning, sun rays and aurora curtains.
 enum EffectRenderer {
+    /// What opt-in materials need from the frame besides the particle: the theme, the script's light cones and the clock.
+    private struct FrameEnv {
+        var lightMode: Bool
+        var lights: [EffectScript.LightCone]
+        var time: TimeInterval
+
+        func dust(_ particle: EffectScript.Particle, at point: CGPoint) -> Double {
+            particle.material == .dust ? EffectAdvanced.beamIllumination(lights, at: point, time: time) : 1
+        }
+    }
+
     static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext,
                      size: CGSize, lightMode: Bool = false) {
         let screen = Path(CGRect(origin: .zero, size: size))
@@ -58,14 +69,15 @@ enum EffectRenderer {
             }
             if dx != 0 || dy != 0 { scene.translateBy(x: dx, y: dy) }
         }
-        for particle in script.back { drawBack(particle, at: time, in: scene, width: size.width) }
+        let env = FrameEnv(lightMode: lightMode, lights: script.lights, time: time)
+        for particle in script.back { drawBack(particle, at: time, in: scene, width: size.width, env: env) }
         var light = scene
         light.blendMode = .plusLighter
         for (index, particle) in script.light.enumerated() {
-            drawLight(particle, index: index, at: time, in: light, width: size.width)
+            drawLight(particle, index: index, at: time, in: light, width: size.width, env: env)
         }
         let glyphs = script.glyphs.map { scene.resolve(Text($0).font(.system(size: 64))) }
-        for particle in script.front { drawFront(particle, glyphs: glyphs, at: time, in: scene) }
+        for particle in script.front { drawFront(particle, glyphs: glyphs, at: time, in: scene, env: env) }
         for vignette in script.vignettes {
             let age = time - vignette.time
             guard age >= 0, age < vignette.life else { continue }
@@ -95,7 +107,8 @@ enum EffectRenderer {
 
     // MARK: Back
 
-    private static func drawBack(_ particle: EffectScript.Particle, at time: TimeInterval, in context: GraphicsContext, width: Double) {
+    private static func drawBack(_ particle: EffectScript.Particle, at time: TimeInterval, in context: GraphicsContext, width: Double,
+                                 env: FrameEnv) {
         let age = time - particle.delay
         guard age >= 0, age <= particle.life else { return }
         let progress = age / particle.life
@@ -115,7 +128,11 @@ enum EffectRenderer {
         case .glow:
             drawGlow(particle, progress: progress, center: center, in: context)
         case .smoke:
-            drawSmokePuff(particle, age: age, progress: progress, center: center, in: context)
+            if particle.material == .billow {
+                EffectAdvanced.drawBillowSmoke(particle, age: age, progress: progress, center: center, lightMode: env.lightMode, in: context)
+            } else {
+                drawSmokePuff(particle, age: age, progress: progress, center: center, in: context)
+            }
         default:
             break
         }
@@ -154,7 +171,7 @@ enum EffectRenderer {
     // MARK: Light
 
     private static func drawLight(_ particle: EffectScript.Particle, index: Int, at time: TimeInterval,
-                                  in context: GraphicsContext, width: Double) {
+                                  in context: GraphicsContext, width: Double, env: FrameEnv) {
         let age = time - particle.delay
         guard age >= 0, age <= particle.life else { return }
         let progress = age / particle.life
@@ -179,7 +196,7 @@ enum EffectRenderer {
             drawBokeh(particle, age: age, progress: progress, center: head, in: context)
             return
         case .flame, .shard, .note, .star, .heart, .ring, .orb, .pixel, .hex:
-            drawFront(particle, glyphs: [], at: time, in: context)
+            drawFront(particle, glyphs: [], at: time, in: context, env: env)
             return
         default:
             break
@@ -206,6 +223,19 @@ enum EffectRenderer {
             return
         }
         var alpha = progress < 0.6 ? 1 : (1 - progress) / 0.4
+        var color = particle.color
+        var sizeScale = 1.0
+        if particle.material == .ember {
+            // Black-body cooling over the whole life: white-hot → yellow → orange → dull red, shrinking as it burns out.
+            let emberHeat = EffectAdvanced.emberHeat(progress)
+            color = EffectAdvanced.emberColor(emberHeat)
+            sizeScale = 0.5 + 0.5 * emberHeat
+            alpha = min(alpha, 0.35 + 0.65 * sqrt(emberHeat))
+        } else if particle.material == .dust {
+            let lit = env.dust(particle, at: head)
+            alpha *= 0.08 + 0.92 * lit
+            sizeScale = 0.75 + 0.45 * lit
+        }
         if particle.twinkle, progress > 0.4 {
             let tick = UInt32(truncatingIfNeeded: Int(time * 22))
             let hash = (UInt32(truncatingIfNeeded: index) &* 0x9E37_79B1) ^ (tick &* 0x85EB_CA77)
@@ -213,31 +243,31 @@ enum EffectRenderer {
         }
         // Smooth incandescent cooling ramp over the first 18% of spark life instead of a hard 0.07s snap.
         let heat = max(0, 1 - progress / 0.18)
-        let cool = heat * heat
+        let cool = particle.material == .ember ? 0 : heat * heat
         if particle.trail > 0 {
             let tail = particle.position(at: max(0, age - particle.trail))
             let middle = particle.position(at: max(0, age - particle.trail * 0.4))
             var far = Path(); far.move(to: tail); far.addLine(to: middle)
             var near = Path(); near.move(to: middle); near.addLine(to: head)
-            context.stroke(far, with: .color(particle.color.opacity(alpha * 0.28)),
-                           style: StrokeStyle(lineWidth: particle.size * 1.1, lineCap: .round))
-            context.stroke(near, with: .color(particle.color.opacity(alpha * 0.65)),
-                           style: StrokeStyle(lineWidth: particle.size * 1.5, lineCap: .round))
+            context.stroke(far, with: .color(color.opacity(alpha * 0.28)),
+                           style: StrokeStyle(lineWidth: particle.size * sizeScale * 1.1, lineCap: .round))
+            context.stroke(near, with: .color(color.opacity(alpha * 0.65)),
+                           style: StrokeStyle(lineWidth: particle.size * sizeScale * 1.5, lineCap: .round))
         }
-        let headRadius = particle.size * (1 + 0.7 * cool)
-        context.fill(circle(head, headRadius), with: .color(particle.color.opacity(alpha)))
+        let headRadius = particle.size * sizeScale * (1 + 0.7 * cool)
+        context.fill(circle(head, headRadius), with: .color(color.opacity(alpha)))
         if cool > 0.02 {
             context.fill(circle(head, headRadius * (0.65 + 0.35 * cool)), with: .color(.white.opacity(alpha * cool)))
         }
         if particle.kind == .comet {
-            context.fill(circle(head, particle.size * 3.4), with: .color(particle.color.opacity(alpha * 0.22)))
+            context.fill(circle(head, particle.size * 3.4), with: .color(color.opacity(alpha * 0.22)))
         }
     }
 
     // MARK: Front
 
     private static func drawFront(_ particle: EffectScript.Particle, glyphs: [GraphicsContext.ResolvedText], at time: TimeInterval,
-                                  in context: GraphicsContext) {
+                                  in context: GraphicsContext, env: FrameEnv) {
         let age = time - particle.delay
         guard age >= 0, age <= particle.life else { return }
         let progress = age / particle.life
@@ -251,7 +281,11 @@ enum EffectRenderer {
             return
         }
         if particle.kind == .smoke {
-            drawSmokePuff(particle, age: age, progress: progress, center: point, in: context)
+            if particle.material == .billow {
+                EffectAdvanced.drawBillowSmoke(particle, age: age, progress: progress, center: point, lightMode: env.lightMode, in: context)
+            } else {
+                drawSmokePuff(particle, age: age, progress: progress, center: point, in: context)
+            }
             return
         }
         if particle.kind == .glow {
@@ -318,9 +352,15 @@ enum EffectRenderer {
                        with: .color(.white.opacity(0.16)))
         case .flake:
             local.opacity = min(1, age / 0.4) * (progress < 0.75 ? 1 : (1 - progress) / 0.25)
-            if particle.twinkle {
+            if particle.material == .defocus {
+                EffectAdvanced.drawDefocusFlake(particle, lightMode: env.lightMode, in: local)
+            } else if particle.twinkle {
                 // Crystalline snowflakes with 3 distinct natural silhouettes and soft contrast halo for light backgrounds.
                 local.rotate(by: .radians(particle.spin * age + particle.phase))
+                if particle.flip != 0 {
+                    // 3D tumble: the plate turns about an in-plane axis, so it foreshortens instead of only spinning flat.
+                    local.scaleBy(x: 1, y: max(0.28, abs(cos(particle.flip * age * 2 * .pi + particle.phase))))
+                }
                 let haloR = side * 1.25
                 local.fill(circle(.zero, haloR), with: .radialGradient(
                     Gradient(colors: [Color(red: 0.36, green: 0.52, blue: 0.74).opacity(0.38), Color(red: 0.36, green: 0.52, blue: 0.74).opacity(0)]),
@@ -411,7 +451,7 @@ enum EffectRenderer {
             }
         case .star:
             let swell = sin(progress * .pi)
-            local.opacity = swell
+            local.opacity = swell * env.dust(particle, at: point)
             local.rotate(by: .radians(particle.spin * age + particle.phase))
             local.scaleBy(x: 0.4 + 0.6 * swell, y: 0.4 + 0.6 * swell)
             local.fill(circle(.zero, side * 1.15),
@@ -431,7 +471,12 @@ enum EffectRenderer {
         case .bubble: drawBubble(particle, progress: progress, in: local)
         case .butterfly: drawButterfly(particle, age: age, progress: progress, in: local)
         case .shard: drawShard(particle, age: age, progress: progress, in: local)
-        case .flame: drawFlame(particle, age: age, progress: progress, in: local)
+        case .flame:
+            if particle.material == .combustion {
+                EffectAdvanced.drawCombustionFlame(particle, age: age, progress: progress, in: local)
+            } else {
+                drawFlame(particle, age: age, progress: progress, in: local)
+            }
         case .note: drawNote(particle, age: age, progress: progress, in: local)
         case .orb: drawOrb(particle, age: age, progress: progress, in: local)
         case .pixel: drawPixel(particle, age: age, progress: progress, in: local)
@@ -471,12 +516,16 @@ enum EffectRenderer {
             local.fill(burst, with: .color(particle.color))
             local.stroke(burst, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: max(1.5, side * 0.03), lineJoin: .round))
         default:
-            let turn = cos(particle.flip * age * 2 * .pi + particle.phase)
-            local.rotate(by: .radians(particle.spin * age + particle.phase))
-            local.scaleBy(x: 1, y: max(abs(turn), 0.12))
+            // A gliding leaf banks into its swing and foreshortens at each end, where it pitches up and stalls.
+            let glideRate: Double? = if case let .glide(_, rate, _) = particle.motion { rate } else { nil }
+            let turn = glideRate.map { sin($0 * age + particle.phase) } ?? cos(particle.flip * age * 2 * .pi + particle.phase)
+            local.rotate(by: .radians(particle.spin * age + particle.phase + particle.glideTilt(at: age)))
+            local.scaleBy(x: 1, y: max(abs(turn), glideRate == nil ? 0.12 : 0.3))
             // Petals (shape 3) fade in where they appear; paper bursts out of a cannon or popper at full strength.
             let fadeIn = Int(particle.trail) >= 3 ? min(1, age / 0.4) : 1
             local.opacity = fadeIn * (progress < 0.75 ? 1 : (1 - progress) / 0.25) * (turn < 0 ? 0.7 : 1)
+            let sheet = particle.material == .paper || particle.material == .foil
+            let sheetColor = sheet ? EffectAdvanced.flipShade(particle.color, turn: turn, material: particle.material ?? .paper) : particle.color
             let shape: Path
             switch Int(particle.trail) {
             case 1: shape = Path(ellipseIn: CGRect(x: -side / 2, y: -side / 2, width: side, height: side))
@@ -570,14 +619,14 @@ enum EffectRenderer {
             case 6:
                 // Metallic coin disc with specular rim and inner glint.
                 let disc = circle(.zero, side * 0.78)
-                local.fill(disc, with: .color(particle.color))
+                local.fill(disc, with: .color(sheetColor))
                 local.stroke(disc, with: .color(.white.opacity(0.65)), lineWidth: max(0.8, side * 0.12))
                 local.fill(circle(CGPoint(x: -side * 0.2, y: -side * 0.2), side * 0.22), with: .color(.white.opacity(0.55)))
                 return
             case 7:
                 // Fluttering banknote / envelope rectangle with crisp inner border.
                 let rect = CGRect(x: -side * 1.1, y: -side * 0.62, width: side * 2.2, height: side * 1.24)
-                local.fill(Path(roundedRect: rect, cornerRadius: side * 0.14), with: .color(particle.color))
+                local.fill(Path(roundedRect: rect, cornerRadius: side * 0.14), with: .color(sheetColor))
                 local.stroke(Path(roundedRect: rect.insetBy(dx: side * 0.18, dy: side * 0.16), cornerRadius: side * 0.06),
                              with: .color(.white.opacity(0.55)), lineWidth: max(0.7, side * 0.08))
                 return
@@ -685,7 +734,7 @@ enum EffectRenderer {
                 return
             default: shape = Path(CGRect(x: -side / 2, y: -side * 0.75, width: side, height: side * 1.5))
             }
-            local.fill(shape, with: .color(particle.color))
+            local.fill(shape, with: .color(sheetColor))
         }
     }
 
