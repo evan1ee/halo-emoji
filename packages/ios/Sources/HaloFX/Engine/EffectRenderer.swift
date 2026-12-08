@@ -8,7 +8,8 @@ import SwiftUI
 /// Express effects add drawn shapes so effects have their own look rather than emoji on a path: hearts with a glow, soap
 /// bubbles that pop, butterflies that flap, rain streaks, shock rings, comic bursts, lightning, sun rays and aurora curtains.
 enum EffectRenderer {
-    static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext, size: CGSize) {
+    static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext,
+                     size: CGSize, lightMode: Bool = false) {
         let screen = Path(CGRect(origin: .zero, size: size))
         if script.backdrop > 0, script.duration > 0 {
             let bAge = time - script.backdropDelay
@@ -18,7 +19,22 @@ enum EffectRenderer {
                 let fadeOut = min(1, max(0, holdEnd - time) / 0.6)
                 let strength = script.backdrop * min(fadeIn, fadeOut)
                 if strength > 0.002 {
-                    context.fill(screen, with: .color(script.backdropColor.opacity(strength)))
+                    if lightMode {
+                        // Soft radial night window in Light Mode preserves glow contrast without darkening outer chat chrome.
+                        let center = CGPoint(x: size.width * 0.5, y: size.height * 0.42)
+                        let radius = hypot(size.width, size.height) * 0.62
+                        context.fill(screen, with: .radialGradient(
+                            Gradient(stops: [
+                                .init(color: script.backdropColor.opacity(strength * 0.92), location: 0.0),
+                                .init(color: script.backdropColor.opacity(strength * 0.64), location: 0.55),
+                                .init(color: script.backdropColor.opacity(strength * 0.22), location: 0.88),
+                                .init(color: script.backdropColor.opacity(strength * 0.08), location: 1.0),
+                            ]),
+                            center: center, startRadius: radius * 0.08, endRadius: radius
+                        ))
+                    } else {
+                        context.fill(screen, with: .color(script.backdropColor.opacity(strength)))
+                    }
                 }
             }
         }
@@ -195,8 +211,9 @@ enum EffectRenderer {
             let hash = (UInt32(truncatingIfNeeded: index) &* 0x9E37_79B1) ^ (tick &* 0x85EB_CA77)
             if (hash >> 7) & 3 == 0 { alpha *= 0.12 }
         }
-        let hot = age < 0.07
-        let color = hot ? Color.white : particle.color
+        // Smooth incandescent cooling ramp over the first 18% of spark life instead of a hard 0.07s snap.
+        let heat = max(0, 1 - progress / 0.18)
+        let cool = heat * heat
         if particle.trail > 0 {
             let tail = particle.position(at: max(0, age - particle.trail))
             let middle = particle.position(at: max(0, age - particle.trail * 0.4))
@@ -207,7 +224,11 @@ enum EffectRenderer {
             context.stroke(near, with: .color(particle.color.opacity(alpha * 0.65)),
                            style: StrokeStyle(lineWidth: particle.size * 1.5, lineCap: .round))
         }
-        context.fill(circle(head, particle.size * (hot ? 1.7 : 1)), with: .color(color.opacity(alpha)))
+        let headRadius = particle.size * (1 + 0.7 * cool)
+        context.fill(circle(head, headRadius), with: .color(particle.color.opacity(alpha)))
+        if cool > 0.02 {
+            context.fill(circle(head, headRadius * (0.65 + 0.35 * cool)), with: .color(.white.opacity(alpha * cool)))
+        }
         if particle.kind == .comet {
             context.fill(circle(head, particle.size * 3.4), with: .color(particle.color.opacity(alpha * 0.22)))
         }
@@ -467,15 +488,72 @@ enum EffectRenderer {
                 petal.addQuadCurve(to: CGPoint(x: 0, y: -side * 0.7), control: CGPoint(x: -side * 0.75, y: -side * 0.1))
                 shape = petal
             case 4:
-                var leaf = Path()
-                leaf.move(to: CGPoint(x: 0, y: -side))
-                leaf.addQuadCurve(to: CGPoint(x: 0, y: side), control: CGPoint(x: side * 0.8, y: -side * 0.1))
-                leaf.addQuadCurve(to: CGPoint(x: 0, y: -side), control: CGPoint(x: -side * 0.8, y: side * 0.1))
-                local.fill(leaf, with: .color(particle.color))
-                var rib = Path()
-                rib.move(to: CGPoint(x: 0, y: -side * 0.85))
-                rib.addLine(to: CGPoint(x: 0, y: side * 1.25))
-                local.stroke(rib, with: .color(.black.opacity(0.22)), lineWidth: max(0.6, side * 0.08))
+                // Three deterministic botanical leaf species (maple, veined broadleaf, pointed birch) keyed by phase.
+                let species = Int(abs(particle.phase * 100)) % 3
+                if species == 0 {
+                    var maple = Path()
+                    maple.move(to: CGPoint(x: 0, y: -side * 1.12))
+                    maple.addLine(to: CGPoint(x: side * 0.24, y: -side * 0.52))
+                    maple.addLine(to: CGPoint(x: side * 0.88, y: -side * 0.56))
+                    maple.addLine(to: CGPoint(x: side * 0.54, y: -side * 0.06))
+                    maple.addLine(to: CGPoint(x: side * 0.96, y: side * 0.22))
+                    maple.addLine(to: CGPoint(x: side * 0.46, y: side * 0.44))
+                    maple.addLine(to: CGPoint(x: side * 0.52, y: side * 0.72))
+                    maple.addLine(to: CGPoint(x: 0, y: side * 0.56))
+                    maple.addLine(to: CGPoint(x: -side * 0.52, y: side * 0.72))
+                    maple.addLine(to: CGPoint(x: -side * 0.46, y: side * 0.44))
+                    maple.addLine(to: CGPoint(x: -side * 0.96, y: side * 0.22))
+                    maple.addLine(to: CGPoint(x: -side * 0.54, y: -side * 0.06))
+                    maple.addLine(to: CGPoint(x: -side * 0.88, y: -side * 0.56))
+                    maple.addLine(to: CGPoint(x: -side * 0.24, y: -side * 0.52))
+                    maple.closeSubpath()
+                    local.fill(maple, with: .color(particle.color))
+                    var veins = Path()
+                    veins.move(to: CGPoint(x: 0, y: side * 1.18))
+                    veins.addLine(to: CGPoint(x: 0, y: -side * 0.82))
+                    veins.move(to: CGPoint(x: 0, y: side * 0.22))
+                    veins.addLine(to: CGPoint(x: side * 0.62, y: -side * 0.34))
+                    veins.move(to: CGPoint(x: 0, y: side * 0.22))
+                    veins.addLine(to: CGPoint(x: -side * 0.62, y: -side * 0.34))
+                    veins.move(to: CGPoint(x: 0, y: side * 0.42))
+                    veins.addLine(to: CGPoint(x: side * 0.66, y: side * 0.18))
+                    veins.move(to: CGPoint(x: 0, y: side * 0.42))
+                    veins.addLine(to: CGPoint(x: -side * 0.66, y: side * 0.18))
+                    local.stroke(veins, with: .color(.black.opacity(0.22)), lineWidth: max(0.55, side * 0.065))
+                } else if species == 1 {
+                    var oval = Path()
+                    oval.move(to: CGPoint(x: 0, y: -side))
+                    oval.addCurve(to: CGPoint(x: 0, y: side),
+                                  control1: CGPoint(x: side * 0.85, y: -side * 0.45),
+                                  control2: CGPoint(x: side * 0.75, y: side * 0.5))
+                    oval.addCurve(to: CGPoint(x: 0, y: -side),
+                                  control1: CGPoint(x: -side * 0.75, y: side * 0.5),
+                                  control2: CGPoint(x: -side * 0.85, y: -side * 0.45))
+                    local.fill(oval, with: .color(particle.color))
+                    var veins = Path()
+                    veins.move(to: CGPoint(x: 0, y: -side * 0.8))
+                    veins.addLine(to: CGPoint(x: 0, y: side * 1.2))
+                    for off in [-0.32, 0.02, 0.34] {
+                        let py = side * off
+                        veins.move(to: CGPoint(x: 0, y: py))
+                        veins.addQuadCurve(to: CGPoint(x: side * 0.48, y: py - side * 0.22),
+                                           control: CGPoint(x: side * 0.32, y: py - side * 0.12))
+                        veins.move(to: CGPoint(x: 0, y: py))
+                        veins.addQuadCurve(to: CGPoint(x: -side * 0.48, y: py - side * 0.22),
+                                           control: CGPoint(x: -side * 0.32, y: py - side * 0.12))
+                    }
+                    local.stroke(veins, with: .color(.black.opacity(0.20)), lineWidth: max(0.55, side * 0.065))
+                } else {
+                    var birch = Path()
+                    birch.move(to: CGPoint(x: 0, y: -side * 1.08))
+                    birch.addQuadCurve(to: CGPoint(x: 0, y: side * 1.02), control: CGPoint(x: side * 0.72, y: -side * 0.12))
+                    birch.addQuadCurve(to: CGPoint(x: 0, y: -side * 1.08), control: CGPoint(x: -side * 0.72, y: -side * 0.12))
+                    local.fill(birch, with: .color(particle.color))
+                    var rib = Path()
+                    rib.move(to: CGPoint(x: 0, y: -side * 0.82))
+                    rib.addLine(to: CGPoint(x: 0, y: side * 1.22))
+                    local.stroke(rib, with: .color(.black.opacity(0.20)), lineWidth: max(0.55, side * 0.065))
+                }
                 return
             case 5:
                 // Four-leaf clover: four rounded heart-like leaflets around a tiny stem.
@@ -830,6 +908,42 @@ enum EffectRenderer {
         for point in top.reversed() { band.addLine(to: CGPoint(x: point.x, y: point.y + depth)) }
         band.closeSubpath()
         let minimum = base.y - wave * 1.4
+        if particle.twinkle {
+            // Vertical shimmering polar aurora curtain rays (only when twinkle is set, leaving ocean_wave & sunset_glow intact).
+            context.fill(band, with: .linearGradient(
+                Gradient(colors: [particle.color.opacity(0), particle.color.opacity(alpha * 0.24),
+                                  particle.color.opacity(alpha * 0.08), particle.color.opacity(0)]),
+                startPoint: CGPoint(x: 0, y: minimum), endPoint: CGPoint(x: 0, y: minimum + depth + wave * 2.8)
+            ))
+            let rayCols = 44
+            let colW = (width * 1.12) / Double(rayCols)
+            let upperViolet = Color(red: 0.42, green: 0.14, blue: 0.88)
+            for idx in 0..<rayCols {
+                let rx = -width * 0.06 + Double(idx) * colW
+                let w1 = sin(rx / width * 5.5 + age * rate + particle.phase)
+                let w2 = sin(rx / width * 13 - age * rate * 1.6)
+                let fold = 0.5 + 0.5 * sin(Double(idx) * 0.58 + age * rate * 1.25 + particle.phase * 1.7)
+                let fine = 0.65 + 0.35 * sin(Double(idx) * 1.85 - age * rate * 2.1 + particle.phase)
+                let env = sin((Double(idx) + 0.5) / Double(rayCols) * .pi)
+                let rayA = alpha * (0.20 + 0.72 * fold * fine) * (0.35 + 0.65 * env)
+                guard rayA > 0.015 else { continue }
+                let ryBase = base.y + wave * w1 + wave * 0.4 * w2 + depth * 0.52
+                let rayH = depth * (1.15 + 0.55 * fold)
+                let rect = CGRect(x: rx - colW * 0.26, y: ryBase - rayH, width: colW * 1.54, height: rayH + depth * 0.10)
+                context.fill(Path(rect), with: .linearGradient(
+                    Gradient(stops: [
+                        .init(color: particle.color.opacity(0), location: 0.0),
+                        .init(color: .white.opacity(rayA * 0.42), location: 0.10),
+                        .init(color: particle.color.opacity(rayA * 0.72), location: 0.28),
+                        .init(color: upperViolet.opacity(rayA * 0.28), location: 0.72),
+                        .init(color: upperViolet.opacity(0), location: 1.0),
+                    ]),
+                    startPoint: CGPoint(x: 0, y: ryBase + depth * 0.10),
+                    endPoint: CGPoint(x: 0, y: ryBase - rayH)
+                ))
+            }
+            return
+        }
         context.fill(band, with: .linearGradient(Gradient(colors: [particle.color.opacity(0), particle.color.opacity(alpha),
                                                                    particle.color.opacity(alpha * 0.35), particle.color.opacity(0)]),
                                                  startPoint: CGPoint(x: 0, y: minimum), endPoint: CGPoint(x: 0, y: minimum + depth + wave * 2.8)))

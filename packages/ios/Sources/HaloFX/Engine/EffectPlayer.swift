@@ -25,6 +25,7 @@ public struct EffectPlayer: View {
     private let sound: Bool
     private let haptics: Bool
     private let onFinished: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
     @State private var show: Show?
     @State private var stageSize: StageSize?
     @State private var finished = false
@@ -75,7 +76,8 @@ public struct EffectPlayer: View {
                 if let show {
                     TimelineView(.animation) { timeline in
                         Canvas(rendersAsynchronously: true) { context, size in
-                            EffectRenderer.draw(show.script, at: timeline.date.timeIntervalSince(show.start), in: &context, size: size)
+                            EffectRenderer.draw(show.script, at: timeline.date.timeIntervalSince(show.start),
+                                                in: &context, size: size, lightMode: colorScheme == .light)
                         }
                     }
                 }

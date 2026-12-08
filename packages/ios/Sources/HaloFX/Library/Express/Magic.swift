@@ -87,7 +87,7 @@ extension EffectStage {
                 origin: CGPoint(x: 0, y: height * (0.06 + 0.055 * Double(index)) + range(-14, 14) * scale),
                 velocity: CGVector(dx: 0, dy: range(-5, 5) * scale),
                 delay: 0.06 + Double(index) * 0.22, life: range(3.1, 3.65),
-                size: height * range(0.24, 0.36), sway: range(22, 42) * scale,
+                size: height * range(0.24, 0.36), twinkle: true, sway: range(22, 42) * scale,
                 swayRate: range(0.55, 1.1) * dir, phase: range(0, 6.28)
             )
             if index < 4 { back(ribbon) } else { light(ribbon) }

@@ -79,10 +79,20 @@ struct EffectScript: Sendable {
                     y = origin.y + (velocity.dy - gravity / drag) * reach + gravity / drag * age
                 }
             case let .orbital(center, startRadius, radialVelocity, angularVelocity):
-                let radius = max(0, startRadius + radialVelocity * age)
-                let angle = phase + angularVelocity * age
-                x = center.x + cos(angle) * radius
-                y = center.y + sin(angle) * radius
+                if radialVelocity < -25, startRadius > 4 {
+                    // Exponential infall with analytical angular-momentum spin-up so inward vortexes tighten smoothly.
+                    let k = min(2.2, abs(radialVelocity) / startRadius)
+                    let radius = startRadius * exp(-k * age)
+                    let spinIntegral = (exp(0.65 * k * age) - 1) / (0.65 * k)
+                    let angle = phase + angularVelocity * spinIntegral
+                    x = center.x + cos(angle) * radius
+                    y = center.y + sin(angle) * radius
+                } else {
+                    let radius = max(0, startRadius + radialVelocity * age)
+                    let angle = phase + angularVelocity * age
+                    x = center.x + cos(angle) * radius
+                    y = center.y + sin(angle) * radius
+                }
             case let .homing(target, arcHeight):
                 let t = min(1, max(0, age / max(0.001, life)))
                 let u = 1 - pow(1 - t, 3)
@@ -149,8 +159,18 @@ struct EffectScript: Sendable {
                 x += perpX * offset
                 y += perpY * offset
             }
-            if sway != 0 { x += sway * sin(swayRate * age + phase) }
-            if bob != 0 { y += bob * cos(swayRate * 0.73 * age + phase) }
+            if sway != 0 {
+                // Dual-harmonic incommensurate sway avoids pendulum regularity while staying closed-form O(1).
+                let harmonic = 0.74 * sin(swayRate * age + phase)
+                    + 0.26 * sin(swayRate * 1.87 * age + phase * 1.63 + 1.1)
+                x += sway * harmonic
+            }
+            if bob != 0 {
+                let rate = swayRate * 0.73
+                let harmonic = 0.76 * cos(rate * age + phase)
+                    + 0.24 * cos(rate * 1.79 * age + phase * 1.41 + 0.7)
+                y += bob * harmonic
+            }
             return CGPoint(x: x, y: y)
         }
     }

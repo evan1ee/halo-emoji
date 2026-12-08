@@ -456,4 +456,40 @@ struct EffectScriptTests {
         for p in script.light { #expect(lightSupported.contains(p.kind), "\(effect) unsupported light kind \(p.kind)") }
         for p in script.front { #expect(frontSupported.contains(p.kind), "\(effect) unsupported front kind \(p.kind)") }
     }
+
+    @Test("evidence-backed OSS adaptations: Keplerian inward spiral, non-periodic dual-harmonic sway, and aurora-only curtain gating")
+    func ossAdaptationInvariants() {
+        // 1. Inward orbital accelerates angular sweep as radius exponentially contracts (never hits zero abruptly).
+        let vortex = EffectScript.Particle(
+            kind: .spark, color: .white, origin: .zero, velocity: .zero, delay: 0, life: 2.0, size: 2, phase: 0,
+            motion: .orbital(center: .zero, startRadius: 100, radialVelocity: -80, angularVelocity: 2.0)
+        )
+        let p0 = vortex.position(at: 0)
+        let p1 = vortex.position(at: 0.6)
+        let p2 = vortex.position(at: 1.2)
+        let r0 = hypot(p0.x, p0.y), r1 = hypot(p1.x, p1.y), r2 = hypot(p2.x, p2.y)
+        #expect(r0 > r1 && r1 > r2 && r2 > 0)
+        let dTheta1 = atan2(p1.y, p1.x) - atan2(p0.y, p0.x)
+        var dTheta2 = atan2(p2.y, p2.x) - atan2(p1.y, p1.x)
+        if dTheta2 < 0 { dTheta2 += 2 * .pi }
+        #expect(dTheta2 > dTheta1, "Inward vortex should accelerate angular velocity as radius shrinks")
+
+        // 2. Dual-harmonic sway breaks single-sine pendulum periodicity.
+        let flake = EffectScript.Particle(
+            kind: .flake, color: .white, origin: CGPoint(x: 100, y: 100), velocity: .zero,
+            delay: 0, life: 4, size: 6, sway: 20, swayRate: 2.0, phase: 0.0
+        )
+        let period = 2 * Double.pi / 2.0
+        #expect(abs(flake.position(at: period).x - flake.position(at: 0).x) > 1.0)
+
+        // 3. Aurora activates vertical polar curtain rays (twinkle: true), while ocean_wave and sunset_glow stay standard ribbons.
+        let aurora = EffectScript(effect: "aurora", seed: 7, size: Self.phone)
+        let auroraRibbons = (aurora.back + aurora.light).filter { $0.kind == .ribbon }
+        #expect(!auroraRibbons.isEmpty && auroraRibbons.allSatisfy(\.twinkle))
+        for preserved in ["ocean_wave", "sunset_glow"] {
+            let s = EffectScript(effect: preserved, seed: 7, size: Self.phone)
+            let ribbons = (s.back + s.light).filter { $0.kind == .ribbon }
+            #expect(!ribbons.isEmpty && ribbons.allSatisfy { !$0.twinkle }, "\(preserved) ribbons must keep twinkle == false")
+        }
+    }
 }
