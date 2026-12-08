@@ -128,4 +128,35 @@ struct EffectAdvancedTests {
             }
         }
     }
+
+    /// Golden values shared verbatim with effectAdvanced.test.ts (seed 42, 390×844). The spark loop must draw its origin
+    /// before its colour on both platforms, or every floor dot lands somewhere else.
+    @Test("disco_ball dots land at the same seeded positions as the web engine")
+    func discoBallParity() {
+        let script = EffectScript(effect: "disco_ball", seed: 42, size: Self.phone)
+        let sparks = script.light.filter { $0.kind == .spark }
+        let shards = script.light.filter { $0.kind == .shard }
+        #expect(sparks.count == 92)
+        #expect(shards.count == 30)
+        guard sparks.count == 92, shards.count == 30 else { return }
+        let golden: [(EffectScript.Particle, Double, Double, Double, Double, Double)] = [
+            (sparks[0], 62.36505322199884, 272.0912379237432, -60.05607808976799, 13.256210755675163, 0.6195711664811964),
+            (sparks[1], 241.20800587889258, 217.9753170532049, 1.7414951218794243, 0.7204787857166473, 1.5800927332193573),
+            (sparks[45], 165.4945904059077, 209.19729783911959, -60.91226310846471, -7.9959236769116515, 0.5185997703956361),
+            (sparks[91], 45.200013193215824, 563.3895506215705, -54.54851360832316, -1.0223389176968496, 1.3797105264013019),
+            (shards[0], 43.40759829585742, 366.2790801336121, 0, 0, 0.5800707424172893),
+            (shards[29], 321.85359678048513, 137.56556473077228, 0, 0, 0.3568839079286861),
+        ]
+        for (p, x, y, dx, dy, delay) in golden {
+            #expect(abs(p.origin.x - x) < 1e-9 && abs(p.origin.y - y) < 1e-9, "origin \(p.origin) ≠ (\(x), \(y))")
+            #expect(abs(p.velocity.dx - dx) < 1e-9 && abs(p.velocity.dy - dy) < 1e-9)
+            #expect(abs(p.delay - delay) < 1e-9)
+        }
+        let first = EffectAdvanced.components(sparks[0].color), second = EffectAdvanced.components(sparks[1].color)
+        #expect(abs(first.r - 1) < 1e-6 && abs(first.g - 1) < 1e-6 && abs(first.b - 1) < 1e-6)
+        #expect(abs(second.r - 0.22) < 1e-6 && abs(second.g - 0.88) < 1e-6 && abs(second.b - 1) < 1e-6)
+        let moving = sparks[0].position(at: 0.5), late = sparks[91].position(at: 0.9)
+        #expect(abs(moving.x - 32.337014177114845) < 1e-9 && abs(moving.y - 278.7193433015808) < 1e-9)
+        #expect(abs(late.x - -3.8936490542750235) < 1e-9 && abs(late.y - 562.4694455956434) < 1e-9)
+    }
 }
