@@ -22,6 +22,63 @@ struct EffectExpansionTests {
         "puzzle_piece": "2ebc198e85f2ed11",
     ]
 
+    /// Wave B (recipes from EffectRecipes.json), seed 7, normal intensity, 390×844.
+    static let waveB: [String: String] = [
+        "kite_festival": "cbcde2884301f0b",
+        "promotion": "35a9407abe72cfc6",
+        "retirement": "ffe38fff4d6f5a03",
+        "cheer_squad": "6b61904f1f589311",
+        "first_day": "cc7767a248cb01a7",
+        "golden_ticket": "81627e350ae819f3",
+        "miss_you": "3115afe11bbdc753",
+        "lovebirds": "99e644e61dd6724f",
+        "love_potion": "758611b5cd3142f1",
+        "love_song": "e5d2daa180020402",
+        "chocolate_box": "82d7f3f698d93845",
+        "jar_of_hearts": "21046846988629cf",
+        "honey_drip": "bbfc2e9246d45288",
+        "plot_twist": "d197f99a9cfb9f5f",
+        "paper_planes": "691856302aae6725",
+        "dino_stomp": "41041bdcf80723ee",
+        "bullseye": "2816e08068cf3dd2",
+        "peekaboo": "695bed66ec65fe7b",
+        "banana_slip": "5effe4e39f0ceaa4",
+        "frog_hop": "898b53386ac84f93",
+        "jackpot": "e8a61cd4c93d494a",
+        "rainy_window": "e792d70dbb4c9c01",
+        "night_owl": "e802ab41b09b1f33",
+        "stormy": "acae907cf4820394",
+        "daydream": "5296ae2b93de755f",
+        "in_the_zone": "14b563e041057eae",
+        "slow_sunday": "65846ee2383b160",
+        "brew_calm": "2652c1f2a337dec5",
+        "thunderstorm": "5a1c02f9d5919759",
+        "golden_fields": "84e6bb5ed87ae011",
+        "glow_forest": "5a8ec03349eb7429",
+        "bee_buzz": "4e3888d22e8fdb44",
+        "whale_song": "d3b86b4c3931f194",
+        "desert_heat": "3c66e46e939360ad",
+        "waterfall": "c726e6298886a5ca",
+        "fairy_dust": "af02e8fbced06f87",
+        "constellation": "6f35ff914c00ff6",
+        "planet_rings": "61483522ddf00dc5",
+        "unicorn_dash": "94fad66e88b99636",
+        "magic_mirror": "14a70d8cd4a20189",
+        "levitation": "29c8f20cfc574b74",
+        "moon_phases": "c7dd6d647f4b4368",
+        "proud_of_you": "50c12b7fe667dc58",
+        "care_package": "ba7b3e7be71dfc22",
+        "finish_line": "d09579e8f9039e60",
+        "study_buddy": "b6e3ccc22aa8a093",
+        "summit": "64ea900b10188953",
+    ]
+
+    /// Effects that promise calm: no flash and no shake.
+    static let calm: Set<String> = [
+        "morning_fog", "lighthouse", "sun_after_rain", "paper_cranes", "rainy_window", "night_owl", "daydream", "in_the_zone",
+        "slow_sunday", "brew_calm", "whale_song", "levitation", "moon_phases", "miss_you", "golden_fields", "glow_forest",
+    ]
+
     static func hash(_ script: EffectScript) -> String {
         let particles: [Double] = (script.back + script.light + script.front).flatMap {
             [$0.origin.x, $0.origin.y, $0.velocity.dx, $0.velocity.dy, $0.delay, $0.life, $0.size, $0.trail, $0.phase]
@@ -49,12 +106,27 @@ struct EffectExpansionTests {
         #expect(Set(ids.dropFirst(119).prefix(Self.waveA.count)) == Set(Self.waveA.keys))
     }
 
-    @Test("calm Wave A effects never flash, and nothing in Wave A flashes harder than 0.2")
-    func waveASensory() {
-        for effect in Self.waveA.keys {
+    @Test("every Wave B recipe is registered and keeps its pinned show", arguments: waveB.keys.sorted())
+    func waveBGolden(effect: String) {
+        #expect(EffectRegistry.contains(effect))
+        let script = EffectScript(effect: effect, seed: 7, size: Self.phone)
+        #expect(Self.hash(script) == Self.waveB[effect], "\(effect) golden: now \(Self.hash(script))")
+    }
+
+    @Test("Wave B recipes follow Wave A in the registry (the similarity census relies on it)")
+    func waveBOrder() {
+        let ids = EffectRegistry.ids
+        let start = 119 + Self.waveA.count
+        #expect(ids.count >= start + Self.waveB.count)
+        #expect(Set(ids.dropFirst(start).prefix(Self.waveB.count)) == Set(Self.waveB.keys))
+    }
+
+    @Test("calm expansion effects never flash or shake, and nothing in the expansion flashes harder than 0.2")
+    func expansionSensory() {
+        for effect in Array(Self.waveA.keys) + Array(Self.waveB.keys) {
             let script = EffectScript(effect: effect, seed: 7, size: Self.phone)
             #expect(script.flashes.allSatisfy { $0.strength <= 0.2 }, "\(effect) flash strength")
-            if ["morning_fog", "lighthouse", "sun_after_rain", "paper_cranes"].contains(effect) {
+            if Self.calm.contains(effect) {
                 #expect(script.flashes.isEmpty, "\(effect) is calm")
                 #expect(script.shakes.isEmpty, "\(effect) is calm")
             }

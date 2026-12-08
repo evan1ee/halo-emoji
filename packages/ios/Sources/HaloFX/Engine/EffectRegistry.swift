@@ -12,7 +12,10 @@ struct EffectDefinition: Sendable {
 /// Adding an effect: write a choreography in `Library/` (an `EffectStage` extension), add one line here and a descriptor in
 /// the catalog. Playback, timing, sound, haptics, Low Power thinning and cleanup come from the engine.
 public enum EffectRegistry {
-    static let definitions: [EffectDefinition] = [
+    /// Hand-written choreographies, then the data-driven recipes (`EffectRecipeBook`, iOS-first Wave B onward).
+    static let definitions: [EffectDefinition] = handwritten + EffectRecipeBook.definitions
+
+    private static let handwritten: [EffectDefinition] = [
         .init(id: "fireworks") { $0.fireworks() },
         .init(id: "firecrackers") { $0.firecrackers() },
         .init(id: "celebration") { $0.celebration() },

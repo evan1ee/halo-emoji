@@ -469,7 +469,15 @@ enum EffectTextFormation {
         explicitProfile(for: effect) ?? defaultProfile
     }
 
+    /// A recipe effect borrows the profile of the hand-written effect it names in `text`.
     static func explicitProfile(for effect: String) -> Profile? {
+        if let recipe = EffectRecipeBook.recipe(effect) {
+            return EffectRecipeBook.recipe(recipe.text) == nil ? handwrittenProfile(for: recipe.text) : nil
+        }
+        return handwrittenProfile(for: effect)
+    }
+
+    private static func handwrittenProfile(for effect: String) -> Profile? {
         switch effect {
         // Fireworks & celestial bursts
         case "fireworks", "comet":

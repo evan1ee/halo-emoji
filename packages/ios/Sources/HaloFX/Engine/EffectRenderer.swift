@@ -76,7 +76,7 @@ enum EffectRenderer {
         for (index, particle) in script.light.enumerated() {
             drawLight(particle, index: index, at: time, in: light, width: size.width, env: env)
         }
-        let glyphs = script.glyphs.map { scene.resolve(Text($0).font(.system(size: 64))) }
+        let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
         for particle in script.front { drawFront(particle, glyphs: glyphs, at: time, in: scene, env: env) }
         for vignette in script.vignettes {
             let age = time - vignette.time
@@ -265,6 +265,14 @@ enum EffectRenderer {
     }
 
     // MARK: Front
+
+    /// Emoji draw as themselves; lettering (a recipe's "!?" or "100") draws heavy and warm gold so it reads on both themes.
+    static func glyphText(_ glyph: String) -> Text {
+        guard !glyph.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation || $0.value == 0xFE0F }) else {
+            return Text(glyph).font(.system(size: 64))
+        }
+        return Text(glyph).font(.system(size: 64, weight: .black, design: .rounded)).foregroundStyle(Color(red: 1, green: 0.7, blue: 0.14))
+    }
 
     private static func drawFront(_ particle: EffectScript.Particle, glyphs: [GraphicsContext.ResolvedText], at time: TimeInterval,
                                   in context: GraphicsContext, env: FrameEnv) {

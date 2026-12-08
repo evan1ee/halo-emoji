@@ -100,12 +100,19 @@ struct EffectAdvancedTests {
         ]
         for effect in EffectRegistry.ids {
             let script = EffectScript(effect: effect, seed: 11, size: Self.phone)
+            // A recipe opts in by declaring the material, glide or lit beam on one of its layers.
+            let recipe = EffectRecipeBook.recipe(effect)
+            let declared = Set(recipe?.layers.compactMap { $0.material.flatMap { EffectRecipe.materials[$0] } } ?? [])
             for particle in script.back + script.light + script.front {
-                if let material = particle.material { #expect(allowed[material]?.contains(effect) == true, "\(effect) uses \(material)") }
-                if case .glide = particle.motion { #expect(["autumn_leaves", "cherry_blossom", "paper_cranes"].contains(effect)) }
+                if let material = particle.material {
+                    #expect(allowed[material]?.contains(effect) == true || declared.contains(material), "\(effect) uses \(material)")
+                }
+                if case .glide = particle.motion {
+                    #expect(["autumn_leaves", "cherry_blossom", "paper_cranes"].contains(effect) || recipe?.layers.contains { $0.glide != nil } == true)
+                }
                 if case .gust = particle.motion { #expect(effect == "snow") }
             }
-            if !script.lights.isEmpty { #expect(beamLit.contains(effect)) }
+            if !script.lights.isEmpty { #expect(beamLit.contains(effect) || recipe?.layers.contains { $0.lit == true } == true) }
         }
         let campfire = EffectScript(effect: "campfire", seed: 11, size: Self.phone)
         let stars = campfire.light.filter { $0.kind == .spark && !EffectScript.isWarmEmber($0.color) }
