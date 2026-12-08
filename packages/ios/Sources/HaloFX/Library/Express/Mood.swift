@@ -2,44 +2,45 @@ import SwiftUI
 
 /// Express mood effects: sunshine, rainy mood, good night, fired up and mind blown.
 extension EffectStage {
-    /// `sunshine`: golden sunrise bloom — blazing orb sun core, sweeping volumetric sunbeams, floating sunlit bokeh,
-    /// uplifting D-major morning motif, warm pad swell, and gentle sun-warmth tactile swells.
+    /// `sunshine`: warm golden morning sunlight — crisp top-corner sun disc, honey-amber volumetric god-rays engineered
+    /// to read vividly on both light and dark themes (zero whiteout haze, zero soap-bubble bokeh), sunlit dust motes,
+    /// warm harp sunrise arpeggio, and a single gentle morning-warmth haptic swell.
     mutating func sunshine() {
         script.acousticSpace = .outdoor
-        script.backdrop = 0.18
-        script.backdropColor = Color(red: 1, green: 0.78, blue: 0.3)
+        script.backdrop = 0.05
+        script.backdropColor = Color(red: 0.96, green: 0.66, blue: 0.14)
         let left = chance(0.3)
         let sun = CGPoint(x: left ? width * 0.12 : width * 0.88, y: height * 0.08)
-        let warm = Color(red: 1, green: 0.82, blue: 0.35)
-        vignette(at: 0.1, color: warm, strength: 0.22, life: 3.6)
-        back(.init(kind: .ray, color: warm, origin: sun, velocity: .zero, delay: 0, life: 3.9, size: max(width, height) * 1.12,
-                   trail: 16, spin: left ? 0.06 : -0.06, phase: range(0, 6.28)))
-        for offset in [-0.25, 0.08, 0.38] {
-            let dx = left ? (0.7 + offset * 0.3) : (-0.7 + offset * 0.3)
-            back(.init(kind: .beam, color: Color(red: 1, green: 0.92, blue: 0.6), origin: sun,
-                       velocity: CGVector(dx: dx, dy: 0.9), delay: 0.05, life: 3.8,
-                       size: max(width, height) * 1.18, trail: 0.14, sway: 0.06, swayRate: 0.65, phase: offset * 4))
+        let amber = Color(red: 0.96, green: 0.62, blue: 0.10)
+        let honey = Color(red: 1, green: 0.78, blue: 0.22)
+        vignette(at: 0.08, color: amber, strength: 0.18, life: 3.5)
+        back(.init(kind: .ray, color: amber, origin: sun, velocity: .zero, delay: 0, life: 3.7, size: max(width, height) * 1.1,
+                   trail: 12, spin: left ? 0.05 : -0.05, phase: range(0, 6.28)))
+        for offset in [-0.28, -0.04, 0.22, 0.44] {
+            let dx = left ? (0.68 + offset * 0.35) : (-0.68 + offset * 0.35)
+            back(.init(kind: .beam, color: honey, origin: sun,
+                       velocity: CGVector(dx: dx, dy: 0.92), delay: 0.04, life: 3.6,
+                       size: max(width, height) * 1.15, trail: 0.13, sway: 0.05, swayRate: 0.58, phase: offset * 4))
         }
-        back(.init(kind: .orb, color: warm, origin: sun, velocity: .zero, delay: 0.02, life: 3.9, size: 78 * scale, trail: 6))
-        for _ in 0..<count(14) {
-            back(.init(kind: .bokeh, color: pick([warm, Color(red: 1, green: 0.94, blue: 0.7)]),
-                       origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.12, 0.85)),
-                       velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(6, 16) * scale),
-                       delay: range(0.1, 1.0), life: range(2.4, 3.3), size: range(16, 36) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
+        back(.init(kind: .orb, color: honey, origin: sun, velocity: .zero, delay: 0.02, life: 3.7, size: 72 * scale, trail: 6))
+        // Front-layer honey-gold sunbeams/motes so sunshine sparkles cleanly on light-mode chat bubbles too.
+        for _ in 0..<count(28) {
+            front(.init(kind: .star, color: pick([amber, honey, Color(red: 0.92, green: 0.56, blue: 0.08)]),
+                        origin: CGPoint(x: width * range(0.06, 0.94), y: height * range(0.10, 0.84)),
+                        velocity: CGVector(dx: (left ? 1 : -1) * range(4, 14) * scale, dy: -range(6, 18) * scale),
+                        delay: range(0.18, 2.7), life: range(0.75, 1.3),
+                        size: range(3.6, 7.2) * scale, spin: range(-0.9, 0.9), phase: range(0, 6.28)))
         }
-        for _ in 0..<count(45) {
-            light(.init(kind: .star, color: pick([warm, .white, Color(red: 1, green: 0.95, blue: 0.75)]),
-                        origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.1, 0.85)),
-                        velocity: CGVector(dx: range(-8, 8) * scale, dy: -range(6, 20) * scale), delay: range(0.2, 3.0), life: range(0.8, 1.4),
-                        size: range(3, 7) * scale, spin: range(-1, 1), phase: range(0, 6.28)))
+        for _ in 0..<count(18) {
+            light(.init(kind: .spark, color: honey,
+                        origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.08, 0.78)),
+                        velocity: CGVector(dx: range(-8, 8) * scale, dy: -range(4, 14) * scale),
+                        delay: range(0.15, 2.6), life: range(0.9, 1.5), size: range(1.4, 2.4) * scale, twinkle: true))
         }
-        cue(.padSwell, at: 0.08, intensity: 0.48, x: sun.x, pitch: 1.335)
-        // Bright uplifting D-major sunrise motif (D5-F#5-A5-B5-D6).
-        motif([(0.24, 1.335, 0.46), (0.52, 1.682, 0.50), (0.80, 2.0, 0.54), (1.12, 2.245, 0.52), (1.48, 2.670, 0.58)], x: sun.x)
-        cue(.breeze, at: 0.35, intensity: 0.24, x: width / 2, pitch: 1.1)
-        haptic(.swell, at: 0.2, intensity: 0.26, sharpness: 0.14, duration: 0.75)
-        haptic(.pulse, at: 1.48, intensity: 0.22, sharpness: 0.35, duration: 0.32)
+        cue(.padSwell, at: 0.06, intensity: 0.44, x: sun.x, pitch: 1.335)
+        motif([(0.22, 1.335, 0.42), (0.50, 1.682, 0.46), (0.80, 2.0, 0.50), (1.14, 2.670, 0.52)], kind: .harp, x: sun.x)
+        cue(.breeze, at: 0.35, intensity: 0.22, x: width / 2, pitch: 1.12)
+        haptic(.swell, at: 0.2, intensity: 0.16, sharpness: 0.12, duration: 0.72)
     }
 
     /// `rain`: atmospheric rainy window — drifting dark clouds, slanted silver rain swelling mid-shower,
@@ -86,9 +87,7 @@ extension EffectStage {
         let moon = CGPoint(x: width * 0.72, y: height * 0.22)
         let moonColor = Color(red: 1, green: 0.94, blue: 0.74)
         back(.init(kind: .glow, color: moonColor, origin: moon, velocity: .zero, delay: 0.22, life: 3.8, size: 175 * scale))
-        back(.init(kind: .arc, color: Color(red: 1, green: 0.96, blue: 0.8), origin: moon, velocity: .zero, delay: 0.3, life: 3.6,
-                   size: 68 * scale, trail: .pi * 1.15, sway: 5 * scale, phase: 2.3))
-        // Glowing celestial moon orb rising gently into the night sky.
+        // Glowing celestial moon orb rising gently into the night sky (zero UI spinner arc).
         front(.init(kind: .orb, color: moonColor, origin: CGPoint(x: moon.x, y: moon.y + 66 * scale), velocity: .zero,
                     delay: 0.16, life: 3.85, size: 44 * scale, trail: 0,
                     motion: .spring(target: moon, stiffness: 3.6, damping: 2.8)))
@@ -110,50 +109,67 @@ extension EffectStage {
         }
         cue(.padSwell, at: 0.12, intensity: 0.36, x: moon.x, pitch: 0.75)
         cue(.lullaby, at: 0.32, intensity: 0.58, x: width / 2, pitch: 0.94)
-        haptic(.pulse, at: 0.32, intensity: 0.18, sharpness: 0.1, duration: 0.45)
-        haptic(.pulse, at: 1.82, intensity: 0.16, sharpness: 0.1, duration: 0.48)
+        haptic(.swell, at: 0.45, intensity: 0.10, sharpness: 0.06, duration: 0.68)
     }
 
-    /// `fired_up`: purely drawn roaring blaze — glowing additive flame wall, rising calligraphic heat-ribbons,
-    /// swirling embers, ember vignette, mythic ignition roar + bass drop, and rumbling heat-swell haptics.
+    /// `fired_up`: visceral bottom-anchored roaring flame wall — warm dark ember contrast scrim so fire blazes on both
+    /// light and dark themes, three overlapping heat tiers of asymmetric organic flame tongues (zero floating teardrops
+    /// or neon wire worms), swirling turbulent embers, ignition roar + bass drop, and heavy surge-thud haptics.
     mutating func firedUp() {
-        script.acousticSpace = .outdoor
-        let flames = [Color(red: 1, green: 0.45, blue: 0.05), Color(red: 1, green: 0.24, blue: 0.05), Color(red: 1, green: 0.74, blue: 0.16)]
-        vignette(at: 0.08, color: flames[1], strength: 0.34, life: 3.1)
+        script.acousticSpace = .studio
+        script.backdrop = 0.24
+        script.backdropColor = Color(red: 0.14, green: 0.03, blue: 0.01)
+        let crimson = Color(red: 0.92, green: 0.18, blue: 0.04)
+        let orange = Color(red: 1, green: 0.44, blue: 0.05)
+        let gold = Color(red: 1, green: 0.78, blue: 0.16)
+        let flames = [crimson, orange, gold]
+        vignette(at: 0.06, color: crimson, strength: 0.38, life: 3.1)
         shake(at: 0.32, amplitude: 6.5, life: 0.34, frequency: 30)
-        for _ in 0..<count(38) {
-            back(.init(kind: .glow, color: pick(flames), origin: CGPoint(x: width * range(-0.05, 1.05), y: height * range(0.92, 1.05)),
-                       velocity: CGVector(dx: range(-15, 15) * scale, dy: -height * range(0.14, 0.28)), delay: range(0, 2.5),
-                       life: range(0.9, 1.4), size: range(65, 128) * scale))
+        // Anchored radiant ember bed hugging the bottom edge.
+        for _ in 0..<count(28) {
+            back(.init(kind: .glow, color: pick(flames), origin: CGPoint(x: width * range(-0.04, 1.04), y: height * range(0.92, 1.04)),
+                       velocity: CGVector(dx: range(-10, 10) * scale, dy: -height * range(0.06, 0.14)), delay: range(0, 2.2),
+                       life: range(0.85, 1.35), size: range(75, 140) * scale))
         }
-        // Rising glowing fire tongues rendered additively in the light layer!
-        for _ in 0..<count(38) {
-            light(.init(kind: .flame, color: pick(flames), origin: CGPoint(x: width * range(0.02, 0.98), y: height * range(0.86, 1.02)),
-                        velocity: CGVector(dx: range(-18, 18) * scale, dy: -height * range(0.22, 0.42)), delay: range(0, 2.2),
-                        life: range(0.75, 1.3), size: range(20, 40) * scale, phase: range(0, 6.28)))
+        // Dense bottom-anchored roaring flame wall in front (strong body on Light mode) + incandescent inner flames in light.
+        for index in 0..<count(34) {
+            let xFrac = (Double(index % 17) + range(0.1, 0.9)) / 17.0
+            let isFront = index % 2 == 0
+            let p = EffectScript.Particle(kind: .flame, color: isFront ? crimson : orange,
+                                          origin: CGPoint(x: width * xFrac, y: height * range(0.90, 1.03)),
+                                          velocity: CGVector(dx: range(-14, 14) * scale, dy: -height * range(0.10, 0.22)),
+                                          delay: range(0, 2.0), life: range(0.72, 1.2),
+                                          size: range(26, 52) * scale, phase: range(0, 6.28))
+            if isFront { front(p) } else { light(p) }
         }
-        // Sweeping heat-wave fire ribbons curling up from the blaze.
-        for idx in 0..<3 {
-            var pts: [CGPoint] = []
-            let bx = width * (0.22 + Double(idx) * 0.28)
-            for step in 0...12 {
-                let u = Double(step) / 12.0
-                pts.append(CGPoint(x: bx + sin(u * 8 + Double(idx)) * 28 * scale, y: height * (0.98 - 0.78 * u)))
+        for _ in 0..<count(18) {
+            light(.init(kind: .flame, color: gold, origin: CGPoint(x: width * range(0.06, 0.94), y: height * range(0.94, 1.04)),
+                        velocity: CGVector(dx: range(-10, 10) * scale, dy: -height * range(0.08, 0.18)), delay: range(0.08, 2.1),
+                        life: range(0.6, 1.0), size: range(18, 32) * scale, phase: range(0, 6.28)))
+        }
+        // Turbulent swirling embers erupting upward on wave trajectories.
+        for _ in 0..<count(64) {
+            let isFront = chance(0.35)
+            let ember = EffectScript.Particle(kind: .spark, color: pick([orange, gold, Color(red: 1, green: 0.92, blue: 0.55)]),
+                                              origin: CGPoint(x: width * range(0.02, 0.98), y: height * range(0.84, 1.0)),
+                                              velocity: CGVector(dx: range(-26, 26) * scale, dy: -height * range(0.30, 0.62)),
+                                              drag: 0.35, delay: range(0, 2.4), life: range(0.85, 1.45),
+                                              size: range(1.3, 2.6) * scale, trail: 0.065, twinkle: true,
+                                              phase: range(0, 6.28),
+                                              motion: .wave(amplitude: range(10, 26) * scale, frequency: range(3.2, 6.0)))
+            if isFront {
+                front(.init(kind: .star, color: orange, origin: ember.origin, velocity: ember.velocity, drag: 0.4,
+                            delay: ember.delay, life: ember.life * 0.85, size: range(2.8, 5.2) * scale,
+                            spin: range(-3, 3), phase: ember.phase, motion: ember.motion))
+            } else {
+                light(ember)
             }
-            stroke(points: pts, color: flames[idx], delay: 0.24 + Double(idx) * 0.14, life: 1.55,
-                   width: 4.5 * scale, segment: 0.45, twinkle: true, additive: true)
-        }
-        for _ in 0..<count(78) {
-            light(.init(kind: .spark, color: pick(flames + [Color(red: 1, green: 0.92, blue: 0.55)]),
-                        origin: CGPoint(x: width * range(0, 1), y: height * range(0.85, 1.0)),
-                        velocity: CGVector(dx: range(-22, 22) * scale, dy: -height * range(0.32, 0.64)), drag: 0.4, delay: range(0, 2.7),
-                        life: range(0.9, 1.5), size: range(1.1, 2.4) * scale, trail: 0.06, twinkle: true, sway: range(8, 24) * scale,
-                        swayRate: range(3, 6), phase: range(0, 6.28)))
         }
         cue(.fire, at: 0.06, intensity: 0.85, x: width / 2, pitch: 0.95)
-        cue(.roar, at: 0.26, intensity: 0.78, x: width / 2, pitch: 1.05)
+        cue(.crackle, at: 0.22, intensity: 0.62, x: width * 0.42, pitch: 1.08)
+        cue(.roar, at: 0.26, intensity: 0.78, x: width / 2, pitch: 1.02)
         cue(.bassDrop, at: 0.32, intensity: 0.72, x: width / 2, pitch: 0.9)
-        haptic(.swell, at: 0.08, intensity: 0.52, sharpness: 0.28, duration: 0.3)
+        haptic(.swell, at: 0.08, intensity: 0.54, sharpness: 0.28, duration: 0.3)
         haptic(.thud, at: 0.32, intensity: 0.88, sharpness: 0.3, duration: 0.26)
         haptic(.flutter, at: 1.15, intensity: 0.32, sharpness: 0.45, duration: 0.55)
         cue(.fire, at: 1.32, intensity: 0.72, x: width * 0.6, pitch: 1.08)
@@ -163,6 +179,10 @@ extension EffectStage {
     mutating func mindBlown() {
         script.acousticSpace = .studio
         script.glyphs = ["🤯"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.42
+        script.backdropColor = Color(red: 0.08, green: 0.02, blue: 0.18)
+        script.backdropDelay = 0.80
+        script.backdropHoldEnd = 2.45
         let center = CGPoint(x: width / 2, y: height * 0.4)
         let blast = 0.85
         front(.init(kind: .glyph, color: .orange, origin: center, velocity: .zero, delay: 0.05, life: 2.65, size: 112 * scale, trail: 0,
@@ -186,6 +206,12 @@ extension EffectStage {
             light(.init(kind: .spark, color: pick(palette), origin: CGPoint(x: center.x, y: center.y - 30 * scale),
                         velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 220 * scale, drag: 1.6, delay: blast,
                         life: range(0.9, 1.45), size: range(1.5, 2.5) * scale, trail: 0.1, twinkle: chance(0.45)))
+        }
+        for _ in 0..<count(14) {
+            light(.init(kind: .spark, color: pick(palette), origin: center, velocity: .zero, delay: blast + 0.04,
+                        life: range(1.0, 1.5), size: range(2.0, 3.4) * scale, trail: 0.14, twinkle: true, phase: range(0, 6.28),
+                        motion: .orbital(center: center, startRadius: 24 * scale, radialVelocity: range(140, 240) * scale,
+                                         angularVelocity: range(3.2, 5.2))))
         }
         for _ in 0..<count(22) {
             let angle = range(0, 2 * .pi), speed = range(220, 490) * scale

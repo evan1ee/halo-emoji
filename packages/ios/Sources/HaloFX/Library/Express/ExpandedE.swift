@@ -14,29 +14,23 @@ extension EffectStage {
                      Color(red: 1, green: 0.78, blue: 0.86), .white]
         vignette(at: 0.1, color: pearl[0], strength: 0.2, life: 3.3)
 
-        back(.init(kind: .arc, color: pearl[0], origin: CGPoint(x: center.x, y: center.y + 36 * scale),
-                   velocity: .zero, delay: 0.08, life: 3.1, size: 178 * scale, trail: 0.14))
-        for _ in 0..<count(12) {
-            back(.init(kind: .bokeh, color: pick(pearl),
-                       origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.14, 0.82)),
-                       velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(8, 18) * scale),
-                       delay: range(0.1, 1.0), life: range(2.2, 3.0), size: range(15, 28) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
-        }
         for side in [-1.0, 1.0] {
             let bellPos = CGPoint(x: center.x + side * 48 * scale, y: center.y)
             back(.init(kind: .glow, color: pearl[0], origin: bellPos, velocity: .zero, delay: 0.08, life: 2.9, size: 120 * scale))
             front(.init(kind: .glyph, color: .white, origin: bellPos, velocity: .zero, delay: 0.05, life: 2.8,
                         size: 86 * scale, trail: 0, sway: side * 12 * scale, swayRate: 5.5, phase: side * 0.4,
                         beats: [0.28, 0.62, 1.28]))
-            light(.init(kind: .ring, color: pearl[0], origin: bellPos, velocity: .zero,
-                        delay: side < 0 ? 0.28 : 0.62, life: 0.95, size: 185 * scale))
         }
-        // Purely drawn pearl-white and blush rose petals drifting down!
+        // Purely drawn dusty-rose, champagne-gold, and blush velvet rose petals (trail: 14) drifting gently down!
+        let petalPalette = [Color(red: 0.94, green: 0.72, blue: 0.42), Color(red: 0.94, green: 0.56, blue: 0.68),
+                            Color(red: 0.88, green: 0.64, blue: 0.34)]
         for _ in 0..<count(60) {
-            petal(at: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.04, 0.36)),
-                  velocity: CGVector(dx: range(-30, 30) * scale, dy: range(40, 115) * scale),
-                  time: range(0.15, 1.6), palette: pearl, gravity: height * 0.15, drag: 0.85)
+            front(.init(kind: .confetti, color: pick(petalPalette),
+                        origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.04, 0.36)),
+                        velocity: CGVector(dx: range(-30, 30) * scale, dy: range(40, 115) * scale),
+                        gravity: height * 0.15, drag: 0.85, delay: range(0.15, 1.6), life: range(2.0, 2.7),
+                        size: range(8.5, 13.5) * scale, trail: 14, spin: range(-2.6, 2.6), flip: range(0.7, 1.6),
+                        sway: range(10, 22) * scale, swayRate: range(1.6, 3.0), phase: range(0, 6.28)))
         }
         for _ in 0..<count(28) {
             light(.init(kind: .star, color: pick(pearl),
@@ -46,8 +40,8 @@ extension EffectStage {
         }
         cue(.bell, at: 0.28, intensity: 0.85, x: width * 0.32, pitch: 1.0)
         cue(.bell, at: 0.62, intensity: 0.82, x: width * 0.68, pitch: 1.22)
-        // Classic wedding cadence motif (C5-F5-F5-G5-A5) + stereo bell toll haptics!
-        motif([(0.92, 1.189, 0.48), (1.18, 1.587, 0.54), (1.44, 1.587, 0.50), (1.72, 1.782, 0.56), (2.02, 2.0, 0.58)], x: center.x)
+        // Classic wedding carillon cadence (C5-F5-F5-G5-A5) + stereo bell toll haptics!
+        motif([(0.92, 1.189, 0.48), (1.18, 1.587, 0.54), (1.44, 1.587, 0.50), (1.72, 1.782, 0.56), (2.02, 2.0, 0.58)], kind: .bell, x: center.x)
         cue(.bell, at: 1.28, intensity: 0.65, x: width * 0.36, pitch: 1.0)
         haptic(.pulse, at: 0.28, intensity: 0.52, sharpness: 0.45, duration: 0.26)
         haptic(.pulse, at: 0.62, intensity: 0.48, sharpness: 0.52, duration: 0.26)
@@ -65,9 +59,9 @@ extension EffectStage {
         let gala = [Color(red: 0.94, green: 0.16, blue: 0.30), Color(red: 1, green: 0.82, blue: 0.24),
                     Color(red: 1, green: 0.48, blue: 0.62), .white]
 
-        // Intact taut crimson ceremonial ribbon before the snip!
-        back(.init(kind: .ribbon, color: gala[0], origin: center, velocity: .zero, delay: 0, life: snip + 0.04,
-                   size: 54 * scale, sway: 8 * scale, swayRate: 2.0, phase: 0))
+        // Intact taut crimson ceremonial ribbon stretched edge-to-edge before the snip!
+        stroke(points: [CGPoint(x: -8 * scale, y: center.y), CGPoint(x: width + 8 * scale, y: center.y)],
+               color: gala[0], delay: 0, life: snip + 0.04, width: 11 * scale, segment: 0, twinkle: false, additive: false)
         front(.init(kind: .glyph, color: .white, origin: CGPoint(x: center.x, y: center.y + 96 * scale),
                     velocity: .zero, delay: 0.04, life: snip + 0.06, size: 80 * scale, trail: 1,
                     beats: [snip - 0.04],
@@ -88,7 +82,6 @@ extension EffectStage {
                     size: 108 * scale, trail: 0, beats: [0.04, 0.42]))
         flash(at: snip, color: gala[1], strength: 0.3, life: 0.22)
         light(.init(kind: .flash, color: gala[1], origin: center, velocity: .zero, delay: snip, life: 0.38, size: 180 * scale))
-        light(.init(kind: .ring, color: gala[0], origin: center, velocity: .zero, delay: snip, life: 0.78, size: 230 * scale))
         for _ in 0..<count(78) {
             let angle = range(0, 2 * .pi), speed = range(130, 405) * scale
             confetti(at: center, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 100 * scale),
@@ -113,17 +106,16 @@ extension EffectStage {
                      Color(red: 0.24, green: 0.80, blue: 0.42), .white]
         vignette(at: 0.12, color: party[0], strength: 0.2, life: 2.5)
 
-        front(.init(kind: .burst, color: party[0], origin: center, velocity: .zero, delay: 0.14, life: 0.85,
-                    size: 175 * scale, spin: 0.6, phase: range(0, 6.28)))
-        light(.init(kind: .ring, color: party[1], origin: center, velocity: .zero, delay: 0.14, life: 0.68, size: 215 * scale))
-        let sliceCount = max(8, count(14))
+        // Eight pizza slices arranged like a whole pie fanning radially outward (zero generic burst/ring).
+        let sliceCount = 8
         for idx in 0..<sliceCount {
-            let angle = Double(idx) / Double(sliceCount) * 2 * .pi + range(-0.12, 0.12)
-            let speed = range(140, 320) * scale
-            front(.init(kind: .glyph, color: .white, origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 130 * scale),
-                        gravity: height * 0.68, delay: 0.12 + Double(idx) * 0.03, life: range(1.7, 2.4),
-                        size: range(42, 66) * scale, trail: 0, spin: range(-5, 5), phase: range(0, 6.28),
+            let angle = Double(idx) / Double(sliceCount) * 2 * .pi
+            let speed = range(155, 290) * scale
+            let startPt = CGPoint(x: center.x + cos(angle) * 24 * scale, y: center.y + sin(angle) * 24 * scale)
+            front(.init(kind: .glyph, color: .white, origin: startPt,
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 115 * scale),
+                        gravity: height * 0.68, delay: 0.12 + Double(idx) * 0.025, life: range(1.75, 2.35),
+                        size: range(46, 62) * scale, trail: 0, spin: range(-4.5, 4.5), phase: angle,
                         motion: .bounce(floorY: height * 0.88, restitution: 0.52)))
         }
         for _ in 0..<count(64) {
@@ -133,9 +125,9 @@ extension EffectStage {
         }
         cue(.pop, at: 0.12, intensity: 0.84, x: center.x, pitch: 1.08)
         cue(.discoBeat, at: 0.24, intensity: 0.64, x: center.x, pitch: 1.08)
-        // Bouncy Italian-tarantella festive marimba riff!
+        // Bouncy Italian-tarantella festive mandolin/harp riff!
         motif([(0.24, 1.335, 0.48), (0.38, 1.587, 0.50), (0.52, 1.782, 0.54),
-               (0.66, 2.0, 0.56), (0.82, 1.782, 0.50), (0.98, 2.245, 0.58)], x: center.x)
+               (0.66, 2.0, 0.56), (0.82, 1.782, 0.50), (0.98, 2.245, 0.58)], kind: .harp, x: center.x)
         cue(.laughChime, at: 1.12, intensity: 0.56, x: width * 0.55, pitch: 1.12)
         haptic(.thud, at: 0.14, intensity: 0.78, sharpness: 0.72, duration: 0.12)
         haptic(.flutter, at: 0.45, intensity: 0.34, sharpness: 0.8, duration: 0.38)
@@ -155,27 +147,24 @@ extension EffectStage {
         let land = 0.52
         vignette(at: 0.08, color: royal[1], strength: 0.34, life: 3.1)
 
-        // Descending regal coronation velvet-gold beams!
-        for side in [-1.0, 1.0] {
-            back(.init(kind: .beam, color: royal[0], origin: CGPoint(x: center.x + side * width * 0.28, y: -10 * scale),
-                       velocity: .zero, delay: 0.1, life: 3.0, size: height * 0.9, trail: 0.22, spin: -side * 0.06,
-                       phase: .pi / 2 - side * 0.24))
-        }
+        // Royal velvet ambient glow + soft gold coronation halo (zero harsh cone beams or neon ring).
+        back(.init(kind: .glow, color: royal[1], origin: center, velocity: .zero, delay: 0.06, life: 3.1, size: 245 * scale))
         back(.init(kind: .ray, color: royal[0], origin: center, velocity: .zero, delay: land, life: 2.6,
-                   size: 275 * scale, trail: 12, spin: 0.22, phase: range(0, 6.28)))
+                   size: 265 * scale, trail: 12, spin: 0.22, phase: range(0, 6.28)))
         front(.init(kind: .glyph, color: .white, origin: CGPoint(x: center.x, y: center.y - 125 * scale),
                     velocity: .zero, delay: 0, life: 3.0, size: 124 * scale, trail: 0,
                     beats: [land, land + 0.62],
                     motion: .spring(target: center, stiffness: 5.8, damping: 3.4)))
         flash(at: land, color: royal[0], strength: 0.32, life: 0.28)
         light(.init(kind: .flash, color: royal[0], origin: center, velocity: .zero, delay: land, life: 0.38, size: 185 * scale))
-        light(.init(kind: .ring, color: royal[0], origin: center, velocity: .zero, delay: land, life: 0.85, size: 235 * scale))
-        for _ in 0..<count(18) {
+        // Faceted amethyst & gold crown-jewel shards bursting outward in front + light layers!
+        for idx in 0..<count(24) {
             let angle = range(0, 2 * .pi), speed = range(110, 290) * scale
-            light(.init(kind: .shard, color: pick(royal), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
-                        drag: 1.8, delay: land + range(0, 0.25), life: range(0.85, 1.4),
-                        size: range(6, 11) * scale, spin: range(-5, 5), phase: range(0, 6.28)))
+            let shardP = EffectScript.Particle(kind: .shard, color: pick(royal), origin: center,
+                                                 velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                                                 drag: 1.8, delay: land + range(0, 0.25), life: range(0.85, 1.4),
+                                                 size: range(6, 11) * scale, spin: range(-5, 5), phase: range(0, 6.28))
+            if idx % 2 == 0 { front(shardP) } else { light(shardP) }
         }
         for _ in 0..<count(44) {
             let angle = range(0, 2 * .pi), speed = range(90, 310) * scale
@@ -184,10 +173,10 @@ extension EffectStage {
                         drag: 1.7, delay: land + range(0, 0.35), life: range(0.9, 1.5),
                         size: range(5, 11) * scale, spin: range(-3, 3), phase: range(0, 6.28)))
         }
-        // Noble coronation bell + stately royal fifths motif (D4-A4-D5-F#5-A5) + crystal choir!
+        // Noble coronation bell + stately royal fifths bell cadence (D4-A4-D5-F#5-A5) + crystal choir!
         cue(.bell, at: land, intensity: 0.86, x: center.x, pitch: 0.86)
         motif([(land + 0.14, 0.667, 0.56), (land + 0.36, 1.0, 0.60), (land + 0.60, 1.335, 0.64),
-               (land + 0.86, 1.682, 0.66), (land + 1.14, 2.0, 0.70)], x: center.x)
+               (land + 0.86, 1.682, 0.66), (land + 1.14, 2.0, 0.70)], kind: .bell, x: center.x)
         cue(.crystalChoir, at: land + 0.42, intensity: 0.56, x: center.x, pitch: 1.0)
         haptic(.swell, at: 0.08, intensity: 0.36, sharpness: 0.25, duration: land - 0.1)
         haptic(.thud, at: land, intensity: 0.88, sharpness: 0.55, duration: 0.22)
@@ -217,7 +206,14 @@ extension EffectStage {
         flash(at: lock, color: rose[1], strength: 0.3, life: 0.2)
         shake(at: lock, amplitude: 5.5, life: 0.18, frequency: 38)
         light(.init(kind: .flash, color: rose[1], origin: center, velocity: .zero, delay: lock, life: 0.32, size: 165 * scale))
-        light(.init(kind: .ring, color: rose[0], origin: center, velocity: .zero, delay: lock, life: 0.82, size: 230 * scale))
+        // Crisp golden metallic lock-snap shards in front layer (zero neon pink ring).
+        for _ in 0..<count(14) {
+            let angle = range(0, 2 * .pi), speed = range(110, 260) * scale
+            front(.init(kind: .shard, color: rose[1], origin: center,
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        drag: 2.1, delay: lock + range(0, 0.06), life: range(0.55, 0.95),
+                        size: range(5.5, 9.5) * scale, spin: range(-5, 5), phase: range(0, 6.28)))
+        }
         for _ in 0..<count(34) {
             front(.init(kind: .heart, color: pick(rose),
                         origin: CGPoint(x: center.x + range(-80, 80) * scale, y: center.y + range(-20, 60) * scale),
@@ -246,26 +242,14 @@ extension EffectStage {
         script.acousticSpace = .intimate
         script.glyphs = ["🧸"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.48)
-        let plush = [Color(red: 1, green: 0.78, blue: 0.52), Color(red: 1, green: 0.52, blue: 0.68),
-                     Color(red: 1, green: 0.90, blue: 0.78)]
+        let plush = [Color(red: 0.94, green: 0.58, blue: 0.30), Color(red: 0.94, green: 0.36, blue: 0.54),
+                     Color(red: 0.94, green: 0.68, blue: 0.46)]
         vignette(at: 0.1, color: plush[0], strength: 0.22, life: 3.3)
 
-        back(.init(kind: .glow, color: plush[0], origin: center, velocity: .zero, delay: 0.08, life: 3.2, size: 205 * scale))
-        for _ in 0..<count(12) {
-            back(.init(kind: .bokeh, color: pick(plush),
-                       origin: CGPoint(x: width * range(0.1, 0.9), y: height * range(0.16, 0.84)),
-                       velocity: CGVector(dx: range(-5, 5) * scale, dy: -range(6, 14) * scale),
-                       delay: range(0.1, 1.0), life: range(2.2, 3.0), size: range(18, 34) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
-        }
+        back(.init(kind: .glow, color: plush[0], origin: center, velocity: .zero, delay: 0.08, life: 3.2, size: 215 * scale))
+        back(.init(kind: .glow, color: plush[1], origin: center, velocity: .zero, delay: 0.35, life: 2.8, size: 145 * scale))
         front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: 0.05, life: 3.1,
                     size: 118 * scale, trail: 0, sway: 6 * scale, swayRate: 1.7, beats: [0.38, 1.25, 2.1]))
-        for _ in 0..<count(18) {
-            back(.init(kind: .smoke, color: plush[2],
-                       origin: CGPoint(x: width * range(0.12, 0.88), y: height * range(0.35, 0.78)),
-                       velocity: CGVector(dx: range(-16, 16) * scale, dy: -range(20, 55) * scale),
-                       drag: 0.6, delay: range(0.1, 1.4), life: range(1.5, 2.3), size: range(42, 74) * scale))
-        }
         for _ in 0..<count(30) {
             front(.init(kind: .heart, color: pick(plush),
                         origin: CGPoint(x: width * range(0.14, 0.86), y: height * range(0.32, 0.80)),
@@ -274,10 +258,17 @@ extension EffectStage {
                         size: range(13, 24) * scale, phase: range(0, 6.28),
                         motion: .wave(amplitude: range(8, 18) * scale, frequency: range(2.0, 3.4))))
         }
+        // Soft nursery nightlight dust drifting around the plush bear (and thinnable under Low Power Mode).
+        for _ in 0..<count(18) {
+            light(.init(kind: .spark, color: pick(plush),
+                        origin: CGPoint(x: width * range(0.14, 0.86), y: height * range(0.24, 0.78)),
+                        velocity: CGVector(dx: range(-10, 10) * scale, dy: -range(14, 34) * scale),
+                        delay: range(0.18, 2.0), life: range(0.9, 1.5), size: range(1.6, 3.0) * scale, twinkle: true))
+        }
         cue(.squeeze, at: 0.16, intensity: 0.7, x: center.x, pitch: 0.94)
-        // Tender plush nursery music-box phrase (C5-E5-G5-E5-F5-D5-C5).
+        // Tender plush nursery harp lullaby phrase (C5-E5-G5-E5-F5-D5-C5).
         motif([(0.34, 1.189, 0.40), (0.64, 1.498, 0.42), (0.94, 1.782, 0.46),
-               (1.26, 1.498, 0.42), (1.58, 1.587, 0.40), (1.92, 1.335, 0.38), (2.28, 1.189, 0.36)], x: center.x)
+               (1.26, 1.498, 0.42), (1.58, 1.587, 0.40), (1.92, 1.335, 0.38), (2.28, 1.189, 0.36)], kind: .harp, x: center.x)
         haptic(.pulse, at: 0.38, intensity: 0.24, sharpness: 0.1, duration: 0.46)
         haptic(.pulse, at: 1.25, intensity: 0.22, sharpness: 0.1, duration: 0.48)
     }
@@ -311,7 +302,15 @@ extension EffectStage {
         front(.init(kind: .glyph, color: .white, origin: origin, velocity: .zero, delay: 0.05, life: 2.6,
                     size: 108 * scale, trail: 0, beats: [0.32, 0.88]))
         light(.init(kind: .flash, color: galaxy[0], origin: dest, velocity: .zero, delay: 1.05, life: 0.45, size: 145 * scale))
-        light(.init(kind: .ring, color: galaxy[1], origin: dest, velocity: .zero, delay: 1.05, life: 0.9, size: 175 * scale))
+        // Destination star-cluster constellation blooming cleanly where the blown kiss lands (no ring).
+        for idx in 0..<7 {
+            let a = Double(idx) / 7.0 * 2 * .pi
+            let r = (idx == 0 ? 0.0 : range(22, 46)) * scale
+            light(.init(kind: .star, color: galaxy[idx % galaxy.count],
+                        origin: CGPoint(x: dest.x + cos(a) * r, y: dest.y + sin(a) * r),
+                        velocity: .zero, delay: 1.05 + Double(idx) * 0.04, life: 1.1,
+                        size: (idx == 0 ? 15 : range(7, 11)) * scale, spin: 0.8, phase: a))
+        }
         for _ in 0..<count(32) {
             let target = CGPoint(x: dest.x + range(-45, 45) * scale, y: dest.y + range(-45, 55) * scale)
             front(.init(kind: .heart, color: pick(galaxy), origin: CGPoint(x: origin.x + 30 * scale, y: origin.y - 10 * scale),
@@ -399,16 +398,21 @@ extension EffectStage {
 
         front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: 0, life: 2.75,
                     size: 112 * scale, trail: 0, sway: 8 * scale, swayRate: 26, beats: [0.22, 0.52, 0.82, crash]))
-        for (i, beat) in [0.22, 0.52, 0.82].enumerated() {
-            light(.init(kind: .ring, color: stageColors[0], origin: center, velocity: .zero,
-                        delay: beat, life: 0.45, size: (145 + Double(i) * 24) * scale))
+        // Accelerating snare drumstick sparks bouncing off the drumhead into the golden cymbal flash (no rings/burst).
+        for (i, beat) in [0.22, 0.44, 0.64, 0.80, 0.94, 1.06].enumerated() {
+            let side = i % 2 == 0 ? -1.0 : 1.0
+            for _ in 0..<4 {
+                light(.init(kind: .spark, color: stageColors[0],
+                            origin: CGPoint(x: center.x + side * range(10, 28) * scale, y: center.y - 24 * scale),
+                            velocity: CGVector(dx: side * range(35, 110) * scale, dy: -range(65, 155) * scale),
+                            gravity: 280 * scale, delay: beat, life: 0.35, size: range(2.2, 3.8) * scale, twinkle: true))
+            }
         }
         // Subtle building tremor leading into the cymbal crash!
         shake(at: 0.2, amplitude: 2.5, life: crash - 0.22, frequency: 34)
         haptic(.swell, at: 0.08, intensity: 0.72, sharpness: 0.65, duration: crash - 0.1)
 
-        front(.init(kind: .burst, color: stageColors[0], origin: center, velocity: .zero, delay: crash, life: 0.78,
-                    size: 195 * scale, spin: 0.4, phase: range(0, 6.28)))
+        light(.init(kind: .flash, color: stageColors[0], origin: center, velocity: .zero, delay: crash, life: 0.42, size: 225 * scale))
         flash(at: crash, color: .white, strength: 0.36, life: 0.24)
         shake(at: crash, amplitude: 13, life: 0.4, frequency: 32)
         for _ in 0..<count(74) {
@@ -439,12 +443,17 @@ extension EffectStage {
                     velocity: .zero, delay: 0.04, life: 2.65, size: 112 * scale, trail: 0,
                     beats: [0.32, 0.62, 0.92],
                     motion: .spring(target: center, stiffness: 8.2, damping: 4.0)))
-        for index in 0..<4 {
-            light(.init(kind: .ring, color: neon[index % neon.count], origin: center, velocity: .zero,
-                        delay: 0.12 + Double(index) * 0.22, life: 0.75, size: (150 + Double(index) * 32) * scale))
+        // Pure 8-bit retro geometry: expanding pixel square bursts + rising XP chevrons (zero smooth rings).
+        for step in 0..<12 {
+            let angle = Double(step) / 12.0 * 2 * .pi
+            let speed = range(120, 260) * scale
+            light(.init(kind: .pixel, color: neon[step % neon.count], origin: center,
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        drag: 1.5, delay: 0.16 + Double(step % 3) * 0.24, life: 0.85,
+                        size: range(10, 16) * scale, trail: 0, twinkle: true))
         }
         // Rising glowing neon 8-bit XP chevrons (trail: 1) & pixel cubes (trail: 0)!
-        for idx in 0..<count(38) {
+        for idx in 0..<count(44) {
             light(.init(kind: .pixel, color: pick(neon),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.55, 0.98)),
                         velocity: CGVector(dx: 0, dy: -range(210, 420) * scale),
@@ -491,14 +500,14 @@ extension EffectStage {
                         gravity: 160 * scale, delay: drop + range(0, 0.9), life: range(0.7, 1.3),
                         size: range(2, 3.6) * scale, trail: 0.06))
         }
-        let haloCenter = CGPoint(x: center.x, y: center.y - 78 * scale)
-        for _ in 0..<count(18) {
-            let angle = range(0, 2 * .pi), radius = range(52, 88) * scale
-            let start = CGPoint(x: haloCenter.x + cos(angle) * radius, y: haloCenter.y + sin(angle) * radius)
-            light(.init(kind: .star, color: pick(cool), origin: start, velocity: .zero,
-                        delay: drop + range(0.05, 0.45), life: range(1.1, 1.6),
-                        size: range(5, 10) * scale, spin: range(-3, 3), phase: angle,
-                        motion: .orbital(center: haloCenter, startRadius: radius, radialVelocity: 0, angularVelocity: 4.0)))
+        // Deadpan anime vertical gloom lines sliding down upper-right (zero celebratory stars!).
+        let gloom = Color(red: 0.44, green: 0.54, blue: 0.74)
+        for idx in 0..<4 {
+            let gx = center.x + (38 + Double(idx) * 14) * scale
+            let topY = center.y - 84 * scale + Double(idx % 2) * 10 * scale
+            stroke(points: [CGPoint(x: gx, y: topY), CGPoint(x: gx, y: topY + 62 * scale)],
+                   color: gloom, delay: drop + 0.08 + Double(idx) * 0.06, life: 1.65,
+                   width: 2.6 * scale, segment: 0, twinkle: false, additive: false)
         }
         cue(.swoosh, at: 0.05, intensity: 0.56, x: center.x, pitch: 0.82)
         cue(.honk, at: drop, intensity: 0.72, x: center.x, pitch: 0.72)
@@ -523,7 +532,7 @@ extension EffectStage {
                         velocity: CGVector(dx: width * 0.52, dy: 0), delay: delay, life: 2.35,
                         size: range(48, 66) * scale, trail: 0, flip: -1, phase: Double(index) * 0.9,
                         motion: .wave(amplitude: 14 * scale, frequency: 6.5)))
-            light(.init(kind: .ring, color: pond[0], origin: CGPoint(x: width * (0.14 + Double(index) * 0.11), y: y + 18 * scale),
+            front(.init(kind: .ring, color: pond[0].opacity(0.68), origin: CGPoint(x: width * (0.14 + Double(index) * 0.11), y: y + 18 * scale),
                         velocity: .zero, delay: delay + 0.35, life: 0.95, size: 78 * scale, flip: 0.32))
         }
         for _ in 0..<count(44) {
@@ -570,19 +579,20 @@ extension EffectStage {
             light(.init(kind: .bolt, color: ice[0], origin: .zero, velocity: .zero,
                         delay: range(0.15, 0.75), life: 0.45, size: 2.2 * scale, phase: range(0, 6.28), points: pts))
         }
-        for _ in 0..<count(20) {
+        for idx in 0..<count(20) {
             let angle = range(0, 2 * .pi), speed = range(110, 290) * scale
-            light(.init(kind: .shard, color: pick(ice), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
-                        drag: 1.8, delay: 0.24 + range(0, 0.3), life: range(0.75, 1.35),
-                        size: range(6, 11) * scale, spin: range(-6, 6), phase: range(0, 6.28)))
+            let shardP = EffectScript.Particle(kind: .shard, color: pick(ice), origin: center,
+                                                 velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                                                 drag: 1.8, delay: 0.24 + range(0, 0.3), life: range(0.75, 1.35),
+                                                 size: range(6, 11) * scale, spin: range(-6, 6), phase: range(0, 6.28))
+            if idx % 2 == 0 { front(shardP) } else { light(shardP) }
         }
-        for _ in 0..<count(58) {
+        for idx in 0..<count(58) {
             front(.init(kind: .flake, color: pick(ice),
                         origin: CGPoint(x: width * range(0.05, 0.95), y: -20 * scale),
                         velocity: CGVector(dx: range(-30, 30) * scale, dy: height * range(0.28, 0.5)),
                         delay: range(0, 1.5), life: range(1.6, 2.5), size: range(4, 9) * scale,
-                        twinkle: true, spin: range(-2.5, 2.5),
+                        trail: Double(idx % 3), twinkle: true, spin: range(-2.5, 2.5),
                         sway: range(10, 24) * scale, swayRate: range(2, 4), phase: range(0, 6.28)))
         }
         cue(.ice, at: 0.22, intensity: 0.86, x: center.x, pitch: 1.18)
@@ -609,16 +619,8 @@ extension EffectStage {
                    delay: 0.12, life: 3.05, size: height * 0.95, trail: 0.28, spin: -0.1, phase: 1.96))
         back(.init(kind: .glow, color: beam[0], origin: center, velocity: .zero, delay: snap, life: 2.65, size: 195 * scale))
         flash(at: snap, color: beam[0], strength: 0.26, life: 0.22)
-        light(.init(kind: .ring, color: beam[0], origin: center, velocity: .zero, delay: snap, life: 0.8, size: 205 * scale))
         front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: snap - 0.04, life: 2.65,
                     size: 114 * scale, trail: 0, beats: [0.05, 0.85]))
-        for _ in 0..<count(12) {
-            back(.init(kind: .bokeh, color: pick(beam),
-                       origin: CGPoint(x: width * range(0.15, 0.85), y: height * range(0.18, 0.82)),
-                       velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(6, 16) * scale),
-                       delay: snap + range(0, 0.6), life: range(1.8, 2.5), size: range(14, 28) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
-        }
         for _ in 0..<count(44) {
             light(.init(kind: .spark, color: pick(beam),
                         origin: CGPoint(x: width * range(0.1, 0.9), y: height * range(0.15, 0.85)),
@@ -629,7 +631,7 @@ extension EffectStage {
         cue(.swoosh, at: 0.06, intensity: 0.56, x: width * 0.3, pitch: 0.85)
         cue(.cameraSnap, at: snap, intensity: 0.92, x: center.x, pitch: 0.95)
         cue(.applause, at: snap + 0.18, intensity: 0.84, x: center.x, pitch: 1.02)
-        motif([(snap + 0.3, 1.189, 0.44), (snap + 0.46, 1.498, 0.48), (snap + 0.62, 1.782, 0.52), (snap + 0.80, 2.378, 0.56)], x: center.x)
+        motif([(snap + 0.3, 1.189, 0.44), (snap + 0.46, 1.498, 0.48), (snap + 0.62, 1.782, 0.52), (snap + 0.80, 2.378, 0.56)], kind: .bell, x: center.x)
         haptic(.tap, at: snap, intensity: 0.78, sharpness: 0.95, duration: 0.04)
         haptic(.flutter, at: snap + 0.22, intensity: 0.28, sharpness: 0.75, duration: 0.38)
     }
@@ -656,9 +658,9 @@ extension EffectStage {
                         trail: 1, phase: range(0, 6.28),
                         motion: .wave(amplitude: range(8, 18) * scale, frequency: range(2.2, 3.8))))
         }
-        // Translucent milky foam bubbles rising alongside the boba pearls!
+        // Translucent warm caramel-cream foam bubbles (legible on both Light & Dark backgrounds).
         for _ in 0..<count(26) {
-            front(.init(kind: .bubble, color: pick([boba[1], .white]),
+            front(.init(kind: .bubble, color: pick([boba[0], boba[1]]),
                         origin: CGPoint(x: width * range(0.12, 0.88), y: height + range(0, 70) * scale),
                         velocity: CGVector(dx: range(-14, 14) * scale, dy: -range(100, 220) * scale),
                         delay: range(0, 1.6), life: range(1.4, 2.2), size: range(7, 16) * scale,
@@ -676,49 +678,69 @@ extension EffectStage {
         haptic(.tap, at: 1.12, intensity: 0.34, sharpness: 0.9, duration: 0.03)
     }
 
-    /// `campfire`: starlit woodland hearth — warm orange vignette, flickering additive flames & curling woodsmoke,
-    /// rising firefly embers, warm `fire` roar + `crackle`, acoustic campfire guitar pluck motif, and crackling haptics!
+    /// `campfire`: authentic starlit woodland hearth (zero burning tent emoji!) — drawn crossed timber logs glowing
+    /// ember-orange underneath, stacked organic dancing hearth flames, rising woodsmoke wisps & spiraling embers into
+    /// a quiet starry night, crackling firewood audio, and delicate irregular crackle haptics.
     mutating func campfire() {
         script.acousticSpace = .outdoor
-        script.glyphs = ["🏕️"]  // l10n:exempt: emoji drawn as particles
-        script.backdrop = 0.68
-        script.backdropColor = Color(red: 0.05, green: 0.03, blue: 0.10)
-        let fire = CGPoint(x: width / 2, y: height * 0.72)
-        let embers = [Color(red: 1, green: 0.42, blue: 0.12), Color(red: 1, green: 0.72, blue: 0.22),
-                      Color(red: 1, green: 0.90, blue: 0.48)]
-        vignette(at: 0.08, color: embers[0], strength: 0.3, life: 3.4)
+        script.backdrop = 0.70
+        script.backdropColor = Color(red: 0.04, green: 0.025, blue: 0.09)
+        let fire = CGPoint(x: width / 2, y: height * 0.74)
+        let embers = [Color(red: 0.96, green: 0.34, blue: 0.08), Color(red: 1, green: 0.64, blue: 0.16),
+                      Color(red: 1, green: 0.88, blue: 0.42)]
+        vignette(at: 0.06, color: embers[0], strength: 0.34, life: 3.45)
 
-        back(.init(kind: .glow, color: embers[0], origin: fire, velocity: .zero, delay: 0.05, life: 3.4, size: 225 * scale))
-        front(.init(kind: .glyph, color: .white, origin: CGPoint(x: fire.x, y: fire.y + 16 * scale), velocity: .zero,
-                    delay: 0.05, life: 3.3, size: 96 * scale, trail: 0))
+        // Quiet woodland stars twinkling high above the trees.
+        for _ in 0..<count(28) {
+            light(.init(kind: .spark, color: Color(red: 0.92, green: 0.95, blue: 1),
+                        origin: CGPoint(x: width * unit(), y: height * range(0.04, 0.44)), velocity: .zero,
+                        delay: range(0, 0.5), life: range(2.8, 3.5), size: range(0.7, 1.5) * scale, twinkle: true))
+        }
+        // Warm glowing bed of coals and ambient hearth radiance.
+        back(.init(kind: .glow, color: embers[0], origin: fire, velocity: .zero, delay: 0.04, life: 3.45, size: 240 * scale))
+        back(.init(kind: .glow, color: Color(red: 1, green: 0.22, blue: 0.04),
+                   origin: CGPoint(x: fire.x, y: fire.y + 12 * scale), velocity: .zero, delay: 0.06, life: 3.35, size: 95 * scale))
+        // Two crossed dark-umber timber logs resting on the hearth floor (purely drawn, zero tent emoji).
+        let logDark = Color(red: 0.28, green: 0.15, blue: 0.08)
+        let logWarm = Color(red: 0.42, green: 0.22, blue: 0.10)
+        stroke(points: [CGPoint(x: fire.x - 56 * scale, y: fire.y + 28 * scale),
+                        CGPoint(x: fire.x + 52 * scale, y: fire.y + 4 * scale)],
+               color: logDark, delay: 0.02, life: 3.35, width: 13 * scale, segment: 0, twinkle: false, additive: false)
+        stroke(points: [CGPoint(x: fire.x - 52 * scale, y: fire.y + 4 * scale),
+                        CGPoint(x: fire.x + 56 * scale, y: fire.y + 28 * scale)],
+               color: logWarm, delay: 0.02, life: 3.35, width: 12 * scale, segment: 0, twinkle: false, additive: false)
+        // Layered dancing organic hearth flames leaping above the crossed logs.
+        for idx in 0..<count(20) {
+            let isOuter = idx % 2 == 0
+            let flameP = EffectScript.Particle(kind: .flame, color: isOuter ? embers[0] : embers[1],
+                                               origin: CGPoint(x: fire.x + range(-32, 32) * scale, y: fire.y - range(4, 18) * scale),
+                                               velocity: CGVector(dx: range(-8, 8) * scale, dy: -range(18, 48) * scale),
+                                               drag: 1.3, delay: range(0.04, 2.0), life: range(0.75, 1.3),
+                                               size: range(18, 34) * scale, sway: range(3, 8) * scale, swayRate: 5.2, phase: range(0, 6.28))
+            if isOuter { front(flameP) } else { light(flameP) }
+        }
+        // Thin curling woodsmoke rising softly into the night air.
         for _ in 0..<count(14) {
-            light(.init(kind: .flame, color: pick([embers[0], embers[1]]),
-                        origin: CGPoint(x: fire.x + range(-26, 26) * scale, y: fire.y - 16 * scale),
-                        velocity: CGVector(dx: range(-10, 10) * scale, dy: -range(24, 62) * scale),
-                        drag: 1.2, delay: range(0.05, 1.9), life: range(0.75, 1.3),
-                        size: range(14, 24) * scale, sway: range(4, 10) * scale, swayRate: 5.5, phase: range(0, 6.28)))
+            back(.init(kind: .smoke, color: Color(white: 0.46),
+                       origin: CGPoint(x: fire.x + range(-22, 22) * scale, y: fire.y - 44 * scale),
+                       velocity: CGVector(dx: range(-14, 14) * scale, dy: -range(62, 118) * scale),
+                       drag: 0.6, delay: range(0.15, 1.9), life: range(1.4, 2.2), size: range(30, 56) * scale,
+                       sway: range(10, 22) * scale, swayRate: 1.6, phase: range(0, 6.28)))
         }
-        for _ in 0..<count(18) {
-            back(.init(kind: .smoke, color: Color(white: 0.55),
-                       origin: CGPoint(x: fire.x + range(-26, 26) * scale, y: fire.y - 30 * scale),
-                       velocity: CGVector(dx: range(-18, 18) * scale, dy: -range(65, 130) * scale),
-                       drag: 0.6, delay: range(0.1, 1.8), life: range(1.5, 2.3), size: range(34, 62) * scale,
-                       sway: range(10, 22) * scale, swayRate: 1.8, phase: range(0, 6.28)))
-        }
-        for _ in 0..<count(64) {
+        // Spiraling golden campfire embers drifting up into the starry night.
+        for _ in 0..<count(58) {
             light(.init(kind: .spark, color: pick(embers),
-                        origin: CGPoint(x: fire.x + range(-45, 45) * scale, y: fire.y - range(0, 30) * scale),
-                        velocity: CGVector(dx: range(-28, 28) * scale, dy: -range(95, 240) * scale),
-                        drag: 0.9, delay: range(0, 2.1), life: range(0.9, 1.7),
-                        size: range(1.8, 3.8) * scale, trail: 0.06, twinkle: true, phase: range(0, 6.28),
-                        motion: .wave(amplitude: range(10, 24) * scale, frequency: range(2.0, 3.6))))
+                        origin: CGPoint(x: fire.x + range(-38, 38) * scale, y: fire.y - range(4, 34) * scale),
+                        velocity: CGVector(dx: range(-24, 24) * scale, dy: -range(88, 225) * scale),
+                        drag: 0.9, delay: range(0, 2.1), life: range(0.95, 1.75),
+                        size: range(1.6, 3.2) * scale, trail: 0.06, twinkle: true, phase: range(0, 6.28),
+                        motion: .wave(amplitude: range(12, 26) * scale, frequency: range(1.8, 3.4))))
         }
-        cue(.fire, at: 0.06, intensity: 0.62, x: fire.x, pitch: 0.88)
+        cue(.fire, at: 0.05, intensity: 0.66, x: fire.x, pitch: 0.88)
         cue(.crackle, at: 0.14, intensity: 0.72, x: fire.x, pitch: 0.98)
-        // Warm acoustic campfire guitar-pluck chord (G4-B4-D5-G5-D5-B4)!
-        motif([(0.44, 0.891, 0.40), (0.78, 1.122, 0.42), (1.12, 1.335, 0.44),
-               (1.48, 1.782, 0.46), (1.88, 1.335, 0.42), (2.28, 1.122, 0.38)], x: fire.x)
-        haptic(.flutter, at: 0.16, intensity: 0.24, sharpness: 0.78, duration: 0.42)
-        haptic(.flutter, at: 1.25, intensity: 0.22, sharpness: 0.74, duration: 0.45)
+        cue(.crackle, at: 1.12, intensity: 0.60, x: fire.x, pitch: 1.08)
+        cue(.breeze, at: 0.4, intensity: 0.24, x: width / 2, pitch: 0.82)
+        haptic(.flutter, at: 0.16, intensity: 0.18, sharpness: 0.74, duration: 0.36)
+        haptic(.flutter, at: 1.18, intensity: 0.16, sharpness: 0.70, duration: 0.38)
     }
 }

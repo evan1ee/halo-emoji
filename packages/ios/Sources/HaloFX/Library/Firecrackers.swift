@@ -10,6 +10,8 @@ extension EffectStage {
 
     mutating func firecrackers() {
         script.acousticSpace = .outdoor
+        script.backdrop = 0.20
+        script.backdropColor = Color(red: 0.08, green: 0.03, blue: 0.02)
         let strings = chance(0.35) ? 2 : 1
         for string in 0..<strings {
             let pops = (strings == 1 ? 20 : 12) + Int(random.next() % 7)
@@ -33,8 +35,6 @@ extension EffectStage {
                         let spot = CGPoint(x: point.x + range(-32, 32) * scale, y: point.y + range(-24, 24) * scale)
                         pop(at: spot, time: finale + Double(offset) * 0.045, big: true)
                     }
-                    light(.init(kind: .ring, color: Color(red: 1, green: 0.78, blue: 0.22), origin: point, velocity: .zero,
-                                delay: finale, life: 0.58, size: 155 * scale))
                     vignette(at: finale, color: Color(red: 1, green: 0.35, blue: 0.12), strength: 0.24, life: 0.7)
                     script.flashes.append(.init(time: finale, color: Color(red: 1, green: 0.92, blue: 0.76), strength: 0.2, life: 0.32))
                     shake(at: finale, amplitude: 7.5, life: 0.36, frequency: 34)

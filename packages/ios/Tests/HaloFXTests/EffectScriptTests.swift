@@ -439,4 +439,21 @@ struct EffectScriptTests {
         let maxBurstX = preview.light.filter { $0.kind == .flash }.map(\.origin.x).max() ?? 0
         #expect(maxBurstX > 220, "Fireworks bursts should spread across the full preview width, got max x \(maxBurstX)")
     }
+
+    @Test("renderer layer safety: every particle kind in every effect is explicitly supported by its assigned layer", arguments: effects)
+    func rendererLayerSafety(effect: String) {
+        let backSupported: Set<EffectScript.Particle.Kind> = [.ray, .ribbon, .beam, .arc, .bokeh, .orb, .stroke, .glow, .smoke]
+        let lightSupported: Set<EffectScript.Particle.Kind> = [
+            .stroke, .ray, .beam, .arc, .ribbon, .bokeh, .flame, .shard, .note, .star, .heart, .ring, .orb, .pixel, .hex,
+            .bolt, .flash, .spark, .comet,
+        ]
+        let frontSupported: Set<EffectScript.Particle.Kind> = [
+            .stroke, .bokeh, .smoke, .glow, .glyph, .balloon, .flake, .star, .heart, .bubble, .butterfly, .shard,
+            .flame, .note, .orb, .pixel, .hex, .ring, .drop, .burst, .confetti,
+        ]
+        let script = EffectScript(effect: effect, seed: 7, size: Self.phone)
+        for p in script.back { #expect(backSupported.contains(p.kind), "\(effect) unsupported back kind \(p.kind)") }
+        for p in script.light { #expect(lightSupported.contains(p.kind), "\(effect) unsupported light kind \(p.kind)") }
+        for p in script.front { #expect(frontSupported.contains(p.kind), "\(effect) unsupported front kind \(p.kind)") }
+    }
 }

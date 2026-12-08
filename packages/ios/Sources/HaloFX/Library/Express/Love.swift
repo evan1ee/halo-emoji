@@ -5,86 +5,87 @@ extension EffectStage {
     static let loveReds = [Color(red: 1, green: 0.23, blue: 0.4), Color(red: 0.95, green: 0.15, blue: 0.3), Color(red: 1, green: 0.42, blue: 0.6),
                            Color(red: 1, green: 0.6, blue: 0.75)]
 
-    /// `heartbeat`: deeply intimate crimson heart pulsing three living lub-dub beats with breathing vignette,
-    /// authentic tactile lub-dub double-taps, shockwave rings, and a tender upward bloom of hearts.
+    /// `heartbeat`: unmistakable living ECG monitor pulse racing horizontally across deep crimson dark-velvet with
+    /// three double lub-dub QRS spikes synchronized to tactile lub-dub beats and a subtle pulsing heart silhouette
+    /// (completely distinct from `heart`'s floating heart burst).
     mutating func heartbeat() {
         script.acousticSpace = .intimate
-        script.backdrop = 0.28
-        script.backdropColor = Color(red: 0.16, green: 0.02, blue: 0.06)
-        let center = CGPoint(x: width / 2, y: height * 0.42)
+        script.backdrop = 0.44
+        script.backdropColor = Color(red: 0.12, green: 0.015, blue: 0.045)
+        let center = CGPoint(x: width / 2, y: height * 0.48)
         let beats = [0.42, 0.64, 1.28, 1.50, 2.14, 2.36]
-        back(.init(kind: .glow, color: Self.loveReds[0], origin: center, velocity: .zero, delay: 0.1, life: 3.3, size: 225 * scale))
-        light(.init(kind: .heart, color: Self.loveReds[2].opacity(0.55), origin: center, velocity: .zero, delay: 0.1, life: 3.25,
-                    size: 184 * scale, twinkle: true, spin: 0.02, swayRate: 1.8, beats: beats.map { $0 - 0.1 }))
-        front(.init(kind: .heart, color: Self.loveReds[1], origin: center, velocity: .zero, delay: 0.1, life: 3.3, size: 158 * scale,
-                    twinkle: true, spin: 0.03, swayRate: 1.8, beats: beats.map { $0 - 0.1 }))
+        let ecgRed = Color(red: 1, green: 0.22, blue: 0.36)
+        back(.init(kind: .glow, color: Self.loveReds[0], origin: center, velocity: .zero, delay: 0.06, life: 3.1, size: 225 * scale))
+        // Subtle anatomical pulse heart sitting above the ECG trace, beating cleanly on every lub-dub.
+        front(.init(kind: .heart, color: Self.loveReds[1].opacity(0.92), origin: CGPoint(x: center.x, y: height * 0.32),
+                    velocity: .zero, delay: 0.08, life: 3.0, size: 78 * scale, twinkle: true, spin: 0, swayRate: 0,
+                    beats: beats.map { $0 - 0.08 }))
+        // Iconic horizontal ECG waveform with 3 crisp lub-dub QRS spike complexes racing left-to-right!
+        let ecgY = height * 0.56
+        let spikeOffsets: [(Double, Double)] = [
+            (0.0, 0), (0.10, 0), (0.13, -12), (0.16, 0), (0.18, 18), (0.205, -76), (0.23, 30), (0.255, 0), (0.29, -18), (0.33, 0),
+            (0.41, 0), (0.44, -12), (0.47, 0), (0.49, 18), (0.515, -82), (0.54, 32), (0.565, 0), (0.60, -18), (0.64, 0),
+            (0.72, 0), (0.75, -12), (0.78, 0), (0.80, 18), (0.825, -74), (0.85, 28), (0.875, 0), (0.91, -18), (0.95, 0), (1.0, 0),
+        ]
+        let ecgPts = spikeOffsets.map { CGPoint(x: width * (-0.02 + 1.04 * $0.0), y: ecgY + $0.1 * scale) }
+        stroke(points: ecgPts, color: ecgRed, delay: 0.06, life: 3.15, width: 3.6 * scale, segment: 0.42, twinkle: true, additive: true)
+        stroke(points: ecgPts, color: Color(red: 1, green: 0.45, blue: 0.58), delay: 0.06, life: 3.15, width: 2.2 * scale, segment: 0.42, twinkle: false, additive: false)
+
         for (index, time) in beats.enumerated() {
             let lub = index % 2 == 0
             cue(.heartbeat, at: time, intensity: lub ? 0.96 : 0.64, x: width / 2, pitch: lub ? 0.86 : 1.2)
             haptic(.tap, at: time, intensity: lub ? 0.92 : 0.62, sharpness: lub ? 0.11 : 0.28, duration: 0.05)
             if lub {
-                vignette(at: time - 0.02, color: Self.loveReds[1], strength: 0.28, life: 0.56)
-            }
-            light(.init(kind: .ring, color: lub ? Self.loveReds[2] : Self.loveReds[3], origin: center, velocity: .zero,
-                        delay: time, life: lub ? 0.98 : 0.68, size: (lub ? 215 : 145) * scale))
-            guard lub else { continue }
-            for _ in 0..<count(10) {
-                let angle = range(0, 2 * .pi), speed = range(65, 155) * scale
-                light(.init(kind: .star, color: Self.loveReds[3], origin: center, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
-                            drag: 1.5, delay: time, life: range(0.5, 0.85), size: range(3.5, 6.5) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
+                vignette(at: time - 0.02, color: Self.loveReds[1], strength: 0.34, life: 0.54)
+                back(.init(kind: .glow, color: ecgRed, origin: CGPoint(x: center.x, y: height * 0.32), velocity: .zero, delay: time, life: 0.46, size: 175 * scale))
+                for _ in 0..<count(8) {
+                    let angle = range(0, 2 * .pi), speed = range(55, 130) * scale
+                    light(.init(kind: .spark, color: Self.loveReds[3], origin: CGPoint(x: center.x, y: height * 0.32),
+                                velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 1.8,
+                                delay: time, life: range(0.45, 0.72), size: range(1.8, 3.2) * scale, twinkle: true))
+                }
             }
         }
-        for _ in 0..<count(18) {
-            front(.init(kind: .heart, color: pick(Self.loveReds), origin: CGPoint(x: center.x + range(-50, 50) * scale, y: center.y + range(-20, 30) * scale),
-                        velocity: CGVector(dx: range(-60, 60) * scale, dy: -range(90, 175) * scale), drag: 0.6, delay: 2.3 + range(0, 0.45),
-                        life: range(1.2, 1.75), size: range(14, 28) * scale, twinkle: chance(0.35), spin: 0.25, sway: range(6, 14) * scale,
-                        swayRate: range(2, 4), phase: range(0, 6.28)))
-        }
-        cue(.padSwell, at: 1.85, intensity: 0.36, x: width / 2, pitch: 0.95)
-        cue(.shimmer, at: 2.52, intensity: 0.38, x: width / 2, pitch: 1.1)
+        cue(.padSwell, at: 1.85, intensity: 0.32, x: width / 2, pitch: 0.92)
     }
 
-    /// `rose_petals`: sensual crimson velvet romance — deep wine vignette, candlelight bokeh, spiraling velvety petals
-    /// (zero emoji clutter), passionate bolero-inspired motif, and tender slow pulse haptics.
+    /// `rose_petals`: slow, candlelit crimson romance — deep wine-amber vignette, zero soap-bubble bokeh, large broad
+    /// velvety crimson rose petals spiraling languidly downward (clearly distinct from cherry_blossom's diagonal sakura
+    /// breeze), warm rising candlelight motes, intimate harp chords, and a whisper-soft tactile breath.
     mutating func rosePetals() {
         script.acousticSpace = .intimate
-        let petals = [Color(red: 0.78, green: 0.04, blue: 0.16), Color(red: 0.92, green: 0.12, blue: 0.24),
-                      Color(red: 0.56, green: 0.02, blue: 0.12), Color(red: 0.98, green: 0.32, blue: 0.42)]
-        vignette(at: 0.1, color: petals[0], strength: 0.28, life: 3.7)
-        back(.init(kind: .glow, color: Color(red: 0.95, green: 0.22, blue: 0.36), origin: CGPoint(x: width / 2, y: height * 0.38),
-                   velocity: .zero, delay: 0, life: 3.8, size: 270 * scale))
-        // Candlelight wine & gold bokeh glowing softly in the background.
-        for _ in 0..<count(14) {
-            back(.init(kind: .bokeh, color: pick([petals[1], petals[3], Color(red: 1, green: 0.78, blue: 0.5)]),
-                       origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.15, 0.88)),
-                       velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(6, 16) * scale),
-                       delay: range(0, 0.8), life: range(2.6, 3.5), size: range(16, 34) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
-        }
-        // Slow dramatic swirling crimson petals + cascading foreground velvet petals.
-        let center = CGPoint(x: width / 2, y: height * 0.45)
-        for idx in 0..<count(20) {
-            let startR = range(65, 195) * scale
+        let petals = [Color(red: 0.74, green: 0.03, blue: 0.14), Color(red: 0.88, green: 0.10, blue: 0.22),
+                      Color(red: 0.52, green: 0.02, blue: 0.11), Color(red: 0.95, green: 0.24, blue: 0.34)]
+        let candleGold = Color(red: 1, green: 0.78, blue: 0.44)
+        vignette(at: 0.08, color: Color(red: 0.62, green: 0.08, blue: 0.16), strength: 0.26, life: 3.7)
+        back(.init(kind: .glow, color: Color(red: 0.92, green: 0.34, blue: 0.26), origin: CGPoint(x: width / 2, y: height * 0.78),
+                   velocity: .zero, delay: 0, life: 3.7, size: 240 * scale))
+        // Slow dramatic spiraling crimson rose petals descending around the candlelit center.
+        let center = CGPoint(x: width / 2, y: height * 0.44)
+        for idx in 0..<count(22) {
+            let startR = range(55, 185) * scale
             front(.init(kind: .confetti, color: pick(petals), origin: center, velocity: .zero,
-                        delay: range(0.1, 1.2), life: range(2.4, 3.2), size: range(11, 16) * scale, trail: 3,
-                        spin: range(-1.6, 1.6), flip: range(0.45, 0.9), phase: Double(idx) * 0.62,
-                        motion: .orbital(center: center, startRadius: startR, radialVelocity: range(-18, 12) * scale,
-                                         angularVelocity: range(0.55, 1.05))))
+                        delay: range(0.08, 1.15), life: range(2.5, 3.2), size: range(12.5, 18.0) * scale, trail: 14,
+                        spin: range(-1.1, 1.1), flip: range(0.32, 0.72), phase: Double(idx) * 0.62,
+                        motion: .orbital(center: center, startRadius: startR, radialVelocity: range(-14, 10) * scale,
+                                         angularVelocity: range(0.45, 0.85))))
         }
-        let drift = range(-20, 20) * scale
-        for _ in 0..<count(58) {
-            front(.init(kind: .confetti, color: pick(petals), origin: CGPoint(x: width * range(-0.05, 1.05), y: height * range(-0.12, 0.4)),
-                        velocity: CGVector(dx: drift + range(-12, 12) * scale, dy: height * range(0.12, 0.20)), delay: range(0, 1.5),
-                        life: range(3.0, 3.6), size: range(10, 16.5) * scale, trail: 3, spin: range(-1.4, 1.4), flip: range(0.4, 0.95),
-                        sway: range(14, 28) * scale, swayRate: range(0.85, 1.6), phase: range(0, 6.28),
-                        motion: .wave(amplitude: range(12, 24) * scale, frequency: range(1.1, 2.0))))
+        // Languid vertical descent with wide horizontal swaying (distinct from sakura's brisk diagonal wind).
+        for _ in 0..<count(52) {
+            front(.init(kind: .confetti, color: pick(petals), origin: CGPoint(x: width * range(0.04, 0.96), y: height * range(-0.14, 0.32)),
+                        velocity: CGVector(dx: range(-6, 6) * scale, dy: height * range(0.09, 0.16)), delay: range(0, 1.45),
+                        life: range(2.8, 3.5), size: range(12.0, 18.5) * scale, trail: 14, spin: range(-0.9, 0.9), flip: range(0.28, 0.68),
+                        sway: range(22, 44) * scale, swayRate: range(0.68, 1.25), phase: range(0, 6.28)))
         }
-        cue(.breeze, at: 0, intensity: 0.4, x: width / 2, pitch: 0.82)
-        cue(.padSwell, at: 0.2, intensity: 0.42, x: width / 2, pitch: 0.78)
-        // Romantic minor-to-major velvet guitar/harp motif (A4-C5-E5-G#5-A5).
-        motif([(0.28, 1.0, 0.44), (0.64, 1.189, 0.46), (1.0, 1.498, 0.50), (1.42, 1.888, 0.48), (1.88, 2.0, 0.54)])
-        haptic(.pulse, at: 0.35, intensity: 0.24, sharpness: 0.14, duration: 0.34)
-        haptic(.pulse, at: 1.45, intensity: 0.26, sharpness: 0.18, duration: 0.38)
+        // Delicate warm golden candle-motes rising gently from the base.
+        for _ in 0..<count(16) {
+            light(.init(kind: .spark, color: candleGold, origin: CGPoint(x: width * range(0.15, 0.85), y: height * range(0.62, 0.98)),
+                        velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(18, 42) * scale), delay: range(0.15, 2.2),
+                        life: range(1.1, 1.8), size: range(1.4, 2.3) * scale, twinkle: true))
+        }
+        cue(.padSwell, at: 0.12, intensity: 0.42, x: width / 2, pitch: 0.78)
+        motif([(0.26, 1.0, 0.42), (0.68, 1.189, 0.44), (1.12, 1.498, 0.48), (1.64, 1.888, 0.46), (2.14, 2.0, 0.50)], kind: .harp)
+        haptic(.pulse, at: 0.45, intensity: 0.12, sharpness: 0.08, duration: 0.42)
     }
 
     /// `love_bubbles`: iridescent soap bubbles rising with glowing drawn hearts inside, popping into tiny luminous

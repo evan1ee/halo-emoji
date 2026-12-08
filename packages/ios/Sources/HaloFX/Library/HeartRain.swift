@@ -5,26 +5,18 @@ import SwiftUI
 extension EffectStage {
     mutating func heartRain() {
         script.acousticSpace = .intimate
-        let palette = [Color(red: 0.96, green: 0.2, blue: 0.4), Color(red: 1, green: 0.4, blue: 0.6),
-                       Color(red: 1, green: 0.68, blue: 0.8), Color(red: 1, green: 0.82, blue: 0.72)]
-        vignette(at: 0.1, color: palette[1], strength: 0.18, life: 3.4)
+        let palette = [Color(red: 0.92, green: 0.16, blue: 0.36), Color(red: 1, green: 0.36, blue: 0.56),
+                       Color(red: 1, green: 0.62, blue: 0.76), Color(red: 0.98, green: 0.76, blue: 0.48)]
+        vignette(at: 0.1, color: palette[1], strength: 0.16, life: 3.4)
         for xFrac in [0.22, 0.5, 0.78] {
             back(.init(kind: .glow, color: palette[1], origin: CGPoint(x: width * xFrac, y: height * 0.14),
                        velocity: CGVector(dx: 0, dy: 14 * scale), delay: range(0, 0.35), life: 3.2, size: 150 * scale))
         }
-        // Soft dreamy rose bokeh floating across the depth plane.
-        for _ in 0..<count(14) {
-            back(.init(kind: .bokeh, color: pick(palette),
-                       origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.05, 0.9)),
-                       velocity: CGVector(dx: range(6, 16) * scale, dy: range(14, 34) * scale),
-                       delay: range(0, 0.8), life: range(2.4, 3.3), size: range(16, 34) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
-        }
-        // Three depth layers of purely drawn hearts drifting on a soft diagonal romantic breeze.
-        for index in 0..<count(48) {
+        // Three depth layers of purely drawn hearts drifting on a soft diagonal romantic breeze (zero bokeh bubbles).
+        for index in 0..<count(54) {
             let layer = index % 3
-            let size = (layer == 0 ? range(12, 18) : (layer == 1 ? range(20, 30) : range(32, 46))) * scale
-            let speed = height * (layer == 0 ? range(0.22, 0.30) : (layer == 1 ? range(0.30, 0.40) : range(0.38, 0.48)))
+            let size = (layer == 0 ? range(11, 17) : (layer == 1 ? range(20, 30) : range(32, 46))) * scale
+            let speed = height * (layer == 0 ? range(0.20, 0.28) : (layer == 1 ? range(0.28, 0.38) : range(0.36, 0.46)))
             let isHero = layer == 2 && index % 4 == 0
             front(.init(kind: .heart, color: pick(palette),
                         origin: CGPoint(x: width * range(-0.04, 0.96), y: -size - height * range(0, 0.16)),
@@ -41,19 +33,14 @@ extension EffectStage {
                         spin: range(-4, 4), flip: range(1.2, 2.8), sway: range(10, 22) * scale, swayRate: range(1.8, 3.2),
                         phase: range(0, 6.28)))
         }
-        for _ in 0..<count(20) {
-            light(.init(kind: .star, color: palette[3],
+        for _ in 0..<count(18) {
+            front(.init(kind: .star, color: palette[3],
                         origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.05, 0.85)),
-                        velocity: CGVector(dx: 8 * scale, dy: range(12, 32) * scale), delay: range(0.2, 2.6),
-                        life: range(0.6, 1.0), size: range(4, 8.5) * scale, spin: range(-1.8, 1.8), phase: range(0, 6.28)))
+                        velocity: CGVector(dx: 8 * scale, dy: range(12, 32) * scale), delay: range(0.2, 2.5),
+                        life: range(0.6, 1.0), size: range(3.5, 7.2) * scale, spin: range(-1.8, 1.8), phase: range(0, 6.28)))
         }
-        cue(.padSwell, at: 0.06, intensity: 0.45, x: width / 2, pitch: 1.0)
-        // Cascading romantic rainfall motif (E5-D5-B4-A4-B4-E5).
-        motif([(0.12, 1.498, 0.45), (0.36, 1.335, 0.48), (0.60, 1.122, 0.46),
-               (0.86, 1.0, 0.44), (1.16, 1.122, 0.50), (1.46, 1.498, 0.56)])
-        cue(.heartbeat, at: 0.55, intensity: 0.55, x: width / 2, pitch: 0.94)
-        haptic(.pulse, at: 0.55, intensity: 0.36, sharpness: 0.16, duration: 0.28)
-        haptic(.pulse, at: 1.45, intensity: 0.32, sharpness: 0.2, duration: 0.28)
-        haptic(.flutter, at: 2.1, intensity: 0.2, sharpness: 0.55, duration: 0.26)
+        cue(.padSwell, at: 0.06, intensity: 0.44, x: width / 2, pitch: 1.0)
+        motif([(0.16, 1.498, 0.42), (0.48, 1.335, 0.44), (0.82, 1.122, 0.44), (1.20, 1.498, 0.48)], kind: .harp)
+        haptic(.pulse, at: 0.55, intensity: 0.14, sharpness: 0.10, duration: 0.36)
     }
 }

@@ -10,14 +10,6 @@ extension EffectStage {
 
     mutating func balloons() {
         script.acousticSpace = .outdoor
-        // Soft sunlit bokeh drifting gently upward for depth-of-field warmth.
-        for _ in 0..<count(14) {
-            back(.init(kind: .bokeh, color: pick(Self.balloonColors),
-                       origin: CGPoint(x: width * range(0.06, 0.94), y: height * range(0.25, 0.95)),
-                       velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(16, 36) * scale),
-                       delay: range(0, 0.8), life: range(2.4, 3.4), size: range(18, 36) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
-        }
         var popCount = 0
         for index in 0..<count(18) {
             let layer = index % 3

@@ -1,50 +1,49 @@
 import SwiftUI
 
-/// `snow`: hushed winter beauty — silver-frost vignette, soft winter bokeh, three parallax layers of flakes culminating
-/// in detailed rotating 6-arm ice crystals, a crisp winter celesta motif, and ultra-delicate crystalline micro-taps.
+/// `snow`: hushed winter stillness — cool twilight atmospheric veil so white snow reads crisply on both light and dark
+/// chat themes, three organic parallax depth tiers of soft feathered snow tufts and 3 rotating ice-crystal silhouettes
+/// (zero soap-bubble bokeh), gentle wind-shear drift, airy winter chimes, and a barely-there silky breath haptic.
 extension EffectStage {
     static let snowGlyphs = ["❄️"]  // l10n:exempt: emoji drawn as particles
 
     mutating func snow() {
         script.acousticSpace = .cathedral
-        let frostBlue = Color(red: 0.72, green: 0.88, blue: 1)
-        vignette(at: 0.15, color: frostBlue, strength: 0.22, life: 3.9)
+        script.backdrop = 0.16
+        script.backdropColor = Color(red: 0.10, green: 0.16, blue: 0.28)
+        let frostBlue = Color(red: 0.62, green: 0.80, blue: 0.98)
+        vignette(at: 0.08, color: frostBlue, strength: 0.18, life: 3.7)
         back(.init(kind: .glow, color: frostBlue,
-                   origin: CGPoint(x: width / 2, y: height * 0.08), velocity: .zero, delay: 0.05, life: 4.1, size: 250 * scale))
-        let gust = range(-20, 20) * scale
-        // Dreamy winter lens bokeh drifting slowly across the sky.
-        for _ in 0..<count(14) {
-            back(.init(kind: .bokeh, color: Color(red: 0.86, green: 0.94, blue: 1),
-                       origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.05, 0.85)),
-                       velocity: CGVector(dx: gust * 0.3, dy: range(14, 28) * scale),
-                       delay: range(0, 0.9), life: range(2.8, 3.6), size: range(18, 36) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
-        }
-        // Three parallax depth layers: distant snow dust, midground flakes, foreground detailed 6-arm ice crystals.
-        for index in 0..<count(112) {
+                   origin: CGPoint(x: width / 2, y: height * 0.06), velocity: .zero, delay: 0.04, life: 3.6, size: 220 * scale))
+        let gust = range(-26, 26) * scale
+        // Three true snowfall depth tiers: distant soft snow dust, midground 2-lobe tufts, foreground 3-variant ice crystals.
+        for index in 0..<count(118) {
             let layer = index % 3
-            let isCrystal = layer == 2 && index % 4 == 2
-            let size = isCrystal ? range(6.5, 11.5) : (layer == 0 ? range(1.5, 2.7) : range(3.0, 4.8))
-            let fall = height * (layer == 0 ? range(0.11, 0.16) : (layer == 1 ? range(0.16, 0.22) : range(0.21, 0.29)))
-            front(.init(kind: .flake, color: Color(red: 0.94, green: 0.98, blue: 1),
-                        origin: CGPoint(x: width * range(-0.08, 1.08), y: height * range(-0.12, 0.45)),
-                        velocity: CGVector(dx: gust + range(-8, 8) * scale, dy: fall),
-                        delay: range(0, 1.35), life: range(3.1, 3.8), size: size * scale,
-                        twinkle: isCrystal, spin: isCrystal ? range(-1.1, 1.1) : 0,
-                        sway: range(8, 22) * scale, swayRate: range(0.7, 2.0), phase: range(0, 6.28)))
+            let isCrystal = layer == 2
+            let size = isCrystal ? range(6.8, 11.8) : (layer == 0 ? range(1.8, 3.0) : range(3.6, 5.4))
+            let fall = height * (layer == 0 ? range(0.12, 0.17) : (layer == 1 ? range(0.17, 0.24) : range(0.22, 0.31)))
+            let earlyEntry = index < count(28)
+            let spawnY = earlyEntry ? height * range(-0.02, 0.42) : height * range(-0.14, 0.04)
+            let delay = earlyEntry ? range(0, 0.22) : range(0.08, 1.35)
+            let tint = isCrystal ? Color(red: 0.76, green: 0.88, blue: 0.99) : Color(red: 0.80, green: 0.90, blue: 0.99)
+            front(.init(kind: .flake, color: tint,
+                        origin: CGPoint(x: width * range(-0.1, 1.1), y: spawnY),
+                        velocity: CGVector(dx: gust * (0.65 + 0.35 * Double(layer)) + range(-10, 10) * scale, dy: fall),
+                        delay: delay, life: range(2.4, 2.85), size: size * scale,
+                        trail: Double(index % 3), twinkle: isCrystal,
+                        spin: isCrystal ? range(-0.95, 0.95) : 0,
+                        sway: range(9, 24) * scale, swayRate: range(0.55, 1.65), phase: range(0, 6.28)))
         }
-        // Subtle diamond frost glints catching the light.
-        for _ in 0..<count(16) {
-            light(.init(kind: .star, color: .white, origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.1, 0.82)),
-                        velocity: CGVector(dx: gust * 0.2, dy: range(10, 22) * scale), delay: range(0.3, 2.8),
-                        life: range(0.55, 0.95), size: range(3.5, 7) * scale, spin: range(-1.2, 1.2), phase: range(0, 6.28)))
+        // Sparse cold diamond glints catching twilight light.
+        for _ in 0..<count(10) {
+            front(.init(kind: .star, color: Color(red: 0.66, green: 0.82, blue: 0.98),
+                        origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.12, 0.82)),
+                        velocity: CGVector(dx: gust * 0.25, dy: range(12, 24) * scale), delay: range(0.35, 2.6),
+                        life: range(0.5, 0.85), size: range(3.2, 6.0) * scale, spin: range(-1.0, 1.0), phase: range(0, 6.28)))
         }
-        cue(.breeze, at: 0, intensity: 0.38, x: width / 2, pitch: 1.18)
-        // Crisp winter celesta motif (A5-E6-F#6-D6-A5).
-        motif([(0.22, 2.0, 0.36), (0.64, 2.996, 0.40), (1.06, 3.364, 0.38), (1.52, 2.670, 0.36), (2.04, 2.0, 0.42)])
-        cue(.crystalChoir, at: 1.35, intensity: 0.3, x: width / 2, pitch: 1.35)
-        haptic(.tap, at: 0.22, intensity: 0.15, sharpness: 0.94, duration: 0.03)
-        haptic(.tap, at: 1.06, intensity: 0.16, sharpness: 0.95, duration: 0.03)
-        haptic(.tap, at: 2.04, intensity: 0.14, sharpness: 0.92, duration: 0.03)
+        cue(.breeze, at: 0, intensity: 0.36, x: width / 2, pitch: 1.12)
+        cue(.crystalChoir, at: 0.55, intensity: 0.26, x: width / 2, pitch: 1.32)
+        motif([(0.24, 1.498, 0.28), (0.88, 2.0, 0.32), (1.58, 1.782, 0.30), (2.34, 1.335, 0.28)], kind: .windChime)
+        // Snow is weightless and hushed: one barely perceptible silky breath rather than mechanical taps.
+        haptic(.swell, at: 0.45, intensity: 0.08, sharpness: 0.06, duration: 0.65)
     }
 }

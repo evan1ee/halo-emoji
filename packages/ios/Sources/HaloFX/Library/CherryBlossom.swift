@@ -1,49 +1,51 @@
 import SwiftUI
 
-/// `cherry_blossom`: purely drawn Japanese spring poetry — sunlit morning blush, creamy petal bokeh, two wind gusts
-/// carrying 3 depth layers of tumbling silk petals, a Hirajoshi pentatonic motif, and whisper-soft tactile flutters.
+/// `cherry_blossom`: airy Japanese spring breeze — notched sakura petals swept diagonally across sunlit air on two
+/// distinct spring gusts, gossamer breeze wisps (zero soap-bubble bokeh), Hirajoshi pentatonic wind chimes, and
+/// whisper-soft tactile breath.
 extension EffectStage {
-    static let blossomColors = [Color(red: 1, green: 0.66, blue: 0.78), Color(red: 1, green: 0.82, blue: 0.88),
-                                Color(red: 0.95, green: 0.5, blue: 0.68), Color(red: 1, green: 0.92, blue: 0.95)]
+    static let blossomColors = [Color(red: 0.96, green: 0.40, blue: 0.60), Color(red: 0.98, green: 0.56, blue: 0.72),
+                                Color(red: 0.88, green: 0.28, blue: 0.50), Color(red: 0.99, green: 0.68, blue: 0.80)]
     static let blossomGlyphs = ["🌸"]  // l10n:exempt: emoji drawn as particles
 
     mutating func cherryBlossom() {
         script.acousticSpace = .outdoor
         let dir = chance(0.5) ? 1.0 : -1.0
-        let wind = range(60, 118) * scale * dir
-        vignette(at: 0.15, color: Color(red: 1, green: 0.76, blue: 0.85), strength: 0.18, life: 3.6)
-        back(.init(kind: .glow, color: Color(red: 1, green: 0.84, blue: 0.9),
-                   origin: CGPoint(x: dir > 0 ? width * 0.2 : width * 0.8, y: height * 0.15),
-                   velocity: .zero, delay: 0.05, life: 3.9, size: 230 * scale))
-        // Soft sunlit sakura bokeh drifting behind the petals.
-        for _ in 0..<count(14) {
-            back(.init(kind: .bokeh, color: pick(Self.blossomColors),
-                       origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.1, 0.85)),
-                       velocity: CGVector(dx: wind * 0.25, dy: range(10, 24) * scale),
-                       delay: range(0, 0.9), life: range(2.5, 3.4), size: range(16, 36) * scale,
-                       twinkle: true, phase: range(0, 6.28)))
+        let wind = range(78, 132) * scale * dir
+        vignette(at: 0.15, color: Color(red: 1, green: 0.74, blue: 0.84), strength: 0.14, life: 3.4)
+        back(.init(kind: .glow, color: Color(red: 1, green: 0.84, blue: 0.90),
+                   origin: CGPoint(x: dir > 0 ? width * 0.18 : width * 0.82, y: height * 0.14),
+                   velocity: .zero, delay: 0.05, life: 3.6, size: 210 * scale))
+        // Two gossamer spring breeze streamlines guiding the diagonal sakura gust.
+        for g in 0..<2 {
+            var pts: [CGPoint] = []
+            let yBase = height * (0.26 + Double(g) * 0.28)
+            for step in 0...18 {
+                let u = Double(step) / 18.0
+                let x = dir > 0 ? width * (-0.08 + 1.16 * u) : width * (1.08 - 1.16 * u)
+                let y = yBase + height * 0.18 * u + sin(u * .pi * 2.2 + Double(g)) * 24 * scale
+                pts.append(CGPoint(x: x, y: y))
+            }
+            stroke(points: pts, color: Color(red: 0.92, green: 0.56, blue: 0.72).opacity(0.58),
+                   delay: 0.18 + Double(g) * 1.05, life: 1.45, width: 1.7 * scale, segment: 0.34, twinkle: false, additive: false)
         }
-        // Act 1 gentle drift + Act 2 fuller spring gust across 3 parallax petal layers.
-        for index in 0..<count(92) {
+        // Act 1 gentle drift + Act 2 sweeping sakura gust across 3 parallax layers of notched sakura petals (trail: 11).
+        for index in 0..<count(96) {
             let layer = index % 3
-            let gust2 = index >= count(50)
-            let size = (layer == 0 ? range(5, 7.5) : (layer == 1 ? range(8, 11) : range(11.5, 15.5))) * scale
-            let fall = height * (layer == 0 ? range(0.13, 0.19) : (layer == 1 ? range(0.19, 0.27) : range(0.25, 0.34)))
-            let origin = CGPoint(x: width * range(-0.15, 1.15) - wind * (gust2 ? 1.05 : 0.75), y: height * range(-0.14, 0.42))
+            let gust2 = index >= count(48)
+            let size = (layer == 0 ? range(5.2, 7.6) : (layer == 1 ? range(8.2, 11.4) : range(11.8, 15.2))) * scale
+            let fall = height * (layer == 0 ? range(0.11, 0.17) : (layer == 1 ? range(0.16, 0.23) : range(0.21, 0.29)))
+            let origin = CGPoint(x: width * range(-0.18, 1.18) - wind * (gust2 ? 1.1 : 0.78), y: height * range(-0.14, 0.36))
             front(.init(kind: .confetti, color: pick(Self.blossomColors), origin: origin,
-                        velocity: CGVector(dx: wind * (gust2 ? 1.25 : 0.88) + range(-20, 20) * scale, dy: fall),
-                        delay: gust2 ? range(1.15, 2.0) : range(0, 1.15),
-                        life: range(2.8, 3.5), size: size, trail: 3, spin: range(-2.8, 2.8), flip: range(0.6, 1.6),
-                        sway: range(10, 24) * scale, swayRate: range(1.2, 2.5), phase: range(0, 6.28),
-                        motion: .wave(amplitude: range(12, 28) * scale, frequency: range(1.6, 3.2))))
+                        velocity: CGVector(dx: wind * (gust2 ? 1.28 : 0.92) + range(-18, 18) * scale, dy: fall),
+                        delay: gust2 ? range(1.05, 1.85) : range(0, 1.05),
+                        life: range(2.5, 3.1), size: size, trail: 11, spin: range(-3.2, 3.2), flip: range(0.8, 1.9),
+                        sway: range(8, 20) * scale, swayRate: range(1.3, 2.7), phase: range(0, 6.28),
+                        motion: .wave(amplitude: range(14, 30) * scale, frequency: range(1.8, 3.4))))
         }
-        // Delicate Hirajoshi Japanese pentatonic motif (D5-E5-F5-A5-Bb5-D6).
-        cue(.breeze, at: 0, intensity: 0.52, x: width * (dir > 0 ? 0.3 : 0.7), pitch: 1.06)
-        cue(.flutter, at: 1.25, intensity: 0.38, x: width / 2, pitch: 1.15)
-        motif([(0.24, 1.335, 0.42), (0.52, 1.498, 0.46), (0.80, 1.587, 0.48),
-               (1.14, 2.0, 0.52), (1.48, 2.119, 0.48), (1.88, 2.670, 0.56)])
-        cue(.windChime, at: 1.4, intensity: 0.38, x: width * (dir > 0 ? 0.7 : 0.3), pitch: 1.12)
-        haptic(.flutter, at: 0.25, intensity: 0.16, sharpness: 0.45, duration: 0.28)
-        haptic(.flutter, at: 1.35, intensity: 0.22, sharpness: 0.52, duration: 0.34)
+        cue(.breeze, at: 0, intensity: 0.48, x: width * (dir > 0 ? 0.3 : 0.7), pitch: 1.08)
+        cue(.flutter, at: 1.15, intensity: 0.36, x: width / 2, pitch: 1.16)
+        motif([(0.22, 1.335, 0.36), (0.64, 1.587, 0.40), (1.18, 2.0, 0.42), (1.76, 2.670, 0.44)], kind: .windChime)
+        haptic(.swell, at: 1.15, intensity: 0.10, sharpness: 0.14, duration: 0.48)
     }
 }

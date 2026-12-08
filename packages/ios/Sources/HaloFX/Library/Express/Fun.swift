@@ -8,36 +8,33 @@ extension EffectStage {
         script.acousticSpace = .studio
         script.glyphs = ["😂", "🤣", "😆", "😹"]  // l10n:exempt: emoji drawn as particles
         let kinds = UInt64(script.glyphs.count)
-        let waves = 5
+        let waves = 4
         for wave in 0..<waves {
-            let time = 0.08 + Double(wave) * 0.46
-            let x = width * range(0.2, 0.8)
-            let pitch = 0.82 + Double(wave) * 0.13
+            let time = 0.08 + Double(wave) * 0.52
+            let x = width * (0.22 + Double(wave) * 0.19) + range(-18, 18) * scale
+            let pitch = 0.84 + Double(wave) * 0.14
             cue(.boing, at: time, intensity: range(0.56, 0.82), x: x, pitch: pitch)
             haptic(.tap, at: time, intensity: 0.36 + Double(wave) * 0.06, sharpness: 0.48, duration: 0.04)
-            // Comic yellow joy burst on the centerpiece wave!
             if wave == 2 {
-                front(.init(kind: .burst, color: Color(red: 1, green: 0.88, blue: 0.2), origin: CGPoint(x: x, y: height * 0.56),
-                            velocity: .zero, delay: time + 0.12, life: 0.72, size: 115 * scale, spin: 0.35, phase: range(0, 6.28)))
                 cue(.laughChime, at: time + 0.08, intensity: 0.78, x: x, pitch: 1.08)
             }
-            for _ in 0..<count(7) {
-                let angle = -.pi / 2 + range(-0.45, 0.45)
-                let speed = height * range(0.86, 1.22)
-                front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: x + range(-30, 30) * scale, y: height * 0.88),
-                            velocity: CGVector(dx: cos(angle) * speed * 0.45, dy: sin(angle) * speed), gravity: height * 1.45,
-                            delay: time + range(0, 0.12), life: range(1.7, 2.1), size: range(34, 58) * scale,
-                            trail: Double(random.next() % kinds), spin: range(-3, 3), phase: range(-0.3, 0.3),
+            for _ in 0..<max(2, count(4)) {
+                let angle = -.pi / 2 + range(-0.42, 0.42)
+                let speed = height * range(0.84, 1.18)
+                front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: x + range(-26, 26) * scale, y: height * 0.88),
+                            velocity: CGVector(dx: cos(angle) * speed * 0.42, dy: sin(angle) * speed), gravity: height * 1.45,
+                            delay: time + range(0, 0.14), life: range(1.65, 2.05), size: range(38, 56) * scale,
+                            trail: Double(random.next() % kinds), spin: range(-2.5, 2.5), phase: range(-0.3, 0.3),
                             motion: .bounce(floorY: height * 0.88, restitution: range(0.52, 0.72))))
             }
             // Spraying cyan tears-of-joy droplets arcing outward!
-            for _ in 0..<count(6) {
+            for _ in 0..<count(7) {
                 let side: Double = chance(0.5) ? 1 : -1
-                front(.init(kind: .drop, color: Color(red: 0.35, green: 0.82, blue: 1),
+                front(.init(kind: .drop, color: Color(red: 0.25, green: 0.76, blue: 1),
                             origin: CGPoint(x: x + side * 16 * scale, y: height * 0.65),
                             velocity: CGVector(dx: side * range(120, 260) * scale, dy: -range(180, 340) * scale),
                             gravity: 540 * scale, delay: time + range(0.08, 0.25), life: range(0.55, 0.85),
-                            size: range(2.2, 3.8) * scale, trail: 0.05))
+                            size: range(2.4, 4.0) * scale, trail: 0.05))
             }
         }
         for _ in 0..<count(28) {
@@ -54,6 +51,10 @@ extension EffectStage {
     mutating func boom() {
         script.acousticSpace = .studio
         script.glyphs = ["💥"]  // l10n:exempt: emoji drawn as particles
+        script.backdrop = 0.18
+        script.backdropColor = Color(red: 0.12, green: 0.04, blue: 0.02)
+        script.backdropDelay = 0.22
+        script.backdropHoldEnd = 1.65
         let center = CGPoint(x: width / 2, y: height * 0.42)
         let hit = 0.24
         // Coiled 0.2s anticipation tension right before detonation.
@@ -113,9 +114,17 @@ extension EffectStage {
         stroke(points: arcPts, color: Color(red: 1, green: 0.92, blue: 0.6), delay: 0.04, life: 0.52,
                width: 6 * scale, segment: 0.42, twinkle: false, additive: true)
 
-        front(.init(kind: .burst, color: Color(red: 1, green: 0.9, blue: 0.2), origin: center, velocity: .zero, delay: hit, life: 0.92,
+        front(.init(kind: .burst, color: Color(red: 1, green: 0.86, blue: 0.18), origin: center, velocity: .zero, delay: hit, life: 0.92,
                     size: 158 * scale, spin: 0.2, phase: range(0, 6.28)))
-        light(.init(kind: .ring, color: .orange, origin: center, velocity: .zero, delay: hit, life: 0.62, size: 205 * scale))
+        // Comic directional impact speed-lines radiating away from the slap (zero neon ring).
+        for idx in 0..<10 {
+            let angle = (Double(idx) / 10.0) * 2 * .pi + range(-0.1, 0.1)
+            let speed = range(520, 780) * scale
+            front(.init(kind: .drop, color: Color(red: 0.95, green: 0.45, blue: 0.08),
+                        origin: CGPoint(x: center.x + cos(angle) * 58 * scale, y: center.y + sin(angle) * 58 * scale),
+                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 2.6,
+                        delay: hit, life: 0.36, size: range(2.2, 3.8) * scale, trail: 0.05))
+        }
         shake(at: hit, amplitude: 11, life: 0.34, frequency: 32)
         haptic(.thud, at: hit, intensity: 0.98, sharpness: 0.85, duration: 0.12)
         front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: center.x + side * width * 0.9, y: center.y - 30 * scale),
@@ -132,9 +141,9 @@ extension EffectStage {
         }
         for _ in 0..<count(24) {
             let angle = range(0, 2 * .pi), speed = range(180, 380) * scale
-            light(.init(kind: .star, color: pick([Color.yellow, .orange, .white]), origin: center,
+            front(.init(kind: .star, color: pick([Color(red: 0.96, green: 0.64, blue: 0.08), .orange, Color(red: 0.98, green: 0.32, blue: 0.14)]), origin: center,
                         velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 2.5, delay: hit, life: range(0.5, 0.85),
-                        size: range(5, 10) * scale, spin: range(-3, 3), phase: range(0, 6.28)))
+                        size: range(5.5, 10.5) * scale, spin: range(-3, 3), phase: range(0, 6.28)))
         }
         cue(.boing, at: hit + 0.36, intensity: 0.56, x: center.x, pitch: 0.92)
         haptic(.flutter, at: hit + 0.38, intensity: 0.24, sharpness: 0.5, duration: 0.32)

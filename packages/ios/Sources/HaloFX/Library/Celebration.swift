@@ -36,30 +36,30 @@ extension EffectStage {
             cue(.cannon, at: 0, intensity: 0.65, x: width / 2, pitch: 1.08)
             haptic(.thud, at: 0, intensity: 0.72, sharpness: 0.65, duration: 0.1)
         }
-        // Twirling calligraphic party streamers arcing up toward the center.
+        // Crisp curling foil ribbon streamers (confetti trail: 2) launched from both corners — zero laser wire or neon ring.
         for side in [-1.0, 1.0] {
-            var pts: [CGPoint] = []
-            for step in 0...14 {
-                let u = Double(step) / 14.0
-                let x = (side < 0 ? width * 0.08 : width * 0.92) - side * width * 0.38 * u + sin(u * 10) * 14 * scale
-                let y = height * (0.9 - 0.62 * sin(u * .pi * 0.65))
-                pts.append(CGPoint(x: x, y: y))
+            let origin = CGPoint(x: side < 0 ? width * 0.08 : width * 0.92, y: height * 0.92)
+            for _ in 0..<count(10) {
+                let angle = (side < 0 ? -.pi * 0.32 : -.pi * 0.68) + range(-0.24, 0.24)
+                let speed = range(920, 1_480) * scale
+                front(.init(kind: .confetti, color: pick(palette), origin: origin,
+                            velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                            gravity: 220 * scale, drag: 2.6, delay: (side < 0 ? 0.02 : 0.12) + range(0, 0.08),
+                            life: range(2.3, 3.0), size: range(6.5, 9.5) * scale, trail: 2,
+                            spin: range(-6, 6), flip: range(1.4, 3.2), sway: range(10, 22) * scale, swayRate: range(2.2, 4.4),
+                            phase: range(0, 6.28)))
             }
-            stroke(points: pts, color: pick(palette), delay: side < 0 ? 0.04 : 0.14, life: 1.45,
-                   width: 4.0 * scale, segment: 0.45, twinkle: true, additive: false)
         }
-        // Second-act apex glow + celebratory ring + glittering stars & diamond confetti.
+        // Warm apex glow + glittering front-layer stars (zero shockwave ring).
         let apex = CGPoint(x: width / 2, y: height * 0.34)
         back(.init(kind: .glow, color: pick(palette), origin: apex, velocity: .zero, delay: 0.25, life: 1.9, size: 175 * scale))
-        light(.init(kind: .ring, color: pick(palette), origin: apex, velocity: .zero, delay: 0.38, life: 0.72, size: 175 * scale))
         for _ in 0..<count(28) {
             front(.init(kind: .star, color: pick(palette), origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.12, 0.65)),
                         velocity: CGVector(dx: 0, dy: range(8, 28) * scale), delay: range(0.3, 1.9), life: range(0.55, 0.95),
                         size: range(4.5, 9.5) * scale, spin: range(-2.5, 2.5), phase: range(0, 6.28)))
         }
-        // Joyous ascending major-9th celebration motif (C5-E5-G5-B5-D6-C6).
-        motif([(0.20, 1.189, 0.62), (0.31, 1.498, 0.68), (0.42, 1.782, 0.74), (0.54, 2.245, 0.80), (0.68, 2.378, 0.86)], x: width / 2)
-        cue(.applause, at: 0.58, intensity: 0.62, x: width / 2, pitch: 1.05)
+        cue(.fanfare, at: 0.22, intensity: 0.72, x: width / 2, pitch: 1.06)
+        cue(.applause, at: 0.56, intensity: 0.62, x: width / 2, pitch: 1.05)
         cue(.shimmer, at: 1.05, intensity: 0.46, x: width * range(0.3, 0.7), pitch: 1.18)
         haptic(.flutter, at: 0.55, intensity: 0.36, sharpness: 0.82, duration: 0.32)
     }
