@@ -41,6 +41,8 @@ struct EffectScript: Sendable {
             case glide(amplitude: Double, rate: Double, lift: Double)
             /// A shared wind gust front on top of ballistic drift: one-sided push sin²(ωt − kx) integrated in closed form.
             case gust(strength: Double, rate: Double, lag: Double)
+            /// A path simulated at script-build time by a capability module and replayed here (see `ParticleTrack`).
+            case track(ParticleTrack)
         }
         /// Opt-in material. `nil` keeps the original look, so shared kinds (spark, smoke, confetti) only change in the
         /// effects that ask for it. combustion: layered flame. ember: black-body cooling spark. billow: rolling smoke.
@@ -168,6 +170,10 @@ struct EffectScript: Sendable {
                 let w = max(0.05, rate)
                 let phi = -lag * origin.x
                 x += strength * (age / 2 - (sin(2 * (w * age + phi)) - sin(2 * phi)) / (4 * w))
+            case let .track(track):
+                let point = track.point(at: age)
+                x = point.x
+                y = point.y
             case let .wave(amplitude, frequency):
                 if drag < 0.001 {
                     x = origin.x + velocity.dx * age

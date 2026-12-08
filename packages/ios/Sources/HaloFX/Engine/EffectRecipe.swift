@@ -26,6 +26,8 @@ struct EffectRecipe: Decodable, Sendable {
     let cues: [Cue]
     var motifs: [Motif]?
     let haptics: [Haptic]
+    /// Field & Flow blocks (`FlowFieldModule`): particles carried by a flow field, baked at build time.
+    var fields: [FlowFieldModule.Block]?
 
     struct Backdrop: Decodable, Sendable {
         let opacity: Double
@@ -226,6 +228,18 @@ struct EffectRecipe: Decodable, Sendable {
             if layer.kind == "stroke", (layer.points?.count ?? 0) < 2 { found.append("\(name) stroke needs points") }  // l10n:exempt: recipe diagnostic for tests
             if layer.kind == "glyph", (glyphs ?? []).isEmpty { found.append("\(name) glyph without glyphs") }  // l10n:exempt: recipe diagnostic for tests
         }
+        for (index, block) in (fields ?? []).enumerated() {
+            let name = "field \(index)"
+            if Self.kinds[block.layer.kind] == nil { found.append("\(name) kind \(block.layer.kind)") }
+            if let drawable = Self.drawable[block.layer.layer], !drawable.contains(block.layer.kind) {
+                found.append("\(name) \(block.layer.kind) not drawn on \(block.layer.layer)")  // l10n:exempt: recipe diagnostic for tests
+            }
+            if ["stroke", "beam"].contains(block.layer.kind) { found.append("\(name) cannot carry \(block.layer.kind)") }  // l10n:exempt: recipe diagnostic for tests
+            if block.layer.colors.isEmpty { found.append("\(name) has no colours") }  // l10n:exempt: recipe diagnostic for tests
+            for v in block.vortices ?? [] where v.at.count != 2 { found.append("\(name) vortex needs `at`") }  // l10n:exempt: recipe diagnostic for tests
+            for a in block.attractors ?? [] where a.at.count != 2 { found.append("\(name) attractor needs `at`") }  // l10n:exempt: recipe diagnostic for tests
+            if let wind = block.wind, wind.count != 2 { found.append("\(name) wind needs 2 numbers") }  // l10n:exempt: recipe diagnostic for tests
+        }
         for cue in cues where Self.cueKinds[cue.kind] == nil { found.append("cue \(cue.kind)") }
         for motif in motifs ?? [] where Self.cueKinds[motif.kind] == nil { found.append("motif \(motif.kind)") }
         for haptic in haptics where Self.hapticKinds[haptic.kind] == nil { found.append("haptic \(haptic.kind)") }
@@ -307,7 +321,9 @@ extension EffectStage {
         }
         for wash in recipe.vignettes ?? [] { vignette(at: wash.t, color: wash.color.color, strength: wash.strength, life: wash.life) }
         for wash in recipe.flashes ?? [] { flash(at: wash.t, color: wash.color.color, strength: wash.strength, life: wash.life) }
-        for layer in recipe.layers { perform(layer) }
+        for layer in recipe.layers { perform(layer: layer) }
+        // Capability modules run after the plain layers, so adding one never shifts an existing layer's random draws.
+        for block in recipe.fields ?? [] { compose(FlowFieldModule.self, block) }
         for shake in recipe.shakes ?? [] { self.shake(at: shake.t, amplitude: shake.amplitude, life: shake.life) }
         for cue in recipe.cues {
             guard let kind = EffectRecipe.cueKinds[cue.kind] else { continue }
@@ -325,7 +341,7 @@ extension EffectStage {
         }
     }
 
-    private mutating func perform(_ layer: EffectRecipe.Layer) {
+    mutating func perform(layer: EffectRecipe.Layer) {
         guard let kind = EffectRecipe.kinds[layer.kind] else { return }
         let total = layer.fixed == true ? Int(layer.count) : count(layer.count)
         let at = layer.at.map { CGPoint(x: width * $0[0], y: height * $0[1]) } ?? CGPoint(x: width / 2, y: height / 2)
