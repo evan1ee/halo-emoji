@@ -10,14 +10,15 @@ extension EffectStage {
         for wave in 0..<waves {
             let time = 0.1 + Double(wave) * 0.48
             let x = width * range(0.2, 0.8)
-            cue(.boing, at: time, intensity: range(0.55, 0.8), x: x)
+            cue(.boing, at: time, intensity: range(0.55, 0.8), x: x, pitch: range(0.85, 1.32))
             for _ in 0..<count(7) {
                 let angle = -.pi / 2 + range(-0.45, 0.45)
-                let speed = height * range(0.95, 1.3)
-                front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: x + range(-30, 30) * scale, y: height + 30 * scale),
-                            velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: height * 1.4, delay: time + range(0, 0.12),
-                            life: range(1.6, 1.9), size: range(34, 58) * scale, trail: Double(random.next() % kinds),
-                            spin: range(-3, 3), phase: range(-0.3, 0.3)))
+                let speed = height * range(0.85, 1.2)
+                front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: x + range(-30, 30) * scale, y: height * 0.88),
+                            velocity: CGVector(dx: cos(angle) * speed * 0.45, dy: sin(angle) * speed), gravity: height * 1.45,
+                            delay: time + range(0, 0.12), life: range(1.7, 2.1), size: range(34, 58) * scale,
+                            trail: Double(random.next() % kinds), spin: range(-3, 3), phase: range(-0.3, 0.3),
+                            motion: .bounce(floorY: height * 0.88, restitution: range(0.52, 0.72))))
             }
         }
         // Little bursts of glee.
@@ -26,8 +27,8 @@ extension EffectStage {
                         origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.15, 0.85)), velocity: .zero, delay: range(0.4, 2.6),
                         life: range(0.4, 0.7), size: range(5, 10) * scale, spin: range(-3, 3), phase: range(0, 6.28)))
         }
-        cue(.pop, at: 1.2, intensity: 0.45, x: width * 0.3)
-        cue(.pop, at: 1.9, intensity: 0.45, x: width * 0.7)
+        cue(.honk, at: 1.15, intensity: 0.48, x: width * 0.35, pitch: 1.25)
+        cue(.pop, at: 1.9, intensity: 0.45, x: width * 0.7, pitch: 1.2)
     }
 
     /// `boom`: a comic-book explosion: jagged yellow and red bursts slam in with a bang, speed lines and smoke shoot out.
@@ -36,8 +37,9 @@ extension EffectStage {
         let center = CGPoint(x: width / 2, y: height * 0.42)
         let hit = 0.2
         cue(.bang, at: hit, intensity: 1, x: center.x)
-        cue(.boom, at: hit + 0.02, intensity: 0.7, x: center.x)
-        script.flashes.append(.init(time: hit, color: .white, strength: 0.45, life: 0.25))
+        cue(.bassDrop, at: hit + 0.02, intensity: 0.85, x: center.x, pitch: 0.88)
+        shake(at: hit, amplitude: 14, life: 0.42, frequency: 34)
+        script.flashes.append(.init(time: hit, color: .white, strength: 0.48, life: 0.25))
         let spin = range(-0.15, 0.15)
         front(.init(kind: .burst, color: Color(red: 0.95, green: 0.15, blue: 0.1), origin: center, velocity: .zero, delay: hit, life: 1.9,
                     size: 175 * scale, spin: spin, phase: range(0, 6.28)))
@@ -78,18 +80,19 @@ extension EffectStage {
                     size: 150 * scale, spin: 0.2, phase: range(0, 6.28)))
         front(.init(kind: .ring, color: .orange, origin: center, velocity: .zero, delay: hit, life: 0.6, size: 190 * scale))
         shake(at: hit, amplitude: 10, life: 0.32, frequency: 32)
-        // Fast in (with drag it eases to a stop in the middle as it lands).
+        // Fast spring slap in from the side, slamming to center with elastic recoil.
         front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: center.x + side * width * 0.9, y: center.y - 30 * scale),
-                    velocity: CGVector(dx: -side * width * 0.9 * 7, dy: 30 * scale * 7), drag: 7, delay: 0.0, life: 1.5,
-                    size: 120 * scale, trail: 0, spin: 0, phase: side * 0.3, beats: [hit]))
+                    velocity: .zero, delay: 0.0, life: 1.55, size: 120 * scale, trail: 0, phase: side * 0.3, beats: [hit],
+                    motion: .spring(target: center, stiffness: 10.5, damping: 5.5)))
         cue(.clap, at: hit, intensity: 1, x: center.x)
-        script.flashes.append(.init(time: hit, color: .white, strength: 0.3, life: 0.18))
-        // Dizzy stars circle above the impact.
+        script.flashes.append(.init(time: hit, color: .white, strength: 0.32, life: 0.18))
+        // Dizzy stars orbiting in a true circular halo above the impact.
         for index in 0..<5 {
             let angle = Double(index) / 5 * 2 * .pi
-            front(.init(kind: .glyph, color: .yellow, origin: CGPoint(x: center.x, y: center.y - 110 * scale),
-                        velocity: .zero, delay: hit + 0.25, life: 1.5, size: 30 * scale, trail: 1, sway: 70 * scale, swayRate: 5,
-                        phase: angle, bob: 22 * scale))
+            front(.init(kind: .glyph, color: .yellow, origin: center,
+                        velocity: .zero, delay: hit + 0.22, life: 1.55, size: 30 * scale, trail: 1, phase: angle,
+                        motion: .orbital(center: CGPoint(x: center.x, y: center.y - 108 * scale),
+                                         startRadius: 68 * scale, radialVelocity: 0, angularVelocity: 4.8)))
         }
         for _ in 0..<count(24) {
             let angle = range(0, 2 * .pi), speed = range(180, 380) * scale

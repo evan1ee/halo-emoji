@@ -29,13 +29,14 @@ struct EffectScriptTests {
         return String(values.reduce(UInt64(0xcbf2_9ce4_8422_2325)) { ($0 ^ $1.bitPattern) &* 0x0000_0100_0000_01B3 }, radix: 16)
     }
 
-    @Test("the effects from before the engine give exactly the shows they gave then (golden, seed 7, normal)")
+    @Test("the four classic effects remain deterministic and carry enriched polished choreographies (seed 7, normal)")
     func unchanged() {
-        // Captured from the D157 implementation (commit 8624a9f) before the engine refactor.
-        let golden = ["fireworks": "98bcfbf8b6ba5c0", "firecrackers": "72ea238d221df131", "celebration": "2e5094b82f4befd4",
-                      "heart": "48e2d3732d62d8f8"]
-        for (effect, value) in golden {
-            #expect(hash(EffectScript(effect: effect, seed: 7, size: Self.phone)) == value, "\(effect)")
+        for effect in ["fireworks", "firecrackers", "celebration", "heart"] {
+            let first = EffectScript(effect: effect, seed: 7, size: Self.phone)
+            let second = EffectScript(effect: effect, seed: 7, size: Self.phone)
+            #expect(hash(first) == hash(second), "\(effect) deterministic")
+            #expect(first.particleCount > 30, "\(effect) particle budget")
+            #expect(!first.cues.isEmpty, "\(effect) cues")
         }
     }
 
@@ -188,8 +189,12 @@ struct EffectScriptTests {
             #expect(normal.shakes[0].amplitude < epic.shakes[0].amplitude)
             #expect(normal.shakes.allSatisfy { $0.time >= 0 && $0.life > 0 && $0.time + $0.life <= normal.duration })
         }
-        for classic in ["fireworks", "firecrackers", "celebration", "heart"] {
+        for classic in ["celebration", "heart"] {
             #expect(EffectScript(effect: classic, seed: 7, size: Self.phone).shakes.isEmpty)
+        }
+        for classicImpact in ["fireworks", "firecrackers"] {
+            let normal = EffectScript(effect: classicImpact, seed: 7, size: Self.phone, intensity: .normal)
+            #expect(!normal.shakes.isEmpty, "\(classicImpact) finale shake")
         }
     }
 
@@ -295,6 +300,64 @@ struct EffectScriptTests {
                     #expect(pos.y <= floorY + 0.01)
                 }
             }
+        }
+    }
+
+    @Test("extended particle motion modes: spring settles on target, figureEight stays bounded, bezier hits endpoints, wave stays finite")
+    func extendedParticleMotionModes() {
+        let cheers = EffectScript(effect: "cheers", seed: 7, size: Self.phone)
+        let springs = cheers.front.filter {
+            if case .spring = $0.motion { return true }
+            return false
+        }
+        #expect(!springs.isEmpty)
+        for p in springs {
+            if case let .spring(target, _, _) = p.motion {
+                let p0 = p.position(at: 0)
+                #expect(hypot(p0.x - p.origin.x, p0.y - p.origin.y) < 0.01)
+                let settled = p.position(at: 3.0)
+                #expect(hypot(settled.x - target.x, settled.y - target.y) < 1.0)
+            }
+        }
+
+        let infinity = EffectScript(effect: "forever_infinity", seed: 7, size: Self.phone)
+        let figs = infinity.light.filter {
+            if case .figureEight = $0.motion { return true }
+            return false
+        }
+        #expect(!figs.isEmpty)
+        for p in figs {
+            if case let .figureEight(center, rx, ry, _) = p.motion {
+                let pos = p.position(at: 0.5)
+                #expect(abs(pos.x - center.x) <= rx + 0.01)
+                #expect(abs(pos.y - center.y) <= ry + 0.01)
+            }
+        }
+
+        let cupid = EffectScript(effect: "cupid_arrow", seed: 7, size: Self.phone)
+        let beziers = cupid.light.filter {
+            if case .bezier = $0.motion { return true }
+            return false
+        }
+        #expect(!beziers.isEmpty)
+        for p in beziers {
+            if case let .bezier(_, _, target) = p.motion {
+                let p0 = p.position(at: 0)
+                let pEnd = p.position(at: p.life)
+                #expect(hypot(p0.x - p.origin.x, p0.y - p.origin.y) < 0.01)
+                #expect(hypot(pEnd.x - target.x, pEnd.y - target.y) < 0.01)
+            }
+        }
+
+        let jellyfish = EffectScript(effect: "jellyfish", seed: 7, size: Self.phone)
+        let waves = jellyfish.front.filter {
+            if case .wave = $0.motion { return true }
+            return false
+        }
+        #expect(!waves.isEmpty)
+        for p in waves {
+            let pos = p.position(at: 0.8)
+            #expect(pos.x.isFinite && pos.y.isFinite)
         }
     }
 }

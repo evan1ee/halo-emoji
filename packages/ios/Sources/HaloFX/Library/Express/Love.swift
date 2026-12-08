@@ -8,18 +8,21 @@ extension EffectStage {
     /// `heartbeat`: one big drawn heart beats three times, lub-dub, each beat sending a ring out and a pulse through the phone;
     /// on the last, little hearts float away.
     mutating func heartbeat() {
+        script.backdrop = 0.22
+        script.backdropColor = Color(red: 0.16, green: 0.02, blue: 0.06)
         let center = CGPoint(x: width / 2, y: height * 0.42)
-        let beats = [0.45, 0.68, 1.35, 1.58, 2.25, 2.48]
-        back(.init(kind: .glow, color: Self.loveReds[0], origin: center, velocity: .zero, delay: 0.1, life: 3.3, size: 200 * scale))
-        front(.init(kind: .heart, color: Self.loveReds[1], origin: center, velocity: .zero, delay: 0.1, life: 3.3, size: 150 * scale,
-                    twinkle: true, spin: 0.04, swayRate: 2, beats: beats.map { $0 - 0.1 }))
+        let beats = [0.42, 0.64, 1.28, 1.50, 2.14, 2.36]
+        back(.init(kind: .glow, color: Self.loveReds[0], origin: center, velocity: .zero, delay: 0.1, life: 3.3, size: 215 * scale))
+        front(.init(kind: .heart, color: Self.loveReds[1], origin: center, velocity: .zero, delay: 0.1, life: 3.3, size: 156 * scale,
+                    twinkle: true, spin: 0.03, swayRate: 1.8, beats: beats.map { $0 - 0.1 }))
         for (index, time) in beats.enumerated() {
             let lub = index % 2 == 0
-            cue(.heartbeat, at: time, intensity: lub ? 0.95 : 0.6, x: width / 2)
+            cue(.heartbeat, at: time, intensity: lub ? 0.96 : 0.62, x: width / 2, pitch: lub ? 0.94 : 1.08)
+            front(.init(kind: .ring, color: lub ? Self.loveReds[2] : Self.loveReds[3], origin: center, velocity: .zero,
+                        delay: time, life: lub ? 0.95 : 0.65, size: (lub ? 195 : 135) * scale))
             guard lub else { continue }
-            front(.init(kind: .ring, color: Self.loveReds[2], origin: center, velocity: .zero, delay: time, life: 0.9, size: 170 * scale))
             for _ in 0..<count(10) {
-                let angle = range(0, 2 * .pi), speed = range(60, 140) * scale
+                let angle = range(0, 2 * .pi), speed = range(65, 145) * scale
                 front(.init(kind: .star, color: Self.loveReds[3], origin: center, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                             drag: 1.5, delay: time, life: range(0.5, 0.8), size: range(3, 6) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
             }
@@ -30,7 +33,7 @@ extension EffectStage {
                         life: range(1.2, 1.7), size: range(14, 26) * scale, spin: 0.25, sway: range(6, 14) * scale,
                         swayRate: range(2, 4), phase: range(0, 6.28)))
         }
-        cue(.shimmer, at: 2.5, intensity: 0.4, x: width / 2)
+        cue(.shimmer, at: 2.55, intensity: 0.38, x: width / 2)
     }
 
     /// `rose_petals`: deep red petals drift down slowly, turning in the air, with a few whole roses and a warm blush behind.
@@ -40,22 +43,23 @@ extension EffectStage {
                       Color(red: 0.98, green: 0.3, blue: 0.38)]
         back(.init(kind: .glow, color: Color(red: 1, green: 0.4, blue: 0.5), origin: CGPoint(x: width / 2, y: height * 0.35), velocity: .zero,
                    delay: 0, life: 3.8, size: 260 * scale))
-        let drift = range(-30, 30) * scale
-        for _ in 0..<count(60) {
+        let drift = range(-24, 24) * scale
+        for _ in 0..<count(62) {
             front(.init(kind: .confetti, color: pick(petals), origin: CGPoint(x: width * range(-0.05, 1.05), y: height * range(-0.12, 0.4)),
-                        velocity: CGVector(dx: drift + range(-15, 15) * scale, dy: height * range(0.14, 0.22)), delay: range(0, 1.4),
-                        life: range(3.0, 3.6), size: range(10, 15) * scale, trail: 3, spin: range(-1.6, 1.6), flip: range(0.4, 1),
-                        sway: range(16, 36) * scale, swayRate: range(0.9, 1.8), phase: range(0, 6.28)))
+                        velocity: CGVector(dx: drift + range(-12, 12) * scale, dy: height * range(0.13, 0.21)), delay: range(0, 1.4),
+                        life: range(3.0, 3.6), size: range(10, 15.5) * scale, trail: 3, spin: range(-1.4, 1.4), flip: range(0.4, 0.95),
+                        sway: range(14, 28) * scale, swayRate: range(0.85, 1.6), phase: range(0, 6.28),
+                        motion: .wave(amplitude: range(12, 24) * scale, frequency: range(1.1, 2.0))))
         }
         for _ in 0..<count(5) {
             front(.init(kind: .glyph, color: .red, origin: CGPoint(x: width * range(0.1, 0.9), y: -40 * scale),
-                        velocity: CGVector(dx: drift, dy: height * range(0.18, 0.24)), delay: range(0.2, 1.2), life: range(3.0, 3.4),
+                        velocity: CGVector(dx: drift, dy: height * range(0.17, 0.23)), delay: range(0.2, 1.2), life: range(3.0, 3.4),
                         size: range(30, 42) * scale, trail: 0, spin: range(-0.5, 0.5), sway: range(10, 22) * scale, swayRate: range(0.8, 1.4),
                         phase: range(0, 6.28)))
         }
-        cue(.breeze, at: 0, intensity: 0.5, x: width / 2)
-        cue(.chime, at: 0.6, intensity: 0.4, x: width * range(0.3, 0.7))
-        cue(.lullaby, at: 1.4, intensity: 0.35, x: width / 2)
+        cue(.breeze, at: 0, intensity: 0.46, x: width / 2)
+        cue(.harp, at: 0.55, intensity: 0.42, x: width * range(0.3, 0.7), pitch: 0.82)
+        cue(.lullaby, at: 1.45, intensity: 0.36, x: width / 2, pitch: 0.88)
     }
 
     /// `love_bubbles`: soap bubbles rise from the bottom, a little heart floating in each, and pop near the top with a light tap.
@@ -69,11 +73,14 @@ extension EffectStage {
             let life = range(1.6, 2.2)
             let rise = -height * range(0.3, 0.42)
             let sway = range(8, 18) * scale, rate = range(1.5, 3), phase = range(0, 6.28)
+            let waveMotion = EffectScript.Particle.Motion.wave(amplitude: range(8, 18) * scale, frequency: range(1.4, 2.6))
             front(.init(kind: .bubble, color: pick(tints), origin: CGPoint(x: x, y: height + size), velocity: CGVector(dx: 0, dy: rise),
-                        delay: delay, life: life, size: size, sway: sway, swayRate: rate, phase: phase))
+                        delay: delay, life: life, size: size, sway: sway * 0.4, swayRate: rate, phase: phase, motion: waveMotion))
             front(.init(kind: .heart, color: pick(Self.loveReds), origin: CGPoint(x: x, y: height + size), velocity: CGVector(dx: 0, dy: rise),
-                        delay: delay, life: life * 0.9, size: size * 0.9, spin: 0.2, sway: sway, swayRate: rate, phase: phase))
-            if index % 3 == 0 { cue(.pop, at: delay + life * 0.92, intensity: 0.4, x: x) }
+                        delay: delay, life: life * 0.9, size: size * 0.9, spin: 0.2, sway: sway * 0.4, swayRate: rate, phase: phase, motion: waveMotion))
+            if index % 3 == 0 {
+                cue(.bubblePop, at: delay + life * 0.92, intensity: 0.58, x: x, pitch: range(0.85, 1.35))
+            }
         }
         for _ in 0..<count(26) {
             let size = range(3, 7) * scale
@@ -81,8 +88,8 @@ extension EffectStage {
                         velocity: CGVector(dx: 0, dy: -height * range(0.3, 0.5)), delay: range(0, 2.4), life: range(1.2, 1.8), size: size,
                         sway: range(4, 10) * scale, swayRate: range(2, 4), phase: range(0, 6.28)))
         }
-        cue(.shimmer, at: 0.1, intensity: 0.45, x: width / 2)
-        cue(.fizz, at: 0.3, intensity: 0.4, x: width / 2)
+        cue(.shimmer, at: 0.1, intensity: 0.42, x: width / 2)
+        cue(.fizz, at: 0.35, intensity: 0.38, x: width / 2)
     }
 
     /// Drawn `heart_rain` hearts: drawn hearts of many sizes and shades, some glowing, drifting down with the emoji.

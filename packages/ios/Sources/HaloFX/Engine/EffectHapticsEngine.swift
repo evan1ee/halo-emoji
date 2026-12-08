@@ -59,7 +59,19 @@ final class EffectHapticsEngine {
             case .clink: shape = (0.25 + 0.25 * cue.intensity, 0.92, 0)
             case .drumroll: shape = (0.35 + 0.35 * cue.intensity, 0.8, 0.25)
             case .arcade: shape = (0.4 + 0.35 * cue.intensity, 0.85, 0)
-            case .launch, .whistle, .crackle, .chime, .shimmer, .breeze, .fizz, .rain, .lullaby, .siren: continue
+            case .bell: shape = (0.35 + 0.3 * cue.intensity, 0.72, 0.18)
+            case .fire: shape = (0.25 + 0.3 * cue.intensity, 0.25, 0.28)
+            case .ice: shape = (0.3 + 0.35 * cue.intensity, 0.95, 0)
+            case .vortex: shape = (0.35 + 0.35 * cue.intensity, 0.2, 0.48)
+            case .applause: shape = (0.28 + 0.32 * cue.intensity, 0.65, 0.22)
+            case .bubblePop: shape = (0.18 + 0.22 * cue.intensity, 0.78, 0)
+            case .sparklePing: shape = (0.15 + 0.2 * cue.intensity, 0.9, 0)
+            case .honk: shape = (0.32 + 0.32 * cue.intensity, 0.45, 0.12)
+            case .glitch: shape = (0.35 + 0.35 * cue.intensity, 0.96, 0)
+            case .gong: shape = (0.38 + 0.3 * cue.intensity, 0.18, 0.42)
+            case .bassDrop: shape = (0.7 + 0.3 * cue.intensity, 0.18, 0.32)
+            case .launch, .whistle, .crackle, .chime, .shimmer, .breeze, .fizz, .rain, .lullaby, .siren,
+                 .harp, .splash, .windChime: continue
             }
             // Big moments may sit close to the previous tap; small ones keep their distance.
             guard cue.time - last >= (shape.intensity > 0.8 ? 0.06 : spacing) else { continue }

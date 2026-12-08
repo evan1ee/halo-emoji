@@ -40,10 +40,11 @@ struct EffectStage {
 
     func pan(_ x: Double) -> Double { min(max((x / width) * 2 - 1, -1), 1) }
 
-    /// A sound (and, for the kinds `EffectHapticsEngine` plays, a buzz) at `time`, panned to `x`.
-    mutating func cue(_ kind: EffectScript.Cue.Kind, at time: Double, intensity: Double, x: Double) {
+    /// A sound (and, for the kinds `EffectHapticsEngine` plays, a buzz) at `time`, panned to `x`, optionally pitch-shifted.
+    mutating func cue(_ kind: EffectScript.Cue.Kind, at time: Double, intensity: Double, x: Double, pitch: Double = 1.0) {
         let level = intensity * self.intensity.loudness
-        script.cues.append(.init(time: time, kind: kind, intensity: min(max(level, 0), 1), pan: pan(x), variation: random.next()))
+        script.cues.append(.init(time: time, kind: kind, intensity: min(max(level, 0), 1), pan: pan(x),
+                                 variation: random.next(), pitch: max(0.4, min(2.4, pitch))))
     }
 
     mutating func light(_ particle: EffectScript.Particle) { script.light.append(particle) }

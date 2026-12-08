@@ -100,6 +100,7 @@ final class EffectAudioEngine {
 
     nonisolated private static func voice(_ cue: EffectScript.Cue, noise: inout SplitMix) -> [Float] {
         let level = Float(cue.intensity)
+        let pitch = max(0.4, min(2.4, cue.pitch))
         func white() -> Float { Float(Double(noise.next() >> 11) / Double(UInt64(1) << 53)) * 2 - 1 }
         func samples(_ seconds: Double, _ body: (Double, Int) -> Float) -> [Float] {
             (0..<Int(seconds * sampleRate)).map { body(Double($0) / sampleRate, $0) }
@@ -355,7 +356,7 @@ final class EffectAudioEngine {
         case .arcade:
             // Retro 8-bit rising arpeggio (C5 -> E5 -> G5 -> C6).
             let notes: [(start: Double, freq: Double, length: Double)] = [
-                (0.0, 523.25, 0.10), (0.095, 659.25, 0.10), (0.19, 783.99, 0.10), (0.285, 1_046.5, 0.42),
+                (0.0, 523.25 * pitch, 0.10), (0.095, 659.25 * pitch, 0.10), (0.19, 783.99 * pitch, 0.10), (0.285, 1_046.5 * pitch, 0.42),
             ]
             return samples(0.85) { time, _ in
                 var sum = 0.0
@@ -368,6 +369,180 @@ final class EffectAudioEngine {
                 }
                 return Float(sum * 0.24) * level
             }
+        case .bell:
+            // Rich bronze/wedding bell with strike tone, hum, and shimmering inharmonic partials.
+            let fundamental = 587.33 * pitch
+            let partials: [(ratio: Double, amp: Double, decay: Double)] = [
+                (0.5, 0.35, 1.4), (1.0, 1.0, 2.1), (1.183, 0.55, 2.8), (1.506, 0.42, 3.6), (2.0, 0.48, 4.5), (2.514, 0.25, 6.2),
+            ]
+            return samples(1.9) { time, _ in
+                let strike = time < 0.008 ? highPass(white()) * Float(1 - time / 0.008) * 0.35 : 0
+                let attack = min(1, time / 0.003)
+                var sum = 0.0
+                for partial in partials {
+                    sum += partial.amp * sin(2 * .pi * fundamental * partial.ratio * time) * exp(-time * partial.decay)
+                }
+                return (strike + Float(sum * attack * 0.14)) * level
+            }
+        case .harp:
+            // Ethereal pentatonic harp glissando rising with plucked warmth.
+            let notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1_046.5, 1_174.66, 1_318.51, 1_567.98].map { $0 * pitch }
+            return samples(1.75) { time, _ in
+                var sum = 0.0
+                for (index, freq) in notes.enumerated() {
+                    let start = Double(index) * 0.055
+                    guard time >= start else { continue }
+                    let age = time - start
+                    let env = min(1, age / 0.004) * exp(-age * 2.8)
+                    sum += (sin(2 * .pi * freq * age) + 0.32 * sin(2 * .pi * freq * 2 * age) * exp(-age * 4)) * env
+                }
+                return Float(sum * 0.085) * level
+            }
+        case .splash:
+            // Cresting water wave and sparkling foam wash.
+            return samples(1.5) { time, _ in
+                let swell = Float(min(1, time / 0.18) * exp(-max(0, time - 0.18) * 2.4))
+                let wash = lowPass(white(), Float(0.06 + 0.22 * exp(-time * 2.5))) * swell * 1.4
+                let spray = highPass(white()) * Float(min(1, time / 0.08) * exp(-time * 3.8)) * 0.38
+                return (wash + spray) * level
+            }
+        case .fire:
+            // Warm hearth roar + organic ember crackles.
+            var output = samples(1.6) { time, _ in
+                let env = Float(min(1, time / 0.2) * min(1, max(0, (1.6 - time) / 0.45)))
+                let roar = lowPass(white(), 0.045) * env * 1.8
+                return roar * level
+            }
+            for _ in 0..<28 {
+                let at = Int(noise.next() % UInt64(max(1, output.count - 300)))
+                let gain = Float(0.2 + 0.45 * Double(noise.next() % 1000) / 1000) * level
+                for offset in 0..<110 where at + offset < output.count {
+                    output[at + offset] += highPass(white()) * gain * Float(exp(-Double(offset) / 16))
+                }
+            }
+            return output
+        case .ice:
+            // Crystalline frost freeze: glassy high-frequency pings + brittle shimmer.
+            var output = [Float](repeating: 0, count: Int(1.25 * sampleRate))
+            for idx in 0..<12 {
+                let at = Int((Double(idx) * 0.045 + Double(noise.next() % 40) / 1000.0) * sampleRate)
+                let freq = (2_400 + Double(noise.next() % 2_600)) * pitch
+                let grainLen = Int(0.28 * sampleRate)
+                for offset in 0..<grainLen where at + offset < output.count {
+                    let age = Double(offset) / sampleRate
+                    let ping = (sin(2 * .pi * freq * age) + 0.4 * sin(2 * .pi * freq * 2.71 * age)) * exp(-age * 16) * min(1, age / 0.0015)
+                    output[at + offset] += Float(ping) * 0.09 * level
+                }
+            }
+            return output
+        case .vortex:
+            // Deep resonant sci-fi/cosmic warp: sweeping harmonic hum + sub-bass pull.
+            var phase1 = 0.0, phase2 = 0.0
+            return samples(1.6) { time, _ in
+                let prog = min(1, time / 1.6)
+                let freq = (95 + 165 * sin(prog * .pi)) * pitch
+                phase1 += 2 * .pi * freq / sampleRate
+                phase2 += 2 * .pi * (freq * 1.498) / sampleRate
+                let env = sin(prog * .pi)
+                let whoosh = lowPass(white(), Float(0.03 + 0.1 * env)) * Float(env) * 1.1
+                let hum = Float((sin(phase1) * 0.55 + sin(phase2) * 0.25) * env) * 0.38
+                return (hum + whoosh) * level
+            }
+        case .applause:
+            // Layered warm crowd clapping wave.
+            var output = [Float](repeating: 0, count: Int(1.8 * sampleRate))
+            for _ in 0..<48 {
+                let at = Int(noise.next() % UInt64(max(1, output.count - 2_000)))
+                let prog = Double(at) / Double(output.count)
+                let env = Float(sin(prog * .pi)) * level
+                let gain = Float(0.18 + 0.32 * Double(noise.next() % 1000) / 1000) * env
+                for offset in 0..<900 where at + offset < output.count {
+                    let age = Double(offset) / sampleRate
+                    let snap = highPass(lowPass(white(), 0.42)) * Float(exp(-age * 75))
+                    output[at + offset] += snap * gain
+                }
+            }
+            return output
+        case .bubblePop:
+            // Playful liquid bloop: rapid upward pitch chirp with hollow sine resonance.
+            var phase = 0.0
+            let startFreq = (320 + Double(noise.next() % 240)) * pitch
+            return samples(0.18) { time, _ in
+                let freq = startFreq * (1 + 2.6 * min(1, time / 0.08))
+                phase += 2 * .pi * freq / sampleRate
+                let env = min(1, time / 0.004) * exp(-time * 28)
+                return Float(sin(phase) * env) * 0.52 * level
+            }
+        case .sparklePing:
+            // Intimate crystalline glint: pure bell-like star ping with gentle octave halo.
+            let freq = (1_760 + Double(noise.next() % 600)) * pitch
+            return samples(0.65) { time, _ in
+                let env = min(1, time / 0.002) * exp(-time * 7.5)
+                let tone = sin(2 * .pi * freq * time) + 0.35 * sin(2 * .pi * freq * 2.0 * time) * exp(-time * 6)
+                return Float(tone * env) * 0.22 * level
+            }
+        case .honk:
+            // Playful comic brass/party horn honk with buzzy overtones.
+            var phase = 0.0
+            let base = 310 * pitch
+            return samples(0.42) { time, _ in
+                let freq = base * (1 + 0.08 * sin(2 * .pi * 9 * time))
+                phase += 2 * .pi * freq / sampleRate
+                let env = min(1, time / 0.015) * (time < 0.28 ? 1 : exp(-(time - 0.28) * 18))
+                let raw = sin(phase) + 0.65 * sin(phase * 2) + 0.45 * sin(phase * 3) + 0.25 * sin(phase * 4)
+                return Float(raw * env) * 0.16 * level
+            }
+        case .glitch:
+            // Digital bit-crushed data cascade: stepped rapid frequency hops.
+            var phase = 0.0
+            let seedStep = Double(noise.next() % 7)
+            return samples(0.55) { time, _ in
+                let step = floor(time * 28)
+                let freq = (240 + (step.truncatingRemainder(dividingBy: 5) + seedStep) * 190) * pitch
+                phase += 2 * .pi * freq / sampleRate
+                let env = min(1, time / 0.005) * (1 - time / 0.55)
+                let bit = sin(phase) >= 0 ? 0.65 : -0.65
+                let tick = highPass(white()) * Float(exp(-time * 18)) * 0.22
+                return (Float(bit * env) * 0.24 + tick) * level
+            }
+        case .gong:
+            // Warm meditative singing bowl / temple gong with slow shimmer beating.
+            let fundamental = 220 * pitch
+            return samples(2.4) { time, _ in
+                let attack = min(1, time / 0.04)
+                let decay = exp(-time * 1.35)
+                let beat = 1 + 0.14 * sin(2 * .pi * 2.2 * time)
+                let sum = sin(2 * .pi * fundamental * time) * beat
+                    + 0.42 * sin(2 * .pi * fundamental * 2.756 * time) * exp(-time * 2.0)
+                    + 0.18 * sin(2 * .pi * fundamental * 5.404 * time) * exp(-time * 3.5)
+                return Float(sum * attack * decay) * 0.24 * level
+            }
+        case .bassDrop:
+            // Sub-bass cinematic impact drop (808-style pitch dive + punch).
+            var phase = 0.0
+            return samples(1.1) { time, _ in
+                let freq = (32 + 128 * exp(-time * 9.5)) * pitch
+                phase += 2 * .pi * freq / sampleRate
+                let attack = min(1, time / 0.004)
+                let body = sin(phase) * exp(-time * 3.2) * 0.95
+                let punch = time < 0.025 ? lowPass(white(), 0.18) * Float(1 - time / 0.025) * 0.9 : 0
+                return (Float(body * attack) + punch) * level
+            }
+        case .windChime:
+            // Delicate bamboo/glass pentatonic wind chimes dancing gently in stereo.
+            let notes = [1_318.51, 1_567.98, 1_760.0, 2_093.0, 2_349.32, 2_637.02].map { $0 * pitch }
+            var output = [Float](repeating: 0, count: Int(1.85 * sampleRate))
+            for _ in 0..<8 {
+                let at = Int(noise.next() % UInt64(Int(0.95 * sampleRate)))
+                let freq = notes[Int(noise.next() % UInt64(notes.count))]
+                let grainLen = Int(0.75 * sampleRate)
+                for offset in 0..<grainLen where at + offset < output.count {
+                    let age = Double(offset) / sampleRate
+                    let tone = (sin(2 * .pi * freq * age) + 0.25 * sin(2 * .pi * freq * 2.02 * age)) * exp(-age * 5.2) * min(1, age / 0.003)
+                    output[at + offset] += Float(tone) * 0.075 * level
+                }
+            }
+            return output
         }
     }
 }

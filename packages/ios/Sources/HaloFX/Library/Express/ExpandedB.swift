@@ -14,12 +14,13 @@ extension EffectStage {
             Color(red: 0.22, green: 0.72, blue: 1),
             Color(red: 0.60, green: 0.42, blue: 1),
         ]
+        // True luminous rainbow arch spanning across the upper sky.
+        let archCenter = CGPoint(x: width / 2, y: height * 0.62)
         for (index, color) in prism.enumerated() {
-            back(.init(kind: .ribbon, color: color,
-                       origin: CGPoint(x: 0, y: height * (0.20 + Double(index) * 0.055) + range(-6, 6) * scale),
-                       velocity: CGVector(dx: 0, dy: range(-4, 4) * scale), delay: 0.08 + Double(index) * 0.09,
-                       life: range(3.0, 3.4), size: height * 0.068, sway: range(14, 24) * scale,
-                       swayRate: range(0.7, 1.2), phase: range(0, 6.28)))
+            let radius = width * 0.72 - Double(index) * 16 * scale
+            back(.init(kind: .arc, color: color, origin: archCenter, velocity: .zero,
+                       delay: 0.06 + Double(index) * 0.08, life: range(3.1, 3.5),
+                       size: radius, trail: .pi * 0.88, sway: 14 * scale, phase: -.pi / 2))
         }
         for _ in 0..<count(65) {
             light(.init(kind: .spark, color: pick(prism + [.white]), origin: CGPoint(x: width * unit(), y: height * range(0.15, 0.72)),
@@ -32,9 +33,9 @@ extension EffectStage {
                         size: range(4, 8) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
         }
 
-        cue(.breeze, at: 0.05, intensity: 0.45, x: width * 0.3)
-        cue(.shimmer, at: 0.35, intensity: 0.6, x: width / 2)
-        cue(.chime, at: 1.2, intensity: 0.55, x: width * 0.65)
+        cue(.breeze, at: 0.05, intensity: 0.42, x: width * 0.3)
+        cue(.harp, at: 0.25, intensity: 0.6, x: width / 2, pitch: 1.05)
+        cue(.windChime, at: 1.25, intensity: 0.48, x: width * 0.65, pitch: 1.15)
     }
 
     /// `cozy_steam`: warm coffee-house glow and rising curled wisps of steam.
@@ -45,16 +46,17 @@ extension EffectStage {
                     Color(red: 1, green: 0.93, blue: 0.82)]
 
         back(.init(kind: .glow, color: warm[0], origin: center, velocity: .zero, delay: 0.1, life: 3.4, size: 200 * scale))
-        front(.init(kind: .glyph, color: .brown, origin: CGPoint(x: center.x, y: center.y + 40 * scale),
-                    velocity: CGVector(dx: 0, dy: -40 * scale * 3.2), drag: 3.2, delay: 0, life: 3.3,
-                    size: 96 * scale, trail: 0))
+        front(.init(kind: .glyph, color: .brown, origin: CGPoint(x: center.x, y: center.y + 44 * scale),
+                    velocity: .zero, delay: 0, life: 3.3, size: 96 * scale, trail: 0,
+                    motion: .spring(target: center, stiffness: 5.5, damping: 3.8)))
 
         for _ in 0..<count(48) {
             back(.init(kind: .smoke, color: pick([warm[2], .white]),
-                       origin: CGPoint(x: center.x + range(-36, 36) * scale, y: center.y - 26 * scale),
-                       velocity: CGVector(dx: range(-14, 14) * scale, dy: -height * range(0.16, 0.28)),
+                       origin: CGPoint(x: center.x + range(-34, 34) * scale, y: center.y - 26 * scale),
+                       velocity: CGVector(dx: range(-12, 12) * scale, dy: -height * range(0.16, 0.28)),
                        delay: range(0.1, 2.1), life: range(1.6, 2.4), size: range(20, 46) * scale,
-                       sway: range(12, 26) * scale, swayRate: range(1.5, 2.8), phase: range(0, 6.28)))
+                       phase: range(0, 6.28),
+                       motion: .wave(amplitude: range(14, 28) * scale, frequency: range(1.5, 2.8))))
         }
         for _ in 0..<count(35) {
             light(.init(kind: .spark, color: pick(warm), origin: CGPoint(x: width * range(0.15, 0.85), y: height * range(0.25, 0.8)),
@@ -62,9 +64,9 @@ extension EffectStage {
                         delay: range(0.2, 2.2), life: range(1.2, 2.0), size: range(1.2, 2.4) * scale, twinkle: true))
         }
 
-        cue(.breeze, at: 0.1, intensity: 0.4, x: center.x)
-        cue(.chime, at: 0.65, intensity: 0.5, x: center.x)
-        cue(.shimmer, at: 1.7, intensity: 0.42, x: center.x)
+        cue(.breeze, at: 0.1, intensity: 0.38, x: center.x)
+        cue(.windChime, at: 0.65, intensity: 0.48, x: center.x, pitch: 0.86)
+        cue(.shimmer, at: 1.7, intensity: 0.38, x: center.x)
     }
 
     /// `sleepy_zzz`: dreamy indigo twilight with drifting Zzz glyphs, fluffy clouds, and gentle starlight.
@@ -81,11 +83,19 @@ extension EffectStage {
             let delay = 0.2 + Double(index) * 0.24
             front(.init(kind: .glyph, color: .white,
                         origin: CGPoint(x: width * range(0.45, 0.62), y: height * 0.52),
-                        velocity: CGVector(dx: range(12, 42) * scale, dy: -height * range(0.14, 0.22)),
+                        velocity: CGVector(dx: range(12, 40) * scale, dy: -height * range(0.14, 0.22)),
                         delay: delay, life: range(1.8, 2.4), size: range(26, 48) * scale, trail: 1,
-                        sway: range(10, 22) * scale, swayRate: range(1.4, 2.4), phase: range(0, 6.28)))
+                        phase: range(0, 6.28),
+                        motion: .wave(amplitude: range(12, 24) * scale, frequency: range(1.2, 2.2))))
         }
-        for _ in 0..<count(55) {
+        for _ in 0..<count(10) {
+            front(.init(kind: .note, color: dream[1],
+                        origin: CGPoint(x: width * range(0.2, 0.8), y: height * range(0.35, 0.72)),
+                        velocity: CGVector(dx: range(-10, 14) * scale, dy: -range(24, 48) * scale),
+                        delay: range(0.35, 2.3), life: range(1.4, 2.0), size: range(10, 15) * scale,
+                        sway: 10 * scale, swayRate: 1.6, phase: range(0, 6.28)))
+        }
+        for _ in 0..<count(50) {
             light(.init(kind: .spark, color: pick(dream), origin: CGPoint(x: width * unit(), y: height * range(0.05, 0.82)),
                         velocity: .zero, delay: range(0, 1.4), life: range(2.2, 3.2), size: range(0.9, 2.0) * scale, twinkle: true))
         }
@@ -95,9 +105,9 @@ extension EffectStage {
                        delay: range(0, 1.0), life: range(2.6, 3.4), size: range(55, 105) * scale))
         }
 
-        cue(.lullaby, at: 0.15, intensity: 0.55, x: width / 2)
-        cue(.breeze, at: 0.8, intensity: 0.35, x: width * 0.4)
-        cue(.shimmer, at: 1.9, intensity: 0.4, x: width * 0.6)
+        cue(.lullaby, at: 0.15, intensity: 0.52, x: width / 2, pitch: 0.85)
+        cue(.breeze, at: 0.8, intensity: 0.32, x: width * 0.4)
+        cue(.windChime, at: 1.85, intensity: 0.38, x: width * 0.6, pitch: 0.78)
     }
 
     /// `steam_puff`: dramatic red heat haze and twin jets of white steam puffing out from both sides.
@@ -111,6 +121,10 @@ extension EffectStage {
                     size: 108 * scale, trail: 0, beats: [0.35, 1.05, 1.75]))
 
         for puffTime in [0.35, 1.05, 1.75] {
+            shake(at: puffTime, amplitude: 5.0, life: 0.22, frequency: 34)
+            front(.init(kind: .flame, color: heat[0], origin: CGPoint(x: center.x, y: center.y - 44 * scale),
+                        velocity: CGVector(dx: 0, dy: -50 * scale), delay: puffTime, life: 0.45,
+                        size: 20 * scale, phase: puffTime * 5))
             for dir in [-1.0, 1.0] {
                 for _ in 0..<count(14) {
                     back(.init(kind: .smoke, color: Color.white.opacity(0.85),
@@ -128,11 +142,11 @@ extension EffectStage {
             }
         }
 
-        cue(.pop, at: 0.35, intensity: 0.8, x: center.x)
-        cue(.fizz, at: 0.4, intensity: 0.7, x: center.x)
-        cue(.boom, at: 1.05, intensity: 0.75, x: center.x)
-        cue(.fizz, at: 1.1, intensity: 0.65, x: center.x)
-        cue(.pop, at: 1.75, intensity: 0.7, x: center.x)
+        cue(.fire, at: 0.32, intensity: 0.65, x: center.x)
+        cue(.fizz, at: 0.38, intensity: 0.72, x: center.x)
+        cue(.honk, at: 1.05, intensity: 0.65, x: center.x, pitch: 0.78)
+        cue(.fizz, at: 1.12, intensity: 0.65, x: center.x)
+        cue(.pop, at: 1.75, intensity: 0.7, x: center.x, pitch: 0.88)
     }
 
     // MARK: - Nature & Seasons (5)
@@ -163,10 +177,10 @@ extension EffectStage {
                         size: range(1.4, 2.6) * scale, trail: 0.05))
         }
 
-        cue(.breeze, at: 0.05, intensity: 0.7, x: width * 0.3)
-        cue(.rain, at: 0.3, intensity: 0.55, x: width / 2)
-        cue(.fizz, at: 0.9, intensity: 0.55, x: width * 0.65)
-        cue(.shimmer, at: 1.8, intensity: 0.4, x: width / 2)
+        cue(.splash, at: 0.12, intensity: 0.82, x: width * 0.32)
+        cue(.breeze, at: 0.25, intensity: 0.5, x: width / 2)
+        cue(.splash, at: 1.05, intensity: 0.68, x: width * 0.68)
+        cue(.fizz, at: 1.35, intensity: 0.48, x: width * 0.6)
     }
 
     /// `dandelion_wishes`: fluffy white dandelion seeds lift off from the bottom-left and drift softly across the sky.
@@ -176,11 +190,14 @@ extension EffectStage {
 
         back(.init(kind: .glow, color: wish[1], origin: origin, velocity: .zero, delay: 0, life: 3.0, size: 140 * scale))
         for _ in 0..<count(80) {
-            front(.init(kind: .flake, color: pick(wish),
-                        origin: CGPoint(x: origin.x + range(-28, 38) * scale, y: origin.y + range(-36, 24) * scale),
-                        velocity: CGVector(dx: width * range(0.22, 0.48), dy: -height * range(0.14, 0.32)),
-                        delay: range(0, 1.6), life: range(2.2, 3.1), size: range(3.5, 7.5) * scale,
-                        sway: range(8, 22) * scale, swayRate: range(1.2, 2.4), phase: range(0, 6.28), bob: range(12, 26) * scale))
+            let startPt = CGPoint(x: origin.x + range(-24, 34) * scale, y: origin.y + range(-34, 24) * scale)
+            let c1 = CGPoint(x: width * range(0.32, 0.56), y: height * range(0.32, 0.66))
+            let c2 = CGPoint(x: width * range(0.62, 0.88), y: height * range(0.12, 0.48))
+            let endPt = CGPoint(x: width * range(0.95, 1.15), y: height * range(-0.08, 0.42))
+            front(.init(kind: .flake, color: pick(wish), origin: startPt, velocity: .zero,
+                        delay: range(0, 1.55), life: range(2.3, 3.2), size: range(3.5, 7.2) * scale,
+                        phase: range(0, 6.28),
+                        motion: .bezier(control1: c1, control2: c2, target: endPt)))
         }
         for _ in 0..<count(28) {
             front(.init(kind: .star, color: wish[1], origin: CGPoint(x: width * range(0.15, 0.95), y: height * range(0.12, 0.78)),
@@ -188,9 +205,9 @@ extension EffectStage {
                         size: range(4, 8) * scale, spin: range(-1.5, 1.5), phase: range(0, 6.28)))
         }
 
-        cue(.breeze, at: 0.05, intensity: 0.55, x: width * 0.25)
-        cue(.shimmer, at: 0.6, intensity: 0.48, x: width * 0.55)
-        cue(.chime, at: 1.6, intensity: 0.45, x: width * 0.75)
+        cue(.breeze, at: 0.05, intensity: 0.52, x: width * 0.25)
+        cue(.windChime, at: 0.55, intensity: 0.48, x: width * 0.55, pitch: 1.28)
+        cue(.harp, at: 1.55, intensity: 0.42, x: width * 0.75, pitch: 1.15)
     }
 
     /// `lucky_clovers`: emerald four-leaf clovers swirl across the screen with bright green and gold glints.
@@ -205,11 +222,12 @@ extension EffectStage {
                         delay: range(0, 1.6), life: range(2.2, 3.0), size: range(34, 56) * scale, trail: 0,
                         spin: range(-3, 3), sway: range(10, 22) * scale, swayRate: range(1.8, 3.2), phase: range(0, 6.28), bob: range(12, 24) * scale))
         }
-        for _ in 0..<count(65) {
+        for index in 0..<count(65) {
             front(.init(kind: .confetti, color: pick(emerald), origin: CGPoint(x: width * range(-0.08, 0.9), y: height * range(-0.05, 0.85)),
                         velocity: CGVector(dx: width * range(0.18, 0.38), dy: range(-20, 60) * scale),
-                        delay: range(0, 1.7), life: range(1.9, 2.8), size: range(5, 9) * scale, trail: 4,
-                        spin: range(-5, 5), flip: range(1.2, 3), sway: range(8, 18) * scale, swayRate: range(2, 4), phase: range(0, 6.28)))
+                        delay: range(0, 1.7), life: range(1.9, 2.8), size: range(6.5, 11) * scale, trail: index % 4 == 0 ? 6 : 5,
+                        spin: range(-4, 4), flip: range(1.0, 2.4), phase: range(0, 6.28),
+                        motion: .wave(amplitude: range(10, 22) * scale, frequency: range(1.8, 3.2))))
         }
         for _ in 0..<count(28) {
             front(.init(kind: .star, color: emerald[3], origin: CGPoint(x: width * unit(), y: height * range(0.1, 0.88)),
@@ -217,9 +235,9 @@ extension EffectStage {
                         size: range(4, 9) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
         }
 
-        cue(.breeze, at: 0.05, intensity: 0.48, x: width * 0.25)
-        cue(.chime, at: 0.65, intensity: 0.55, x: width / 2)
-        cue(.shimmer, at: 1.5, intensity: 0.48, x: width * 0.72)
+        cue(.breeze, at: 0.05, intensity: 0.45, x: width * 0.25)
+        cue(.harp, at: 0.48, intensity: 0.52, x: width / 2, pitch: 1.12)
+        cue(.windChime, at: 1.45, intensity: 0.46, x: width * 0.72, pitch: 1.2)
     }
 
     /// `spooky_bats`: an amber harvest moon glows behind a flock of flapping bats swooping across the night sky.
@@ -231,16 +249,22 @@ extension EffectStage {
         let halloween = [Color(red: 1, green: 0.52, blue: 0.10), Color(red: 0.66, green: 0.28, blue: 0.94),
                          Color(red: 1, green: 0.78, blue: 0.28)]
 
-        back(.init(kind: .glow, color: halloween[0], origin: moon, velocity: .zero, delay: 0.05, life: 3.4, size: 155 * scale))
+        back(.init(kind: .glow, color: halloween[0], origin: moon, velocity: .zero, delay: 0.05, life: 3.4, size: 165 * scale))
+        back(.init(kind: .arc, color: halloween[2], origin: moon, velocity: .zero, delay: 0.08, life: 3.3,
+                   size: 72 * scale, trail: .pi * 2, sway: 5 * scale, phase: 0))
         front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: width / 2, y: height * 0.74),
                     velocity: .zero, delay: 0.1, life: 3.2, size: 84 * scale, trail: 0, beats: [0.5, 1.5]))
         for _ in 0..<max(8, count(18)) {
             let fromLeft = chance(0.5)
-            front(.init(kind: .glyph, color: .black,
-                        origin: CGPoint(x: fromLeft ? -30 * scale : width + 30 * scale, y: height * range(0.14, 0.66)),
-                        velocity: CGVector(dx: (fromLeft ? 1 : -1) * width * range(0.42, 0.74), dy: -range(20, 75) * scale),
-                        delay: range(0.05, 1.6), life: range(1.6, 2.4), size: range(32, 54) * scale, trail: 1,
-                        swayRate: range(5, 8), phase: range(0, 6.28), bob: range(14, 28) * scale))
+            let y0 = height * range(0.14, 0.66)
+            let startPt = CGPoint(x: fromLeft ? -35 * scale : width + 35 * scale, y: y0)
+            let endPt = CGPoint(x: fromLeft ? width + 40 * scale : -40 * scale, y: y0 - range(20, 90) * scale)
+            let c1 = CGPoint(x: width * range(0.25, 0.45), y: y0 + range(-80, 60) * scale)
+            let c2 = CGPoint(x: width * range(0.55, 0.78), y: y0 + range(-90, 50) * scale)
+            front(.init(kind: .glyph, color: .black, origin: startPt, velocity: .zero,
+                        delay: range(0.05, 1.6), life: range(1.5, 2.3), size: range(32, 54) * scale, trail: 1,
+                        phase: range(0, 6.28),
+                        motion: .bezier(control1: c1, control2: c2, target: endPt)))
         }
         for _ in 0..<count(50) {
             light(.init(kind: .spark, color: pick(halloween), origin: CGPoint(x: width * unit(), y: height * range(0.1, 0.9)),
@@ -250,8 +274,7 @@ extension EffectStage {
 
         cue(.swoosh, at: 0.15, intensity: 0.75, x: width * 0.25)
         cue(.thunder, at: 0.55, intensity: 0.7, x: width * 0.7)
-        cue(.swoosh, at: 1.35, intensity: 0.65, x: width * 0.6)
-        cue(.shimmer, at: 2.0, intensity: 0.45, x: width / 2)
+        cue(.vortex, at: 1.2, intensity: 0.45, x: width * 0.5, pitch: 0.85)
     }
 
     /// `holiday_lights`: warm red, green, and gold fairy lights twinkle across garlands with soft falling snow.
@@ -277,17 +300,18 @@ extension EffectStage {
                             size: range(3.2, 4.8) * scale, twinkle: true))
             }
         }
-        for _ in 0..<count(55) {
+        for index in 0..<count(55) {
+            let crystal = index % 4 == 0
             front(.init(kind: .flake, color: .white, origin: CGPoint(x: width * unit(), y: -range(10, 120) * scale),
                         velocity: CGVector(dx: range(-14, 14) * scale, dy: height * range(0.16, 0.28)),
-                        delay: range(0, 1.8), life: range(2.2, 3.0), size: range(2.2, 4.6) * scale,
+                        delay: range(0, 1.8), life: range(2.2, 3.0), size: (crystal ? range(5, 8) : range(2.2, 4.4)) * scale,
+                        twinkle: crystal, spin: crystal ? range(-1.2, 1.2) : 0,
                         sway: range(8, 18) * scale, swayRate: range(1.4, 2.8), phase: range(0, 6.28)))
         }
 
-        cue(.shimmer, at: 0.15, intensity: 0.55, x: width * 0.3)
-        cue(.chime, at: 0.65, intensity: 0.6, x: width / 2)
-        cue(.lullaby, at: 1.35, intensity: 0.45, x: width * 0.7)
-        cue(.shimmer, at: 2.3, intensity: 0.45, x: width / 2)
+        cue(.windChime, at: 0.15, intensity: 0.52, x: width * 0.3, pitch: 1.22)
+        cue(.lullaby, at: 0.85, intensity: 0.48, x: width * 0.6, pitch: 1.08)
+        cue(.shimmer, at: 2.2, intensity: 0.45, x: width / 2)
     }
 
     // MARK: - Magic (4)
@@ -308,23 +332,23 @@ extension EffectStage {
             front(.init(kind: .ring, color: mystic[i % mystic.count], origin: center, velocity: .zero,
                         delay: t, life: 1.15, size: 195 * scale))
         }
-        for _ in 0..<count(75) {
-            let angle = range(0, .pi * 2), reach = range(30, 165) * scale
-            light(.init(kind: .spark, color: pick(mystic),
-                        origin: CGPoint(x: center.x + cos(angle) * reach, y: center.y + sin(angle) * reach),
-                        velocity: CGVector(dx: -sin(angle) * range(30, 80) * scale, dy: cos(angle) * range(30, 80) * scale),
-                        drag: 0.8, delay: range(0.1, 2.0), life: range(1.3, 2.2), size: range(1.4, 3.0) * scale, twinkle: true))
+        for _ in 0..<count(72) {
+            let angle = range(0, .pi * 2), reach = range(42, 165) * scale
+            light(.init(kind: .spark, color: pick(mystic), origin: center, velocity: .zero,
+                        delay: range(0.1, 1.9), life: range(1.4, 2.3), size: range(1.5, 3.0) * scale,
+                        twinkle: true, phase: angle,
+                        motion: .orbital(center: center, startRadius: reach, radialVelocity: range(-12, 18) * scale,
+                                         angularVelocity: range(1.4, 2.8))))
         }
         for _ in 0..<count(24) {
-            front(.init(kind: .star, color: pick(mystic), origin: CGPoint(x: width * unit(), y: height * range(0.12, 0.85)),
+            front(.init(kind: .shard, color: pick(mystic), origin: CGPoint(x: width * unit(), y: height * range(0.12, 0.85)),
                         velocity: .zero, delay: range(0.2, 2.7), life: range(0.6, 1.0),
-                        size: range(4, 9) * scale, spin: range(-2.5, 2.5), phase: range(0, 6.28)))
+                        size: range(4.5, 9.5) * scale, twinkle: true, spin: range(-2.5, 2.5), phase: range(0, 6.28)))
         }
 
-        cue(.breeze, at: 0.08, intensity: 0.45, x: center.x)
-        cue(.shimmer, at: 0.4, intensity: 0.65, x: center.x)
-        cue(.chime, at: 1.25, intensity: 0.58, x: center.x)
-        cue(.shimmer, at: 2.2, intensity: 0.5, x: center.x)
+        cue(.breeze, at: 0.08, intensity: 0.42, x: center.x)
+        cue(.harp, at: 0.38, intensity: 0.56, x: center.x, pitch: 0.85)
+        cue(.windChime, at: 1.45, intensity: 0.48, x: center.x, pitch: 1.05)
     }
 
     /// `magic_wand`: a glittering wand sweeps diagonally across the screen leaving a glowing stardust ribbon and burst.
@@ -339,9 +363,11 @@ extension EffectStage {
         let sweepEnd = CGPoint(x: width * 0.82, y: height * 0.28)
         let burstAt = 0.75
 
-        front(.init(kind: .glyph, color: .white, origin: sweepStart,
-                    velocity: CGVector(dx: (sweepEnd.x - sweepStart.x) / burstAt, dy: (sweepEnd.y - sweepStart.y) / burstAt),
-                    drag: 0.6, delay: 0.05, life: 1.4, size: 78 * scale, trail: 0, spin: -0.6))
+        let c1 = CGPoint(x: width * 0.32, y: height * 0.24)
+        let c2 = CGPoint(x: width * 0.62, y: height * 0.52)
+        front(.init(kind: .glyph, color: .white, origin: sweepStart, velocity: .zero,
+                    delay: 0.05, life: burstAt + 0.35, size: 78 * scale, trail: 0, spin: -0.6,
+                    motion: .bezier(control1: c1, control2: c2, target: sweepEnd)))
 
         // Glittering arc trail along the sweep path.
         for _ in 0..<count(95) {
@@ -356,19 +382,18 @@ extension EffectStage {
                         size: range(1.6, 3.4) * scale, twinkle: true))
         }
         // Finale burst at the wand tip.
-        light(.init(kind: .flash, color: magic[0], origin: sweepEnd, velocity: .zero, delay: burstAt, life: 0.4, size: 150 * scale))
-        for _ in 0..<count(34) {
+        light(.init(kind: .flash, color: magic[0], origin: sweepEnd, velocity: .zero, delay: burstAt, life: 0.4, size: 155 * scale))
+        for index in 0..<count(34) {
             let angle = range(0, .pi * 2), speed = range(70, 240) * scale
-            front(.init(kind: .star, color: pick(magic), origin: sweepEnd,
+            front(.init(kind: index % 2 == 0 ? .shard : .star, color: pick(magic), origin: sweepEnd,
                         velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         drag: 1.8, delay: burstAt + range(0, 0.18), life: range(0.9, 1.6),
-                        size: range(5, 11) * scale, spin: range(-3, 3), phase: range(0, 6.28)))
+                        size: range(5, 11) * scale, twinkle: true, spin: range(-3, 3), phase: range(0, 6.28)))
         }
 
-        cue(.swoosh, at: 0.1, intensity: 0.75, x: width * 0.25)
-        cue(.pop, at: burstAt, intensity: 0.85, x: sweepEnd.x)
-        cue(.shimmer, at: burstAt + 0.08, intensity: 0.65, x: sweepEnd.x)
-        cue(.chime, at: burstAt + 0.35, intensity: 0.6, x: sweepEnd.x)
+        cue(.swoosh, at: 0.1, intensity: 0.72, x: width * 0.25)
+        cue(.sparklePing, at: burstAt, intensity: 0.82, x: sweepEnd.x, pitch: 1.3)
+        cue(.harp, at: burstAt + 0.1, intensity: 0.62, x: sweepEnd.x, pitch: 1.18)
     }
 
     /// `ufo_beam`: a UFO zips across the top, hovers briefly to cast a neon tractor beam, and lifts glowing alien orbs.
@@ -382,8 +407,12 @@ extension EffectStage {
         let beamStart = 0.55
 
         front(.init(kind: .glyph, color: .green, origin: CGPoint(x: -55 * scale, y: hover.y),
-                    velocity: CGVector(dx: (hover.x + 55 * scale) * 3.8, dy: 0), drag: 3.8,
-                    delay: 0, life: 3.3, size: 96 * scale, trail: 0, sway: 10 * scale, swayRate: 3.2, bob: 6 * scale))
+                    velocity: .zero, delay: 0, life: 3.3, size: 96 * scale, trail: 0,
+                    sway: 10 * scale, swayRate: 3.2, bob: 6 * scale,
+                    motion: .spring(target: hover, stiffness: 6.0, damping: 3.4)))
+        back(.init(kind: .beam, color: alien[0], origin: CGPoint(x: hover.x, y: hover.y + 18 * scale),
+                   velocity: CGVector(dx: 0, dy: 1), delay: beamStart, life: 2.4,
+                   size: height * 0.78, trail: 0.24, sway: 0.04, swayRate: 2.2, phase: 0))
         back(.init(kind: .glow, color: alien[0], origin: CGPoint(x: hover.x, y: height * 0.52),
                    velocity: .zero, delay: beamStart, life: 2.3, size: 175 * scale))
 
@@ -407,9 +436,8 @@ extension EffectStage {
         }
 
         cue(.swoosh, at: 0.08, intensity: 0.7, x: width * 0.2)
-        cue(.zap, at: beamStart, intensity: 0.8, x: hover.x)
-        cue(.shimmer, at: beamStart + 0.25, intensity: 0.65, x: hover.x)
-        cue(.shimmer, at: 1.8, intensity: 0.5, x: hover.x)
+        cue(.vortex, at: beamStart, intensity: 0.75, x: hover.x, pitch: 1.2)
+        cue(.glitch, at: beamStart + 0.45, intensity: 0.55, x: hover.x, pitch: 1.1)
     }
 
     /// `comet`: a massive cyan-and-gold comet streaks diagonally across the night sky with a blazing tail and stardust wake.
@@ -425,7 +453,8 @@ extension EffectStage {
                     delay: 0.18, life: 1.15, size: 7.5 * scale, trail: 0.24))
         light(.init(kind: .comet, color: palette[1], origin: CGPoint(x: start.x - 10 * scale, y: start.y + 8 * scale),
                     velocity: CGVector(dx: vx * 0.96, dy: vy * 0.96), delay: 0.22, life: 1.15, size: 5.5 * scale, trail: 0.2))
-        script.flashes.append(.init(time: 0.55, color: palette[0], strength: 0.28, life: 0.35))
+        script.flashes.append(.init(time: 0.55, color: palette[0], strength: 0.3, life: 0.35))
+        shake(at: 0.55, amplitude: 5.5, life: 0.28, frequency: 24)
 
         for _ in 0..<count(120) {
             let u = unit()
@@ -443,8 +472,8 @@ extension EffectStage {
         }
 
         cue(.swoosh, at: 0.15, intensity: 0.85, x: width * 0.2)
-        cue(.boom, at: 0.55, intensity: 0.78, x: width * 0.55)
-        cue(.shimmer, at: 0.9, intensity: 0.6, x: width * 0.8)
+        cue(.bassDrop, at: 0.55, intensity: 0.82, x: width * 0.55, pitch: 1.05)
+        cue(.sparklePing, at: 0.92, intensity: 0.6, x: width * 0.8, pitch: 1.2)
     }
 
     // MARK: - Support (4)
@@ -454,6 +483,11 @@ extension EffectStage {
         script.glyphs = ["👏"]  // l10n:exempt: emoji drawn as particles
         let gold = [Color(red: 1, green: 0.84, blue: 0.34), Color(red: 1, green: 0.66, blue: 0.24), .white]
 
+        for side in [-1.0, 1.0] {
+            back(.init(kind: .beam, color: gold[0], origin: CGPoint(x: side < 0 ? 0 : width, y: 0),
+                       velocity: CGVector(dx: -side * 0.45, dy: 0.9), delay: 0.1, life: 2.6,
+                       size: height * 1.1, trail: 0.16, sway: 0.08, swayRate: 1.2, phase: side))
+        }
         for _ in 0..<max(8, count(18)) {
             let x = width * range(0.08, 0.92)
             let delay = range(0, 1.5)
@@ -479,6 +513,7 @@ extension EffectStage {
                         size: range(5, 9) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
         }
 
+        cue(.applause, at: 0.18, intensity: 0.82, x: width / 2)
         cue(.shimmer, at: 1.65, intensity: 0.55, x: width / 2)
     }
 
@@ -491,8 +526,8 @@ extension EffectStage {
 
         back(.init(kind: .glow, color: floral[0], origin: center, velocity: .zero, delay: 0.15, life: 2.9, size: 165 * scale))
         front(.init(kind: .glyph, color: .pink, origin: CGPoint(x: center.x, y: height + 30 * scale),
-                    velocity: CGVector(dx: 0, dy: -(height - center.y + 30 * scale) * 3.5), drag: 3.5,
-                    delay: 0, life: 3.2, size: 118 * scale, trail: 0, beats: [0.42]))
+                    velocity: .zero, delay: 0, life: 3.2, size: 118 * scale, trail: 0, beats: [0.42],
+                    motion: .spring(target: center, stiffness: 6.5, damping: 3.6)))
         for _ in 0..<max(6, count(12)) {
             let angle = -.pi / 2 + range(-0.85, 0.85), speed = range(180, 340) * scale
             front(.init(kind: .glyph, color: .pink, origin: center,
@@ -510,8 +545,8 @@ extension EffectStage {
         }
 
         cue(.cannon, at: 0.35, intensity: 0.72, x: center.x)
-        cue(.shimmer, at: 0.55, intensity: 0.55, x: center.x)
-        cue(.chime, at: 1.1, intensity: 0.55, x: center.x)
+        cue(.harp, at: 0.48, intensity: 0.58, x: center.x, pitch: 1.15)
+        cue(.sparklePing, at: 1.1, intensity: 0.52, x: center.x, pitch: 1.2)
     }
 
     /// `get_well_soon`: soothing mint-and-sunlight glow, gentle floating hearts and calming sparkles.
@@ -540,9 +575,9 @@ extension EffectStage {
                         delay: range(0.1, 2.2), life: range(1.2, 2.0), size: range(1.4, 2.8) * scale, twinkle: true))
         }
 
-        cue(.lullaby, at: 0.15, intensity: 0.48, x: center.x)
-        cue(.chime, at: 0.65, intensity: 0.52, x: center.x)
-        cue(.shimmer, at: 1.7, intensity: 0.45, x: center.x)
+        cue(.lullaby, at: 0.15, intensity: 0.46, x: center.x, pitch: 1.05)
+        cue(.harp, at: 0.65, intensity: 0.48, x: center.x, pitch: 0.95)
+        cue(.shimmer, at: 1.7, intensity: 0.42, x: center.x)
     }
 
     /// `graduation_caps`: mortarboards toss high into the sky in a joyous arc with gold tassels and celebratory confetti.
@@ -574,7 +609,8 @@ extension EffectStage {
                         size: range(5, 9) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
         }
 
-        cue(.fanfare, at: 0.08, intensity: 0.85, x: width / 2)
-        cue(.shimmer, at: 1.25, intensity: 0.55, x: width / 2)
+        cue(.fanfare, at: 0.08, intensity: 0.85, x: width / 2, pitch: 1.04)
+        cue(.applause, at: 0.72, intensity: 0.68, x: width / 2)
+        cue(.bell, at: 1.35, intensity: 0.55, x: width / 2, pitch: 1.2)
     }
 }

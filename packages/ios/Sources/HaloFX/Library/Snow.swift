@@ -7,20 +7,30 @@ extension EffectStage {
 
     mutating func snow() {
         script.glyphs = Self.snowGlyphs
-        for _ in 0..<count(95) {
-            let size = range(1.6, 4.6)
-            front(.init(kind: .flake, color: Color(red: 0.96, green: 0.98, blue: 1), origin: CGPoint(x: width * range(-0.05, 1.05), y: height * range(-0.1, 0.5)),
-                        velocity: CGVector(dx: range(-10, 10) * scale, dy: height * range(0.15, 0.24) * (0.7 + size / 4.6 * 0.5)),
-                        delay: range(0, 1.2), life: range(3.2, 3.8), size: size * scale, sway: range(6, 20) * scale,
-                        swayRate: range(0.8, 2.2), phase: range(0, 6.28)))
+        // Quiet winter twilight atmospheric glow at top edge.
+        back(.init(kind: .glow, color: Color(red: 0.68, green: 0.84, blue: 1),
+                   origin: CGPoint(x: width / 2, y: height * 0.08), velocity: .zero, delay: 0.05, life: 4.0, size: 240 * scale))
+        let gust = range(-18, 18) * scale
+        // Three depth layers: distant soft bokeh dots, midground gentle flakes, foreground 6-arm crystalline snowflakes.
+        for index in 0..<count(102) {
+            let layer = index % 3
+            let isCrystal = layer == 2 && index % 6 == 2
+            let size = isCrystal ? range(5.5, 9.5) : (layer == 0 ? range(1.4, 2.6) : range(2.8, 4.6))
+            let fall = height * (layer == 0 ? range(0.11, 0.16) : (layer == 1 ? range(0.16, 0.22) : range(0.21, 0.28)))
+            front(.init(kind: .flake, color: Color(red: 0.94, green: 0.98, blue: 1),
+                        origin: CGPoint(x: width * range(-0.08, 1.08), y: height * range(-0.12, 0.45)),
+                        velocity: CGVector(dx: gust + range(-8, 8) * scale, dy: fall),
+                        delay: range(0, 1.3), life: range(3.2, 3.8), size: size * scale,
+                        twinkle: isCrystal, spin: isCrystal ? range(-1.1, 1.1) : 0,
+                        sway: range(8, 22) * scale, swayRate: range(0.7, 2.0), phase: range(0, 6.28)))
         }
-        for _ in 0..<count(6) {
+        for _ in 0..<count(5) {
             front(.init(kind: .glyph, color: .white, origin: CGPoint(x: width * range(0.08, 0.92), y: -30 * scale),
-                        velocity: CGVector(dx: 0, dy: height * range(0.18, 0.24)), delay: range(0.1, 1.2), life: range(3.2, 3.6),
-                        size: range(22, 34) * scale, trail: 0, sway: range(10, 22) * scale, swayRate: range(0.8, 1.6), phase: range(0, 6.28)))
+                        velocity: CGVector(dx: gust * 0.6, dy: height * range(0.17, 0.23)), delay: range(0.15, 1.2), life: range(3.2, 3.6),
+                        size: range(22, 32) * scale, trail: 0, sway: range(10, 22) * scale, swayRate: range(0.8, 1.6), phase: range(0, 6.28)))
         }
-        cue(.breeze, at: 0, intensity: 0.45, x: width / 2)
-        cue(.chime, at: 0.3, intensity: 0.45, x: width * range(0.3, 0.7))
-        cue(.shimmer, at: 1.6, intensity: 0.35, x: width * range(0.3, 0.7))
+        cue(.breeze, at: 0, intensity: 0.42, x: width / 2)
+        cue(.windChime, at: 0.35, intensity: 0.42, x: width * range(0.3, 0.7), pitch: 1.38)
+        cue(.shimmer, at: 1.75, intensity: 0.32, x: width * range(0.3, 0.7), pitch: 1.25)
     }
 }

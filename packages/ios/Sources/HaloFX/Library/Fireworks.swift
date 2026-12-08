@@ -19,6 +19,8 @@ extension EffectStage {
     enum Shell: CaseIterable { case peony, chrysanthemum, willow, ring, palm, heart, glitter }
 
     mutating func fireworks() {
+        script.backdrop = 0.42
+        script.backdropColor = Color(red: 0.02, green: 0.03, blue: 0.11)
         let base = 4 + Int(random.next() % 3)
         // Normal keeps the default show; subtle has fewer shells, epic one more, closer together, and a bigger finale.
         let shells = switch intensity { case .subtle: max(2, base - 2); case .normal: base; case .epic: base + 1 }
@@ -27,18 +29,18 @@ extension EffectStage {
         var clock = 0.0
         for _ in 0..<shells {
             times.append(clock)
-            clock += range(0.3, 0.5) * spacing
+            clock += range(0.3, 0.48) * spacing
         }
-        let finale = clock + 0.15
+        let finale = clock + 0.18
         let finaleShells = switch intensity { case .subtle: 2; case .normal: 3; case .epic: 4 }
-        for index in 0..<finaleShells { times.append(finale + Double(index) * 0.07) }
+        for index in 0..<finaleShells { times.append(finale + Double(index) * 0.08) }
         var lastShell: Shell?
         for (index, launch) in times.enumerated() {
             var shell = pick(Shell.allCases)
             if shell == lastShell { shell = pick(Shell.allCases) }
             lastShell = shell
             let isFinale = index >= shells
-            launchShell(shell, at: launch, big: isFinale || chance(0.25), finale: isFinale)
+            launchShell(isFinale && index == times.count - 1 ? .willow : shell, at: launch, big: isFinale || chance(0.28), finale: isFinale)
         }
     }
 
@@ -61,11 +63,13 @@ extension EffectStage {
         let colors = pick(Self.shellColors)
         let power = (big ? 1.3 : 1) * range(0.9, 1.1)
         burstShell(shell, at: burst, time: time, colors: colors, power: power)
-        script.light.append(.init(kind: .flash, color: colors[1], origin: burst, velocity: .zero, delay: time, life: 0.32,
-                                  size: 70 * scale * power))
-        script.flashes.append(.init(time: time, color: colors[0], strength: big ? 0.11 : 0.05, life: 0.4))
-        cue(.boom, at: time + 0.04, intensity: big ? 1 : range(0.6, 0.85), x: burst.x)
-        if shell == .glitter || shell == .chrysanthemum || shell == .willow { cue(.crackle, at: time + range(0.45, 0.7), intensity: 0.7, x: burst.x) }
+        script.light.append(.init(kind: .flash, color: colors[1], origin: burst, velocity: .zero, delay: time, life: 0.34,
+                                  size: 76 * scale * power))
+        back(.init(kind: .glow, color: colors[0], origin: burst, velocity: .zero, delay: time, life: 0.9, size: 115 * scale * power))
+        script.flashes.append(.init(time: time, color: colors[0], strength: big ? 0.12 : 0.05, life: 0.4))
+        if finale { shake(at: time + 0.03, amplitude: 3.5, life: 0.28, frequency: 24) }
+        cue(.boom, at: time + 0.04, intensity: big ? 1 : range(0.62, 0.85), x: burst.x, pitch: big ? 0.88 : range(0.95, 1.15))
+        if shell == .glitter || shell == .chrysanthemum || shell == .willow { cue(.crackle, at: time + range(0.42, 0.65), intensity: 0.72, x: burst.x) }
     }
 
     mutating func drips(of rocket: EffectScript.Particle, launch: Double, flight: Double) {

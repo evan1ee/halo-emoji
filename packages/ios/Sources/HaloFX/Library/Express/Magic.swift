@@ -41,7 +41,8 @@ extension EffectStage {
             }
             script.flashes.append(.init(time: time, color: Color(red: 0.85, green: 0.9, blue: 1), strength: 0.55, life: 0.22))
             script.flashes.append(.init(time: time + 0.12, color: Color(red: 0.85, green: 0.9, blue: 1), strength: 0.3, life: 0.15))
-            cue(.zap, at: time, intensity: 0.9, x: start.x)
+            shake(at: time + 0.04, amplitude: index == 0 ? 7.5 : 5.5, life: 0.3, frequency: 28)
+            cue(.zap, at: time, intensity: 0.9, x: start.x, pitch: index == 0 ? 1.0 : 1.12)
             cue(.thunder, at: time + 0.15, intensity: index == 0 ? 0.95 : 0.8, x: end.x)
             for _ in 0..<count(18) {
                 let angle = range(-.pi, 0), speed = range(80, 220) * scale
@@ -69,6 +70,13 @@ extension EffectStage {
                        velocity: CGVector(dx: 0, dy: range(-6, 6) * scale), delay: 0.1 + Double(index) * 0.35, life: range(3.0, 3.6),
                        size: height * range(0.22, 0.32), sway: range(18, 34) * scale, swayRate: range(0.5, 1.1), phase: range(0, 6.28)))
         }
+        // Shimmering vertical northern-light pillars drifting through the curtains.
+        for index in 0..<4 {
+            let x = width * (0.16 + 0.22 * Double(index))
+            back(.init(kind: .beam, color: curtains[index], origin: CGPoint(x: x, y: height * 0.04),
+                       velocity: CGVector(dx: 0, dy: 1), delay: 0.25 + Double(index) * 0.25, life: 3.3,
+                       size: height * 0.55, trail: 0.16, sway: 0.08, swayRate: 0.8, phase: Double(index) * 1.4))
+        }
         for _ in 0..<count(70) {
             light(.init(kind: .spark, color: .white, origin: CGPoint(x: width * unit(), y: height * range(0, 0.8)), velocity: .zero,
                         delay: range(0, 0.8), life: range(3.2, 3.9), size: range(0.6, 1.5) * scale, twinkle: true))
@@ -78,8 +86,7 @@ extension EffectStage {
                         delay: range(0.6, 3.0), life: range(0.7, 1.1), size: range(4, 7) * scale, spin: range(-1, 1), phase: range(0, 6.28)))
         }
         cue(.breeze, at: 0, intensity: 0.45, x: width / 2)
-        cue(.shimmer, at: 0.6, intensity: 0.45, x: width * 0.3)
-        cue(.shimmer, at: 1.9, intensity: 0.4, x: width * 0.7)
-        cue(.chime, at: 1.2, intensity: 0.35, x: width / 2)
+        cue(.harp, at: 0.55, intensity: 0.45, x: width * 0.35, pitch: 0.78)
+        cue(.shimmer, at: 1.85, intensity: 0.42, x: width * 0.68)
     }
 }

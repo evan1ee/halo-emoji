@@ -25,11 +25,15 @@ extension EffectStage {
                 if index == pops - 1, string == strings - 1 {
                     let finale = clock + 0.12
                     for offset in 0..<3 {
-                        let spot = CGPoint(x: point.x + range(-30, 30) * scale, y: point.y + range(-24, 24) * scale)
+                        let spot = CGPoint(x: point.x + range(-32, 32) * scale, y: point.y + range(-24, 24) * scale)
                         pop(at: spot, time: finale + Double(offset) * 0.05, big: true)
                     }
-                    script.flashes.append(.init(time: finale, color: .white, strength: 0.14, life: 0.3))
+                    front(.init(kind: .ring, color: Color(red: 1, green: 0.75, blue: 0.2), origin: point, velocity: .zero,
+                                delay: finale, life: 0.55, size: 140 * scale))
+                    script.flashes.append(.init(time: finale, color: Color(red: 1, green: 0.9, blue: 0.75), strength: 0.16, life: 0.3))
+                    shake(at: finale, amplitude: 6.0, life: 0.32, frequency: 32)
                     cue(.bang, at: finale, intensity: 1, x: point.x)
+                    cue(.crackle, at: finale + 0.22, intensity: 0.65, x: point.x)
                 }
             }
         }
@@ -37,13 +41,17 @@ extension EffectStage {
 
     mutating func pop(at point: CGPoint, time: Double, big: Bool) {
         popParticles(at: point, time: time, big: big)
-        if !big { cue(.pop, at: time, intensity: range(0.55, 0.95), x: point.x) }
+        if !big { cue(.pop, at: time, intensity: range(0.55, 0.95), x: point.x, pitch: range(0.82, 1.32)) }
     }
 
     mutating func popParticles(at point: CGPoint, time: Double, big: Bool) {
         let power = big ? 1.6 : range(0.85, 1.15)
         script.light.append(.init(kind: .flash, color: Color(red: 1, green: 0.92, blue: 0.6), origin: point, velocity: .zero,
-                                  delay: time, life: big ? 0.2 : 0.13, size: 36 * scale * power))
+                                  delay: time, life: big ? 0.22 : 0.13, size: 38 * scale * power))
+        if big {
+            front(.init(kind: .flame, color: Color(red: 1, green: 0.42, blue: 0.14), origin: point,
+                        velocity: CGVector(dx: 0, dy: -30 * scale), delay: time, life: 0.35, size: 20 * scale, phase: range(0, 6.28)))
+        }
         for _ in 0..<count(big ? 22 : 12) {
             let angle = range(0, 2 * .pi)
             let speed = range(120, 260) * scale * power

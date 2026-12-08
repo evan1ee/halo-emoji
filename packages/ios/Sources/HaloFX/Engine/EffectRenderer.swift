@@ -61,6 +61,8 @@ enum EffectRenderer {
         switch particle.kind {
         case .ray: return drawRays(particle, age: age, progress: progress, center: center, in: context)
         case .ribbon: return drawRibbon(particle, age: age, progress: progress, width: width, in: context)
+        case .beam: return drawBeam(particle, age: age, progress: progress, origin: center, in: context)
+        case .arc: return drawArc(particle, age: age, progress: progress, center: center, in: context)
         default: break
         }
         let radius: Double, alpha: Double
@@ -173,10 +175,32 @@ enum EffectRenderer {
                        with: .color(.white.opacity(0.4)))
         case .flake:
             local.opacity = min(1, age / 0.4) * (progress < 0.75 ? 1 : (1 - progress) / 0.25)
-            let flake = circle(.zero, side)
-            local.fill(flake, with: .color(particle.color.opacity(0.92)))
-            // A faint rim keeps white snow visible on a white timeline.
-            local.stroke(flake, with: .color(Color(red: 0.5, green: 0.62, blue: 0.82).opacity(0.55)), lineWidth: 0.8)
+            if particle.twinkle {
+                // Crystalline 6-arm snowflake for foreground depth layer.
+                local.rotate(by: .radians(particle.spin * age + particle.phase))
+                var crystal = Path()
+                for arm in 0..<6 {
+                    let angle = Double(arm) * .pi / 3
+                    let tip = CGPoint(x: cos(angle) * side, y: sin(angle) * side)
+                    crystal.move(to: .zero)
+                    crystal.addLine(to: tip)
+                    let mid = CGPoint(x: cos(angle) * side * 0.58, y: sin(angle) * side * 0.58)
+                    let branchLen = side * 0.32
+                    for branchSide in [-1.0, 1.0] {
+                        let bAngle = angle + branchSide * 0.62
+                        crystal.move(to: mid)
+                        crystal.addLine(to: CGPoint(x: mid.x + cos(bAngle) * branchLen, y: mid.y + sin(bAngle) * branchLen))
+                    }
+                }
+                local.stroke(crystal, with: .color(particle.color.opacity(0.95)),
+                             style: StrokeStyle(lineWidth: max(0.9, side * 0.14), lineCap: .round))
+                local.fill(circle(.zero, side * 0.18), with: .color(.white.opacity(0.9)))
+            } else {
+                let flake = circle(.zero, side)
+                local.fill(flake, with: .color(particle.color.opacity(0.92)))
+                // A faint rim keeps white snow visible on a white timeline.
+                local.stroke(flake, with: .color(Color(red: 0.5, green: 0.62, blue: 0.82).opacity(0.55)), lineWidth: 0.8)
+            }
         case .star:
             let swell = sin(progress * .pi)
             local.opacity = swell
@@ -195,6 +219,9 @@ enum EffectRenderer {
         case .heart: drawHeart(particle, age: age, progress: progress, in: local)
         case .bubble: drawBubble(particle, progress: progress, in: local)
         case .butterfly: drawButterfly(particle, age: age, progress: progress, in: local)
+        case .shard: drawShard(particle, age: age, progress: progress, in: local)
+        case .flame: drawFlame(particle, age: age, progress: progress, in: local)
+        case .note: drawNote(particle, age: age, progress: progress, in: local)
         case .ring:
             let eased = 1 - pow(1 - progress, 3)
             let radius = side * (0.15 + 0.85 * eased)
@@ -253,6 +280,32 @@ enum EffectRenderer {
                 rib.move(to: CGPoint(x: 0, y: -side * 0.85))
                 rib.addLine(to: CGPoint(x: 0, y: side * 1.25))
                 local.stroke(rib, with: .color(.black.opacity(0.22)), lineWidth: max(0.6, side * 0.08))
+                return
+            case 5:
+                // Four-leaf clover: four rounded heart-like leaflets around a tiny stem.
+                for lobe in 0..<4 {
+                    let angle = Double(lobe) * .pi / 2 + .pi / 4
+                    let cx = cos(angle) * side * 0.42, cy = sin(angle) * side * 0.42
+                    local.fill(circle(CGPoint(x: cx, y: cy), side * 0.44), with: .color(particle.color))
+                }
+                var stem = Path()
+                stem.move(to: .zero)
+                stem.addQuadCurve(to: CGPoint(x: side * 0.2, y: side * 1.15), control: CGPoint(x: -side * 0.15, y: side * 0.7))
+                local.stroke(stem, with: .color(particle.color.opacity(0.85)), style: StrokeStyle(lineWidth: max(1, side * 0.14), lineCap: .round))
+                return
+            case 6:
+                // Metallic coin disc with specular rim and inner glint.
+                let disc = circle(.zero, side * 0.78)
+                local.fill(disc, with: .color(particle.color))
+                local.stroke(disc, with: .color(.white.opacity(0.65)), lineWidth: max(0.8, side * 0.12))
+                local.fill(circle(CGPoint(x: -side * 0.2, y: -side * 0.2), side * 0.22), with: .color(.white.opacity(0.55)))
+                return
+            case 7:
+                // Fluttering banknote / envelope rectangle with crisp inner border.
+                let rect = CGRect(x: -side * 1.1, y: -side * 0.62, width: side * 2.2, height: side * 1.24)
+                local.fill(Path(roundedRect: rect, cornerRadius: side * 0.14), with: .color(particle.color))
+                local.stroke(Path(roundedRect: rect.insetBy(dx: side * 0.18, dy: side * 0.16), cornerRadius: side * 0.06),
+                             with: .color(.white.opacity(0.55)), lineWidth: max(0.7, side * 0.08))
                 return
             default: shape = Path(CGRect(x: -side / 2, y: -side * 0.75, width: side, height: side * 1.5))
             }
@@ -375,6 +428,106 @@ enum EffectRenderer {
         context.fill(band, with: .linearGradient(Gradient(colors: [particle.color.opacity(0), particle.color.opacity(alpha),
                                                                    particle.color.opacity(alpha * 0.35), particle.color.opacity(0)]),
                                                  startPoint: CGPoint(x: 0, y: minimum), endPoint: CGPoint(x: 0, y: minimum + depth + wave * 2.8)))
+    }
+
+    /// A directional light cone (spotlight, tractor beam, prism ray, siren sweep).
+    private static func drawBeam(_ particle: EffectScript.Particle, age: Double, progress: Double, origin: CGPoint,
+                                 in context: GraphicsContext) {
+        let alpha = 0.42 * pow(sin(progress * .pi), 0.65)
+        guard alpha > 0.01 else { return }
+        let baseAngle = (particle.velocity.dx == 0 && particle.velocity.dy == 0)
+            ? (particle.sway == 0 ? particle.phase : (.pi / 2))
+            : atan2(particle.velocity.dy, particle.velocity.dx)
+        let angle = baseAngle + particle.spin * age + (particle.sway != 0 ? particle.sway * sin(particle.swayRate * age + particle.phase) : 0)
+        let spread = particle.trail > 0 ? particle.trail : 0.22
+        let length = particle.size
+        let p1 = CGPoint(x: origin.x + cos(angle - spread) * length, y: origin.y + sin(angle - spread) * length)
+        let p2 = CGPoint(x: origin.x + cos(angle + spread) * length, y: origin.y + sin(angle + spread) * length)
+        let tip = CGPoint(x: origin.x + cos(angle) * length, y: origin.y + sin(angle) * length)
+        var cone = Path()
+        cone.move(to: origin)
+        cone.addLine(to: p1)
+        cone.addLine(to: p2)
+        cone.closeSubpath()
+        context.fill(cone, with: .linearGradient(
+            Gradient(colors: [particle.color.opacity(alpha), particle.color.opacity(alpha * 0.45), particle.color.opacity(0)]),
+            startPoint: origin, endPoint: tip
+        ))
+    }
+
+    /// A glowing luminous curved arc (rainbow band, solar eclipse corona, protective shield arc, cosmic halo).
+    private static func drawArc(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint,
+                                in context: GraphicsContext) {
+        let alpha = 0.72 * pow(sin(progress * .pi), 0.75)
+        guard alpha > 0.01 else { return }
+        let radius = particle.size * (0.9 + 0.1 * sin(progress * .pi))
+        let isThicknessRatio = particle.trail > 0 && particle.trail < 0.5
+        let span = isThicknessRatio ? (.pi * 0.85) : (particle.trail > 0 ? particle.trail : .pi)
+        let centerAngle = (isThicknessRatio ? -.pi / 2 : 0) + particle.phase + particle.spin * age
+        let startAngle = centerAngle - span / 2
+        let endAngle = startAngle + span
+        let thickness = max(2, particle.sway > 0 ? particle.sway : (isThicknessRatio ? radius * particle.trail * 0.35 : radius * 0.08))
+        var arc = Path()
+        arc.addArc(center: center, radius: radius, startAngle: .radians(startAngle), endAngle: .radians(endAngle), clockwise: false)
+        context.stroke(arc, with: .color(particle.color.opacity(alpha * 0.35)),
+                       style: StrokeStyle(lineWidth: thickness * 2.2, lineCap: .round))
+        context.stroke(arc, with: .color(particle.color.opacity(alpha)),
+                       style: StrokeStyle(lineWidth: thickness, lineCap: .round))
+    }
+
+    /// A faceted crystalline diamond shard with specular highlight and subtle twinkle.
+    private static func drawShard(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let side = particle.size
+        let glint = particle.twinkle ? (0.65 + 0.35 * sin(age * 14 + particle.phase)) : 1.0
+        local.opacity = min(1, age / 0.16) * (progress < 0.75 ? 1 : (1 - progress) / 0.25) * glint
+        local.rotate(by: .radians(particle.spin * age + particle.phase))
+        var diamond = Path()
+        diamond.move(to: CGPoint(x: 0, y: -side))
+        diamond.addLine(to: CGPoint(x: side * 0.56, y: 0))
+        diamond.addLine(to: CGPoint(x: 0, y: side))
+        diamond.addLine(to: CGPoint(x: -side * 0.56, y: 0))
+        diamond.closeSubpath()
+        local.fill(diamond, with: .linearGradient(
+            Gradient(colors: [.white.opacity(0.9), particle.color, particle.color.opacity(0.65)]),
+            startPoint: CGPoint(x: 0, y: -side), endPoint: CGPoint(x: 0, y: side)
+        ))
+        local.stroke(diamond, with: .color(.white.opacity(0.75)), lineWidth: max(0.7, side * 0.08))
+    }
+
+    /// An organic rising flame teardrop with flickering outer tongue and hot bright core.
+    private static func drawFlame(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let side = particle.size
+        let flicker = 0.88 + 0.16 * sin(age * 19 + particle.phase)
+        let swell = min(1, age / 0.12) * (1 - progress * 0.45)
+        local.opacity = min(1, age / 0.1) * (progress < 0.65 ? 1 : (1 - progress) / 0.35)
+        local.rotate(by: .radians(0.14 * sin(age * 11 + particle.phase)))
+        local.scaleBy(x: swell * (2 - flicker), y: swell * flicker)
+        var tongue = Path()
+        tongue.move(to: CGPoint(x: 0, y: -side * 1.2))
+        tongue.addQuadCurve(to: CGPoint(x: 0, y: side * 0.75), control: CGPoint(x: side * 0.9, y: side * 0.25))
+        tongue.addQuadCurve(to: CGPoint(x: 0, y: -side * 1.2), control: CGPoint(x: -side * 0.9, y: side * 0.25))
+        local.fill(tongue, with: .linearGradient(
+            Gradient(colors: [particle.color.opacity(0.95), Color(red: 1, green: 0.92, blue: 0.45)]),
+            startPoint: CGPoint(x: 0, y: -side), endPoint: CGPoint(x: 0, y: side * 0.6)
+        ))
+        local.fill(circle(CGPoint(x: 0, y: side * 0.15), side * 0.28), with: .color(.white.opacity(0.75)))
+    }
+
+    /// A drawn musical eighth note with oval head, stem, and curved flag.
+    private static func drawNote(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let side = particle.size
+        local.opacity = min(1, age / 0.18) * (progress < 0.75 ? 1 : (1 - progress) / 0.25)
+        local.rotate(by: .radians(0.18 * sin(particle.swayRate * age + particle.phase)))
+        let head = Path(ellipseIn: CGRect(x: -side * 0.45, y: side * 0.1, width: side * 0.62, height: side * 0.44))
+        local.fill(head, with: .color(particle.color))
+        var stem = Path()
+        stem.move(to: CGPoint(x: side * 0.12, y: side * 0.28))
+        stem.addLine(to: CGPoint(x: side * 0.12, y: -side * 0.78))
+        stem.addQuadCurve(to: CGPoint(x: side * 0.56, y: -side * 0.22), control: CGPoint(x: side * 0.62, y: -side * 0.62))
+        local.stroke(stem, with: .color(particle.color), style: StrokeStyle(lineWidth: max(1.4, side * 0.13), lineCap: .round, lineJoin: .round))
     }
 
     // MARK: Element-Formed Text Particles (Style A)

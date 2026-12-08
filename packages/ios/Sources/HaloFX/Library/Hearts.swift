@@ -9,29 +9,37 @@ extension EffectStage {
     mutating func hearts() {
         script.glyphs = pick(Self.heartSets)
         let glyphCount = Double(script.glyphs.count)
-        let beats = [0.22, 0.42, 0.95, 1.15]
-        script.front.append(.init(kind: .glyph, color: .red, origin: CGPoint(x: width / 2, y: height * 0.42), velocity: .zero,
-                                  delay: 0, life: 1.6, size: 120 * scale, trail: 0, beats: beats))
+        let center = CGPoint(x: width / 2, y: height * 0.42)
+        let beats = [0.22, 0.42, 0.98, 1.18]
+        let rose = Color(red: 1, green: 0.34, blue: 0.54)
+        let blush = Color(red: 1, green: 0.65, blue: 0.78)
+
+        // Warm intimate aura blooming behind the beating heart.
+        back(.init(kind: .glow, color: rose, origin: center, velocity: .zero, delay: 0.04, life: 2.3, size: 195 * scale))
+        front(.init(kind: .heart, color: rose, origin: center, velocity: .zero, delay: 0, life: 1.85,
+                    size: 138 * scale, twinkle: true, spin: 0.04, swayRate: 2.2, beats: beats))
         for (index, beat) in beats.enumerated() {
-            cue(.heartbeat, at: beat, intensity: index % 2 == 0 ? 0.9 : 0.6, x: width / 2)
-            guard index % 2 == 0 else { continue }
+            let strong = index % 2 == 0
+            cue(.heartbeat, at: beat, intensity: strong ? 0.92 : 0.62, x: center.x, pitch: strong ? 1.0 : 1.12)
+            guard strong else { continue }
+            front(.init(kind: .ring, color: blush, origin: center, velocity: .zero, delay: beat, life: 0.72, size: 205 * scale))
             let sparks = count(18)
             for spark in 0..<sparks {
                 let angle = Double(spark) / Double(sparks) * 2 * .pi
-                let speed = range(130, 190) * scale
-                script.light.append(.init(kind: .spark, color: Color(red: 1, green: 0.45, blue: 0.6),
-                                          origin: CGPoint(x: width / 2, y: height * 0.42),
+                let speed = range(125, 195) * scale
+                script.light.append(.init(kind: .spark, color: Color(red: 1, green: 0.52, blue: 0.68), origin: center,
                                           velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 2.4,
-                                          delay: beat, life: 0.7, size: 1.6 * scale, trail: 0.08, twinkle: true))
+                                          delay: beat, life: 0.75, size: 1.7 * scale, trail: 0.08, twinkle: true))
             }
         }
-        for _ in 0..<count(30) {
+        // Intimate resolution: gentle floating hearts rising on soft sinusoidal breath.
+        for _ in 0..<count(28) {
             script.front.append(.init(kind: .glyph, color: .red, origin: CGPoint(x: width * range(0.06, 0.94), y: height + 30),
-                                      velocity: CGVector(dx: range(-15, 15) * scale, dy: -(height * range(0.42, 0.62))), gravity: 0,
-                                      drag: 0.35, delay: range(0.5, 1.6), life: range(1.5, 2.1), size: range(22, 44) * scale,
-                                      trail: Double(random.next() % UInt64(glyphCount)), sway: range(10, 26) * scale,
-                                      swayRate: range(2, 4), phase: range(0, 6.28)))
+                                      velocity: CGVector(dx: range(-14, 14) * scale, dy: -(height * range(0.38, 0.58))), gravity: 0,
+                                      drag: 0.35, delay: range(0.55, 1.65), life: range(1.6, 2.2), size: range(22, 42) * scale,
+                                      trail: Double(random.next() % UInt64(glyphCount)), sway: range(10, 24) * scale,
+                                      swayRate: range(1.8, 3.6), phase: range(0, 6.28)))
         }
-        cue(.shimmer, at: 1.0, intensity: 0.45, x: width / 2)
+        cue(.harp, at: 1.28, intensity: 0.42, x: center.x, pitch: 0.92)
     }
 }

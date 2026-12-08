@@ -18,10 +18,11 @@ struct EffectScript: Sendable {
             /// Back layer: drifting smoke, soft coloured glows.
             case smoke, glow
             /// Express shapes. Front: drawn hearts, soap bubbles, butterflies, rain streaks, expanding rings, comic
-            /// bursts. Light: lightning bolts. Back: sun rays, aurora curtains.
-            case heart, bubble, butterfly, drop, ring, burst
+            /// bursts, crystalline shards, organic flames, musical notes. Light: lightning bolts. Back: sun rays, aurora curtains,
+            /// directional light beams, luminous arcs.
+            case heart, bubble, butterfly, drop, ring, burst, shard, flame, note
             case bolt
-            case ray, ribbon
+            case ray, ribbon, beam, arc
         }
         /// Closed-form trajectory model for a particle (defaults to `.ballistic`).
         enum Motion: Sendable, Equatable {
@@ -29,6 +30,10 @@ struct EffectScript: Sendable {
             case orbital(center: CGPoint, startRadius: Double, radialVelocity: Double, angularVelocity: Double)
             case homing(target: CGPoint, arcHeight: Double)
             case bounce(floorY: Double, restitution: Double)
+            case spring(target: CGPoint, stiffness: Double, damping: Double)
+            case figureEight(center: CGPoint, radiusX: Double, radiusY: Double, rate: Double)
+            case bezier(control1: CGPoint, control2: CGPoint, target: CGPoint)
+            case wave(amplitude: Double, frequency: Double)
         }
         var kind: Kind
         var color: Color
@@ -105,6 +110,39 @@ struct EffectScript: Sendable {
                         }
                     }
                 }
+            case let .spring(target, stiffness, damping):
+                let w = max(0.5, stiffness)
+                let z = max(0.5, damping)
+                let decay = exp(-z * age)
+                let factor = 1 - decay * (cos(w * age) + (z / w) * sin(w * age))
+                x = origin.x + (target.x - origin.x) * factor
+                y = origin.y + (target.y - origin.y) * factor
+            case let .figureEight(center, radiusX, radiusY, rate):
+                let theta = phase + rate * age
+                x = center.x + radiusX * sin(theta)
+                y = center.y + radiusY * sin(2 * theta) * 0.5
+            case let .bezier(control1, control2, target):
+                let t = min(1, max(0, age / max(0.001, life)))
+                let mt = 1 - t
+                let mt2 = mt * mt
+                let t2 = t * t
+                x = mt2 * mt * origin.x + 3 * mt2 * t * control1.x + 3 * mt * t2 * control2.x + t2 * t * target.x
+                y = mt2 * mt * origin.y + 3 * mt2 * t * control1.y + 3 * mt * t2 * control2.y + t2 * t * target.y
+            case let .wave(amplitude, frequency):
+                if drag < 0.001 {
+                    x = origin.x + velocity.dx * age
+                    y = origin.y + velocity.dy * age + 0.5 * gravity * age * age
+                } else {
+                    let reach = (1 - exp(-drag * age)) / drag
+                    x = origin.x + velocity.dx * reach
+                    y = origin.y + (velocity.dy - gravity / drag) * reach + gravity / drag * age
+                }
+                let speed = hypot(velocity.dx, velocity.dy)
+                let perpX = speed > 0.001 ? -velocity.dy / speed : 0
+                let perpY = speed > 0.001 ? velocity.dx / speed : 1
+                let offset = amplitude * sin(frequency * age + phase)
+                x += perpX * offset
+                y += perpY * offset
             }
             if sway != 0 { x += sway * sin(swayRate * age + phase) }
             if bob != 0 { y += bob * cos(swayRate * 0.73 * age + phase) }
@@ -138,12 +176,17 @@ struct EffectScript: Sendable {
             /// Express audio cues: thunder, an electric crack, champagne fizz, a clap, a cartoon boing, a brass fanfare,
             /// rain, a music-box lullaby, a glass clink, an alert siren sweep, a snare drumroll, and a retro arcade arpeggio.
             case thunder, zap, fizz, clap, boing, fanfare, rain, lullaby, clink, siren, drumroll, arcade
+            /// Craftsmanship audio cues: resonant bell, harp glissando, water splash, hearth fire, crystalline ice,
+            /// cosmic vortex, crowd applause, bubble pop, delicate sparkle ping, comic honk, digital glitch, temple gong,
+            /// sub-bass drop, and pentatonic wind chimes.
+            case bell, harp, splash, fire, ice, vortex, applause, bubblePop, sparklePing, honk, glitch, gong, bassDrop, windChime
         }
         var time: Double
         var kind: Kind
         var intensity: Double
         var pan: Double
         var variation: UInt64
+        var pitch: Double = 1.0
     }
 
     /// One element particle forming an optional message on screen (`EffectTextFormation`, Style A).
