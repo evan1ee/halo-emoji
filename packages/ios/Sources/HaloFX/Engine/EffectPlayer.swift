@@ -26,6 +26,7 @@ public struct EffectPlayer: View {
     private let haptics: Bool
     private let onFinished: () -> Void
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.effectScreenPassSource) private var screenPasses
     @State private var show: Show?
     @State private var stageSize: StageSize?
     @State private var finished = false
@@ -33,6 +34,7 @@ public struct EffectPlayer: View {
     private struct Show {
         let script: EffectScript
         let start: Date
+        let size: CGSize
     }
 
     /// Rounded container size that keys `.task(id:)` so a show rebuilds if layout settles after an initial transient pass
@@ -75,9 +77,12 @@ public struct EffectPlayer: View {
             .overlay {
                 if let show {
                     TimelineView(.animation) { timeline in
-                        Canvas(rendersAsynchronously: true) { context, size in
-                            EffectRenderer.draw(show.script, at: timeline.date.timeIntervalSince(show.start),
-                                                in: &context, size: size, lightMode: colorScheme == .light)
+                        // Script time: the show's clock through its timeline's remap (identity unless remapped).
+                        let t = show.script.timeline.scriptTime(at: timeline.date.timeIntervalSince(show.start))
+                        EffectPassLayer(passes: show.script.passes, time: t, size: show.size) {
+                            Canvas(rendersAsynchronously: true) { context, size in
+                                EffectRenderer.draw(show.script, at: t, in: &context, size: size, lightMode: colorScheme == .light)
+                            }
                         }
                     }
                 }
@@ -109,13 +114,18 @@ public struct EffectPlayer: View {
     private func run(size: CGSize) async {
         let effect = effect, seed = seed, intensity = intensity, message = message
         let density = ProcessInfo.processInfo.isLowPowerModeEnabled ? 0.55 : 1
-        let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message)
+        // Critical heat plays no show, as with Reduce Motion; otherwise the tier comes from the device and its state.
+        guard let tier = EffectQuality.tier(for: .current) else { finishOnce(); return }
+        let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
+                                      tier: tier)
         #if os(iOS)
         let audio = sound && !Task.isCancelled ? await EffectAudioEngine(script: script) : nil
         let buzz = haptics && !Task.isCancelled ? EffectHapticsEngine(script: script) : nil
         #endif
         if !Task.isCancelled, script.duration > 0 {
-            show = Show(script: script, start: .now)
+            let start = Date.now
+            show = Show(script: script, start: start, size: size)
+            screenPasses?.publish(script, start: start)
             #if os(iOS)
             audio?.play()
             buzz?.play()
@@ -123,6 +133,7 @@ public struct EffectPlayer: View {
             try? await Task.sleep(for: .seconds(script.duration))  // best-effort: a cancelled show just ends
         }
         let cancelled = Task.isCancelled
+        screenPasses?.clear()
         #if os(iOS)
         buzz?.stop()
         if let audio {
@@ -144,7 +155,7 @@ public struct EffectPlayer: View {
 
     /// Builds the script off the main thread (a few hundred particles: well under a frame, but never on the main actor).
     @concurrent nonisolated private static func build(effect: String, seed: UInt64, size: CGSize, intensity: Intensity,
-                                                      density: Double, message: String?) async -> EffectScript {
-        EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message)
+                                                      density: Double, message: String?, tier: EffectTier) async -> EffectScript {
+        EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message, tier: tier)
     }
 }

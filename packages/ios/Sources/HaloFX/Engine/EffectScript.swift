@@ -75,6 +75,8 @@ struct EffectScript: Sendable {
         var bob: Double = 0
         /// Bolts & strokes: the path points in screen coordinates.
         var points: [CGPoint] = []
+        /// Strokes: when it has as many points as `points`, the stroke morphs from `points` to these over its life.
+        var morphTarget: [CGPoint] = []
         /// When true, rotates the drawn shape to face its instantaneous direction of travel (+ `phase` angle offset).
         var orientToPath = false
         var motion: Motion = .ballistic
@@ -526,6 +528,12 @@ struct EffectScript: Sendable {
     var backdropHoldEnd: Double?
     var acousticSpace: AcousticSpace = .outdoor
     var duration: Double = 0
+    /// Named acts, beats and an optional time remap (Choreography).
+    var timeline = EffectTimeline()
+    /// Light & Surface passes, already fitted to `tier`.
+    var passes: [EffectPass] = []
+    /// The quality tier the show was built for.
+    var tier: EffectTier = .high
 
     var particleCount: Int { back.count + light.count + front.count + textParticles.count }
 
@@ -536,11 +544,20 @@ struct EffectScript: Sendable {
     /// the particles (Low Power Mode) without changing the show's timing or sound. When `message` is non-empty, element particles
     /// form the message on screen (Style A); when `message` is nil or empty, the original show is untouched.
     init(effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, density: Double = 1,
-         message: String? = nil) {
+         message: String? = nil, tier: EffectTier = .high) {
         guard let definition = EffectRegistry.definition(effect) else { self.init(); return }
-        var stage = EffectStage(seed: seed, size: size, intensity: intensity)
+        var stage = EffectStage(seed: seed, size: size, intensity: intensity, tier: tier)
         definition.compose(&stage)
-        self = stage.script
+        self.init(composed: stage.script, effect: effect, seed: seed, size: size, intensity: intensity, density: density,
+                  message: message, tier: tier)
+    }
+
+    /// Finishes a composed script: sorts cues, fits lives into the show, thins for Low Power, forms the message, fits passes
+    /// to the tier and measures the duration. Shared by registry effects and test-only recipe books.
+    init(composed: EffectScript, effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal,
+         density: Double = 1, message: String? = nil, tier: EffectTier = .high) {
+        self = composed
+        fitPasses(to: tier)
         cues.sort { $0.time < $1.time }
         haptics.sort { $0.time < $1.time }
         // Nothing outlives the show: a late particle just fades a little sooner.
@@ -583,7 +600,10 @@ struct EffectScript: Sendable {
         let ends = (back + light + front).map { $0.delay + $0.life } + textEnds + flashes.map { $0.time + $0.life }
             + shakes.map { $0.time + $0.life } + vignettes.map { $0.time + $0.life }
             + cues.map { $0.time + 0.6 } + haptics.map { $0.time + $0.duration }
-        duration = min(ends.max() ?? 0, EffectPlayer.maximumDuration)
+        let passEnds = passes.map { min($0.end, EffectPlayer.maximumDuration) }
+        duration = min((ends + passEnds).max() ?? 0, EffectPlayer.maximumDuration)
+        // A remapped show runs for its remap's length in show time (slow motion lasts longer, within the cap).
+        if let remapped = timeline.remappedDuration { duration = min(max(remapped, 0), EffectPlayer.maximumDuration) }
     }
 }
 

@@ -26,8 +26,21 @@ struct EffectRecipe: Decodable, Sendable {
     let cues: [Cue]
     var motifs: [Motif]?
     let haptics: [Haptic]
+    /// Recipe format version: absent means 1. Version 2 adds the cinematic keys below; the book refuses newer versions.
+    var schema: Int?
+    /// Choreography: named acts and beats, and an optional time remap.
+    var timeline: EffectTimelineSpec?
     /// Field & Flow blocks (`FlowFieldModule`): particles carried by a flow field, baked at build time.
     var fields: [FlowFieldModule.Block]?
+    /// Shape & Growth blocks (`ShapeGrowthModule`).
+    var shapes: [ShapeGrowthModule.Block]?
+    /// Environment blocks (`EnvironmentModule`).
+    var environment: [EnvironmentModule.Block]?
+    /// Light & Surface passes.
+    var passes: [EffectPassSpec]?
+
+    /// The newest recipe format this interpreter plays.
+    static let supportedSchema = 2
 
     struct Backdrop: Decodable, Sendable {
         let opacity: Double
@@ -240,6 +253,33 @@ struct EffectRecipe: Decodable, Sendable {
             for a in block.attractors ?? [] where a.at.count != 2 { found.append("\(name) attractor needs `at`") }  // l10n:exempt: recipe diagnostic for tests
             if let wind = block.wind, wind.count != 2 { found.append("\(name) wind needs 2 numbers") }  // l10n:exempt: recipe diagnostic for tests
         }
+        let cinematic = timeline != nil || shapes != nil || environment != nil || passes != nil
+        if let schema, schema > Self.supportedSchema { found.append("schema \(schema) is newer than \(Self.supportedSchema)") }  // l10n:exempt: recipe diagnostic for tests
+        if cinematic, (schema ?? 1) < 2 { found.append("cinematic keys need schema 2") }  // l10n:exempt: recipe diagnostic for tests
+        let line = timeline?.timeline ?? EffectTimeline()
+        var named = Set((shapes ?? []).compactMap(\.name))
+        named.formUnion((passes ?? []).compactMap(\.name))
+        func check(_ ref: EffectTimeRef?, _ what: String) {
+            for label in ref.map(line.unknownLabels) ?? [] { found.append("\(what) names unknown \(label)") }  // l10n:exempt: recipe diagnostic for tests
+        }
+        for (index, shape) in (shapes ?? []).enumerated() {
+            check(shape.delay, "shape \(index)")
+            check(shape.release, "shape \(index)")
+            for label in shape.size?.problems(line, named: named) ?? [] { found.append("shape \(index) names unknown \(label)") }  // l10n:exempt: recipe diagnostic for tests
+            if shape.shape == .morph, (shape.points?.count ?? 0) < 2 || (shape.target?.count ?? 0) < 2 {
+                found.append("shape \(index) morph needs points and target")  // l10n:exempt: recipe diagnostic for tests
+            }
+        }
+        for (index, pass) in (passes ?? []).enumerated() {
+            check(pass.start, "pass \(index)")
+            check(pass.end, "pass \(index)")
+            for param in [pass.radius, pass.strength].compactMap({ $0 }) {
+                for label in param.problems(line, named: named) { found.append("pass \(index) names unknown \(label)") }  // l10n:exempt: recipe diagnostic for tests
+            }
+        }
+        for (index, block) in (environment ?? []).enumerated() where block.kind == .accumulate && block.layer == nil {
+            found.append("environment \(index) accumulate needs a layer")  // l10n:exempt: recipe diagnostic for tests
+        }
         for cue in cues where Self.cueKinds[cue.kind] == nil { found.append("cue \(cue.kind)") }
         for motif in motifs ?? [] where Self.cueKinds[motif.kind] == nil { found.append("motif \(motif.kind)") }
         for haptic in haptics where Self.hapticKinds[haptic.kind] == nil { found.append("haptic \(haptic.kind)") }
@@ -321,9 +361,13 @@ extension EffectStage {
         }
         for wash in recipe.vignettes ?? [] { vignette(at: wash.t, color: wash.color.color, strength: wash.strength, life: wash.life) }
         for wash in recipe.flashes ?? [] { flash(at: wash.t, color: wash.color.color, strength: wash.strength, life: wash.life) }
+        if let timeline = recipe.timeline { script.timeline = timeline.timeline }
         for layer in recipe.layers { perform(layer: layer) }
-        // Capability modules run after the plain layers, so adding one never shifts an existing layer's random draws.
+        // Capability modules run after the plain layers, in a fixed order, so adding one never shifts an earlier draw.
         for block in recipe.fields ?? [] { compose(FlowFieldModule.self, block) }
+        for block in recipe.shapes ?? [] { compose(ShapeGrowthModule.self, block) }
+        for block in recipe.environment ?? [] { compose(EnvironmentModule.self, block) }
+        for (index, spec) in (recipe.passes ?? []).enumerated() { pass(spec, index: index) }
         for shake in recipe.shakes ?? [] { self.shake(at: shake.t, amplitude: shake.amplitude, life: shake.life) }
         for cue in recipe.cues {
             guard let kind = EffectRecipe.cueKinds[cue.kind] else { continue }

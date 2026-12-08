@@ -21,8 +21,8 @@ extension EffectStage {
     /// Composes `block` with module `M` after checking its declared cost against the budget. Over budget is a programming or
     /// authoring error, so it is reported and the block is skipped rather than shipping a show that drops frames.
     @discardableResult
-    mutating func compose<M: EffectCapabilityModule>(_ module: M.Type, _ block: M.Block, budget: EffectBudget = .standard) -> [EffectBudget.Violation] {
-        let violations = budget.violations(of: M.cost(block, on: self))
+    mutating func compose<M: EffectCapabilityModule>(_ module: M.Type, _ block: M.Block, budget: EffectBudget? = nil) -> [EffectBudget.Violation] {
+        let violations = (budget ?? tier.budget).violations(of: M.cost(block, on: self))
         guard violations.isEmpty else { return violations }
         M.compose(block, on: &self)
         return []

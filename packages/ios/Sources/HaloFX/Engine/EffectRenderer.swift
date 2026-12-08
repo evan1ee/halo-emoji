@@ -1139,7 +1139,12 @@ enum EffectRenderer {
 
     /// A glowing calligraphic trim-path (`points` drawn progressively from 0 to 1, optionally trailing as a luminous segment).
     private static func drawStroke(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
-        let pts = particle.points
+        var pts = particle.points
+        if particle.morphTarget.count == pts.count, !pts.isEmpty {
+            // Shape & Growth morph: ease from the first shape to the second across the stroke's life.
+            let u = progress < 0.5 ? 4 * progress * progress * progress : 1 - pow(-2 * progress + 2, 3) / 2
+            pts = zip(pts, particle.morphTarget).map { a, b in CGPoint(x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u) }
+        }
         guard pts.count >= 2 else { return }
         let alpha = min(1, age / 0.1) * (progress < 0.78 ? 1 : (1 - progress) / 0.22)
         guard alpha > 0.005 else { return }

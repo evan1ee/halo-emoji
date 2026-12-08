@@ -31,6 +31,15 @@ enum FlowFieldModule: EffectCapabilityModule {
         var step: Double?
     }
 
+    /// The field on its own, for other modules that carry their particles with it (fragments, accumulation).
+    struct Forces: Sendable, Decodable {
+        var curl: Curl?
+        var vortices: [Vortex]?
+        var attractors: [Attractor]?
+        var wind: [Double]?
+        var coupling: Double?
+    }
+
     struct Curl: Sendable, Decodable {
         /// Size of a swirl, design points.
         let scale: Double
@@ -96,9 +105,14 @@ enum FlowFieldModule: EffectCapabilityModule {
         var seed: UInt64
 
         init(_ block: Block, stage: EffectStage, seed: UInt64) {
+            self.init(Forces(curl: block.curl, vortices: block.vortices, attractors: block.attractors, wind: block.wind,
+                             coupling: block.coupling), stage: stage, seed: seed)
+        }
+
+        init(_ forces: Forces, stage: EffectStage, seed: UInt64) {
             let s = stage.scale
             self.seed = seed
-            if let curl = block.curl {
+            if let curl = forces.curl {
                 curlScale = max(1, curl.scale * s)
                 curlStrength = curl.strength * s
                 evolve = curl.evolve ?? 0.3
@@ -106,10 +120,10 @@ enum FlowFieldModule: EffectCapabilityModule {
             func point(_ at: [Double]) -> CGPoint {
                 at.count == 2 ? CGPoint(x: stage.width * at[0], y: stage.height * at[1]) : CGPoint(x: stage.width / 2, y: stage.height / 2)
             }
-            vortices = (block.vortices ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s), $0.inflow ?? 0) }
-            attractors = (block.attractors ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s)) }
-            if let w = block.wind, w.count == 2 { wind = CGVector(dx: w[0] * s, dy: w[1] * s) }
-            coupling = max(0, block.coupling ?? 3)
+            vortices = (forces.vortices ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s), $0.inflow ?? 0) }
+            attractors = (forces.attractors ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s)) }
+            if let w = forces.wind, w.count == 2 { wind = CGVector(dx: w[0] * s, dy: w[1] * s) }
+            coupling = max(0, forces.coupling ?? 3)
         }
 
         /// Field velocity at `p` and time `t` (screen points per second).
@@ -118,8 +132,8 @@ enum FlowFieldModule: EffectCapabilityModule {
             if curlStrength != 0 {
                 // Curl of a scalar potential ψ: (∂ψ/∂y, −∂ψ/∂x). Divergence-free, so particles swirl without bunching.
                 let x = p.x / curlScale, y = p.y / curlScale, z = t * evolve, e = 0.01
-                let dpdy = (Self.noise(x, y + e, z, seed) - Self.noise(x, y - e, z, seed)) / (2 * e)
-                let dpdx = (Self.noise(x + e, y, z, seed) - Self.noise(x - e, y, z, seed)) / (2 * e)
+                let dpdy = (EffectNoise.value(x, y + e, z, seed) - EffectNoise.value(x, y - e, z, seed)) / (2 * e)
+                let dpdx = (EffectNoise.value(x + e, y, z, seed) - EffectNoise.value(x - e, y, z, seed)) / (2 * e)
                 // Value-noise gradients peak near 1.9 per cell; normalise so `strength` is the typical speed.
                 v.dx += dpdy * curlStrength * 0.55
                 v.dy -= dpdx * curlStrength * 0.55
@@ -172,31 +186,6 @@ enum FlowFieldModule: EffectCapabilityModule {
             var baked = particle
             baked.motion = .track(ParticleTrack(step: step, points: points))
             return baked
-        }
-
-        // MARK: Noise
-
-        /// Smooth 3-D value noise in about [−1, 1]: hashed lattice values, quintic fade. Pure, so iOS and Web agree.
-        static func noise(_ x: Double, _ y: Double, _ z: Double, _ seed: UInt64) -> Double {
-            let xi = floor(x), yi = floor(y), zi = floor(z)
-            let fx = x - xi, fy = y - yi, fz = z - zi
-            func fade(_ t: Double) -> Double { t * t * t * (t * (t * 6 - 15) + 10) }
-            let u = fade(fx), v = fade(fy), w = fade(fz)
-            func lattice(_ i: Double, _ j: Double, _ k: Double) -> Double {
-                var h = seed ^ UInt64(bitPattern: Int64(i)) &* 0x9E37_79B9_7F4A_7C15
-                h ^= UInt64(bitPattern: Int64(j)) &* 0xC2B2_AE3D_27D4_EB4F
-                h ^= UInt64(bitPattern: Int64(k)) &* 0x1656_67B1_9E37_79F9
-                h = (h ^ (h >> 30)) &* 0xBF58_476D_1CE4_E5B9
-                h = (h ^ (h >> 27)) &* 0x94D0_49BB_1331_11EB
-                h ^= h >> 31
-                return Double(h >> 11) / Double(UInt64(1) << 52) - 1
-            }
-            func mix(_ a: Double, _ b: Double, _ t: Double) -> Double { a + (b - a) * t }
-            let x00 = mix(lattice(xi, yi, zi), lattice(xi + 1, yi, zi), u)
-            let x10 = mix(lattice(xi, yi + 1, zi), lattice(xi + 1, yi + 1, zi), u)
-            let x01 = mix(lattice(xi, yi, zi + 1), lattice(xi + 1, yi, zi + 1), u)
-            let x11 = mix(lattice(xi, yi + 1, zi + 1), lattice(xi + 1, yi + 1, zi + 1), u)
-            return mix(mix(x00, x10, v), mix(x01, x11, v), w)
         }
     }
 }

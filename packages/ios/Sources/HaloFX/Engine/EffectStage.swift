@@ -15,8 +15,13 @@ struct EffectStage {
     /// Points per "design point": motion is designed for a 390-point-wide phone and scales with the screen.
     let scale: Double
     let intensity: EffectPlayer.Intensity
+    /// The quality tier being built for: modules size their output and budgets to it.
+    let tier: EffectTier
+    /// Curves registered by name (a ring's radius) for later blocks to `ref`.
+    var namedCurves: [String: EffectCurve] = [:]
 
-    init(seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal) {
+    init(seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, tier: EffectTier = .high) {
+        self.tier = tier
         random = SplitMix(seed: seed)
         width = max(size.width, 1)
         height = max(size.height, 1)
