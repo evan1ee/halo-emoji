@@ -96,6 +96,38 @@ cd halo-extract && git filter-repo \
 
 The web extraction (M3) follows the same pattern for `web/src/features/effects` into `packages/web/core/src/legacy/`.
 
+### 4.1 The core boundary, measured (M1)
+
+Typechecking the plan, stage, registry, recipe interpreter, variation, interaction, modules and all of `Library/` on
+Linux (Swift 6.2.3, `SwiftUI` replaced by Foundation and a colour stub) leaves exactly these platform dependencies. Each
+is a refactor gated by identical golden plans (`spec/conformance/golden_plans_v1.json`, recorded
+on the iOS Simulator from the unrefactored engine):
+
+| # | Dependency | Where | Refactor |
+|---|---|---|---|
+| 1 | `SwiftUI.Color` in the plan (D1) | `EffectScript`, `Library/**` (≈ 680 literals, ≈ 70 system colours) | Portable RGBA type; system colours stay named (they resolve per platform and theme) |
+| 2 | Plan decisions read resolved colours (`isMetallic`, `isWarmEmber` through `EffectAdvanced.components`; variation `tint` through `Color.Resolved`) | `EffectAdvanced.swift`, `EffectVariation.swift` | The RGBA type reproduces Apple's resolution bit for bit (`Color.Resolved` is `Float`); reference: `spec/conformance/apple_color_resolution.json` |
+| 3 | `EffectPlayer.Intensity` lives in the SwiftUI view | `EffectStage`, `EffectTextFormation` | Move to the core; the view keeps a typealias for source compatibility |
+| 4 | `CGVector` (absent from swift-corelibs-foundation) | `EffectScript.Particle.velocity`, modules | Portable vector type with `dx`, `dy` |
+| 5 | `EffectDeviceFacts.current` reads `ProcessInfo` and Metal | `EffectQuality.swift` | Facts and tier policy stay in the core; `current` moves to the runtime |
+| 6 | `fitPasses` reads whether the metallib ships (a default argument) | `LightSurfaceModule.swift` | An explicit input of the plan, like the tier; the runtime passes the real value |
+| 7 | Glyph rasterising with CoreText / CoreGraphics | `EffectTextFormation.samplePoints` | Injected `GlyphRasterizer` (message → 8-bit grey bitmap); sampling, stride and the seeded shuffle stay in the core |
+| 8 | Drawing code mixed with plan helpers | `EffectAdvanced.swift` | Split: plan helpers (`assignSheetMaterials`, `fallingPlate`, ember tests) to the core, drawing to `HaloFXVisual` |
+| 9 | The recipe book loads `EffectRecipes.json` through `Bundle.module` | `EffectRecipe.swift` (`EffectRecipeBook`) | None expected: SwiftPM resources and `Bundle.module` work in swift-corelibs-foundation, so the JSON moves with the core target |
+
+Nothing else in those files, or in the 128 choreographies, depends on an Apple framework.
+
+Status (each gated by the golden plans on macOS CI):
+
+- **Implemented:**
+  - 3: `EffectIntensity` in `packages/ios/Sources/HaloFX/Engine/EffectValues.swift`; `EffectPlayer.Intensity` is a typealias.
+  - 4: `EffectVector` in the same file; the renderer and GPU code keep `CGVector`.
+  - 5: `current` in `packages/ios/Sources/HaloFX/GPU/EffectDeviceFacts+Current.swift`.
+  - 6: `EffectScript(shadersAvailable:)`, default `true`; `ExperienceSession` passes `EffectShaders.isAvailable`.
+  - 7: `GlyphRasterizer` in `packages/ios/Sources/HaloFX/Engine/GlyphRasterizer.swift`; the CoreText implementation is
+    `CoreTextGlyphRasterizer.swift` beside it. `EffectScript(glyphs:)` without a rasterizer forms no message.
+- **Specified:** 1, 2 and 8 (the D1 colour type, next); 9 is checked when the core target first builds on Linux.
+
 ## 5. Package layout and consumption
 
 | Ecosystem | Layout | Versioning | Consumer |

@@ -26,7 +26,7 @@ extension EffectStage {
             let angle = -.pi / 2 + range(-0.42, 0.42)
             let speed = range(0.75, 1.2) * height
             front(.init(kind: .confetti, color: pick(Self.goldPalette), origin: mouth,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         gravity: height * 1.25, drag: 0.9, delay: pop + range(0, 0.4), life: range(1.6, 2.2),
                         size: range(4, 8) * scale, trail: idx % 5 == 0 ? 10 : 1, spin: range(-2, 2), flip: range(0.8, 1.6),
                         phase: range(0, 6.28)))
@@ -35,7 +35,7 @@ extension EffectStage {
         for _ in 0..<count(48) {
             let size = range(2.8, 8.5) * scale
             front(.init(kind: .bubble, color: Color(red: 0.94, green: 0.72, blue: 0.22), origin: CGPoint(x: width * range(0.08, 0.92), y: height + size),
-                        velocity: CGVector(dx: 0, dy: -height * range(0.28, 0.48)), delay: pop + range(0.16, 2.1), life: range(1.5, 2.3),
+                        velocity: EffectVector(dx: 0, dy: -height * range(0.28, 0.48)), delay: pop + range(0.16, 2.1), life: range(1.5, 2.3),
                         size: size, sway: range(3, 9) * scale, swayRate: range(3.5, 6.5), phase: range(0, 6.28)))
         }
         cue(.fizz, at: pop + 0.14, intensity: 0.72, x: width / 2, pitch: 1.08)
@@ -71,7 +71,7 @@ extension EffectStage {
         vignette(at: 0.2, color: Self.goldPalette[0], strength: 0.22, life: 3.6)
         for xFrac in [0.2, 0.5, 0.8] {
             back(.init(kind: .beam, color: Self.goldPalette[2], origin: CGPoint(x: width * xFrac, y: -20 * scale),
-                       velocity: CGVector(dx: 0.18, dy: 1), delay: range(0, 0.35), life: 3.8,
+                       velocity: EffectVector(dx: 0.18, dy: 1), delay: range(0, 0.35), life: 3.8,
                        size: height * 1.18, trail: 0.15, sway: 0.06, swayRate: 0.85, phase: range(0, 6.28)))
         }
         // Two-wave golden downpour: gentle start -> lush shimmering swell (zero bokeh bubbles).
@@ -80,20 +80,20 @@ extension EffectStage {
             let speed = height * range(0.75, 1.15)
             front(.init(kind: .drop, color: pick(Self.goldPalette).opacity(0.92),
                         origin: CGPoint(x: width * range(0, 1), y: -height * range(0.02, 0.3)),
-                        velocity: CGVector(dx: range(-8, 8) * scale, dy: speed),
+                        velocity: EffectVector(dx: range(-8, 8) * scale, dy: speed),
                         delay: wave2 ? range(0.95, 2.55) : range(0, 0.95), life: range(1.15, 1.55),
                         size: range(1.2, 2.5) * scale, trail: range(0.06, 0.13)))
         }
         for index in 0..<count(62) {
             front(.init(kind: .confetti, color: pick(Self.goldPalette), origin: CGPoint(x: width * range(0, 1), y: height * range(-0.1, 0.4)),
-                        velocity: CGVector(dx: range(-10, 10) * scale, dy: height * range(0.15, 0.26)), delay: range(0, 1.9),
+                        velocity: EffectVector(dx: range(-10, 10) * scale, dy: height * range(0.15, 0.26)), delay: range(0, 1.9),
                         life: range(2.4, 3.1), size: range(3.8, 6.6) * scale, trail: index % 2 == 0 ? 6 : 10,
                         spin: range(-4, 4), flip: range(1, 3), sway: range(6, 14) * scale, swayRate: range(1.5, 3),
                         phase: range(0, 6.28)))
         }
         for _ in 0..<count(28) {
             light(.init(kind: .star, color: pick(Self.goldPalette), origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.05, 0.9)),
-                        velocity: CGVector(dx: 0, dy: range(10, 30) * scale), delay: range(0.2, 3.0), life: range(0.5, 0.9),
+                        velocity: EffectVector(dx: 0, dy: range(10, 30) * scale), delay: range(0.2, 3.0), life: range(0.5, 0.9),
                         size: range(4, 9.5) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
         }
         // Metallic glistening gold percussion (clink + sparklePing + crystalChoir — distinct from water rain).
@@ -123,7 +123,7 @@ extension EffectStage {
         for side in [-1.0, 1.0] {
             back(.init(kind: .beam, color: Self.goldPalette[2],
                        origin: CGPoint(x: side < 0 ? 0 : width, y: height * 0.96),
-                       velocity: CGVector(dx: -side * 0.42, dy: -1), delay: 0.12, life: 3.1,
+                       velocity: EffectVector(dx: -side * 0.42, dy: -1), delay: 0.12, life: 3.1,
                        size: height * 1.1, trail: 0.14, sway: 0.04, swayRate: 1.2, phase: side))
         }
         back(.init(kind: .ray, color: Self.goldPalette[0], origin: center, velocity: .zero, delay: 0.26, life: 3.0, size: 340 * scale,
@@ -143,7 +143,7 @@ extension EffectStage {
             for _ in 0..<count(60) {
                 let angle = -.pi / 2 + (corner == 0 ? 1 : -1) * range(0.15, 0.6)
                 let speed = range(0.7, 1.05) * height
-                confetti(at: origin, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), time: finale + range(0, 0.15),
+                confetti(at: origin, velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), time: finale + range(0, 0.15),
                          palette: Self.goldPalette + [.white], gravity: height * 0.55, drag: 1.8)
             }
         }

@@ -124,7 +124,7 @@ enum ShapeGrowthModule: EffectCapabilityModule {
             let c = point(block.at, centre)
             let r = (block.radius ?? 60) * s
             let cells = min(max(block.cells ?? 32, 1), 400)
-            let sweep = block.sweep.flatMap { $0.count == 2 ? CGVector(dx: $0[0], dy: $0[1]) : nil } ?? CGVector(dx: 1, dy: 0)
+            let sweep = block.sweep.flatMap { $0.count == 2 ? EffectVector(dx: $0[0], dy: $0[1]) : nil } ?? EffectVector(dx: 1, dy: 0)
             let sweepLength = max(1e-6, hypot(sweep.dx, sweep.dy))
             let release = block.release.map { stage.time($0) } ?? delay
             let span = block.releaseSpan ?? 0.6
@@ -134,10 +134,10 @@ enum ShapeGrowthModule: EffectCapabilityModule {
             let sites = EffectDistribution.disc(count: cells, center: c, radius: r, unit: unit)
             for (k, site) in sites.enumerated() {
                 let along = ((site.x - c.x) * sweep.dx + (site.y - c.y) * sweep.dy) / (sweepLength * r)  // −1…1
-                let outward = CGVector(dx: (site.x - c.x) / max(r, 1), dy: (site.y - c.y) / max(r, 1))
+                let outward = EffectVector(dx: (site.x - c.x) / max(r, 1), dy: (site.y - c.y) / max(r, 1))
                 var particle = EffectScript.Particle(
                     kind: .shard, color: colors.isEmpty ? color : colors[k % colors.count], origin: site,
-                    velocity: CGVector(dx: outward.dx * 40 * s + sweep.dx / sweepLength * 30 * s, dy: outward.dy * 40 * s),
+                    velocity: EffectVector(dx: outward.dx * 40 * s + sweep.dx / sweepLength * 30 * s, dy: outward.dy * 40 * s),
                     drag: 0.8, delay: release + (along + 1) / 2 * span, life: life, size: cellSize * 0.9, spin: (unit() - 0.5) * 6,
                     phase: unit() * 6.28)
                 if let field { particle = field.bake(particle, step: 1.0 / 30) }

@@ -37,7 +37,7 @@ extension EffectStage {
             let fall = height * (layer == 0 ? range(0.11, 0.17) : (layer == 1 ? range(0.16, 0.23) : range(0.21, 0.29)))
             let origin = CGPoint(x: width * range(-0.18, 1.18) - wind * (gust2 ? 1.1 : 0.78), y: height * range(-0.14, 0.36))
             let petal = EffectScript.Particle(kind: .confetti, color: pick(Self.blossomColors), origin: origin,
-                                              velocity: CGVector(dx: wind * (gust2 ? 1.28 : 0.92) + range(-18, 18) * scale, dy: fall),
+                                              velocity: EffectVector(dx: wind * (gust2 ? 1.28 : 0.92) + range(-18, 18) * scale, dy: fall),
                                               delay: gust2 ? range(1.05, 1.85) : range(0, 1.05),
                                               life: range(2.5, 3.1), size: size, trail: 11, spin: range(-3.2, 3.2), flip: range(0.8, 1.9),
                                               sway: range(8, 20) * scale, swayRate: range(1.3, 2.7), phase: range(0, 6.28),

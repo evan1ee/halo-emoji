@@ -406,13 +406,13 @@ extension EffectStage {
         for index in 0..<total {
             let s = sample(layer)
             var origin: CGPoint
-            var velocity: CGVector
+            var velocity: EffectVector
             if layer.at != nil {
                 origin = CGPoint(x: at.x + s.x * scale, y: at.y + s.y * scale)
-                velocity = CGVector(dx: cos(s.angle) * s.speed * scale, dy: sin(s.angle) * s.speed * scale)
+                velocity = EffectVector(dx: cos(s.angle) * s.speed * scale, dy: sin(s.angle) * s.speed * scale)
             } else {
                 origin = CGPoint(x: width * s.x, y: height * s.y)
-                velocity = CGVector(dx: s.vx * scale, dy: s.vy * scale)
+                velocity = EffectVector(dx: s.vx * scale, dy: s.vy * scale)
             }
             var particle = EffectScript.Particle(
                 kind: kind, color: layer.colors[s.color].color, origin: origin, velocity: velocity,

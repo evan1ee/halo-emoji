@@ -182,27 +182,27 @@ struct EffectScriptTests {
     @Test("element-formed text: nil or blank leaves the original show untouched; text forms deterministic particles for every effect")
     func elementFormedText() {
         let original = EffectScript(effect: "fireworks", seed: 7, size: Self.phone)
-        let blank = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "   ")
+        let blank = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "   ", glyphs: CoreTextGlyphRasterizer())
         #expect(blank.textParticles.isEmpty)
         #expect(hash(original) == hash(blank))
 
-        let withEnglish = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR")
-        let repeatEnglish = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR")
+        let withEnglish = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
+        let repeatEnglish = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
         #expect(!withEnglish.textParticles.isEmpty)
         #expect(withEnglish.textParticles.count == repeatEnglish.textParticles.count)
         #expect(withEnglish.duration <= EffectPlayer.maximumDuration)
         #expect(withEnglish.textAdditive)
 
-        let withCJK = EffectScript(effect: "balloons", seed: 7, size: Self.phone, message: "新年快乐")
+        let withCJK = EffectScript(effect: "balloons", seed: 7, size: Self.phone, message: "新年快乐", glyphs: CoreTextGlyphRasterizer())
         #expect(!withCJK.textParticles.isEmpty)
         #expect(!withCJK.textAdditive)
         #expect(withCJK.duration <= EffectPlayer.maximumDuration)
 
-        let thin = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, density: 0.55, message: "HAPPY NEW YEAR")
+        let thin = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, density: 0.55, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
         #expect(!thin.textParticles.isEmpty && thin.textParticles.count < withEnglish.textParticles.count)
 
         for effect in Self.effects {
-            let show = EffectScript(effect: effect, seed: 3, size: Self.phone, message: "HALO")
+            let show = EffectScript(effect: effect, seed: 3, size: Self.phone, message: "HALO", glyphs: CoreTextGlyphRasterizer())
             #expect(!show.textParticles.isEmpty, "\(effect) forms text particles")
             #expect(show.duration <= EffectPlayer.maximumDuration)
         }
@@ -217,7 +217,8 @@ struct EffectScriptTests {
             shape: .spark,
             seed: 1,
             intensity: .normal,
-            density: 1
+            density: 1,
+            glyphs: CoreTextGlyphRasterizer()
         )
         #expect(points.count > 20)
         let minY = points.map(\.y).min() ?? 0
@@ -289,7 +290,7 @@ struct EffectScriptTests {
             "fired_up", "spooky_bats", "snow", "balloons", "butterflies",
         ]
         for effect in sampleEffects {
-            let script = EffectScript(effect: effect, seed: 7, size: Self.phone, message: "HALO")
+            let script = EffectScript(effect: effect, seed: 7, size: Self.phone, message: "HALO", glyphs: CoreTextGlyphRasterizer())
             #expect(!script.textParticles.isEmpty, "\(effect) particles")
             for t in [0.35, 0.75, 1.8, 3.6, 4.2] {
                 for particle in script.textParticles {

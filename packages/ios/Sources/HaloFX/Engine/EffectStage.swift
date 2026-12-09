@@ -87,7 +87,7 @@ struct EffectStage {
     }
 
     /// One piece of fluttery blossom petal (`trail: 3`).
-    mutating func petal(at origin: CGPoint, velocity: CGVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
+    mutating func petal(at origin: CGPoint, velocity: EffectVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
         front(.init(kind: .confetti, color: pick(palette), origin: origin, velocity: velocity, gravity: gravity, drag: drag,
                     delay: time, life: range(2.3, 3.2), size: range(6, 10) * scale, trail: 3,
                     spin: range(-4.5, 4.5), flip: range(1.0, 2.6), sway: range(10, 26) * scale, swayRate: range(1.8, 3.8),
@@ -122,7 +122,7 @@ struct EffectStage {
     }
 
     /// One piece of paper (or a petal, `shape` 3) that tumbles and flutters as it falls.
-    mutating func confetti(at origin: CGPoint, velocity: CGVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
+    mutating func confetti(at origin: CGPoint, velocity: EffectVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
         let shape = Double(random.next() % 6 == 0 ? 2 : random.next() % 4 == 0 ? 1 : 0)
         front(.init(kind: .confetti, color: pick(palette), origin: origin, velocity: velocity, gravity: gravity, drag: drag,
                     delay: time, life: range(2.4, 3.1), size: range(5, 8) * scale, trail: shape,

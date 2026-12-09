@@ -66,7 +66,7 @@ extension EffectStage {
         for _ in 0..<count(78) {
             front(.init(kind: .confetti, color: pick([night[0], night[2], .white]),
                         origin: CGPoint(x: width * range(-0.10, 0.72), y: height * range(0.06, 0.82)),
-                        velocity: CGVector(dx: width * range(0.28, 0.48), dy: range(15, 65) * scale),
+                        velocity: EffectVector(dx: width * range(0.28, 0.48), dy: range(15, 65) * scale),
                         gravity: 42 * scale, drag: 0.65, delay: range(0, 1.65), life: range(2.2, 3.0),
                         size: range(8.5, 13.5) * scale, trail: 11, spin: range(-2.4, 2.4), flip: range(0.8, 1.8),
                         sway: range(10, 22) * scale, swayRate: range(1.6, 3.0), phase: range(0, 6.28)))
@@ -74,7 +74,7 @@ extension EffectStage {
         for _ in 0..<count(28) {
             light(.init(kind: .spark, color: pick(night),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.1, 0.85)),
-                        velocity: CGVector(dx: range(12, 32) * scale, dy: -range(8, 22) * scale),
+                        velocity: EffectVector(dx: range(12, 32) * scale, dy: -range(8, 22) * scale),
                         delay: range(0.1, 2.2), life: range(1.0, 1.8), size: range(1.4, 2.6) * scale, twinkle: true))
         }
         cue(.breeze, at: 0.06, intensity: 0.42, x: width * 0.4, pitch: 0.88)
@@ -108,7 +108,7 @@ extension EffectStage {
             // 🐠/🐟 face left natively, so mirror horizontally (flip: -1) when swimming left-to-right!
             front(.init(kind: .glyph, color: .white,
                         origin: CGPoint(x: startX, y: height * range(0.18, 0.80)),
-                        velocity: CGVector(dx: vx, dy: range(-16, 16) * scale),
+                        velocity: EffectVector(dx: vx, dy: range(-16, 16) * scale),
                         delay: range(0, 1.3), life: range(2.0, 2.8), size: range(36, 56) * scale,
                         trail: fromLeft ? 0 : 1, flip: fromLeft ? -1 : 0, phase: range(0, 6.28),
                         motion: .wave(amplitude: range(12, 24) * scale, frequency: range(2.5, 4.0))))
@@ -116,7 +116,7 @@ extension EffectStage {
         for _ in 0..<count(52) {
             front(.init(kind: .bubble, color: pick(reef),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height + range(0, 60) * scale),
-                        velocity: CGVector(dx: range(-14, 14) * scale, dy: -range(95, 220) * scale),
+                        velocity: EffectVector(dx: range(-14, 14) * scale, dy: -range(95, 220) * scale),
                         delay: range(0, 1.8), life: range(1.5, 2.4), size: range(6, 16) * scale,
                         sway: range(6, 16) * scale, swayRate: range(2, 4), phase: range(0, 6.28)))
         }
@@ -156,7 +156,7 @@ extension EffectStage {
             let speed = width * range(1.05, 1.65)
             front(.init(kind: .drop, color: pick(alpine).opacity(0.75),
                         origin: CGPoint(x: width * range(-0.25, 0.85), y: height * range(-0.15, 0.85)),
-                        velocity: CGVector(dx: speed, dy: speed * 0.48),
+                        velocity: EffectVector(dx: speed, dy: speed * 0.48),
                         delay: range(0, 1.95), life: range(0.55, 0.95),
                         size: range(1.2, 2.2) * scale, trail: range(0.06, 0.12)))
         }
@@ -164,7 +164,7 @@ extension EffectStage {
         for index in 0..<count(58) {
             front(.init(kind: .flake, color: pick(alpine),
                         origin: CGPoint(x: width * range(-0.2, 0.95), y: height * range(-0.15, 0.55)),
-                        velocity: CGVector(dx: width * range(0.55, 0.95), dy: height * range(0.28, 0.52)),
+                        velocity: EffectVector(dx: width * range(0.55, 0.95), dy: height * range(0.28, 0.52)),
                         delay: range(0, 1.65), life: range(1.3, 2.1), size: range(4.5, 10.0) * scale,
                         trail: Double(index % 3), twinkle: index % 2 == 0, spin: range(-3.5, 3.5),
                         sway: range(6, 16) * scale, swayRate: range(2.8, 4.8), phase: range(0, 6.28)))
@@ -222,14 +222,14 @@ extension EffectStage {
         for _ in 0..<count(16) {
             light(.init(kind: .flame, color: pick([jade[0], jade[1]]),
                         origin: CGPoint(x: width * range(0.25, 0.75), y: height * range(0.36, 0.58)),
-                        velocity: CGVector(dx: range(70, 170) * scale, dy: range(-40, 20) * scale),
+                        velocity: EffectVector(dx: range(70, 170) * scale, dy: range(-40, 20) * scale),
                         drag: 1.4, delay: strike - 0.1 + range(0, 0.6), life: range(0.6, 1.1),
                         size: range(15, 26) * scale, sway: 5 * scale, swayRate: 5, phase: range(0, 6.28)))
         }
         for _ in 0..<count(60) {
             light(.init(kind: .spark, color: pick(jade),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.25, 0.72)),
-                        velocity: CGVector(dx: range(40, 140) * scale, dy: range(-60, 60) * scale),
+                        velocity: EffectVector(dx: range(40, 140) * scale, dy: range(-60, 60) * scale),
                         drag: 1.2, delay: range(0.1, 1.8), life: range(0.7, 1.4),
                         size: range(2, 4.2) * scale, trail: 0.07, twinkle: true))
         }
@@ -278,14 +278,14 @@ extension EffectStage {
         for _ in 0..<count(22) {
             let angle = range(0, 2 * .pi), speed = range(120, 320) * scale
             light(.init(kind: .shard, color: pick(spectrum + [.white]), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         drag: 1.7, delay: refract + range(0, 0.22), life: range(0.85, 1.45),
                         size: range(6, 11) * scale, spin: range(-5, 5), phase: range(0, 6.28)))
         }
         for _ in 0..<count(42) {
             let angle = range(0, 2 * .pi), speed = range(90, 340) * scale
             light(.init(kind: .star, color: pick(spectrum + [.white]), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         drag: 1.6, delay: refract + range(0, 0.3), life: range(0.8, 1.5),
                         size: range(4, 10) * scale, spin: range(-3, 3), phase: range(0, 6.28)))
         }
@@ -328,7 +328,7 @@ extension EffectStage {
         for _ in 0..<count(16) {
             light(.init(kind: .shard, color: pick(arcane),
                         origin: CGPoint(x: center.x + range(-45, 45) * scale, y: center.y - 12 * scale),
-                        velocity: CGVector(dx: range(-20, 20) * scale, dy: -range(95, 220) * scale),
+                        velocity: EffectVector(dx: range(-20, 20) * scale, dy: -range(95, 220) * scale),
                         drag: 0.8, delay: range(0.2, 1.6), life: range(0.9, 1.5),
                         size: range(6, 11) * scale, spin: range(-5, 5), phase: range(0, 6.28),
                         motion: .wave(amplitude: range(18, 36) * scale, frequency: range(2.8, 4.4))))
@@ -336,7 +336,7 @@ extension EffectStage {
         for _ in 0..<count(50) {
             light(.init(kind: .spark, color: pick(arcane),
                         origin: CGPoint(x: center.x + range(-55, 55) * scale, y: center.y - 10 * scale),
-                        velocity: CGVector(dx: range(-24, 24) * scale, dy: -range(110, 280) * scale),
+                        velocity: EffectVector(dx: range(-24, 24) * scale, dy: -range(110, 280) * scale),
                         drag: 0.9, delay: range(0.15, 1.8), life: range(0.8, 1.5),
                         size: range(2, 4) * scale, trail: 0.07, twinkle: true, phase: range(0, 6.28),
                         motion: .wave(amplitude: range(20, 44) * scale, frequency: range(3.0, 5.0))))
@@ -446,14 +446,14 @@ extension EffectStage {
         for _ in 0..<count(16) {
             let angle = range(0, 2 * .pi), speed = range(120, 290) * scale
             light(.init(kind: .shard, color: pick(aegis), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         drag: 1.9, delay: lock + range(0, 0.12), life: range(0.7, 1.2),
                         size: range(6, 11) * scale, spin: range(-5, 5), phase: range(0, 6.28)))
         }
         for _ in 0..<count(42) {
             let angle = range(0, 2 * .pi), speed = range(100, 320) * scale
             light(.init(kind: .spark, color: pick(aegis), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         drag: 1.8, delay: lock + range(0, 0.15), life: range(0.7, 1.3),
                         size: range(2, 3.8) * scale, trail: 0.05, twinkle: true))
         }
@@ -483,7 +483,7 @@ extension EffectStage {
         for _ in 0..<count(18) {
             back(.init(kind: .smoke, color: Color(white: 0.76).opacity(0.68),
                        origin: CGPoint(x: center.x + 28 * scale, y: center.y - 44 * scale),
-                       velocity: CGVector(dx: range(10, 35) * scale, dy: -range(55, 115) * scale),
+                       velocity: EffectVector(dx: range(10, 35) * scale, dy: -range(55, 115) * scale),
                        drag: 0.6, delay: range(0.15, 1.7), life: range(1.3, 2.0), size: range(24, 46) * scale,
                        phase: range(0, 6.28),
                        motion: .wave(amplitude: range(10, 20) * scale, frequency: range(1.8, 2.8))))
@@ -492,7 +492,7 @@ extension EffectStage {
         for _ in 0..<count(48) {
             front(.init(kind: .confetti, color: pick([hearth[0], hearth[1], hearth[2]]),
                         origin: CGPoint(x: width * range(0.15, 0.85), y: center.y + range(-40, 40) * scale),
-                        velocity: CGVector(dx: range(-40, 40) * scale, dy: -range(85, 195) * scale),
+                        velocity: EffectVector(dx: range(-40, 40) * scale, dy: -range(85, 195) * scale),
                         gravity: height * 0.24, drag: 1.25, delay: range(0.2, 1.2), life: range(1.8, 2.5),
                         size: range(8, 13) * scale, trail: 14, spin: range(-2.8, 2.8), flip: range(0.8, 1.8),
                         sway: range(8, 18) * scale, swayRate: range(1.6, 3.0), phase: range(0, 6.28)))
@@ -541,14 +541,14 @@ extension EffectStage {
         for _ in 0..<count(18) {
             let angle = range(0, 2 * .pi), speed = range(130, 320) * scale
             light(.init(kind: .shard, color: pick(gold), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         drag: 1.8, delay: land + range(0, 0.2), life: range(0.8, 1.4),
                         size: range(6, 11) * scale, spin: range(-5, 5), phase: range(0, 6.28)))
         }
         for _ in 0..<count(44) {
             let angle = range(0, 2 * .pi), speed = range(100, 340) * scale
             light(.init(kind: .star, color: pick(gold), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         drag: 1.7, delay: land + range(0, 0.25), life: range(0.8, 1.5),
                         size: range(5, 10) * scale, spin: range(-4, 4), phase: range(0, 6.28)))
         }
@@ -601,7 +601,7 @@ extension EffectStage {
         for _ in 0..<count(52) {
             light(.init(kind: .star, color: pick(voyage),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.14, 0.82)),
-                        velocity: CGVector(dx: range(28, 82) * scale, dy: -range(18, 58) * scale),
+                        velocity: EffectVector(dx: range(28, 82) * scale, dy: -range(18, 58) * scale),
                         delay: range(0.1, 1.9), life: range(0.8, 1.5),
                         size: range(4, 9.5) * scale, spin: range(-3, 3), phase: range(0, 6.28)))
         }

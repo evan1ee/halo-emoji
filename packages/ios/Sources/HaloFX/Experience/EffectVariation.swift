@@ -230,14 +230,14 @@ extension EffectScript {
     mutating func apply(_ v: EffectVariation, scale: Double) {
         variation = v
         guard !v.isNeutral else { return }
-        let wind = CGVector(dx: v.windX * scale, dy: v.windY * scale)
+        let wind = EffectVector(dx: v.windX * scale, dy: v.windY * scale)
         func vary(_ particles: inout [Particle]) {
             for index in particles.indices {
                 var p = particles[index]
                 let speed = EffectVariation.visualSpeed(v.eventEnergy(at: p.delay))
-                p.velocity = CGVector(dx: p.velocity.dx * speed, dy: p.velocity.dy * speed)
+                p.velocity = EffectVector(dx: p.velocity.dx * speed, dy: p.velocity.dy * speed)
                 if Self.drifting.contains(p.kind) {
-                    p.velocity = CGVector(dx: p.velocity.dx + wind.dx, dy: p.velocity.dy + wind.dy)
+                    p.velocity = EffectVector(dx: p.velocity.dx + wind.dx, dy: p.velocity.dy + wind.dy)
                 }
                 p.color = v.tint(p.color)
                 particles[index] = p

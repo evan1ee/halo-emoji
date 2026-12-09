@@ -54,7 +54,7 @@ struct EffectScript: Sendable {
         var kind: Kind
         var color: Color
         var origin: CGPoint
-        var velocity: CGVector
+        var velocity: EffectVector
         var gravity: Double = 0
         var drag: Double = 0
         var delay: Double
@@ -326,7 +326,7 @@ struct EffectScript: Sendable {
         var phase: Double
         var spin: Double
         var twinkleRate: Double
-        var disperseVelocity: CGVector
+        var disperseVelocity: EffectVector
 
         func state(at time: TimeInterval) -> (position: CGPoint, previous: CGPoint, alpha: Double, scale: Double)? {
             let age = time - delay
@@ -560,25 +560,28 @@ struct EffectScript: Sendable {
 
     /// The show for `effect` (an `EffectRegistry` ID; an unknown one gives an empty, zero-length show). `density` below 1 thins
     /// the particles (Low Power Mode) without changing the show's timing or sound. When `message` is non-empty, element particles
-    /// form the message on screen (Style A); when `message` is nil or empty, the original show is untouched.
+    /// form the message on screen (Style A), drawn by `glyphs`; when `message` is nil or empty, or there is no `glyphs`, the
+    /// original show is untouched.
     init(effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, density: Double = 1,
-         message: String? = nil, tier: EffectTier = .high, variation: EffectVariation = .neutral) {
+         message: String? = nil, glyphs: (any GlyphRasterizer)? = nil, tier: EffectTier = .high,
+         shadersAvailable: Bool = true, variation: EffectVariation = .neutral) {
         guard let definition = EffectRegistry.definition(effect) else { self.init(); return }
         var stage = EffectStage(seed: seed, size: size, intensity: intensity, tier: tier)
         definition.compose(&stage)
         self.init(composed: stage.script, effect: effect, seed: seed, size: size, intensity: intensity, density: density,
-                  message: message, tier: tier, variation: variation)
+                  message: message, glyphs: glyphs, tier: tier, shadersAvailable: shadersAvailable, variation: variation)
     }
 
     /// Finishes a composed script: sorts cues, fits lives into the show, thins for Low Power, forms the message, fits passes
     /// to the tier and measures the duration. Shared by registry effects and test-only recipe books.
     init(composed: EffectScript, effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal,
-         density: Double = 1, message: String? = nil, tier: EffectTier = .high, variation: EffectVariation = .neutral) {
+         density: Double = 1, message: String? = nil, glyphs: (any GlyphRasterizer)? = nil, tier: EffectTier = .high,
+         shadersAvailable: Bool = true, variation: EffectVariation = .neutral) {
         self = composed
         self.seed = seed
         // The instance's variation goes on before anything is fitted or thinned, so every later step sees the final show.
         apply(variation, scale: min(size.width, size.height) / 390)
-        fitPasses(to: tier)
+        fitPasses(to: tier, shadersAvailable: shadersAvailable)
         cues.sort { $0.time < $1.time }
         haptics.sort { $0.time < $1.time }
         // Nothing outlives the show: a late particle just fades a little sooner.
@@ -601,14 +604,15 @@ struct EffectScript: Sendable {
             thin(&back); thin(&light); thin(&front)
         }
         let trimmedMessage = message?.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let trimmedMessage, !trimmedMessage.isEmpty {
+        if let trimmedMessage, !trimmedMessage.isEmpty, let glyphs {
             let formation = EffectTextFormation.build(
                 message: trimmedMessage,
                 effect: effect,
                 seed: seed,
                 size: size,
                 intensity: intensity,
-                density: density
+                density: density,
+                glyphs: glyphs
             )
             textParticles = formation.particles
             textAdditive = formation.additive

@@ -127,8 +127,9 @@ extension EffectStage {
 
 extension EffectScript {
     /// Fits the passes to `tier`: identity passes first, at most `tier.passLimit` of them, timeline targets only where the host
-    /// hook is allowed. A dropped pass with a substitute leaves its substitute behind, so the effect stays recognisable.
-    mutating func fitPasses(to tier: EffectTier, shadersAvailable: Bool = EffectShaders.isAvailable) {
+    /// hook is allowed. A dropped pass with a substitute leaves its substitute behind, so the effect stays recognisable. Without
+    /// shaders (`shadersAvailable`, a runtime fact) no pass is kept.
+    mutating func fitPasses(to tier: EffectTier, shadersAvailable: Bool) {
         self.tier = tier
         if !tier.allowsHostHook {
             for index in passes.indices where passes[index].target == .timeline { passes[index].target = .effect }

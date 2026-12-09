@@ -41,7 +41,7 @@ extension EffectStage {
                 for _ in 0..<count(8) {
                     let angle = range(0, 2 * .pi), speed = range(55, 130) * scale
                     light(.init(kind: .spark, color: Self.loveReds[3], origin: CGPoint(x: center.x, y: height * 0.32),
-                                velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 1.8,
+                                velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 1.8,
                                 delay: time, life: range(0.45, 0.72), size: range(1.8, 3.2) * scale, twinkle: true))
                 }
             }
@@ -73,14 +73,14 @@ extension EffectStage {
         // Languid vertical descent with wide horizontal swaying (distinct from sakura's brisk diagonal wind).
         for _ in 0..<count(52) {
             front(.init(kind: .confetti, color: pick(petals), origin: CGPoint(x: width * range(0.04, 0.96), y: height * range(-0.14, 0.32)),
-                        velocity: CGVector(dx: range(-6, 6) * scale, dy: height * range(0.09, 0.16)), delay: range(0, 1.45),
+                        velocity: EffectVector(dx: range(-6, 6) * scale, dy: height * range(0.09, 0.16)), delay: range(0, 1.45),
                         life: range(2.8, 3.5), size: range(12.0, 18.5) * scale, trail: 14, spin: range(-0.9, 0.9), flip: range(0.28, 0.68),
                         sway: range(22, 44) * scale, swayRate: range(0.68, 1.25), phase: range(0, 6.28)))
         }
         // Delicate warm golden candle-motes rising gently from the base.
         for _ in 0..<count(16) {
             light(.init(kind: .spark, color: candleGold, origin: CGPoint(x: width * range(0.15, 0.85), y: height * range(0.62, 0.98)),
-                        velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(18, 42) * scale), delay: range(0.15, 2.2),
+                        velocity: EffectVector(dx: range(-6, 6) * scale, dy: -range(18, 42) * scale), delay: range(0.15, 2.2),
                         life: range(1.1, 1.8), size: range(1.4, 2.3) * scale, twinkle: true))
         }
         cue(.padSwell, at: 0.12, intensity: 0.42, x: width / 2, pitch: 0.78)
@@ -96,7 +96,7 @@ extension EffectStage {
         for _ in 0..<count(10) {
             back(.init(kind: .bokeh, color: pick(tints),
                        origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.15, 0.9)),
-                       velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(16, 32) * scale),
+                       velocity: EffectVector(dx: range(-6, 6) * scale, dy: -range(16, 32) * scale),
                        delay: range(0, 0.9), life: range(2.2, 3.0), size: range(16, 30) * scale,
                        twinkle: true, phase: range(0, 6.28)))
         }
@@ -111,10 +111,10 @@ extension EffectStage {
             let waveMotion = EffectScript.Particle.Motion.wave(amplitude: range(8, 18) * scale, frequency: range(1.4, 2.6))
             let tint = pick(tints)
             let bubble = EffectScript.Particle(kind: .bubble, color: tint, origin: CGPoint(x: x, y: height + size),
-                                               velocity: CGVector(dx: 0, dy: rise), delay: delay, life: life, size: size,
+                                               velocity: EffectVector(dx: 0, dy: rise), delay: delay, life: life, size: size,
                                                sway: sway * 0.4, swayRate: rate, phase: phase, motion: waveMotion)
             front(bubble)
-            front(.init(kind: .heart, color: pick(Self.loveReds), origin: CGPoint(x: x, y: height + size), velocity: CGVector(dx: 0, dy: rise),
+            front(.init(kind: .heart, color: pick(Self.loveReds), origin: CGPoint(x: x, y: height + size), velocity: EffectVector(dx: 0, dy: rise),
                         delay: delay, life: life * 0.92, size: size * 0.9, twinkle: index % 4 == 0, spin: 0.2,
                         sway: sway * 0.4, swayRate: rate, phase: phase, motion: waveMotion))
             if index % 3 == 0 {
@@ -128,7 +128,7 @@ extension EffectStage {
         for _ in 0..<count(28) {
             let size = range(3, 7) * scale
             front(.init(kind: .bubble, color: pick(tints), origin: CGPoint(x: width * range(0, 1), y: height + size),
-                        velocity: CGVector(dx: 0, dy: -height * range(0.3, 0.5)), delay: range(0, 2.4), life: range(1.2, 1.8), size: size,
+                        velocity: EffectVector(dx: 0, dy: -height * range(0.3, 0.5)), delay: range(0, 2.4), life: range(1.2, 1.8), size: size,
                         sway: range(4, 10) * scale, swayRate: range(2, 4), phase: range(0, 6.28)))
         }
         cue(.shimmer, at: 0.08, intensity: 0.4, x: width / 2, pitch: 1.22)
@@ -140,7 +140,7 @@ extension EffectStage {
         for _ in 0..<count(26) {
             let size = range(12, 34) * scale
             front(.init(kind: .heart, color: pick(Self.loveReds), origin: CGPoint(x: width * range(0.03, 0.97), y: -size - height * range(0, 0.15)),
-                        velocity: CGVector(dx: range(-10, 10) * scale, dy: height * range(0.28, 0.42)), delay: range(0, 1.8),
+                        velocity: EffectVector(dx: range(-10, 10) * scale, dy: height * range(0.28, 0.42)), delay: range(0, 1.8),
                         life: range(2.6, 3.1), size: size, twinkle: chance(0.35), spin: 0.25, sway: range(8, 20) * scale,
                         swayRate: range(1.5, 3.2), phase: range(0, 6.28)))
         }

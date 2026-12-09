@@ -19,7 +19,7 @@ extension EffectStage {
         for offset in [-0.28, -0.04, 0.22, 0.44] {
             let dx = left ? (0.68 + offset * 0.35) : (-0.68 + offset * 0.35)
             back(.init(kind: .beam, color: honey, origin: sun,
-                       velocity: CGVector(dx: dx, dy: 0.92), delay: 0.04, life: 3.6,
+                       velocity: EffectVector(dx: dx, dy: 0.92), delay: 0.04, life: 3.6,
                        size: max(width, height) * 1.15, trail: 0.13, sway: 0.05, swayRate: 0.58, phase: offset * 4))
         }
         back(.init(kind: .orb, color: honey, origin: sun, velocity: .zero, delay: 0.02, life: 3.7, size: 72 * scale, trail: 6))
@@ -27,14 +27,14 @@ extension EffectStage {
         for _ in 0..<count(28) {
             front(.init(kind: .star, color: pick([amber, honey, Color(red: 0.92, green: 0.56, blue: 0.08)]),
                         origin: CGPoint(x: width * range(0.06, 0.94), y: height * range(0.10, 0.84)),
-                        velocity: CGVector(dx: (left ? 1 : -1) * range(4, 14) * scale, dy: -range(6, 18) * scale),
+                        velocity: EffectVector(dx: (left ? 1 : -1) * range(4, 14) * scale, dy: -range(6, 18) * scale),
                         delay: range(0.18, 2.7), life: range(0.75, 1.3),
                         size: range(3.6, 7.2) * scale, spin: range(-0.9, 0.9), phase: range(0, 6.28)))
         }
         for _ in 0..<count(18) {
             light(.init(kind: .spark, color: honey,
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.08, 0.78)),
-                        velocity: CGVector(dx: range(-8, 8) * scale, dy: -range(4, 14) * scale),
+                        velocity: EffectVector(dx: range(-8, 8) * scale, dy: -range(4, 14) * scale),
                         delay: range(0.15, 2.6), life: range(0.9, 1.5), size: range(1.4, 2.4) * scale, twinkle: true))
         }
         cue(.padSwell, at: 0.06, intensity: 0.44, x: sun.x, pitch: 1.335)
@@ -56,13 +56,13 @@ extension EffectStage {
         for _ in 0..<count(10) {
             back(.init(kind: .smoke, color: Color(red: 0.28, green: 0.34, blue: 0.46),
                        origin: CGPoint(x: width * range(-0.05, 1.05), y: height * range(-0.02, 0.1)),
-                       velocity: CGVector(dx: range(8, 20) * scale, dy: 0), delay: range(0, 0.4),
+                       velocity: EffectVector(dx: range(8, 20) * scale, dy: 0), delay: range(0, 0.4),
                        life: range(3.3, 3.9), size: range(65, 110) * scale, phase: range(0, 6.28)))
         }
         for _ in 0..<count(128) {
             let speed = height * range(1.1, 1.52)
             front(.init(kind: .drop, color: blue.opacity(range(0.55, 0.92)), origin: CGPoint(x: width * range(-0.1, 1.2), y: -height * range(0.02, 0.2)),
-                        velocity: CGVector(dx: speed * slant, dy: speed), delay: range(0, 3.0), life: range(0.68, 1.0),
+                        velocity: EffectVector(dx: speed * slant, dy: speed), delay: range(0, 3.0), life: range(0.68, 1.0),
                         size: range(1.2, 2.2) * scale, trail: range(0.05, 0.085)))
         }
         for _ in 0..<count(38) {
@@ -99,12 +99,12 @@ extension EffectStage {
         for _ in 0..<count(12) {
             light(.init(kind: .note, color: Color(red: 0.85, green: 0.9, blue: 1),
                         origin: CGPoint(x: width * range(0.15, 0.82), y: height * range(0.45, 0.78)),
-                        velocity: CGVector(dx: range(-8, 12) * scale, dy: -range(28, 54) * scale), delay: range(0.5, 2.5),
+                        velocity: EffectVector(dx: range(-8, 12) * scale, dy: -range(28, 54) * scale), delay: range(0.5, 2.5),
                         life: range(1.3, 1.9), size: range(11, 16) * scale, sway: 10 * scale, swayRate: 1.8, phase: range(0, 6.28)))
         }
         for index in 0..<3 {
             front(.init(kind: .glyph, color: .white, origin: CGPoint(x: width * 0.28 + Double(index) * 14 * scale, y: height * 0.56),
-                        velocity: CGVector(dx: 18 * scale, dy: -56 * scale), delay: 1.0 + Double(index) * 0.55, life: 2.0,
+                        velocity: EffectVector(dx: 18 * scale, dy: -56 * scale), delay: 1.0 + Double(index) * 0.55, life: 2.0,
                         size: (24 + Double(index) * 8) * scale, trail: 1, sway: 10 * scale, swayRate: 2, phase: Double(index)))
         }
         cue(.padSwell, at: 0.12, intensity: 0.36, x: moon.x, pitch: 0.75)
@@ -128,7 +128,7 @@ extension EffectStage {
         // Anchored radiant ember bed hugging the bottom edge.
         for _ in 0..<count(28) {
             back(.init(kind: .glow, color: pick(flames), origin: CGPoint(x: width * range(-0.04, 1.04), y: height * range(0.92, 1.04)),
-                       velocity: CGVector(dx: range(-10, 10) * scale, dy: -height * range(0.06, 0.14)), delay: range(0, 2.2),
+                       velocity: EffectVector(dx: range(-10, 10) * scale, dy: -height * range(0.06, 0.14)), delay: range(0, 2.2),
                        life: range(0.85, 1.35), size: range(75, 140) * scale))
         }
         // Dense bottom-anchored roaring flame wall in front (strong body on Light mode) + incandescent inner flames in light.
@@ -137,14 +137,14 @@ extension EffectStage {
             let isFront = index % 2 == 0
             let p = EffectScript.Particle(kind: .flame, color: isFront ? crimson : orange,
                                           origin: CGPoint(x: width * xFrac, y: height * range(0.90, 1.03)),
-                                          velocity: CGVector(dx: range(-14, 14) * scale, dy: -height * range(0.10, 0.22)),
+                                          velocity: EffectVector(dx: range(-14, 14) * scale, dy: -height * range(0.10, 0.22)),
                                           delay: range(0, 2.0), life: range(0.72, 1.2),
                                           size: range(26, 52) * scale, phase: range(0, 6.28))
             if isFront { front(p) } else { light(p) }
         }
         for _ in 0..<count(18) {
             light(.init(kind: .flame, color: gold, origin: CGPoint(x: width * range(0.06, 0.94), y: height * range(0.94, 1.04)),
-                        velocity: CGVector(dx: range(-10, 10) * scale, dy: -height * range(0.08, 0.18)), delay: range(0.08, 2.1),
+                        velocity: EffectVector(dx: range(-10, 10) * scale, dy: -height * range(0.08, 0.18)), delay: range(0.08, 2.1),
                         life: range(0.6, 1.0), size: range(18, 32) * scale, phase: range(0, 6.28)))
         }
         // Turbulent swirling embers erupting upward on wave trajectories.
@@ -152,7 +152,7 @@ extension EffectStage {
             let isFront = chance(0.35)
             let ember = EffectScript.Particle(kind: .spark, color: pick([orange, gold, Color(red: 1, green: 0.92, blue: 0.55)]),
                                               origin: CGPoint(x: width * range(0.02, 0.98), y: height * range(0.84, 1.0)),
-                                              velocity: CGVector(dx: range(-26, 26) * scale, dy: -height * range(0.30, 0.62)),
+                                              velocity: EffectVector(dx: range(-26, 26) * scale, dy: -height * range(0.30, 0.62)),
                                               drag: 0.35, delay: range(0, 2.4), life: range(0.85, 1.45),
                                               size: range(1.3, 2.6) * scale, trail: 0.065, twinkle: true,
                                               phase: range(0, 6.28),
@@ -207,7 +207,7 @@ extension EffectStage {
         for _ in 0..<count(68) {
             let angle = range(0, 2 * .pi), speed = range(300, 720) * scale
             light(.init(kind: .spark, color: pick(palette), origin: CGPoint(x: center.x, y: center.y - 30 * scale),
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 220 * scale, drag: 1.6, delay: blast,
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 220 * scale, drag: 1.6, delay: blast,
                         life: range(0.9, 1.45), size: range(1.5, 2.5) * scale, trail: 0.1, twinkle: chance(0.45)))
         }
         for _ in 0..<count(14) {
@@ -219,12 +219,12 @@ extension EffectStage {
         for _ in 0..<count(22) {
             let angle = range(0, 2 * .pi), speed = range(220, 490) * scale
             light(.init(kind: .shard, color: pick(palette), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 2.0, delay: blast + 0.04,
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 2.0, delay: blast + 0.04,
                         life: range(0.75, 1.25), size: range(5.5, 10.5) * scale, twinkle: true, spin: range(-4, 4), phase: range(0, 6.28)))
         }
         for _ in 0..<count(42) {
             let angle = range(0, 2 * .pi), speed = range(250, 600) * scale
-            confetti(at: center, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 150 * scale), time: blast,
+            confetti(at: center, velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 150 * scale), time: blast,
                      palette: palette, gravity: 420 * scale, drag: 1.9)
         }
         cue(.glitch, at: blast + 0.24, intensity: 0.56, x: center.x, pitch: 1.18)

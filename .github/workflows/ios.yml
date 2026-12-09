@@ -67,6 +67,8 @@ jobs:
           xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
             -only-testing:HaloFXTests/ColorResolutionTests test -quiet
           test -s spec/conformance/apple_color_resolution.json
+          # Also in the log: artifact storage hosts vary per run, and the log is always readable.
+          cat spec/conformance/apple_color_resolution.json
       - name: Upload the recorded references
         if: steps.record.outcome == 'success' || steps.colors.outcome == 'success'
         uses: actions/upload-artifact@v4

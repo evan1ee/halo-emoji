@@ -32,7 +32,7 @@ extension EffectStage {
             let start = CGPoint(x: width * (isWish ? 0.90 : range(0.30, 1.15)), y: height * (isWish ? 0.10 : range(-0.04, 0.36)))
             let speed = range(680, 980) * scale
             let angle = heading + range(-0.04, 0.04)
-            let velocity = CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed)
+            let velocity = EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed)
             let big = isWish || chance(0.35)
             let life = isWish ? 0.74 : range(0.50, 0.78)
             let color = isWish ? Color(red: 1, green: 0.94, blue: 0.70) : pick(Self.meteorColors)
@@ -44,7 +44,7 @@ extension EffectStage {
                 let age = range(0.08, 0.68) * life
                 light(.init(kind: .spark, color: Color(red: 1, green: 0.95, blue: 0.78),
                             origin: CGPoint(x: start.x + velocity.dx * age, y: start.y + velocity.dy * age),
-                            velocity: CGVector(dx: range(-14, 14) * scale, dy: range(10, 30) * scale), gravity: 34 * scale,
+                            velocity: EffectVector(dx: range(-14, 14) * scale, dy: range(10, 30) * scale), gravity: 34 * scale,
                             delay: time + age, life: range(0.42, 0.75), size: 1.2 * scale, twinkle: true))
             }
             if isWish {

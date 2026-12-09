@@ -19,7 +19,7 @@ extension EffectStage {
             let origin = CGPoint(x: width * range(0.06, 0.94), y: height * start)
             let color = pick(Self.balloonColors)
             var balloon = EffectScript.Particle(kind: .balloon, color: color, origin: origin,
-                                                velocity: CGVector(dx: range(-9, 9) * scale, dy: -height * rise),
+                                                velocity: EffectVector(dx: range(-9, 9) * scale, dy: -height * rise),
                                                 delay: range(0, 1.2), life: (start + 0.2) / rise, size: size,
                                                 sway: range(7, 18) * scale, swayRate: range(1.2, 2.4), phase: range(0, 6.28))
             if chance(0.35) || (index == 4 && popCount == 0) {
@@ -34,7 +34,7 @@ extension EffectStage {
         }
         for _ in 0..<count(22) {
             confetti(at: CGPoint(x: width * unit(), y: -20 - 120 * unit() * scale),
-                     velocity: CGVector(dx: range(-30, 30) * scale, dy: range(50, 120) * scale), time: range(0.2, 1.4),
+                     velocity: EffectVector(dx: range(-30, 30) * scale, dy: range(50, 120) * scale), time: range(0.2, 1.4),
                      palette: Self.balloonColors, gravity: 110 * scale, drag: 1.3)
         }
         cue(.breeze, at: 0.04, intensity: 0.34, x: width / 2, pitch: 1.08)
@@ -51,7 +51,7 @@ extension EffectStage {
         for _ in 0..<count(12) {
             let angle = range(0, 2 * .pi)
             let speed = range(120, 260) * scale
-            confetti(at: point, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), time: time,
+            confetti(at: point, velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), time: time,
                      palette: [balloon.color, .white], gravity: 260 * scale, drag: 2.6)
         }
         // Bigger foreground balloons pop deeper; small distant ones snap higher.

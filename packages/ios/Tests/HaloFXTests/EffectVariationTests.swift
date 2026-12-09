@@ -157,9 +157,9 @@ struct EffectVariationTests {
             #expect(neutral.cues.map(\.time) == varied.cues.map(\.time) && neutral.haptics.map(\.time) == varied.haptics.map(\.time))
             #expect(EffectBudget.standard.violations(of: EffectCost.measure(varied, screen: Self.phone)).isEmpty, "\(id) budget")
         }
-        let messaged = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "Hi",
+        let messaged = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "Hi", glyphs: CoreTextGlyphRasterizer(),
                                     variation: .make(seed: 7, profile: .celebration))
-        let plain = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "Hi")
+        let plain = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "Hi", glyphs: CoreTextGlyphRasterizer())
         #expect(messaged.textParticles.map(\.target) == plain.textParticles.map(\.target), "the message is invariant")
     }
 

@@ -240,7 +240,8 @@ final class ExperienceSession {
     @concurrent nonisolated private static func build(effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity,
                                                       density: Double, message: String?, tier: EffectTier,
                                                       variation: EffectVariation) async -> EffectScript {
-        EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message, tier: tier,
+        EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
+                     glyphs: CoreTextGlyphRasterizer(), tier: tier, shadersAvailable: EffectShaders.isAvailable,
                      variation: variation)
     }
 }

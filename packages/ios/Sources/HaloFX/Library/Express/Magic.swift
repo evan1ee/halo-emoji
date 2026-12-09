@@ -23,7 +23,7 @@ extension EffectStage {
         let electric = Color(red: 0.65, green: 0.78, blue: 1)
         for _ in 0..<count(16) {
             back(.init(kind: .smoke, color: Color(red: 0.18, green: 0.2, blue: 0.3), origin: CGPoint(x: width * range(-0.1, 1.1), y: height * range(-0.04, 0.1)),
-                       velocity: CGVector(dx: range(-12, 12) * scale, dy: 0), delay: range(0, 0.4), life: range(2.4, 2.8), size: range(72, 122) * scale))
+                       velocity: EffectVector(dx: range(-12, 12) * scale, dy: 0), delay: range(0, 0.4), life: range(2.4, 2.8), size: range(72, 122) * scale))
         }
         var strikes = [0.28, 1.38]
         if intensity == .epic || chance(0.5) { strikes.append(2.15) }
@@ -50,7 +50,7 @@ extension EffectStage {
             haptic(.thud, at: time + 0.16, intensity: index == 0 ? 0.86 : 0.68, sharpness: 0.16, duration: 0.42)
             for _ in 0..<count(20) {
                 let angle = range(-.pi, 0), speed = range(80, 240) * scale
-                light(.init(kind: .spark, color: electric, origin: end, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                light(.init(kind: .spark, color: electric, origin: end, velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                             gravity: 300 * scale, drag: 2, delay: time + 0.02, life: range(0.3, 0.62), size: range(1.1, 1.9) * scale, twinkle: true))
             }
         }
@@ -59,7 +59,7 @@ extension EffectStage {
         for _ in 0..<count(48) {
             let speed = height * range(1.2, 1.52)
             front(.init(kind: .drop, color: electric.opacity(0.45), origin: CGPoint(x: width * range(-0.1, 1.1), y: -height * range(0.02, 0.2)),
-                        velocity: CGVector(dx: -speed * 0.1, dy: speed), delay: range(0.2, 2.35), life: range(0.55, 0.82),
+                        velocity: EffectVector(dx: -speed * 0.1, dy: speed), delay: range(0.2, 2.35), life: range(0.55, 0.82),
                         size: range(0.8, 1.3) * scale, trail: 0.04))
         }
     }
@@ -85,7 +85,7 @@ extension EffectStage {
             let ribbon = EffectScript.Particle(
                 kind: .ribbon, color: curtains[index],
                 origin: CGPoint(x: 0, y: height * (0.06 + 0.055 * Double(index)) + range(-14, 14) * scale),
-                velocity: CGVector(dx: 0, dy: range(-5, 5) * scale),
+                velocity: EffectVector(dx: 0, dy: range(-5, 5) * scale),
                 delay: 0.06 + Double(index) * 0.22, life: range(3.1, 3.65),
                 size: height * range(0.24, 0.36), twinkle: true, sway: range(22, 42) * scale,
                 swayRate: range(0.55, 1.1) * dir, phase: range(0, 6.28)

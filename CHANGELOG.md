@@ -23,9 +23,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - EFFECT_ACCEPTANCE: visual, performance and functional acceptance tests for release effects.
 - ADR-0026: archived effects carry no playback or compatibility guarantee (supersedes ADR-0025 point 3); a new id for
   any change of visual behaviour or playback experience, the original id only for implementation-level changes.
-- Golden plans (M1 gate): `PlanHash` hashes the whole plan by reflection; `GoldenPlanTests` checks 183 effects × 14
+- Golden plans (M1 gate): `PlanHash` hashes the whole plan by reflection; `GoldenPlanTests` checks 183 effects × 15
   configurations against `spec/conformance/golden_plans_v1.json`, recorded by CI from the unrefactored engine.
 - CI: `ios` runs on pushes that touch the package; `spec` runs on every push.
+- Core boundary (M1, MIGRATION_PLAN §4.1): `EffectIntensity` and `EffectVector` replace the SwiftUI intensity and
+  `CGVector` in the plan; glyph rasterising is an injected `GlyphRasterizer`; shader availability is a plan input;
+  reading the device moved to the runtime. Golden plans unchanged.
 
 ### Added — Milestone 0 (foundation)
 

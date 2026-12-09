@@ -35,7 +35,7 @@ extension EffectStage {
                 let angle = Double(spark) / Double(sparks) * 2 * .pi
                 let speed = range(115, 190) * scale
                 front(.init(kind: .star, color: spark % 3 == 0 ? gold : rose, origin: center,
-                            velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 2.5,
+                            velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), drag: 2.5,
                             delay: beat, life: 0.78, size: range(4.0, 7.2) * scale, spin: range(-2, 2), phase: range(0, 6.28)))
             }
         }
@@ -44,7 +44,7 @@ extension EffectStage {
         for _ in 0..<count(28) {
             front(.init(kind: .heart, color: pick(heartPalette),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.75, 1.08)),
-                        velocity: CGVector(dx: range(-14, 14) * scale, dy: -(height * range(0.32, 0.52))),
+                        velocity: EffectVector(dx: range(-14, 14) * scale, dy: -(height * range(0.32, 0.52))),
                         drag: 0.35, delay: range(0.55, 1.65), life: range(1.6, 2.3), size: range(14, 30) * scale,
                         twinkle: chance(0.35), spin: 0.12, sway: range(10, 24) * scale, swayRate: range(1.8, 3.4),
                         phase: range(0, 6.28)))

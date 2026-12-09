@@ -36,14 +36,14 @@ extension EffectStage {
             for _ in 0..<count(9) {
                 let start = range(0.02, out - 0.3)
                 light(.init(kind: .flame, color: pick(flameColors), origin: CGPoint(x: x + range(-1.5, 1.5) * scale, y: top - 6 * scale),
-                            velocity: CGVector(dx: range(-3, 3) * scale, dy: -range(8, 16) * scale), drag: 1.6,
+                            velocity: EffectVector(dx: range(-3, 3) * scale, dy: -range(8, 16) * scale), drag: 1.6,
                             delay: start, life: min(range(0.45, 0.7), out - start), size: range(13, 18) * scale,
                             sway: range(1, 2.5) * scale, swayRate: range(6, 9), phase: range(0, 6.28)))
             }
             // Blown out: a thin curl of smoke rises from the wick.
             for _ in 0..<count(4) {
                 back(.init(kind: .smoke, color: Color(white: 0.62), origin: CGPoint(x: x, y: top - 8 * scale),
-                           velocity: CGVector(dx: range(4, 14) * scale, dy: -range(40, 70) * scale), drag: 0.5,
+                           velocity: EffectVector(dx: range(4, 14) * scale, dy: -range(40, 70) * scale), drag: 0.5,
                            delay: out + range(0, 0.25), life: range(1.4, 2.0), size: range(14, 24) * scale,
                            sway: range(6, 14) * scale, swayRate: range(1.4, 2.2), phase: range(0, 6.28)))
             }
@@ -61,14 +61,14 @@ extension EffectStage {
             let angle = range(-.pi * 0.95, -.pi * 0.05)
             let speed = range(120, 260) * scale
             light(.init(kind: .spark, color: pick(gold), origin: CGPoint(x: width / 2, y: baseY - 110 * scale),
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 140 * scale, drag: 1.2,
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 140 * scale, drag: 1.2,
                         delay: wish + range(0, 0.12), life: range(0.9, 1.5), size: range(1.6, 3.2) * scale, trail: 0.05, twinkle: true))
         }
         let paper = [Color(red: 0.98, green: 0.72, blue: 0.8), Color(red: 0.62, green: 0.82, blue: 0.98),
                      Color(red: 1, green: 0.86, blue: 0.4), Color(red: 0.7, green: 0.92, blue: 0.74)]
         for _ in 0..<count(34) {
             confetti(at: CGPoint(x: width * range(0.1, 0.9), y: -height * range(0.02, 0.12)),
-                     velocity: CGVector(dx: range(-30, 30) * scale, dy: range(40, 110) * scale),
+                     velocity: EffectVector(dx: range(-30, 30) * scale, dy: range(40, 110) * scale),
                      time: wish + range(0.05, 0.5), palette: paper, gravity: 90 * scale, drag: 1.1)
         }
         cue(.fire, at: 0.04, intensity: 0.34, x: width / 2, pitch: 1.2)
@@ -98,7 +98,7 @@ extension EffectStage {
         for _ in 0..<count(16) {
             front(.init(kind: .balloon, color: pick(pastel),
                         origin: CGPoint(x: width * range(0.06, 0.94), y: height + range(20, 120) * scale),
-                        velocity: CGVector(dx: range(-10, 10) * scale, dy: -range(140, 230) * scale),
+                        velocity: EffectVector(dx: range(-10, 10) * scale, dy: -range(140, 230) * scale),
                         delay: range(0, 1.4), life: range(2.6, 3.4), size: range(26, 40) * scale,
                         sway: range(8, 18) * scale, swayRate: range(1.2, 2.0), phase: range(0, 6.28)))
         }
@@ -122,7 +122,7 @@ extension EffectStage {
         for _ in 0..<count(22) {
             front(.init(kind: .star, color: pick([.white, pastel[2], pastel[4]]),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.12, 0.7)),
-                        velocity: CGVector(dx: 0, dy: -range(6, 18) * scale), delay: range(0.2, 2.6),
+                        velocity: EffectVector(dx: 0, dy: -range(6, 18) * scale), delay: range(0.2, 2.6),
                         life: range(0.6, 1.0), size: range(3, 6) * scale, spin: range(-1, 1), phase: range(0, 6.28)))
         }
         cue(.sparklePing, at: 0.12, intensity: 0.5, x: width / 2, pitch: 1.4)
@@ -147,7 +147,7 @@ extension EffectStage {
             let crane = EffectScript.Particle(
                 kind: .confetti, color: pick(paper),
                 origin: CGPoint(x: width * range(-0.05, 1.05), y: -height * range(0.02, 0.3)),
-                velocity: CGVector(dx: range(-18, 18) * scale, dy: height * range(0.26, 0.34)), delay: range(0, 1.8),
+                velocity: EffectVector(dx: range(-18, 18) * scale, dy: height * range(0.26, 0.34)), delay: range(0, 1.8),
                 life: range(2.6, 3.3), size: range(18, 27) * scale, trail: 3, spin: range(-2, 2), flip: range(0.6, 1.2),
                 sway: range(10, 20) * scale, swayRate: range(1.4, 2.4), phase: range(0, 6.28),
                 motion: .wave(amplitude: range(18, 34) * scale, frequency: range(1.6, 2.6)))
@@ -158,7 +158,7 @@ extension EffectStage {
             let dir = index == 0 ? 1.0 : -1.0
             front(.init(kind: .glyph, color: .white,
                         origin: CGPoint(x: dir > 0 ? -50 * scale : width + 50 * scale, y: height * y),
-                        velocity: CGVector(dx: dir * width * range(0.3, 0.38), dy: 0), delay: 0.2 + 0.5 * Double(index),
+                        velocity: EffectVector(dx: dir * width * range(0.3, 0.38), dy: 0), delay: 0.2 + 0.5 * Double(index),
                         life: 3.2, size: 58 * scale, trail: 0, flip: -dir, phase: range(0, 6.28), bob: 6 * scale,
                         motion: .wave(amplitude: 6 * scale, frequency: 2.4)))
         }
@@ -187,7 +187,7 @@ extension EffectStage {
             let x = width * range(-0.05, 1.05)
             let away = x < width * 0.6 ? -1.0 : 1.0
             back(.init(kind: .smoke, color: Color(red: 0.42, green: 0.46, blue: 0.56), origin: CGPoint(x: x, y: height * range(-0.02, 0.14)),
-                       velocity: CGVector(dx: away * range(50, 90) * scale, dy: -range(2, 8) * scale), delay: range(0, 0.4),
+                       velocity: EffectVector(dx: away * range(50, 90) * scale, dy: -range(2, 8) * scale), delay: range(0, 0.4),
                        life: range(3.0, 3.6), size: range(70, 110) * scale, phase: range(0, 6.28)))
         }
         // Rain thins out: most drops early, a handful of late drips.
@@ -196,7 +196,7 @@ extension EffectStage {
             let t = pow(unit(), 1.8) * (clear + 0.6)
             front(.init(kind: .drop, color: Color(red: 0.8, green: 0.88, blue: 1).opacity(range(0.5, 0.85)),
                         origin: CGPoint(x: width * range(-0.05, 1.1), y: -height * range(0.02, 0.15)),
-                        velocity: CGVector(dx: -speed * 0.08, dy: speed), delay: t, life: range(0.7, 0.95),
+                        velocity: EffectVector(dx: -speed * 0.08, dy: speed), delay: t, life: range(0.7, 0.95),
                         size: range(1.1, 2.0) * scale, trail: range(0.05, 0.08)))
         }
         // Sunbeams fan down from behind the clouds.
@@ -210,7 +210,7 @@ extension EffectStage {
         for _ in 0..<count(60) {
             light(.init(kind: .spark, color: pick([warm[0], .white]),
                         origin: CGPoint(x: width * range(0.05, 0.95), y: height * range(0.1, 0.9)),
-                        velocity: CGVector(dx: range(-8, 8) * scale, dy: -range(4, 16) * scale), drag: 0.6,
+                        velocity: EffectVector(dx: range(-8, 8) * scale, dy: -range(4, 16) * scale), drag: 0.6,
                         delay: clear + range(0, 1.2), life: range(1.2, 1.9), size: range(1.4, 2.8) * scale, twinkle: true))
         }
         script.lights = angles.enumerated().map { index, angle in
@@ -243,7 +243,7 @@ extension EffectStage {
             let y = height * range(0.35, 0.95)
             back(.init(kind: .smoke, color: pick(mist),
                        origin: CGPoint(x: fromLeft ? -range(40, 160) * scale : width + range(40, 160) * scale, y: y),
-                       velocity: CGVector(dx: (fromLeft ? 1 : -1) * range(70, 130) * scale, dy: -range(0, 6) * scale), drag: 0.35,
+                       velocity: EffectVector(dx: (fromLeft ? 1 : -1) * range(70, 130) * scale, dy: -range(0, 6) * scale), drag: 0.35,
                        delay: range(0, 1.0), life: range(2.6, 3.6), size: range(80, 140) * scale,
                        sway: range(6, 14) * scale, swayRate: range(0.4, 0.8), phase: range(0, 6.28)))
         }
@@ -255,7 +255,7 @@ extension EffectStage {
         }
         for _ in 0..<count(40) {
             light(.init(kind: .spark, color: .white, origin: CGPoint(x: width * range(0.1, 0.9), y: height * range(0.3, 0.95)),
-                        velocity: CGVector(dx: range(-6, 6) * scale, dy: -range(3, 10) * scale), drag: 0.5,
+                        velocity: EffectVector(dx: range(-6, 6) * scale, dy: -range(3, 10) * scale), drag: 0.5,
                         delay: lift + range(0, 1.2), life: range(1.4, 2.2), size: range(1.2, 2.4) * scale, twinkle: true))
         }
         script.lights = (0..<4).map { index in
@@ -312,7 +312,7 @@ extension EffectStage {
             let rise = range(0, 1)
             back(.init(kind: .smoke, color: pick(smoke),
                        origin: CGPoint(x: spout.x - rise * 60 * s, y: spout.y - rise * height * 0.36),
-                       velocity: CGVector(dx: range(-18, 18) * s, dy: -range(40, 80) * s), drag: 0.6,
+                       velocity: EffectVector(dx: range(-18, 18) * s, dy: -range(40, 80) * s), drag: 0.6,
                        delay: 0.75 + rise * 0.8 + range(0, 0.15), life: range(1.6, 2.6), size: range(34, 64) * s,
                        sway: range(14, 30) * s, swayRate: range(1.4, 2.4), phase: range(0, 6.28)))
         }
@@ -332,7 +332,7 @@ extension EffectStage {
             let angle = range(0, 2 * .pi)
             let speed = range(90, 230) * s
             light(.init(kind: .star, color: pick([gold, .white, smoke[1]]), origin: top,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 40 * s, drag: 1.4,
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 40 * s, drag: 1.4,
                         delay: appear + range(0, 0.1), life: range(0.9, 1.5), size: range(3, 6) * s, spin: range(-2, 2), phase: range(0, 6.28)))
         }
         cue(.shimmer, at: 0.2, intensity: 0.4, x: lamp.x, pitch: 1.2)
@@ -389,12 +389,12 @@ extension EffectStage {
         for _ in 0..<count(12) {
             back(.init(kind: .smoke, color: Color(red: 0.46, green: 0.54, blue: 0.66),
                        origin: CGPoint(x: width * range(-0.1, 1.1), y: height * range(0.62, 0.86)),
-                       velocity: CGVector(dx: range(12, 28) * s, dy: -range(0, 4) * s), delay: range(0, 0.6),
+                       velocity: EffectVector(dx: range(12, 28) * s, dy: -range(0, 4) * s), delay: range(0, 0.6),
                        life: range(3.4, 4.2), size: range(70, 120) * s, phase: range(0, 6.28)))
         }
         for _ in 0..<count(130) {
             light(.init(kind: .spark, color: beamColor, origin: CGPoint(x: width * range(0, 1), y: height * range(0.05, 0.8)),
-                        velocity: CGVector(dx: range(4, 14) * s, dy: range(-6, 6) * s), drag: 0.3, delay: range(0, 0.6),
+                        velocity: EffectVector(dx: range(4, 14) * s, dy: range(-6, 6) * s), drag: 0.3, delay: range(0, 0.6),
                         life: range(3.4, 4.2), size: range(1.4, 2.6) * s))
         }
         // Calm swells rolling in below the tower.
@@ -447,13 +447,13 @@ extension EffectStage {
             // Drops over the open umbrella stop on the canopy; the rest fall through.
             let life = sheltered ? max(0.08, (canopyTop - y0) / speed) : range(0.7, 0.95)
             front(.init(kind: .drop, color: rainColor.opacity(range(0.5, 0.9)), origin: CGPoint(x: x, y: y0),
-                        velocity: CGVector(dx: 0, dy: speed), delay: delay, life: life, size: range(1.1, 2.0) * s, trail: range(0.05, 0.08)))
+                        velocity: EffectVector(dx: 0, dy: speed), delay: delay, life: life, size: range(1.1, 2.0) * s, trail: range(0.05, 0.08)))
             if sheltered {
                 // It runs off the nearer edge and drips down.
                 let side = x < center.x ? -1.0 : 1.0
                 front(.init(kind: .drop, color: rainColor.opacity(0.85),
                             origin: CGPoint(x: center.x + side * canopyHalf * range(0.92, 1.05), y: canopyTop + 34 * s),
-                            velocity: CGVector(dx: side * range(20, 50) * s, dy: range(20, 60) * s), gravity: 900 * s,
+                            velocity: EffectVector(dx: side * range(20, 50) * s, dy: range(20, 60) * s), gravity: 900 * s,
                             delay: delay + life + range(0.05, 0.2), life: range(0.5, 0.7), size: range(1.4, 2.2) * s, trail: 0.06))
             }
         }
@@ -499,13 +499,13 @@ extension EffectStage {
             let angle = range(0, 2 * .pi)
             let speed = range(140, 300) * s
             front(.init(kind: .confetti, color: pick(gold), origin: center,
-                        velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 220 * s, drag: 1.6,
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 220 * s, drag: 1.6,
                         delay: snap + range(0, 0.08), life: range(1.4, 2.2), size: range(5, 8) * s, trail: Double(random.next() % 2),
                         spin: range(-6, 6), flip: range(1.2, 3), sway: range(4, 12) * s, swayRate: range(2, 4), phase: range(0, 6.28)))
         }
         for _ in 0..<count(24) {
             light(.init(kind: .spark, color: pick(gold), origin: CGPoint(x: center.x + range(-90, 90) * s, y: center.y + range(-90, 90) * s),
-                        velocity: CGVector(dx: 0, dy: -range(10, 30) * s), delay: snap + range(0.1, 1.4), life: range(0.6, 1.0),
+                        velocity: EffectVector(dx: 0, dy: -range(10, 30) * s), delay: snap + range(0.1, 1.4), life: range(0.6, 1.0),
                         size: range(1.6, 3) * s, twinkle: true))
         }
         cue(.swoosh, at: 0.1, intensity: 0.48, x: width * 0.2, pitch: 1.0)

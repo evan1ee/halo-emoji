@@ -1,5 +1,4 @@
 import CoreGraphics
-import CoreText
 import Foundation
 import SwiftUI
 
@@ -96,14 +95,15 @@ enum EffectTextFormation {
 
     /// Builds element-formed text particles for `message` using `effect`'s visual profile.
     static func build(message: String, effect: String, seed: UInt64, size: CGSize,
-                      intensity: EffectPlayer.Intensity, density: Double) -> Result {
+                      intensity: EffectPlayer.Intensity, density: Double, glyphs: any GlyphRasterizer) -> Result {
         let profile = self.profile(for: effect)
         guard size.width >= 60, size.height >= 60 else {
             return Result(particles: [], additive: profile.additive, minBackdrop: 0, backdropColor: profile.backdropColor)
         }
 
         let targetPoints = samplePoints(message: message, canvasSize: size, shape: profile.shape,
-                                        seed: seed ^ 0x517C_C1B7_2722_0A95, intensity: intensity, density: density)
+                                        seed: seed ^ 0x517C_C1B7_2722_0A95, intensity: intensity, density: density,
+                                        glyphs: glyphs)
         guard !targetPoints.isEmpty else {
             return Result(particles: [], additive: profile.additive, minBackdrop: 0, backdropColor: profile.backdropColor)
         }
@@ -233,41 +233,41 @@ enum EffectTextFormation {
             let outDx = Double(point.x) - Double(textCenter.x)
             let outDy = Double(point.y) - Double(textCenter.y)
             let outLen = max(1, hypot(outDx, outDy))
-            let disperseVelocity: CGVector
+            let disperseVelocity: EffectVector
             switch profile.disperse {
             case .gravity:
-                disperseVelocity = CGVector(dx: range(-65, 65), dy: range(-80, -15))
+                disperseVelocity = EffectVector(dx: range(-65, 65), dy: range(-80, -15))
             case .floatUp:
-                disperseVelocity = CGVector(dx: range(-28, 28), dy: -range(115, 220))
+                disperseVelocity = EffectVector(dx: range(-28, 28), dy: -range(115, 220))
             case .windRight:
-                disperseVelocity = CGVector(dx: range(140, 260), dy: range(-45, 45))
+                disperseVelocity = EffectVector(dx: range(140, 260), dy: range(-45, 45))
             case .flutterDown:
-                disperseVelocity = CGVector(dx: range(-60, 60), dy: range(20, 70))
+                disperseVelocity = EffectVector(dx: range(-60, 60), dy: range(20, 70))
             case .crackle:
-                disperseVelocity = CGVector(dx: range(-160, 160), dy: range(-150, 90))
+                disperseVelocity = EffectVector(dx: range(-160, 160), dy: range(-150, 90))
             case .wander:
                 let angle = range(0, .pi * 2)
                 let speed = range(70, 150)
-                disperseVelocity = CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 35)
+                disperseVelocity = EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 35)
             case .implode:
                 disperseVelocity = .zero
             case .shatter:
                 let speed = range(130, 260)
-                disperseVelocity = CGVector(dx: (outDx / outLen) * speed + range(-35, 35),
+                disperseVelocity = EffectVector(dx: (outDx / outLen) * speed + range(-35, 35),
                                             dy: (outDy / outLen) * speed - range(30, 90))
             case .steamDissipate:
-                disperseVelocity = CGVector(dx: range(-24, 24), dy: -range(75, 145))
+                disperseVelocity = EffectVector(dx: range(-24, 24), dy: -range(75, 145))
             case .waveWash:
-                disperseVelocity = CGVector(dx: range(150, 260), dy: -range(30, 85))
+                disperseVelocity = EffectVector(dx: range(150, 260), dy: -range(30, 85))
             case .glitchOut:
                 let dir: Double = nextUnit() < 0.5 ? -1 : 1
-                disperseVelocity = CGVector(dx: dir * range(140, 290), dy: range(-18, 18))
+                disperseVelocity = EffectVector(dx: dir * range(140, 290), dy: range(-18, 18))
             case .popBurst:
                 let speed = range(90, 210)
-                disperseVelocity = CGVector(dx: (outDx / outLen) * speed + range(-30, 30),
+                disperseVelocity = EffectVector(dx: (outDx / outLen) * speed + range(-30, 30),
                                             dy: (outDy / outLen) * speed + range(-30, 30))
             case .emberAscend:
-                disperseVelocity = CGVector(dx: range(-36, 36), dy: -range(80, 160))
+                disperseVelocity = EffectVector(dx: range(-36, 36), dy: -range(80, 160))
             }
 
             let arcHeight: Double = switch profile.spawn {
@@ -308,11 +308,11 @@ enum EffectTextFormation {
         )
     }
 
-    // MARK: - CoreText Glyph Sampler (Thread-Safe, Off-Main-Actor)
+    // MARK: - Glyph Sampler (Thread-Safe, Off-Main-Actor)
 
-    /// Rasterizes `message` into a compact alpha bitmap and returns screen-space points along the glyph strokes.
+    /// Rasterizes `message` with `glyphs` into a compact alpha bitmap and returns screen-space points along the glyph strokes.
     static func samplePoints(message: String, canvasSize: CGSize, shape: Shape, seed: UInt64,
-                             intensity: EffectPlayer.Intensity, density: Double) -> [CGPoint] {
+                             intensity: EffectPlayer.Intensity, density: Double, glyphs: any GlyphRasterizer) -> [CGPoint] {
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
 
@@ -320,74 +320,10 @@ enum EffectTextFormation {
         let bitmapWidth = 360
         let bitmapHeight = isCompactPreview ? 190 : 240
         let bytesPerRow = bitmapWidth
-        var pixels = [UInt8](repeating: 0, count: bitmapWidth * bitmapHeight)
-
-        guard let colorSpace = CGColorSpace(name: CGColorSpace.linearGray) ?? Optional(CGColorSpaceCreateDeviceGray()),
-              let context = pixels.withUnsafeMutableBytes({ buffer -> CGContext? in
-                  guard let base = buffer.baseAddress else { return nil }
-                  return CGContext(
-                      data: base,
-                      width: bitmapWidth,
-                      height: bitmapHeight,
-                      bitsPerComponent: 8,
-                      bytesPerRow: bytesPerRow,
-                      space: colorSpace,
-                      bitmapInfo: CGImageAlphaInfo.none.rawValue
-                  )
-              })
+        guard let pixels = glyphs.rasterize(trimmed, width: bitmapWidth, height: bitmapHeight,
+                                            maxLines: isCompactPreview ? 2 : 3),
+              pixels.count == bitmapWidth * bitmapHeight
         else { return [] }
-
-        context.setFillColor(gray: 0, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: bitmapWidth, height: bitmapHeight))
-        context.setAllowsAntialiasing(true)
-        context.setShouldSmoothFonts(false)
-
-        let maxTextWidth = Double(bitmapWidth) - 28
-        let maxTextHeight = Double(bitmapHeight) - 24
-        let charCount = trimmed.count
-        var fontSize: Double = charCount <= 5 ? 78 : charCount <= 12 ? 58 : charCount <= 20 ? 46 : 38
-        var lines: [CTLine] = []
-        var lineHeight: Double = fontSize * 1.24
-
-        while fontSize >= 22 {
-            // Regular weight (never bold) + slight positive tracking so letter counters and CJK strokes stay wide open.
-            let font = CTFontCreateUIFontForLanguage(.system, CGFloat(fontSize), nil)
-                ?? CTFontCreateWithName("Helvetica" as CFString, CGFloat(fontSize), nil)  // l10n:exempt: fallback PostScript font name
-            let tracking = NSNumber(value: max(1.8, fontSize * 0.06))
-            let attrs: [CFString: Any] = [
-                kCTFontAttributeName: font,
-                kCTKernAttributeName: tracking,
-                kCTForegroundColorAttributeName: CGColor(gray: 1, alpha: 1),
-            ]
-            let attributed = NSAttributedString(string: trimmed, attributes: attrs as [NSAttributedString.Key: Any])
-            let wrapped = wrapLines(attributed: attributed, maxWidth: maxTextWidth, maxLines: isCompactPreview ? 2 : 3)
-            let widest = wrapped.map { CTLineGetTypographicBounds($0, nil, nil, nil) }.max() ?? 0
-            lineHeight = fontSize * 1.24
-            let totalHeight = Double(wrapped.count) * lineHeight
-            lines = wrapped
-            if widest <= maxTextWidth, totalHeight <= maxTextHeight {
-                break
-            }
-            fontSize -= 3
-        }
-
-        guard !lines.isEmpty else { return [] }
-
-        // CoreGraphics origin is bottom-left; draw line 0 near the top so bitmap row 0 is the top of the text.
-        let totalBlockHeight = Double(lines.count) * lineHeight
-        let topBaseline = Double(bitmapHeight) * 0.5 + totalBlockHeight * 0.5 - lineHeight * 0.78
-
-        context.textMatrix = .identity
-        for (index, line) in lines.enumerated() {
-            var ascent: CGFloat = 0
-            var descent: CGFloat = 0
-            var leading: CGFloat = 0
-            let lineWidth = CTLineGetTypographicBounds(line, &ascent, &descent, &leading)
-            let x = (Double(bitmapWidth) - lineWidth) * 0.5
-            let y = topBaseline - Double(index) * lineHeight
-            context.textPosition = CGPoint(x: x, y: y)
-            CTLineDraw(line, context)
-        }
 
         let intensityMultiplier: Double = switch intensity {
         case .subtle: 0.80
@@ -439,21 +375,6 @@ enum EffectTextFormation {
             points.removeSubrange(cap..<points.count)
         }
         return points
-    }
-
-    private static func wrapLines(attributed: NSAttributedString, maxWidth: Double, maxLines: Int) -> [CTLine] {
-        let typesetter = CTTypesetterCreateWithAttributedString(attributed)
-        let totalLength = attributed.length
-        var start = 0
-        var result: [CTLine] = []
-        while start < totalLength, result.count < maxLines {
-            let count = CTTypesetterSuggestLineBreak(typesetter, start, maxWidth)
-            guard count > 0 else { break }
-            let line = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: count))
-            result.append(line)
-            start += count
-        }
-        return result
     }
 
     // MARK: - Per-Effect Element Profiles (All 119 Effects)

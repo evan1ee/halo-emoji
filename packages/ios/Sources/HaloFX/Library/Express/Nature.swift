@@ -19,7 +19,7 @@ extension EffectStage {
             for index in 0..<count(42) {
                 let leaf = EffectScript.Particle(
                     kind: .confetti, color: pick(leaves), origin: CGPoint(x: width * range(-0.2, 1.2) - wind, y: height * range(-0.15, 0.35)),
-                    velocity: CGVector(dx: wind * range(0.85, 1.45), dy: height * range(0.16, 0.26)), delay: gust + range(0, 0.85),
+                    velocity: EffectVector(dx: wind * range(0.85, 1.45), dy: height * range(0.16, 0.26)), delay: gust + range(0, 0.85),
                     life: range(2.8, 3.4), size: range(9.5, 16.5) * scale, trail: 4, spin: range(-3.2, 3.2), flip: range(0.55, 1.3),
                     sway: range(10, 24) * scale, swayRate: range(1.2, 2.4), phase: range(0, 6.28),
                     motion: .wave(amplitude: range(14, 30) * scale, frequency: range(1.8, 3.2)))
@@ -77,7 +77,7 @@ extension EffectStage {
                 let sampleAge = life * (0.26 + Double(sIdx) * 0.24)
                 let pt = bfly.position(at: sampleAge)
                 front(.init(kind: .star, color: Color(red: 1, green: 0.82, blue: 0.34), origin: pt,
-                            velocity: CGVector(dx: range(-10, 10) * scale, dy: range(6, 18) * scale),
+                            velocity: EffectVector(dx: range(-10, 10) * scale, dy: range(6, 18) * scale),
                             delay: delay + sampleAge, life: range(0.55, 0.85), size: range(3.2, 5.8) * scale,
                             spin: range(-1.8, 1.8), phase: range(0, 6.28)))
             }

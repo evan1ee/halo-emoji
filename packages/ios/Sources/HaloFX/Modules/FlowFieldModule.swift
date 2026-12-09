@@ -100,7 +100,7 @@ enum FlowFieldModule: EffectCapabilityModule {
         var curlScale = 0.0, curlStrength = 0.0, evolve = 0.3
         var vortices: [(center: CGPoint, strength: Double, radius: Double, inflow: Double)] = []
         var attractors: [(center: CGPoint, strength: Double, radius: Double)] = []
-        var wind = CGVector.zero
+        var wind = EffectVector.zero
         var coupling = 3.0
         var seed: UInt64
 
@@ -122,12 +122,12 @@ enum FlowFieldModule: EffectCapabilityModule {
             }
             vortices = (forces.vortices ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s), $0.inflow ?? 0) }
             attractors = (forces.attractors ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s)) }
-            if let w = forces.wind, w.count == 2 { wind = CGVector(dx: w[0] * s, dy: w[1] * s) }
+            if let w = forces.wind, w.count == 2 { wind = EffectVector(dx: w[0] * s, dy: w[1] * s) }
             coupling = max(0, forces.coupling ?? 3)
         }
 
         /// Field velocity at `p` and time `t` (screen points per second).
-        func velocity(at p: CGPoint, time t: Double) -> CGVector {
+        func velocity(at p: CGPoint, time t: Double) -> EffectVector {
             var v = wind
             if curlStrength != 0 {
                 // Curl of a scalar potential ψ: (∂ψ/∂y, −∂ψ/∂x). Divergence-free, so particles swirl without bunching.
@@ -149,8 +149,8 @@ enum FlowFieldModule: EffectCapabilityModule {
             return v
         }
 
-        func acceleration(at p: CGPoint) -> CGVector {
-            var a = CGVector.zero
+        func acceleration(at p: CGPoint) -> EffectVector {
+            var a = EffectVector.zero
             for attractor in attractors {
                 let dx = attractor.center.x - p.x, dy = attractor.center.y - p.y
                 let r = max(1e-3, hypot(dx, dy))

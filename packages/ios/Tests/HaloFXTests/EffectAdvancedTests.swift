@@ -13,7 +13,7 @@ struct EffectAdvancedTests {
     @Test("glide and gust evaluate in closed form and match the web golden values")
     func closedFormMotion() {
         let leaf = EffectScript.Particle(kind: .confetti, color: .orange, origin: CGPoint(x: 100, y: 50),
-                                         velocity: CGVector(dx: 6, dy: 74), delay: 0, life: 4, size: 10, phase: 0.4,
+                                         velocity: EffectVector(dx: 6, dy: 74), delay: 0, life: 4, size: 10, phase: 0.4,
                                          motion: .glide(amplitude: 30, rate: 2, lift: 60))
         #expect(leaf.position(at: 0) == CGPoint(x: 100, y: 50))
         let p = leaf.position(at: 1.3)
@@ -26,7 +26,7 @@ struct EffectAdvancedTests {
         #expect(abs(abs(leaf.glideTilt(at: at(.pi))) - 0.85) < 1e-6)
 
         let flake = EffectScript.Particle(kind: .flake, color: .white, origin: CGPoint(x: 200, y: 10),
-                                          velocity: CGVector(dx: 0, dy: 100), delay: 0, life: 3, size: 4,
+                                          velocity: EffectVector(dx: 0, dy: 100), delay: 0, life: 3, size: 4,
                                           motion: .gust(strength: 40, rate: 1.25, lag: 0.006))
         let g = flake.position(at: 1.7)
         #expect(abs(g.x - 220.9060929317884) < 1e-9)
@@ -41,7 +41,7 @@ struct EffectAdvancedTests {
 
     @Test("only fluttering wave particles become gliding plates")
     func fallingPlate() {
-        let wave = EffectScript.Particle(kind: .confetti, color: .orange, origin: .zero, velocity: CGVector(dx: 0, dy: 50),
+        let wave = EffectScript.Particle(kind: .confetti, color: .orange, origin: .zero, velocity: EffectVector(dx: 0, dy: 50),
                                          delay: 0, life: 3, size: 10, spin: 2, sway: 20,
                                          motion: .wave(amplitude: 20, frequency: 2))
         let flutter = wave.fallingPlate(flutter: true)

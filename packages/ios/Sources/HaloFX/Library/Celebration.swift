@@ -30,7 +30,7 @@ extension EffectStage {
         default:  // a shower from the top
             for _ in 0..<pieces {
                 confetti(at: CGPoint(x: width * unit(), y: -20 - 160 * unit() * scale),
-                         velocity: CGVector(dx: range(-40, 40) * scale, dy: range(60, 160) * scale), time: range(0, 0.7),
+                         velocity: EffectVector(dx: range(-40, 40) * scale, dy: range(60, 160) * scale), time: range(0, 0.7),
                          palette: palette, gravity: 120 * scale, drag: 1.3)
             }
             cue(.cannon, at: 0, intensity: 0.65, x: width / 2, pitch: 1.08)
@@ -43,7 +43,7 @@ extension EffectStage {
                 let angle = (side < 0 ? -.pi * 0.32 : -.pi * 0.68) + range(-0.24, 0.24)
                 let speed = range(920, 1_480) * scale
                 front(.init(kind: .confetti, color: pick(palette), origin: origin,
-                            velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                            velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                             gravity: 220 * scale, drag: 2.6, delay: (side < 0 ? 0.02 : 0.12) + range(0, 0.08),
                             life: range(2.3, 3.0), size: range(6.5, 9.5) * scale, trail: 2,
                             spin: range(-6, 6), flip: range(1.4, 3.2), sway: range(10, 22) * scale, swayRate: range(2.2, 4.4),
@@ -55,7 +55,7 @@ extension EffectStage {
         back(.init(kind: .glow, color: pick(palette), origin: apex, velocity: .zero, delay: 0.25, life: 1.9, size: 175 * scale))
         for _ in 0..<count(28) {
             front(.init(kind: .star, color: pick(palette), origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.12, 0.65)),
-                        velocity: CGVector(dx: 0, dy: range(8, 28) * scale), delay: range(0.3, 1.9), life: range(0.55, 0.95),
+                        velocity: EffectVector(dx: 0, dy: range(8, 28) * scale), delay: range(0.3, 1.9), life: range(0.55, 0.95),
                         size: range(4.5, 9.5) * scale, spin: range(-2.5, 2.5), phase: range(0, 6.28)))
         }
         cue(.fanfare, at: 0.22, intensity: 0.72, x: width / 2, pitch: 1.06)
@@ -73,12 +73,12 @@ extension EffectStage {
             let speed = range(1_250, 2_050) * scale
             if idx % 9 == 0 {
                 front(.init(kind: .confetti, color: pick(palette), origin: origin,
-                            velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 260 * scale, drag: 3.2,
+                            velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 260 * scale, drag: 3.2,
                             delay: time + range(0, 0.06), life: range(2.4, 3.1), size: range(6, 9) * scale, trail: 10,
                             spin: range(-7, 7), flip: range(1.2, 3.5), sway: range(6, 18) * scale, swayRate: range(2, 5),
                             phase: range(0, 6.28)))
             } else {
-                confetti(at: origin, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), time: time + range(0, 0.06),
+                confetti(at: origin, velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), time: time + range(0, 0.06),
                          palette: palette, gravity: 260 * scale, drag: 3.2)
             }
         }

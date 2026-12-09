@@ -29,7 +29,7 @@ extension EffectStage {
                 : Color(red: 0.80, green: 0.90, blue: 0.99).opacity(layer == 0 ? 0.62 : 1)
             var flake = EffectScript.Particle(kind: .flake, color: tint,
                                               origin: CGPoint(x: width * range(-0.1, 1.1), y: spawnY),
-                                              velocity: CGVector(dx: gust * (0.65 + 0.35 * Double(layer)) + range(-10, 10) * scale, dy: fall),
+                                              velocity: EffectVector(dx: gust * (0.65 + 0.35 * Double(layer)) + range(-10, 10) * scale, dy: fall),
                                               delay: delay, life: range(2.4, 2.85), size: size * scale,
                                               trail: Double(index % 3), twinkle: isCrystal,
                                               spin: isCrystal ? range(-0.95, 0.95) : 0,
@@ -45,7 +45,7 @@ extension EffectStage {
         for _ in 0..<count(10) {
             front(.init(kind: .star, color: Color(red: 0.66, green: 0.82, blue: 0.98),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.12, 0.82)),
-                        velocity: CGVector(dx: gust * 0.25, dy: range(12, 24) * scale), delay: range(0.35, 2.6),
+                        velocity: EffectVector(dx: gust * 0.25, dy: range(12, 24) * scale), delay: range(0.35, 2.6),
                         life: range(0.5, 0.85), size: range(3.2, 6.0) * scale, spin: range(-1.0, 1.0), phase: range(0, 6.28)))
         }
         cue(.breeze, at: 0, intensity: 0.36, x: width / 2, pitch: 1.12)
@@ -58,7 +58,7 @@ extension EffectStage {
         for _ in 0..<count(8) {
             front(.init(kind: .flake, color: Color(red: 0.9, green: 0.95, blue: 1),
                         origin: CGPoint(x: width * range(0, 1), y: height * range(-0.3, 0.35)),
-                        velocity: CGVector(dx: gust * 1.4, dy: height * range(0.36, 0.48)),
+                        velocity: EffectVector(dx: gust * 1.4, dy: height * range(0.36, 0.48)),
                         delay: range(0, 1.7), life: range(1.8, 2.4), size: range(15, 24) * scale, phase: range(0, 6.28),
                         motion: .gust(strength: Self.gustSign(gust) * 80 * scale, rate: 1.25, lag: 0.006 / scale),
                         material: .defocus))

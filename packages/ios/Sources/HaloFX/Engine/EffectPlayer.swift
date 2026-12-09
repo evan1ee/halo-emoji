@@ -14,7 +14,7 @@ import SwiftUI
 /// `maximumDuration`; Low Power Mode thins the particles. Never hit-testable. The caller doesn't show it with Reduce Motion.
 public struct EffectPlayer: View {
     /// How big the show is (`EffectIntensity` on the wire).
-    public enum Intensity: Sendable, Equatable, CaseIterable { case subtle, normal, epic }
+    public typealias Intensity = EffectIntensity
 
     nonisolated public static let maximumDuration: TimeInterval = 5
 

@@ -25,7 +25,7 @@ struct GoldenPlanTests {
         out.append(("seed7-tier-mobile", { EffectScript(effect: effect, seed: 7, size: phone, tier: .mobile) }))
         out.append(("seed7-tier-experimental", { EffectScript(effect: effect, seed: 7, size: phone, tier: .experimental) }))
         out.append(("seed7-lowpower", { EffectScript(effect: effect, seed: 7, size: phone, density: 0.55) }))
-        out.append(("seed7-message", { EffectScript(effect: effect, seed: 7, size: phone, message: "Halo FX") }))
+        out.append(("seed7-message", { EffectScript(effect: effect, seed: 7, size: phone, message: "Halo FX", glyphs: CoreTextGlyphRasterizer()) }))
         out.append(("seed7-tablet", { EffectScript(effect: effect, seed: 7, size: tablet) }))
         out.append(("seed7-variation", {
             EffectScript(effect: effect, seed: 7, size: phone,

@@ -54,7 +54,7 @@ extension EffectStage {
                 let spreadX = range(-44, 44) * scale
                 front(.init(kind: .heart, color: pick(warmth),
                             origin: CGPoint(x: center.x + spreadX, y: center.y + range(-18, 22) * scale),
-                            velocity: CGVector(dx: spreadX * 0.65, dy: -range(65, 130) * scale),
+                            velocity: EffectVector(dx: spreadX * 0.65, dy: -range(65, 130) * scale),
                             drag: 1.15, delay: time + range(0.02, 0.22), life: range(1.1, 1.55),
                             size: range(10, 16) * scale, phase: range(0, 6.28),
                             motion: .wave(amplitude: range(6, 14) * scale, frequency: range(2.2, 3.6))))
@@ -63,7 +63,7 @@ extension EffectStage {
                 let angle = range(0, 2 * .pi)
                 let speed = range(70, 155) * scale
                 front(.init(kind: .star, color: pick(warmth), origin: center,
-                            velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 24 * scale),
+                            velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 24 * scale),
                             drag: 1.8, delay: time + 0.04, life: range(1.0, 1.55),
                             size: range(4.5, 8.5) * scale, spin: range(-1.4, 1.4), phase: range(0, 6.28)))
             }
@@ -73,7 +73,7 @@ extension EffectStage {
             let angle = range(0, 2 * .pi), reach = range(55, 165) * scale
             light(.init(kind: .spark, color: pick(warmth),
                         origin: CGPoint(x: center.x + cos(angle) * reach, y: center.y + sin(angle) * reach),
-                        velocity: CGVector(dx: cos(angle) * 10 * scale, dy: -range(10, 28) * scale),
+                        velocity: EffectVector(dx: cos(angle) * 10 * scale, dy: -range(10, 28) * scale),
                         delay: range(0.35, 2.0), life: range(0.85, 1.35), size: range(1.6, 3.0) * scale, twinkle: true))
         }
         cue(.padSwell, at: 0.42, intensity: 0.54, x: center.x, pitch: 0.88)

@@ -64,25 +64,25 @@ extension EffectStage {
                                   delay: time, life: big ? 0.24 : 0.13, size: 40 * scale * power))
         if big {
             light(.init(kind: .flame, color: Color(red: 1, green: 0.44, blue: 0.14), origin: point,
-                        velocity: CGVector(dx: 0, dy: -35 * scale), delay: time, life: 0.42, size: 24 * scale, phase: range(0, 6.28)))
+                        velocity: EffectVector(dx: 0, dy: -35 * scale), delay: time, life: 0.42, size: 24 * scale, phase: range(0, 6.28)))
         }
         for _ in 0..<count(big ? 22 : 12) {
             let angle = range(0, 2 * .pi)
             let speed = range(120, 260) * scale * power
             script.light.append(.init(kind: .spark, color: chance(0.5) ? Color(red: 1, green: 0.78, blue: 0.25) : Color(red: 1, green: 0.48, blue: 0.14),
-                                      origin: point, velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                                      origin: point, velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                                       gravity: 200 * scale, drag: 4.5, delay: time, life: range(0.25, 0.45), size: 1.3 * scale, trail: 0.05))
         }
         for _ in 0..<count(big ? 8 : 4) {
             let angle = range(-.pi, 0)
             let speed = range(60, 160) * scale * power
             script.front.append(.init(kind: .confetti, color: pick(Self.crackerRed), origin: point,
-                                      velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 260 * scale, drag: 2.2,
+                                      velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: 260 * scale, drag: 2.2,
                                       delay: time, life: range(1.1, 1.8), size: range(4, 7) * scale, trail: 0,
                                       spin: range(-9, 9), flip: range(2, 5), phase: range(0, 6)))
         }
         script.back.append(.init(kind: .smoke, color: Color(white: 0.78), origin: point,
-                                 velocity: CGVector(dx: range(-12, 12) * scale, dy: -range(14, 30) * scale), drag: 0.6,
+                                 velocity: EffectVector(dx: range(-12, 12) * scale, dy: -range(14, 30) * scale), drag: 0.6,
                                  delay: time + 0.02, life: range(1.2, 1.8), size: range(26, 40) * scale * power))
     }
 }

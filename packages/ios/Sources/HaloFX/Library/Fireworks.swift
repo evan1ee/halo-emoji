@@ -54,7 +54,7 @@ extension EffectStage {
         let flight = finale ? range(0.48, 0.62) : range(0.6, 0.88)
         let start = CGPoint(x: startX, y: height + 12)
         let rocketGravity = 160 * scale
-        let rocketVelocity = CGVector(dx: (burst.x - start.x) / flight,
+        let rocketVelocity = EffectVector(dx: (burst.x - start.x) / flight,
                                       dy: (burst.y - start.y - 0.5 * rocketGravity * flight * flight) / flight)
         let rocket = EffectScript.Particle(kind: .comet, color: Self.gold, origin: start, velocity: rocketVelocity,
                                            gravity: rocketGravity, delay: launch, life: flight, size: 2.3 * scale, trail: 0.18)
@@ -74,7 +74,7 @@ extension EffectStage {
                                   size: 82 * scale * power))
         back(.init(kind: .glow, color: colors[0], origin: burst, velocity: .zero, delay: time, life: 0.95, size: 122 * scale * power))
         back(.init(kind: .smoke, color: colors[0].opacity(0.42), origin: burst,
-                   velocity: CGVector(dx: range(-8, 8) * scale, dy: -range(6, 16) * scale),
+                   velocity: EffectVector(dx: range(-8, 8) * scale, dy: -range(6, 16) * scale),
                    delay: time + 0.06, life: 1.55, size: 54 * scale * power, phase: range(0, 6.28)))
         script.flashes.append(.init(time: time, color: colors[0], strength: big ? 0.14 : 0.055, life: 0.42))
         if finale {
@@ -94,7 +94,7 @@ extension EffectStage {
             let at = range(0.05, 0.9) * flight
             let point = rocket.position(at: at)
             script.light.append(.init(kind: .spark, color: Self.gold.opacity(0.8), origin: point,
-                                      velocity: CGVector(dx: range(-14, 14) * scale, dy: range(10, 40) * scale), gravity: 120 * scale,
+                                      velocity: EffectVector(dx: range(-14, 14) * scale, dy: range(10, 40) * scale), gravity: 120 * scale,
                                       delay: launch + at, life: range(0.25, 0.45), size: 1 * scale, twinkle: drip % 2 == 0))
         }
     }
@@ -124,7 +124,7 @@ extension EffectStage {
                 let x = cos(angle), y = sin(angle) * tilt
                 let dx = x * cos(turn) - y * sin(turn), dy = x * sin(turn) + y * cos(turn)
                 script.light.append(.init(kind: .spark, color: colors[0], origin: center,
-                                          velocity: CGVector(dx: dx * speed, dy: dy * speed), gravity: 60 * scale, drag: 1.7,
+                                          velocity: EffectVector(dx: dx * speed, dy: dy * speed), gravity: 60 * scale, drag: 1.7,
                                           delay: time, life: 1.3, size: 1.6 * scale, trail: 0.12))
             }
             sphere(center, time: time, count: count(18), speed: speed * 0.35, color: colors[1], life: 1, trail: 0.05, drag: 1.7,
@@ -134,7 +134,7 @@ extension EffectStage {
             for index in 0..<arms {
                 let angle = Double(index) / Double(arms) * 2 * .pi + range(-0.15, 0.15)
                 script.light.append(.init(kind: .comet, color: Self.gold, origin: center,
-                                          velocity: CGVector(dx: cos(angle) * speed * 0.9, dy: sin(angle) * speed * 0.9 - 30 * scale),
+                                          velocity: EffectVector(dx: cos(angle) * speed * 0.9, dy: sin(angle) * speed * 0.9 - 30 * scale),
                                           gravity: 120 * scale, drag: 1.4, delay: time, life: 1.7, size: 2.4 * scale, trail: 0.45))
             }
             sphere(center, time: time, count: count(30), speed: speed * 0.6, color: colors[0], life: 1.2, trail: 0.08, drag: 1.7,
@@ -148,7 +148,7 @@ extension EffectStage {
                 let y = -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)) / 17
                 let dx = x * cos(tilt) - y * sin(tilt), dy = x * sin(tilt) + y * cos(tilt)
                 script.light.append(.init(kind: .spark, color: colors[0], origin: center,
-                                          velocity: CGVector(dx: dx * speed, dy: dy * speed), gravity: 45 * scale, drag: 1.7,
+                                          velocity: EffectVector(dx: dx * speed, dy: dy * speed), gravity: 45 * scale, drag: 1.7,
                                           delay: time, life: 1.5, size: 1.7 * scale, trail: 0.1, twinkle: true))
             }
         }
@@ -161,7 +161,7 @@ extension EffectStage {
             let angle = Double(index) / Double(count) * 2 * .pi + range(-0.08, 0.08)
             let reach = speed * (0.55 + 0.45 * sqrt(unit()))
             script.light.append(.init(kind: .spark, color: color, origin: center,
-                                      velocity: CGVector(dx: cos(angle) * reach, dy: sin(angle) * reach), gravity: gravity, drag: drag,
+                                      velocity: EffectVector(dx: cos(angle) * reach, dy: sin(angle) * reach), gravity: gravity, drag: drag,
                                       delay: time + range(0, 0.03), life: life * range(0.85, 1.1), size: range(1.3, 2) * scale,
                                       trail: trail, twinkle: twinkle && chance(0.7)))
         }

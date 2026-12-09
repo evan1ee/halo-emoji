@@ -82,12 +82,12 @@ struct EffectModuleTests {
         let h = 0.05
         for k in 0..<40 {
             let p = CGPoint(x: 20 + Double(k) * 9.1, y: 100 + Double(k * 7 % 31) * 19)
-            func v(_ q: CGPoint) -> CGVector { field.velocity(at: q, time: 1.3) }
+            func v(_ q: CGPoint) -> EffectVector { field.velocity(at: q, time: 1.3) }
             // The vortex part is divergence-free only off its core edge; test curl alone by removing the rest.
             var curlOnly = field
             curlOnly.vortices = []
             curlOnly.wind = .zero
-            func c(_ q: CGPoint) -> CGVector { curlOnly.velocity(at: q, time: 1.3) }
+            func c(_ q: CGPoint) -> EffectVector { curlOnly.velocity(at: q, time: 1.3) }
             let div = (c(CGPoint(x: p.x + h, y: p.y)).dx - c(CGPoint(x: p.x - h, y: p.y)).dx
                 + c(CGPoint(x: p.x, y: p.y + h)).dy - c(CGPoint(x: p.x, y: p.y - h)).dy) / (2 * h)
             let speed = hypot(c(p).dx, c(p).dy)
