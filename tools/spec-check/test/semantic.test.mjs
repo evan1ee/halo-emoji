@@ -54,6 +54,11 @@ test('S1/S5: an emblem is addressed by a registered variant', () => {
   assert.deepEqual(rules(r), ['S5']);
   r.visual.layers[0].shape = 'emblem.dragon';
   assert.deepEqual(rules(r), ['S1']);
+  r.visual.layers[0].shape = 'emblem.crown';
+  r.visual.layers[0].entrance = 'none';
+  assert.equal(validateRecipe(r, spec).ok, true);
+  r.visual.layers[0].shape = 'heart';
+  assert.deepEqual(rules(r), ['S5']);
 });
 
 test('S5: emitter/velocity combinations must agree', () => {

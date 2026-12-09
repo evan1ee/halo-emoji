@@ -19,6 +19,13 @@ but no runtime reads schema 4 yet and the schema 1–3 → 4 migrator is not bui
 the format the 55 shipped recipes use and the iOS interpreter plays. The migrator, when built, carries them to
 schema 4 losslessly (ADR-0004 point 3). Limitation L1, §6.
 
+**Status.** All 30 are **implemented** as recipes: authored in `tools/catalogue/author_v1.py` (the reviewable source,
+which writes `EffectRecipes.json`), validated by `npm run check` (catalogue identity, audio and haptic claims) and by
+`packages/ios/Tests/HaloFXTests/V1CatalogueTests.swift` (recipe problems, engine claims, every tier's budget, sound
+and touch, determinism by seed, bounded variation, intensity). `mind_blown` and `rocket_launch` keep their registry
+slots and are played from their recipes (`EffectDefinition.recipe`). Visual evidence: CI renders a contact sheet per
+category (`V1CatalogueEvidenceTests`) on the iOS Simulator; see §6 for what those sheets do not show.
+
 ## 2. The 30
 
 | # | Emoji | Id | Name | Category | Meaning |
@@ -80,12 +87,15 @@ The 30 use the engines that make sense for them (§5). None claims fluid, mesh o
 
 ## 4. Shared infrastructure for v1.0
 
-1. **Emblem geometry** (new capability `shape.emblem`, variants `shape.emblem.<name>`). The brief needs
+1. **Emblem geometry** (implemented: `Engine/EffectEmblem.swift`, generated `EffectEmblem+Geometry.swift` from
+   `tools/emblems`, drawn by `EffectRenderer.drawEmblem`; capability `shape.emblem`, variants `shape.emblem.<name>`). The brief needs
    recognisable objects: a trophy, crown, rose, lips, bomb, diamond, envelope, banknote, hands, faces, a broken heart.
    Today only hearts, notes and a few drawn shapes exist, and an enlarged emoji is ruled out. Emblems are portable
    vector outlines in the core (unit space, layered parts with material roles: base, shade, light, accent), drawn by
    each renderer with its own shading. They are particles, so every existing motion, modifier, timing and
-   variation applies. Spec first: registry, schema, semantic validation, reference validator, then iOS.
+   variation applies. Spec first: registry, schema, semantic validation, reference validator, then iOS. Emblems pop
+   in (or continue one already on screen with `entrance: none`, stored as `trail` + 0.5), pulse on `beats`, sway by
+   `spin`, tumble at `flip` turns per second, and take a `foil` glint; none of this adds a plan field.
 2. **Catalogue file** `spec/catalogue/v1.json` and its check in `tools/spec-check`.
 3. **Visual evidence in CI.** Contact sheets of the 30 at fixed times, light and dark, printed into the job log as
    compact images (artifact storage is not reachable from development sessions).
@@ -134,6 +144,12 @@ which the interpreter draws from the seeded visual stream.
 - **L1** Schema 3, not 4 (§1). Resolution: build the migrator and a schema 4 reader (ADR-0004).
 - **L2** Four ids redefined (§2). Resolution: ADR-0027.
 - **L3** No fluid, mesh or 3D simulation (§3). Water, objects and depth are drawn and choreographed, not simulated.
+- **L5** The CI contact sheets draw with `EffectRenderer` only: shader passes (shockwave, ripple, swirl, lens,
+  shimmer) run in the Metal pass layer and are not in the sheets. Effects therefore carry their identity in particles
+  and emblems, and every pass that matters has a `substitute` or is decoration.
+- **L6** Two interactive recipes (`rift`, `grand_finale`) were re-pinned in the golden plans because the recipe
+  `Layer` their interaction specs hold gained two optional keys; their behaviour is unchanged
+  (`spec/conformance/golden_merge.txt` lists every re-recorded id with its reason).
 - **L4** Visual verification runs on the iOS Simulator in CI with the Canvas renderer; Metal passes need a device.
   Device GPU timing has never been measured ([METAL_RENDERING](../rendering/METAL_RENDERING.md)).
 

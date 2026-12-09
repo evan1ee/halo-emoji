@@ -128,7 +128,7 @@ struct EffectAdvancedTests {
 
     @Test("every strong visual impact has an audio accent, except documented silent anticipation and afterglow")
     func impactsHaveAccents() {
-        let silent: Set<String> = ["boom@0.05", "mind_blown@0.54", "volcano@0.05", "lightning@2.35", "drumroll@0.2"]
+        let silent: Set<String> = ["boom@0.05", "volcano@0.05", "lightning@2.35", "drumroll@0.2"]
         for effect in EffectRegistry.ids {
             let script = EffectScript(effect: effect, seed: 42, size: Self.phone)
             let peaks = script.flashes.filter { $0.strength >= 0.2 }.map(\.time) + script.shakes.filter { $0.amplitude >= 5 }.map(\.time)

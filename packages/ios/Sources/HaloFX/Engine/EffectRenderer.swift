@@ -723,22 +723,26 @@ enum EffectRenderer {
                    with: .color(.white.opacity(0.45)))
     }
 
-    /// A drawn symbol (`EffectEmblem`): pops in with a little overshoot, pulses on its beats, sways by `spin` and fades out
-    /// over its last quarter. Each part is shaded from the particle's colour by its role, the base parts lit from above, so
-    /// one geometry takes any palette; `foil` sweeps a specular glint across the silhouette, `twinkle` adds a halo behind.
+    /// A drawn symbol (`EffectEmblem`): pops in with a little overshoot (unless it continues one already on screen), pulses
+    /// on its beats, sways by `spin`, tumbles at `flip` turns per second like a falling coin, and fades out over its last
+    /// quarter. Each part is shaded from the particle's colour by its role, the base parts lit from above, so one geometry
+    /// takes any palette; `foil` sweeps a specular glint across the silhouette, `twinkle` adds a halo behind.
     private static func drawEmblem(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
         var local = context
         let late = min(1, age / 0.32) - 1
-        var scale = max(0.01, 1 + 2 * late * late * late + 1.1 * late * late)
+        var scale = EffectEmblem.isSettled(trail: particle.trail) ? 1 : max(0.01, 1 + 2 * late * late * late + 1.1 * late * late)
         for beat in particle.beats {
             let since = age - beat
             if since >= 0, since < 0.26 { scale *= 1 + 0.22 * sin(since / 0.26 * .pi) }
         }
         local.opacity = progress < 0.75 ? 1 : (1 - progress) / 0.25
         local.rotate(by: .radians(particle.spin * sin(particle.swayRate * age + particle.phase)))
-        local.scaleBy(x: particle.flip < 0 ? -scale : scale, y: scale)
+        // A tumble foreshortens the emblem and shows its darker back on the far half of each turn.
+        let tumble = particle.flip == 0 ? 1 : cos(2 * .pi * particle.flip * age + particle.phase)
+        local.scaleBy(x: scale * max(abs(tumble), 0.06), y: scale)
         let side = particle.size
-        let color = particle.color
+        let base = particle.color
+        let color = tumble < 0 ? EffectColor(red: base.red * 0.72, green: base.green * 0.72, blue: base.blue * 0.72, opacity: base.opacity) : base
         if particle.twinkle {
             local.fill(circle(.zero, side * 0.85),
                        with: .radialGradient(Gradient(colors: [color.swiftUI.opacity(0.5), color.swiftUI.opacity(0)]),

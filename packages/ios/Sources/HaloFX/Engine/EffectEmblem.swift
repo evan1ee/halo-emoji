@@ -6,7 +6,7 @@ import Foundation
 /// `EffectEmblem+Geometry.swift` (original designs, AGENTS rule 9).
 ///
 /// A particle names its emblem through `trail` (the index into `allCases`), the convention confetti sub-shapes already use,
-/// so the plan gains no new particle field. Recipes name it with the readable key `"emblem": "<name>"`, the registry
+/// so the plan gains no new particle field (half a step more marks `entrance: none`). Recipes name it with the readable key `"emblem": "<name>"`, the registry
 /// variant name (`shape.emblem.<name>`).
 ///
 /// The order of cases is permanent: a variant's index is part of the execution plan. Append, never reorder.
@@ -14,15 +14,19 @@ public enum EffectEmblem: String, CaseIterable, Sendable {
     case trophy, crown, rose, lips, bomb, diamond, envelope, heartHands, laughingFace, cryingFace, angryFace, prayingHands
     case heartLeft, heartRight, shield, rocket
 
-    /// The emblem a particle's `trail` names (out of range clamps to the first).
+    /// The emblem a particle's `trail` names: its whole part (out of range clamps to the first).
     init(trail: Double) {
         let cases = Self.allCases
-        let index = Int(trail.rounded())
+        let index = Int(max(0, trail).rounded(.down))
         self = cases.indices.contains(index) ? cases[index] : cases[0]
     }
 
-    /// The `trail` value that names this emblem.
-    var trail: Double { Double(Self.allCases.firstIndex(of: self) ?? 0) }
+    /// The `trail` value that names this emblem; `settled` adds one half, for an emblem that continues one already on
+    /// screen (recipe `entrance: none`) and so skips the pop-in.
+    func trail(settled: Bool = false) -> Double { Double(Self.allCases.firstIndex(of: self) ?? 0) + (settled ? 0.5 : 0) }
+
+    /// Whether a particle's `trail` marks an emblem that enters without the pop-in.
+    static func isSettled(trail: Double) -> Bool { trail - trail.rounded(.down) >= 0.25 }
 
     /// One filled shape of an emblem. Roles are shaded from the particle's colour, so one emblem takes any palette:
     /// `base` the colour, `shade` darker, `light` toward white, `ink` near-black outline detail, `accent` a fixed colour.

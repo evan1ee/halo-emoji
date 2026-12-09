@@ -275,6 +275,7 @@
         "id": { "$ref": "#/$defs/label" },
         "shape": { "type": "string", "pattern": "^[a-z]+(\\.[a-zA-Z0-9]+)?$", "description": "Registry shape id: `kind` or `kind.variant` (e.g. `confetti.petal`)." },
         "layer": { "enum": ["back", "light", "front"] },
+        "entrance": { "enum": ["pop", "none"], "description": "Emblems only (semantic rule): `pop` (default) scales in with an overshoot; `none` continues an emblem already on screen." },
         "count": { "type": "number", "minimum": 0, "maximum": 2000 },
         "fixedCount": { "type": "boolean", "description": "true: exact count; false (default): scaled by intensity." },
         "colors": { "$ref": "#/$defs/palette" },

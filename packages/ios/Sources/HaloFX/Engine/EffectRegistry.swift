@@ -4,6 +4,15 @@ import Foundation
 struct EffectDefinition: Sendable {
     let id: String
     let compose: @Sendable (inout EffectStage) -> Void
+
+    /// A registry slot played from the shipped recipe of the same id: an id a recorded decision redefined (ADR-0027)
+    /// keeps its position in the registry, which the census and the wave order tests rely on. A recipe with problems
+    /// plays nothing rather than half a show.
+    static func recipe(_ id: String) -> EffectDefinition {
+        EffectDefinition(id: id) { stage in
+            if let recipe = EffectRecipeBook.recipe(id) { stage.perform(recipe) }
+        }
+    }
 }
 
 /// Every effect the engine can play, by ID. The protocol side (emoji, fallback sentence,
@@ -13,7 +22,8 @@ struct EffectDefinition: Sendable {
 /// the catalog. Playback, timing, sound, haptics, Low Power thinning and cleanup come from the engine.
 public enum EffectRegistry {
     /// Hand-written choreographies, then the data-driven recipes (`EffectRecipeBook`, iOS-first Wave B onward).
-    static let definitions: [EffectDefinition] = handwritten + EffectRecipeBook.definitions
+    static let definitions: [EffectDefinition] = handwritten
+        + EffectRecipeBook.definitions.filter { recipe in !handwritten.contains { $0.id == recipe.id } }
 
     private static let handwritten: [EffectDefinition] = [
         .init(id: "fireworks") { $0.fireworks() },
@@ -41,7 +51,7 @@ public enum EffectRegistry {
         .init(id: "rain") { $0.rainyMood() },
         .init(id: "good_night") { $0.goodNight() },
         .init(id: "fired_up") { $0.firedUp() },
-        .init(id: "mind_blown") { $0.mindBlown() },
+        .recipe("mind_blown"),  // ADR-0027: redefined by the v1.0 catalogue, played from its recipe in its original slot.
         .init(id: "autumn_leaves") { $0.autumnLeaves() },
         .init(id: "butterflies") { $0.butterflies() },
         .init(id: "fireflies") { $0.fireflies() },
@@ -107,7 +117,7 @@ public enum EffectRegistry {
         .init(id: "time_warp") { $0.timeWarp() },
         .init(id: "glitch_rain") { $0.glitchRain() },
         .init(id: "fist_bump") { $0.fistBump() },
-        .init(id: "rocket_launch") { $0.rocketLaunch() },
+        .recipe("rocket_launch"),  // ADR-0027, as above.
         .init(id: "warm_bowl") { $0.warmBowl() },
         .init(id: "gold_star") { $0.goldStar() },
         // Expanded Express pack 3 (28 effects).

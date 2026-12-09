@@ -174,7 +174,7 @@ struct EffectScriptTests {
         let loveLock = EffectScript(effect: "love_lock", seed: 7, size: Self.phone)
         #expect(loveLock.glyphs.count == 2)
         let rocket = EffectScript(effect: "rocket_launch", seed: 7, size: Self.phone)
-        #expect(rocket.front.contains { $0.kind == .glyph && $0.orientToPath })
+        #expect(rocket.front.contains { $0.kind == .emblem && EffectEmblem(trail: $0.trail) == .rocket })
         let rainbow = EffectScript(effect: "rainbow", seed: 7, size: Self.phone)
         #expect(rainbow.light.filter { $0.kind == .stroke }.count == 6)
     }

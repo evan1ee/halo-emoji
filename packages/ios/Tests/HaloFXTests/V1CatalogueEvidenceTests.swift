@@ -90,7 +90,7 @@ struct V1CatalogueEvidenceTests {
                 let x = (Double(index % 4) * 2 + Double(column)) * cell + cell / 2
                 let y = Double(index / 4) * cell + cell / 2
                 var particle = EffectScript.Particle(kind: .emblem, color: colors[emblem] ?? .white, origin: CGPoint(x: x, y: y),
-                                                     velocity: .zero, delay: delay, life: 10, size: cell * 0.8, trail: emblem.trail)
+                                                     velocity: .zero, delay: delay, life: 10, size: cell * 0.8, trail: emblem.trail())
                 if foil.contains(emblem) { particle.material = .foil }
                 script.front.append(particle)
             }

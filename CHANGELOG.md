@@ -8,6 +8,16 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added — Milestone 1 (in progress)
 
+- Halo FX v1.0 catalogue: the 30 communication effects of `spec/catalogue/v1.json` as schema 3 recipes, authored in
+  `tools/catalogue/author_v1.py`, with audio and haptic tracks, interaction, variation profiles and Reduce Motion posters.
+  `mind_blown`, `rocket_launch`, `tidal_wave` and `energy_shield` are redefined once (ADR-0027); the two native ones
+  keep their registry slots and play their recipes.
+- Emblem capability `shape.emblem` (16 variants): portable vector symbols generated from `tools/emblems`, with pop-in,
+  `entrance: none`, beat pulses, sway, tumble and foil glint; registry, schema 4 `entrance`, semantic rules and a gate
+  that the registry, geometry and recipes agree.
+- Tests: `V1CatalogueTests` (portable), `EffectEmblemTests`; CI renders category contact sheets and an emblem gallery
+  into the log; a reviewed golden merge (`spec/conformance/golden_merge.txt`).
+
 - The iOS effects engine, extracted from `evan1ee/halo@feat/effect-modules` (`7404580`) with its history by
   `git filter-repo` (28 commits): `packages/ios/Sources/HaloFX` (engine, experience, GPU, 128 native choreographies,
   modules, Metal passes, `EffectRecipes.json` with 55 recipes) and `packages/ios/Tests/HaloFXTests` (13 files).

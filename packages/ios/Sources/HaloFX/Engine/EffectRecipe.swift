@@ -182,8 +182,10 @@ struct EffectRecipe: Decodable, Sendable {
         var points: [[Double]]?
         var segment: Double?
         var solid: Bool?
-        /// Emblems: which drawn symbol (an `EffectEmblem` raw name such as `crown`).
+        /// Emblems: which drawn symbol (an `EffectEmblem` raw name such as `crown`), and `entrance`: `pop` (default) or
+        /// `none`, for an emblem that continues one already on screen.
         var emblem: String?
+        var entrance: String?
 
         struct Glide: Decodable, Sendable {
             let plate: String
@@ -254,6 +256,9 @@ struct EffectRecipe: Decodable, Sendable {
             if layer.kind == "stroke", (layer.points?.count ?? 0) < 2 { found.append("\(name) stroke needs points") }  // l10n:exempt: recipe diagnostic for tests
             if layer.kind == "emblem", EffectEmblem(rawValue: layer.emblem ?? "") == nil {
                 found.append("\(name) emblem \(layer.emblem ?? "missing")")  // l10n:exempt: recipe diagnostic for tests
+            }
+            if let entrance = layer.entrance, layer.kind != "emblem" || !["pop", "none"].contains(entrance) {
+                found.append("\(name) entrance \(entrance)")  // l10n:exempt: recipe diagnostic for tests
             }
             if layer.emblem != nil, layer.kind != "emblem" { found.append("\(name) emblem on \(layer.kind)") }  // l10n:exempt: recipe diagnostic for tests
             if layer.kind == "glyph", (glyphs ?? []).isEmpty { found.append("\(name) glyph without glyphs") }  // l10n:exempt: recipe diagnostic for tests
@@ -459,7 +464,9 @@ extension EffectStage {
                 particle.velocity = .zero
                 particle.trail = layer.segment ?? 0
             }
-            if kind == .emblem, let emblem = layer.emblem.flatMap(EffectEmblem.init(rawValue:)) { particle.trail = emblem.trail }
+            if kind == .emblem, let emblem = layer.emblem.flatMap(EffectEmblem.init(rawValue:)) {
+                particle.trail = emblem.trail(settled: layer.entrance == "none")
+            }
             particle.material = layer.material.flatMap { EffectRecipe.materials[$0] }
             switch layer.layer {
             case "back": back(particle)

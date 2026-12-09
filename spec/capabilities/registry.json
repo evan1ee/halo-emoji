@@ -696,7 +696,7 @@
   {
    "id": "shape.emblem",
    "kind": "shape",
-   "summary": "A drawn symbol (trophy, crown, rose…): portable vector geometry shaded from the particle colour, with pop-in, beat pulses and an optional `foil` glint. Always addressed with a variant.",
+   "summary": "A drawn symbol (trophy, crown, rose…): portable vector geometry shaded from the particle colour, with pop-in (or `entrance: none` to continue one already on screen), beat pulses, sway, a coin-like tumble (`flip`) and an optional `foil` glint. Always addressed with a variant.",
    "platforms": {
     "ios": "recipe",
     "web": "planned"

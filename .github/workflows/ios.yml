@@ -71,8 +71,19 @@ jobs:
           test -s spec/conformance/apple_color_resolution.json
           # Also in the log: artifact storage hosts vary per run, and the log is always readable.
           cat spec/conformance/apple_color_resolution.json
+      - name: Merge reviewed golden plans (only when spec/conformance/golden_merge.txt lists ids)
+        id: merge
+        if: hashFiles('spec/conformance/golden_merge.txt') != ''
+        run: |
+          ids=$(grep -v '^#' spec/conformance/golden_merge.txt | tr -s ' \n' ',' | sed 's/^,//; s/,$//')
+          echo "merging: $ids"
+          TEST_RUNNER_HALO_GOLDEN_MERGE="$ids" xcodebuild -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,name=$SIMULATOR" -only-testing:HaloFXTests/GoldenPlanTests test -quiet
+          echo "GOLDEN-BEGIN"
+          cat spec/conformance/golden_plans_v2.json
+          echo "GOLDEN-END"
       - name: Upload the recorded references
-        if: steps.record.outcome == 'success' || steps.colors.outcome == 'success'
+        if: steps.record.outcome == 'success' || steps.colors.outcome == 'success' || steps.merge.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: recorded-references

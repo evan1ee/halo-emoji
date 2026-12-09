@@ -4,7 +4,8 @@ import Foundation
 /// The eight representative multimodal experiences (Unified Experience Engine, Phase 8), read from the shipped catalogue
 /// (`Resources/EffectRecipes.json`, one source for the app and the tests): schema 3 recipes that use
 /// the cinematic engines, sound and touch on one timeline, interaction where it means something, and procedural variation.
-/// Not every experience uses every modality: Fire & Smoke is picture and sound only; Ocean Wave has no impact at all.
+/// Not every experience uses every modality: Fire & Smoke is picture and sound only. Energy Shield and Tidal Wave are the v1.0
+/// catalogue's redefinitions of those ids (ADR-0027).
 enum ExperienceBook {
     struct Entry {
         let id: String
@@ -22,7 +23,7 @@ enum ExperienceBook {
         Entry(id: "energy_shield", audio: true, haptics: true, interactive: true),
         Entry(id: "disintegrate", audio: true, haptics: true, interactive: false),
         Entry(id: "grand_finale", audio: true, haptics: true, interactive: true),
-        Entry(id: "tidal_wave", audio: true, haptics: true, interactive: false),
+        Entry(id: "tidal_wave", audio: true, haptics: true, interactive: true),
     ]
 
     static var blackHole: String { json("event_horizon") }

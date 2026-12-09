@@ -92,6 +92,7 @@ export function validateSemantics(recipe, index) {
     if (kind === 'stroke' && !layer.stroke) report('S5', path, '`stroke` needs `stroke.points`');
     if (kind !== 'stroke' && layer.stroke) report('S5', `${path}/stroke`, '`stroke` block on a non-stroke shape');
     if (kind !== 'beam' && layer.beam) report('S5', `${path}/beam`, '`beam` block on a non-beam shape');
+    if (kind !== 'emblem' && layer.entrance) report('S5', `${path}/entrance`, '`entrance` is only for emblems');
     if (kind === 'emblem' && !variant) report('S5', `${path}/shape`, '`emblem` needs a variant (e.g. `emblem.crown`)');
     if (kind === 'glyph' && !(recipe.visual?.glyphs ?? []).length) report('S5', path, '`glyph` shape without `visual.glyphs`');
     if (layer.motion) need(`motion.${layer.motion.type === 'orbit' ? 'orbit' : layer.motion.type}`, `${path}/motion`, 'motion');

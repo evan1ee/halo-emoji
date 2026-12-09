@@ -41,8 +41,11 @@ struct EffectEmblemTests {
 
     @Test("a variant survives the trail round trip, and the order is the registry's")
     func trail() {
-        for emblem in EffectEmblem.allCases { #expect(EffectEmblem(trail: emblem.trail) == emblem) }
+        for emblem in EffectEmblem.allCases { #expect(EffectEmblem(trail: emblem.trail()) == emblem) }
         #expect(EffectEmblem(trail: 99) == .trophy)
+        #expect(EffectEmblem(trail: EffectEmblem.rose.trail(settled: true)) == .rose)
+        #expect(EffectEmblem.isSettled(trail: EffectEmblem.rose.trail(settled: true)))
+        #expect(!EffectEmblem.isSettled(trail: EffectEmblem.rose.trail()))
         #expect(EffectEmblem.allCases.prefix(3).map(\.rawValue) == ["trophy", "crown", "rose"])
         #expect(EffectEmblem.heartHands.rawValue == "heartHands")
     }
@@ -64,10 +67,11 @@ struct EffectEmblemTests {
          "layers":[{"kind":"emblem","emblem":"dragon","layer":"front","count":1,"colors":[[1,1,1]],"delay":0,"life":1,"size":9},
                    {"kind":"emblem","layer":"light","count":1,"colors":[[1,1,1]],"delay":0,"life":1,"size":9},
                    {"kind":"spark","emblem":"crown","layer":"light","count":1,"colors":[[1,1,1]],"delay":0,"life":1,"size":9},
-                   {"kind":"emblem","emblem":"rose","layer":"back","count":1,"colors":[[1,1,1]],"delay":0,"life":1,"size":9}]}
+                   {"kind":"emblem","emblem":"rose","layer":"back","count":1,"colors":[[1,1,1]],"delay":0,"life":1,"size":9},
+                   {"kind":"emblem","emblem":"rose","entrance":"sideways","layer":"front","count":1,"colors":[[1,1,1]],"delay":0,"life":1,"size":9}]}
         """)
         let problems = bad.problems.joined(separator: " | ")
-        for word in ["emblem dragon", "emblem missing", "emblem on spark", "emblem not drawn on back"] {
+        for word in ["emblem dragon", "emblem missing", "emblem on spark", "emblem not drawn on back", "entrance sideways"] {
             #expect(problems.contains(word), "reports \(word)")
         }
     }

@@ -44,7 +44,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "celebration_burst",
@@ -60,7 +60,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "firecracker_burst",
@@ -77,7 +77,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "red_envelope_rain",
@@ -94,7 +94,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "victory_burst",
@@ -111,7 +111,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "heart_explosion",
@@ -128,7 +128,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "kiss_burst",
@@ -145,7 +145,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "warm_hug",
@@ -161,7 +161,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "heartbreak",
@@ -178,7 +178,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "love_support",
@@ -195,7 +195,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "laugh_explosion",
@@ -211,7 +211,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "crying_rain",
@@ -228,7 +228,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "rage_burst",
@@ -246,7 +246,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "mind_blown",
@@ -264,7 +264,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "gratitude_burst",
@@ -280,7 +280,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "bomb_explosion",
@@ -299,7 +299,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "impact_explosion",
@@ -316,7 +316,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "lightning_strike",
@@ -332,7 +332,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "inferno_burst",
@@ -349,7 +349,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "tidal_wave",
@@ -366,7 +366,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "tornado_chaos",
@@ -384,7 +384,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "freeze_blast",
@@ -401,7 +401,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "meteor_impact",
@@ -419,7 +419,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "energy_shield",
@@ -437,7 +437,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "rocket_launch",
@@ -455,7 +455,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "royal_crown",
@@ -472,7 +472,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "money_rain",
@@ -488,7 +488,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "diamond_glory",
@@ -505,7 +505,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "rose_gift",
@@ -522,7 +522,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     },
     {
       "id": "frost_explosion",
@@ -539,7 +539,7 @@
         "haptic"
       ],
       "recipeVersion": 1,
-      "status": "specified"
+      "status": "implemented"
     }
   ]
 }

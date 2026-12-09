@@ -11,7 +11,8 @@ import Testing
 /// when plan colours became `EffectColor` read as written instead of Apple-resolved (MIGRATION_PLAN §4.1): colour values
 /// moved by Float32 rounding (about 1e-7), and no particle changed material.
 ///
-/// `HALO_WRITE_GOLDEN_PLANS=1` (as `TEST_RUNNER_HALO_WRITE_GOLDEN_PLANS` under xcodebuild) rewrites the file. Do that only
+/// `HALO_GOLDEN_MERGE=<id,id…>` (CI reads it from `spec/conformance/golden_merge.txt`) records just those ids and checks
+/// the rest. `HALO_WRITE_GOLDEN_PLANS=1` (as `TEST_RUNNER_HALO_WRITE_GOLDEN_PLANS` under xcodebuild) rewrites the file. Do that only
 /// for a deliberate, reviewed change of plans (a redesign gets a new id instead: ADR-0025, ADR-0026).
 @Suite("Golden plans (M1 gate)")
 struct GoldenPlanTests {
@@ -74,7 +75,17 @@ struct GoldenPlanTests {
         }
         let data = try Data(contentsOf: Self.goldenURL)
         let stored = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let golden = try #require(stored["effects"] as? [String: [String: String]])
+        var golden = try #require(stored["effects"] as? [String: [String: String]])
+        // A reviewed merge: `HALO_GOLDEN_MERGE` lists the ids (new effects, or ids a recorded decision redefines, ADR-0027)
+        // whose plans are recorded now; every other effect must still match.
+        if let merge = ProcessInfo.processInfo.environment["HALO_GOLDEN_MERGE"], !merge.isEmpty {
+            for id in merge.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) }) where !id.isEmpty {
+                golden[id] = computed[id]
+            }
+            var file = stored
+            file["effects"] = golden
+            try JSONSerialization.data(withJSONObject: file, options: [.prettyPrinted, .sortedKeys]).write(to: Self.goldenURL)
+        }
         #expect(Set(golden.keys) == Set(computed.keys), "the set of effects changed")
         var changed: [String] = []
         for (effect, hashes) in computed.sorted(by: { $0.key < $1.key }) {
