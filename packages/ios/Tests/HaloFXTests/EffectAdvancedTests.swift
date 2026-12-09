@@ -78,13 +78,13 @@ struct EffectAdvancedTests {
 
     @Test("foil reads as metal, paper as paper")
     func sheetMaterials() {
-        let gold = Color(red: 1, green: 0.84, blue: 0.35)
+        let gold = EffectColor(red: 1, green: 0.84, blue: 0.35)
         #expect(EffectScript.isMetallic(gold))
-        #expect(!EffectScript.isMetallic(Color(red: 0.3, green: 0.6, blue: 0.95)))
-        #expect(EffectAdvanced.components(EffectAdvanced.flipShade(gold, turn: 1, material: .foil)).b > 0.95)
-        #expect(EffectAdvanced.components(EffectAdvanced.flipShade(gold, turn: 0.2, material: .foil)).r < 0.7)
-        #expect(EffectScript.isWarmEmber(Color(red: 1, green: 0.64, blue: 0.16)))
-        #expect(!EffectScript.isWarmEmber(Color(red: 0.92, green: 0.95, blue: 1)))
+        #expect(!EffectScript.isMetallic(EffectColor(red: 0.3, green: 0.6, blue: 0.95)))
+        #expect(EffectAdvanced.components(EffectAdvanced.flipShade(gold.swiftUI, turn: 1, material: .foil)).b > 0.95)
+        #expect(EffectAdvanced.components(EffectAdvanced.flipShade(gold.swiftUI, turn: 0.2, material: .foil)).r < 0.7)
+        #expect(EffectScript.isWarmEmber(EffectColor(red: 1, green: 0.64, blue: 0.16)))
+        #expect(!EffectScript.isWarmEmber(EffectColor(red: 0.92, green: 0.95, blue: 1)))
     }
 
     @Test("materials and new motions stay in the effects that opted in")
@@ -162,7 +162,7 @@ struct EffectAdvancedTests {
             #expect(abs(p.velocity.dx - dx) < 1e-9 && abs(p.velocity.dy - dy) < 1e-9)
             #expect(abs(p.delay - delay) < 1e-9)
         }
-        let first = EffectAdvanced.components(sparks[0].color), second = EffectAdvanced.components(sparks[1].color)
+        let first = EffectAdvanced.components(sparks[0].color.swiftUI), second = EffectAdvanced.components(sparks[1].color.swiftUI)
         #expect(abs(first.r - 1) < 1e-6 && abs(first.g - 1) < 1e-6 && abs(first.b - 1) < 1e-6)
         #expect(abs(second.r - 0.22) < 1e-6 && abs(second.g - 0.88) < 1e-6 && abs(second.b - 1) < 1e-6)
         let moving = sparks[0].position(at: 0.5), late = sparks[91].position(at: 0.9)

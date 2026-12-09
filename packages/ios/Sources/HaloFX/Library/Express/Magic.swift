@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Express magic effects: lightning and the aurora.
 extension EffectStage {
@@ -19,10 +19,10 @@ extension EffectStage {
     mutating func lightning() {
         script.acousticSpace = .outdoor
         script.backdrop = 0.62
-        script.backdropColor = Color(red: 0.04, green: 0.05, blue: 0.14)
-        let electric = Color(red: 0.65, green: 0.78, blue: 1)
+        script.backdropColor = EffectColor(red: 0.04, green: 0.05, blue: 0.14)
+        let electric = EffectColor(red: 0.65, green: 0.78, blue: 1)
         for _ in 0..<count(16) {
-            back(.init(kind: .smoke, color: Color(red: 0.18, green: 0.2, blue: 0.3), origin: CGPoint(x: width * range(-0.1, 1.1), y: height * range(-0.04, 0.1)),
+            back(.init(kind: .smoke, color: EffectColor(red: 0.18, green: 0.2, blue: 0.3), origin: CGPoint(x: width * range(-0.1, 1.1), y: height * range(-0.04, 0.1)),
                        velocity: EffectVector(dx: range(-12, 12) * scale, dy: 0), delay: range(0, 0.4), life: range(2.4, 2.8), size: range(72, 122) * scale))
         }
         var strikes = [0.28, 1.38]
@@ -41,8 +41,8 @@ extension EffectStage {
             }
             light(.init(kind: .ring, color: electric, origin: end, velocity: .zero, delay: time + 0.02, life: 0.42, size: 95 * scale, flip: 0.35))
             vignette(at: time, color: electric, strength: 0.34, life: 0.48)
-            script.flashes.append(.init(time: time, color: Color(red: 0.86, green: 0.92, blue: 1), strength: 0.56, life: 0.22))
-            script.flashes.append(.init(time: time + 0.12, color: Color(red: 0.86, green: 0.92, blue: 1), strength: 0.32, life: 0.15))
+            script.flashes.append(.init(time: time, color: EffectColor(red: 0.86, green: 0.92, blue: 1), strength: 0.56, life: 0.22))
+            script.flashes.append(.init(time: time + 0.12, color: EffectColor(red: 0.86, green: 0.92, blue: 1), strength: 0.32, life: 0.15))
             shake(at: time + 0.03, amplitude: index == 0 ? 8.5 : 6.0, life: 0.32, frequency: 30)
             cue(.zap, at: time, intensity: 0.94, x: start.x, pitch: index == 0 ? 0.96 : 1.16)
             haptic(.tap, at: time, intensity: 0.95, sharpness: 0.98, duration: 0.04)
@@ -55,7 +55,7 @@ extension EffectStage {
             }
         }
         // Subtle distant sheet-lightning glow near the storm's close so there is zero dead tail.
-        script.flashes.append(.init(time: 2.35, color: Color(red: 0.72, green: 0.84, blue: 1), strength: 0.22, life: 0.18))
+        script.flashes.append(.init(time: 2.35, color: EffectColor(red: 0.72, green: 0.84, blue: 1), strength: 0.22, life: 0.18))
         for _ in 0..<count(48) {
             let speed = height * range(1.2, 1.52)
             front(.init(kind: .drop, color: electric.opacity(0.45), origin: CGPoint(x: width * range(-0.1, 1.1), y: -height * range(0.02, 0.2)),
@@ -70,14 +70,14 @@ extension EffectStage {
     mutating func aurora() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.78
-        script.backdropColor = Color(red: 0.01, green: 0.025, blue: 0.09)
+        script.backdropColor = EffectColor(red: 0.01, green: 0.025, blue: 0.09)
         let curtains = [
-            Color(red: 0.14, green: 0.96, blue: 0.58),
-            Color(red: 0.16, green: 0.84, blue: 0.92),
-            Color(red: 0.62, green: 0.34, blue: 0.98),
-            Color(red: 0.32, green: 1.0, blue: 0.72),
-            Color(red: 0.22, green: 0.68, blue: 1.0),
-            Color(red: 0.74, green: 0.36, blue: 0.92),
+            EffectColor(red: 0.14, green: 0.96, blue: 0.58),
+            EffectColor(red: 0.16, green: 0.84, blue: 0.92),
+            EffectColor(red: 0.62, green: 0.34, blue: 0.98),
+            EffectColor(red: 0.32, green: 1.0, blue: 0.72),
+            EffectColor(red: 0.22, green: 0.68, blue: 1.0),
+            EffectColor(red: 0.74, green: 0.36, blue: 0.92),
         ]
         vignette(at: 0.2, color: curtains[0], strength: 0.18, life: 3.7)
         for index in 0..<6 {

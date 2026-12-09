@@ -1,16 +1,16 @@
-import SwiftUI
+import Foundation
 
 /// `celebration`: luminous confetti cannons with twirling ribbon streamers, diamond glints, a bespoke joyous major-9th
 /// chime motif, crowd cheers, and punchy cannon haptics.
 extension EffectStage {
     // MARK: Celebration
 
-    static let confettiPalettes: [[Color]] = [
+    static let confettiPalettes: [[EffectColor]] = [
         [.red, .orange, .yellow, .green, .blue, .purple, .pink],
-        [Color(red: 1, green: 0.84, blue: 0.3), Color(red: 1, green: 0.95, blue: 0.75), Color(red: 0.95, green: 0.6, blue: 0.2), .white],
-        [Color(red: 1, green: 0.45, blue: 0.65), Color(red: 0.6, green: 0.85, blue: 1), Color(red: 0.75, green: 1, blue: 0.8),
-         Color(red: 1, green: 0.95, blue: 0.6), Color(red: 0.85, green: 0.7, blue: 1)],
-        [Color(red: 0.1, green: 0.8, blue: 0.9), Color(red: 1, green: 0.3, blue: 0.5), Color(red: 1, green: 0.85, blue: 0.2), .white],
+        [EffectColor(red: 1, green: 0.84, blue: 0.3), EffectColor(red: 1, green: 0.95, blue: 0.75), EffectColor(red: 0.95, green: 0.6, blue: 0.2), .white],
+        [EffectColor(red: 1, green: 0.45, blue: 0.65), EffectColor(red: 0.6, green: 0.85, blue: 1), EffectColor(red: 0.75, green: 1, blue: 0.8),
+         EffectColor(red: 1, green: 0.95, blue: 0.6), EffectColor(red: 0.85, green: 0.7, blue: 1)],
+        [EffectColor(red: 0.1, green: 0.8, blue: 0.9), EffectColor(red: 1, green: 0.3, blue: 0.5), EffectColor(red: 1, green: 0.85, blue: 0.2), .white],
     ]
 
     mutating func celebration() {
@@ -66,7 +66,7 @@ extension EffectStage {
         script.assignSheetMaterials()
     }
 
-    mutating func cannon(from origin: CGPoint, aim: Double, time: Double, pieces: Int, palette: [Color], spread: Double = 0.32) {
+    mutating func cannon(from origin: CGPoint, aim: Double, time: Double, pieces: Int, palette: [EffectColor], spread: Double = 0.32) {
         light(.init(kind: .flash, color: pick(palette), origin: origin, velocity: .zero, delay: time, life: 0.22, size: 62 * scale))
         for idx in 0..<pieces {
             let angle = aim + range(-spread, spread)

@@ -1,13 +1,13 @@
-import SwiftUI
+import Foundation
 
 /// `sparkles`, an inline effect: champagne-gold fairy dust with a smooth curved S-arc trail and crisp front-layer
 /// four-point stars + diamond facets engineered for high contrast on BOTH light and dark message bubbles.
 /// Sizes are in points, not scaled: the card is small whatever the screen.
 extension EffectStage {
-    static let sparklePalettes: [[Color]] = [
-        [Color(red: 0.95, green: 0.68, blue: 0.12), Color(red: 1, green: 0.84, blue: 0.32)],
-        [Color(red: 0.92, green: 0.34, blue: 0.66), Color(red: 0.72, green: 0.44, blue: 0.96)],
-        [Color(red: 0.14, green: 0.68, blue: 0.96), Color(red: 0.42, green: 0.84, blue: 1)],
+    static let sparklePalettes: [[EffectColor]] = [
+        [EffectColor(red: 0.95, green: 0.68, blue: 0.12), EffectColor(red: 1, green: 0.84, blue: 0.32)],
+        [EffectColor(red: 0.92, green: 0.34, blue: 0.66), EffectColor(red: 0.72, green: 0.44, blue: 0.96)],
+        [EffectColor(red: 0.14, green: 0.68, blue: 0.96), EffectColor(red: 0.42, green: 0.84, blue: 1)],
     ]
 
     mutating func sparkles() {

@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Expanded Express Pack 2 choreographies — Celebrate, Love & Romance, Fun, and Mood (16 handcrafted masterpieces).
 extension EffectStage {
@@ -11,7 +11,7 @@ extension EffectStage {
         script.glyphs = ["🍻", "🍺"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.46)
         let clink = 0.44
-        let gold = [Color(red: 0.94, green: 0.68, blue: 0.12), Color(red: 0.98, green: 0.82, blue: 0.34), Color(red: 0.88, green: 0.54, blue: 0.08)]
+        let gold = [EffectColor(red: 0.94, green: 0.68, blue: 0.12), EffectColor(red: 0.98, green: 0.82, blue: 0.34), EffectColor(red: 0.88, green: 0.54, blue: 0.08)]
         vignette(at: clink - 0.06, color: gold[0], strength: 0.22, life: 2.5)
 
         cue(.swoosh, at: 0.04, intensity: 0.58, x: width * 0.25, pitch: 1.05)
@@ -32,7 +32,7 @@ extension EffectStage {
         // Crisp golden foam & splash droplets spraying up at the mug clink (visible on Dark & Light, no bokeh/ring).
         for _ in 0..<count(28) {
             let angle = -.pi / 2 + range(-1.05, 1.05), speed = range(110, 290) * scale
-            front(.init(kind: .drop, color: pick([gold[0], Color(red: 0.96, green: 0.72, blue: 0.14)]),
+            front(.init(kind: .drop, color: pick([gold[0], EffectColor(red: 0.96, green: 0.72, blue: 0.14)]),
                         origin: CGPoint(x: center.x + range(-18, 18) * scale, y: center.y - 14 * scale),
                         velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                         gravity: height * 0.62, delay: clink + range(0, 0.08), life: range(0.65, 1.15),
@@ -68,12 +68,12 @@ extension EffectStage {
         script.glyphs = ["🪅", "🍬", "🍭"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.38)
         let smash = 0.62
-        let fiesta = [Color(red: 1, green: 0.25, blue: 0.55), Color(red: 1, green: 0.78, blue: 0.12),
-                      Color(red: 0.16, green: 0.84, blue: 0.72), Color(red: 0.58, green: 0.36, blue: 1)]
+        let fiesta = [EffectColor(red: 1, green: 0.25, blue: 0.55), EffectColor(red: 1, green: 0.78, blue: 0.12),
+                      EffectColor(red: 0.16, green: 0.84, blue: 0.72), EffectColor(red: 0.58, green: 0.36, blue: 1)]
 
         // Hanging piñata cord from top edge!
         stroke(points: [CGPoint(x: center.x, y: -10 * scale), CGPoint(x: center.x, y: center.y - 34 * scale)],
-               color: Color(red: 0.92, green: 0.84, blue: 0.66), delay: 0, life: smash + 0.08,
+               color: EffectColor(red: 0.92, green: 0.84, blue: 0.66), delay: 0, life: smash + 0.08,
                width: 2.2 * scale, segment: 0, twinkle: false, additive: false)
         front(.init(kind: .glyph, color: .white, origin: CGPoint(x: center.x, y: center.y - 26 * scale),
                     velocity: .zero, delay: 0, life: smash + 0.08, size: 108 * scale, trail: 0,
@@ -120,9 +120,9 @@ extension EffectStage {
         script.acousticSpace = .cathedral
         script.glyphs = ["🪔"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.62
-        script.backdropColor = Color(red: 0.08, green: 0.03, blue: 0.12)
-        let warm = [Color(red: 1, green: 0.82, blue: 0.25), Color(red: 1, green: 0.52, blue: 0.16),
-                    Color(red: 1, green: 0.94, blue: 0.62)]
+        script.backdropColor = EffectColor(red: 0.08, green: 0.03, blue: 0.12)
+        let warm = [EffectColor(red: 1, green: 0.82, blue: 0.25), EffectColor(red: 1, green: 0.52, blue: 0.16),
+                    EffectColor(red: 1, green: 0.94, blue: 0.62)]
         vignette(at: 0.1, color: warm[1], strength: 0.28, life: 3.4)
 
         // Two staggered perspective arcs of warm flickering oil diyas (smaller further back, larger in foreground).
@@ -166,9 +166,9 @@ extension EffectStage {
     mutating func fullMoon() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.70
-        script.backdropColor = Color(red: 0.025, green: 0.04, blue: 0.13)
+        script.backdropColor = EffectColor(red: 0.025, green: 0.04, blue: 0.13)
         let center = CGPoint(x: width / 2, y: height * 0.34)
-        let lunar = [Color(red: 1, green: 0.93, blue: 0.68), Color(red: 0.85, green: 0.90, blue: 1), .white]
+        let lunar = [EffectColor(red: 1, green: 0.93, blue: 0.68), EffectColor(red: 0.85, green: 0.90, blue: 1), .white]
         vignette(at: 0.1, color: lunar[1], strength: 0.18, life: 3.5)
 
         back(.init(kind: .glow, color: lunar[0], origin: center, velocity: .zero, delay: 0.08, life: 3.55, size: 225 * scale))
@@ -180,7 +180,7 @@ extension EffectStage {
         // Gossamer translucent silver mist clouds drifting across the moon's lower limb (multi-lobe smoke).
         for _ in 0..<count(14) {
             let y = center.y + range(-18, 128) * scale
-            front(.init(kind: .smoke, color: Color(red: 0.78, green: 0.84, blue: 0.98).opacity(0.46),
+            front(.init(kind: .smoke, color: EffectColor(red: 0.78, green: 0.84, blue: 0.98).opacity(0.46),
                         origin: CGPoint(x: -70 * scale, y: y),
                         velocity: EffectVector(dx: range(88, 168) * scale, dy: range(-4, 4) * scale),
                         delay: range(0, 1.25), life: range(2.5, 3.2), size: range(62, 102) * scale, phase: range(0, 6.28)))
@@ -206,8 +206,8 @@ extension EffectStage {
         script.glyphs = ["💘"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.44)
         let strike = 0.54
-        let rose = [Color(red: 1, green: 0.22, blue: 0.46), Color(red: 1, green: 0.48, blue: 0.66),
-                    Color(red: 1, green: 0.84, blue: 0.36), .white]
+        let rose = [EffectColor(red: 1, green: 0.22, blue: 0.46), EffectColor(red: 1, green: 0.48, blue: 0.66),
+                    EffectColor(red: 1, green: 0.84, blue: 0.36), .white]
         vignette(at: strike - 0.06, color: rose[0], strength: 0.24, life: 2.5)
 
         // Pre-existing beating ruby heart awaiting Cupid's shot!
@@ -225,7 +225,7 @@ extension EffectStage {
             let y = mt * mt * mt * start.y + 3 * mt * mt * t * c1.y + 3 * mt * t * t * c2.y + t * t * t * center.y
             arrowPts.append(CGPoint(x: x, y: y))
         }
-        stroke(points: arrowPts, color: Color(red: 0.88, green: 0.62, blue: 0.14), delay: 0, life: strike + 0.28,
+        stroke(points: arrowPts, color: EffectColor(red: 0.88, green: 0.62, blue: 0.14), delay: 0, life: strike + 0.28,
                width: 3.4 * scale, segment: 0.38, twinkle: false, additive: false)
         stroke(points: arrowPts, color: rose[2], delay: 0, life: strike + 0.28, width: 4.2 * scale, segment: 0.38, twinkle: true, additive: true)
         light(.init(kind: .comet, color: rose[2], origin: start, velocity: .zero, delay: 0, life: strike + 0.04,
@@ -264,8 +264,8 @@ extension EffectStage {
         script.acousticSpace = .intimate
         script.glyphs = ["😊"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.45)
-        let pink = [Color(red: 1, green: 0.44, blue: 0.62), Color(red: 1, green: 0.62, blue: 0.76),
-                    Color(red: 1, green: 0.80, blue: 0.86)]
+        let pink = [EffectColor(red: 1, green: 0.44, blue: 0.62), EffectColor(red: 1, green: 0.62, blue: 0.76),
+                    EffectColor(red: 1, green: 0.80, blue: 0.86)]
         vignette(at: 0.1, color: pink[0], strength: 0.28, life: 3.1)
 
         for side in [-1.0, 1.0] {
@@ -301,10 +301,10 @@ extension EffectStage {
     mutating func redThread() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.42
-        script.backdropColor = Color(red: 0.10, green: 0.02, blue: 0.05)
+        script.backdropColor = EffectColor(red: 0.10, green: 0.02, blue: 0.05)
         let center = CGPoint(x: width / 2, y: height * 0.48)
-        let crimson = [Color(red: 0.96, green: 0.16, blue: 0.28), Color(red: 1, green: 0.42, blue: 0.52),
-                       Color(red: 1, green: 0.84, blue: 0.46)]
+        let crimson = [EffectColor(red: 0.96, green: 0.16, blue: 0.28), EffectColor(red: 1, green: 0.42, blue: 0.52),
+                       EffectColor(red: 1, green: 0.84, blue: 0.46)]
         let meet = 0.82
         vignette(at: 0.12, color: crimson[0], strength: 0.26, life: 3.1)
 
@@ -354,10 +354,10 @@ extension EffectStage {
         script.acousticSpace = .cathedral
         script.glyphs = ["💃", "🕺"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.64
-        script.backdropColor = Color(red: 0.05, green: 0.03, blue: 0.12)
+        script.backdropColor = EffectColor(red: 0.05, green: 0.03, blue: 0.12)
         let center = CGPoint(x: width / 2, y: height * 0.46)
-        let warm = [Color(red: 1, green: 0.78, blue: 0.42), Color(red: 1, green: 0.52, blue: 0.72),
-                    Color(red: 0.74, green: 0.66, blue: 1)]
+        let warm = [EffectColor(red: 1, green: 0.78, blue: 0.42), EffectColor(red: 1, green: 0.52, blue: 0.72),
+                    EffectColor(red: 0.74, green: 0.66, blue: 1)]
 
         back(.init(kind: .beam, color: warm[0], origin: CGPoint(x: width * 0.24, y: -10 * scale), velocity: .zero,
                    delay: 0.05, life: 3.5, size: height * 0.88, trail: 0.24, spin: 0.12, phase: 1.38))
@@ -403,11 +403,11 @@ extension EffectStage {
         script.acousticSpace = .studio
         script.glyphs = ["🎤"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.5
-        script.backdropColor = Color(red: 0.04, green: 0.04, blue: 0.09)
+        script.backdropColor = EffectColor(red: 0.04, green: 0.04, blue: 0.09)
         let center = CGPoint(x: width / 2, y: height * 0.45)
         let floorY = height * 0.72
         let impact = 0.50
-        let stageColors = [Color(red: 0.36, green: 0.84, blue: 1), Color(red: 0.82, green: 0.44, blue: 1), .white]
+        let stageColors = [EffectColor(red: 0.36, green: 0.84, blue: 1), EffectColor(red: 0.82, green: 0.44, blue: 1), .white]
 
         back(.init(kind: .beam, color: stageColors[0], origin: CGPoint(x: center.x, y: -12 * scale), velocity: .zero,
                    delay: 0, life: 2.8, size: height * 0.92, trail: 0.28, spin: 0.03, phase: .pi / 2))
@@ -447,7 +447,7 @@ extension EffectStage {
         script.glyphs = ["🤌"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.5)
         let kiss = 0.45
-        let gold = [Color(red: 1, green: 0.86, blue: 0.32), Color(red: 1, green: 0.46, blue: 0.66), .white]
+        let gold = [EffectColor(red: 1, green: 0.86, blue: 0.32), EffectColor(red: 1, green: 0.46, blue: 0.66), .white]
         vignette(at: kiss - 0.05, color: gold[0], strength: 0.2, life: 2.3)
 
         back(.init(kind: .glow, color: gold[0], origin: center, velocity: .zero, delay: 0.1, life: 2.4, size: 150 * scale))
@@ -495,10 +495,10 @@ extension EffectStage {
         script.acousticSpace = .studio
         script.glyphs = ["🥷"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.42
-        script.backdropColor = Color(red: 0.05, green: 0.06, blue: 0.10)
+        script.backdropColor = EffectColor(red: 0.05, green: 0.06, blue: 0.10)
         let center = CGPoint(x: width / 2, y: height * 0.46)
         let poof = 0.42
-        let silver = [Color(white: 0.88), Color(red: 0.65, green: 0.78, blue: 0.96), .white]
+        let silver = [EffectColor(white: 0.88), EffectColor(red: 0.65, green: 0.78, blue: 0.96), .white]
 
         front(.init(kind: .glyph, color: .white, origin: center, velocity: .zero, delay: 0, life: poof + 0.03,
                     size: 108 * scale, trail: 0))
@@ -514,7 +514,7 @@ extension EffectStage {
 
         for _ in 0..<count(34) {
             let angle = range(0, 2 * .pi), speed = range(70, 260) * scale
-            back(.init(kind: .smoke, color: Color(white: range(0.55, 0.85)), origin: center,
+            back(.init(kind: .smoke, color: EffectColor(white: range(0.55, 0.85)), origin: center,
                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed - 35 * scale),
                        drag: 1.3, delay: poof + range(0, 0.14), life: range(1.4, 2.2), size: range(52, 96) * scale))
         }
@@ -533,7 +533,7 @@ extension EffectStage {
                         size: range(2, 3.6) * scale, trail: 0.07, twinkle: true))
         }
         // Calm drifting shinobi leaves left floating through the clearing smoke cloud.
-        let leafPalette = [Color(red: 0.16, green: 0.44, blue: 0.28), Color(red: 0.24, green: 0.56, blue: 0.34)]
+        let leafPalette = [EffectColor(red: 0.16, green: 0.44, blue: 0.28), EffectColor(red: 0.24, green: 0.56, blue: 0.34)]
         for _ in 0..<6 {
             front(.init(kind: .confetti, color: pick(leafPalette),
                         origin: CGPoint(x: center.x + range(-40, 40) * scale, y: center.y + range(-35, 25) * scale),
@@ -555,10 +555,10 @@ extension EffectStage {
         script.acousticSpace = .studio
         script.glyphs = ["🚨"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.56
-        script.backdropColor = Color(red: 0.14, green: 0.02, blue: 0.03)
+        script.backdropColor = EffectColor(red: 0.14, green: 0.02, blue: 0.03)
         let center = CGPoint(x: width / 2, y: height * 0.44)
-        let crimson = Color(red: 1, green: 0.14, blue: 0.2)
-        let amber = Color(red: 1, green: 0.62, blue: 0.12)
+        let crimson = EffectColor(red: 1, green: 0.14, blue: 0.2)
+        let amber = EffectColor(red: 1, green: 0.62, blue: 0.12)
 
         back(.init(kind: .beam, color: crimson, origin: center, velocity: .zero, delay: 0, life: 2.8,
                    size: height * 0.78, trail: 0.34, spin: 3.2, phase: 0))
@@ -598,10 +598,10 @@ extension EffectStage {
     mutating func musicVibe() {
         script.acousticSpace = .studio
         script.backdrop = 0.54
-        script.backdropColor = Color(red: 0.05, green: 0.03, blue: 0.14)
+        script.backdropColor = EffectColor(red: 0.05, green: 0.03, blue: 0.14)
         let center = CGPoint(x: width / 2, y: height * 0.5)
-        let neon = [Color(red: 0.22, green: 0.86, blue: 1), Color(red: 0.98, green: 0.34, blue: 0.78),
-                    Color(red: 0.64, green: 0.42, blue: 1), Color(red: 0.32, green: 0.96, blue: 0.68)]
+        let neon = [EffectColor(red: 0.22, green: 0.86, blue: 1), EffectColor(red: 0.98, green: 0.34, blue: 0.78),
+                    EffectColor(red: 0.64, green: 0.42, blue: 1), EffectColor(red: 0.32, green: 0.96, blue: 0.68)]
         vignette(at: 0.12, color: neon[1], strength: 0.24, life: 3.0)
 
         let beatDur = 60.0 / 122.0
@@ -653,10 +653,10 @@ extension EffectStage {
         script.acousticSpace = .cathedral
         script.glyphs = ["🪷"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.48
-        script.backdropColor = Color(red: 0.03, green: 0.10, blue: 0.12)
+        script.backdropColor = EffectColor(red: 0.03, green: 0.10, blue: 0.12)
         let center = CGPoint(x: width / 2, y: height * 0.48)
-        let zen = [Color(red: 0.42, green: 0.88, blue: 0.84), Color(red: 1, green: 0.66, blue: 0.82),
-                   Color(red: 0.78, green: 0.74, blue: 1)]
+        let zen = [EffectColor(red: 0.42, green: 0.88, blue: 0.84), EffectColor(red: 1, green: 0.66, blue: 0.82),
+                   EffectColor(red: 0.78, green: 0.74, blue: 1)]
         vignette(at: 0.1, color: zen[0], strength: 0.24, life: 3.5)
 
         back(.init(kind: .glow, color: zen[0], origin: center, velocity: .zero, delay: 0.1, life: 3.4, size: 195 * scale))
@@ -687,10 +687,10 @@ extension EffectStage {
         script.acousticSpace = .studio
         script.glyphs = ["🔋"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.46
-        script.backdropColor = Color(red: 0.02, green: 0.09, blue: 0.06)
+        script.backdropColor = EffectColor(red: 0.02, green: 0.09, blue: 0.06)
         let center = CGPoint(x: width / 2, y: height * 0.46)
         let full = 1.45
-        let volt = [Color(red: 0.18, green: 0.94, blue: 0.48), Color(red: 0.48, green: 1, blue: 0.72), .white]
+        let volt = [EffectColor(red: 0.18, green: 0.94, blue: 0.48), EffectColor(red: 0.48, green: 1, blue: 0.72), .white]
         vignette(at: 0.1, color: volt[0], strength: 0.24, life: 2.8)
 
         back(.init(kind: .glow, color: volt[0], origin: center, velocity: .zero, delay: 0.1, life: 2.8, size: 175 * scale))
@@ -733,10 +733,10 @@ extension EffectStage {
     mutating func sunsetGlow() {
         script.acousticSpace = .outdoor
         script.backdrop = 0.56
-        script.backdropColor = Color(red: 0.18, green: 0.05, blue: 0.14)
+        script.backdropColor = EffectColor(red: 0.18, green: 0.05, blue: 0.14)
         let horizon = CGPoint(x: width / 2, y: height * 0.56)
-        let dusk = [Color(red: 1, green: 0.48, blue: 0.24), Color(red: 1, green: 0.32, blue: 0.52),
-                    Color(red: 1, green: 0.80, blue: 0.34), Color(red: 0.62, green: 0.36, blue: 0.88)]
+        let dusk = [EffectColor(red: 1, green: 0.48, blue: 0.24), EffectColor(red: 1, green: 0.32, blue: 0.52),
+                    EffectColor(red: 1, green: 0.80, blue: 0.34), EffectColor(red: 0.62, green: 0.36, blue: 0.88)]
         vignette(at: 0.1, color: dusk[1], strength: 0.28, life: 3.5)
 
         back(.init(kind: .glow, color: dusk[0], origin: horizon, velocity: .zero, delay: 0.05, life: 3.5, size: 265 * scale))

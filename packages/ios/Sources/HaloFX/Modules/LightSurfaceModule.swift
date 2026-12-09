@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Light & Surface: per-pixel passes on the composed effect (distortion, generated volumes and rings, colour) drawn by
 /// Metal stitchable shaders in `Shaders/EffectPasses.metal`. A pass is pure data in the script, uniforms are evaluated at the
@@ -112,7 +112,7 @@ extension EffectStage {
         let curveEnd = max(radius.end, strength.end)
         var pass = EffectPass(kind: spec.pass, target: spec.target ?? .effect, center: at, radius: radius, strength: strength,
                               start: spec.start.map(timeline.resolve) ?? 0,
-                              end: spec.end.map(timeline.resolve) ?? (curveEnd > 0 ? curveEnd : EffectPlayer.maximumDuration))
+                              end: spec.end.map(timeline.resolve) ?? (curveEnd > 0 ? curveEnd : EffectLimits.maximumDuration))
         pass.width = (spec.width ?? 24) * scale
         pass.colorA = rgba(spec.colors?.first) ?? pass.colorA
         pass.colorB = rgba(spec.colors?.dropFirst().first) ?? pass.colorB
@@ -141,7 +141,7 @@ extension EffectScript {
         let kept = Set(ordered.prefix(limit).map(\.offset))
         for (index, pass) in passes.enumerated() where !kept.contains(index) {
             guard pass.substitute == .rings else { continue }
-            let c = Color(red: Double(pass.colorA.x), green: Double(pass.colorA.y), blue: Double(pass.colorA.z))
+            let c = EffectColor(red: Double(pass.colorA.x), green: Double(pass.colorA.y), blue: Double(pass.colorA.z))
             let r = max(12, pass.radius.value(at: (pass.start + pass.end) / 2))
             for k in 0..<3 {
                 light.append(.init(kind: .ring, color: c, origin: pass.center, velocity: .zero,

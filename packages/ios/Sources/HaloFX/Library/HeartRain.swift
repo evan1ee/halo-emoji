@@ -1,12 +1,12 @@
-import SwiftUI
+import Foundation
 
 /// `heart_rain`: purely drawn multi-depth cascade of glossy ruby, rose, and blush hearts drifting through rose bokeh
 /// with a romantic breeze swell, delicate major-pentatonic chime melody, and warm heartbeat pulse haptics.
 extension EffectStage {
     mutating func heartRain() {
         script.acousticSpace = .intimate
-        let palette = [Color(red: 0.92, green: 0.16, blue: 0.36), Color(red: 1, green: 0.36, blue: 0.56),
-                       Color(red: 1, green: 0.62, blue: 0.76), Color(red: 0.98, green: 0.76, blue: 0.48)]
+        let palette = [EffectColor(red: 0.92, green: 0.16, blue: 0.36), EffectColor(red: 1, green: 0.36, blue: 0.56),
+                       EffectColor(red: 1, green: 0.62, blue: 0.76), EffectColor(red: 0.98, green: 0.76, blue: 0.48)]
         vignette(at: 0.1, color: palette[1], strength: 0.16, life: 3.4)
         for xFrac in [0.22, 0.5, 0.78] {
             back(.init(kind: .glow, color: palette[1], origin: CGPoint(x: width * xFrac, y: height * 0.14),

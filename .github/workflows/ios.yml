@@ -2,7 +2,7 @@ name: ios
 
 # The Swift package HaloFX (Package.swift at the root, sources in packages/ios). The M1 gate is that every test moved
 # from Halo passes here, on the iOS Simulator where Halo ran them, and that every plan matches
-# spec/conformance/golden_plans_v1.json (ROADMAP.md, M1). Runs only when the package changes, to save macOS minutes.
+# spec/conformance/golden_plans_v2.json (ROADMAP.md, M1). Runs only when the package changes, to save macOS minutes.
 
 on:
   push:
@@ -51,13 +51,15 @@ jobs:
           echo "scheme: $scheme"
       - name: Record the golden plans (only when none are committed)
         id: record
-        if: hashFiles('spec/conformance/golden_plans_v1.json') == ''
+        if: hashFiles('spec/conformance/golden_plans_v2.json') == ''
         env:
           TEST_RUNNER_HALO_WRITE_GOLDEN_PLANS: "1"
         run: |
           xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
             -only-testing:HaloFXTests/GoldenPlanTests test -quiet
-          test -s spec/conformance/golden_plans_v1.json
+          test -s spec/conformance/golden_plans_v2.json
+          # Also in the log: artifact storage hosts vary per run, and the log is always readable.
+          cat spec/conformance/golden_plans_v2.json
       - name: Record the Apple colour resolution (only when none is committed)
         id: colors
         if: hashFiles('spec/conformance/apple_color_resolution.json') == ''
@@ -75,7 +77,7 @@ jobs:
         with:
           name: recorded-references
           path: |
-            spec/conformance/golden_plans_v1.json
+            spec/conformance/golden_plans_v2.json
             spec/conformance/apple_color_resolution.json
       - name: Test on the iOS Simulator
         run: |

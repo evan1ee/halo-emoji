@@ -16,7 +16,7 @@ public struct EffectPlayer: View {
     /// How big the show is (`EffectIntensity` on the wire).
     public typealias Intensity = EffectIntensity
 
-    nonisolated public static let maximumDuration: TimeInterval = 5
+    nonisolated public static let maximumDuration: TimeInterval = EffectLimits.maximumDuration
 
     private let effect: String
     private let seed: UInt64

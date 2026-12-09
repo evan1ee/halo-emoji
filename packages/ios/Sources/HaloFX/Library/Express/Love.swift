@@ -1,9 +1,9 @@
-import SwiftUI
+import Foundation
 
 /// Express love effects: heartbeat, rose petals and love bubbles.
 extension EffectStage {
-    static let loveReds = [Color(red: 1, green: 0.23, blue: 0.4), Color(red: 0.95, green: 0.15, blue: 0.3), Color(red: 1, green: 0.42, blue: 0.6),
-                           Color(red: 1, green: 0.6, blue: 0.75)]
+    static let loveReds = [EffectColor(red: 1, green: 0.23, blue: 0.4), EffectColor(red: 0.95, green: 0.15, blue: 0.3), EffectColor(red: 1, green: 0.42, blue: 0.6),
+                           EffectColor(red: 1, green: 0.6, blue: 0.75)]
 
     /// `heartbeat`: unmistakable living ECG monitor pulse racing horizontally across deep crimson dark-velvet with
     /// three double lub-dub QRS spikes synchronized to tactile lub-dub beats and a subtle pulsing heart silhouette
@@ -11,10 +11,10 @@ extension EffectStage {
     mutating func heartbeat() {
         script.acousticSpace = .intimate
         script.backdrop = 0.44
-        script.backdropColor = Color(red: 0.12, green: 0.015, blue: 0.045)
+        script.backdropColor = EffectColor(red: 0.12, green: 0.015, blue: 0.045)
         let center = CGPoint(x: width / 2, y: height * 0.48)
         let beats = [0.42, 0.64, 1.28, 1.50, 2.14, 2.36]
-        let ecgRed = Color(red: 1, green: 0.22, blue: 0.36)
+        let ecgRed = EffectColor(red: 1, green: 0.22, blue: 0.36)
         back(.init(kind: .glow, color: Self.loveReds[0], origin: center, velocity: .zero, delay: 0.06, life: 3.1, size: 225 * scale))
         // Subtle anatomical pulse heart sitting above the ECG trace, beating cleanly on every lub-dub.
         front(.init(kind: .heart, color: Self.loveReds[1].opacity(0.92), origin: CGPoint(x: center.x, y: height * 0.32),
@@ -29,7 +29,7 @@ extension EffectStage {
         ]
         let ecgPts = spikeOffsets.map { CGPoint(x: width * (-0.02 + 1.04 * $0.0), y: ecgY + $0.1 * scale) }
         stroke(points: ecgPts, color: ecgRed, delay: 0.06, life: 3.15, width: 3.6 * scale, segment: 0.42, twinkle: true, additive: true)
-        stroke(points: ecgPts, color: Color(red: 1, green: 0.45, blue: 0.58), delay: 0.06, life: 3.15, width: 2.2 * scale, segment: 0.42, twinkle: false, additive: false)
+        stroke(points: ecgPts, color: EffectColor(red: 1, green: 0.45, blue: 0.58), delay: 0.06, life: 3.15, width: 2.2 * scale, segment: 0.42, twinkle: false, additive: false)
 
         for (index, time) in beats.enumerated() {
             let lub = index % 2 == 0
@@ -54,11 +54,11 @@ extension EffectStage {
     /// breeze), warm rising candlelight motes, intimate harp chords, and a whisper-soft tactile breath.
     mutating func rosePetals() {
         script.acousticSpace = .intimate
-        let petals = [Color(red: 0.74, green: 0.03, blue: 0.14), Color(red: 0.88, green: 0.10, blue: 0.22),
-                      Color(red: 0.52, green: 0.02, blue: 0.11), Color(red: 0.95, green: 0.24, blue: 0.34)]
-        let candleGold = Color(red: 1, green: 0.78, blue: 0.44)
-        vignette(at: 0.08, color: Color(red: 0.62, green: 0.08, blue: 0.16), strength: 0.26, life: 3.7)
-        back(.init(kind: .glow, color: Color(red: 0.92, green: 0.34, blue: 0.26), origin: CGPoint(x: width / 2, y: height * 0.78),
+        let petals = [EffectColor(red: 0.74, green: 0.03, blue: 0.14), EffectColor(red: 0.88, green: 0.10, blue: 0.22),
+                      EffectColor(red: 0.52, green: 0.02, blue: 0.11), EffectColor(red: 0.95, green: 0.24, blue: 0.34)]
+        let candleGold = EffectColor(red: 1, green: 0.78, blue: 0.44)
+        vignette(at: 0.08, color: EffectColor(red: 0.62, green: 0.08, blue: 0.16), strength: 0.26, life: 3.7)
+        back(.init(kind: .glow, color: EffectColor(red: 0.92, green: 0.34, blue: 0.26), origin: CGPoint(x: width / 2, y: height * 0.78),
                    velocity: .zero, delay: 0, life: 3.7, size: 240 * scale))
         // Slow dramatic spiraling crimson rose petals descending around the candlelit center.
         let center = CGPoint(x: width / 2, y: height * 0.44)
@@ -92,7 +92,7 @@ extension EffectStage {
     /// heart bursts and micro rings with playful pitched bloop audio and crisp bubble-pop taps.
     mutating func loveBubbles() {
         script.acousticSpace = .studio
-        let tints = [Color(red: 1, green: 0.55, blue: 0.75), Color(red: 0.8, green: 0.6, blue: 1), Color(red: 0.55, green: 0.82, blue: 1)]
+        let tints = [EffectColor(red: 1, green: 0.55, blue: 0.75), EffectColor(red: 0.8, green: 0.6, blue: 1), EffectColor(red: 0.55, green: 0.82, blue: 1)]
         for _ in 0..<count(10) {
             back(.init(kind: .bokeh, color: pick(tints),
                        origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.15, 0.9)),

@@ -73,7 +73,7 @@ enum EffectRenderer {
             scene.fill(
                 screen,
                 with: .radialGradient(
-                    Gradient(colors: [vignette.color.opacity(0), vignette.color.opacity(alpha * 0.32), vignette.color.opacity(alpha)]),
+                    Gradient(colors: [vignette.color.swiftUI.opacity(0), vignette.color.swiftUI.opacity(alpha * 0.32), vignette.color.swiftUI.opacity(alpha)]),
                     center: center, startRadius: radius * 0.42, endRadius: radius
                 )
             )
@@ -202,9 +202,9 @@ enum EffectRenderer {
             let flicker = progress < 0.2 ? 1 : (sin(age * 70 + particle.phase) > -0.2 ? 1 - progress : 0.15 * (1 - progress))
             var bolt = Path()
             bolt.addLines(particle.points)
-            context.stroke(bolt, with: .color(particle.color.opacity(0.35 * flicker)),
+            context.stroke(bolt, with: .color(particle.color.swiftUI.opacity(0.35 * flicker)),
                            style: StrokeStyle(lineWidth: particle.size * 5, lineCap: .round, lineJoin: .round))
-            context.stroke(bolt, with: .color(particle.color.opacity(0.8 * flicker)),
+            context.stroke(bolt, with: .color(particle.color.swiftUI.opacity(0.8 * flicker)),
                            style: StrokeStyle(lineWidth: particle.size * 1.8, lineCap: .round, lineJoin: .round))
             context.stroke(bolt, with: .color(.white.opacity(flicker)),
                            style: StrokeStyle(lineWidth: particle.size * 0.7, lineCap: .round, lineJoin: .round))
@@ -293,9 +293,9 @@ enum EffectRenderer {
             knot.addLine(to: CGPoint(x: -side * 0.07, y: height / 2 + side * 0.08))
             knot.addLine(to: CGPoint(x: side * 0.07, y: height / 2 + side * 0.08))
             knot.closeSubpath()
-            local.fill(knot, with: .color(particle.color))
+            local.fill(knot, with: .color(particle.color.swiftUI))
             let body = Path(ellipseIn: CGRect(x: -side / 2, y: -height / 2, width: side, height: height))
-            local.fill(body, with: .color(particle.color))
+            local.fill(body, with: .color(particle.color.swiftUI))
             // Soft 3D radial shading and gentle lower bounce light so balloons feel plump, not flat cutouts.
             local.fill(body, with: .radialGradient(
                 Gradient(stops: [
@@ -380,7 +380,7 @@ enum EffectRenderer {
                         }
                     }
                 }
-                local.stroke(crystal, with: .color(particle.color.opacity(0.96)),
+                local.stroke(crystal, with: .color(particle.color.swiftUI.opacity(0.96)),
                              style: StrokeStyle(lineWidth: max(0.85, side * 0.12), lineCap: .round))
                 local.fill(circle(.zero, side * 0.16), with: .color(.white.opacity(0.92)))
             } else {
@@ -393,9 +393,9 @@ enum EffectRenderer {
                 let puffR = side * 1.12
                 local.fill(circle(.zero, puffR), with: .radialGradient(
                     Gradient(stops: [
-                        .init(color: particle.color.opacity(0.95), location: 0.0),
-                        .init(color: particle.color.opacity(0.58), location: 0.55),
-                        .init(color: particle.color.opacity(0), location: 1.0),
+                        .init(color: particle.color.swiftUI.opacity(0.95), location: 0.0),
+                        .init(color: particle.color.swiftUI.opacity(0.58), location: 0.55),
+                        .init(color: particle.color.swiftUI.opacity(0), location: 1.0),
                     ]),
                     center: .zero, startRadius: 0, endRadius: puffR
                 ))
@@ -405,7 +405,7 @@ enum EffectRenderer {
                         let lobeCenter = CGPoint(x: cos(a) * side * 0.26 * sign, y: sin(a) * side * 0.22 * sign)
                         let lobeR = side * 0.74
                         local.fill(circle(lobeCenter, lobeR), with: .radialGradient(
-                            Gradient(colors: [particle.color.opacity(0.55), particle.color.opacity(0)]),
+                            Gradient(colors: [particle.color.swiftUI.opacity(0.55), particle.color.swiftUI.opacity(0)]),
                             center: lobeCenter, startRadius: 0, endRadius: lobeR
                         ))
                     }
@@ -431,8 +431,8 @@ enum EffectRenderer {
             if particle.flip > 0 { local.scaleBy(x: 1, y: particle.flip) }
             let ringPath = circle(.zero, radius)
             let lineW = max(1, side * 0.048 * (1 - progress) + 1)
-            local.stroke(ringPath, with: .color(particle.color.opacity(0.32 * (1 - progress))), lineWidth: lineW * 2.6)
-            local.stroke(ringPath, with: .color(particle.color.opacity(0.9 * (1 - progress))), lineWidth: lineW)
+            local.stroke(ringPath, with: .color(particle.color.swiftUI.opacity(0.32 * (1 - progress))), lineWidth: lineW * 2.6)
+            local.stroke(ringPath, with: .color(particle.color.swiftUI.opacity(0.9 * (1 - progress))), lineWidth: lineW)
             local.stroke(ringPath, with: .color(.white.opacity(0.45 * (1 - progress))), lineWidth: max(0.6, lineW * 0.35))
         case .drop:
             let tail = particle.position(at: max(0, age - particle.trail))
@@ -440,7 +440,7 @@ enum EffectRenderer {
             streak.move(to: CGPoint(x: tail.x - point.x, y: tail.y - point.y))
             streak.addLine(to: .zero)
             local.opacity = min(1, age / 0.1) * (progress < 0.85 ? 1 : (1 - progress) / 0.15)
-            local.stroke(streak, with: .color(particle.color), style: StrokeStyle(lineWidth: side, lineCap: .round))
+            local.stroke(streak, with: .color(particle.color.swiftUI), style: StrokeStyle(lineWidth: side, lineCap: .round))
         case .burst:
             let late = min(1, age / 0.18) - 1
             let pop = max(0.01, 1 + 2.4 * late * late * late + 1.4 * late * late)
@@ -457,7 +457,7 @@ enum EffectRenderer {
                 if corner == 0 { burst.move(to: vertex) } else { burst.addLine(to: vertex) }
             }
             burst.closeSubpath()
-            local.fill(burst, with: .color(particle.color))
+            local.fill(burst, with: .color(particle.color.swiftUI))
             local.stroke(burst, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: max(1.5, side * 0.03), lineJoin: .round))
         default:
             // A gliding leaf banks into its swing and foreshortens at each end, where it pitches up and stalls.
@@ -469,7 +469,7 @@ enum EffectRenderer {
             let fadeIn = Int(particle.trail) >= 3 ? min(1, age / 0.4) : 1
             local.opacity = fadeIn * (progress < 0.75 ? 1 : (1 - progress) / 0.25) * (turn < 0 ? 0.7 : 1)
             let sheet = particle.material == .paper || particle.material == .foil
-            let sheetColor = sheet ? EffectAdvanced.flipShade(particle.color, turn: turn, material: particle.material ?? .paper) : particle.color
+            let sheetColor = sheet ? EffectAdvanced.flipShade(particle.color.swiftUI, turn: turn, material: particle.material ?? .paper) : particle.color.swiftUI
             let shape: Path
             switch Int(particle.trail) {
             case 1: shape = Path(ellipseIn: CGRect(x: -side / 2, y: -side / 2, width: side, height: side))
@@ -500,7 +500,7 @@ enum EffectRenderer {
                     maple.addLine(to: CGPoint(x: -side * 0.88, y: -side * 0.56))
                     maple.addLine(to: CGPoint(x: -side * 0.24, y: -side * 0.52))
                     maple.closeSubpath()
-                    local.fill(maple, with: .color(particle.color))
+                    local.fill(maple, with: .color(particle.color.swiftUI))
                     var veins = Path()
                     veins.move(to: CGPoint(x: 0, y: side * 1.18))
                     veins.addLine(to: CGPoint(x: 0, y: -side * 0.82))
@@ -522,7 +522,7 @@ enum EffectRenderer {
                     oval.addCurve(to: CGPoint(x: 0, y: -side),
                                   control1: CGPoint(x: -side * 0.75, y: side * 0.5),
                                   control2: CGPoint(x: -side * 0.85, y: -side * 0.45))
-                    local.fill(oval, with: .color(particle.color))
+                    local.fill(oval, with: .color(particle.color.swiftUI))
                     var veins = Path()
                     veins.move(to: CGPoint(x: 0, y: -side * 0.8))
                     veins.addLine(to: CGPoint(x: 0, y: side * 1.2))
@@ -541,7 +541,7 @@ enum EffectRenderer {
                     birch.move(to: CGPoint(x: 0, y: -side * 1.08))
                     birch.addQuadCurve(to: CGPoint(x: 0, y: side * 1.02), control: CGPoint(x: side * 0.72, y: -side * 0.12))
                     birch.addQuadCurve(to: CGPoint(x: 0, y: -side * 1.08), control: CGPoint(x: -side * 0.72, y: -side * 0.12))
-                    local.fill(birch, with: .color(particle.color))
+                    local.fill(birch, with: .color(particle.color.swiftUI))
                     var rib = Path()
                     rib.move(to: CGPoint(x: 0, y: -side * 0.82))
                     rib.addLine(to: CGPoint(x: 0, y: side * 1.22))
@@ -553,12 +553,12 @@ enum EffectRenderer {
                 for lobe in 0..<4 {
                     let angle = Double(lobe) * .pi / 2 + .pi / 4
                     let cx = cos(angle) * side * 0.42, cy = sin(angle) * side * 0.42
-                    local.fill(circle(CGPoint(x: cx, y: cy), side * 0.44), with: .color(particle.color))
+                    local.fill(circle(CGPoint(x: cx, y: cy), side * 0.44), with: .color(particle.color.swiftUI))
                 }
                 var stem = Path()
                 stem.move(to: .zero)
                 stem.addQuadCurve(to: CGPoint(x: side * 0.2, y: side * 1.15), control: CGPoint(x: -side * 0.15, y: side * 0.7))
-                local.stroke(stem, with: .color(particle.color.opacity(0.85)), style: StrokeStyle(lineWidth: max(1, side * 0.14), lineCap: .round))
+                local.stroke(stem, with: .color(particle.color.swiftUI.opacity(0.85)), style: StrokeStyle(lineWidth: max(1, side * 0.14), lineCap: .round))
                 return
             case 6:
                 // Metallic coin disc with specular rim and inner glint.
@@ -586,16 +586,16 @@ enum EffectRenderer {
                 rightTail.addLine(to: CGPoint(x: side * 1.25, y: -side * 0.48))
                 rightTail.addLine(to: CGPoint(x: side * 1.25, y: side * 0.48))
                 rightTail.closeSubpath()
-                local.fill(leftTail, with: .color(particle.color.opacity(0.82)))
-                local.fill(rightTail, with: .color(particle.color.opacity(0.82)))
+                local.fill(leftTail, with: .color(particle.color.swiftUI.opacity(0.82)))
+                local.fill(rightTail, with: .color(particle.color.swiftUI.opacity(0.82)))
                 let body = Path(ellipseIn: CGRect(x: -side * 0.72, y: -side * 0.52, width: side * 1.44, height: side * 1.04))
-                local.fill(body, with: .color(particle.color))
+                local.fill(body, with: .color(particle.color.swiftUI))
                 local.fill(Path(ellipseIn: CGRect(x: -side * 0.4, y: -side * 0.34, width: side * 0.52, height: side * 0.22)),
                            with: .color(.white.opacity(0.55)))
                 return
             case 9:
                 // Mini heart confetti.
-                local.fill(heartPath(side * 1.4), with: .color(particle.color))
+                local.fill(heartPath(side * 1.4), with: .color(particle.color.swiftUI))
                 return
             case 10:
                 // Faceted diamond confetti glint.
@@ -605,7 +605,7 @@ enum EffectRenderer {
                 gem.addLine(to: CGPoint(x: 0, y: side))
                 gem.addLine(to: CGPoint(x: -side * 0.7, y: 0))
                 gem.closeSubpath()
-                local.fill(gem, with: .color(particle.color))
+                local.fill(gem, with: .color(particle.color.swiftUI))
                 local.stroke(gem, with: .color(.white.opacity(0.65)), lineWidth: 0.7)
                 return
             case 11:
@@ -622,7 +622,7 @@ enum EffectRenderer {
                                 control2: CGPoint(x: -side * 0.78, y: side * 0.35))
                 sakura.closeSubpath()
                 local.fill(sakura, with: .linearGradient(
-                    Gradient(colors: [particle.color.opacity(0.95), .white.opacity(0.92)]),
+                    Gradient(colors: [particle.color.swiftUI.opacity(0.95), .white.opacity(0.92)]),
                     startPoint: CGPoint(x: 0, y: side * 0.75), endPoint: CGPoint(x: 0, y: -side * 0.7)
                 ))
                 return
@@ -634,7 +634,7 @@ enum EffectRenderer {
                 ]
                 for (lx, ly, lr) in lobes {
                     let lobe = circle(CGPoint(x: lx * side, y: ly * side), lr * side)
-                    local.fill(lobe, with: .color(particle.color))
+                    local.fill(lobe, with: .color(particle.color.swiftUI))
                     local.stroke(lobe, with: .color(Color(red: 0.74, green: 0.48, blue: 0.12).opacity(0.48)), lineWidth: max(0.85, side * 0.065))
                 }
                 local.fill(circle(CGPoint(x: 0, y: -side * 0.05), side * 0.28), with: .color(Color(red: 0.98, green: 0.80, blue: 0.26).opacity(0.75)))
@@ -651,7 +651,7 @@ enum EffectRenderer {
                 }
                 star5.closeSubpath()
                 local.fill(star5, with: .linearGradient(
-                    Gradient(colors: [.white.opacity(0.95), particle.color, Color(red: 0.82, green: 0.52, blue: 0.08)]),
+                    Gradient(colors: [.white.opacity(0.95), particle.color.swiftUI, Color(red: 0.82, green: 0.52, blue: 0.08)]),
                     startPoint: CGPoint(x: -side * 0.5, y: -side), endPoint: CGPoint(x: side * 0.5, y: side)
                 ))
                 local.stroke(star5, with: .color(.white.opacity(0.55)), lineWidth: max(0.8, side * 0.06))
@@ -668,7 +668,7 @@ enum EffectRenderer {
                                control2: CGPoint(x: -side * 0.95, y: side * 0.25))
                 bloom.closeSubpath()
                 local.fill(bloom, with: .linearGradient(
-                    Gradient(colors: [particle.color, particle.color.opacity(0.75)]),
+                    Gradient(colors: [particle.color.swiftUI, particle.color.swiftUI.opacity(0.75)]),
                     startPoint: CGPoint(x: 0, y: -side * 0.8), endPoint: CGPoint(x: 0, y: side * 0.8)
                 ))
                 var vein = Path()
@@ -712,11 +712,11 @@ enum EffectRenderer {
         let side = particle.size
         if particle.twinkle {
             local.fill(circle(.zero, side * 1.1),
-                       with: .radialGradient(Gradient(colors: [particle.color.opacity(0.45), particle.color.opacity(0)]),
+                       with: .radialGradient(Gradient(colors: [particle.color.swiftUI.opacity(0.45), particle.color.swiftUI.opacity(0)]),
                                              center: .zero, startRadius: side * 0.2, endRadius: side * 1.1))
         }
         let heart = heartPath(side)
-        local.fill(heart, with: .linearGradient(Gradient(colors: [particle.color.opacity(0.85), particle.color]),
+        local.fill(heart, with: .linearGradient(Gradient(colors: [particle.color.swiftUI.opacity(0.85), particle.color.swiftUI]),
                                                 startPoint: CGPoint(x: 0, y: -side / 2), endPoint: CGPoint(x: 0, y: side / 2)))
         local.fill(Path(ellipseIn: CGRect(x: -side * 0.34, y: -side * 0.3, width: side * 0.2, height: side * 0.13)),
                    with: .color(.white.opacity(0.45)))
@@ -731,10 +731,10 @@ enum EffectRenderer {
         local.scaleBy(x: 1 + popping * 0.45, y: 1 + popping * 0.45)
         let ball = circle(.zero, side)
         local.fill(ball, with: .radialGradient(
-            Gradient(colors: [particle.color.opacity(0.04), particle.color.opacity(0.14), particle.color.opacity(0.32)]),
+            Gradient(colors: [particle.color.swiftUI.opacity(0.04), particle.color.swiftUI.opacity(0.14), particle.color.swiftUI.opacity(0.32)]),
             center: CGPoint(x: -side * 0.2, y: -side * 0.2), startRadius: 0, endRadius: side
         ))
-        local.stroke(ball, with: .color(particle.color.opacity(0.75)), lineWidth: max(1, side * 0.075))
+        local.stroke(ball, with: .color(particle.color.swiftUI.opacity(0.75)), lineWidth: max(1, side * 0.075))
         local.fill(Path(ellipseIn: CGRect(x: -side * 0.56, y: -side * 0.62, width: side * 0.42, height: side * 0.26)),
                    with: .color(.white.opacity(0.82)))
         local.fill(circle(CGPoint(x: side * 0.36, y: side * 0.36), side * 0.11), with: .color(.white.opacity(0.5)))
@@ -777,7 +777,7 @@ enum EffectRenderer {
                              control: CGPoint(x: side * 0.75, y: -side * 0.65 + flap * 0.6))
             bat.addLine(to: CGPoint(x: side * 0.18, y: -side * 0.48))
             bat.closeSubpath()
-            local.fill(bat, with: .color(particle.color))
+            local.fill(bat, with: .color(particle.color.swiftUI))
             local.stroke(bat, with: .color(Color(red: 1, green: 0.62, blue: 0.2).opacity(0.45)), lineWidth: 0.9)
             return
         case 2:
@@ -788,7 +788,7 @@ enum EffectRenderer {
             feather.addQuadCurve(to: CGPoint(x: sway, y: side * 1.25), control: CGPoint(x: side * 0.72, y: -side * 0.1))
             feather.addQuadCurve(to: CGPoint(x: 0, y: -side * 1.35), control: CGPoint(x: -side * 0.52, y: side * 0.2))
             local.fill(feather, with: .linearGradient(
-                Gradient(colors: [.white.opacity(0.95), particle.color, Color(red: 1, green: 0.22, blue: 0.08).opacity(0.8)]),
+                Gradient(colors: [.white.opacity(0.95), particle.color.swiftUI, Color(red: 1, green: 0.22, blue: 0.08).opacity(0.8)]),
                 startPoint: CGPoint(x: 0, y: -side * 1.3), endPoint: CGPoint(x: 0, y: side * 1.2)
             ))
             var quill = Path()
@@ -806,7 +806,7 @@ enum EffectRenderer {
             }
             pappus.move(to: CGPoint(x: 0, y: -side * 0.25))
             pappus.addLine(to: CGPoint(x: 0, y: side * 0.82))
-            local.stroke(pappus, with: .color(particle.color.opacity(0.88)),
+            local.stroke(pappus, with: .color(particle.color.swiftUI.opacity(0.88)),
                          style: StrokeStyle(lineWidth: max(0.8, side * 0.08), lineCap: .round))
             local.fill(Path(ellipseIn: CGRect(x: -side * 0.12, y: side * 0.7, width: side * 0.24, height: side * 0.36)),
                        with: .color(Color(red: 0.96, green: 0.86, blue: 0.62)))
@@ -829,7 +829,7 @@ enum EffectRenderer {
                                   control2: CGPoint(x: direction * side * 0.62, y: side * 0.14))
                 forewing.closeSubpath()
                 wings.fill(forewing, with: .linearGradient(
-                    Gradient(colors: [particle.color, particle.color.opacity(0.76)]),
+                    Gradient(colors: [particle.color.swiftUI, particle.color.swiftUI.opacity(0.76)]),
                     startPoint: .zero, endPoint: CGPoint(x: direction * side * 1.1, y: -side * 0.72)
                 ))
                 var hindwing = Path()
@@ -841,7 +841,7 @@ enum EffectRenderer {
                                   control1: CGPoint(x: direction * side * 0.48, y: side * 0.84),
                                   control2: CGPoint(x: direction * side * 0.18, y: side * 0.70))
                 hindwing.closeSubpath()
-                wings.fill(hindwing, with: .color(particle.color.opacity(0.84)))
+                wings.fill(hindwing, with: .color(particle.color.swiftUI.opacity(0.84)))
                 var vein = Path()
                 vein.move(to: CGPoint(x: direction * side * 0.1, y: -side * 0.1))
                 vein.addQuadCurve(to: CGPoint(x: direction * side * 0.92, y: -side * 0.62),
@@ -879,7 +879,7 @@ enum EffectRenderer {
             beams.addLine(to: CGPoint(x: center.x + cos(angle + width) * particle.size, y: center.y + sin(angle + width) * particle.size))
             beams.closeSubpath()
         }
-        context.fill(beams, with: .radialGradient(Gradient(colors: [particle.color.opacity(alpha), particle.color.opacity(0)]),
+        context.fill(beams, with: .radialGradient(Gradient(colors: [particle.color.swiftUI.opacity(alpha), particle.color.swiftUI.opacity(0)]),
                                                   center: center, startRadius: 0, endRadius: particle.size))
     }
 
@@ -904,8 +904,8 @@ enum EffectRenderer {
         if particle.twinkle {
             // Vertical shimmering polar aurora curtain rays (only when twinkle is set, leaving ocean_wave & sunset_glow intact).
             context.fill(band, with: .linearGradient(
-                Gradient(colors: [particle.color.opacity(0), particle.color.opacity(alpha * 0.24),
-                                  particle.color.opacity(alpha * 0.08), particle.color.opacity(0)]),
+                Gradient(colors: [particle.color.swiftUI.opacity(0), particle.color.swiftUI.opacity(alpha * 0.24),
+                                  particle.color.swiftUI.opacity(alpha * 0.08), particle.color.swiftUI.opacity(0)]),
                 startPoint: CGPoint(x: 0, y: minimum), endPoint: CGPoint(x: 0, y: minimum + depth + wave * 2.8)
             ))
             let rayCols = 44
@@ -925,9 +925,9 @@ enum EffectRenderer {
                 let rect = CGRect(x: rx - colW * 0.26, y: ryBase - rayH, width: colW * 1.54, height: rayH + depth * 0.10)
                 context.fill(Path(rect), with: .linearGradient(
                     Gradient(stops: [
-                        .init(color: particle.color.opacity(0), location: 0.0),
+                        .init(color: particle.color.swiftUI.opacity(0), location: 0.0),
                         .init(color: .white.opacity(rayA * 0.42), location: 0.10),
-                        .init(color: particle.color.opacity(rayA * 0.72), location: 0.28),
+                        .init(color: particle.color.swiftUI.opacity(rayA * 0.72), location: 0.28),
                         .init(color: upperViolet.opacity(rayA * 0.28), location: 0.72),
                         .init(color: upperViolet.opacity(0), location: 1.0),
                     ]),
@@ -937,8 +937,8 @@ enum EffectRenderer {
             }
             return
         }
-        context.fill(band, with: .linearGradient(Gradient(colors: [particle.color.opacity(0), particle.color.opacity(alpha),
-                                                                   particle.color.opacity(alpha * 0.35), particle.color.opacity(0)]),
+        context.fill(band, with: .linearGradient(Gradient(colors: [particle.color.swiftUI.opacity(0), particle.color.swiftUI.opacity(alpha),
+                                                                   particle.color.swiftUI.opacity(alpha * 0.35), particle.color.swiftUI.opacity(0)]),
                                                  startPoint: CGPoint(x: 0, y: minimum), endPoint: CGPoint(x: 0, y: minimum + depth + wave * 2.8)))
     }
 
@@ -965,7 +965,7 @@ enum EffectRenderer {
             cone.addLine(to: p2)
             cone.closeSubpath()
             context.fill(cone, with: .linearGradient(
-                Gradient(colors: [particle.color.opacity(a), particle.color.opacity(a * 0.45), particle.color.opacity(0)]),
+                Gradient(colors: [particle.color.swiftUI.opacity(a), particle.color.swiftUI.opacity(a * 0.45), particle.color.swiftUI.opacity(0)]),
                 startPoint: origin, endPoint: tip
             ))
         }
@@ -985,9 +985,9 @@ enum EffectRenderer {
         let thickness = max(2, particle.sway > 0 ? particle.sway : (isThicknessRatio ? radius * particle.trail * 0.35 : radius * 0.08))
         var arc = Path()
         arc.addArc(center: center, radius: radius, startAngle: .radians(startAngle), endAngle: .radians(endAngle), clockwise: false)
-        context.stroke(arc, with: .color(particle.color.opacity(alpha * 0.35)),
+        context.stroke(arc, with: .color(particle.color.swiftUI.opacity(alpha * 0.35)),
                        style: StrokeStyle(lineWidth: thickness * 2.2, lineCap: .round))
-        context.stroke(arc, with: .color(particle.color.opacity(alpha)),
+        context.stroke(arc, with: .color(particle.color.swiftUI.opacity(alpha)),
                        style: StrokeStyle(lineWidth: thickness, lineCap: .round))
     }
 
@@ -1005,7 +1005,7 @@ enum EffectRenderer {
         diamond.addLine(to: CGPoint(x: -side * 0.56, y: 0))
         diamond.closeSubpath()
         local.fill(diamond, with: .linearGradient(
-            Gradient(colors: [.white.opacity(0.9), particle.color, particle.color.opacity(0.65)]),
+            Gradient(colors: [.white.opacity(0.9), particle.color.swiftUI, particle.color.swiftUI.opacity(0.65)]),
             startPoint: CGPoint(x: 0, y: -side), endPoint: CGPoint(x: 0, y: side)
         ))
         local.stroke(diamond, with: .color(.white.opacity(0.75)), lineWidth: max(0.7, side * 0.08))
@@ -1022,7 +1022,7 @@ enum EffectRenderer {
         // Feathered radiant heat aura around the base.
         let auraR = side * 1.25
         local.fill(circle(CGPoint(x: 0, y: side * 0.22), auraR), with: .radialGradient(
-            Gradient(colors: [particle.color.opacity(0.32), particle.color.opacity(0)]),
+            Gradient(colors: [particle.color.swiftUI.opacity(0.32), particle.color.swiftUI.opacity(0)]),
             center: CGPoint(x: 0, y: side * 0.22), startRadius: 0, endRadius: auraR
         ))
         let tipX = sin(age * 13 + particle.phase) * side * 0.36
@@ -1038,7 +1038,7 @@ enum EffectRenderer {
         tongue.closeSubpath()
         local.fill(tongue, with: .linearGradient(
             Gradient(stops: [
-                .init(color: particle.color.opacity(0.92), location: 0.0),
+                .init(color: particle.color.swiftUI.opacity(0.92), location: 0.0),
                 .init(color: Color(red: 1, green: 0.66, blue: 0.14).opacity(0.95), location: 0.52),
                 .init(color: Color(red: 1, green: 0.94, blue: 0.52), location: 1.0),
             ]),
@@ -1067,12 +1067,12 @@ enum EffectRenderer {
         local.opacity = min(1, age / 0.18) * (progress < 0.75 ? 1 : (1 - progress) / 0.25)
         local.rotate(by: .radians(0.18 * sin(particle.swayRate * age + particle.phase)))
         let head = Path(ellipseIn: CGRect(x: -side * 0.45, y: side * 0.1, width: side * 0.62, height: side * 0.44))
-        local.fill(head, with: .color(particle.color))
+        local.fill(head, with: .color(particle.color.swiftUI))
         var stem = Path()
         stem.move(to: CGPoint(x: side * 0.12, y: side * 0.28))
         stem.addLine(to: CGPoint(x: side * 0.12, y: -side * 0.78))
         stem.addQuadCurve(to: CGPoint(x: side * 0.56, y: -side * 0.22), control: CGPoint(x: side * 0.62, y: -side * 0.62))
-        local.stroke(stem, with: .color(particle.color), style: StrokeStyle(lineWidth: max(1.4, side * 0.13), lineCap: .round, lineJoin: .round))
+        local.stroke(stem, with: .color(particle.color.swiftUI), style: StrokeStyle(lineWidth: max(1.4, side * 0.13), lineCap: .round, lineJoin: .round))
     }
 
     /// A glowing calligraphic trim-path (`points` drawn progressively from 0 to 1, optionally trailing as a luminous segment).
@@ -1107,20 +1107,20 @@ enum EffectRenderer {
         case 2:
             // Black hole event horizon with glowing relativistic photon ring.
             local.fill(circle(.zero, r * 2.1), with: .radialGradient(
-                Gradient(colors: [particle.color.opacity(0.95), particle.color.opacity(0.35), particle.color.opacity(0)]),
+                Gradient(colors: [particle.color.swiftUI.opacity(0.95), particle.color.swiftUI.opacity(0.35), particle.color.swiftUI.opacity(0)]),
                 center: .zero, startRadius: r * 0.72, endRadius: r * 2.1
             ))
             local.fill(circle(.zero, r * 0.92), with: .color(.black))
             local.stroke(circle(.zero, r * 0.98), with: .color(.white.opacity(0.85)), lineWidth: max(1.5, r * 0.07))
-            local.stroke(circle(.zero, r * 1.15), with: .color(particle.color.opacity(0.75)), lineWidth: max(2.0, r * 0.1))
+            local.stroke(circle(.zero, r * 1.15), with: .color(particle.color.swiftUI.opacity(0.75)), lineWidth: max(2.0, r * 0.1))
         case 3:
             // Solar eclipse occulting lunar disc with blazing golden corona rim.
             local.fill(circle(.zero, r * 1.65), with: .radialGradient(
-                Gradient(colors: [particle.color.opacity(0.9), particle.color.opacity(0.35), particle.color.opacity(0)]),
+                Gradient(colors: [particle.color.swiftUI.opacity(0.9), particle.color.swiftUI.opacity(0.35), particle.color.swiftUI.opacity(0)]),
                 center: .zero, startRadius: r * 0.85, endRadius: r * 1.65
             ))
             local.fill(circle(.zero, r), with: .color(Color(red: 0.02, green: 0.02, blue: 0.05)))
-            local.stroke(circle(.zero, r * 1.02), with: .color(particle.color.opacity(0.9)), lineWidth: max(1.4, r * 0.055))
+            local.stroke(circle(.zero, r * 1.02), with: .color(particle.color.swiftUI.opacity(0.9)), lineWidth: max(1.4, r * 0.055))
         case 4:
             // Faceted rotating disco mirror ball suspended from a ceiling cord.
             var cord = Path()
@@ -1128,7 +1128,7 @@ enum EffectRenderer {
             cord.addLine(to: CGPoint(x: 0, y: -r))
             local.stroke(cord, with: .color(.white.opacity(0.45)), lineWidth: 1.5)
             local.fill(circle(.zero, r * 1.4), with: .radialGradient(
-                Gradient(colors: [particle.color.opacity(0.35), particle.color.opacity(0)]),
+                Gradient(colors: [particle.color.swiftUI.opacity(0.35), particle.color.swiftUI.opacity(0)]),
                 center: .zero, startRadius: r * 0.4, endRadius: r * 1.4
             ))
             local.fill(circle(.zero, r), with: .radialGradient(
@@ -1160,7 +1160,7 @@ enum EffectRenderer {
             lantern.addQuadCurve(to: CGPoint(x: -r * 0.65, y: -h * 0.5), control: CGPoint(x: -r * 0.85, y: 0))
             lantern.closeSubpath()
             local.fill(lantern, with: .radialGradient(
-                Gradient(colors: [.white.opacity(0.95 * flicker), Color(red: 1, green: 0.84, blue: 0.35), particle.color]),
+                Gradient(colors: [.white.opacity(0.95 * flicker), Color(red: 1, green: 0.84, blue: 0.35), particle.color.swiftUI]),
                 center: CGPoint(x: 0, y: h * 0.22), startRadius: 0, endRadius: h * 0.82
             ))
             local.stroke(lantern, with: .color(Color(red: 0.72, green: 0.28, blue: 0.08).opacity(0.45)), lineWidth: 0.9)
@@ -1168,17 +1168,17 @@ enum EffectRenderer {
         case 6:
             // Blazing golden sun core.
             local.fill(circle(.zero, r * 1.9), with: .radialGradient(
-                Gradient(colors: [.white, particle.color.opacity(0.9), particle.color.opacity(0.3), particle.color.opacity(0)]),
+                Gradient(colors: [.white, particle.color.swiftUI.opacity(0.9), particle.color.swiftUI.opacity(0.3), particle.color.swiftUI.opacity(0)]),
                 center: .zero, startRadius: 0, endRadius: r * 1.9
             ))
         default:
             // Luminous celestial harvest moon with subtle maria craters.
             local.fill(circle(.zero, r * 1.6), with: .radialGradient(
-                Gradient(colors: [particle.color.opacity(0.55), particle.color.opacity(0)]),
+                Gradient(colors: [particle.color.swiftUI.opacity(0.55), particle.color.swiftUI.opacity(0)]),
                 center: .zero, startRadius: r * 0.65, endRadius: r * 1.6
             ))
             local.fill(circle(.zero, r), with: .radialGradient(
-                Gradient(colors: [.white, particle.color, particle.color.opacity(0.82)]),
+                Gradient(colors: [.white, particle.color.swiftUI, particle.color.swiftUI.opacity(0.82)]),
                 center: CGPoint(x: -r * 0.22, y: -r * 0.22), startRadius: 0, endRadius: r
             ))
             for (cx, cy, cr) in [(-0.28, -0.15, 0.22), (0.24, 0.18, 0.26), (0.12, -0.34, 0.14), (-0.12, 0.32, 0.16)] {
@@ -1204,13 +1204,13 @@ enum EffectRenderer {
             chev.move(to: CGPoint(x: -side, y: side * 0.45))
             chev.addLine(to: CGPoint(x: 0, y: -side * 0.55))
             chev.addLine(to: CGPoint(x: side, y: side * 0.45))
-            local.stroke(chev, with: .color(particle.color),
+            local.stroke(chev, with: .color(particle.color.swiftUI),
                          style: StrokeStyle(lineWidth: max(2.0, side * 0.32), lineCap: .square, lineJoin: .miter))
             local.stroke(chev, with: .color(.white.opacity(0.65)),
                          style: StrokeStyle(lineWidth: max(1.0, side * 0.12), lineCap: .square, lineJoin: .miter))
         } else {
             let rect = CGRect(x: -side * 0.5, y: -side * 0.5, width: side, height: side)
-            local.fill(Path(rect), with: .color(particle.color))
+            local.fill(Path(rect), with: .color(particle.color.swiftUI))
             local.fill(Path(CGRect(x: -side * 0.3, y: -side * 0.35, width: side * 0.6, height: side * 0.22)),
                        with: .color(.white.opacity(0.55)))
         }
@@ -1231,8 +1231,8 @@ enum EffectRenderer {
             if corner == 0 { hex.move(to: pt) } else { hex.addLine(to: pt) }
         }
         hex.closeSubpath()
-        local.fill(hex, with: .color(particle.color.opacity(0.24)))
-        local.stroke(hex, with: .color(particle.color.opacity(0.92)), lineWidth: max(1.2, side * 0.09))
+        local.fill(hex, with: .color(particle.color.swiftUI.opacity(0.24)))
+        local.stroke(hex, with: .color(particle.color.swiftUI.opacity(0.92)), lineWidth: max(1.2, side * 0.09))
         local.stroke(hex, with: .color(.white.opacity(0.55)), lineWidth: max(0.6, side * 0.035))
     }
 
@@ -1253,15 +1253,15 @@ enum EffectRenderer {
                 var tail = Path()
                 tail.move(to: prev)
                 tail.addLine(to: pos)
-                context.stroke(tail, with: .color(particle.color.opacity(alpha * 0.6)),
+                context.stroke(tail, with: .color(particle.color.swiftUI.opacity(alpha * 0.6)),
                                style: StrokeStyle(lineWidth: side * 0.72, lineCap: .round))
             }
             let glowRadius = side * 1.65
-            let coreColor = age < 0.22 ? Color.white : particle.color
+            let coreColor = age < 0.22 ? Color.white : particle.color.swiftUI
             context.fill(
                 circle(pos, glowRadius),
                 with: .radialGradient(
-                    Gradient(colors: [coreColor.opacity(alpha), particle.color.opacity(alpha * 0.40), particle.color.opacity(0)]),
+                    Gradient(colors: [coreColor.opacity(alpha), particle.color.swiftUI.opacity(alpha * 0.40), particle.color.swiftUI.opacity(0)]),
                     center: pos, startRadius: 0, endRadius: glowRadius
                 )
             )
@@ -1278,7 +1278,7 @@ enum EffectRenderer {
             string.addQuadCurve(to: CGPoint(x: 0, y: height / 2 + side * 0.95),
                                 control: CGPoint(x: side * 0.22, y: height / 2 + side * 0.48))
             local.stroke(string, with: .color(Color.white.opacity(0.35)), lineWidth: 0.75)
-            local.fill(Path(ellipseIn: CGRect(x: -side / 2, y: -height / 2, width: side, height: height)), with: .color(particle.color))
+            local.fill(Path(ellipseIn: CGRect(x: -side / 2, y: -height / 2, width: side, height: height)), with: .color(particle.color.swiftUI))
             local.fill(Path(ellipseIn: CGRect(x: -side * 0.28, y: -height * 0.34, width: side * 0.22, height: height * 0.30)),
                        with: .color(.white.opacity(0.45)))
 
@@ -1289,7 +1289,7 @@ enum EffectRenderer {
             let beat = 1 + 0.07 * sin(time * 5 + particle.phase)
             local.scaleBy(x: beat, y: beat)
             let heart = heartPath(side * 1.15)
-            local.fill(heart, with: .color(particle.color))
+            local.fill(heart, with: .color(particle.color.swiftUI))
             local.fill(Path(ellipseIn: CGRect(x: -side * 0.32, y: -side * 0.28, width: side * 0.20, height: side * 0.13)),
                        with: .color(.white.opacity(0.42)))
 
@@ -1300,7 +1300,7 @@ enum EffectRenderer {
             local.rotate(by: .radians(particle.spin * age + particle.phase))
             let flip = max(0.22, abs(cos(time * 6 + particle.phase)))
             local.scaleBy(x: 1, y: flip)
-            local.fill(Path(CGRect(x: -side * 0.6, y: -side * 0.4, width: side * 1.2, height: side * 0.8)), with: .color(particle.color))
+            local.fill(Path(CGRect(x: -side * 0.6, y: -side * 0.4, width: side * 1.2, height: side * 0.8)), with: .color(particle.color.swiftUI))
 
         case .petal:
             var local = context
@@ -1311,7 +1311,7 @@ enum EffectRenderer {
             petal.move(to: CGPoint(x: 0, y: -side * 0.72))
             petal.addQuadCurve(to: CGPoint(x: 0, y: side * 0.72), control: CGPoint(x: side * 0.75, y: -side * 0.1))
             petal.addQuadCurve(to: CGPoint(x: 0, y: -side * 0.72), control: CGPoint(x: -side * 0.75, y: -side * 0.1))
-            local.fill(petal, with: .color(particle.color))
+            local.fill(petal, with: .color(particle.color.swiftUI))
 
         case .leaf:
             var local = context
@@ -1322,7 +1322,7 @@ enum EffectRenderer {
             leaf.move(to: CGPoint(x: 0, y: -side * 0.95))
             leaf.addQuadCurve(to: CGPoint(x: 0, y: side * 0.95), control: CGPoint(x: side * 0.75, y: -side * 0.1))
             leaf.addQuadCurve(to: CGPoint(x: 0, y: -side * 0.95), control: CGPoint(x: -side * 0.75, y: side * 0.1))
-            local.fill(leaf, with: .color(particle.color))
+            local.fill(leaf, with: .color(particle.color.swiftUI))
 
         case .flake:
             var local = context
@@ -1336,7 +1336,7 @@ enum EffectRenderer {
                 var bar = Path()
                 bar.move(to: CGPoint(x: -radius, y: 0))
                 bar.addLine(to: CGPoint(x: radius, y: 0))
-                armContext.stroke(bar, with: .color(particle.color), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+                armContext.stroke(bar, with: .color(particle.color.swiftUI), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
             }
             local.fill(circle(.zero, radius * 0.28), with: .color(.white))
 
@@ -1353,7 +1353,7 @@ enum EffectRenderer {
                 if corner == 0 { star.move(to: vertex) } else { star.addLine(to: vertex) }
             }
             star.closeSubpath()
-            local.fill(star, with: .color(particle.color))
+            local.fill(star, with: .color(particle.color.swiftUI))
             local.fill(circle(.zero, side * 0.2), with: .color(.white.opacity(0.9)))
 
         case .bubble:
@@ -1362,8 +1362,8 @@ enum EffectRenderer {
             local.opacity = alpha
             let radius = side * 0.85
             let ball = circle(.zero, radius)
-            local.fill(ball, with: .color(particle.color.opacity(0.16)))
-            local.stroke(ball, with: .color(particle.color.opacity(0.75)), lineWidth: 1)
+            local.fill(ball, with: .color(particle.color.swiftUI.opacity(0.16)))
+            local.stroke(ball, with: .color(particle.color.swiftUI.opacity(0.75)), lineWidth: 1)
             local.fill(Path(ellipseIn: CGRect(x: -radius * 0.55, y: -radius * 0.58, width: radius * 0.40, height: radius * 0.26)),
                        with: .color(.white.opacity(0.8)))
 
@@ -1376,14 +1376,14 @@ enum EffectRenderer {
             wings.scaleBy(x: flap, y: 1)
             for dir in [-1.0, 1.0] {
                 let wing = Path(ellipseIn: CGRect(x: dir < 0 ? -side : 0, y: -side * 0.72, width: side, height: side * 1.15))
-                wings.fill(wing, with: .color(particle.color))
+                wings.fill(wing, with: .color(particle.color.swiftUI))
             }
 
         case .drop:
             var drop = Path()
             drop.move(to: CGPoint(x: pos.x, y: pos.y - side * 1.5))
             drop.addLine(to: CGPoint(x: pos.x, y: pos.y + side * 1.5))
-            context.stroke(drop, with: .color(particle.color.opacity(alpha)), style: StrokeStyle(lineWidth: side * 0.85, lineCap: .round))
+            context.stroke(drop, with: .color(particle.color.swiftUI.opacity(alpha)), style: StrokeStyle(lineWidth: side * 0.85, lineCap: .round))
 
         case .crystal:
             var local = context
@@ -1396,7 +1396,7 @@ enum EffectRenderer {
             diamond.addLine(to: CGPoint(x: 0, y: side * 1.15))
             diamond.addLine(to: CGPoint(x: -side * 0.68, y: 0))
             diamond.closeSubpath()
-            local.fill(diamond, with: .color(particle.color.opacity(0.88)))
+            local.fill(diamond, with: .color(particle.color.swiftUI.opacity(0.88)))
             local.stroke(diamond, with: .color(.white.opacity(0.75)), lineWidth: 0.8)
 
         case .pixel:
@@ -1404,7 +1404,7 @@ enum EffectRenderer {
             local.translateBy(x: pos.x, y: pos.y)
             local.opacity = alpha
             let rect = CGRect(x: -side * 0.62, y: -side * 0.62, width: side * 1.24, height: side * 1.24)
-            local.fill(Path(rect), with: .color(particle.color))
+            local.fill(Path(rect), with: .color(particle.color.swiftUI))
             local.fill(Path(CGRect(x: -side * 0.3, y: -side * 0.3, width: side * 0.6, height: side * 0.32)),
                        with: .color(.white.opacity(0.45)))
 
@@ -1413,7 +1413,7 @@ enum EffectRenderer {
             context.fill(
                 circle(pos, glowRadius),
                 with: .radialGradient(
-                    Gradient(colors: [Color.white.opacity(alpha * 0.9), particle.color.opacity(alpha * 0.55), particle.color.opacity(0)]),
+                    Gradient(colors: [Color.white.opacity(alpha * 0.9), particle.color.swiftUI.opacity(alpha * 0.55), particle.color.swiftUI.opacity(0)]),
                     center: pos, startRadius: 0, endRadius: glowRadius
                 )
             )
@@ -1421,14 +1421,14 @@ enum EffectRenderer {
             flame.move(to: CGPoint(x: pos.x, y: pos.y - side * 1.15))
             flame.addQuadCurve(to: CGPoint(x: pos.x, y: pos.y + side * 0.85), control: CGPoint(x: pos.x + side * 0.72, y: pos.y + side * 0.15))
             flame.addQuadCurve(to: CGPoint(x: pos.x, y: pos.y - side * 1.15), control: CGPoint(x: pos.x - side * 0.72, y: pos.y + side * 0.15))
-            context.fill(flame, with: .color(particle.color.opacity(alpha)))
+            context.fill(flame, with: .color(particle.color.swiftUI.opacity(alpha)))
 
         case .wisp:
             let radius = side * 1.55
             context.fill(
                 circle(pos, radius),
                 with: .radialGradient(
-                    Gradient(colors: [particle.color.opacity(alpha * 0.78), particle.color.opacity(alpha * 0.28), particle.color.opacity(0)]),
+                    Gradient(colors: [particle.color.swiftUI.opacity(alpha * 0.78), particle.color.swiftUI.opacity(alpha * 0.28), particle.color.swiftUI.opacity(0)]),
                     center: pos, startRadius: 0, endRadius: radius
                 )
             )
@@ -1440,7 +1440,7 @@ enum EffectRenderer {
             let flip = max(0.22, abs(cos(time * 5.5 + particle.phase)))
             local.scaleBy(x: flip, y: 1)
             let disc = circle(.zero, side * 0.82)
-            local.fill(disc, with: .color(particle.color))
+            local.fill(disc, with: .color(particle.color.swiftUI))
             local.stroke(disc, with: .color(.white.opacity(0.75)), lineWidth: 0.9)
 
         case .wing:
@@ -1452,7 +1452,7 @@ enum EffectRenderer {
             path.move(to: CGPoint(x: -side * 1.05, y: -flap))
             path.addQuadCurve(to: .zero, control: CGPoint(x: -side * 0.45, y: -side * 0.65 - flap * 0.4))
             path.addQuadCurve(to: CGPoint(x: side * 1.05, y: -flap), control: CGPoint(x: side * 0.45, y: -side * 0.65 - flap * 0.4))
-            local.stroke(path, with: .color(particle.color), style: StrokeStyle(lineWidth: max(1.3, side * 0.34), lineCap: .round, lineJoin: .round))
+            local.stroke(path, with: .color(particle.color.swiftUI), style: StrokeStyle(lineWidth: max(1.3, side * 0.34), lineCap: .round, lineJoin: .round))
         }
     }
 }

@@ -1,13 +1,13 @@
-import SwiftUI
+import Foundation
 
 /// `hug`: warm golden-rose arms of calligraphic light wrap in from opposite edges to embrace a glowing breathing heart,
 /// with two tender physical squeeze swells, intimate harmonic warmth, and tiny hearts blooming outward.
 extension EffectStage {
     static let hugGlyphs = ["🤗", "💗", "💞"]  // l10n:exempt: emoji drawn as particles
-    static let hugWarmth: [[Color]] = [
-        [Color(red: 0.94, green: 0.36, blue: 0.34), Color(red: 0.94, green: 0.58, blue: 0.24)],
-        [Color(red: 0.92, green: 0.32, blue: 0.56), Color(red: 0.94, green: 0.52, blue: 0.36)],
-        [Color(red: 0.82, green: 0.36, blue: 0.88), Color(red: 0.94, green: 0.44, blue: 0.58)],
+    static let hugWarmth: [[EffectColor]] = [
+        [EffectColor(red: 0.94, green: 0.36, blue: 0.34), EffectColor(red: 0.94, green: 0.58, blue: 0.24)],
+        [EffectColor(red: 0.92, green: 0.32, blue: 0.56), EffectColor(red: 0.94, green: 0.52, blue: 0.36)],
+        [EffectColor(red: 0.82, green: 0.36, blue: 0.88), EffectColor(red: 0.94, green: 0.44, blue: 0.58)],
     ]
 
     mutating func hug() {

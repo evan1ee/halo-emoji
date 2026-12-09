@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Shape & Growth: geometry made procedurally at build time and drawn with the existing kinds (bolts, strokes, shards) or
 /// as a Light & Surface ring. One operator per shape family instead of hand-written point lists:

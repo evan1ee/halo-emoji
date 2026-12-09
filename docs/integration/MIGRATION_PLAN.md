@@ -101,7 +101,7 @@ The web extraction (M3) follows the same pattern for `web/src/features/effects` 
 Typechecking the plan, stage, registry, recipe interpreter, variation, interaction, modules and all of `Library/` on
 Linux (Swift 6.2.3, `SwiftUI` replaced by Foundation and a colour stub) leaves exactly these platform dependencies. Each
 is a refactor gated by identical golden plans (`spec/conformance/golden_plans_v1.json`, recorded
-on the iOS Simulator from the unrefactored engine):
+on the iOS Simulator from the unrefactored engine; `golden_plans_v2.json` from D1 on, see below):
 
 | # | Dependency | Where | Refactor |
 |---|---|---|---|
@@ -126,7 +126,22 @@ Status (each gated by the golden plans on macOS CI):
   - 6: `EffectScript(shadersAvailable:)`, default `true`; `ExperienceSession` passes `EffectShaders.isAvailable`.
   - 7: `GlyphRasterizer` in `packages/ios/Sources/HaloFX/Engine/GlyphRasterizer.swift`; the CoreText implementation is
     `CoreTextGlyphRasterizer.swift` beside it. `EffectScript(glyphs:)` without a rasterizer forms no message.
-- **Specified:** 1, 2 and 8 (the D1 colour type, next); 9 is checked when the core target first builds on Linux.
+  - 1, 2 (D1): `EffectColor` in `packages/ios/Sources/HaloFX/Engine/EffectColor.swift`: sRGB components as written, and
+    a name for system colours, which each runtime draws as its own (`GPU/EffectColor+SwiftUI.swift`). Plan decisions
+    (`isMetallic`, `isWarmEmber`, the variation tint) read the components as written, on every platform.
+  - 8: the plan helpers moved to `Engine/EffectMaterials.swift`; `EffectAdvanced` keeps the drawing.
+  - The core file set (Engine plan files, Experience plan files, Modules, Library) typechecks and runs on Linux
+    (Swift 6.2.3) with no stubs except `Bundle.module`, which SwiftPM generates for a package target (9).
+- **The one re-pin (D1).** Apple resolves colours in Float32, so the old plans' decisions saw values such as
+  0.6000000238 for 0.6. Reproducing that portably was not possible (24 probes; a Linux libm differs), so by decision
+  the plan reads colours as written and the golden plans were recorded once more as `golden_plans_v2.json`. Evidence
+  that nothing visible changed: running all 183 effects × 3 seeds × 3 intensities × 3 tiers on Linux, deciding
+  materials with exact values against Apple's Float32 values (equal to Apple's recorded components at every threshold
+  value, `spec/conformance/apple_color_resolution.json`), changed one particle class: `celebration`'s gold confetti
+  `(0.95, 0.6, 0.2)` turned from foil to paper. The thresholds are now inclusive where Float32 rounds the threshold
+  value up (0.6, 0.72, 0.85) or down (0.65), and the same run then changes no material. What remains is colour values
+  moved by about 1e-7, far below one step of 8- or 10-bit colour output. The ids stay (ADR-0026: an implementation-level change).
+- **Specified:** a Linux CI job for the core (ADR-0015) and the `HaloFXCore` target split; item 9 is checked by it.
 
 ## 5. Package layout and consumption
 

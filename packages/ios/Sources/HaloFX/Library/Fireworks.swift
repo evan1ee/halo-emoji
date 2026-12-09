@@ -1,27 +1,27 @@
-import SwiftUI
+import Foundation
 
 /// `fireworks`: rockets with trails and drips, then 4–6 shells of seven kinds (peony, chrysanthemum, willow, ring,
 /// palm, heart, glitter), tinted smoke plumes, a breath of anticipation, and a grand golden willow finale.
 extension EffectStage {
     // MARK: Fireworks
 
-    static let shellColors: [[Color]] = [
-        [Color(red: 1, green: 0.25, blue: 0.3), Color(red: 1, green: 0.6, blue: 0.2)],
-        [Color(red: 0.3, green: 0.6, blue: 1), Color(red: 0.6, green: 0.95, blue: 1)],
-        [Color(red: 0.3, green: 1, blue: 0.5), Color(red: 0.9, green: 1, blue: 0.4)],
-        [Color(red: 0.85, green: 0.4, blue: 1), Color(red: 1, green: 0.55, blue: 0.85)],
-        [Color(red: 1, green: 0.85, blue: 0.35), Color(red: 1, green: 0.97, blue: 0.8)],
-        [Color(red: 0.2, green: 0.95, blue: 0.95), Color(red: 0.4, green: 0.5, blue: 1)],
-        [Color(red: 1, green: 0.4, blue: 0.7), Color(red: 1, green: 0.85, blue: 0.9)],
+    static let shellColors: [[EffectColor]] = [
+        [EffectColor(red: 1, green: 0.25, blue: 0.3), EffectColor(red: 1, green: 0.6, blue: 0.2)],
+        [EffectColor(red: 0.3, green: 0.6, blue: 1), EffectColor(red: 0.6, green: 0.95, blue: 1)],
+        [EffectColor(red: 0.3, green: 1, blue: 0.5), EffectColor(red: 0.9, green: 1, blue: 0.4)],
+        [EffectColor(red: 0.85, green: 0.4, blue: 1), EffectColor(red: 1, green: 0.55, blue: 0.85)],
+        [EffectColor(red: 1, green: 0.85, blue: 0.35), EffectColor(red: 1, green: 0.97, blue: 0.8)],
+        [EffectColor(red: 0.2, green: 0.95, blue: 0.95), EffectColor(red: 0.4, green: 0.5, blue: 1)],
+        [EffectColor(red: 1, green: 0.4, blue: 0.7), EffectColor(red: 1, green: 0.85, blue: 0.9)],
     ]
-    static let gold = Color(red: 1, green: 0.78, blue: 0.4)
+    static let gold = EffectColor(red: 1, green: 0.78, blue: 0.4)
 
     enum Shell: CaseIterable { case peony, chrysanthemum, willow, ring, palm, heart, glitter }
 
     mutating func fireworks() {
         script.acousticSpace = .outdoor
         script.backdrop = 0.48
-        script.backdropColor = Color(red: 0.02, green: 0.03, blue: 0.11)
+        script.backdropColor = EffectColor(red: 0.02, green: 0.03, blue: 0.11)
         let base = 4 + Int(random.next() % 3)
         let shells = switch intensity { case .subtle: max(2, base - 2); case .normal: base; case .epic: base + 1 }
         let spacing = intensity == .epic ? 0.84 : 1.0
@@ -99,7 +99,7 @@ extension EffectStage {
         }
     }
 
-    mutating func burstShell(_ shell: Shell, at center: CGPoint, time: Double, colors: [Color], power: Double) {
+    mutating func burstShell(_ shell: Shell, at center: CGPoint, time: Double, colors: [EffectColor], power: Double) {
         let speed = 178 * scale * power
         switch shell {
         case .peony, .glitter:
@@ -155,7 +155,7 @@ extension EffectStage {
     }
 
     /// A shell's stars, spread like a sphere seen from the front (more near the edge than the middle).
-    mutating func sphere(_ center: CGPoint, time: Double, count: Int, speed: Double, color: Color, life: Double, trail: Double,
+    mutating func sphere(_ center: CGPoint, time: Double, count: Int, speed: Double, color: EffectColor, life: Double, trail: Double,
                          drag: Double, gravity: Double, twinkle: Bool) {
         for index in 0..<count {
             let angle = Double(index) / Double(count) * 2 * .pi + range(-0.08, 0.08)

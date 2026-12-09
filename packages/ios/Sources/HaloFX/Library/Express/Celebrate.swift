@@ -1,9 +1,9 @@
-import SwiftUI
+import Foundation
 
 /// Express celebration effects: champagne, golden rain and victory.
 extension EffectStage {
-    static let goldPalette = [Color(red: 1, green: 0.84, blue: 0.35), Color(red: 1, green: 0.74, blue: 0.2), Color(red: 1, green: 0.93, blue: 0.62),
-                              Color(red: 0.93, green: 0.66, blue: 0.22)]
+    static let goldPalette = [EffectColor(red: 1, green: 0.84, blue: 0.35), EffectColor(red: 1, green: 0.74, blue: 0.2), EffectColor(red: 1, green: 0.93, blue: 0.62),
+                              EffectColor(red: 0.93, green: 0.66, blue: 0.22)]
 
     /// `champagne`: tension tug -> authentic cork pop with micro-shake -> golden fountain & effervescent fizz -> crystal toast clink.
     mutating func champagne() {
@@ -34,7 +34,7 @@ extension EffectStage {
         // Fine effervescent vertical streams of champagne micro-bubbles.
         for _ in 0..<count(48) {
             let size = range(2.8, 8.5) * scale
-            front(.init(kind: .bubble, color: Color(red: 0.94, green: 0.72, blue: 0.22), origin: CGPoint(x: width * range(0.08, 0.92), y: height + size),
+            front(.init(kind: .bubble, color: EffectColor(red: 0.94, green: 0.72, blue: 0.22), origin: CGPoint(x: width * range(0.08, 0.92), y: height + size),
                         velocity: EffectVector(dx: 0, dy: -height * range(0.28, 0.48)), delay: pop + range(0.16, 2.1), life: range(1.5, 2.3),
                         size: size, sway: range(3, 9) * scale, swayRate: range(3.5, 6.5), phase: range(0, 6.28)))
         }
@@ -67,7 +67,7 @@ extension EffectStage {
     mutating func goldenRain() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.48
-        script.backdropColor = Color(red: 0.12, green: 0.07, blue: 0.02)
+        script.backdropColor = EffectColor(red: 0.12, green: 0.07, blue: 0.02)
         vignette(at: 0.2, color: Self.goldPalette[0], strength: 0.22, life: 3.6)
         for xFrac in [0.2, 0.5, 0.8] {
             back(.init(kind: .beam, color: Self.goldPalette[2], origin: CGPoint(x: width * xFrac, y: -20 * scale),
@@ -113,7 +113,7 @@ extension EffectStage {
         script.acousticSpace = .outdoor
         script.glyphs = ["🏆"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.15
-        script.backdropColor = Color(red: 0.18, green: 0.12, blue: 0.02)
+        script.backdropColor = EffectColor(red: 0.18, green: 0.12, blue: 0.02)
         let center = CGPoint(x: width / 2, y: height * 0.41)
         let peak = 0.56
         vignette(at: peak - 0.1, color: Self.goldPalette[0], strength: 0.22, life: 2.8)

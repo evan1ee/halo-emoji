@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 
 /// Data-driven effects (docs/effects/expansion/HALO_EFFECTS_EXPANSION_PLAN.md §5.1): an effect described as layers of
 /// particles, cues and haptics in `Resources/EffectRecipes.json`, played by `EffectStage.perform(_:)`. One interpreter
@@ -108,7 +107,7 @@ struct EffectRecipe: Decodable, Sendable {
             }
             (r, g, b, a) = (values[0], values[1], values[2], values.count == 4 ? values[3] : 1)
         }
-        var color: Color { Color(red: r, green: g, blue: b).opacity(a) }
+        var color: EffectColor { EffectColor(red: r, green: g, blue: b).opacity(a) }
     }
 
     /// A number or a `[low, high]` range to draw from uniformly.

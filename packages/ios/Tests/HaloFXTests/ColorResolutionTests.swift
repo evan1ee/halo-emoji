@@ -3,9 +3,10 @@ import SwiftUI
 import Testing
 @testable import HaloFX
 
-/// How Apple platforms resolve the colours the engine uses, as plan decisions see them (`EffectAdvanced.components`, used
-/// by `isMetallic` and `isWarmEmber`). D1 replaces `SwiftUI.Color` in the plan with a portable RGBA type; that type must
-/// reproduce these values exactly, or effects would switch materials. The fixture is the reference for it.
+/// How Apple platforms resolve the colours the engine uses. Before D1, plan decisions (`isMetallic`, `isWarmEmber`, the
+/// variation tint) read these resolved values; since D1 the plan reads `EffectColor` components as written, and the
+/// golden plans were re-pinned once for the difference (MIGRATION_PLAN §4.1). The fixture still pins two facts: Apple's
+/// resolution has not moved, and `EffectColor`'s system colours carry Apple's light-appearance values.
 ///
 /// `HALO_WRITE_COLOR_RESOLUTION=1` (as `TEST_RUNNER_HALO_WRITE_COLOR_RESOLUTION`) records the fixture.
 @Suite("Colour resolution (D1 reference)")
@@ -55,6 +56,20 @@ struct ColorResolutionTests {
             return
         }
         let stored = try Data(contentsOf: Self.fixtureURL)
-        #expect(stored == data, "Apple colour resolution changed: re-record and check D1's RGBA type against it")
+        #expect(stored == data, "Apple colour resolution changed: re-record and check EffectColor's system colours against it")
+    }
+
+    @Test("EffectColor's system colours are Apple's light-appearance sRGB values")
+    func systemColors() throws {
+        let stored = try JSONSerialization.jsonObject(with: Data(contentsOf: Self.fixtureURL)) as? [String: Any]
+        let named = try #require(stored?["named"] as? [String: [String: Any]])
+        for system in EffectColor.System.allCases {
+            let resolved = try #require(named[system.rawValue]?["resolved"] as? [Double], "\(system) is recorded")
+            let color = try #require(EffectColor.named(system))
+            #expect(color.system == system)
+            for (mine, apple) in zip([color.red, color.green, color.blue, color.opacity], resolved) {
+                #expect(abs(mine - apple) < 1e-6, "\(system): \(mine) vs Apple \(apple)")
+            }
+        }
     }
 }

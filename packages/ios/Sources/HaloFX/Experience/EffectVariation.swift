@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 // Randomize at creation, deterministic at playback ([Procedural Variation Specification](docs/effects/experience/HALO_PROCEDURAL_VARIATION_SPECIFICATION.md)).
 //
@@ -185,10 +185,9 @@ struct EffectVariation: Sendable, Equatable, Codable {
     static func hapticLevel(_ e: Double) -> Double { pow(e, 1.2) }
 
     /// The colour with this instance's hue rotation and warmth.
-    func tint(_ color: Color) -> Color {
+    func tint(_ color: EffectColor) -> EffectColor {
         guard !colorInvariant, hue != 0 || warmth != 0 else { return color }
-        let c = color.resolve(in: EnvironmentValues())
-        var (r, g, b) = (Double(c.red), Double(c.green), Double(c.blue))
+        var (r, g, b) = (color.red, color.green, color.blue)
         if hue != 0 {
             // Rotation about the grey axis (exact for any colour, keeps luminance close).
             let a = hue * .pi / 180, cosA = cos(a), sinA = sin(a), k = (1 - cosA) / 3, s = sinA / 3.0.squareRoot()
@@ -199,7 +198,7 @@ struct EffectVariation: Sendable, Equatable, Codable {
         r += warmth * 0.5
         b -= warmth * 0.5
         func clamp(_ v: Double) -> Double { min(max(v, 0), 1) }
-        return Color(red: clamp(r), green: clamp(g), blue: clamp(b), opacity: Double(c.opacity))
+        return EffectColor(red: clamp(r), green: clamp(g), blue: clamp(b), opacity: color.opacity)
     }
 }
 

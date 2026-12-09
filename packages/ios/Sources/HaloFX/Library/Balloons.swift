@@ -1,12 +1,12 @@
-import SwiftUI
+import Foundation
 
 /// `balloons`: three parallax depth layers of glossy balloons rising through dreamy pastel bokeh; some pop mid-air
 /// with size-pitched pops, star glints, confetti puffs, and crisp tactile feedback.
 extension EffectStage {
-    static let balloonColors = [Color(red: 0.95, green: 0.25, blue: 0.32), Color(red: 1, green: 0.62, blue: 0.2),
-                                Color(red: 1, green: 0.84, blue: 0.25), Color(red: 0.28, green: 0.78, blue: 0.48),
-                                Color(red: 0.28, green: 0.56, blue: 1), Color(red: 0.72, green: 0.4, blue: 0.96),
-                                Color(red: 1, green: 0.45, blue: 0.72)]
+    static let balloonColors = [EffectColor(red: 0.95, green: 0.25, blue: 0.32), EffectColor(red: 1, green: 0.62, blue: 0.2),
+                                EffectColor(red: 1, green: 0.84, blue: 0.25), EffectColor(red: 0.28, green: 0.78, blue: 0.48),
+                                EffectColor(red: 0.28, green: 0.56, blue: 1), EffectColor(red: 0.72, green: 0.4, blue: 0.96),
+                                EffectColor(red: 1, green: 0.45, blue: 0.72)]
 
     mutating func balloons() {
         script.acousticSpace = .outdoor

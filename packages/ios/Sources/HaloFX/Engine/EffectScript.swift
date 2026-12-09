@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Everything one show does, worked out once before it starts: the particles to draw, the
 /// screen flashes and veil, and the sound and haptic cues. The picture (`EffectRenderer`), the sound (`EffectAudioEngine`) and
@@ -52,7 +52,7 @@ struct EffectScript: Sendable {
             case combustion, ember, billow, paper, foil, dust, defocus
         }
         var kind: Kind
-        var color: Color
+        var color: EffectColor
         var origin: CGPoint
         var velocity: EffectVector
         var gravity: Double = 0
@@ -231,7 +231,7 @@ struct EffectScript: Sendable {
     /// A short full-screen wash of light, for big bursts and bangs.
     struct Flash: Sendable {
         var time: Double
-        var color: Color
+        var color: EffectColor
         var strength: Double
         var life: Double
     }
@@ -248,7 +248,7 @@ struct EffectScript: Sendable {
     /// A radial edge glow / frost / heat / alarm vignette framing the screen borders.
     struct Vignette: Sendable {
         var time: Double
-        var color: Color
+        var color: EffectColor
         var strength: Double
         var life: Double
     }
@@ -313,7 +313,7 @@ struct EffectScript: Sendable {
         var spawn: EffectTextFormation.Spawn
         var hold: EffectTextFormation.Hold
         var disperse: EffectTextFormation.Disperse
-        var color: Color
+        var color: EffectColor
         var origin: CGPoint
         var target: CGPoint
         var center: CGPoint
@@ -532,7 +532,7 @@ struct EffectScript: Sendable {
     var glyphs: [String] = []
     /// A dark veil behind the show (a night sky, so light shows up in Light Mode too): its strongest opacity, 0 for none.
     var backdrop: Double = 0
-    var backdropColor = Color(red: 0.02, green: 0.03, blue: 0.1)
+    var backdropColor = EffectColor(red: 0.02, green: 0.03, blue: 0.1)
     var backdropDelay: Double = 0
     var backdropFadeIn: Double = 0.35
     var backdropHoldEnd: Double?
@@ -562,7 +562,7 @@ struct EffectScript: Sendable {
     /// the particles (Low Power Mode) without changing the show's timing or sound. When `message` is non-empty, element particles
     /// form the message on screen (Style A), drawn by `glyphs`; when `message` is nil or empty, or there is no `glyphs`, the
     /// original show is untouched.
-    init(effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, density: Double = 1,
+    init(effect: String, seed: UInt64, size: CGSize, intensity: EffectIntensity = .normal, density: Double = 1,
          message: String? = nil, glyphs: (any GlyphRasterizer)? = nil, tier: EffectTier = .high,
          shadersAvailable: Bool = true, variation: EffectVariation = .neutral) {
         guard let definition = EffectRegistry.definition(effect) else { self.init(); return }
@@ -574,7 +574,7 @@ struct EffectScript: Sendable {
 
     /// Finishes a composed script: sorts cues, fits lives into the show, thins for Low Power, forms the message, fits passes
     /// to the tier and measures the duration. Shared by registry effects and test-only recipe books.
-    init(composed: EffectScript, effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal,
+    init(composed: EffectScript, effect: String, seed: UInt64, size: CGSize, intensity: EffectIntensity = .normal,
          density: Double = 1, message: String? = nil, glyphs: (any GlyphRasterizer)? = nil, tier: EffectTier = .high,
          shadersAvailable: Bool = true, variation: EffectVariation = .neutral) {
         self = composed
@@ -585,7 +585,7 @@ struct EffectScript: Sendable {
         cues.sort { $0.time < $1.time }
         haptics.sort { $0.time < $1.time }
         // Nothing outlives the show: a late particle just fades a little sooner.
-        let limit = EffectPlayer.maximumDuration - 0.05
+        let limit = EffectLimits.maximumDuration - 0.05
         func fit(_ particles: inout [Particle]) {
             for index in particles.indices { particles[index].life = min(particles[index].life, max(limit - particles[index].delay, 0.05)) }
         }
@@ -625,10 +625,10 @@ struct EffectScript: Sendable {
         let ends = (back + light + front).map { $0.delay + $0.life } + textEnds + flashes.map { $0.time + $0.life }
             + shakes.map { $0.time + $0.life } + vignettes.map { $0.time + $0.life }
             + cues.map { $0.time + 0.6 } + haptics.map { $0.time + $0.duration }
-        let passEnds = passes.map { min($0.end, EffectPlayer.maximumDuration) }
-        duration = min((ends + passEnds).max() ?? 0, EffectPlayer.maximumDuration)
+        let passEnds = passes.map { min($0.end, EffectLimits.maximumDuration) }
+        duration = min((ends + passEnds).max() ?? 0, EffectLimits.maximumDuration)
         // A remapped show runs for its remap's length in show time (slow motion lasts longer, within the cap).
-        if let remapped = timeline.remappedDuration { duration = min(max(remapped, 0), EffectPlayer.maximumDuration) }
+        if let remapped = timeline.remappedDuration { duration = min(max(remapped, 0), EffectLimits.maximumDuration) }
     }
 }
 

@@ -5,7 +5,11 @@ import Testing
 
 /// The M1 gate (ROADMAP): every effect's execution plan is identical before and after the move and after every refactor.
 /// For each of the 183 effects, 15 configurations are hashed with `PlanHash` (the whole plan, every field) and compared
-/// with `spec/conformance/golden_plans_v1.json`.
+/// with `spec/conformance/golden_plans_v2.json`.
+///
+/// v1 was recorded from the unrefactored engine and held through the core-boundary refactors. v2 was recorded once at D1,
+/// when plan colours became `EffectColor` read as written instead of Apple-resolved (MIGRATION_PLAN §4.1): colour values
+/// moved by Float32 rounding (about 1e-7), and no particle changed material.
 ///
 /// `HALO_WRITE_GOLDEN_PLANS=1` (as `TEST_RUNNER_HALO_WRITE_GOLDEN_PLANS` under xcodebuild) rewrites the file. Do that only
 /// for a deliberate, reviewed change of plans (a redesign gets a new id instead: ADR-0025, ADR-0026).
@@ -43,7 +47,7 @@ struct GoldenPlanTests {
     static var goldenURL: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "spec/conformance/golden_plans_v1.json")
+            .appending(path: "spec/conformance/golden_plans_v2.json")
     }
 
     @Test("plans are deterministic within one run")

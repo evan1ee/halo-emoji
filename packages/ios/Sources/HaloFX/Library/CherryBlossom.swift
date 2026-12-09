@@ -1,19 +1,19 @@
-import SwiftUI
+import Foundation
 
 /// `cherry_blossom`: airy Japanese spring breeze — notched sakura petals swept diagonally across sunlit air on two
 /// distinct spring gusts, gossamer breeze wisps (zero soap-bubble bokeh), Hirajoshi pentatonic wind chimes, and
 /// whisper-soft tactile breath.
 extension EffectStage {
-    static let blossomColors = [Color(red: 0.96, green: 0.40, blue: 0.60), Color(red: 0.98, green: 0.56, blue: 0.72),
-                                Color(red: 0.88, green: 0.28, blue: 0.50), Color(red: 0.99, green: 0.68, blue: 0.80)]
+    static let blossomColors = [EffectColor(red: 0.96, green: 0.40, blue: 0.60), EffectColor(red: 0.98, green: 0.56, blue: 0.72),
+                                EffectColor(red: 0.88, green: 0.28, blue: 0.50), EffectColor(red: 0.99, green: 0.68, blue: 0.80)]
     static let blossomGlyphs = ["🌸"]  // l10n:exempt: emoji drawn as particles
 
     mutating func cherryBlossom() {
         script.acousticSpace = .outdoor
         let dir = chance(0.5) ? 1.0 : -1.0
         let wind = range(78, 132) * scale * dir
-        vignette(at: 0.15, color: Color(red: 1, green: 0.74, blue: 0.84), strength: 0.14, life: 3.4)
-        back(.init(kind: .glow, color: Color(red: 1, green: 0.84, blue: 0.90),
+        vignette(at: 0.15, color: EffectColor(red: 1, green: 0.74, blue: 0.84), strength: 0.14, life: 3.4)
+        back(.init(kind: .glow, color: EffectColor(red: 1, green: 0.84, blue: 0.90),
                    origin: CGPoint(x: dir > 0 ? width * 0.18 : width * 0.82, y: height * 0.14),
                    velocity: .zero, delay: 0.05, life: 3.6, size: 210 * scale))
         // Two gossamer spring breeze streamlines guiding the diagonal sakura gust.
@@ -26,7 +26,7 @@ extension EffectStage {
                 let y = yBase + height * 0.18 * u + sin(u * .pi * 2.2 + Double(g)) * 24 * scale
                 pts.append(CGPoint(x: x, y: y))
             }
-            stroke(points: pts, color: Color(red: 0.92, green: 0.56, blue: 0.72).opacity(0.58),
+            stroke(points: pts, color: EffectColor(red: 0.92, green: 0.56, blue: 0.72).opacity(0.58),
                    delay: 0.18 + Double(g) * 1.05, life: 1.45, width: 1.7 * scale, segment: 0.34, twinkle: false, additive: false)
         }
         // Act 1 gentle drift + Act 2 sweeping sakura gust across 3 parallax layers of notched sakura petals (trail: 11).

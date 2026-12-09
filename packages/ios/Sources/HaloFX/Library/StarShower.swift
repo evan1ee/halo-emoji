@@ -1,19 +1,19 @@
-import SwiftUI
+import Foundation
 
 /// `star_shower`: quiet cosmic awe watching a Perseid meteor shower — clean deep velvet night sky, subtle diagonal
 /// Milky Way starlight dust, rich multi-magnitude starfield, three staggered waves of diagonal shooting stars with
 /// ionization debris, culminating in a luminous golden bolide flare (zero aurora stripes, zero shockwave rings).
 extension EffectStage {
-    static let meteorColors = [Color.white, Color(red: 0.72, green: 0.88, blue: 1), Color(red: 1, green: 0.90, blue: 0.66)]
+    static let meteorColors = [EffectColor.white, EffectColor(red: 0.72, green: 0.88, blue: 1), EffectColor(red: 1, green: 0.90, blue: 0.66)]
 
     mutating func starShower() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.78
-        script.backdropColor = Color(red: 0.015, green: 0.025, blue: 0.10)
+        script.backdropColor = EffectColor(red: 0.015, green: 0.025, blue: 0.10)
         // Subtle diagonal Milky Way dust wash (soft glows along the celestial diagonal, never horizontal aurora ribbons).
         for step in 0..<4 {
             let u = Double(step) / 3.0
-            back(.init(kind: .glow, color: Color(red: 0.22, green: 0.32, blue: 0.68),
+            back(.init(kind: .glow, color: EffectColor(red: 0.22, green: 0.32, blue: 0.68),
                        origin: CGPoint(x: width * (0.85 - 0.68 * u), y: height * (0.12 + 0.46 * u)),
                        velocity: .zero, delay: 0.05 + u * 0.12, life: 4.0, size: 155 * scale))
         }
@@ -35,14 +35,14 @@ extension EffectStage {
             let velocity = EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed)
             let big = isWish || chance(0.35)
             let life = isWish ? 0.74 : range(0.50, 0.78)
-            let color = isWish ? Color(red: 1, green: 0.94, blue: 0.70) : pick(Self.meteorColors)
+            let color = isWish ? EffectColor(red: 1, green: 0.94, blue: 0.70) : pick(Self.meteorColors)
             light(.init(kind: .comet, color: color, origin: start, velocity: velocity, delay: time, life: life,
                         size: (big ? 2.9 : 1.6) * scale, trail: big ? 0.40 : 0.24))
             cue(.swoosh, at: time, intensity: big ? 0.68 : range(0.30, 0.50), x: start.x, pitch: isWish ? 0.84 : range(0.95, 1.38))
             guard big else { continue }
             for _ in 0..<count(12) {
                 let age = range(0.08, 0.68) * life
-                light(.init(kind: .spark, color: Color(red: 1, green: 0.95, blue: 0.78),
+                light(.init(kind: .spark, color: EffectColor(red: 1, green: 0.95, blue: 0.78),
                             origin: CGPoint(x: start.x + velocity.dx * age, y: start.y + velocity.dy * age),
                             velocity: EffectVector(dx: range(-14, 14) * scale, dy: range(10, 30) * scale), gravity: 34 * scale,
                             delay: time + age, life: range(0.42, 0.75), size: 1.2 * scale, twinkle: true))
@@ -54,11 +54,11 @@ extension EffectStage {
             }
         }
         // Final hero bolide star-flare (clean optical starburst, zero shockwave ring).
-        light(.init(kind: .flash, color: Color(red: 1, green: 0.94, blue: 0.75), origin: wishPoint, velocity: .zero,
+        light(.init(kind: .flash, color: EffectColor(red: 1, green: 0.94, blue: 0.75), origin: wishPoint, velocity: .zero,
                     delay: wishTime, life: 0.52, size: 120 * scale))
         light(.init(kind: .star, color: .white, origin: wishPoint, velocity: .zero,
                     delay: wishTime, life: 1.05, size: 32 * scale, spin: 0.45, phase: 0))
-        light(.init(kind: .star, color: Color(red: 0.76, green: 0.90, blue: 1), origin: wishPoint, velocity: .zero,
+        light(.init(kind: .star, color: EffectColor(red: 0.76, green: 0.90, blue: 1), origin: wishPoint, velocity: .zero,
                     delay: wishTime + 0.04, life: 0.95, size: 20 * scale, spin: -0.45, phase: .pi / 4))
         cue(.crystalChoir, at: wishTime, intensity: 0.52, x: wishPoint.x, pitch: 1.12)
         cue(.shimmer, at: wishTime + 0.05, intensity: 0.58, x: wishPoint.x, pitch: 1.24)

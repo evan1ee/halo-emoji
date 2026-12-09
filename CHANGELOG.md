@@ -29,6 +29,10 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - Core boundary (M1, MIGRATION_PLAN §4.1): `EffectIntensity` and `EffectVector` replace the SwiftUI intensity and
   `CGVector` in the plan; glyph rasterising is an injected `GlyphRasterizer`; shader availability is a plan input;
   reading the device moved to the runtime. Golden plans unchanged.
+- D1: `EffectColor`, a portable plan colour (sRGB as written; system colours keep their name). The core file set now
+  typechecks and runs on Linux. Plan decisions read colours as written instead of Apple's Float32 resolution, so the
+  golden plans were recorded once more as `golden_plans_v2.json` (colour values moved by about 1e-7; material
+  thresholds made inclusive so no particle changes material; MIGRATION_PLAN §4.1).
 
 ### Added — Milestone 0 (foundation)
 

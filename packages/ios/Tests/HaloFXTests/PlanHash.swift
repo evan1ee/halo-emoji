@@ -8,8 +8,8 @@ import SwiftUI
 ///
 /// Stable across refactors by construction: it feeds field labels and leaf values only, never type names; doubles by
 /// their exact bit pattern; dictionary and set entries in sorted order (Swift's hashing order changes per process).
-/// Colours go through `colorToken`, so a change of colour *type* (D1: SwiftUI `Color` to RGBA) hashes the same as long as
-/// the colour it draws is the same.
+/// A SwiftUI `Color` goes through `colorToken` (its description and resolved components); since D1 plan colours are
+/// `EffectColor`, a plain struct hashed field by field.
 enum PlanHash {
     /// FNV-1a, 64 bit: portable and dependency-free (no CryptoKit on Linux).
     struct FNV {

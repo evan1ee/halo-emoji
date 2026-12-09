@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// A capability module: something a show can be composed *with* that the closed-form particle model cannot express on its
 /// own (flow fields, growth, baked environment). Modules run at script-build time only, drawing every random number from

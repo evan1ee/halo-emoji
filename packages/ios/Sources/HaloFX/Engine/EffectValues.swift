@@ -19,3 +19,9 @@ struct EffectVector: Sendable, Equatable {
 
     static let zero = EffectVector(dx: 0, dy: 0)
 }
+
+/// Limits every show keeps.
+enum EffectLimits {
+    /// No show plays longer than this, in seconds.
+    static let maximumDuration: TimeInterval = 5
+}

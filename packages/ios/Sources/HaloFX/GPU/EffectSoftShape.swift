@@ -291,7 +291,7 @@ struct EffectSoftShape: Sendable, Equatable {
     static func spark(_ particle: EffectScript.Particle, index: Int, time: Double, age: Double, progress: Double,
                       head: CGPoint, lights: [EffectScript.LightCone]) -> [Self] {
         var alpha = progress < 0.6 ? 1 : (1 - progress) / 0.4
-        var color = particle.color
+        var color = particle.color.swiftUI
         var sizeScale = 1.0
         if particle.material == .ember {
             // Black-body cooling over the whole life: white-hot → yellow → orange → dull red, shrinking as it burns out.

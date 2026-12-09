@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Expanded Express Pack 3 choreographies — Nature & Seasons, Magic, and Support (12 handcrafted masterpieces).
 extension EffectStage {
@@ -10,11 +10,11 @@ extension EffectStage {
     mutating func solarEclipse() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.8
-        script.backdropColor = Color(red: 0.02, green: 0.02, blue: 0.08)
+        script.backdropColor = EffectColor(red: 0.02, green: 0.02, blue: 0.08)
         script.backdropDelay = 0.22
         script.backdropFadeIn = 0.56
         let center = CGPoint(x: width / 2, y: height * 0.42)
-        let corona = [Color(red: 1, green: 0.84, blue: 0.34), Color(red: 1, green: 0.56, blue: 0.18), .white]
+        let corona = [EffectColor(red: 1, green: 0.84, blue: 0.34), EffectColor(red: 1, green: 0.56, blue: 0.18), .white]
         let totality = 0.78
         vignette(at: totality - 0.18, color: corona[1], strength: 0.28, life: 2.8)
 
@@ -52,9 +52,9 @@ extension EffectStage {
     mutating func sakuraNight() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.66
-        script.backdropColor = Color(red: 0.03, green: 0.04, blue: 0.14)
-        let night = [Color(red: 1, green: 0.68, blue: 0.84), Color(red: 1, green: 0.86, blue: 0.60),
-                     Color(red: 1, green: 0.88, blue: 0.94), .white]
+        script.backdropColor = EffectColor(red: 0.03, green: 0.04, blue: 0.14)
+        let night = [EffectColor(red: 1, green: 0.68, blue: 0.84), EffectColor(red: 1, green: 0.86, blue: 0.60),
+                     EffectColor(red: 1, green: 0.88, blue: 0.94), .white]
         vignette(at: 0.1, color: night[0], strength: 0.22, life: 3.5)
 
         // Luminous moon orb in upper-right Kyoto night sky!
@@ -92,9 +92,9 @@ extension EffectStage {
         script.acousticSpace = .cathedral
         script.glyphs = ["🐠", "🐟"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.52
-        script.backdropColor = Color(red: 0.02, green: 0.12, blue: 0.22)
-        let reef = [Color(red: 0.16, green: 0.88, blue: 0.92), Color(red: 0.44, green: 0.96, blue: 0.88),
-                    Color(red: 1, green: 0.60, blue: 0.32), .white]
+        script.backdropColor = EffectColor(red: 0.02, green: 0.12, blue: 0.22)
+        let reef = [EffectColor(red: 0.16, green: 0.88, blue: 0.92), EffectColor(red: 0.44, green: 0.96, blue: 0.88),
+                    EffectColor(red: 1, green: 0.60, blue: 0.32), .white]
         vignette(at: 0.1, color: reef[0], strength: 0.24, life: 3.3)
 
         back(.init(kind: .beam, color: reef[0], origin: CGPoint(x: width * 0.35, y: -15 * scale),
@@ -135,8 +135,8 @@ extension EffectStage {
     mutating func alpineGust() {
         script.acousticSpace = .outdoor
         script.backdrop = 0.58
-        script.backdropColor = Color(red: 0.04, green: 0.09, blue: 0.19)
-        let alpine = [Color(red: 0.80, green: 0.94, blue: 1), Color(red: 0.56, green: 0.82, blue: 0.98), .white]
+        script.backdropColor = EffectColor(red: 0.04, green: 0.09, blue: 0.19)
+        let alpine = [EffectColor(red: 0.80, green: 0.94, blue: 1), EffectColor(red: 0.56, green: 0.82, blue: 0.98), .white]
         vignette(at: 0.06, color: alpine[1], strength: 0.40, life: 3.0)
 
         // Five slender, sharp icy diagonal blizzard streamlines (no wavy ribbon stripes).
@@ -184,9 +184,9 @@ extension EffectStage {
         script.acousticSpace = .cathedral
         script.glyphs = ["🐉"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.64
-        script.backdropColor = Color(red: 0.02, green: 0.08, blue: 0.06)
-        let jade = [Color(red: 0.18, green: 0.92, blue: 0.56), Color(red: 1, green: 0.84, blue: 0.24),
-                    Color(red: 0.32, green: 1, blue: 0.78), .white]
+        script.backdropColor = EffectColor(red: 0.02, green: 0.08, blue: 0.06)
+        let jade = [EffectColor(red: 0.18, green: 0.92, blue: 0.56), EffectColor(red: 1, green: 0.84, blue: 0.24),
+                    EffectColor(red: 0.32, green: 1, blue: 0.78), .white]
         let strike = 0.68
         vignette(at: 0.08, color: jade[0], strength: 0.3, life: 3.0)
 
@@ -247,11 +247,11 @@ extension EffectStage {
         script.acousticSpace = .cathedral
         script.glyphs = ["💎"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.6
-        script.backdropColor = Color(red: 0.03, green: 0.04, blue: 0.12)
+        script.backdropColor = EffectColor(red: 0.03, green: 0.04, blue: 0.12)
         let center = CGPoint(x: width / 2, y: height * 0.44)
-        let spectrum = [Color(red: 1, green: 0.26, blue: 0.42), Color(red: 1, green: 0.62, blue: 0.18),
-                        Color(red: 1, green: 0.86, blue: 0.22), Color(red: 0.22, green: 0.92, blue: 0.64),
-                        Color(red: 0.28, green: 0.76, blue: 1), Color(red: 0.72, green: 0.42, blue: 1)]
+        let spectrum = [EffectColor(red: 1, green: 0.26, blue: 0.42), EffectColor(red: 1, green: 0.62, blue: 0.18),
+                        EffectColor(red: 1, green: 0.86, blue: 0.22), EffectColor(red: 0.22, green: 0.92, blue: 0.64),
+                        EffectColor(red: 0.28, green: 0.76, blue: 1), EffectColor(red: 0.72, green: 0.42, blue: 1)]
         let refract = 0.38
 
         // Incoming pure white laser stroke + beam!
@@ -304,10 +304,10 @@ extension EffectStage {
         script.acousticSpace = .cathedral
         script.glyphs = ["📖"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.64
-        script.backdropColor = Color(red: 0.05, green: 0.02, blue: 0.14)
+        script.backdropColor = EffectColor(red: 0.05, green: 0.02, blue: 0.14)
         let center = CGPoint(x: width / 2, y: height * 0.56)
-        let arcane = [Color(red: 0.66, green: 0.36, blue: 1), Color(red: 0.28, green: 0.86, blue: 1),
-                      Color(red: 1, green: 0.84, blue: 0.36), .white]
+        let arcane = [EffectColor(red: 0.66, green: 0.36, blue: 1), EffectColor(red: 0.28, green: 0.86, blue: 1),
+                      EffectColor(red: 1, green: 0.84, blue: 0.36), .white]
         vignette(at: 0.1, color: arcane[0], strength: 0.3, life: 3.1)
 
         back(.init(kind: .glow, color: arcane[0], origin: center, velocity: .zero, delay: 0.08, life: 3.0, size: 195 * scale))
@@ -357,10 +357,10 @@ extension EffectStage {
     mutating func blackHole() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.82
-        script.backdropColor = Color(red: 0.02, green: 0.01, blue: 0.08)
+        script.backdropColor = EffectColor(red: 0.02, green: 0.01, blue: 0.08)
         let center = CGPoint(x: width / 2, y: height * 0.46)
-        let voidColors = [Color(red: 0.58, green: 0.24, blue: 1), Color(red: 0.24, green: 0.78, blue: 1),
-                          Color(red: 1, green: 0.46, blue: 0.74), .white]
+        let voidColors = [EffectColor(red: 0.58, green: 0.24, blue: 1), EffectColor(red: 0.24, green: 0.78, blue: 1),
+                          EffectColor(red: 1, green: 0.46, blue: 0.74), .white]
         let collapse = 1.08
         vignette(at: 0.05, color: voidColors[0], strength: 0.42, life: 3.1)
 
@@ -387,7 +387,7 @@ extension EffectStage {
                                          radialVelocity: -radius / life, angularVelocity: range(4.2, 6.8))))
         }
         // Relativistic tilted amber-gold & white accretion-disc arcs orbiting the event horizon (distinct from portal)!
-        let accretion = [Color(red: 1, green: 0.68, blue: 0.22), Color(red: 1, green: 0.90, blue: 0.64)]
+        let accretion = [EffectColor(red: 1, green: 0.68, blue: 0.22), EffectColor(red: 1, green: 0.90, blue: 0.64)]
         for disc in 0..<2 {
             var discPts: [CGPoint] = []
             let rx = (118.0 + Double(disc) * 34.0) * scale
@@ -422,9 +422,9 @@ extension EffectStage {
         script.acousticSpace = .studio
         script.glyphs = ["🛡️"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.48
-        script.backdropColor = Color(red: 0.02, green: 0.07, blue: 0.16)
+        script.backdropColor = EffectColor(red: 0.02, green: 0.07, blue: 0.16)
         let center = CGPoint(x: width / 2, y: height * 0.46)
-        let aegis = [Color(red: 0.22, green: 0.76, blue: 1), Color(red: 0.48, green: 0.92, blue: 1), .white]
+        let aegis = [EffectColor(red: 0.22, green: 0.76, blue: 1), EffectColor(red: 0.48, green: 0.92, blue: 1), .white]
         let lock = 0.36
         vignette(at: lock, color: aegis[0], strength: 0.32, life: 2.4)
 
@@ -472,8 +472,8 @@ extension EffectStage {
         script.acousticSpace = .intimate
         script.glyphs = ["🏡"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.52)
-        let hearth = [Color(red: 1, green: 0.80, blue: 0.36), Color(red: 1, green: 0.54, blue: 0.68),
-                      Color(red: 0.42, green: 0.86, blue: 0.58), .white]
+        let hearth = [EffectColor(red: 1, green: 0.80, blue: 0.36), EffectColor(red: 1, green: 0.54, blue: 0.68),
+                      EffectColor(red: 0.42, green: 0.86, blue: 0.58), .white]
         vignette(at: 0.12, color: hearth[0], strength: 0.24, life: 3.3)
 
         back(.init(kind: .glow, color: hearth[0], origin: center, velocity: .zero, delay: 0.12, life: 3.2, size: 210 * scale))
@@ -481,7 +481,7 @@ extension EffectStage {
                     velocity: .zero, delay: 0.05, life: 3.1, size: 114 * scale, trail: 0, beats: [0.42, 1.25],
                     motion: .spring(target: center, stiffness: 5.0, damping: 3.6)))
         for _ in 0..<count(18) {
-            back(.init(kind: .smoke, color: Color(white: 0.76).opacity(0.68),
+            back(.init(kind: .smoke, color: EffectColor(white: 0.76).opacity(0.68),
                        origin: CGPoint(x: center.x + 28 * scale, y: center.y - 44 * scale),
                        velocity: EffectVector(dx: range(10, 35) * scale, dy: -range(55, 115) * scale),
                        drag: 0.6, delay: range(0.15, 1.7), life: range(1.3, 2.0), size: range(24, 46) * scale,
@@ -514,10 +514,10 @@ extension EffectStage {
         script.acousticSpace = .outdoor
         script.glyphs = ["🥇"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.46
-        script.backdropColor = Color(red: 0.06, green: 0.04, blue: 0.14)
+        script.backdropColor = EffectColor(red: 0.06, green: 0.04, blue: 0.14)
         let center = CGPoint(x: width / 2, y: height * 0.44)
-        let gold = [Color(red: 1, green: 0.86, blue: 0.22), Color(red: 1, green: 0.94, blue: 0.62),
-                    Color(red: 0.28, green: 0.76, blue: 1), .white]
+        let gold = [EffectColor(red: 1, green: 0.86, blue: 0.22), EffectColor(red: 1, green: 0.94, blue: 0.62),
+                    EffectColor(red: 0.28, green: 0.76, blue: 1), .white]
         let land = 0.44
         vignette(at: land, color: gold[0], strength: 0.24, life: 2.6)
 
@@ -570,11 +570,11 @@ extension EffectStage {
         script.acousticSpace = .outdoor
         script.glyphs = ["🧭"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.48
-        script.backdropColor = Color(red: 0.03, green: 0.07, blue: 0.16)
+        script.backdropColor = EffectColor(red: 0.03, green: 0.07, blue: 0.16)
         let center = CGPoint(x: width / 2, y: height * 0.48)
         let lockNorth = 0.95
-        let voyage = [Color(red: 1, green: 0.84, blue: 0.34), Color(red: 0.26, green: 0.84, blue: 0.96),
-                      Color(red: 0.42, green: 0.92, blue: 0.72), .white]
+        let voyage = [EffectColor(red: 1, green: 0.84, blue: 0.34), EffectColor(red: 0.26, green: 0.84, blue: 0.96),
+                      EffectColor(red: 0.42, green: 0.92, blue: 0.72), .white]
         vignette(at: 0.1, color: voyage[1], strength: 0.22, life: 3.1)
 
         // Act 1: Compass needle spins briskly searching for True North (no wavy ribbons/arc/ring).

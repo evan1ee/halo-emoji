@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Field & Flow: particles carried by a velocity field instead of a closed-form path. Smoke that curls into coherent plumes,
 /// leaves caught in an eddy, sparks drawn into a vortex, dust parting around an attractor.

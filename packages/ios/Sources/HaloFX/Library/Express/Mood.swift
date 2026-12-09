@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Express mood effects: sunshine, rainy mood, good night, fired up and mind blown.
 extension EffectStage {
@@ -8,11 +8,11 @@ extension EffectStage {
     mutating func sunshine() {
         script.acousticSpace = .outdoor
         script.backdrop = 0.05
-        script.backdropColor = Color(red: 0.96, green: 0.66, blue: 0.14)
+        script.backdropColor = EffectColor(red: 0.96, green: 0.66, blue: 0.14)
         let left = chance(0.3)
         let sun = CGPoint(x: left ? width * 0.12 : width * 0.88, y: height * 0.08)
-        let amber = Color(red: 0.96, green: 0.62, blue: 0.10)
-        let honey = Color(red: 1, green: 0.78, blue: 0.22)
+        let amber = EffectColor(red: 0.96, green: 0.62, blue: 0.10)
+        let honey = EffectColor(red: 1, green: 0.78, blue: 0.22)
         vignette(at: 0.08, color: amber, strength: 0.18, life: 3.5)
         back(.init(kind: .ray, color: amber, origin: sun, velocity: .zero, delay: 0, life: 3.7, size: max(width, height) * 1.1,
                    trail: 12, spin: left ? 0.05 : -0.05, phase: range(0, 6.28)))
@@ -25,7 +25,7 @@ extension EffectStage {
         back(.init(kind: .orb, color: honey, origin: sun, velocity: .zero, delay: 0.02, life: 3.7, size: 72 * scale, trail: 6))
         // Front-layer honey-gold sunbeams/motes so sunshine sparkles cleanly on light-mode chat bubbles too.
         for _ in 0..<count(28) {
-            front(.init(kind: .star, color: pick([amber, honey, Color(red: 0.92, green: 0.56, blue: 0.08)]),
+            front(.init(kind: .star, color: pick([amber, honey, EffectColor(red: 0.92, green: 0.56, blue: 0.08)]),
                         origin: CGPoint(x: width * range(0.06, 0.94), y: height * range(0.10, 0.84)),
                         velocity: EffectVector(dx: (left ? 1 : -1) * range(4, 14) * scale, dy: -range(6, 18) * scale),
                         delay: range(0.18, 2.7), life: range(0.75, 1.3),
@@ -48,13 +48,13 @@ extension EffectStage {
     mutating func rainyMood() {
         script.acousticSpace = .outdoor
         script.backdrop = 0.36
-        script.backdropColor = Color(red: 0.1, green: 0.15, blue: 0.24)
+        script.backdropColor = EffectColor(red: 0.1, green: 0.15, blue: 0.24)
         let slant = range(-0.2, 0.05)
-        let blue = Color(red: 0.82, green: 0.9, blue: 1)
-        vignette(at: 0.1, color: Color(red: 0.18, green: 0.28, blue: 0.45), strength: 0.28, life: 3.8)
+        let blue = EffectColor(red: 0.82, green: 0.9, blue: 1)
+        vignette(at: 0.1, color: EffectColor(red: 0.18, green: 0.28, blue: 0.45), strength: 0.28, life: 3.8)
         // Soft slate rain clouds drifting across the upper sky.
         for _ in 0..<count(10) {
-            back(.init(kind: .smoke, color: Color(red: 0.28, green: 0.34, blue: 0.46),
+            back(.init(kind: .smoke, color: EffectColor(red: 0.28, green: 0.34, blue: 0.46),
                        origin: CGPoint(x: width * range(-0.05, 1.05), y: height * range(-0.02, 0.1)),
                        velocity: EffectVector(dx: range(8, 20) * scale, dy: 0), delay: range(0, 0.4),
                        life: range(3.3, 3.9), size: range(65, 110) * scale, phase: range(0, 6.28)))
@@ -83,21 +83,21 @@ extension EffectStage {
         script.acousticSpace = .cathedral
         script.glyphs = ["🌙", "💤"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.66
-        script.backdropColor = Color(red: 0.03, green: 0.04, blue: 0.16)
+        script.backdropColor = EffectColor(red: 0.03, green: 0.04, blue: 0.16)
         let moon = CGPoint(x: width * 0.72, y: height * 0.22)
-        let moonColor = Color(red: 1, green: 0.94, blue: 0.74)
+        let moonColor = EffectColor(red: 1, green: 0.94, blue: 0.74)
         back(.init(kind: .glow, color: moonColor, origin: moon, velocity: .zero, delay: 0.22, life: 3.8, size: 175 * scale))
         // Glowing celestial moon orb rising gently into the night sky (zero UI spinner arc).
         front(.init(kind: .orb, color: moonColor, origin: CGPoint(x: moon.x, y: moon.y + 66 * scale), velocity: .zero,
                     delay: 0.16, life: 3.85, size: 44 * scale, trail: 0,
                     motion: .spring(target: moon, stiffness: 3.6, damping: 2.8)))
         for _ in 0..<count(64) {
-            light(.init(kind: .spark, color: pick([Color.white, Color(red: 0.8, green: 0.86, blue: 1)]),
+            light(.init(kind: .spark, color: pick([EffectColor.white, EffectColor(red: 0.8, green: 0.86, blue: 1)]),
                         origin: CGPoint(x: width * unit(), y: height * range(0, 0.75)), velocity: .zero, delay: range(0.2, 2.2),
                         life: range(1.9, 2.7), size: range(0.7, 1.8) * scale, twinkle: true))
         }
         for _ in 0..<count(12) {
-            light(.init(kind: .note, color: Color(red: 0.85, green: 0.9, blue: 1),
+            light(.init(kind: .note, color: EffectColor(red: 0.85, green: 0.9, blue: 1),
                         origin: CGPoint(x: width * range(0.15, 0.82), y: height * range(0.45, 0.78)),
                         velocity: EffectVector(dx: range(-8, 12) * scale, dy: -range(28, 54) * scale), delay: range(0.5, 2.5),
                         life: range(1.3, 1.9), size: range(11, 16) * scale, sway: 10 * scale, swayRate: 1.8, phase: range(0, 6.28)))
@@ -118,10 +118,10 @@ extension EffectStage {
     mutating func firedUp() {
         script.acousticSpace = .studio
         script.backdrop = 0.24
-        script.backdropColor = Color(red: 0.14, green: 0.03, blue: 0.01)
-        let crimson = Color(red: 0.92, green: 0.18, blue: 0.04)
-        let orange = Color(red: 1, green: 0.44, blue: 0.05)
-        let gold = Color(red: 1, green: 0.78, blue: 0.16)
+        script.backdropColor = EffectColor(red: 0.14, green: 0.03, blue: 0.01)
+        let crimson = EffectColor(red: 0.92, green: 0.18, blue: 0.04)
+        let orange = EffectColor(red: 1, green: 0.44, blue: 0.05)
+        let gold = EffectColor(red: 1, green: 0.78, blue: 0.16)
         let flames = [crimson, orange, gold]
         vignette(at: 0.06, color: crimson, strength: 0.38, life: 3.1)
         shake(at: 0.32, amplitude: 6.5, life: 0.34, frequency: 30)
@@ -150,7 +150,7 @@ extension EffectStage {
         // Turbulent swirling embers erupting upward on wave trajectories.
         for _ in 0..<count(64) {
             let isFront = chance(0.35)
-            let ember = EffectScript.Particle(kind: .spark, color: pick([orange, gold, Color(red: 1, green: 0.92, blue: 0.55)]),
+            let ember = EffectScript.Particle(kind: .spark, color: pick([orange, gold, EffectColor(red: 1, green: 0.92, blue: 0.55)]),
                                               origin: CGPoint(x: width * range(0.02, 0.98), y: height * range(0.84, 1.0)),
                                               velocity: EffectVector(dx: range(-26, 26) * scale, dy: -height * range(0.30, 0.62)),
                                               drag: 0.35, delay: range(0, 2.4), life: range(0.85, 1.45),
@@ -183,7 +183,7 @@ extension EffectStage {
         script.acousticSpace = .studio
         script.glyphs = ["🤯"]  // l10n:exempt: emoji drawn as particles
         script.backdrop = 0.42
-        script.backdropColor = Color(red: 0.08, green: 0.02, blue: 0.18)
+        script.backdropColor = EffectColor(red: 0.08, green: 0.02, blue: 0.18)
         script.backdropDelay = 0.80
         script.backdropHoldEnd = 2.45
         let center = CGPoint(x: width / 2, y: height * 0.4)
@@ -197,13 +197,13 @@ extension EffectStage {
         cue(.bang, at: blast + 0.02, intensity: 0.92, x: center.x, pitch: 1.06)
         shake(at: blast, amplitude: 13.5, life: 0.4, frequency: 30)
         haptic(.thud, at: blast, intensity: 1.0, sharpness: 0.48, duration: 0.28)
-        script.flashes.append(.init(time: blast, color: Color(red: 1, green: 0.86, blue: 0.62), strength: 0.44, life: 0.3))
-        vignette(at: blast, color: Color(red: 0.85, green: 0.28, blue: 1), strength: 0.3, life: 1.1)
+        script.flashes.append(.init(time: blast, color: EffectColor(red: 1, green: 0.86, blue: 0.62), strength: 0.44, life: 0.3))
+        vignette(at: blast, color: EffectColor(red: 0.85, green: 0.28, blue: 1), strength: 0.3, life: 1.1)
         for (index, size) in [155.0, 250, 345].enumerated() {
-            light(.init(kind: .ring, color: pick([Color.orange, .purple, .pink, .yellow]), origin: center, velocity: .zero,
+            light(.init(kind: .ring, color: pick([EffectColor.orange, .purple, .pink, .yellow]), origin: center, velocity: .zero,
                         delay: blast + Double(index) * 0.08, life: 0.92, size: size * scale))
         }
-        let palette = [Color.orange, .yellow, .pink, .purple, Color(red: 0.3, green: 0.8, blue: 1)]
+        let palette = [EffectColor.orange, .yellow, .pink, .purple, EffectColor(red: 0.3, green: 0.8, blue: 1)]
         for _ in 0..<count(68) {
             let angle = range(0, 2 * .pi), speed = range(300, 720) * scale
             light(.init(kind: .spark, color: pick(palette), origin: CGPoint(x: center.x, y: center.y - 30 * scale),

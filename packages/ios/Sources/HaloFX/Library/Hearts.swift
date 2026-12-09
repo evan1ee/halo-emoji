@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// `heart`: a lush layered 3D drawn heart beating with authentic lub-dub warmth, rose vignette breathing, silk bokeh,
 /// additive shock rings, and delicate drawn hearts drifting skyward in afterglow.
@@ -11,10 +11,10 @@ extension EffectStage {
         script.acousticSpace = .intimate
         let center = CGPoint(x: width / 2, y: height * 0.42)
         let beats = [0.22, 0.42, 0.98, 1.18]
-        let ruby = Color(red: 0.92, green: 0.14, blue: 0.34)
-        let rose = Color(red: 1, green: 0.32, blue: 0.52)
-        let blush = Color(red: 1, green: 0.64, blue: 0.78)
-        let gold = Color(red: 0.98, green: 0.76, blue: 0.36)
+        let ruby = EffectColor(red: 0.92, green: 0.14, blue: 0.34)
+        let rose = EffectColor(red: 1, green: 0.32, blue: 0.52)
+        let blush = EffectColor(red: 1, green: 0.64, blue: 0.78)
+        let gold = EffectColor(red: 0.98, green: 0.76, blue: 0.36)
 
         // Intimate rosy warmth framing the screen edges (zero soap-bubble bokeh, zero neon shockwave rings).
         vignette(at: 0.05, color: ruby, strength: 0.22, life: 2.8)
@@ -40,7 +40,7 @@ extension EffectStage {
             }
         }
         // Intimate afterglow: purely drawn luminous hearts drifting upward on gentle breath.
-        let heartPalette = [ruby, rose, blush, Color(red: 0.96, green: 0.18, blue: 0.36)]
+        let heartPalette = [ruby, rose, blush, EffectColor(red: 0.96, green: 0.18, blue: 0.36)]
         for _ in 0..<count(28) {
             front(.init(kind: .heart, color: pick(heartPalette),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.75, 1.08)),

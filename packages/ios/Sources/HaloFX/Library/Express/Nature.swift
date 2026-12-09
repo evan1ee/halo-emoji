@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Express nature effects: autumn leaves, butterflies and fireflies.
 extension EffectStage {
@@ -6,12 +6,12 @@ extension EffectStage {
     /// two gusts of purely drawn veined leaves, papery rustle + acoustic autumn motif, and gentle wind-swell haptics.
     mutating func autumnLeaves() {
         script.acousticSpace = .outdoor
-        let leaves = [Color(red: 0.92, green: 0.44, blue: 0.08), Color(red: 0.78, green: 0.22, blue: 0.06), Color(red: 0.96, green: 0.72, blue: 0.18),
-                      Color(red: 0.62, green: 0.3, blue: 0.1), Color(red: 0.86, green: 0.54, blue: 0.14)]
+        let leaves = [EffectColor(red: 0.92, green: 0.44, blue: 0.08), EffectColor(red: 0.78, green: 0.22, blue: 0.06), EffectColor(red: 0.96, green: 0.72, blue: 0.18),
+                      EffectColor(red: 0.62, green: 0.3, blue: 0.1), EffectColor(red: 0.86, green: 0.54, blue: 0.14)]
         let dir = chance(0.5) ? 1.0 : -1.0
         let wind = range(64, 122) * scale * dir
         vignette(at: 0.1, color: leaves[0], strength: 0.22, life: 3.6)
-        back(.init(kind: .glow, color: Color(red: 1, green: 0.62, blue: 0.2),
+        back(.init(kind: .glow, color: EffectColor(red: 1, green: 0.62, blue: 0.2),
                    origin: CGPoint(x: dir > 0 ? width * 0.18 : width * 0.82, y: height * 0.18),
                    velocity: .zero, delay: 0.05, life: 3.8, size: 235 * scale))
         // Two swirling gusts of purely drawn veined autumn leaves (zero neon wire strokes).
@@ -39,11 +39,11 @@ extension EffectStage {
     mutating func butterflies() {
         script.acousticSpace = .outdoor
         let wings = [
-            Color(red: 0.98, green: 0.54, blue: 0.14),
-            Color(red: 0.22, green: 0.62, blue: 0.98),
-            Color(red: 0.94, green: 0.36, blue: 0.62),
-            Color(red: 0.62, green: 0.40, blue: 0.96),
-            Color(red: 0.96, green: 0.78, blue: 0.18),
+            EffectColor(red: 0.98, green: 0.54, blue: 0.14),
+            EffectColor(red: 0.22, green: 0.62, blue: 0.98),
+            EffectColor(red: 0.94, green: 0.36, blue: 0.62),
+            EffectColor(red: 0.62, green: 0.40, blue: 0.96),
+            EffectColor(red: 0.96, green: 0.78, blue: 0.18),
         ]
         for index in 0..<count(18) {
             let size = range(15, 25) * scale
@@ -76,7 +76,7 @@ extension EffectStage {
             for sIdx in 1...2 {
                 let sampleAge = life * (0.26 + Double(sIdx) * 0.24)
                 let pt = bfly.position(at: sampleAge)
-                front(.init(kind: .star, color: Color(red: 1, green: 0.82, blue: 0.34), origin: pt,
+                front(.init(kind: .star, color: EffectColor(red: 1, green: 0.82, blue: 0.34), origin: pt,
                             velocity: EffectVector(dx: range(-10, 10) * scale, dy: range(6, 18) * scale),
                             delay: delay + sampleAge, life: range(0.55, 0.85), size: range(3.2, 5.8) * scale,
                             spin: range(-1.8, 1.8), phase: range(0, 6.28)))
@@ -94,9 +94,9 @@ extension EffectStage {
     mutating func fireflies() {
         script.acousticSpace = .outdoor
         script.backdrop = 0.62
-        script.backdropColor = Color(red: 0.02, green: 0.07, blue: 0.08)
-        let glows = [Color(red: 0.86, green: 1, blue: 0.4), Color(red: 1, green: 0.96, blue: 0.52), Color(red: 0.68, green: 1, blue: 0.56)]
-        back(.init(kind: .glow, color: Color(red: 0.16, green: 0.42, blue: 0.26),
+        script.backdropColor = EffectColor(red: 0.02, green: 0.07, blue: 0.08)
+        let glows = [EffectColor(red: 0.86, green: 1, blue: 0.4), EffectColor(red: 1, green: 0.96, blue: 0.52), EffectColor(red: 0.68, green: 1, blue: 0.56)]
+        back(.init(kind: .glow, color: EffectColor(red: 0.16, green: 0.42, blue: 0.26),
                    origin: CGPoint(x: width / 2, y: height * 0.92), velocity: .zero, delay: 0.05, life: 4.0, size: 280 * scale))
         // 48 figure-8 bioluminescent fireflies pulsing organically across summer dusk (zero bokeh bubbles).
         for _ in 0..<count(48) {

@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// What a gesture does during an experience ([Unified Experience Engine §Interaction](docs/effects/experience/HALO_UNIFIED_EXPERIENCE_ENGINE_ARCHITECTURE.md)).
 /// The show itself stays precomposed and deterministic; a gesture adds a small **response**: particles composed where the

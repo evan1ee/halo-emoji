@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// What a show (or a module block) costs, in the units that predict frame time on device. On an iPhone 16 frame cost tracks
 /// the *area* of soft fills, not particle count (correlation 0.05 across 175 effects), so both are budgeted.

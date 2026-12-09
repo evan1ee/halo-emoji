@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// What a choreography composes a show on: a seeded random stream, the screen's size and scale, the intensity, and
 /// primitives to add particles, flashes and cues. Everything a show does goes through here, so the same seed always gives the
@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// Rules for choreographies (`Library/`): draw every random number from the stage (never `random()` or the clock); keep
 /// positions relative to `width`, `height` and `scale`, and cue times independent of the screen's size; keep the show under
-/// `EffectPlayer.maximumDuration`; scale counts with `count(_:)`.
+/// `EffectLimits.maximumDuration`; scale counts with `count(_:)`.
 struct EffectStage {
     var script = EffectScript()
     /// The visual stream: every particle draw. Sound, touch and interaction draw from their own streams (`stream(_:)`), so
@@ -18,13 +18,13 @@ struct EffectStage {
     let height: Double
     /// Points per "design point": motion is designed for a 390-point-wide phone and scales with the screen.
     let scale: Double
-    let intensity: EffectPlayer.Intensity
+    let intensity: EffectIntensity
     /// The quality tier being built for: modules size their output and budgets to it.
     let tier: EffectTier
     /// Curves registered by name (a ring's radius) for later blocks to `ref`.
     var namedCurves: [String: EffectCurve] = [:]
 
-    init(seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity = .normal, tier: EffectTier = .high) {
+    init(seed: UInt64, size: CGSize, intensity: EffectIntensity = .normal, tier: EffectTier = .high) {
         self.tier = tier
         random = SplitMix(seed: seed)
         self.seed = seed
@@ -82,12 +82,12 @@ struct EffectStage {
     }
 
     /// A radial screen-edge vignette (frost, heat, rose blush, crimson alarm, warm embrace).
-    mutating func vignette(at time: Double, color: Color, strength: Double, life: Double) {
+    mutating func vignette(at time: Double, color: EffectColor, strength: Double, life: Double) {
         script.vignettes.append(.init(time: time, color: color, strength: strength, life: life))
     }
 
     /// One piece of fluttery blossom petal (`trail: 3`).
-    mutating func petal(at origin: CGPoint, velocity: EffectVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
+    mutating func petal(at origin: CGPoint, velocity: EffectVector, time: Double, palette: [EffectColor], gravity: Double, drag: Double) {
         front(.init(kind: .confetti, color: pick(palette), origin: origin, velocity: velocity, gravity: gravity, drag: drag,
                     delay: time, life: range(2.3, 3.2), size: range(6, 10) * scale, trail: 3,
                     spin: range(-4.5, 4.5), flip: range(1.0, 2.6), sway: range(10, 26) * scale, swayRate: range(1.8, 3.8),
@@ -95,7 +95,7 @@ struct EffectStage {
     }
 
     /// A glowing calligraphic trim-path drawn smoothly along `points`.
-    mutating func stroke(points: [CGPoint], color: Color, delay: Double, life: Double, width: Double,
+    mutating func stroke(points: [CGPoint], color: EffectColor, delay: Double, life: Double, width: Double,
                          segment: Double = 0, twinkle: Bool = true, additive: Bool = true) {
         let particle = EffectScript.Particle(kind: .stroke, color: color, origin: .zero, velocity: .zero,
                                              delay: delay, life: life, size: width, trail: segment,
@@ -106,7 +106,7 @@ struct EffectStage {
     mutating func light(_ particle: EffectScript.Particle) { script.light.append(particle) }
     mutating func front(_ particle: EffectScript.Particle) { script.front.append(particle) }
     mutating func back(_ particle: EffectScript.Particle) { script.back.append(particle) }
-    mutating func flash(at time: Double, color: Color, strength: Double, life: Double) {
+    mutating func flash(at time: Double, color: EffectColor, strength: Double, life: Double) {
         script.flashes.append(.init(time: time, color: color, strength: strength, life: life))
     }
 
@@ -122,7 +122,7 @@ struct EffectStage {
     }
 
     /// One piece of paper (or a petal, `shape` 3) that tumbles and flutters as it falls.
-    mutating func confetti(at origin: CGPoint, velocity: EffectVector, time: Double, palette: [Color], gravity: Double, drag: Double) {
+    mutating func confetti(at origin: CGPoint, velocity: EffectVector, time: Double, palette: [EffectColor], gravity: Double, drag: Double) {
         let shape = Double(random.next() % 6 == 0 ? 2 : random.next() % 4 == 0 ? 1 : 0)
         front(.init(kind: .confetti, color: pick(palette), origin: origin, velocity: velocity, gravity: gravity, drag: drag,
                     delay: time, life: range(2.4, 3.1), size: range(5, 8) * scale, trail: shape,
@@ -131,7 +131,7 @@ struct EffectStage {
     }
 }
 
-extension EffectPlayer.Intensity {
+extension EffectIntensity {
     /// How many particles, relative to normal.
     var particles: Double {
         switch self {

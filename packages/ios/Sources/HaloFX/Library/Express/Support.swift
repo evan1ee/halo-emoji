@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// Express support effects: high five, thank you and you got this.
 extension EffectStage {
@@ -16,7 +16,7 @@ extension EffectStage {
                 let u = Double(step) / 10.0
                 pts.append(CGPoint(x: center.x + side * reach * (1 - u), y: center.y - 26 * scale * sin(u * .pi)))
             }
-            stroke(points: pts, color: index == 0 ? Color(red: 1, green: 0.78, blue: 0.24) : Color(red: 1, green: 0.5, blue: 0.36),
+            stroke(points: pts, color: index == 0 ? EffectColor(red: 1, green: 0.78, blue: 0.24) : EffectColor(red: 1, green: 0.5, blue: 0.36),
                    delay: 0.02, life: 0.65, width: 4.5 * scale, segment: 0.4, twinkle: true, additive: true)
             front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: center.x + side * (reach + 34 * scale), y: center.y),
                         velocity: .zero, delay: 0, life: 0.86, size: 96 * scale,
@@ -27,10 +27,10 @@ extension EffectStage {
         cue(.clap, at: meet, intensity: 1, x: center.x, pitch: 1.04)
         shake(at: meet, amplitude: 8, life: 0.28, frequency: 30)
         haptic(.thud, at: meet, intensity: 0.94, sharpness: 0.82, duration: 0.1)
-        script.flashes.append(.init(time: meet, color: Color(red: 1, green: 0.92, blue: 0.72), strength: 0.28, life: 0.18))
+        script.flashes.append(.init(time: meet, color: EffectColor(red: 1, green: 0.92, blue: 0.72), strength: 0.28, life: 0.18))
         front(.init(kind: .glyph, color: .yellow, origin: center, velocity: EffectVector(dx: 0, dy: -60 * scale), drag: 1.5, delay: meet + 0.34,
                     life: 1.9, size: 112 * scale, trail: 2, beats: [0.48]))
-        let palette = [Color(red: 0.98, green: 0.70, blue: 0.12), Color(red: 0.98, green: 0.44, blue: 0.18), Color(red: 0.95, green: 0.30, blue: 0.38)]
+        let palette = [EffectColor(red: 0.98, green: 0.70, blue: 0.12), EffectColor(red: 0.98, green: 0.44, blue: 0.18), EffectColor(red: 0.95, green: 0.30, blue: 0.38)]
         // Front-layer radiating stars and slap impact streaks legible on BOTH Light and Dark backgrounds.
         for _ in 0..<count(38) {
             let angle = range(0, 2 * .pi), speed = range(200, 470) * scale
@@ -54,8 +54,8 @@ extension EffectStage {
         script.glyphs = ["🙏"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.42)
         let bows = [0.68, 1.58]
-        let peach = Color(red: 1, green: 0.76, blue: 0.44)
-        let roseGold = Color(red: 1, green: 0.68, blue: 0.72)
+        let peach = EffectColor(red: 1, green: 0.76, blue: 0.44)
+        let roseGold = EffectColor(red: 1, green: 0.68, blue: 0.72)
         vignette(at: 0.08, color: peach, strength: 0.22, life: 3.4)
         back(.init(kind: .glow, color: peach, origin: center, velocity: .zero, delay: 0, life: 3.5, size: 245 * scale))
         front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: center.x, y: center.y + 42 * scale), velocity: .zero,
@@ -73,7 +73,7 @@ extension EffectStage {
                         size: range(4.2, 8.2) * scale, spin: range(-1.5, 1.5), phase: range(0, 6.28)))
         }
         for _ in 0..<count(28) {
-            front(.init(kind: .confetti, color: pick([Color(red: 0.96, green: 0.68, blue: 0.42), roseGold, Color(red: 0.98, green: 0.78, blue: 0.44)]),
+            front(.init(kind: .confetti, color: pick([EffectColor(red: 0.96, green: 0.68, blue: 0.42), roseGold, EffectColor(red: 0.98, green: 0.78, blue: 0.44)]),
                         origin: CGPoint(x: width * range(0.1, 0.9), y: height * range(0.75, 1.0)), velocity: EffectVector(dx: range(-10, 10) * scale, dy: -height * range(0.12, 0.22)),
                         delay: range(0.2, 2.0), life: range(2.0, 2.7), size: range(7.5, 11) * scale, trail: 3, spin: range(-1.5, 1.5),
                         flip: range(0.5, 1), sway: range(10, 20) * scale, swayRate: range(1, 2), phase: range(0, 6.28)))
@@ -89,8 +89,8 @@ extension EffectStage {
         script.glyphs = ["💪", "⭐️"]  // l10n:exempt: emoji drawn as particles
         let center = CGPoint(x: width / 2, y: height * 0.45)
         let flexes = [0.44, 0.94]
-        let amber = Color(red: 1, green: 0.68, blue: 0.24)
-        vignette(at: 0.35, color: Color(red: 1, green: 0.5, blue: 0.15), strength: 0.24, life: 2.3)
+        let amber = EffectColor(red: 1, green: 0.68, blue: 0.24)
+        vignette(at: 0.35, color: EffectColor(red: 1, green: 0.5, blue: 0.15), strength: 0.24, life: 2.3)
         back(.init(kind: .ray, color: amber, origin: center, velocity: .zero, delay: 0.2, life: 2.7, size: 320 * scale,
                    trail: 12, spin: -0.32, phase: range(0, 6.28)))
         front(.init(kind: .glyph, color: .orange, origin: CGPoint(x: center.x, y: center.y + 72 * scale), velocity: .zero, delay: 0.04, life: 2.7,
@@ -104,14 +104,14 @@ extension EffectStage {
         let cheer = 0.94
         // Rising rich-amber upward power-up chevrons & stars in front (crisp on Light and Dark mode; zero unrelated flames).
         for idx in 0..<count(20) {
-            front(.init(kind: .pixel, color: idx % 2 == 0 ? Color(red: 0.96, green: 0.58, blue: 0.08) : Color(red: 0.98, green: 0.76, blue: 0.16),
+            front(.init(kind: .pixel, color: idx % 2 == 0 ? EffectColor(red: 0.96, green: 0.58, blue: 0.08) : EffectColor(red: 0.98, green: 0.76, blue: 0.16),
                         origin: CGPoint(x: width * range(0.12, 0.88), y: height * range(0.66, 0.98)),
                         velocity: EffectVector(dx: 0, dy: -height * range(0.45, 0.72)),
                         delay: cheer + range(0, 0.48), life: range(0.8, 1.25), size: range(10, 16) * scale, trail: 1))
         }
         for _ in 0..<count(38) {
             let angle = -.pi / 2 + range(-0.35, 0.35), speed = height * range(0.7, 1.05)
-            front(.init(kind: .star, color: pick([Color(red: 0.96, green: 0.66, blue: 0.10), Color(red: 0.96, green: 0.42, blue: 0.18), Color(red: 1, green: 0.78, blue: 0.24)]),
+            front(.init(kind: .star, color: pick([EffectColor(red: 0.96, green: 0.66, blue: 0.10), EffectColor(red: 0.96, green: 0.42, blue: 0.18), EffectColor(red: 1, green: 0.78, blue: 0.24)]),
                         origin: CGPoint(x: center.x, y: height * 0.95),
                         velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed), gravity: height * 0.5, drag: 1.2,
                         delay: cheer + range(0, 0.4), life: range(1.0, 1.5), size: range(6, 11) * scale, spin: range(-3, 3), phase: range(0, 6.28)))

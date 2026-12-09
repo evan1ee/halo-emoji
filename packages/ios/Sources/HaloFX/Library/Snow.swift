@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// `snow`: hushed winter stillness — cool twilight atmospheric veil so white snow reads crisply on both light and dark
 /// chat themes, three organic parallax depth tiers of soft feathered snow tufts and 3 rotating ice-crystal silhouettes
@@ -9,8 +9,8 @@ extension EffectStage {
     mutating func snow() {
         script.acousticSpace = .cathedral
         script.backdrop = 0.16
-        script.backdropColor = Color(red: 0.10, green: 0.16, blue: 0.28)
-        let frostBlue = Color(red: 0.62, green: 0.80, blue: 0.98)
+        script.backdropColor = EffectColor(red: 0.10, green: 0.16, blue: 0.28)
+        let frostBlue = EffectColor(red: 0.62, green: 0.80, blue: 0.98)
         vignette(at: 0.08, color: frostBlue, strength: 0.18, life: 3.7)
         back(.init(kind: .glow, color: frostBlue,
                    origin: CGPoint(x: width / 2, y: height * 0.06), velocity: .zero, delay: 0.04, life: 3.6, size: 220 * scale))
@@ -25,8 +25,8 @@ extension EffectStage {
             let spawnY = earlyEntry ? height * range(-0.02, 0.42) : height * range(-0.14, 0.04)
             let delay = earlyEntry ? range(0, 0.22) : range(0.08, 1.35)
             // Far flakes are fainter (aerial perspective); the near crystal layer stays crisp.
-            let tint = isCrystal ? Color(red: 0.76, green: 0.88, blue: 0.99)
-                : Color(red: 0.80, green: 0.90, blue: 0.99).opacity(layer == 0 ? 0.62 : 1)
+            let tint = isCrystal ? EffectColor(red: 0.76, green: 0.88, blue: 0.99)
+                : EffectColor(red: 0.80, green: 0.90, blue: 0.99).opacity(layer == 0 ? 0.62 : 1)
             var flake = EffectScript.Particle(kind: .flake, color: tint,
                                               origin: CGPoint(x: width * range(-0.1, 1.1), y: spawnY),
                                               velocity: EffectVector(dx: gust * (0.65 + 0.35 * Double(layer)) + range(-10, 10) * scale, dy: fall),
@@ -43,7 +43,7 @@ extension EffectStage {
         }
         // Sparse cold diamond glints catching twilight light.
         for _ in 0..<count(10) {
-            front(.init(kind: .star, color: Color(red: 0.66, green: 0.82, blue: 0.98),
+            front(.init(kind: .star, color: EffectColor(red: 0.66, green: 0.82, blue: 0.98),
                         origin: CGPoint(x: width * range(0.08, 0.92), y: height * range(0.12, 0.82)),
                         velocity: EffectVector(dx: gust * 0.25, dy: range(12, 24) * scale), delay: range(0.35, 2.6),
                         life: range(0.5, 0.85), size: range(3.2, 6.0) * scale, spin: range(-1.0, 1.0), phase: range(0, 6.28)))
@@ -56,7 +56,7 @@ extension EffectStage {
         // Near-lens flakes: a few large defocused blurs crossing fast in front of everything give the scene depth.
         // Drawn last from the seeded stream so every earlier particle, cue and haptic is unchanged.
         for _ in 0..<count(8) {
-            front(.init(kind: .flake, color: Color(red: 0.9, green: 0.95, blue: 1),
+            front(.init(kind: .flake, color: EffectColor(red: 0.9, green: 0.95, blue: 1),
                         origin: CGPoint(x: width * range(0, 1), y: height * range(-0.3, 0.35)),
                         velocity: EffectVector(dx: gust * 1.4, dy: height * range(0.36, 0.48)),
                         delay: range(0, 1.7), life: range(1.8, 2.4), size: range(15, 24) * scale, phase: range(0, 6.28),
