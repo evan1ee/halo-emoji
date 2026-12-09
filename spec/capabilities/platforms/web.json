@@ -910,6 +910,84 @@
   },
   "render.3d": {
    "status": "planned"
+  },
+  "shape.orb.moon": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.orb.bobaPearl": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.orb.blackHole": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.orb.eclipse": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.orb.discoBall": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.orb.skyLantern": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.orb.sunCore": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.butterfly.butterfly": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.butterfly.bat": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.butterfly.phoenix": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.butterfly.seed": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.pixel.cube": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.pixel.chevron": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
   }
  }
 }

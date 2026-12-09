@@ -81,3 +81,10 @@ Paths are JSON Pointers, so the Studio can highlight the field and the AI repair
 
 S1–S5, S8–S17 and W1–W2: **implemented in the reference validator** (`tools/spec-check`, with a failing case for each). S6 is computed (`playable`), but the
 reference CLI does not fail on it. S7 needs a compiler (M2). V0 (size, JSON, nesting depth) is implemented. Halo's Swift `problems` covers roughly S1–S5 and S8–S11 for schemas 1–3.
+
+Swift (M2, `packages/ios/Sources/HaloFXCore/EffectRecipeReader.swift`): V0 size, JSON, V1 version (1–3 migrate), V2
+structure against the embedded schema (`RecipeSchemaValidator`, the same file as `spec/recipe/v4`, checked by
+`npm run check`), `requires` (runtime, registry, capabilities the iOS runtime plays), S4 for schema 4 input, then the
+compiler's semantic checks. Not yet in Swift: the S12 duration estimate (the runtime clamps at 5 s) and S13 declared-use
+coverage. Shipped legacy recipes carry 35 S4/S12 findings that migration keeps; they are pinned in
+`spec/conformance/migration_v4.json` and check-all §9.

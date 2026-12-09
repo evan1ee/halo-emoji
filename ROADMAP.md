@@ -77,6 +77,21 @@ start from what Halo shipped ([ADR-0026](docs/decisions/ADR-0026-archive-without
 
 Gate: migration goldens are equal; device numbers are recorded in [PERFORMANCE_BUDGETS](docs/performance/PERFORMANCE_BUDGETS.md).
 
+**Status (in-repo work done; device validation open).**
+- Schema 4 reader and migrator: `packages/ios/Sources/HaloFXCore/EffectRecipeMigration.swift` (migrate, lower),
+  `EffectRecipeReader.swift` (size, JSON, version, structure against the embedded schema, `requires`, semantics),
+  `RecipeSchemaValidator.swift`. The bundle now holds 83 recipes (the 55 of the plan plus the v1 catalogue's 28); all 83
+  compile to identical plans read directly and through migrate → validate → lower, for seeds {0, 1, 42, 2^63} × 3
+  intensities × 3 stage sizes (`Tests/HaloFXCoreTests/RecipeMigrationTests.swift`, passing on macOS, Linux and the iOS
+  Simulator). The migrated recipes are pinned in `spec/conformance/migration_v4.json` and pass the reference validator,
+  except 35 pinned legacy findings (S4 shared beat/act labels, S12 over 5 s) that fixing would change release plans.
+- Public API: `HaloFXEngine` with `play`, `playRecipe`, `register`, `preview`, `stop`, `validate`, and `HaloFXSurface`
+  / `HaloFXSurfaceView` (`packages/ios/Sources/HaloFXUI/HaloFXEngine.swift`; `Tests/HaloFXTests/HaloFXEngineTests.swift`).
+- Shape variants named: `shape.orb.*`, `shape.butterfly.*`, `shape.pixel.*` join `shape.confetti.*` in registry
+  revision 4 (`HaloFXCore/EffectShapeVariants.swift`); schema 4 recipes name them, schema 1–3 keep the numeric `trail`.
+- Open (external): the first physical-device validation on an iPhone 13 and a ProMotion device. Steps are in
+  [PERFORMANCE_BUDGETS](docs/performance/PERFORMANCE_BUDGETS.md); no device numbers are recorded yet.
+
 ## R1 — Curated release catalogue
 
 Quality first ([ADR-0025](docs/decisions/ADR-0025-curated-first-release-catalogue.md)): the first release offers about

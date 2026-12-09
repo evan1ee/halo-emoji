@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { ROOT, checkShareable, loadSpec, readJSON, validateRecipeText } from '../src/load.mjs';
+import { ROOT, checkShareable, loadSpec, readJSON, validateRecipe, validateRecipeText } from '../src/load.mjs';
 import { checkCatalogue } from '../src/catalogue.mjs';
 import { PORTABLE, checkPortableSource } from '../src/portability.mjs';
 
@@ -124,6 +124,29 @@ else {
   }
   if (problems.length) fail(`portable core (ADR-0015)\n${problems.map((p) => `       ${p}`).join('\n')}`);
   else ok(`portable core: ${files} sources in ${Object.keys(PORTABLE).join(', ')} import no platform framework`);
+}
+
+// 9. Schema 4 in the runtime: the iOS core embeds the schema unchanged, and every shipped legacy recipe the Swift migrator
+//    converted (spec/conformance/migration_v4.json, pinned by RecipeMigrationTests) passes the reference validator.
+{
+  const spec4 = readFileSync(join(ROOT, 'spec/recipe/v4/recipe.schema.json'), 'utf8');
+  const embedded = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXCore/Resources/recipe.schema.json'), 'utf8');
+  if (spec4 !== embedded) fail('packages/ios/Sources/HaloFXCore/Resources/recipe.schema.json differs from spec/recipe/v4/recipe.schema.json: copy it');
+  else ok('embedded recipe schema matches spec/recipe/v4');
+  const golden = readJSON('spec/conformance/migration_v4.json');
+  // Authoring defects already in shipped legacy recipes, which migration carries over faithfully. Fixing them would change
+  // a release effect's plan (AGENTS.md rule 11), so they are pinned here exactly: a new finding fails, and so does a
+  // pinned one that disappears (remove it from the list). Archived recipes leave the release build in R1.
+  const known = new Set(golden.knownFindings ?? []);
+  const found = new Set();
+  for (const recipe of golden.recipes) {
+    for (const p of validateRecipe(recipe, spec).problems ?? []) found.add(`${recipe.id} ${p.rule} ${p.path}`);
+  }
+  const unexpected = [...found].filter((f) => !known.has(f));
+  const fixed = [...known].filter((f) => !found.has(f));
+  if (unexpected.length || fixed.length) {
+    fail(`migrated recipes (Swift migrator vs reference validator)\n${[...unexpected.map((f) => `new: ${f}`), ...fixed.map((f) => `no longer found (unpin): ${f}`)].map((l) => `       ${l}`).join('\n')}`);
+  } else ok(`migrated recipes: all ${golden.recipes.length} pass the reference validator (${known.size} pinned legacy findings)`);
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

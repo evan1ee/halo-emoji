@@ -88,5 +88,12 @@ HaloFXView(effect: "fireworks", seed: seed, intensity: .normal, message: text,
 
 ## Status
 
-**Specified.** Implementation starts in M1 (extraction keeps `EffectPlayer` working through a thin compatibility view)
-and M2 (`playRecipe`, `register`, `validate`).
+**Implemented (M2)** in `packages/ios/Sources/HaloFXUI/HaloFXEngine.swift`, tested by
+`packages/ios/Tests/HaloFXTests/HaloFXEngineTests.swift`. Differences from the sketch above:
+
+- Surfaces are `HaloFXSurface` (an observable list of plays) drawn by `HaloFXSurfaceView(surface)`.
+- `PlayOptions.intensity` is `EffectIntensity`; preferences are `EffectSensoryPreferences`.
+- `EffectHandle.Phase` has no `paused` yet: a scene going inactive pauses the show inside `EffectPlayer`, which the handle
+  does not observe. `preparing` lasts until the play's view appears.
+- `EffectHandle.fellBack` carries the problems when a recipe's declared fallback played instead.
+- `HaloFXView` is not added: `EffectPlayer` remains the single-show SwiftUI view.

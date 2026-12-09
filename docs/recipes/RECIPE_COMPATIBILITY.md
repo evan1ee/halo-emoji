@@ -76,5 +76,7 @@ the shipped `fire_and_smoke`.
 
 ## Status
 
-Mapping: **specified**; the migrator is implemented at M2 (Swift) and M3 (TS). The matrix rows for Halo today are
+Mapping: **specified**; the Swift migrator is **implemented** (M2: `packages/ios/Sources/HaloFXCore/EffectRecipeMigration.swift`,
+proved by `packages/ios/Tests/HaloFXCoreTests/RecipeMigrationTests.swift` over all 83 bundled recipes); the TypeScript one
+is planned (M3). The matrix rows for Halo today are
 verified ([audit §4](../audit/HALO_APP_ARCHITECTURE_AUDIT.md#4-recipe-system-v)).

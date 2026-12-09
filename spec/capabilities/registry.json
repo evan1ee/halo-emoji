@@ -545,12 +545,13 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
       ],
       "id" : "shape.confetti.rectangle",
       "kind" : "shape-variant",
       "legacyTrail" : 0,
-      "notes" : "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1.",
+      "notes" : "Schema 4 names it (`shape: \"confetti.rectangle\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
         "web" : "engine"
@@ -559,12 +560,13 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
       ],
       "id" : "shape.confetti.circle",
       "kind" : "shape-variant",
       "legacyTrail" : 1,
-      "notes" : "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1.",
+      "notes" : "Schema 4 names it (`shape: \"confetti.circle\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
         "web" : "engine"
@@ -573,12 +575,13 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
       ],
       "id" : "shape.confetti.streamer",
       "kind" : "shape-variant",
       "legacyTrail" : 2,
-      "notes" : "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1.",
+      "notes" : "Schema 4 names it (`shape: \"confetti.streamer\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
         "web" : "engine"
@@ -587,12 +590,13 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
       ],
       "id" : "shape.confetti.petal",
       "kind" : "shape-variant",
       "legacyTrail" : 3,
-      "notes" : "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1.",
+      "notes" : "Schema 4 names it (`shape: \"confetti.petal\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
         "web" : "engine"
@@ -601,17 +605,226 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
       ],
       "id" : "shape.confetti.leaf",
       "kind" : "shape-variant",
       "legacyTrail" : 4,
-      "notes" : "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1.",
+      "notes" : "Schema 4 names it (`shape: \"confetti.leaf\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
         "web" : "engine"
       },
       "summary" : "Confetti sub-shape leaf (legacy `trail: 4`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.orb.moon",
+      "kind" : "shape-variant",
+      "legacyTrail" : 0,
+      "notes" : "Schema 4 names it (`shape: \"orb.moon\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Orb sub-shape moon (legacy `trail: 0`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.orb.bobaPearl",
+      "kind" : "shape-variant",
+      "legacyTrail" : 1,
+      "notes" : "Schema 4 names it (`shape: \"orb.bobaPearl\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Orb sub-shape bobaPearl (legacy `trail: 1`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.orb.blackHole",
+      "kind" : "shape-variant",
+      "legacyTrail" : 2,
+      "notes" : "Schema 4 names it (`shape: \"orb.blackHole\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Orb sub-shape blackHole (legacy `trail: 2`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.orb.eclipse",
+      "kind" : "shape-variant",
+      "legacyTrail" : 3,
+      "notes" : "Schema 4 names it (`shape: \"orb.eclipse\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Orb sub-shape eclipse (legacy `trail: 3`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.orb.discoBall",
+      "kind" : "shape-variant",
+      "legacyTrail" : 4,
+      "notes" : "Schema 4 names it (`shape: \"orb.discoBall\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Orb sub-shape discoBall (legacy `trail: 4`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.orb.skyLantern",
+      "kind" : "shape-variant",
+      "legacyTrail" : 5,
+      "notes" : "Schema 4 names it (`shape: \"orb.skyLantern\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Orb sub-shape skyLantern (legacy `trail: 5`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.orb.sunCore",
+      "kind" : "shape-variant",
+      "legacyTrail" : 6,
+      "notes" : "Schema 4 names it (`shape: \"orb.sunCore\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Orb sub-shape sunCore (legacy `trail: 6`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.butterfly.butterfly",
+      "kind" : "shape-variant",
+      "legacyTrail" : 0,
+      "notes" : "Schema 4 names it (`shape: \"butterfly.butterfly\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Butterfly sub-shape butterfly (legacy `trail: 0`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.butterfly.bat",
+      "kind" : "shape-variant",
+      "legacyTrail" : 1,
+      "notes" : "Schema 4 names it (`shape: \"butterfly.bat\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Butterfly sub-shape bat (legacy `trail: 1`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.butterfly.phoenix",
+      "kind" : "shape-variant",
+      "legacyTrail" : 2,
+      "notes" : "Schema 4 names it (`shape: \"butterfly.phoenix\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Butterfly sub-shape phoenix (legacy `trail: 2`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.butterfly.seed",
+      "kind" : "shape-variant",
+      "legacyTrail" : 3,
+      "notes" : "Schema 4 names it (`shape: \"butterfly.seed\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Butterfly sub-shape seed (legacy `trail: 3`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.pixel.cube",
+      "kind" : "shape-variant",
+      "legacyTrail" : 0,
+      "notes" : "Schema 4 names it (`shape: \"pixel.cube\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Pixel sub-shape cube (legacy `trail: 0`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.pixel.chevron",
+      "kind" : "shape-variant",
+      "legacyTrail" : 1,
+      "notes" : "Schema 4 names it (`shape: \"pixel.chevron\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Pixel sub-shape chevron (legacy `trail: 1`)."
     },
     {
       "evidence" : [
@@ -625,7 +838,7 @@
         "light",
         "front"
       ],
-      "notes" : "Geometry is data generated by tools/emblems/emblems.py (original designs). The variant rides on the legacy `trail` selector; schema 3 recipes name it with `emblem`. iOS plays it from schema 3 recipes today; schema 4 has no runtime reader yet (ADR-0004).",
+      "notes" : "Geometry is data generated by tools/emblems/emblems.py (original designs). The variant rides on the legacy `trail` selector; schema 3 recipes name it with `emblem`. iOS plays it from schema 3 recipes and, since M2, from schema 4 (`shape: \"emblem.crown\"`).",
       "platforms" : {
         "ios" : "recipe",
         "web" : "planned"
@@ -2776,6 +2989,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 4,
-  "registry" : 3,
+  "registry" : 4,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

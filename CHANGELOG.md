@@ -6,6 +6,39 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — Milestone 2
+
+- Schema 4 on iOS: `EffectRecipeReader` reads schema 1–4 recipes (size, JSON, version, structure, `requires`, semantics)
+  and refuses a recipe whole with every reason and its `requires.fallback`. Schemas 1–3 migrate through
+  `EffectRecipeMigration.migrate`; schema 4 lowers to the compiler through `lower` (`#RRGGBB` colours, named variants,
+  the `touch` emitter, `timing.start` resolved against the timeline). `RecipeSchemaValidator` checks the embedded copy of
+  `spec/recipe/v4/recipe.schema.json` (`packages/ios/Sources/HaloFXCore/`).
+- Migration goldens: all 83 bundled recipes compile to identical plans before and after migration (seeds 0, 1, 42, 2^63;
+  3 intensities; 3 stage sizes), on macOS, Linux and the iOS Simulator. The migrated recipes are pinned in
+  `spec/conformance/migration_v4.json`; `npm run check` validates them with the reference validator (§9) and checks the
+  embedded schema is unchanged.
+- Public API: `HaloFXEngine` (`play`, `playRecipe`, `register`, `preview`, `stop`, `validate`), `HaloFXSurface`,
+  `HaloFXSurfaceView`, `EffectHandle`, `PlayOptions`, `PreviewOptions`, `RecipeProblems`, `ValidationReport`
+  (`packages/ios/Sources/HaloFXUI/HaloFXEngine.swift`).
+- D3: named shape variants for orbs, winged shapes and pixels (`HaloFXCore/EffectShapeVariants.swift`); Capability
+  Registry revision 4.
+- `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
+  the generated registry.
+
+### Fixed — Milestone 2
+
+- Schema 4: a pass's `substitute` was `{ "type": "object" }`, which no runtime could act on; it is now `"rings"`, the one
+  substitute every runtime draws (`spec/recipe/v4/recipe.schema.json`).
+- `heartbreak` declared `variation.warmth: -0.08`; warmth is a magnitude and the runtime clamped it to 0, so the key is
+  removed (plans unchanged) here and in `tools/catalogue/author_v1.py`.
+
+### Known — Milestone 2
+
+- The reference validator finds 35 authoring defects in shipped legacy recipes that the schema 3 checks never ran: 20
+  beats sharing a label with an act (S4; three of them, `red_envelope_rain`, `laugh_explosion`, `gratitude_burst`, at a
+  different time, where iOS takes the beat) and 15 recipes whose content runs past 5 s (S12). Fixing them changes
+  release plans, so it needs new ids (AGENTS.md rule 11). They are pinned in `RecipeMigrationTests.knownFindings`.
+
 ### Changed — Milestone 1
 
 - D2: the registry is an instance `EffectLibrary` (`packages/ios/Sources/HaloFXCore/EffectLibrary.swift`): presets as

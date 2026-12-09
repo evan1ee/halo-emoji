@@ -485,7 +485,7 @@
         "start": { "$ref": "#/$defs/timeRef" },
         "end": { "$ref": "#/$defs/timeRef" },
         "identity": { "type": "boolean", "description": "Never dropped under degradation; replaced by `substitute` when the tier cannot run it." },
-        "substitute": { "type": "object" },
+        "substitute": { "enum": ["rings"], "description": "What draws instead when the tier cannot run the pass: `rings`, expanding drawn rings where the pass would have been." },
         "name": { "$ref": "#/$defs/label" }
       }
     },

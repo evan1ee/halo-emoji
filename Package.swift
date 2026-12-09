@@ -17,7 +17,8 @@ let tests = "packages/ios/Tests"
 
 /// Plan only: recipes, validation, compiler, execution plan, presets. Builds anywhere Swift and Foundation do.
 let portableTargets: [Target] = [
-    .target(name: "HaloFXCore", path: "\(sources)/HaloFXCore"),
+    // `Resources/recipe.schema.json` is the embedded copy of spec/recipe/v4/recipe.schema.json (`npm run check` keeps them equal).
+    .target(name: "HaloFXCore", path: "\(sources)/HaloFXCore", resources: [.copy("Resources/recipe.schema.json")]),
     .target(
         name: "HaloFXLibrary",
         dependencies: ["HaloFXCore"],

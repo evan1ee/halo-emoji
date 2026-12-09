@@ -1,0 +1,358 @@
+import Foundation
+import HaloFXCore
+import HaloFXLibrary
+import HaloFXRuntime
+import Observation
+import SwiftUI
+
+/// A recipe as data: the JSON bytes of a schema 1–4 recipe. It is never trusted because of where it came from: every use
+/// validates it on this device (AGENTS.md rule 5).
+public struct HaloFXRecipe: Sendable, Equatable {
+    public let data: Data
+    public init(data: Data) { self.data = data }
+    public init(json: String) { self.data = Data(json.utf8) }
+}
+
+/// What to preview: a preset or registered id, or an inline recipe.
+public enum RecipeSource: Sendable, Equatable {
+    case id(String)
+    case recipe(HaloFXRecipe)
+}
+
+/// Why a recipe cannot be registered or played: every problem found, and the fallback the recipe declares, if any.
+public struct RecipeProblems: Error, Sendable, Equatable, CustomStringConvertible {
+    public let problems: [String]
+    public let fallback: String?
+    public var description: String { problems.joined(separator: "; ") }
+}
+
+/// The result of `HaloFXEngine.validate`: whether this device would play the recipe, and if not why.
+public struct ValidationReport: Sendable, Equatable {
+    /// The recipe's id, when it could be read far enough to have one.
+    public let id: String?
+    public let problems: [String]
+    /// `requires.fallback`: what plays instead when the recipe cannot.
+    public let fallback: String?
+    public var isPlayable: Bool { problems.isEmpty }
+}
+
+public struct PlayOptions: Sendable, Equatable {
+    /// nil: drawn from the system generator and recorded in the handle, so the show can be replayed exactly.
+    public var seed: UInt64?
+    public var intensity: EffectIntensity
+    /// At most `EffectTextFormation` characters (200); forms the text from the effect's elements.
+    public var message: String?
+    /// The reader's settings: sound, haptics, volume, visual level. Passed in, never persisted.
+    public var preferences: EffectSensoryPreferences
+    /// Let gestures reach recipes that declare interactions; otherwise touches pass through.
+    public var interactive: Bool
+
+    public init(seed: UInt64? = nil, intensity: EffectIntensity = .normal, message: String? = nil,
+                preferences: EffectSensoryPreferences = .init(), interactive: Bool = false) {
+        self.seed = seed
+        self.intensity = intensity
+        self.message = message
+        self.preferences = preferences
+        self.interactive = interactive
+    }
+}
+
+/// A preview never makes a sound or a buzz, whatever the reader's settings (Studio, pickers).
+public struct PreviewOptions: Sendable, Equatable {
+    public var seed: UInt64?
+    public var intensity: EffectIntensity
+    public var message: String?
+    /// Plays again, with the same seed, each time the show ends, until stopped.
+    public var loops: Bool
+    /// The reader's visual level and Reduce Motion still apply; sound and haptics are forced off.
+    public var visual: EffectSensoryPreferences.VisualLevel
+
+    public init(seed: UInt64? = nil, intensity: EffectIntensity = .normal, message: String? = nil, loops: Bool = false,
+                visual: EffectSensoryPreferences.VisualLevel = .full) {
+        self.seed = seed
+        self.intensity = intensity
+        self.message = message
+        self.loops = loops
+        self.visual = visual
+    }
+}
+
+/// One play: its seed and where it is. Thread-safe; `finished()` can be awaited from anywhere.
+public final class EffectHandle: Sendable, Identifiable, CustomStringConvertible {
+    public enum Phase: Sendable, Equatable {
+        /// On the surface, before its show has started drawing.
+        case preparing
+        case playing
+        case finished
+        case cancelled
+        /// Nothing played: the recipe was invalid or unplayable here and declared no playable fallback.
+        case refused(String)
+
+        public var isOver: Bool {
+            switch self {
+            case .preparing, .playing: false
+            case .finished, .cancelled, .refused: true
+            }
+        }
+    }
+
+    public let id = UUID()
+    public let seed: UInt64
+    /// The effect that plays: the requested one, or the fallback that replaced it (see `fellBack`).
+    public let effect: String
+    /// Why the requested recipe did not play, when its declared fallback played instead.
+    public let fellBack: RecipeProblems?
+    private let state: Locked<(phase: Phase, waiters: [CheckedContinuation<Void, Never>])>
+
+    init(seed: UInt64, effect: String, phase: Phase, fellBack: RecipeProblems? = nil) {
+        self.seed = seed
+        self.effect = effect
+        self.fellBack = fellBack
+        self.state = Locked((phase, []))
+    }
+
+    public var phase: Phase { state.withLock { $0.phase } }
+
+    public var description: String { "EffectHandle(\(effect), seed \(seed), \(phase))" }
+
+    /// Returns once the play is over: finished, cancelled or refused.
+    public func finished() async {
+        await withCheckedContinuation { continuation in
+            let resumeNow = state.withLock { value -> Bool in
+                if value.phase.isOver { return true }
+                value.waiters.append(continuation)
+                return false
+            }
+            if resumeNow { continuation.resume() }
+        }
+    }
+
+    /// Moves to `next` unless the play is already over (a finish after a stop stays cancelled).
+    func advance(to next: Phase) {
+        let waiters = state.withLock { value -> [CheckedContinuation<Void, Never>] in
+            guard !value.phase.isOver else { return [] }
+            value.phase = next
+            guard next.isOver else { return [] }
+            defer { value.waiters = [] }
+            return value.waiters
+        }
+        for waiter in waiters { waiter.resume() }
+    }
+}
+
+/// Where an engine draws: put a `HaloFXSurfaceView(surface)` over the content (full-screen, a card, a preview) and pass the
+/// surface to `play`. Plays stack in start order and leave when they end.
+@MainActor
+@Observable
+public final class HaloFXSurface {
+    struct Play: Identifiable {
+        let handle: EffectHandle
+        let intensity: EffectIntensity
+        let message: String?
+        let preferences: EffectSensoryPreferences
+        let interactive: Bool
+        let loops: Bool
+        let library: EffectLibrary
+        let configuration: HaloFXConfiguration
+        /// Bumped on each loop so the player restarts.
+        var round = 0
+        var id: UUID { handle.id }
+    }
+
+    private(set) var plays: [Play] = []
+
+    public init() {}
+
+    /// The handles playing here, oldest first.
+    public var handles: [EffectHandle] { plays.map(\.handle) }
+
+    func add(_ play: Play) { plays.append(play) }
+
+    func ended(_ handle: EffectHandle) {
+        guard let index = plays.firstIndex(where: { $0.handle === handle }) else { return }
+        if plays[index].loops, !handle.phase.isOver {
+            plays[index].round += 1
+            return
+        }
+        plays.remove(at: index)
+        handle.advance(to: .finished)
+    }
+
+    func remove(_ handle: EffectHandle) {
+        plays.removeAll { $0.handle === handle }
+        handle.advance(to: .cancelled)
+    }
+
+    func removeAll() {
+        let all = plays
+        plays = []
+        for play in all { play.handle.advance(to: .cancelled) }
+    }
+}
+
+/// Draws a surface's plays. Never hit-testable unless a play is interactive and its recipe declares interactions.
+public struct HaloFXSurfaceView: View {
+    private let surface: HaloFXSurface
+
+    public init(_ surface: HaloFXSurface) { self.surface = surface }
+
+    public var body: some View {
+        ZStack {
+            ForEach(surface.plays) { play in
+                EffectPlayer(effect: play.handle.effect, seed: play.handle.seed, intensity: play.intensity, message: play.message,
+                             preferences: play.preferences, interactive: play.interactive, library: play.library,
+                             configuration: play.configuration) {
+                    surface.ended(play.handle)
+                }
+                .id("\(play.id)-\(play.round)")
+                .onAppear { play.handle.advance(to: .playing) }
+            }
+        }
+    }
+}
+
+/// The public engine ([IOS_INTEGRATION](docs/integration/IOS_INTEGRATION.md)). An instance, not global state (D2): an app
+/// usually keeps one. The app owns when an effect plays; the engine owns how.
+@MainActor
+public final class HaloFXEngine {
+    public let configuration: HaloFXConfiguration
+    /// The presets plus every recipe registered on this engine.
+    public private(set) var library: EffectLibrary
+
+    /// `library` is what `play(_:)` looks ids up in: the release presets unless the app passes its own.
+    public init(configuration: HaloFXConfiguration = .default, library: EffectLibrary = .standard) {
+        self.configuration = configuration
+        self.library = library
+    }
+
+    /// Plays a preset or registered recipe by id. An unknown id is refused (nothing plays).
+    @discardableResult
+    public func play(_ id: String, options: PlayOptions = .init(), in surface: HaloFXSurface) -> EffectHandle {
+        let seed = options.seed ?? Self.newSeed()
+        guard library.contains(id) else {
+            return EffectHandle(seed: seed, effect: id, phase: .refused("no effect \(id) in this engine's library"))
+        }
+        return start(id, seed: seed, library: library, options: options, loops: false, in: surface)
+    }
+
+    /// Validates and plays an inline recipe. An invalid or unplayable one plays its `requires.fallback` when this engine
+    /// has it (the handle's `fellBack` says why), otherwise nothing (`refused`): never half a recipe.
+    @discardableResult
+    public func playRecipe(_ recipe: HaloFXRecipe, options: PlayOptions = .init(), in surface: HaloFXSurface) -> EffectHandle {
+        let seed = options.seed ?? Self.newSeed()
+        switch readable(recipe) {
+        case let .success((recipe, library)):
+            return start(recipe.id, seed: seed, library: library, options: options, loops: false, in: surface)
+        case let .failure(problems):
+            return fallback(for: problems, seed: seed, options: options, loops: false, in: surface)
+        }
+    }
+
+    /// Validates and stores a recipe under `id` (its own when nil) for later `play(_:)`. Throws `RecipeProblems` when the
+    /// recipe is invalid, unplayable here, or the id is taken; the library is then unchanged.
+    public func register(_ recipe: HaloFXRecipe, as id: String? = nil) throws(RecipeProblems) {
+        switch EffectRecipeReader.read(recipe.data) {
+        case let .success(read):
+            do { try library.register(read, as: id) } catch { throw RecipeProblems(problems: error.problems, fallback: nil) }
+        case let .failure(refusal):
+            throw RecipeProblems(problems: refusal.problems, fallback: refusal.fallback)
+        }
+    }
+
+    /// Plays without sound or haptics, optionally looping, for the Studio and pickers. An inline recipe that cannot play
+    /// shows its fallback, like `playRecipe`.
+    @discardableResult
+    public func preview(_ source: RecipeSource, options: PreviewOptions = .init(), in surface: HaloFXSurface) -> EffectHandle {
+        let seed = options.seed ?? Self.newSeed()
+        let play = PlayOptions(seed: seed, intensity: options.intensity, message: options.message,
+                               preferences: EffectSensoryPreferences(sound: false, haptics: false, visual: options.visual))
+        switch source {
+        case let .id(id):
+            guard library.contains(id) else {
+                return EffectHandle(seed: seed, effect: id, phase: .refused("no effect \(id) in this engine's library"))
+            }
+            return start(id, seed: seed, library: library, options: play, loops: options.loops, in: surface)
+        case let .recipe(recipe):
+            switch readable(recipe) {
+            case let .success((recipe, library)):
+                return start(recipe.id, seed: seed, library: library, options: play, loops: options.loops, in: surface)
+            case let .failure(problems):
+                return fallback(for: problems, seed: seed, options: play, loops: options.loops, in: surface)
+            }
+        }
+    }
+
+    /// Stops one play, or every play this engine started on any surface when `handle` is nil.
+    public func stop(_ handle: EffectHandle? = nil) {
+        if let handle {
+            for surface in surfaces.allObjects { surface.remove(handle) }
+            handle.advance(to: .cancelled)
+        } else {
+            for surface in surfaces.allObjects { surface.removeAll() }
+        }
+    }
+
+    /// Validates without playing: size, JSON, version (migrating schemas 1–3), structure, requirements and semantics, on
+    /// this device.
+    public func validate(_ data: Data) -> ValidationReport {
+        let id = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["id"] as? String
+        switch EffectRecipeReader.read(data) {
+        case .success: return ValidationReport(id: id, problems: [], fallback: nil)
+        case let .failure(refusal): return ValidationReport(id: id, problems: refusal.problems, fallback: refusal.fallback)
+        }
+    }
+
+    // MARK: Internals
+
+    private let surfaces = NSHashTable<HaloFXSurface>.weakObjects()
+
+    private static func newSeed() -> UInt64 {
+        var generator = SystemRandomNumberGenerator()
+        return generator.next()
+    }
+
+    /// The recipe read and validated, and a library it plays from: this engine's, plus the recipe when it is not already
+    /// there under its id (an inline recipe never replaces a registered one).
+    private func readable(_ recipe: HaloFXRecipe) -> Result<(EffectRecipe, EffectLibrary), RecipeProblems> {
+        switch EffectRecipeReader.read(recipe.data) {
+        case let .failure(refusal):
+            return .failure(RecipeProblems(problems: refusal.problems, fallback: refusal.fallback))
+        case let .success(read):
+            var playing = EffectLibrary(definitions: [])
+            do { try playing.register(read) } catch {
+                return .failure(RecipeProblems(problems: error.problems, fallback: nil))
+            }
+            return .success((read, playing))
+        }
+    }
+
+    private func fallback(for problems: RecipeProblems, seed: UInt64, options: PlayOptions, loops: Bool,
+                          in surface: HaloFXSurface) -> EffectHandle {
+        guard let fallback = problems.fallback, library.contains(fallback) else {
+            return EffectHandle(seed: seed, effect: problems.fallback ?? "", phase: .refused(problems.description))
+        }
+        return start(fallback, seed: seed, library: library, options: options, loops: loops, in: surface, fellBack: problems)
+    }
+
+    private func start(_ id: String, seed: UInt64, library: EffectLibrary, options: PlayOptions, loops: Bool,
+                       in surface: HaloFXSurface, fellBack: RecipeProblems? = nil) -> EffectHandle {
+        let handle = EffectHandle(seed: seed, effect: id, phase: .preparing, fellBack: fellBack)
+        surfaces.add(surface)
+        surface.add(.init(handle: handle, intensity: options.intensity, message: options.message,
+                          preferences: options.preferences, interactive: options.interactive, loops: loops,
+                          library: library, configuration: configuration))
+        return handle
+    }
+}
+
+/// A value behind a lock (`Mutex` needs iOS 18 at runtime; this is the portable equivalent).
+final class Locked<Value>: @unchecked Sendable {
+    private var value: Value
+    private let lock = NSLock()
+    init(_ value: Value) { self.value = value }
+    func withLock<T>(_ body: (inout Value) -> T) -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return body(&value)
+    }
+}

@@ -459,7 +459,7 @@ def heartbreak():
         ],
         [touch(beat("last"), "impact", style="soft", intensity=0.55), touch(beat("crack"), "impact", style="rigid", intensity=0.8),
          touch(beat("split"), "impact", style="heavy", intensity=0.6), touch(beat("split", 0.1), "rumble", intensity=0.2, duration=0.5)],
-        {"profile": "symbolic", "warmth": -0.08},
+        {"profile": "symbolic"},  # warmth is a magnitude (0…0.15); a negative value was clamped to 0
         beat("split", 0.35),
         shapes=[{"shape": "branch", "from": [0.47, 0.34], "to": [0.53, 0.58], "generations": 1, "kinks": 7, "jitter": 0.35,
                  "spread": 0.3, "draw": "stroke", "delay": beat("crack"), "life": 0.5, "width": 3, "colors": [[1, 0.95, 0.95]],
