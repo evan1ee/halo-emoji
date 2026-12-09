@@ -34,7 +34,8 @@ keeps the results identical: the same schema and registry files and the same con
 
 ## Measured quality
 
-Logged per request (without the prompt text unless the user opted in): first-pass validity, problems by rule,
+Logged per request, as metrics only (no prompt text or recipes; opt-in samples are handled under
+[ADR-0019](../decisions/ADR-0019-evaluation-data-consent-and-retention.md)): first-pass validity, problems by rule,
 repairs, final validity, budget headroom, latency and tokens. Alerts fire when first-pass validity drops by more than
 5 points week over week.
 

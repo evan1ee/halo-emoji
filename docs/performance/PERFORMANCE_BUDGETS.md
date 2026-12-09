@@ -46,7 +46,8 @@ uncorrelated with the peak live count (correlation 0.05). The budget therefore c
 **Reference device for the lowest tier: iPhone 13** (A15, Apple GPU family 8). Every effect must hold 60 FPS on it at
 the `mobile` tier. Minimum platforms are iOS 26 and macOS 26.
 
-The frame rate is chosen at show start and drops at most once within a show. Because a frame is `f(plan, t)`, dropping
+The governor ([ADR-0020](../decisions/ADR-0020-adaptive-frame-rate-and-quality.md)) moves between 60 and 30 FPS and
+quality levels with a 2 s overload threshold and a 10 s recovery threshold. Because a frame is `f(plan, t)`, dropping
 frames never shifts sound, haptics or the end time.
 
 | Measurement | Status |
@@ -62,12 +63,17 @@ flowchart LR
   A["Author / AI"] -->|estimate| B["Validator V5<br/>(compiled cost vs tier budget)"]
   B -->|over| C["optimize: scale counts, clamp lives"]
   B -->|ok| D["Runtime"]
-  D --> E["Runtime probes<br/>frame time, thermal"]
-  E -->|sustained overrun| F["Next show: lower tier"]
+  D --> E["Quality governor<br/>rolling frame time, thermal"]
+  E -->|"p95 over budget 2 s / thermal serious"| F["Step down: 60 → 30 FPS,<br/>then non-essential reductions"]
+  E -->|"10 s stable (hysteresis)"| G["Step up one level<br/>at next show start"]
 ```
 
 - Compile time: `EffectCost.measure` samples the plan; a recipe over budget fails V5 (presets are tested to pass).
-- Run time: probes record frame stats; the tier policy uses them for the next show, never mid-show.
+- Run time: the quality governor ([ADR-0020](../decisions/ADR-0020-adaptive-frame-rate-and-quality.md)) watches rolling
+  frame times. A p95 over budget for 2 s steps down (first to 30 FPS, then resolution, thinning and simulation
+  reductions); `serious` thermal steps down at once; recovery needs 10 s of stable conditions and happens one level at
+  a time, at show start. The shapes, colours, timing, sound and haptics of an effect are never reduced. Today Halo
+  records rolling frame stats (`GPU/EffectFrameStats.swift`) in the Metal path only; the governor is **specified** (M2).
 
 ## Status
 

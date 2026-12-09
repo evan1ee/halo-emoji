@@ -76,5 +76,9 @@
   "docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md",
   "docs/decisions/ADR-0015-platform-independent-core.md",
   "docs/decisions/ADR-0016-platform-minimums-and-performance-targets.md",
-  "docs/decisions/ADR-0017-ai-service-hosting-and-data.md"
+  "docs/decisions/ADR-0017-ai-service-hosting-and-data.md",
+  "docs/decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md",
+  "docs/decisions/ADR-0019-evaluation-data-consent-and-retention.md",
+  "docs/decisions/ADR-0020-adaptive-frame-rate-and-quality.md",
+  "docs/studio/RECIPE_SHARING.md"
 ]

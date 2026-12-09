@@ -25,6 +25,10 @@ Rules for anyone (human or agent) changing this repository. Most are enforced by
     protocols ([ADR-0015](docs/decisions/ADR-0015-platform-independent-core.md)).
 11. **Native presets are preserved.** The hand-written effects keep their ids and identical plans; convert one to a
     recipe only when the conversion is exact ([ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)).
+12. **Attribution is never removed.** Remixes append to `meta.lineage` and add their own author; no tool or AI
+    step may drop or replace an earlier author ([ADR-0018](docs/decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md)).
+13. **No raw prompts at rest by default.** Evaluation content needs explicit opt-in and is never used for training
+    without separate consent ([ADR-0019](docs/decisions/ADR-0019-evaluation-data-consent-and-retention.md)).
 
 Gate:
 

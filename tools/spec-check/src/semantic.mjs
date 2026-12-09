@@ -2,7 +2,7 @@
 //
 // The JSON Schema checks structure; this checks meaning: every name resolves to a registered capability, references
 // resolve, and the comfort/variation bounds hold. It is the reference implementation of docs/recipes/RECIPE_VALIDATION.md
-// (rules S1-S14) that the Swift and TypeScript runtimes and the AI Authoring Service must agree with. Pure: no I/O.
+// (rules S1-S17) that the Swift and TypeScript runtimes and the AI Authoring Service must agree with. Pure: no I/O.
 
 /** @typedef {{ rule: string, path: string, message: string }} Problem */
 
@@ -210,10 +210,46 @@ export function validateSemantics(recipe, index) {
   if (declared) for (const id of used) if (!declared.includes(id)) report('S13', '/requires/capabilities', `uses \`${id}\` without declaring it`);
   if (recipe.requires?.registry && recipe.requires.registry > index.registry.registry) report('S14', '/requires/registry', `needs registry ${recipe.requires.registry}, have ${index.registry.registry}`);
 
+  checkOwnership(recipe, report);
+
   const capabilities = [...used].sort();
   const playable = {};
   for (const platform of ['ios', 'web']) {
     playable[platform] = capabilities.every((id) => ['recipe', 'degraded'].includes(byId.get(id)?.platforms[platform]));
   }
   return { problems, capabilities, playable, estimatedEnd };
+}
+
+const MATRIX_USER = /^@[^:\s]+:[^\s]+$/;
+const sameCreator = (a, b) => !!a && !!b && a.kind === b.kind && a.id === b.id;
+
+/** Ownership and lineage (S15-S17). Metadata only: none of this affects compilation. */
+function checkOwnership(recipe, report) {
+  const meta = recipe.meta ?? {};
+  const lineage = meta.lineage ?? [];
+  // S15: the chain is a list of distinct ancestors that never includes the recipe itself.
+  const seen = new Set();
+  lineage.forEach((entry, i) => {
+    const key = `${entry.id}@${entry.revision}`;
+    if (seen.has(key)) report('S15', `/meta/lineage/${i}`, `ancestor \`${key}\` appears twice`);
+    seen.add(key);
+    if (entry.id === recipe.id) report('S15', `/meta/lineage/${i}`, 'a recipe cannot list itself as an ancestor; a new revision of the same id is not lineage');
+  });
+  // S16: attribution is present and well-formed wherever it matters.
+  if ((lineage.length || meta.sharing) && !meta.author) {
+    report('S16', '/meta/author', 'a shared or derived recipe must name its author');
+  }
+  const checkCreator = (creator, path) => {
+    if (creator?.kind === 'matrix' && !MATRIX_USER.test(creator.id)) report('S16', path, `\`${creator.id}\` is not a Matrix user id (@name:server)`);
+  };
+  checkCreator(meta.author, '/meta/author');
+  lineage.forEach((entry, i) => checkCreator(entry.author, `/meta/lineage/${i}/author`));
+  // S17: deriving from someone else's recipe needs that recipe to have been public.
+  lineage.forEach((entry, i) => {
+    const deriver = i + 1 < lineage.length ? lineage[i + 1].author : meta.author;
+    if (sameCreator(entry.author, deriver)) return;
+    if (entry.permission !== 'public') {
+      report('S17', `/meta/lineage/${i}/permission`, `\`${entry.id}\` was ${entry.permission ?? 'of unknown permission'}; only public recipes by others may be remixed`);
+    }
+  });
 }

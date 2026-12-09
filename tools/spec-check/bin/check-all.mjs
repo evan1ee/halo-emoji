@@ -2,7 +2,7 @@
 // Repository gate: registry, example recipes, required documents and relative Markdown links.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { ROOT, loadSpec, readJSON, validateRecipeText } from '../src/load.mjs';
+import { ROOT, checkShareable, loadSpec, readJSON, validateRecipeText } from '../src/load.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -23,7 +23,13 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
 });
 for (const file of walk(resolve(ROOT, 'recipes')).filter((f) => f.endsWith('.json'))) {
   const rel = relative(ROOT, file);
-  const result = validateRecipeText(readFileSync(file, 'utf8'), spec);
+  const text = readFileSync(file, 'utf8');
+  const result = validateRecipeText(text, spec);
+  // Recipes that declare a sharing permission must also pass the wire rules.
+  if (result.ok && JSON.parse(text).meta?.sharing) {
+    const wire = checkShareable(JSON.parse(text));
+    if (wire.length) Object.assign(result, { ok: false, problems: wire });
+  }
   if (result.ok) ok(`${rel} (ends ~${result.estimatedEnd.toFixed(2)}s; ios:${result.playable.ios} web:${result.playable.web})`);
   else fail(`${rel}\n${result.problems.map((p) => `       [${p.rule}] ${p.path}: ${p.message}`).join('\n')}`);
 }

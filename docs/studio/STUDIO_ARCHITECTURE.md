@@ -60,3 +60,5 @@ vary, AI compose) needs the network.
 
 Timeline scrubbing with the closed-form plan (any `t` renders directly), side-by-side seed comparison, a
 "platform badge" per capability from the registry, sharing via [ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md).
+
+Saving, remixing, resharing, reporting and attribution follow [RECIPE_SHARING](RECIPE_SHARING.md).

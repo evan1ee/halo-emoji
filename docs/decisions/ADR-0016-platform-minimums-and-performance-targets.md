@@ -1,6 +1,6 @@
 # ADR-0016: Platform minimums and performance targets
 
-- **Status:** Accepted
+- **Status:** Accepted. Point 4 refined by [ADR-0020](ADR-0020-adaptive-frame-rate-and-quality.md)
 - **Date:** 2026-12-09
 
 ## Context
@@ -21,7 +21,8 @@ reference device for the lowest tier were open ([audit D7](../audit/HALO_APP_ARC
    | Optional (ProMotion, when the effect and device sustain it) | 120 FPS | 8.3 ms | ≤ 4 ms |
    | Fallback (sustained overrun, thermal pressure, Low Power Mode) | 30 FPS | 33.3 ms | ≤ 16 ms |
 
-4. The frame rate is chosen at show start and changes at most once, downward, within a show; because frames are
+4. The frame rate starts at the primary rate and adapts as defined in
+   [ADR-0020](ADR-0020-adaptive-frame-rate-and-quality.md); because frames are
    `f(plan, t)`, a lower rate drops frames without changing timing, sound or haptics.
 
 ## Consequences

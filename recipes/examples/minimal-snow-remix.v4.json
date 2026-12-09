@@ -1,0 +1,99 @@
+{
+  "format": "halo-fx.recipe",
+  "schema": 4,
+  "id": "example.minimal_snow_remix",
+  "meta": {
+    "name": "Minimal Snow, Warm",
+    "summary": "A remix of Minimal Snow with warmer flakes. Shows attribution and lineage.",
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "matrix",
+      "id": "@remixer:example.org",
+      "displayName": "Remixer"
+    },
+    "lineage": [
+      {
+        "id": "example.minimal_snow",
+        "revision": 1,
+        "author": {
+          "kind": "matrix",
+          "id": "@creator:example.org",
+          "displayName": "Creator"
+        },
+        "relation": "remix",
+        "permission": "public",
+        "hash": "sha256:c161ee3ec62b8d588d5d06aa21cf05e43ec0f107da35ba727db6fa7d3797d08c"
+      }
+    ],
+    "sharing": {
+      "permission": "remix-restricted"
+    }
+  },
+  "visual": {
+    "layers": [
+      {
+        "shape": "flake",
+        "layer": "front",
+        "count": 60,
+        "colors": [
+          [
+            1,
+            0.95,
+            0.85
+          ],
+          [
+            1,
+            0.85,
+            0.7
+          ]
+        ],
+        "emitter": {
+          "type": "area",
+          "x": [
+            0,
+            1
+          ],
+          "y": [
+            -0.1,
+            0
+          ]
+        },
+        "velocity": {
+          "x": [
+            -10,
+            10
+          ],
+          "y": [
+            40,
+            80
+          ]
+        },
+        "timing": {
+          "delay": [
+            0,
+            2
+          ],
+          "life": [
+            2.5,
+            3
+          ]
+        },
+        "size": [
+          3,
+          7
+        ],
+        "modifiers": {
+          "sway": [
+            6,
+            14
+          ],
+          "swayRate": [
+            1,
+            2
+          ]
+        }
+      }
+    ]
+  }
+}

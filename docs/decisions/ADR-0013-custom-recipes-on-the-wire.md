@@ -29,6 +29,7 @@ catalog id. Recipients may run older clients, other platforms, or non-Halo Matri
 
 Halo FX provides `RecipeCodec.canonicalJSON`, `RecipeCodec.hash` and size checks in both runtimes (M5).
 
-## Open questions
+## Follow-up
 
-Whether recipients can save others' recipes, and the attribution rules for that.
+Saving, remixing, resharing, reporting, mandatory attribution and sharing permissions are decided in
+[ADR-0018](ADR-0018-recipe-ownership-attribution-and-sharing.md). Shared recipes must carry `meta.author` and `meta.sharing` (wire rule W2).

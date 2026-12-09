@@ -31,9 +31,9 @@ flowchart LR
 ## Decisions
 
 - Composition happens on **recipes**, never on rendered output, so the composite is a normal recipe that plays offline.
-- Library presets are composed by copy. The composite records the base source in `meta.parent` (id + revision) and the
-  service sets `meta.origin` to `ai`; it does not link to sources at play time. Recording every source is a candidate
-  schema addition (a minor version), not part of schema 4.0.
+- Sources are composed by copy. Each source is appended to `meta.lineage` with relation `composition` (presets with a
+  `builtin` author), its permission and hash; the requesting user is `meta.author` and `meta.origin` is `ai`. Sources by
+  other people must be `public` (S17). Nothing links to sources at play time.
 
 ## Status
 

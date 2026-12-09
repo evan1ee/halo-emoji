@@ -15,7 +15,7 @@ created in the Studio.
 | Legacy sources | `recipes/legacy/` (M1: the 55 schema 1–3 recipes, unchanged) | — | No; migrator test inputs |
 | Personal | The user's device, synced by Halo | `human` or `ai` | Yes |
 
-Today (M0) only the three examples exist here. The 128 handwritten choreographies and 55 JSON recipes remain in Halo
+Today (M0) only the four examples exist here. The 128 native effects and 55 JSON recipes remain in Halo
 until M1 ([MIGRATION_PLAN](../integration/MIGRATION_PLAN.md#3-classification)).
 
 ## Identity
@@ -23,7 +23,9 @@ until M1 ([MIGRATION_PLAN](../integration/MIGRATION_PLAN.md#3-classification)).
 - `id`: `^[a-z0-9][a-z0-9_.-]{0,95}$`. Presets keep their legacy ids (`fireworks`, `heart_rain`). Personal recipes use
   `user.<uuid>`, AI-generated ones `ai.<uuid>` and examples `example.<name>`
   ([CONTRIBUTING](../../CONTRIBUTING.md#naming-conventions)), so they never collide with presets.
-- `meta.revision`: increases on every save. `meta.parent` records derivation (evolve, vary, fork).
+- `meta.revision`: increases on every save. `meta.author`, `meta.lineage` and `meta.sharing` record ownership and
+  derivation ([RECIPE_SHARING](RECIPE_SHARING.md)).
+- Saved recipes from messages keep their received bytes, plus the Matrix event id and sender as library metadata.
 - Content address: SHA-256 of the JCS (RFC 8785) form, used for deduplication and the wire `recipeHash`.
 
 ## Lookup order

@@ -27,7 +27,7 @@ authors (people, the AI, the Studio) and runtimes (iOS, Web).
 ```mermaid
 flowchart TB
   R["recipe"] --> F["format: halo-fx.recipe · schema: 4 · id"]
-  R --> M["meta: name, summary, category, tags, revision, parent, origin"]
+  R --> M["meta: name, summary, category, tags, revision,<br/>author, lineage, sharing, origin"]
   R --> Q["requires: runtime, registry, capabilities, audio, haptics, fallback"]
   R --> S["stage: space, loop, backdrop"]
   R --> T["timeline: acts, beats, remap"]
@@ -89,7 +89,11 @@ Specified in [EVENT_SYSTEM](../multimodal/EVENT_SYSTEM.md), [AUDIO_ENGINE](../mu
 ## Identity
 
 - `id`: stable across revisions. Presets use bare ids matching Halo's wire ids; others are namespaced (`user.`, `ai.`, `example.`).
-- `meta.revision`: bumps on every saved edit. `meta.parent` links a derived recipe (evolution, variation, fork).
+- `meta.revision`: bumps on every saved edit by the author.
+- **Ownership** ([ADR-0018](../decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md)): `meta.author` (Matrix user or `builtin`),
+  `meta.lineage` (every ancestor, oldest first, with id, revision, author, relation, permission and hash) and
+  `meta.sharing.permission` (`public`, `remix-restricted`, `recipient-only`). These are metadata: the compiler never
+  reads them. Details: [RECIPE_SHARING](../studio/RECIPE_SHARING.md).
 - **Content hash** (specified, M5): SHA-256 of the RFC 8785 canonical JSON, excluding `$schema`. It is used for
   caching, deduplication and the wire ([ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md)).
 

@@ -19,3 +19,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - Approved product decisions: ADR-0013 accepted (32 KB shared recipes); ADR-0014 hybrid native and recipe effects;
   ADR-0015 platform-independent core; ADR-0016 iOS/macOS 26, iPhone 13 reference, 60/30/120 FPS; ADR-0017 AI service
   hosting, user-scoped tokens and no retention by default.
+- Recipe ownership in schema 4: `meta.author`, `meta.lineage`, `meta.sharing` (replacing `meta.parent`); rules S15–S17
+  and wire rules W1–W2 with tests; `validate.mjs --share`; a remix example; RECIPE_SHARING.
+- ADR-0018 ownership, attribution and sharing permissions; ADR-0019 evaluation data consent and retention;
+  ADR-0020 adaptive frame rate and quality.

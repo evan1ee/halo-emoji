@@ -58,8 +58,9 @@ flowchart TB
 4. **Evolution edits; it does not rewrite.** Evolve returns an RFC 6902 JSON Patch against the given recipe. Unrelated
    parts stay byte-identical ([AI_EVOLUTION](AI_EVOLUTION.md)).
 5. **Stateless service, no retention by default.** The client sends the current recipe with each request. The service
-   stores no recipes, prompts or outputs; an evaluation log exists only for users who explicitly opt in
-   ([ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md)).
+   stores no recipes, prompts or outputs; evaluation samples exist only for users who explicitly opt in, are kept
+   at most 30 days and are never used for training without separate consent
+   ([ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md), [ADR-0019](../decisions/ADR-0019-evaluation-data-consent-and-retention.md)).
 6. **The server generates; clients play.** Real-time rendering never depends on the service. A generated recipe is
    saved on the device and plays offline.
 

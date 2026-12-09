@@ -46,7 +46,8 @@ and a Halo test checks that every catalog id exists in `HaloFXLibrary`.
 recipe (initial limit 32 KB of canonical JSON), its `recipeHash` (SHA-256 of the JCS form) and a catalog `fallback` id.
 Receivers apply strict schema validation, the semantic rules and their tier's resource budgets; Halo moderates the
 message and display text. The recipe runs only as declarative data in the runtime's fixed vocabulary; anything it
-cannot play falls back.
+cannot play falls back. Saving, remixing, resharing, reporting and attribution display follow
+[RECIPE_SHARING](../studio/RECIPE_SHARING.md) ([ADR-0018](../decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md)).
 
 ## Migration steps in Halo
 

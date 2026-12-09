@@ -24,5 +24,8 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0015](ADR-0015-platform-independent-core.md) | Halo FX Core is platform-independent | Accepted |
 | [0016](ADR-0016-platform-minimums-and-performance-targets.md) | iOS/macOS 26 minimum; iPhone 13 reference; 60 FPS primary, 30 fallback, 120 optional | Accepted |
 | [0017](ADR-0017-ai-service-hosting-and-data.md) | AI service in Halo's backend; user-scoped tokens; no retention by default | Accepted |
+| [0018](ADR-0018-recipe-ownership-attribution-and-sharing.md) | Recipe ownership, mandatory attribution, lineage and sharing permissions | Accepted |
+| [0019](ADR-0019-evaluation-data-consent-and-retention.md) | Evaluation data: opt-in, 30-day samples, 12-month aggregates, withdrawal, no training | Accepted |
+| [0020](ADR-0020-adaptive-frame-rate-and-quality.md) | Adaptive frame rate and quality: 2 s overload, 10 s recovery, hysteresis | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

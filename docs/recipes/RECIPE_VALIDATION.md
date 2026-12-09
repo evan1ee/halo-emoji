@@ -13,7 +13,7 @@ flowchart LR
   In["bytes"] --> V0["V0 Envelope<br/>≤ 256 KB, UTF-8, JSON, depth ≤ 32"]
   V0 --> V1["V1 Version<br/>schema 1–3 → migrate; > supported → reject"]
   V1 --> V2["V2 Structure<br/>JSON Schema"]
-  V2 --> V3["V3 Semantics<br/>S1–S14 vs registry"]
+  V2 --> V3["V3 Semantics<br/>S1–S17 vs registry"]
   V3 --> V4["V4 Platform<br/>every capability playable here (S6)"]
   V4 --> V5["V5 Budget<br/>compiled cost ≤ tier budget (S7)"]
   V5 --> OK["playable"]
@@ -41,6 +41,17 @@ bounds during compilation).
 | **S12** | Content ends by 5 s (`maxDurationSeconds`) | error (the runtime would clamp it; authors must not rely on that) |
 | **S13** | If `requires.capabilities` is given, it covers every capability used | error |
 | **S14** | `requires.registry` ≤ the validator's registry revision | error (use the fallback) |
+| **S15** | Lineage: ancestors are distinct and never the recipe itself | error |
+| **S16** | Attribution: a derived or shared recipe has `meta.author`; Matrix ids are `@name:server` | error |
+| **S17** | Remix permission: every ancestor by someone other than the next creator was `public` when derived from | error |
+
+Wire rules, applied in addition when a recipe is shared ([ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md),
+[ADR-0018](../decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md)):
+
+| Rule | Checks |
+|---|---|
+| **W1** | Canonical JSON ≤ 32 KB |
+| **W2** | `meta.author` and `meta.sharing` present |
 
 Warnings (planned): a deprecated capability; a large soft fill on the mobile tier; a missing `quality.poster` when the
 recipe has flashes or shakes.
@@ -68,6 +79,5 @@ Paths are JSON Pointers, so the Studio can highlight the field and the AI repair
 
 ## Status
 
-S1–S5 and S8–S14: **implemented in the reference validator** (13 tests). S6 is computed (`playable`), but the
-reference CLI does not fail on it. S7 needs a compiler (M2). V0 is partly checked by the CLI (size and JSON); nesting
-depth is enforced by the runtimes (M2). Halo's Swift `problems` covers roughly S1–S5 and S8–S11 for schemas 1–3.
+S1–S5, S8–S17 and W1–W2: **implemented in the reference validator** (`tools/spec-check`, with a failing case for each). S6 is computed (`playable`), but the
+reference CLI does not fail on it. S7 needs a compiler (M2). V0 (size, JSON, nesting depth) is implemented. Halo's Swift `problems` covers roughly S1–S5 and S8–S11 for schemas 1–3.

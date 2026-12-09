@@ -44,6 +44,10 @@ or reach other users ([SECURITY_MODEL](../security/SECURITY_MODEL.md)).
 
 A prompt change ships only if validity after repair does not drop and the preference result is not worse.
 
+Sources ([ADR-0019](../decisions/ADR-0019-evaluation-data-consent-and-retention.md)): synthetic and team-written prompts (no retention
+limit) and opt-in user samples, which are kept at most 30 days (subject to Halo's privacy policy), deleted on withdrawal,
+and never used for model training without separate explicit consent.
+
 ## Status
 
 **Specified** (M4).

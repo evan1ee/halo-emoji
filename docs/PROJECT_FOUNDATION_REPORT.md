@@ -29,10 +29,10 @@ recommendation.
 |---|---|
 | Root | README, LICENSE (proprietary), CHANGELOG, ROADMAP (M0–M7), CONTRIBUTING, AGENTS (invariants) |
 | Specification | [`spec/recipe/v4/recipe.schema.json`](../spec/recipe/v4/recipe.schema.json), [`spec/capabilities/`](../spec/README.md) (schema + registry: 178 capabilities with per-platform status and shared limits) |
-| Tooling | [`tools/spec-check`](../tools/spec-check/README.md): Ajv strict structural validation, semantic rules, V0 envelope, docs/link/anchor gate, Mermaid parser check, 17 tests |
-| Recipes | Three schema 4 examples, validated in CI |
+| Tooling | [`tools/spec-check`](../tools/spec-check/README.md): Ajv strict structural validation, semantic rules, V0 envelope, docs/link/anchor gate, Mermaid parser check, ownership and wire rules, 26 tests |
+| Recipes | Four schema 4 examples (one a shared remix), validated in CI |
 | Documentation | [Index](README.md): vision, architecture, rendering, simulation, multimodal, recipes, AI, Studio, integration, performance, security, quality |
-| Decisions | [ADR-0001 to ADR-0017](decisions/README.md) |
+| Decisions | [ADR-0001 to ADR-0020](decisions/README.md) |
 | CI and templates | `.github/workflows/spec.yml`, pull-request and issue templates |
 
 ## Key decisions
@@ -56,6 +56,9 @@ recommendation.
 | Platform-independent core | [ADR-0015](decisions/ADR-0015-platform-independent-core.md) |
 | iOS/macOS 26 minimum; iPhone 13 reference; 60/30/120 FPS | [ADR-0016](decisions/ADR-0016-platform-minimums-and-performance-targets.md) |
 | AI service in Halo's backend; user-scoped tokens; no retention by default | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md) |
+| Recipe ownership, attribution, lineage and sharing permissions | [ADR-0018](decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md) |
+| Evaluation data consent and retention | [ADR-0019](decisions/ADR-0019-evaluation-data-consent-and-retention.md) |
+| Adaptive frame rate and quality | [ADR-0020](decisions/ADR-0020-adaptive-frame-rate-and-quality.md) |
 
 ## Reused, not redesigned
 
@@ -77,13 +80,21 @@ The six open questions of the first M0 report were answered by the product owner
 | 6 | Recipe sharing | 32 KB initial limit; strict schema validation, resource budgets, moderation, sandboxed declarative execution | [ADR-0013](decisions/ADR-0013-custom-recipes-on-the-wire.md) (now Accepted) |
 | — | Core portability | Halo FX Core is platform-independent | [ADR-0015](decisions/ADR-0015-platform-independent-core.md) |
 
+### Follow-up decisions (2026-12-09)
+
+| Topic | Decision | Record |
+|---|---|---|
+| Saving, remixing and attribution (M5) | Save, remix, reshare and report received recipes; mandatory creator attribution; original id, author and lineage preserved; remixers attributed separately; permissions `public`, `recipient-only`, `remix-restricted`; no commercial rights implied; ownership metadata in schema 4 | [ADR-0018](decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md), [RECIPE_SHARING](studio/RECIPE_SHARING.md) |
+| Evaluation data (M4) | Privacy Policy authoritative; no raw prompts by default; opt-in samples ≤ 30 days, aggregates ≤ 12 months (proposed); withdrawal deletes; no training without separate consent | [ADR-0019](decisions/ADR-0019-evaluation-data-consent-and-retention.md) |
+| Adaptive frame rate (M2) | 2 s rolling overload → 30 FPS, then non-essential reductions; serious thermal immediate; 10 s recovery with hysteresis; tuned on devices | [ADR-0020](decisions/ADR-0020-adaptive-frame-rate-and-quality.md) |
+
 ## Open questions
 
 | # | Question | Needed by |
 |---|---|---|
-| Q1 | Can recipients save recipes shared with them, and how is the author credited? | M5 |
-| Q2 | Retention period for opt-in evaluation data (set by Halo's privacy policy) | M4 |
-| Q3 | Exact frame-rate step-down rule (how long an overrun lasts before 60 → 30 FPS) | M2 |
+| Q1 | How a user's identity in recipes that others have saved is handled on account deletion or an erasure request (attribution is mandatory; the Privacy Policy decides) | M5 |
+| Q2 | Halo's Privacy Policy approval of the proposed 30-day and 12-month periods | M4 |
+| Q3 | Whether attribution should be signed (author signature over the canonical recipe) to resist forgery | M5 or later |
 
 ## Technical risks
 
