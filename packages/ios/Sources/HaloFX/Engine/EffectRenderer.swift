@@ -85,6 +85,15 @@ enum EffectRenderer {
         }
     }
 
+    /// A path-oriented particle's heading at `age` plus its phase; 0 when it doesn't orient or barely moves.
+    static func heading(_ particle: EffectScript.Particle, age: Double) -> Double {
+        guard particle.orientToPath else { return 0 }
+        let nextPt = particle.position(at: min(particle.life, age + 0.012))
+        let prevPt = particle.position(at: max(0, age - 0.012))
+        let dx = nextPt.x - prevPt.x, dy = nextPt.y - prevPt.y
+        return dx * dx + dy * dy > 0.0001 ? atan2(dy, dx) + particle.phase : 0
+    }
+
     /// The scene's camera shake at `time`: the sum of the script's decaying shakes.
     static func shakeOffset(_ script: EffectScript, at time: TimeInterval) -> CGVector {
         var dx = 0.0, dy = 0.0
@@ -245,16 +254,16 @@ enum EffectRenderer {
             drawGlow(particle, progress: progress, center: point, in: context)
             return
         }
+        if particle.kind == .star {
+            let shapes = EffectSoftShape.star(particle, age: age, progress: progress, center: point,
+                                              turn: heading(particle, age: age), light: env.dust(particle, at: point))
+            EffectSoftShape.draw(shapes, in: context)
+            return
+        }
         var local = context
         local.translateBy(x: point.x, y: point.y)
-        if particle.orientToPath {
-            let nextPt = particle.position(at: min(particle.life, age + 0.012))
-            let prevPt = particle.position(at: max(0, age - 0.012))
-            let dx = nextPt.x - prevPt.x, dy = nextPt.y - prevPt.y
-            if dx * dx + dy * dy > 0.0001 {
-                local.rotate(by: .radians(atan2(dy, dx) + particle.phase))
-            }
-        }
+        let turn = heading(particle, age: age)
+        if turn != 0 { local.rotate(by: .radians(turn)) }
         let side = particle.size
         switch particle.kind {
         case .glyph:
@@ -402,24 +411,6 @@ enum EffectRenderer {
                     }
                 }
             }
-        case .star:
-            let swell = sin(progress * .pi)
-            local.opacity = swell * env.dust(particle, at: point)
-            local.rotate(by: .radians(particle.spin * age + particle.phase))
-            local.scaleBy(x: 0.4 + 0.6 * swell, y: 0.4 + 0.6 * swell)
-            local.fill(circle(.zero, side * 1.15),
-                       with: .radialGradient(Gradient(colors: [particle.color.opacity(0.35), particle.color.opacity(0)]),
-                                             center: .zero, startRadius: 0, endRadius: side * 1.15))
-            var star = Path()
-            for corner in 0..<8 {
-                let angle = Double(corner) * .pi / 4 - .pi / 2
-                let reach = corner % 2 == 0 ? side : side * 0.24
-                let vertex = CGPoint(x: cos(angle) * reach, y: sin(angle) * reach)
-                if corner == 0 { star.move(to: vertex) } else { star.addLine(to: vertex) }
-            }
-            star.closeSubpath()
-            local.fill(star, with: .color(particle.color))
-            local.fill(circle(.zero, side * 0.2), with: .color(.white.opacity(0.95)))
         case .heart: drawHeart(particle, age: age, progress: progress, in: local)
         case .bubble: drawBubble(particle, progress: progress, in: local)
         case .butterfly: drawButterfly(particle, age: age, progress: progress, in: local)
@@ -1086,61 +1077,7 @@ enum EffectRenderer {
 
     /// A glowing calligraphic trim-path (`points` drawn progressively from 0 to 1, optionally trailing as a luminous segment).
     private static func drawStroke(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
-        var pts = particle.points
-        if particle.morphTarget.count == pts.count, !pts.isEmpty {
-            // Shape & Growth morph: ease from the first shape to the second across the stroke's life.
-            let u = progress < 0.5 ? 4 * progress * progress * progress : 1 - pow(-2 * progress + 2, 3) / 2
-            pts = zip(pts, particle.morphTarget).map { a, b in CGPoint(x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u) }
-        }
-        guard pts.count >= 2 else { return }
-        let alpha = min(1, age / 0.1) * (progress < 0.78 ? 1 : (1 - progress) / 0.22)
-        guard alpha > 0.005 else { return }
-        let headFrac: Double
-        let tailFrac: Double
-        if particle.trail > 0.01 {
-            headFrac = min(1, progress / (1 - particle.trail * 0.45))
-            tailFrac = max(0, headFrac - particle.trail)
-        } else {
-            headFrac = min(1, progress / 0.42)
-            tailFrac = 0
-        }
-        guard headFrac > tailFrac + 0.002 else { return }
-        let segs = Double(pts.count - 1)
-        func sample(_ frac: Double) -> CGPoint {
-            let scaled = max(0, min(segs, frac * segs))
-            let i0 = min(pts.count - 2, Int(floor(scaled)))
-            let t = scaled - Double(i0)
-            let p0 = pts[i0], p1 = pts[i0 + 1]
-            return CGPoint(x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t)
-        }
-        let startIdx = Int(ceil(tailFrac * segs))
-        let endIdx = Int(floor(headFrac * segs))
-        var path = Path()
-        let startPt = sample(tailFrac)
-        let endPt = sample(headFrac)
-        path.move(to: startPt)
-        if startIdx <= endIdx {
-            for idx in startIdx...endIdx where idx >= 0 && idx < pts.count {
-                path.addLine(to: pts[idx])
-            }
-        }
-        path.addLine(to: endPt)
-        let w = max(1, particle.size)
-        if particle.twinkle || w <= 8 {
-            context.stroke(path, with: .color(particle.color.opacity(alpha * 0.28)),
-                           style: StrokeStyle(lineWidth: w * 3.2, lineCap: .round, lineJoin: .round))
-        }
-        context.stroke(path, with: .color(particle.color.opacity(alpha * 0.94)),
-                       style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
-        if particle.twinkle || w <= 8 {
-            context.stroke(path, with: .color(.white.opacity(alpha * 0.65)),
-                           style: StrokeStyle(lineWidth: max(0.8, w * 0.35), lineCap: .round, lineJoin: .round))
-        }
-        if particle.twinkle, headFrac < 0.995 {
-            context.fill(circle(endPt, w * 2.2),
-                         with: .radialGradient(Gradient(colors: [.white.opacity(alpha), particle.color.opacity(alpha * 0.55), particle.color.opacity(0)]),
-                                               center: endPt, startRadius: 0, endRadius: w * 2.2))
-        }
+        EffectSoftShape.draw(EffectSoftShape.stroke(particle, age: age, progress: progress), in: context)
     }
 
     /// Volumetric 3D spheres & celestial props (`trail`: 0 moon, 1 boba pearl, 2 black hole, 3 eclipse disc, 4 disco ball, 5 sky lantern, 6 sun core).

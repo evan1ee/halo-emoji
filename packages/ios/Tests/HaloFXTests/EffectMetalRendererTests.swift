@@ -88,8 +88,44 @@ struct EffectMetalRendererTests {
         #expect(far < 0.004, "\(effect) @\(time)s far pixels \(far)")
     }
 
-    @Test("smoke-, bokeh- and spark-led effects stack to the single-Canvas frame in both themes",
-          arguments: ["cozy_steam", "dino_stomp", "holiday_lights", "rainy_window", "fireworks", "rose_petals"], [false, true])
+    @Test("Metal and Canvas draw the same trim-path strokes (glow, line, core and tip), overlaps filled once",
+          arguments: [("heartbeat", 0.4), ("heartbeat", 1.2), ("love_letter", 1.0), ("forever_infinity", 1.5), ("fairy_dust", 1.0)])
+    func strokeParity(effect: String, time: Double) throws {
+        let gpu = try #require(EffectMetalRenderer.shared)
+        let script = EffectScript(effect: effect, seed: 42, size: Self.size)
+        let plan = EffectFramePlan.build(script, at: time, size: Self.size)
+        try #require((plan.back + plan.light).contains { !$0.points.isEmpty }, "\(effect) has strokes at \(time)s")
+        let width = Int(Self.size.width), height = Int(Self.size.height)
+        let metal = try #require(gpu.renderPixels(plan, width: width, height: height, scale: 1))
+        let canvas = try Self.canvasPixels(plan, width: width, height: height)
+        let (mean, far) = Self.compare(metal, canvas)
+        #expect(mean < 1.0, "\(effect) @\(time)s mean error \(mean)")
+        #expect(far < 0.004, "\(effect) @\(time)s far pixels \(far)")
+    }
+
+    @Test("Metal and Canvas draw the same twinkle stars (halo, four-point star polygon, core), spinning and swelling",
+          arguments: ["star_shower", "dandelion_wishes", "full_moon", "wedding_bells"])
+    func starParity(effect: String) throws {
+        let gpu = try #require(EffectMetalRenderer.shared)
+        let script = EffectScript(effect: effect, seed: 42, size: Self.size)
+        // The frame with the most stars on screen.
+        let time = try #require(stride(from: 0.0, through: script.duration, by: 0.1).max { a, b in
+            EffectFramePlan.build(script, at: a, size: Self.size).light.filter(\.closed).count
+                < EffectFramePlan.build(script, at: b, size: Self.size).light.filter(\.closed).count
+        })
+        let plan = EffectFramePlan.build(script, at: time, size: Self.size)
+        try #require(plan.light.contains { $0.closed }, "\(effect) has stars at \(time)s")
+        let width = Int(Self.size.width), height = Int(Self.size.height)
+        let metal = try #require(gpu.renderPixels(plan, width: width, height: height, scale: 1))
+        let canvas = try Self.canvasPixels(plan, width: width, height: height)
+        let (mean, far) = Self.compare(metal, canvas)
+        #expect(mean < 1.0, "\(effect) @\(time)s mean error \(mean)")
+        #expect(far < 0.004, "\(effect) @\(time)s far pixels \(far)")
+    }
+
+    @Test("smoke-, bokeh-, stroke-, star- and spark-led effects stack to the single-Canvas frame in both themes",
+          arguments: ["cozy_steam", "dino_stomp", "holiday_lights", "rainy_window", "fireworks", "rose_petals", "heartbeat",
+                      "love_letter", "sparkles", "star_shower", "dandelion_wishes", "wedding_bells"], [false, true])
     func layeredSoft(effect: String, lightMode: Bool) throws {
         let gpu = try #require(EffectMetalRenderer.shared)
         let script = EffectScript(effect: effect, seed: 42, size: Self.size)

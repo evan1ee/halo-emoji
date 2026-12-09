@@ -17,6 +17,8 @@ struct EffectSoftShape: Sendable, Equatable {
         /// A soft disc through `EffectAdvanced.softDisc`'s sprite: alpha falls linearly to the rim, or (`billow`) to half at
         /// 55% of the radius and then to the rim. Discs only.
         case soft(Stop, billow: Bool)
+        /// A disc fading linearly from the colour at the centre to clear at the rim (a two-stop radial gradient). Discs only.
+        case fade(Stop)
         /// A lens bokeh disc: 65% of the alpha at the centre, 50% at 58%, 16% at 84%, clear at the rim. Discs only.
         case lens(Stop)
         /// The Light Mode backdrop, a soft night window: from 8% of the radius out, 92%, 64% (at 55%), 22% (at 88%) and 8%
@@ -29,6 +31,7 @@ struct EffectSoftShape: Sendable, Equatable {
             switch self {
             case let .soft(stop, billow): (stop.alpha, billow ? 0.55 : 0.5, stop.alpha * 0.5, billow ? 0.55 : 0.5, stop.alpha * 0.5)
             case let .lens(stop): (stop.alpha * 0.65, 0.58, stop.alpha * 0.5, 0.84, stop.alpha * 0.16)
+            case let .fade(stop): (stop.alpha, 0.5, stop.alpha * 0.5, 0.5, stop.alpha * 0.5)
             case .solid, .radial, .night: nil
             }
         }
@@ -39,9 +42,18 @@ struct EffectSoftShape: Sendable, Equatable {
     var to: CGPoint
     var radius: Double
     var fill: Fill
+    /// When not empty, the shape is this polyline stroked `radius` either side with round caps and joins, filled once where
+    /// it overlaps itself (as a stroked path is), and `from`/`to` are unused. Solid fills only.
+    var points: [CGPoint] = []
+    /// With `points`: the outline is closed and filled instead of stroked.
+    var closed = false
 
     static func disc(_ center: CGPoint, _ radius: Double, _ fill: Fill) -> Self {
         Self(from: center, to: center, radius: radius, fill: fill)
+    }
+
+    static func polyline(_ points: [CGPoint], _ radius: Double, _ stop: Stop) -> Self {
+        Self(from: points.first ?? .zero, to: points.last ?? .zero, radius: radius, fill: .solid(stop), points: points)
     }
 
     var isDisc: Bool { from == to }
@@ -49,6 +61,19 @@ struct EffectSoftShape: Sendable, Equatable {
     /// Draws exactly what the Canvas renderer drew before shapes existed (same paths, styles and gradients).
     static func draw(_ shapes: [Self], in context: GraphicsContext) {
         for shape in shapes {
+            if let first = shape.points.first, case let .solid(stop) = shape.fill {
+                var path = Path()
+                path.move(to: first)
+                for point in shape.points.dropFirst() { path.addLine(to: point) }
+                if shape.closed {
+                    path.closeSubpath()
+                    context.fill(path, with: .color(stop.color.opacity(stop.alpha)))
+                    continue
+                }
+                context.stroke(path, with: .color(stop.color.opacity(stop.alpha)),
+                               style: StrokeStyle(lineWidth: shape.radius * 2, lineCap: .round, lineJoin: .round))
+                continue
+            }
             switch shape.fill {
             case let .solid(stop):
                 if shape.isDisc {
@@ -77,6 +102,10 @@ struct EffectSoftShape: Sendable, Equatable {
                         .init(color: stop.color.opacity(a * 0.08), location: 1.0),
                     ]),
                     center: shape.from, startRadius: shape.radius * 0.08, endRadius: shape.radius))
+            case let .fade(stop):
+                context.fill(circle(shape.from, shape.radius), with: .radialGradient(
+                    Gradient(colors: [stop.color.opacity(stop.alpha), stop.color.opacity(0)]),
+                    center: shape.from, startRadius: 0, endRadius: shape.radius))
             case let .lens(stop):
                 let a = stop.alpha
                 context.fill(circle(shape.from, shape.radius), with: .radialGradient(
@@ -139,6 +168,84 @@ struct EffectSoftShape: Sendable, Equatable {
             shapes.append(.disc(middle, covering, .solid(Stop(color: flash.color, alpha: flash.strength * (1 - age / flash.life)))))
         }
         return shapes
+    }
+
+    /// A trim-path stroke (calligraphy, constellations, morphing outlines): a glow, the line and a white core, drawn up to its
+    /// head, with a bright tip while it writes when it twinkles.
+    static func stroke(_ particle: EffectScript.Particle, age: Double, progress: Double) -> [Self] {
+        var pts = particle.points
+        if particle.morphTarget.count == pts.count, !pts.isEmpty {
+            // Shape & Growth morph: ease from the first shape to the second across the stroke's life.
+            let u = progress < 0.5 ? 4 * progress * progress * progress : 1 - pow(-2 * progress + 2, 3) / 2
+            pts = zip(pts, particle.morphTarget).map { a, b in CGPoint(x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u) }
+        }
+        guard pts.count >= 2 else { return [] }
+        let alpha = min(1, age / 0.1) * (progress < 0.78 ? 1 : (1 - progress) / 0.22)
+        guard alpha > 0.005 else { return [] }
+        let headFrac: Double
+        let tailFrac: Double
+        if particle.trail > 0.01 {
+            headFrac = min(1, progress / (1 - particle.trail * 0.45))
+            tailFrac = max(0, headFrac - particle.trail)
+        } else {
+            headFrac = min(1, progress / 0.42)
+            tailFrac = 0
+        }
+        guard headFrac > tailFrac + 0.002 else { return [] }
+        let segs = Double(pts.count - 1)
+        func sample(_ frac: Double) -> CGPoint {
+            let scaled = max(0, min(segs, frac * segs))
+            let i0 = min(pts.count - 2, Int(floor(scaled)))
+            let t = scaled - Double(i0)
+            let p0 = pts[i0], p1 = pts[i0 + 1]
+            return CGPoint(x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t)
+        }
+        let startIdx = Int(ceil(tailFrac * segs))
+        let endIdx = Int(floor(headFrac * segs))
+        let endPt = sample(headFrac)
+        var line = [sample(tailFrac)]
+        if startIdx <= endIdx {
+            for idx in startIdx...endIdx where idx >= 0 && idx < pts.count { line.append(pts[idx]) }
+        }
+        line.append(endPt)
+        let w = max(1, particle.size)
+        let haloed = particle.twinkle || w <= 8
+        var shapes: [Self] = []
+        if haloed { shapes.append(.polyline(line, w * 3.2 / 2, Stop(color: particle.color, alpha: alpha * 0.28))) }
+        shapes.append(.polyline(line, w / 2, Stop(color: particle.color, alpha: alpha * 0.94)))
+        if haloed { shapes.append(.polyline(line, max(0.8, w * 0.35) / 2, Stop(color: .white, alpha: alpha * 0.65))) }
+        if particle.twinkle, headFrac < 0.995 {
+            shapes.append(.disc(endPt, w * 2.2, .radial(inner: Stop(color: .white, alpha: alpha),
+                                                        mid: Stop(color: particle.color, alpha: alpha * 0.55))))
+        }
+        return shapes
+    }
+
+    /// A four-point twinkle star at `center`: a halo, the star and a white core, swelling in and out and spinning. `turn` is
+    /// any extra rotation (a path-oriented particle's heading); `light` scales its opacity (beam-lit dust).
+    static func star(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint, turn: Double,
+                     light: Double) -> [Self] {
+        let swell = sin(progress * .pi)
+        let opacity = swell * light
+        let side = particle.size, scale = 0.4 + 0.6 * swell
+        let angle = turn + particle.spin * age + particle.phase
+        let (c, s) = (cos(angle), sin(angle))
+        func place(_ x: Double, _ y: Double) -> CGPoint {
+            CGPoint(x: center.x + (x * c - y * s) * scale, y: center.y + (x * s + y * c) * scale)
+        }
+        var outline: [CGPoint] = []
+        for corner in 0..<8 {
+            let a = Double(corner) * .pi / 4 - .pi / 2
+            let reach = corner % 2 == 0 ? side : side * 0.24
+            outline.append(place(cos(a) * reach, sin(a) * reach))
+        }
+        var star = Self.polyline(outline, 0, Stop(color: particle.color, alpha: opacity))
+        star.closed = true
+        return [
+            .disc(center, side * 1.15 * scale, .fade(Stop(color: particle.color, alpha: 0.35 * opacity))),
+            star,
+            .disc(center, side * 0.2 * scale, .solid(Stop(color: .white, alpha: 0.95 * opacity))),
+        ]
     }
 
     /// A smoke puff: three drifting lobes, or (`billow` material) five rolling ones in a theme-aware tone.
@@ -249,8 +356,8 @@ struct EffectFramePlan: Sendable {
     }
 
     /// The kinds the plan draws, per layer.
-    static let backKinds: Set<EffectScript.Particle.Kind> = [.glow, .smoke, .bokeh]
-    static let lightKinds: Set<EffectScript.Particle.Kind> = [.spark, .comet, .flash, .bokeh]
+    static let backKinds: Set<EffectScript.Particle.Kind> = [.glow, .smoke, .bokeh, .stroke]
+    static let lightKinds: Set<EffectScript.Particle.Kind> = [.spark, .comet, .flash, .bokeh, .stroke, .star]
 
     /// `lightMode` must match the Canvas renderer's: the backdrop and billow smoke take their look from the theme.
     static func build(_ script: EffectScript, at time: TimeInterval, size: CGSize, lightMode: Bool = false) -> Self {
@@ -266,6 +373,7 @@ struct EffectFramePlan: Sendable {
             case .glow: plan.back += EffectSoftShape.glow(particle, progress: progress, center: center)
             case .smoke: plan.back += EffectSoftShape.smoke(particle, age: age, progress: progress, center: center, lightMode: lightMode)
             case .bokeh: plan.back += EffectSoftShape.bokeh(particle, age: age, progress: progress, center: center)
+            case .stroke: plan.back += EffectSoftShape.stroke(particle, age: age, progress: progress)
             default:
                 plan.uncovered += 1
                 continue
@@ -287,6 +395,14 @@ struct EffectFramePlan: Sendable {
                 plan.covered += 1
             case .bokeh:
                 plan.light += EffectSoftShape.bokeh(particle, age: age, progress: progress, center: head)
+                plan.covered += 1
+            case .stroke:
+                plan.light += EffectSoftShape.stroke(particle, age: age, progress: progress)
+                plan.covered += 1
+            case .star:
+                let light = particle.material == .dust ? EffectAdvanced.beamIllumination(script.lights, at: head, time: time) : 1
+                plan.light += EffectSoftShape.star(particle, age: age, progress: progress, center: head,
+                                                   turn: EffectRenderer.heading(particle, age: age), light: light)
                 plan.covered += 1
             default:
                 plan.uncovered += 1

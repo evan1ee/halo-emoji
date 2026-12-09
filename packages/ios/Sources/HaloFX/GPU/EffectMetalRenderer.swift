@@ -28,6 +28,7 @@ final class EffectMetalRenderer: @unchecked Sendable {
         var to: SIMD2<Float>
         var radius: Float
         var radial: Float
+        /// A polyline's first point and point count in the frame's point buffer; count 0 for the other shapes.
         var pad: SIMD2<Float> = .zero
         var inner: SIMD4<Float>
         var mid: SIMD4<Float>
@@ -67,32 +68,48 @@ final class EffectMetalRenderer: @unchecked Sendable {
         return SIMD4(c.red, c.green, c.blue, c.opacity * Float(stop.alpha))
     }
 
-    static func instances(_ shapes: [EffectSoftShape], offset: CGVector, scale: Double) -> [Instance] {
-        shapes.map { shape in
-            func point(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float((p.x + offset.dx) * scale), Float((p.y + offset.dy) * scale)) }
-            switch shape.fill {
-            case let .solid(stop):
+    /// The instances of `shapes`, and the points of their polylines (appended to `points`).
+    static func instances(_ shapes: [EffectSoftShape], offset: CGVector, scale: Double, points: inout [SIMD2<Float>]) -> [Instance] {
+        func point(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float((p.x + offset.dx) * scale), Float((p.y + offset.dy) * scale)) }
+        return shapes.map { shape in
+            if !shape.points.isEmpty, case let .solid(stop) = shape.fill {
+                // The quad spans the outline's bounds: `from` and `to` carry the corners. A polygon has no stroke radius.
+                let mapped = shape.points.map(point)
+                let lo = mapped.reduce(mapped[0]) { pointwiseMin($0, $1) }, hi = mapped.reduce(mapped[0]) { pointwiseMax($0, $1) }
                 let c = components(stop)
-                return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 0, inner: c, mid: c)
-            case let .radial(inner, mid):
-                return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 1,
-                                inner: components(inner), mid: components(mid))
-            case let .night(stop):
-                // Fixed stops: `inner` carries the colour and the first alpha, `mid` the other three and the start radius.
-                var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
-                let a = Double(c.w) * stop.alpha
-                c.w = Float(a * 0.92)
-                return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 3,
-                                inner: c, mid: SIMD4(Float(a * 0.64), Float(a * 0.22), Float(a * 0.08), 0.08))
-            case let .soft(stop, _), let .lens(stop):
-                // One colour, alpha through two movable stops: `inner` carries the colour and centre alpha, `mid` the stops.
-                let p = shape.fill.profile ?? (0, 0.5, 0, 0.5, 0)
-                var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
-                let opacity = Double(c.w)
-                c.w = Float(p.alpha * opacity)
-                return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 2,
-                                inner: c, mid: SIMD4(Float(p.at1), Float(p.alpha1 * opacity), Float(p.at2), Float(p.alpha2 * opacity)))
+                var item = Instance(from: lo, to: hi, radius: shape.closed ? 0 : Float(shape.radius * scale),
+                                    radial: shape.closed ? 4 : 0, inner: c, mid: c)
+                item.pad = SIMD2(Float(points.count), Float(mapped.count))
+                points += mapped
+                return item
             }
+            return instance(shape, point: point, scale: scale)
+        }
+    }
+
+    private static func instance(_ shape: EffectSoftShape, point: (CGPoint) -> SIMD2<Float>, scale: Double) -> Instance {
+        switch shape.fill {
+        case let .solid(stop):
+            let c = components(stop)
+            return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 0, inner: c, mid: c)
+        case let .radial(inner, mid):
+            return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 1,
+                            inner: components(inner), mid: components(mid))
+        case let .night(stop):
+            // Fixed stops: `inner` carries the colour and the first alpha, `mid` the other three and the start radius.
+            var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
+            let a = Double(c.w) * stop.alpha
+            c.w = Float(a * 0.92)
+            return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 3,
+                            inner: c, mid: SIMD4(Float(a * 0.64), Float(a * 0.22), Float(a * 0.08), 0.08))
+        case let .soft(stop, _), let .lens(stop), let .fade(stop):
+            // One colour, alpha through two movable stops: `inner` carries the colour and centre alpha, `mid` the stops.
+            let p = shape.fill.profile ?? (0, 0.5, 0, 0.5, 0)
+            var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
+            let opacity = Double(c.w)
+            c.w = Float(p.alpha * opacity)
+            return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 2,
+                            inner: c, mid: SIMD4(Float(p.at1), Float(p.alpha1 * opacity), Float(p.at2), Float(p.alpha2 * opacity)))
         }
     }
 
@@ -111,7 +128,20 @@ final class EffectMetalRenderer: @unchecked Sendable {
         var borrowed: [any MTLBuffer] = []
         for (shapes, pipeline, shaken) in [(plan.below, over, false), (plan.back, over, true), (plan.light, additive, true)]
             where !shapes.isEmpty {
-            let items = Self.instances(shapes, offset: shaken ? plan.offset : .zero, scale: scale)
+            var points: [SIMD2<Float>] = []
+            let items = Self.instances(shapes, offset: shaken ? plan.offset : .zero, scale: scale, points: &points)
+            if points.isEmpty {
+                var none = SIMD2<Float>.zero
+                encoder.setFragmentBytes(&none, length: MemoryLayout<SIMD2<Float>>.stride, index: 1)
+            } else {
+                let pointBytes = points.count * MemoryLayout<SIMD2<Float>>.stride
+                guard let pointBuffer = gpu.buffer(length: pointBytes) else { continue }
+                points.withUnsafeBytes { bytes in
+                    if let base = bytes.baseAddress { pointBuffer.contents().copyMemory(from: base, byteCount: pointBytes) }
+                }
+                borrowed.append(pointBuffer)
+                encoder.setFragmentBuffer(pointBuffer, offset: 0, index: 1)
+            }
             let length = items.count * MemoryLayout<Instance>.stride
             guard let buffer = gpu.buffer(length: length) else { continue }
             items.withUnsafeBytes { bytes in
@@ -171,11 +201,43 @@ final class EffectMetalRenderer: @unchecked Sendable {
         return out;
     }
 
-    fragment float4 haloSoftFragment(Varying in [[stage_in]], const device Shape *shapes [[buffer(0)]]) {
+    float segment(float2 p, float2 a, float2 b) {
+        float2 ab = b - a;
+        float h = dot(ab, ab) > 0 ? clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0) : 0.0;
+        return length(p - (a + ab * h));
+    }
+
+    fragment float4 haloSoftFragment(Varying in [[stage_in]], const device Shape *shapes [[buffer(0)]],
+                                     const device float2 *points [[buffer(1)]]) {
         Shape s = shapes[in.shape];
-        float2 ab = s.to - s.from;
-        float h = dot(ab, ab) > 0 ? clamp(dot(in.pixel - s.from, ab) / dot(ab, ab), 0.0, 1.0) : 0.0;
-        float d = length(in.pixel - (s.from + ab * h));
+        float d;
+        uint count = uint(s.pad.y);
+        if (count > 0 && s.radial > 3.5) {
+            // A closed polygon, filled (nonzero and even-odd agree for the simple outlines drawn): signed distance to its
+            // edges, negative inside.
+            uint first = uint(s.pad.x);
+            float2 p = in.pixel, v0 = points[first];
+            float nearest = dot(p - v0, p - v0), sign = 1;
+            for (uint i = 0, j = count - 1; i < count; j = i, i++) {
+                float2 vi = points[first + i], vj = points[first + j];
+                float2 e = vj - vi, w = p - vi;
+                float2 b = w - e * clamp(dot(w, e) / max(dot(e, e), 1e-8), 0.0, 1.0);
+                nearest = min(nearest, dot(b, b));
+                bool3 crossing = bool3(p.y >= vi.y, p.y < vj.y, e.x * w.y > e.y * w.x);
+                if (all(crossing) || all(!crossing)) { sign = -sign; }
+            }
+            float coverage = clamp(0.5 - sign * sqrt(nearest), 0.0, 1.0);
+            float a = s.inner.a * coverage;
+            return float4(s.inner.rgb * a, a);
+        }
+        if (count > 0) {
+            // A polyline: the nearest of its segments, so overlaps fill once, as a stroked path does.
+            uint first = uint(s.pad.x);
+            d = segment(in.pixel, points[first], points[first]);
+            for (uint i = 1; i < count; i++) { d = min(d, segment(in.pixel, points[first + i - 1], points[first + i])); }
+        } else {
+            d = segment(in.pixel, s.from, s.to);
+        }
         float coverage = clamp(s.radius - d + 0.5, 0.0, 1.0);
         float4 c;
         if (s.radial > 2.5) {
