@@ -1,6 +1,8 @@
 # ADR-0018: Recipe ownership, attribution and sharing permissions
 
-- **Status:** Accepted
+- **Status:** Accepted. Creator identity superseded by [ADR-0021](ADR-0021-pseudonymous-creator-identity.md)
+  (pseudonymous Creator IDs, no Matrix ids or display names in recipes); integrity and enforcement limits in
+  [ADR-0022](ADR-0022-recipe-integrity-hashes-and-blocklist.md)
 - **Date:** 2026-12-09
 
 ## Context

@@ -43,7 +43,7 @@ and a Halo test checks that every catalog id exists in `HaloFXLibrary`.
 ## Custom recipes in messages
 
 [ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md) (**Accepted**) adds `express.effect` v2 with an inline
-recipe (initial limit 32 KB of canonical JSON), its `recipeHash` (SHA-256 of the JCS form) and a catalog `fallback` id.
+recipe (initial limit 32 KB of canonical JSON), its `recipeHash` (the content hash, [RECIPE_INTEGRITY](../security/RECIPE_INTEGRITY.md)) and a catalog `fallback` id.
 Receivers apply strict schema validation, the semantic rules and their tier's resource budgets; Halo moderates the
 message and display text. The recipe runs only as declarative data in the runtime's fixed vocabulary; anything it
 cannot play falls back. Saving, remixing, resharing, reporting and attribution display follow

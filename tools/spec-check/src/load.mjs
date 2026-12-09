@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { canonicalJSON } from './integrity.mjs';
 import { indexRegistry, validateSemantics } from './semantic.mjs';
+
+export { canonicalJSON, contentHash, signedManifest, ancestorManifest, blockedBy } from './integrity.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const readJSON = (path) => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'));
@@ -13,10 +16,12 @@ export function loadSpec() {
   const recipeSchema = readJSON('spec/recipe/v4/recipe.schema.json');
   const capabilitySchema = readJSON('spec/capabilities/capabilities.schema.json');
   const registry = readJSON('spec/capabilities/registry.json');
+  const blocklistSchema = readJSON('spec/moderation/blocklist.schema.json');
   return {
     registry,
     validateRecipeStructure: ajv.compile(recipeSchema),
     validateRegistryStructure: ajv.compile(capabilitySchema),
+    validateBlocklistStructure: ajv.compile(blocklistSchema),
     index: indexRegistry(registry),
   };
 }
@@ -54,15 +59,6 @@ export function validateRecipeText(text, spec) {
 }
 
 export const MAX_SHARED_RECIPE_BYTES = 32 * 1024;
-
-/** Canonical JSON (RFC 8785 for the values recipes use): sorted keys, no whitespace, ECMAScript number form. */
-export function canonicalJSON(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJSON).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonicalJSON(value[k])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
 
 /** Wire rules for sharing (ADR-0013, ADR-0018): W1 size, W2 attribution and permission. Run after validateRecipe. */
 export function checkShareable(recipe) {

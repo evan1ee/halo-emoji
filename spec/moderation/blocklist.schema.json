@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://halo-fx.dev/spec/moderation/blocklist.schema.json",
+  "title": "Halo FX recipe hash blocklist",
+  "description": "Prohibited recipe content hashes, published by Halo moderation and checked by clients before playing, saving or resharing. A content-scope entry blocks that exact recipe; a lineage-scope entry also blocks recipes that name the hash as parent, root or ancestor. Hashes match bytes, not ideas: an edited copy has a new hash, and a modified client can strip lineage (docs/security/RECIPE_INTEGRITY.md).",
+  "type": "object",
+  "required": ["format", "revision", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "halo-fx.blocklist" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["hash", "scope", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "scope": { "enum": ["content", "lineage"] },
+          "reason": { "enum": ["abuse", "harassment", "sensory-harm", "illegal", "rights", "other"] }
+        }
+      }
+    }
+  }
+}

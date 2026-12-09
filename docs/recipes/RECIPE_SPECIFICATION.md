@@ -90,12 +90,15 @@ Specified in [EVENT_SYSTEM](../multimodal/EVENT_SYSTEM.md), [AUDIO_ENGINE](../mu
 
 - `id`: stable across revisions. Presets use bare ids matching Halo's wire ids; others are namespaced (`user.`, `ai.`, `example.`).
 - `meta.revision`: bumps on every saved edit by the author.
-- **Ownership** ([ADR-0018](../decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md)): `meta.author` (Matrix user or `builtin`),
-  `meta.lineage` (every ancestor, oldest first, with id, revision, author, relation, permission and hash) and
+- **Ownership** ([ADR-0018](../decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md)): `meta.author` (a pseudonymous Creator ID,
+  `builtin` or `anonymous`; never an account identifier, [ADR-0021](../decisions/ADR-0021-pseudonymous-creator-identity.md)),
+  `meta.parentHash` and `meta.rootHash`, `meta.lineage` (every ancestor, oldest first, with id, revision, author,
+  relation, permission, hash and copied signature), a top-level `signature` (Ed25519, M5) and
   `meta.sharing.permission` (`public`, `remix-restricted`, `recipient-only`). These are metadata: the compiler never
   reads them. Details: [RECIPE_SHARING](../studio/RECIPE_SHARING.md).
-- **Content hash** (specified, M5): SHA-256 of the RFC 8785 canonical JSON, excluding `$schema`. It is used for
-  caching, deduplication and the wire ([ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md)).
+- **Content hash** (implemented in `tools/spec-check/src/integrity.mjs`): SHA-256 of the RFC 8785 canonical JSON,
+  excluding `$schema` and the top-level `signature`. Used for caching, deduplication, lineage, blocking and the wire
+  ([RECIPE_INTEGRITY](../security/RECIPE_INTEGRITY.md)). It identifies bytes; it does not establish who made a recipe.
 
 ## Examples
 

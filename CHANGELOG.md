@@ -23,3 +23,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   and wire rules W1–W2 with tests; `validate.mjs --share`; a remix example; RECIPE_SHARING.
 - ADR-0018 ownership, attribution and sharing permissions; ADR-0019 evaluation data consent and retention;
   ADR-0020 adaptive frame rate and quality.
+- Pseudonymous Creator IDs replace Matrix ids in recipes (`meta.author` kinds `creator`, `builtin`, `anonymous`; no
+  display names); `meta.parentHash`, `meta.rootHash`, lineage hashes and copied signatures; top-level Ed25519
+  `signature` field; blocklist schema. Content hashes, signed manifests and the blocklist matcher in
+  `tools/spec-check` (`hash.mjs`), with tests. ADR-0021 to ADR-0023, RECIPE_INTEGRITY, CREATOR_IDENTITY.

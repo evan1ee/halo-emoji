@@ -41,8 +41,8 @@ bounds during compilation).
 | **S12** | Content ends by 5 s (`maxDurationSeconds`) | error (the runtime would clamp it; authors must not rely on that) |
 | **S13** | If `requires.capabilities` is given, it covers every capability used | error |
 | **S14** | `requires.registry` ≤ the validator's registry revision | error (use the fallback) |
-| **S15** | Lineage: ancestors are distinct and never the recipe itself | error |
-| **S16** | Attribution: a derived or shared recipe has `meta.author`; Matrix ids are `@name:server` | error |
+| **S15** | Lineage: ancestors are distinct and never the recipe itself; `meta.parentHash` equals the last entry's hash and `meta.rootHash` its root (or its hash) | error |
+| **S16** | Attribution: a derived or shared recipe has `meta.author`; creator ids are pseudonymous Creator IDs (`cr_` + 26 base32), never account identifiers; `anonymous` has no id | error |
 | **S17** | Remix permission: every ancestor by someone other than the next creator was `public` when derived from | error |
 
 Wire rules, applied in addition when a recipe is shared ([ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md),

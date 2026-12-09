@@ -12,7 +12,8 @@ catalog id. Recipients may run older clients, other platforms, or non-Halo Matri
 ## Decision
 
 - A new root version, `express.effect` **v2**: `{ recipe: <schema 4 recipe, canonical JSON>, recipeHash, fallback: <catalog id>, text?, seed, intensity? }`.
-- `recipeHash` = SHA-256 of the recipe's canonical JSON (RFC 8785 JCS). It identifies the recipe for caching and for
+- `recipeHash` = the recipe's content hash ([ADR-0022](ADR-0022-recipe-integrity-hashes-and-blocklist.md): SHA-256 of its
+  RFC 8785 canonical JSON without `$schema` and `signature`). It identifies the recipe for caching and for
   "save this effect".
 - Size: an initial hard limit of **32 KB** of canonical JSON, inline. Recipes over the limit cannot be shared until the
   limit is revisited (a media-reference form is a possible later extension, with the hash verified after download).

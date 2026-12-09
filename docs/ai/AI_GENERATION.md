@@ -55,7 +55,7 @@ An internal, structured restatement of the intent. It keeps the creative reading
   ([AGENTS.md](../../AGENTS.md) rule 7).
 - Set `variation.profile` to the closest profile ([VARIATION_SYSTEM](../multimodal/VARIATION_SYSTEM.md)) so replays vary naturally.
 - Fill `meta.name`, `meta.summary` and `meta.tags` in the request locale, set `meta.origin` to `ai` and `meta.locale`;
-  `meta.author` is the requesting user (from the token), and sources used are recorded in `meta.lineage`.
+  `meta.author` is the requesting user's Creator ID (from the token; never an account identifier), and sources used are recorded in `meta.lineage`.
 
 ## Optimisation
 

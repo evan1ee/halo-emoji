@@ -11,7 +11,7 @@ alternatives, without losing what the user already likes.
 - The model returns an **RFC 6902 JSON Patch**, not a new recipe. The service applies it, rejects operations touching
   locked paths, validates, repairs (≤ 2 rounds, still as patches) and optimises.
 - The result keeps `id`, increments `meta.revision` and is marked `meta.origin: ai`; variants get a new id, the
-  requesting user as `meta.author`, and the source appended to `meta.lineage` (relation `variation`). Evolving someone
+  requesting user's Creator ID as `meta.author`, and the source appended to `meta.lineage` (relation `variation`). Evolving someone
   else's recipe is a remix and follows [RECIPE_SHARING](../studio/RECIPE_SHARING.md) (public sources only).
 - The response has both the patched recipe and the final combined patch, so the Studio can show a diff and undo.
 

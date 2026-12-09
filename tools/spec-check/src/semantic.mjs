@@ -220,14 +220,17 @@ export function validateSemantics(recipe, index) {
   return { problems, capabilities, playable, estimatedEnd };
 }
 
-const MATRIX_USER = /^@[^:\s]+:[^\s]+$/;
-const sameCreator = (a, b) => !!a && !!b && a.kind === b.kind && a.id === b.id;
+const CREATOR_ID = /^cr_[0-9a-z]{26}$/;
+// Direct identifiers that must never appear as a creator id (ADR-0021): Matrix ids, e-mail addresses, phone numbers.
+const DIRECT_IDENTIFIER = /[@:]|^\+?\d[\d\s-]{6,}$/;
+const sameCreator = (a, b) => !!a && !!b && a.kind !== 'anonymous' && a.kind === b.kind && a.id === b.id;
 
 /** Ownership and lineage (S15-S17). Metadata only: none of this affects compilation. */
 function checkOwnership(recipe, report) {
   const meta = recipe.meta ?? {};
   const lineage = meta.lineage ?? [];
-  // S15: the chain is a list of distinct ancestors that never includes the recipe itself.
+  // S15: the chain is a list of distinct ancestors that never includes the recipe itself, and the parent and root
+  // hashes agree with it.
   const seen = new Set();
   lineage.forEach((entry, i) => {
     const key = `${entry.id}@${entry.revision}`;
@@ -235,12 +238,22 @@ function checkOwnership(recipe, report) {
     seen.add(key);
     if (entry.id === recipe.id) report('S15', `/meta/lineage/${i}`, 'a recipe cannot list itself as an ancestor; a new revision of the same id is not lineage');
   });
-  // S16: attribution is present and well-formed wherever it matters.
+  const parent = lineage.at(-1);
+  const expectedParent = parent?.hash;
+  const expectedRoot = parent ? parent.rootHash ?? parent.hash : undefined;
+  if (meta.parentHash !== expectedParent) report('S15', '/meta/parentHash', parent ? 'must equal the last lineage entry\'s hash' : 'an original has no parentHash');
+  if (meta.rootHash !== expectedRoot) report('S15', '/meta/rootHash', parent ? 'must equal the parent\'s rootHash (or its hash when the parent is an original)' : 'an original has no rootHash');
+  // S16: attribution is present, pseudonymous and well-formed.
   if ((lineage.length || meta.sharing) && !meta.author) {
     report('S16', '/meta/author', 'a shared or derived recipe must name its author');
   }
   const checkCreator = (creator, path) => {
-    if (creator?.kind === 'matrix' && !MATRIX_USER.test(creator.id)) report('S16', path, `\`${creator.id}\` is not a Matrix user id (@name:server)`);
+    if (!creator) return;
+    if (creator.kind === 'anonymous' && creator.id !== undefined) report('S16', path, 'anonymous attribution carries no id');
+    if (creator.kind !== 'anonymous' && creator.id === undefined) report('S16', path, `a ${creator.kind} attribution needs an id`);
+    if (creator.kind === 'creator' && creator.id !== undefined && !CREATOR_ID.test(creator.id)) {
+      report('S16', path, DIRECT_IDENTIFIER.test(creator.id) ? 'creator ids must be pseudonymous Creator IDs, never account identifiers' : `\`${creator.id}\` is not a Creator ID (cr_ + 26 base32 characters)`);
+    }
   };
   checkCreator(meta.author, '/meta/author');
   lineage.forEach((entry, i) => checkCreator(entry.author, `/meta/lineage/${i}/author`));

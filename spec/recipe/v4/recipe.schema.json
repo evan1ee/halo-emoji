@@ -30,6 +30,10 @@
       "maxItems": 0,
       "description": "Reserved. Schema 4.0 recipes reference no external assets: every picture and sound is synthesised by the runtime. See docs/security/SECURITY_MODEL.md."
     },
+    "signature": {
+      "$ref": "#/$defs/signature",
+      "description": "The author's Ed25519 signature over this recipe's signed manifest. Excluded from the content hash. Optional: unsigned recipes are unverified. Verification is M5 (docs/security/RECIPE_INTEGRITY.md)."
+    },
     "extensions": {
       "type": "object",
       "description": "Namespaced keys (`vendor.key`) that runtimes ignore. Never changes playback.",
@@ -109,8 +113,10 @@
         "revision": { "type": "integer", "minimum": 1, "description": "Content revision of this recipe id; bumps on every saved edit." },
         "author": {
           "$ref": "#/$defs/creator",
-          "description": "Who made this revision: the original creator, or the remix author of a remix (the user who prompted, for AI-made recipes). Required to share (wire rule W2)."
+          "description": "Who made this revision: the original creator, or the remix author of a remix (the user who prompted, for AI-made recipes). A pseudonymous Creator ID, never an account identifier. Required to share (wire rule W2)."
         },
+        "parentHash": { "$ref": "#/$defs/hash", "description": "Content hash of the immediate parent: the last lineage entry (S15). Absent for originals." },
+        "rootHash": { "$ref": "#/$defs/hash", "description": "Content hash of the original at the root of the parent's chain (S15). Absent for originals." },
         "lineage": {
           "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/lineageEntry" },
           "description": "Recipes this one derives from, oldest first: lineage[0] is the original creation, the last entry the immediate parent. Remixing appends; entries are never removed or rewritten (S15)."
@@ -121,23 +127,38 @@
       }
     },
     "creator": {
-      "type": "object", "required": ["kind", "id"], "additionalProperties": false,
-      "description": "A creator identity. Metadata only: never read by the compiler, never affects random draws.",
+      "type": "object", "required": ["kind"], "additionalProperties": false,
+      "description": "A public creator identity. Pseudonymous: never an email address, Matrix id, phone number, credential or other direct identifier (ADR-0021). Names are resolved from Halo's creator directory, not stored here. Metadata only: never read by the compiler.",
       "properties": {
-        "kind": { "enum": ["matrix", "builtin"], "description": "matrix: a Matrix user (Halo accounts are Matrix users). builtin: Halo FX or the Halo team, for presets." },
-        "id": { "type": "string", "minLength": 1, "maxLength": 255, "description": "Matrix user id (@name:server) for matrix (S16); a team name for builtin." },
-        "displayName": { "type": "string", "maxLength": 64, "description": "Display name when the revision was made, shown in attribution. The id stays authoritative." }
+        "kind": { "enum": ["creator", "builtin", "anonymous"], "description": "creator: a Halo FX Creator ID. builtin: Halo FX or the Halo team, for presets. anonymous: attribution withheld or removed (for example after account deletion); has no id." },
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$", "description": "creator: cr_ + 26 lowercase base32 characters, random, not derived from any account data (S16). builtin: a team name." }
       }
     },
     "lineageEntry": {
-      "type": "object", "required": ["id", "revision", "author", "relation"], "additionalProperties": false,
+      "type": "object", "required": ["id", "revision", "author", "relation", "hash"], "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{0,95}$", "description": "The ancestor's recipe id, preserved unchanged." },
         "revision": { "type": "integer", "minimum": 1 },
         "author": { "$ref": "#/$defs/creator" },
-        "relation": { "enum": ["remix", "evolution", "variation", "composition", "fork"], "description": "How the next recipe in the chain was derived from this one." },
+        "relation": { "enum": ["remix", "evolution", "variation", "composition", "fork"], "description": "How the next recipe was derived from this one." },
         "permission": { "$ref": "#/$defs/permission", "description": "The ancestor's sharing permission when it was derived from (S17)." },
-        "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "The ancestor's content hash (SHA-256 of its RFC 8785 canonical JSON without $schema), as on the wire." }
+        "hash": { "$ref": "#/$defs/hash", "description": "The ancestor's content hash." },
+        "parentHash": { "$ref": "#/$defs/hash", "description": "The ancestor's own parentHash, copied unchanged." },
+        "rootHash": { "$ref": "#/$defs/hash", "description": "The ancestor's own rootHash, copied unchanged." },
+        "signature": { "$ref": "#/$defs/signature", "description": "The ancestor author's signature, copied unchanged so it stays verifiable." }
+      }
+    },
+    "hash": {
+      "type": "string", "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Content hash: SHA-256 of the recipe's RFC 8785 canonical JSON without $schema and without the top-level signature."
+    },
+    "signature": {
+      "type": "object", "required": ["alg", "keyId", "value"], "additionalProperties": false,
+      "description": "A detached Ed25519 signature over the canonical signed manifest (recipe id, creator id, revision, content hash, parent and root hashes). Holds no private key material.",
+      "properties": {
+        "alg": { "const": "Ed25519" },
+        "keyId": { "type": "string", "pattern": "^key_[0-9a-z]{26}$", "description": "Public key id in Halo's creator directory." },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$", "description": "The 64-byte signature, base64url without padding." }
       }
     },
     "sharing": {

@@ -4,26 +4,26 @@
   "id": "example.minimal_snow_remix",
   "meta": {
     "name": "Minimal Snow, Warm",
-    "summary": "A remix of Minimal Snow with warmer flakes. Shows attribution and lineage.",
+    "summary": "A remix of Minimal Snow with warmer flakes. Shows attribution, lineage and hashes.",
     "revision": 1,
     "origin": "human",
     "author": {
-      "kind": "matrix",
-      "id": "@remixer:example.org",
-      "displayName": "Remixer"
+      "kind": "creator",
+      "id": "cr_exampleremixer000000000000"
     },
+    "parentHash": "sha256:438dd9c53dcf7fa488c8e3530570da41c5416cb14fa0acb95a00349c3e7bbb2c",
+    "rootHash": "sha256:438dd9c53dcf7fa488c8e3530570da41c5416cb14fa0acb95a00349c3e7bbb2c",
     "lineage": [
       {
         "id": "example.minimal_snow",
         "revision": 1,
         "author": {
-          "kind": "matrix",
-          "id": "@creator:example.org",
-          "displayName": "Creator"
+          "kind": "creator",
+          "id": "cr_examplecreator000000000000"
         },
         "relation": "remix",
         "permission": "public",
-        "hash": "sha256:c161ee3ec62b8d588d5d06aa21cf05e43ec0f107da35ba727db6fa7d3797d08c"
+        "hash": "sha256:438dd9c53dcf7fa488c8e3530570da41c5416cb14fa0acb95a00349c3e7bbb2c"
       }
     ],
     "sharing": {

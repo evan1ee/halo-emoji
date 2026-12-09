@@ -80,5 +80,11 @@
   "docs/decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md",
   "docs/decisions/ADR-0019-evaluation-data-consent-and-retention.md",
   "docs/decisions/ADR-0020-adaptive-frame-rate-and-quality.md",
-  "docs/studio/RECIPE_SHARING.md"
+  "docs/studio/RECIPE_SHARING.md",
+  "docs/decisions/ADR-0021-pseudonymous-creator-identity.md",
+  "docs/decisions/ADR-0022-recipe-integrity-hashes-and-blocklist.md",
+  "docs/decisions/ADR-0023-ed25519-attribution-signatures.md",
+  "docs/security/RECIPE_INTEGRITY.md",
+  "docs/security/CREATOR_IDENTITY.md",
+  "spec/moderation/blocklist.schema.json"
 ]

@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "description": "Validates the Halo FX spec: schemas, Capability Registry, example recipes (structural + semantic), documentation links.",
   "type": "module",
-  "bin": { "halo-fx-validate": "./bin/validate.mjs" },
+  "bin": {
+    "halo-fx-validate": "./bin/validate.mjs",
+    "halo-fx-hash": "./bin/hash.mjs"
+  },
   "scripts": {
     "check": "node ./bin/check-all.mjs",
     "test": "node --test test/*.test.mjs",

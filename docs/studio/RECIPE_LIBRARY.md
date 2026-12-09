@@ -26,7 +26,8 @@ until M1 ([MIGRATION_PLAN](../integration/MIGRATION_PLAN.md#3-classification)).
 - `meta.revision`: increases on every save. `meta.author`, `meta.lineage` and `meta.sharing` record ownership and
   derivation ([RECIPE_SHARING](RECIPE_SHARING.md)).
 - Saved recipes from messages keep their received bytes, plus the Matrix event id and sender as library metadata.
-- Content address: SHA-256 of the JCS (RFC 8785) form, used for deduplication and the wire `recipeHash`.
+- Content address: the content hash ([RECIPE_INTEGRITY](../security/RECIPE_INTEGRITY.md)), used for deduplication,
+  lineage, blocking and the wire `recipeHash`.
 
 ## Lookup order
 

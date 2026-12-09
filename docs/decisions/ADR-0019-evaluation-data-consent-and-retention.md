@@ -1,6 +1,6 @@
 # ADR-0019: Evaluation data consent and retention
 
-- **Status:** Accepted (retention periods are proposals subject to Halo's approved privacy policy)
+- **Status:** Accepted. The 30-day and 12-month periods are **pending Halo Privacy Policy approval**.
 - **Date:** 2026-12-09
 
 ## Context
@@ -10,15 +10,15 @@ retention periods, withdrawal and use of collected content needed defining.
 
 ## Decision
 
-1. **Authority.** Halo's official Privacy Policy is the authoritative retention policy. Where this ADR and the policy
-   differ, the policy wins and this ADR is updated.
+1. **Authority.** Halo's official Privacy Policy is the authoritative retention policy. Halo FX makes **no independent
+   retention commitments**: where this ADR and the policy differ, the policy wins and this ADR is updated.
 2. **Default.** Raw prompts and outputs are not persisted. Requests are processed in memory; operational logs carry
    metrics only (latency, validity, repairs, token counts, error codes), never prompt text or recipes.
-3. **Opt-in.** Evaluation content (prompt, brief, recipe outputs, the user's rating) is collected only after explicit
+3. **Opt-in.** Evaluation logging is **disabled** unless the user explicitly opts in. Evaluation content (prompt, brief, recipe outputs, the user's rating) is collected only after explicit
    opt-in in the Halo app, recorded with the consent version and time.
 4. **Retention.**
 
-   | Data | Proposed maximum | Identifying |
+   | Data | Proposed maximum (pending policy approval) | Identifying |
    |---|---|---|
    | Opt-in evaluation samples | 30 days | Pseudonymous (a per-user key, not the Matrix id) |
    | Aggregated analytics (counts, rates, latency distributions) | 12 months | No |

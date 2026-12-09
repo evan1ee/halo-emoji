@@ -29,10 +29,10 @@ recommendation.
 |---|---|
 | Root | README, LICENSE (proprietary), CHANGELOG, ROADMAP (M0–M7), CONTRIBUTING, AGENTS (invariants) |
 | Specification | [`spec/recipe/v4/recipe.schema.json`](../spec/recipe/v4/recipe.schema.json), [`spec/capabilities/`](../spec/README.md) (schema + registry: 178 capabilities with per-platform status and shared limits) |
-| Tooling | [`tools/spec-check`](../tools/spec-check/README.md): Ajv strict structural validation, semantic rules, V0 envelope, docs/link/anchor gate, Mermaid parser check, ownership and wire rules, 26 tests |
+| Tooling | [`tools/spec-check`](../tools/spec-check/README.md): Ajv strict structural validation, semantic rules, V0 envelope, docs/link/anchor gate, Mermaid parser check, ownership and wire rules, content hashes and blocklist, 35 tests |
 | Recipes | Four schema 4 examples (one a shared remix), validated in CI |
 | Documentation | [Index](README.md): vision, architecture, rendering, simulation, multimodal, recipes, AI, Studio, integration, performance, security, quality |
-| Decisions | [ADR-0001 to ADR-0020](decisions/README.md) |
+| Decisions | [ADR-0001 to ADR-0023](decisions/README.md) |
 | CI and templates | `.github/workflows/spec.yml`, pull-request and issue templates |
 
 ## Key decisions
@@ -59,6 +59,9 @@ recommendation.
 | Recipe ownership, attribution, lineage and sharing permissions | [ADR-0018](decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md) |
 | Evaluation data consent and retention | [ADR-0019](decisions/ADR-0019-evaluation-data-consent-and-retention.md) |
 | Adaptive frame rate and quality | [ADR-0020](decisions/ADR-0020-adaptive-frame-rate-and-quality.md) |
+| Pseudonymous creator identity and erasure | [ADR-0021](decisions/ADR-0021-pseudonymous-creator-identity.md) |
+| Recipe integrity: hashes, lineage hashes, blocklist | [ADR-0022](decisions/ADR-0022-recipe-integrity-hashes-and-blocklist.md) |
+| Ed25519 attribution signatures (design) | [ADR-0023](decisions/ADR-0023-ed25519-attribution-signatures.md) |
 
 ## Reused, not redesigned
 
@@ -85,16 +88,19 @@ The six open questions of the first M0 report were answered by the product owner
 | Topic | Decision | Record |
 |---|---|---|
 | Saving, remixing and attribution (M5) | Save, remix, reshare and report received recipes; mandatory creator attribution; original id, author and lineage preserved; remixers attributed separately; permissions `public`, `recipient-only`, `remix-restricted`; no commercial rights implied; ownership metadata in schema 4 | [ADR-0018](decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md), [RECIPE_SHARING](studio/RECIPE_SHARING.md) |
-| Evaluation data (M4) | Privacy Policy authoritative; no raw prompts by default; opt-in samples ≤ 30 days, aggregates ≤ 12 months (proposed); withdrawal deletes; no training without separate consent | [ADR-0019](decisions/ADR-0019-evaluation-data-consent-and-retention.md) |
+| Evaluation data (M4) | Privacy Policy authoritative; no raw prompts by default; opt-in samples ≤ 30 days, aggregates ≤ 12 months (pending Privacy Policy approval); withdrawal deletes; no training without separate consent | [ADR-0019](decisions/ADR-0019-evaluation-data-consent-and-retention.md) |
 | Adaptive frame rate (M2) | 2 s rolling overload → 30 FPS, then non-essential reductions; serious thermal immediate; 10 s recovery with hysteresis; tuned on devices | [ADR-0020](decisions/ADR-0020-adaptive-frame-rate-and-quality.md) |
+| Creator identity and erasure | Pseudonymous Creator IDs; no direct identifiers in recipes; public creator profile separate from the account; anonymous and deleted-creator states; post-deletion retention pending Privacy Policy approval | [ADR-0021](decisions/ADR-0021-pseudonymous-creator-identity.md), [CREATOR_IDENTITY](security/CREATOR_IDENTITY.md) |
+| Recipe integrity | Canonical serialisation, SHA-256 content hashes, `parentHash`/`rootHash` lineage, reports and hash blocklist; enforcement is application-level, not cryptographic | [ADR-0022](decisions/ADR-0022-recipe-integrity-hashes-and-blocklist.md), [RECIPE_INTEGRITY](security/RECIPE_INTEGRITY.md) |
+| Attribution signatures | Ed25519 over a canonical signed manifest; ancestor signatures preserved; remixers sign independently; key rotation and revocation; unsigned = unverified; implementation M5 or later | [ADR-0023](decisions/ADR-0023-ed25519-attribution-signatures.md) |
 
 ## Open questions
 
 | # | Question | Needed by |
 |---|---|---|
-| Q1 | How a user's identity in recipes that others have saved is handled on account deletion or an erasure request (attribution is mandatory; the Privacy Policy decides) | M5 |
-| Q2 | Halo's Privacy Policy approval of the proposed 30-day and 12-month periods | M4 |
-| Q3 | Whether attribution should be signed (author signature over the canonical recipe) to resist forgery | M5 or later |
+| Q1 | Privacy Policy approval: retaining pseudonymous attribution after account deletion, or anonymising saved copies | M5 |
+| Q2 | Privacy Policy approval of the proposed 30-day evaluation-sample and 12-month aggregate periods | M4 |
+| Q3 | Who operates the creator directory and blocklist distribution inside Halo's backend, and the blocklist refresh interval | M5 |
 
 ## Technical risks
 

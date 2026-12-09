@@ -27,8 +27,14 @@ Rules for anyone (human or agent) changing this repository. Most are enforced by
     recipe only when the conversion is exact ([ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)).
 12. **Attribution is never removed.** Remixes append to `meta.lineage` and add their own author; no tool or AI
     step may drop or replace an earlier author ([ADR-0018](docs/decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md)).
-13. **No raw prompts at rest by default.** Evaluation content needs explicit opt-in and is never used for training
-    without separate consent ([ADR-0019](docs/decisions/ADR-0019-evaluation-data-consent-and-retention.md)).
+13. **No direct identifiers in recipes.** Creators appear only as pseudonymous Creator IDs; never emails, Matrix ids,
+    phone numbers, credentials or names ([ADR-0021](docs/decisions/ADR-0021-pseudonymous-creator-identity.md)).
+14. **Say what integrity does not do.** Attribution and permissions are enforced by apps and validators, not
+    cryptographically; hashes do not prove authorship; a valid signature does not prove originality or rights
+    ([RECIPE_INTEGRITY](docs/security/RECIPE_INTEGRITY.md)).
+15. **No raw prompts at rest by default.** Evaluation content needs explicit opt-in and is never used for training
+    without separate consent. Halo's Privacy Policy is authoritative for retention
+    ([ADR-0019](docs/decisions/ADR-0019-evaluation-data-consent-and-retention.md)).
 
 Gate:
 
