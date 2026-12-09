@@ -4,7 +4,7 @@ import Testing
 @testable import HaloFX
 
 /// The M1 gate (ROADMAP): every effect's execution plan is identical before and after the move and after every refactor.
-/// For each of the 183 effects, 14 configurations are hashed with `PlanHash` (the whole plan, every field) and compared
+/// For each of the 183 effects, 15 configurations are hashed with `PlanHash` (the whole plan, every field) and compared
 /// with `spec/conformance/golden_plans_v1.json`.
 ///
 /// `HALO_WRITE_GOLDEN_PLANS=1` (as `TEST_RUNNER_HALO_WRITE_GOLDEN_PLANS` under xcodebuild) rewrites the file. Do that only

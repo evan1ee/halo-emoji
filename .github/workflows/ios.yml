@@ -58,12 +58,23 @@ jobs:
           xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
             -only-testing:HaloFXTests/GoldenPlanTests test -quiet
           test -s spec/conformance/golden_plans_v1.json
-      - name: Upload the recorded golden plans
-        if: steps.record.outcome == 'success'
+      - name: Record the Apple colour resolution (only when none is committed)
+        id: colors
+        if: hashFiles('spec/conformance/apple_color_resolution.json') == ''
+        env:
+          TEST_RUNNER_HALO_WRITE_COLOR_RESOLUTION: "1"
+        run: |
+          xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
+            -only-testing:HaloFXTests/ColorResolutionTests test -quiet
+          test -s spec/conformance/apple_color_resolution.json
+      - name: Upload the recorded references
+        if: steps.record.outcome == 'success' || steps.colors.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: golden-plans
-          path: spec/conformance/golden_plans_v1.json
+          name: recorded-references
+          path: |
+            spec/conformance/golden_plans_v1.json
+            spec/conformance/apple_color_resolution.json
       - name: Test on the iOS Simulator
         run: |
           xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \

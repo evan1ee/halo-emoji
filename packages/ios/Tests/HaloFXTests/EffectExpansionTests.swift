@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 @testable import HaloFX
 
@@ -88,7 +89,10 @@ struct EffectExpansionTests {
         let values: [Double] = particles + cues + flashes + [script.duration, Double(script.particleCount), script.backdrop]
         let numbers = values.reduce(UInt64(0xcbf2_9ce4_8422_2325)) { ($0 ^ $1.bitPattern) &* 0x0000_0100_0000_01B3 }
         // Motions and materials as text (enum descriptions with shortest-form numbers are stable across runs).
-        let shapes = (script.back + script.light + script.front).map { "\($0.motion)|\(String(describing: $0.material))" }.joined(separator: ";")
+        // Struct payloads print module-qualified type names; the pins were taken when the engine's module was `Halo`, so the
+        // extracted `HaloFX` module is spelled back to `Halo` to keep comparing behaviour rather than the module's name.
+        let shapes = (script.back + script.light + script.front).map { "\($0.motion)|\(String(describing: $0.material))" }
+            .joined(separator: ";").replacingOccurrences(of: "HaloFX.", with: "Halo.")
         return String(shapes.utf8.reduce(numbers) { ($0 ^ UInt64($1)) &* 0x0000_0100_0000_01B3 }, radix: 16)
     }
 
