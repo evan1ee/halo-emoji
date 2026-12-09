@@ -1,0 +1,32 @@
+# AGENTS.md — Halo FX invariants
+
+Rules for anyone (human or agent) changing this repository. Most are enforced by `npm run check` and the tests.
+
+1. **The specification leads.** A recipe feature exists when it is in the schema, the Capability Registry, the
+   validation rules and the reference validator, in that order. Runtimes implement the specification; they do not
+   define it.
+2. **Recipes are data.** No recipe field may carry executable code, shader source, script, URL or file path. `assets`
+   stays empty until a signed asset pipeline exists ([SECURITY_MODEL](docs/security/SECURITY_MODEL.md)).
+3. **Determinism.** Same recipe, seed, intensity, stage size and tier give the same execution plan. Randomness comes
+   only from the seeded, named streams ([VARIATION_SYSTEM](docs/multimodal/VARIATION_SYSTEM.md)). Never use the wall
+   clock or an unseeded generator in composition. Adding a field never changes the random draws of existing fields.
+4. **Never play half a recipe.** A runtime that cannot play every capability a recipe needs plays its declared fallback
+   (or nothing), and says why.
+5. **Validate everywhere.** The AI service, the Studio and every runtime validate independently. A recipe is never
+   trusted because of where it came from.
+6. **Honest documentation.** Mark statements as implemented (with a source path), specified, or planned. The
+   [audit](docs/audit/HALO_APP_ARCHITECTURE_AUDIT.md) is the evidence base.
+7. **Reader's choice.** Sound and haptics are always optional and follow the reader's preferences and the system state;
+   recipes may only say `optional` or `preferred`.
+8. **Capability ids are permanent.** Deprecate, never rename or reuse.
+9. **Clean room.** Never copy code, assets or strings from copyleft projects.
+
+Gate:
+
+```bash
+npm run check
+```
+
+```bash
+npm test --workspace tools/spec-check
+```

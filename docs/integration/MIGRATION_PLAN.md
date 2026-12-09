@@ -1,0 +1,110 @@
+# Migration Plan — Halo → Halo FX
+
+## 1. Purpose
+
+How the effects engine moves from the Halo app (`evan1ee/halo`, branch `feat/effect-modules`, commit `7404580`) into
+this repository without stopping Halo from shipping. Evidence for every item is in the
+[audit](../audit/HALO_APP_ARCHITECTURE_AUDIT.md). In M0 **no engine code has been copied**; this plan is executed in M1–M3.
+
+## 2. Principles
+
+1. **Move, then change.** Extract with history first; refactor in this repository in separate, reviewed commits.
+2. **No visible change.** The gate for each step is identical plan hashes for all 183 effects (fixed seed set) and the
+   existing tests passing.
+3. **One source.** During M1 `Components/Effects` is frozen in Halo; changes land only in `halo-fx`.
+4. **Consumers pin versions.** Halo moves from a local path dependency to a tag only after the gate passes.
+
+## 3. Classification
+
+Paths are relative to `ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/` unless stated.
+
+| Source | Class | Target | Notes |
+|---|---|---|---|
+| `Engine/EffectScript.swift` | Extract + Refactor | `HaloFXCore` | Execution plan and closed-form motion. Replace `SwiftUI.Color` with RGBA (D1); name `trail` variants (D3) |
+| `Engine/EffectStage.swift` | Extract | `HaloFXCore` | Stage, scale, intensity, SplitMix entry |
+| `Engine/EffectRecipe.swift`, `EffectRecipe+Experience.swift` | Extract + Refactor | `HaloFXCore` | Interpreter for schemas 1–3; becomes migrator + schema 4 compiler (M2) |
+| `Engine/EffectRegistry.swift` | Extract + Refactor | `HaloFXLibrary` | Static registry → instance `EffectLibrary` (D2) |
+| `Engine/EffectAdvanced.swift` | Extract | `HaloFXVisual` | Materials and soft shapes |
+| `Engine/EffectTextFormation.swift` | Extract | `HaloFXCore` | Text formation (needs CoreText for glyph paths: isolate behind a protocol) |
+| `Engine/EffectRenderer.swift` | Extract | `HaloFXVisual` | Canvas backend |
+| `Engine/EffectPassLayer.swift` | Extract | `HaloFXVisual` | Metal stitchable pass layer |
+| `Engine/EffectAudioEngine.swift` | Extract | `HaloFXAudio` | |
+| `Engine/EffectHapticsEngine.swift` | Extract | `HaloFXHaptics` | |
+| `Engine/EffectPlayer.swift` | Extract + Refactor | `HaloFXUI` | Becomes `HaloFXView`; `maximumDuration` moves to the core limits |
+| `Experience/ExperienceSession.swift`, `ExperienceClock.swift`, `ExperienceProbes.swift` | Extract | `HaloFXRuntime` | |
+| `Experience/ExperiencePreferences.swift` | Extract | `HaloFXRuntime` | `EffectSensoryPreferences` → `SensoryPreferences` |
+| `Experience/EffectInteraction.swift` | Extract | `HaloFXRuntime` (responses), `HaloFXCore` (plan entries) | |
+| `Experience/EffectVariation.swift` | Extract + Refactor | `HaloFXCore` | Profile from recipe metadata, not id substrings (D6) |
+| `Modules/*.swift` (9 files) | Extract | `HaloFXCore` | Modules, budget, quality, noise, choreography |
+| `GPU/EffectGPU.swift`, `EffectSoftShape.swift`, `EffectFrameStats.swift` | Extract | `HaloFXVisual` | |
+| `GPU/EffectMetalRenderer.swift`, `EffectMetalSurface.swift` | Extract + Refactor | `HaloFXVisual` | Launch flag → `HaloFXConfiguration.renderer` (D5) |
+| `Shaders/EffectPasses.metal` | Extract | `HaloFXVisual` resources | |
+| `Library/*.swift`, `Library/Express/*.swift` (25 files, 128 choreographies) | Extract | `HaloFXLibrary` | Legacy presets; converted to recipes over time |
+| `../../Resources/EffectRecipes.json` (55 recipes) | Extract | `recipes/legacy/` + `HaloFXLibrary` | Migrated to schema 4 by the migrator; originals kept for migrator tests |
+| `Tests/HaloDesignSystemTests/Effect*Tests.swift`, `ExperienceEngineTests.swift`, `ExperienceBook.swift` | Extract | `packages/ios/Tests` | |
+| `docs/effects/experience/conformance/experience_core_v1.json` (repo root) | Extract | `spec/conformance/` | |
+| `HaloDomain/Interactive/EffectModule.swift`, `EffectCatalog.swift` | Retain | Halo | Wire and catalog |
+| `FeatureTimeline/EffectPlaybackCoordinator.swift`, `EffectPicker.swift`, `ExpressTab.swift`, `EffectViews.swift` | Retain | Halo | |
+| `HaloDomain/Ports/PreferencesPort.swift` | Retain | Halo | |
+| `web/src/features/effects/splitMix.ts`, `experienceCore.ts` (+ tests) | Extract | `@halo-fx/core` | Already conformance-tested |
+| `web/src/features/effects/effectScript.ts`, `buildScript.ts`, `effectAdvanced.ts`, `effectTextFormation.ts` (+ tests) | Extract + Refactor | `@halo-fx/core` | Basis of the TS compiler; recipe interpreter added (M3) |
+| `web/src/features/effects/effectRenderer.ts` | Replace | `@halo-fx/runtime-web` | Canvas 2D stays as the last fallback behind a backend interface; WebGL 2 / WebGPU added (M6) |
+| `web/src/features/effects/effectAudio.ts` | Extract | `@halo-fx/runtime-web` | |
+| `web/src/features/effects/effectHaptics.ts` | Replace | `@halo-fx/runtime-web` | Capability-reported haptics |
+| `web/src/features/effects/library/*.ts` (119) | Replace | `@halo-fx/library` | Replaced by schema 4 recipes as each reaches plan parity |
+| `web/src/features/effects/EffectPlayer.tsx`, `EffectCard.tsx`, `playbackCoordinator.ts` | Retain (card, coordinator) / Replace (player → `@halo-fx/react`) | Halo / `@halo-fx/react` | |
+| Metal renderer on by default; live GPU simulation; 3D; external assets; Web passes | Defer | M6–M7 | ([ADR-0012](../decisions/ADR-0012-simulation-tiers.md)) |
+
+## 4. Extraction sequence
+
+```mermaid
+flowchart TB
+  A["1 Freeze Components/Effects in Halo<br/>(CODEOWNERS + CI check)"] --> B["2 git filter-repo in a scratch clone<br/>keep only effect paths, rename into packages/ios"]
+  B --> C["3 Merge into halo-fx with --allow-unrelated-histories"]
+  C --> D["4 Package.swift: HaloFX products<br/>tests compile unchanged"]
+  D --> E["5 Baseline: record plan hashes (183 effects × seed set)"]
+  E --> F["6 Refactors D1, D2, D5 in small commits<br/>hashes identical after each"]
+  F --> G["7 Halo depends on packages/ios by path"]
+  G --> H["8 Gate passes → tag 0.1.0<br/>Halo pins the tag, deletes Components/Effects"]
+```
+
+Commands for step 2 (run in a scratch clone, never in the working Halo checkout):
+
+```bash
+git clone --branch feat/effect-modules https://github.com/evan1ee/halo.git halo-extract
+```
+
+```bash
+cd halo-extract && git filter-repo \
+  --path ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects \
+  --path ios/Packages/HaloApple/Sources/HaloDesignSystem/Resources/EffectRecipes.json \
+  --path-glob 'ios/Packages/HaloApple/Tests/HaloDesignSystemTests/Effect*' \
+  --path-glob 'ios/Packages/HaloApple/Tests/HaloDesignSystemTests/Experience*' \
+  --path docs/effects/experience/conformance \
+  --path-rename ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/:packages/ios/Sources/HaloFX/ \
+  --path-rename ios/Packages/HaloApple/Tests/HaloDesignSystemTests/:packages/ios/Tests/HaloFXTests/ \
+  --path-rename docs/effects/experience/conformance/:spec/conformance/
+```
+
+The web extraction (M3) follows the same pattern for `web/src/features/effects` into `packages/web/core/src/legacy/`.
+
+## 5. Package layout and consumption
+
+| Ecosystem | Layout | Versioning | Consumer |
+|---|---|---|---|
+| SPM | `Package.swift` at the repository root, sources in `packages/ios/` (SPM resolves a package from the root of a Git repository) | Plain SemVer tags `X.Y.Z` | Halo `HaloApple/Package.swift` |
+| npm | Workspaces `packages/web/*` | Same version as the Swift train; tags `web-vX.Y.Z` | Halo `web/package.json` |
+| Spec | `spec/` versioned by recipe schema and registry revision | `recipeSchema`, `registry` integers | Everything |
+
+Details: [ADR-0009](../decisions/ADR-0009-distribution-and-versioning.md), [RELEASE_PROCESS](../quality/RELEASE_PROCESS.md).
+
+## 6. First modules
+
+In order: `HaloFXCore` (plan, stage, SplitMix, variation, modules, budget: the deterministic heart, Foundation-only
+after D1), then `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`, `HaloFXRuntime`, `HaloFXUI`. On the web:
+`@halo-fx/spec`, then `@halo-fx/core`.
+
+## 7. Rollback
+
+Until step 8 Halo still contains the frozen engine; reverting the dependency switch restores it. After step 8 Halo
+pins a tag, so a bad release is rolled back by pinning the previous tag.

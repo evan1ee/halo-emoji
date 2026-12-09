@@ -1,0 +1,2530 @@
+{
+ "$schema": "./capabilities.schema.json",
+ "format": "halo-fx.capabilities",
+ "registry": 1,
+ "recipeSchema": 4,
+ "status": "Curated from source of evan1ee/halo@feat/effect-modules (commit 7404580). Becomes generated from the runtimes at Milestone 1 (ADR-0005).",
+ "platformStatus": {
+  "recipe": "playable from a schema 4 recipe",
+  "engine": "implemented in the engine; not yet addressable from a recipe on this platform",
+  "degraded": "plays with reduced fidelity",
+  "planned": "designed, not implemented",
+  "unsupported": "not available and not planned"
+ },
+ "limits": {
+  "maxDurationSeconds": 5.0,
+  "designWidthPoints": 390,
+  "drawsPerParticle": 20,
+  "budget": {
+   "peakParticles": 500,
+   "peakSoftFillScreens": 12,
+   "trackSamples": 60000,
+   "tierScale": {
+    "mobile": {
+     "particles": 0.6,
+     "softFill": 0.6
+    },
+    "high": {
+     "particles": 1.0,
+     "softFill": 1.0
+    },
+    "experimental": {
+     "particles": 1.4,
+     "softFill": 1.2
+    }
+   }
+  },
+  "intensity": {
+   "subtle": {
+    "particles": 0.55,
+    "loudness": 0.7
+   },
+   "normal": {
+    "particles": 1.0,
+    "loudness": 1.0
+   },
+   "epic": {
+    "particles": 1.3,
+    "loudness": 1.0
+   }
+  },
+  "audio": {
+   "maxPitchJitter": 0.12,
+   "maxTimingJitter": 0.03,
+   "maxGainJitter": 0.25,
+   "pitchRange": [
+    0.25,
+    4.0
+   ]
+  },
+  "haptics": {
+   "comfortBudget": 1.2,
+   "minSpacingSeconds": 0.045,
+   "maxEvents": 28
+  },
+  "variationCeilings": {
+   "energy": [
+    0.75,
+    1.25
+   ],
+   "eventJitter": 0.2,
+   "hue": 15.0,
+   "warmth": 0.15,
+   "wind": 60.0,
+   "flicker": 0.3,
+   "flickerRate": 4.0
+  },
+  "interaction": {
+   "maxResponsesPerGesture": 48,
+   "defaultResponses": 12
+  },
+  "messageMaxLength": 200
+ },
+ "capabilities": [
+  {
+   "id": "shape.spark",
+   "kind": "shape",
+   "summary": "Point of added light with an optional trail (seconds of path).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.comet",
+   "kind": "shape",
+   "summary": "Bright head with a long trail (rocket, meteor).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.flash",
+   "kind": "shape",
+   "summary": "Short burst of added light.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.confetti",
+   "kind": "shape",
+   "summary": "Tumbling paper; `trail` selects a sub-shape (see variants).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.glyph",
+   "kind": "shape",
+   "summary": "An emoji/glyph from `visual.glyphs`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.balloon",
+   "kind": "shape",
+   "summary": "Rising balloon on a string.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.flake",
+   "kind": "shape",
+   "summary": "Snowflake.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.star",
+   "kind": "shape",
+   "summary": "Four-point twinkle star.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.smoke",
+   "kind": "shape",
+   "summary": "Soft drifting smoke puff (soft fill).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "front"
+   ],
+   "softFill": true,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.glow",
+   "kind": "shape",
+   "summary": "Soft coloured glow (soft fill).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "front"
+   ],
+   "softFill": true,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.heart",
+   "kind": "shape",
+   "summary": "Drawn heart with glow.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.bubble",
+   "kind": "shape",
+   "summary": "Soap bubble that pops.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.butterfly",
+   "kind": "shape",
+   "summary": "Flapping wings; `trail` selects butterfly/bat/plume/seed.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.drop",
+   "kind": "shape",
+   "summary": "Rain streak.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.ring",
+   "kind": "shape",
+   "summary": "Expanding shock ring.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.burst",
+   "kind": "shape",
+   "summary": "Comic burst.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.shard",
+   "kind": "shape",
+   "summary": "Crystalline shard.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.flame",
+   "kind": "shape",
+   "summary": "Organic flame.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.note",
+   "kind": "shape",
+   "summary": "Musical note.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.stroke",
+   "kind": "shape",
+   "summary": "Glowing calligraphic trim-path along `stroke.points`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.orb",
+   "kind": "shape",
+   "summary": "Volumetric sphere; `trail` selects a sub-shape.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.bokeh",
+   "kind": "shape",
+   "summary": "Lens bokeh disc (soft fill).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "light",
+    "front"
+   ],
+   "softFill": true,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.pixel",
+   "kind": "shape",
+   "summary": "Retro pixel; `trail` selects cube/chevron.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": true
+  },
+  {
+   "id": "shape.hex",
+   "kind": "shape",
+   "summary": "Hexagonal force-field tile.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light",
+    "front"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.bolt",
+   "kind": "shape",
+   "summary": "Lightning bolt.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "light"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.ray",
+   "kind": "shape",
+   "summary": "Sun rays (soft fill).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "light"
+   ],
+   "softFill": true,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.ribbon",
+   "kind": "shape",
+   "summary": "Aurora curtain (soft fill).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "light"
+   ],
+   "softFill": true,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.beam",
+   "kind": "shape",
+   "summary": "Directional light beam from a point emitter; `beam.reach`, `beam.lit`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "light"
+   ],
+   "softFill": true,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.arc",
+   "kind": "shape",
+   "summary": "Luminous arc.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift",
+    "web/src/features/effects/effectScript.ts"
+   ],
+   "layers": [
+    "back",
+    "light"
+   ],
+   "softFill": false,
+   "thinnedInLowPower": false
+  },
+  {
+   "id": "shape.confetti.rectangle",
+   "kind": "shape-variant",
+   "summary": "Confetti sub-shape rectangle (legacy `trail: 0`).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ],
+   "legacyTrail": 0,
+   "notes": "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1."
+  },
+  {
+   "id": "shape.confetti.circle",
+   "kind": "shape-variant",
+   "summary": "Confetti sub-shape circle (legacy `trail: 1`).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ],
+   "legacyTrail": 1,
+   "notes": "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1."
+  },
+  {
+   "id": "shape.confetti.streamer",
+   "kind": "shape-variant",
+   "summary": "Confetti sub-shape streamer (legacy `trail: 2`).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ],
+   "legacyTrail": 2,
+   "notes": "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1."
+  },
+  {
+   "id": "shape.confetti.petal",
+   "kind": "shape-variant",
+   "summary": "Confetti sub-shape petal (legacy `trail: 3`).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ],
+   "legacyTrail": 3,
+   "notes": "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1."
+  },
+  {
+   "id": "shape.confetti.leaf",
+   "kind": "shape-variant",
+   "summary": "Confetti sub-shape leaf (legacy `trail: 4`).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ],
+   "legacyTrail": 4,
+   "notes": "Variant ids map to the legacy numeric `trail` selector; the remaining confetti/orb/butterfly/pixel variants are enumerated from EffectRenderer during Milestone 1."
+  },
+  {
+   "id": "material.combustion",
+   "kind": "material",
+   "summary": "Layered flame.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAdvanced.swift",
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  {
+   "id": "material.ember",
+   "kind": "material",
+   "summary": "Black-body cooling spark.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAdvanced.swift",
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  {
+   "id": "material.billow",
+   "kind": "material",
+   "summary": "Rolling smoke.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAdvanced.swift",
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  {
+   "id": "material.paper",
+   "kind": "material",
+   "summary": "Flip-angle shading.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAdvanced.swift",
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  {
+   "id": "material.foil",
+   "kind": "material",
+   "summary": "Flip shading with specular glint.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAdvanced.swift",
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  {
+   "id": "material.dust",
+   "kind": "material",
+   "summary": "Lit only inside the recipe's light cones (`beam.lit`).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAdvanced.swift",
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  {
+   "id": "material.defocus",
+   "kind": "material",
+   "summary": "Near-lens blurred snowflake.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAdvanced.swift",
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  {
+   "id": "motion.ballistic",
+   "kind": "motion",
+   "summary": "Gravity plus exponential air drag, closed form.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "motion.wave",
+   "kind": "motion",
+   "summary": "Sideways sine along the path; optional `glide` falling plate.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "motion.orbit",
+   "kind": "motion",
+   "summary": "Orbit a point with radial drift; inward spirals tighten analytically.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "motion.spring",
+   "kind": "motion",
+   "summary": "Damped spring toward a target.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "motion.homing",
+   "kind": "motion",
+   "summary": "Eased arc to a target.",
+   "platforms": {
+    "ios": "engine",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "motion.bounce",
+   "kind": "motion",
+   "summary": "Bounces on a floor with restitution.",
+   "platforms": {
+    "ios": "engine",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "motion.figureEight",
+   "kind": "motion",
+   "summary": "Figure-eight loop.",
+   "platforms": {
+    "ios": "engine",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "motion.bezier",
+   "kind": "motion",
+   "summary": "Cubic Bezier path.",
+   "platforms": {
+    "ios": "engine",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "motion.gust",
+   "kind": "motion",
+   "summary": "Shared one-sided wind gust front.",
+   "platforms": {
+    "ios": "engine",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectScript.swift"
+   ]
+  },
+  {
+   "id": "modifier.trail",
+   "kind": "modifier",
+   "summary": "Per-particle `trail` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.spin",
+   "kind": "modifier",
+   "summary": "Per-particle `spin` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.flip",
+   "kind": "modifier",
+   "summary": "Per-particle `flip` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.sway",
+   "kind": "modifier",
+   "summary": "Per-particle `sway` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.swayRate",
+   "kind": "modifier",
+   "summary": "Per-particle `swayRate` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.phase",
+   "kind": "modifier",
+   "summary": "Per-particle `phase` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.bob",
+   "kind": "modifier",
+   "summary": "Per-particle `bob` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.twinkle",
+   "kind": "modifier",
+   "summary": "Per-particle `twinkle` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.beats",
+   "kind": "modifier",
+   "summary": "Per-particle `beats` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.orient",
+   "kind": "modifier",
+   "summary": "Per-particle `orient` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "modifier.facing",
+   "kind": "modifier",
+   "summary": "Per-particle `facing` modifier.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "wash.backdrop",
+   "kind": "wash",
+   "summary": "Dark veil behind the show.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "wash.vignette",
+   "kind": "wash",
+   "summary": "Screen-edge glow.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "wash.flash",
+   "kind": "wash",
+   "summary": "Full-screen wash of light.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "wash.shake",
+   "kind": "wash",
+   "summary": "Damped screen shake.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe.swift"
+   ]
+  },
+  {
+   "id": "module.field",
+   "kind": "module",
+   "summary": "Field & Flow: curl noise, vortices, attractors and wind, baked at compile time into particle tracks.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/FlowFieldModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "module.shapes.branch",
+   "kind": "module",
+   "summary": "Forking kinked paths (lightning, cracks, vines).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/ShapeGrowthModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "module.shapes.fragments",
+   "kind": "module",
+   "summary": "Disc broken into cells, released along a sweep.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/ShapeGrowthModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "module.shapes.morph",
+   "kind": "module",
+   "summary": "Stroke easing between two point lists.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/ShapeGrowthModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "module.shapes.helix",
+   "kind": "module",
+   "summary": "Two twisting strands with rungs.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/ShapeGrowthModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "module.shapes.ring",
+   "kind": "module",
+   "summary": "SDF ring with plasma edge; radius as a curve.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/ShapeGrowthModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "module.environment.accumulate",
+   "kind": "module",
+   "summary": "Particles settle and pile on a ground line.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EnvironmentModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "module.environment.frost",
+   "kind": "module",
+   "summary": "Frost creeping in from screen edges.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EnvironmentModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "module.environment.sky",
+   "kind": "module",
+   "summary": "Time-of-day gradient with a strength curve.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EnvironmentModule.swift"
+   ],
+   "schemaVersion": 1
+  },
+  {
+   "id": "pass.swirl",
+   "kind": "pass",
+   "summary": "Light & Surface pass (distort stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "distort"
+  },
+  {
+   "id": "pass.lens",
+   "kind": "pass",
+   "summary": "Light & Surface pass (distort stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "distort"
+  },
+  {
+   "id": "pass.shockwave",
+   "kind": "pass",
+   "summary": "Light & Surface pass (distort stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "distort"
+  },
+  {
+   "id": "pass.ripple",
+   "kind": "pass",
+   "summary": "Light & Surface pass (distort stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "distort"
+  },
+  {
+   "id": "pass.shimmer",
+   "kind": "pass",
+   "summary": "Light & Surface pass (distort stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "distort"
+  },
+  {
+   "id": "pass.fog",
+   "kind": "pass",
+   "summary": "Light & Surface pass (generateBehind stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "generateBehind"
+  },
+  {
+   "id": "pass.sky",
+   "kind": "pass",
+   "summary": "Light & Surface pass (generateBehind stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "generateBehind"
+  },
+  {
+   "id": "pass.ring",
+   "kind": "pass",
+   "summary": "Light & Surface pass (generateFront stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "generateFront"
+  },
+  {
+   "id": "pass.tint",
+   "kind": "pass",
+   "summary": "Light & Surface pass (color stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "color"
+  },
+  {
+   "id": "pass.dissolve",
+   "kind": "pass",
+   "summary": "Light & Surface pass (color stage), Metal stitchable shader.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/LightSurfaceModule.swift",
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Shaders/EffectPasses.metal"
+   ],
+   "stage": "color"
+  },
+  {
+   "id": "timeline.acts",
+   "kind": "timeline",
+   "summary": "Named acts; time references `{act, u}`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EffectChoreography.swift"
+   ]
+  },
+  {
+   "id": "timeline.beats",
+   "kind": "timeline",
+   "summary": "Named beats; time references `{at, offset}`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EffectChoreography.swift"
+   ]
+  },
+  {
+   "id": "timeline.remap",
+   "kind": "timeline",
+   "summary": "Piecewise-linear time remap (slow motion, freeze, reverse). Excludes audio/haptic tracks.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EffectChoreography.swift"
+   ]
+  },
+  {
+   "id": "timeline.curves",
+   "kind": "timeline",
+   "summary": "Keyframed parameter curves with eases; named refs.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EffectChoreography.swift"
+   ]
+  },
+  {
+   "id": "audio.sound.launch",
+   "kind": "sound",
+   "summary": "Synthesised voice `launch` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.whistle",
+   "kind": "sound",
+   "summary": "Synthesised voice `whistle` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.boom",
+   "kind": "sound",
+   "summary": "Synthesised voice `boom` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.crackle",
+   "kind": "sound",
+   "summary": "Synthesised voice `crackle` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.pop",
+   "kind": "sound",
+   "summary": "Synthesised voice `pop` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.bang",
+   "kind": "sound",
+   "summary": "Synthesised voice `bang` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.cannon",
+   "kind": "sound",
+   "summary": "Synthesised voice `cannon` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.chime",
+   "kind": "sound",
+   "summary": "Synthesised voice `chime` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.heartbeat",
+   "kind": "sound",
+   "summary": "Synthesised voice `heartbeat` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.shimmer",
+   "kind": "sound",
+   "summary": "Synthesised voice `shimmer` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.swoosh",
+   "kind": "sound",
+   "summary": "Synthesised voice `swoosh` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.breeze",
+   "kind": "sound",
+   "summary": "Synthesised voice `breeze` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.squeeze",
+   "kind": "sound",
+   "summary": "Synthesised voice `squeeze` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.thunder",
+   "kind": "sound",
+   "summary": "Synthesised voice `thunder` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.zap",
+   "kind": "sound",
+   "summary": "Synthesised voice `zap` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.fizz",
+   "kind": "sound",
+   "summary": "Synthesised voice `fizz` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.clap",
+   "kind": "sound",
+   "summary": "Synthesised voice `clap` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.boing",
+   "kind": "sound",
+   "summary": "Synthesised voice `boing` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.fanfare",
+   "kind": "sound",
+   "summary": "Synthesised voice `fanfare` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.rain",
+   "kind": "sound",
+   "summary": "Synthesised voice `rain` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.lullaby",
+   "kind": "sound",
+   "summary": "Synthesised voice `lullaby` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.clink",
+   "kind": "sound",
+   "summary": "Synthesised voice `clink` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.siren",
+   "kind": "sound",
+   "summary": "Synthesised voice `siren` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.drumroll",
+   "kind": "sound",
+   "summary": "Synthesised voice `drumroll` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.arcade",
+   "kind": "sound",
+   "summary": "Synthesised voice `arcade` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.bell",
+   "kind": "sound",
+   "summary": "Synthesised voice `bell` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.harp",
+   "kind": "sound",
+   "summary": "Synthesised voice `harp` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.splash",
+   "kind": "sound",
+   "summary": "Synthesised voice `splash` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.fire",
+   "kind": "sound",
+   "summary": "Synthesised voice `fire` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.ice",
+   "kind": "sound",
+   "summary": "Synthesised voice `ice` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.vortex",
+   "kind": "sound",
+   "summary": "Synthesised voice `vortex` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.applause",
+   "kind": "sound",
+   "summary": "Synthesised voice `applause` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.bubblePop",
+   "kind": "sound",
+   "summary": "Synthesised voice `bubblePop` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.sparklePing",
+   "kind": "sound",
+   "summary": "Synthesised voice `sparklePing` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.honk",
+   "kind": "sound",
+   "summary": "Synthesised voice `honk` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.glitch",
+   "kind": "sound",
+   "summary": "Synthesised voice `glitch` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.gong",
+   "kind": "sound",
+   "summary": "Synthesised voice `gong` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.bassDrop",
+   "kind": "sound",
+   "summary": "Synthesised voice `bassDrop` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.windChime",
+   "kind": "sound",
+   "summary": "Synthesised voice `windChime` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.notePluck",
+   "kind": "sound",
+   "summary": "Synthesised voice `notePluck` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.padSwell",
+   "kind": "sound",
+   "summary": "Synthesised voice `padSwell` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.kissPop",
+   "kind": "sound",
+   "summary": "Synthesised voice `kissPop` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.snip",
+   "kind": "sound",
+   "summary": "Synthesised voice `snip` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.lockClick",
+   "kind": "sound",
+   "summary": "Synthesised voice `lockClick` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.steamHiss",
+   "kind": "sound",
+   "summary": "Synthesised voice `steamHiss` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.corkPop",
+   "kind": "sound",
+   "summary": "Synthesised voice `corkPop` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.laughChime",
+   "kind": "sound",
+   "summary": "Synthesised voice `laughChime` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.roar",
+   "kind": "sound",
+   "summary": "Synthesised voice `roar` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.flutter",
+   "kind": "sound",
+   "summary": "Synthesised voice `flutter` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.discoBeat",
+   "kind": "sound",
+   "summary": "Synthesised voice `discoBeat` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.cameraSnap",
+   "kind": "sound",
+   "summary": "Synthesised voice `cameraSnap` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.sound.crystalChoir",
+   "kind": "sound",
+   "summary": "Synthesised voice `crystalChoir` (no bundled audio).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.space.intimate",
+   "kind": "acoustic-space",
+   "summary": "Room reverb `intimate`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.space.studio",
+   "kind": "acoustic-space",
+   "summary": "Room reverb `studio`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.space.outdoor",
+   "kind": "acoustic-space",
+   "summary": "Room reverb `outdoor`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.space.cathedral",
+   "kind": "acoustic-space",
+   "summary": "Room reverb `cathedral`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectAudioEngine.swift",
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  {
+   "id": "audio.tracks",
+   "kind": "audio",
+   "summary": "Schema 3 audio tracks: variants, pitch/gain/timing jitter, envelopes, loops on the timeline.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.tap",
+   "kind": "haptic",
+   "summary": "Crisp transient.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectHapticsEngine.swift",
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  {
+   "id": "haptic.thud",
+   "kind": "haptic",
+   "summary": "Weighty low transient.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectHapticsEngine.swift",
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  {
+   "id": "haptic.swell",
+   "kind": "haptic",
+   "summary": "Rising continuous crescendo.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectHapticsEngine.swift",
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  {
+   "id": "haptic.flutter",
+   "kind": "haptic",
+   "summary": "Delicate burst of taps.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectHapticsEngine.swift",
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  {
+   "id": "haptic.pulse",
+   "kind": "haptic",
+   "summary": "Continuous pulse.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectHapticsEngine.swift",
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  {
+   "id": "haptic.impact",
+   "kind": "haptic",
+   "summary": "Preset impact (`style`).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.rumble",
+   "kind": "haptic",
+   "summary": "Low continuous rumble.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.ramp",
+   "kind": "haptic",
+   "summary": "Rising ramp.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.pattern",
+   "kind": "haptic",
+   "summary": "Tapering tap rhythm (`every`, `count`).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.style.light",
+   "kind": "haptic-style",
+   "summary": "Impact preset `light`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.style.medium",
+   "kind": "haptic-style",
+   "summary": "Impact preset `medium`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.style.heavy",
+   "kind": "haptic-style",
+   "summary": "Impact preset `heavy`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.style.rigid",
+   "kind": "haptic-style",
+   "summary": "Impact preset `rigid`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "haptic.style.soft",
+   "kind": "haptic-style",
+   "summary": "Impact preset `soft`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectRecipe+Experience.swift"
+   ]
+  },
+  {
+   "id": "interaction.tap",
+   "kind": "interaction",
+   "summary": "Gesture `tap` spawns a seeded response (particles, sound, tap) at the touch.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectInteraction.swift"
+   ]
+  },
+  {
+   "id": "interaction.longPress",
+   "kind": "interaction",
+   "summary": "Gesture `longPress` spawns a seeded response (particles, sound, tap) at the touch.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectInteraction.swift"
+   ]
+  },
+  {
+   "id": "interaction.drag",
+   "kind": "interaction",
+   "summary": "Gesture `drag` spawns a seeded response (particles, sound, tap) at the touch.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectInteraction.swift"
+   ]
+  },
+  {
+   "id": "variation.profile.standard",
+   "kind": "variation-profile",
+   "summary": "Variation family `standard`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectVariation.swift",
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  {
+   "id": "variation.profile.fire",
+   "kind": "variation-profile",
+   "summary": "Variation family `fire`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectVariation.swift",
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  {
+   "id": "variation.profile.smoke",
+   "kind": "variation-profile",
+   "summary": "Variation family `smoke`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectVariation.swift",
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  {
+   "id": "variation.profile.cosmic",
+   "kind": "variation-profile",
+   "summary": "Variation family `cosmic`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectVariation.swift",
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  {
+   "id": "variation.profile.weather",
+   "kind": "variation-profile",
+   "summary": "Variation family `weather`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectVariation.swift",
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  {
+   "id": "variation.profile.celebration",
+   "kind": "variation-profile",
+   "summary": "Variation family `celebration`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectVariation.swift",
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  {
+   "id": "variation.profile.symbolic",
+   "kind": "variation-profile",
+   "summary": "Variation family `symbolic`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectVariation.swift",
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  {
+   "id": "variation.profile.neutral",
+   "kind": "variation-profile",
+   "summary": "Variation family `neutral`.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Experience/EffectVariation.swift",
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  {
+   "id": "text.formation",
+   "kind": "text",
+   "summary": "Optional message formed from the effect's own particles (CoreText/Canvas rasterised).",
+   "platforms": {
+    "ios": "recipe",
+    "web": "engine"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Engine/EffectTextFormation.swift",
+    "web/src/features/effects/effectTextFormation.ts"
+   ]
+  },
+  {
+   "id": "tier.mobile",
+   "kind": "quality-tier",
+   "summary": "Tier 1: one pass, budget x0.6.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EffectQuality.swift"
+   ]
+  },
+  {
+   "id": "tier.high",
+   "kind": "quality-tier",
+   "summary": "Tier 2: two passes, host hook, budget x1.0.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EffectQuality.swift"
+   ]
+  },
+  {
+   "id": "tier.experimental",
+   "kind": "quality-tier",
+   "summary": "Tier 3: three passes, budget x1.4.",
+   "platforms": {
+    "ios": "recipe",
+    "web": "planned"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/Modules/EffectQuality.swift"
+   ]
+  },
+  {
+   "id": "render.metal.softfill",
+   "kind": "renderer",
+   "summary": "Instanced SDF Metal rasteriser for soft fills; off by default until device timing passes (`-HaloEffectsMetal`).",
+   "platforms": {
+    "ios": "engine",
+    "web": "unsupported"
+   },
+   "evidence": [
+    "ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/GPU/EffectMetalRenderer.swift"
+   ]
+  },
+  {
+   "id": "render.webgpu",
+   "kind": "renderer",
+   "summary": "WebGPU backend.",
+   "platforms": {
+    "ios": "unsupported",
+    "web": "planned"
+   },
+   "evidence": []
+  },
+  {
+   "id": "simulation.gpu-live",
+   "kind": "simulation",
+   "summary": "Live GPU simulation (fluids, physics) - not in any runtime.",
+   "platforms": {
+    "ios": "planned",
+    "web": "planned"
+   },
+   "evidence": []
+  },
+  {
+   "id": "render.3d",
+   "kind": "renderer",
+   "summary": "3D scenes - not in any runtime.",
+   "platforms": {
+    "ios": "planned",
+    "web": "planned"
+   },
+   "evidence": []
+  }
+ ]
+}

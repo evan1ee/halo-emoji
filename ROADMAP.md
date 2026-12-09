@@ -1,0 +1,82 @@
+# Roadmap
+
+Milestones are ordered by dependency. Each one ends with a gate that must pass before the next starts. Every milestone
+keeps the Halo app shipping: the app keeps playing the same shows, sounds and haptics throughout.
+
+```mermaid
+flowchart LR
+  M0[M0 Foundation] --> M1[M1 Extract iOS engine]
+  M1 --> M2[M2 Recipe v4 + public API on iOS]
+  M2 --> M3[M3 Web core + recipe parity]
+  M2 --> M4[M4 AI Authoring alpha]
+  M3 --> M5[M5 Studio in Halo]
+  M4 --> M5
+  M2 --> M6[M6 GPU backends]
+  M3 --> M6
+  M6 --> M7[M7 Simulation expansion and 3D]
+```
+
+## M0 — Foundation *(this milestone, done)*
+
+Audit, architecture, specification artifacts (Recipe schema 4, Capability Registry rev 1), reference validator,
+repository layout, ADRs. Gate: `npm run check` passes in CI.
+
+## M1 — Extract the iOS engine
+
+Goal: Halo consumes the engine from this repository with no visible change.
+
+1. Move `HaloDesignSystem/Components/Effects/**`, `Resources/EffectRecipes.json` and the effect tests into
+   `packages/ios` with history (`git filter-repo`), as the Swift package `HaloFX`
+   ([MIGRATION_PLAN §4](docs/integration/MIGRATION_PLAN.md#4-extraction-sequence)).
+2. Refactors that extraction needs: a UI-free core (replace `SwiftUI.Color` in the plan with RGBA), an instance-based
+   registry instead of static globals, configuration instead of launch arguments
+   ([MIGRATION_PLAN §3](docs/integration/MIGRATION_PLAN.md#3-classification)).
+3. Generate the Capability Registry from the Swift runtime. Retire `tools/spec-check/registry-bootstrap.py`.
+4. Move the conformance vectors (`experience_core_v1.json`) into `spec/conformance`.
+5. Halo depends on `HaloFX` (a local path first, then a tag).
+
+Gate: every test that existed before the move passes on macOS CI. Plan hashes of all 183 effects are identical before
+and after the move (seed set fixed).
+
+## M2 — Recipe schema 4 and the public API on iOS
+
+- Swift parser for schema 4, and a migrator from schemas 1–3 to 4. The 55 shipped recipes compile to identical plans
+  before and after migration.
+- Public API: `play`, `playRecipe`, `register`, `preview`, `stop` ([IOS_INTEGRATION](docs/integration/IOS_INTEGRATION.md)).
+- Shape variants named in the registry (removes the numeric `trail` overloading).
+- First physical-device validation: frame time, audio and haptic sync on at least two iPhone GPU families.
+
+Gate: migration goldens are equal; device numbers are recorded in [PERFORMANCE_BUDGETS](docs/performance/PERFORMANCE_BUDGETS.md).
+
+## M3 — Web core and recipe parity
+
+- Extract `web/src/features/effects` into `@halo-fx/core` and `@halo-fx/runtime-web`.
+- TypeScript recipe interpreter and migrator; capability modules (field, shapes, environment) on the web.
+- Cross-platform plan-hash conformance for every preset recipe.
+
+Gate: [CROSS_PLATFORM_VALIDATION](docs/quality/CROSS_PLATFORM_VALIDATION.md) level 1 and 2 pass for every recipe.
+
+## M4 — AI Authoring alpha
+
+Generate, evolve, vary and validate endpoints. The validator is `@halo-fx/core`. An evaluation set of at least 200
+prompts, with validity rate, repair rate and human preference recorded. Gate: at least 98% of returned recipes are valid
+on the first response (after server repair), and 0 invalid recipes reach a client.
+
+## M5 — Studio in Halo
+
+Natural-language authoring, live preview, parameter editing, save, export/import, and sharing over Matrix with the
+custom-recipe wire format ([ADR-0013](docs/decisions/ADR-0013-custom-recipes-on-the-wire.md)).
+
+## M6 — GPU backends
+
+The Metal soft-fill renderer on by default once device timing passes. WebGPU backend with a WebGL 2 fallback.
+
+## M7 — Simulation expansion and 3D
+
+Baked grid fluids, 2D rigid-body physics, then a 3D scene plan
+([3D_ARCHITECTURE](docs/rendering/3D_ARCHITECTURE.md), [ADR-0012](docs/decisions/ADR-0012-simulation-tiers.md)).
+
+## Not planned
+
+Arbitrary user shaders or scripts in recipes. External asset URLs in recipes (until a signed asset pipeline exists).
+Server-side rendering of shows.

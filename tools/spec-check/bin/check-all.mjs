@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+// Repository gate: registry, example recipes, required documents and relative Markdown links.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { ROOT, loadSpec, readJSON, validateRecipeText } from '../src/load.mjs';
+
+let failures = 0;
+const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
+const ok = (msg) => console.log(`ok   ${msg}`);
+
+// 1. Registry structure and identity.
+const spec = loadSpec();
+if (!spec.validateRegistryStructure(spec.registry)) fail(`registry: ${JSON.stringify(spec.validateRegistryStructure.errors)}`);
+const ids = spec.registry.capabilities.map((c) => c.id);
+const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+if (dupes.length) fail(`registry: duplicate ids ${dupes.join(', ')}`);
+else ok(`registry revision ${spec.registry.registry}: ${ids.length} capabilities`);
+
+// 2. Example recipes must validate; fixtures under recipes/invalid must fail.
+const walk = (dir) => readdirSync(dir).flatMap((n) => {
+  const p = join(dir, n);
+  return statSync(p).isDirectory() ? (n === 'node_modules' || n.startsWith('.') ? [] : walk(p)) : [p];
+});
+for (const file of walk(resolve(ROOT, 'recipes')).filter((f) => f.endsWith('.json'))) {
+  const rel = relative(ROOT, file);
+  const result = validateRecipeText(readFileSync(file, 'utf8'), spec);
+  if (result.ok) ok(`${rel} (ends ~${result.estimatedEnd.toFixed(2)}s; ios:${result.playable.ios} web:${result.playable.web})`);
+  else fail(`${rel}\n${result.problems.map((p) => `       [${p.rule}] ${p.path}: ${p.message}`).join('\n')}`);
+}
+
+// 3. Required documents.
+const required = readJSON('tools/spec-check/required-docs.json');
+const missing = required.filter((p) => !existsSync(resolve(ROOT, p)));
+if (missing.length) fail(`missing required documents:\n${missing.map((m) => `       ${m}`).join('\n')}`);
+else ok(`${required.length} required documents present`);
+
+// 4. Relative Markdown links resolve, including #anchors into Markdown files (GitHub heading slugs).
+const markdown = walk(ROOT).filter((f) => f.endsWith('.md'));
+const stripCode = (text) => text.replace(/```[\s\S]*?```/g, '');
+// github-slugger rules: lowercase; drop everything but letters, marks, numbers, connector punctuation, spaces and '-'.
+const slug = (heading) => heading.trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '').replace(/ /g, '-');
+const anchorCache = new Map();
+const anchorsOf = (file) => {
+  if (!anchorCache.has(file)) {
+    const seen = new Map();
+    const set = new Set();
+    for (const m of stripCode(readFileSync(file, 'utf8')).matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)) {
+      const base = slug(m[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'));
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      set.add(n ? `${base}-${n}` : base);
+    }
+    anchorCache.set(file, set);
+  }
+  return anchorCache.get(file);
+};
+let links = 0;
+for (const file of markdown) {
+  const text = stripCode(readFileSync(file, 'utf8'));
+  for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const [target, anchor] = m[1].split('#');
+    if (/^[a-z]+:/i.test(m[1])) continue;
+    links++;
+    const path = target ? resolve(dirname(file), decodeURI(target)) : file;
+    if (!existsSync(path)) { fail(`${relative(ROOT, file)}: broken link ${m[1]}`); continue; }
+    if (anchor && path.endsWith('.md') && !anchorsOf(path).has(decodeURIComponent(anchor).toLowerCase())) {
+      fail(`${relative(ROOT, file)}: missing anchor ${m[1]}`);
+    }
+  }
+}
+ok(`${markdown.length} Markdown files, ${links} relative links checked`);
+
+console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
+process.exit(failures ? 1 : 0);

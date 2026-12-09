@@ -1,0 +1,30 @@
+name: spec
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Specification and documentation gate
+        run: npm run check
+      - name: Validator tests
+        run: npm test --workspace tools/spec-check
+      - name: Mermaid diagrams
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          npm run check:mermaid

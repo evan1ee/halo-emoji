@@ -1,0 +1,69 @@
+{
+  "$schema": "../../spec/recipe/v4/recipe.schema.json",
+  "format": "halo-fx.recipe",
+  "schema": 4,
+  "id": "example.fire_and_smoke",
+  "meta": {
+    "name": "Fire and Smoke",
+    "category": "fire",
+    "revision": 1,
+    "origin": "migrated",
+    "summary": "Hand translation of the shipped schema 3 recipe `fire_and_smoke` (Halo EffectRecipes.json) into schema 4; the reference case for the migrator's golden test."
+  },
+  "requires": { "runtime": ">=0.1", "registry": 1, "audio": "optional", "haptics": "optional" },
+  "stage": { "space": "outdoor", "loop": "once" },
+  "timeline": { "acts": [{ "id": "burn", "start": 0, "end": 3.5 }] },
+  "visual": {
+    "text": { "profile": "fireworks" },
+    "layers": [
+      {
+        "id": "flames",
+        "shape": "flame",
+        "layer": "light",
+        "count": 18,
+        "colors": [[1, 0.5, 0.1], [1, 0.8, 0.3]],
+        "emitter": { "type": "area", "x": [0.4, 0.6], "y": [0.72, 0.78] },
+        "velocity": { "y": [-60, -30] },
+        "timing": { "delay": [0, 1.5], "life": [1.2, 2] },
+        "size": [18, 30],
+        "material": "combustion"
+      },
+      {
+        "id": "smoke",
+        "shape": "smoke",
+        "layer": "back",
+        "count": 8,
+        "colors": [[0.35, 0.33, 0.32]],
+        "emitter": { "type": "area", "x": [0.42, 0.58], "y": [0.55, 0.65] },
+        "velocity": { "y": [-40, -20] },
+        "timing": { "delay": [0.3, 1.8], "life": [2, 2.6] },
+        "size": [40, 70],
+        "material": "billow"
+      }
+    ],
+    "passes": [
+      { "kind": "shimmer", "at": [0.5, 0.6], "radius": 120, "strength": 0.6, "start": 0.2, "end": 3.5 }
+    ]
+  },
+  "audio": {
+    "tracks": [
+      {
+        "role": "ambient",
+        "events": [
+          {
+            "t": 0, "sound": "fire", "gain": 0.5,
+            "envelope": { "attack": 0.4, "release": 0.8 },
+            "loop": { "until": { "act": "burn", "u": 1 }, "crossfade": 0.04 }
+          }
+        ]
+      },
+      {
+        "role": "detail",
+        "events": [
+          { "t": 1.1, "sound": "crackle", "gain": 0.35, "timingJitter": 0.03 },
+          { "t": 2.3, "sound": "crackle", "gain": 0.3, "timingJitter": 0.03 }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+# Security Model
+
+## Purpose
+
+Recipes travel between people (Studio sharing, messages) and come from an AI. This document defines why that is safe
+and what each component must enforce.
+
+## Threat model
+
+| Threat | Example | Mitigation |
+|---|---|---|
+| Code execution through a recipe | Shader source, script or URL in a field | Recipes are data only: no field may carry code, shader source, script, URL or file path ([AGENTS.md](../../AGENTS.md) rule 2). Shaders are compiled into the runtime; recipes select them by capability id |
+| Resource exhaustion | 10⁶ particles, 10-minute duration, deep nesting | V0 envelope (≤ 256 KB, depth ≤ 32), schema bounds, duration ≤ 5 s, V5 budget per tier |
+| Sensory harm | Strobing light, painful sound, constant vibration | Flicker ceilings, loudness ceilings, haptic comfort budget and spacing; Reduce Motion plays the poster still; reader preferences override recipes |
+| Unwanted content via AI | Prompt injection, offensive text in `meta` | Output constrained to the schema and validated; `meta` text is display-only and length-limited; message text passes the app's own moderation |
+| Spoofed or altered shared recipes | Recipe swapped in transit | `recipeHash` (SHA-256 of JCS) in the wire form ([ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md)); transport security is Halo's |
+| External assets | Tracking pixels, malicious media | `assets` must be empty (`maxItems: 0`) until a signed asset pipeline exists |
+| Supply chain | Copied copyleft code, compromised dependency | Clean-room rule ([AGENTS.md](../../AGENTS.md) rule 9); lockfiles; minimal dependencies; Dependabot (planned) |
+
+## Trust boundaries
+
+```mermaid
+flowchart LR
+  subgraph Untrusted
+    U["User prompt"]
+    M["Model output"]
+    W["Recipe from the wire"]
+    F["Imported file"]
+  end
+  subgraph Validated["Validated on every boundary"]
+    S["AI service validator"]
+    C["Studio validator"]
+    R["Runtime validator<br/>(before every compile)"]
+  end
+  U --> S
+  M --> S
+  S --> C
+  W --> R
+  F --> C --> R
+  R --> P["Compiler → plan → engines"]
+```
+
+No component trusts another's validation ([AGENTS.md](../../AGENTS.md) rule 5).
+
+## AI service
+
+- Authentication: a short-lived Halo FX service token issued by Halo's backend for a signed-in user; the service never
+  sees Halo account credentials.
+- Model provider keys stay server-side; clients never call providers directly.
+- Rate limits and quotas per user ([AI_AUTHORING_SPECIFICATION](../ai/AI_AUTHORING_SPECIFICATION.md#limits-initial)).
+- Data: stateless by default; prompts and outputs are not stored unless the user opted in to quality evaluation; logs
+  hold metrics only.
+- Transport: HTTPS only; request size limits before parsing.
+
+## Runtime hardening
+
+- Parsers use bounded depth and size; numbers outside schema ranges are rejected, not clamped silently.
+- Compilation is bounded by the budget, so a valid recipe cannot allocate unboundedly.
+- Fallback is explicit: an unplayable recipe plays `requires.fallback` (a built-in id) or nothing, and reports why.
+
+## Status
+
+Recipe-level rules **implemented** in the schema and reference validator (`spec/`, `tools/spec-check`). Service and
+runtime controls **specified** (M2–M4).

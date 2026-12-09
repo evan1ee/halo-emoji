@@ -1,0 +1,39 @@
+# Testing Strategy
+
+## Purpose
+
+What is tested, where, and which tests gate each change.
+
+## Test pyramid
+
+| Layer | What | Where | Status |
+|---|---|---|---|
+| Specification | Schema compiles (Ajv strict), registry valid, example recipes valid, semantic rules | `tools/spec-check` (`npm run check`, 13 unit tests) | implemented |
+| Documentation | Required docs exist, relative links resolve, Mermaid diagrams parse | `tools/spec-check` (`check`, `mermaid`) | implemented |
+| Conformance | SplitMix, noise, stream derivation, variation vectors; plan hashes per recipe and seed | `spec/conformance` (M1), run by Swift and TS | specified |
+| Unit | Core, modules, motion, migrator, compiler | `packages/ios/Tests`, `packages/web/*/test` | existing in Halo (about 110 Swift, 34 Vitest); moves in M1/M3 |
+| Golden plans | Plan hash for every preset × seed set, before/after each change | both platforms | specified (M1 gate) |
+| Render evidence | Offscreen renders compared with references (SSIM threshold) | iOS (existing `EffectRenderEvidenceTests`), web (Playwright, M3) | partial |
+| Device | Frame time, audio/haptic sync, Metal timing on physical devices | device lab | pending (audit D7, M2 gate) |
+| AI evaluation | Validity, repair rate, preference | `services/ai-authoring/eval` | specified (M4) |
+
+## Determinism tests
+
+Every compiler test fixes `(recipe, seed, intensity, stage size, tier)` and asserts the plan hash. A change that alters
+a hash must say so in the PR and update the goldens deliberately ([AGENTS.md](../../AGENTS.md) rule 3).
+
+## CI
+
+```mermaid
+flowchart LR
+  PR["Pull request"] --> Spec["spec job<br/>npm ci · check · test · mermaid"]
+  PR --> IOS["ios job (M1)<br/>swift test on macOS"]
+  PR --> Web["web job (M3)<br/>vitest · playwright"]
+  Spec & IOS & Web --> Conf["conformance job (M3)<br/>Swift plans = TS plans"]
+```
+
+Only the `spec` job exists in M0 (`.github/workflows/spec.yml`).
+
+## Status
+
+M0 checks **implemented**; the rest arrive with the code in M1–M4.

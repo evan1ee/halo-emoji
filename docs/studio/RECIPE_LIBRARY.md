@@ -1,0 +1,40 @@
+# Recipe Library
+
+## Purpose
+
+How recipes are organised: built-in presets shipped with Halo FX, recipes in this repository, and personal recipes
+created in the Studio.
+
+## Kinds of recipes
+
+| Kind | Where | Origin (`meta.origin`) | Mutable |
+|---|---|---|---|
+| Built-in presets | `HaloFXLibrary` / `@halo-fx/library` (from M1/M3) | `builtin` or `migrated` | No; new revision per release |
+| Examples | [`recipes/examples/`](../../recipes/examples) | `human` | Repo-reviewed |
+| Legacy sources | `recipes/legacy/` (M1: the 55 schema 1–3 recipes, unchanged) | — | No; migrator test inputs |
+| Personal | The user's device, synced by Halo | `human` or `ai` | Yes |
+
+Today (M0) only the three examples exist here. The 128 handwritten choreographies and 55 JSON recipes remain in Halo
+until M1 ([MIGRATION_PLAN](../integration/MIGRATION_PLAN.md#3-classification)).
+
+## Identity
+
+- `id`: `^[a-z0-9][a-z0-9_.-]{0,95}$`. Presets keep their legacy ids (`fireworks`, `heart_rain`). Personal recipes use
+  `user.<uuid>`, AI-generated ones `ai.<uuid>` and examples `example.<name>`
+  ([CONTRIBUTING](../../CONTRIBUTING.md#naming-conventions)), so they never collide with presets.
+- `meta.revision`: increases on every save. `meta.parent` records derivation (evolve, vary, fork).
+- Content address: SHA-256 of the JCS (RFC 8785) form, used for deduplication and the wire `recipeHash`.
+
+## Lookup order
+
+`play(id)` resolves registered recipes first, then presets. Registering an id that is a preset is rejected, so a preset
+cannot be shadowed by accident.
+
+## Metadata for browsing
+
+`meta.name`, `meta.summary`, `meta.category`, `meta.tags`, `meta.locale` and `quality.poster` (the Reduce Motion still, also
+used for thumbnails). The Halo catalog adds emoji and fallback sentences for messaging.
+
+## Status
+
+Examples **implemented** and validated in CI; presets and personal library **specified** (M1–M5).

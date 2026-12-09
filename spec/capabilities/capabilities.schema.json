@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "halo-fx:spec/capabilities/capabilities.schema.json",
+  "title": "Halo FX Capability Registry",
+  "description": "Machine-readable list of what Halo FX runtimes can play, per platform. The AI Authoring Service, the Studio and the validators read it; nothing may use a capability that is not listed. See docs/ai/CAPABILITY_REGISTRY.md.",
+  "type": "object",
+  "required": [
+    "format",
+    "registry",
+    "recipeSchema",
+    "platformStatus",
+    "limits",
+    "capabilities"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "halo-fx.capabilities"
+    },
+    "registry": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic revision; bumps whenever a capability or limit changes."
+    },
+    "recipeSchema": {
+      "type": "integer",
+      "minimum": 4
+    },
+    "status": {
+      "type": "string"
+    },
+    "platformStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe",
+        "engine",
+        "degraded",
+        "planned",
+        "unsupported"
+      ],
+      "properties": {
+        "recipe": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "degraded": {
+          "type": "string"
+        },
+        "planned": {
+          "type": "string"
+        },
+        "unsupported": {
+          "type": "string"
+        }
+      }
+    },
+    "limits": {
+      "type": "object"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "summary",
+          "platforms",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(\\.[a-zA-Z0-9-]+)+$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "platforms": {
+            "type": "object",
+            "required": [
+              "ios",
+              "web"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ios": {
+                "enum": [
+                  "recipe",
+                  "engine",
+                  "degraded",
+                  "planned",
+                  "unsupported"
+                ]
+              },
+              "web": {
+                "enum": [
+                  "recipe",
+                  "engine",
+                  "degraded",
+                  "planned",
+                  "unsupported"
+                ]
+              }
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
