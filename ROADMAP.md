@@ -41,7 +41,8 @@ first green macOS CI run, the plan-hash baseline, then the refactors in item 2. 
    ([MIGRATION_PLAN §3](docs/integration/MIGRATION_PLAN.md#3-classification)).
 3. Generate the Capability Registry from the Swift runtime. Retire `tools/spec-check/registry-bootstrap.py`.
 4. Move the conformance vectors (`experience_core_v1.json`) into `spec/conformance`.
-5. Halo depends on `HaloFX` (a local path first, then a tag).
+5. Halo depends on `HaloFX` (a local path first, then a tag). The local path is implemented on Halo branch
+   `feat/halo-fx-link`; the tag follows.
 
 Gate: every test that existed before the move passes on macOS CI. Plan hashes of all 183 effects are identical before
 and after the move (seed set fixed). All 183 move, including those that will be archived: the audit and the redesigns

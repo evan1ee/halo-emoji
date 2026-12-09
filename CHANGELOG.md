@@ -8,6 +8,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added — Milestone 1 (in progress)
 
+- `EffectCuePlayer` and `EffectCue` (`packages/ios/Sources/HaloFX/Engine/EffectCuePlayer.swift`): public, plays a timed
+  list of the engine's voices, named as in recipes, through its audio and haptics without a show. Halo's Lucky Wheel
+  used the internal engines directly while the engine lived in its module; this is the public surface it needs now.
+- Halo consumes `HaloFX` by local path (migration step 7), on Halo branch `feat/halo-fx-link`; its picker offers the
+  v1.0 catalogue only, and every earlier effect still plays when received. Run on an iPhone 16.
+
 - Fixed (v1.0 catalogue on iOS): the seven emblem springs were authored as physical stiffness and damping but the engine
   reads `stiffness` as angular frequency and `damping` as decay rate, so they rang at up to 70 rad/s; `author_v1.py`
   now converts (√(k − c²/4), c/2), giving the same motion the numbers describe. `plot_twist` borrowed its text profile
