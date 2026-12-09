@@ -27,10 +27,26 @@ repository layout, ADRs. Gate: `npm run check` passes in CI.
 
 Goal: Halo consumes the engine from this repository with no visible change.
 
-**In progress.** Item 1 is done (extracted with history from `7404580`, all 73 files byte-identical; root `Package.swift`
-with the single target `HaloFX`; macOS CI in `.github/workflows/ios.yml`, not yet run). Item 4 is done. Next: the
-first green macOS CI run, the plan-hash baseline, then the refactors in item 2. Freezing `Components/Effects` in Halo
-(migration step 1) is a change in the Halo repository and is still open.
+**Done in this repository (2026-12-10); two steps outside it remain.** Items 1–5 are implemented:
+- the extraction with history;
+- the refactors:
+  - the platform-independent core, built and tested on Linux in `core-linux.yml`;
+  - the seven-module split;
+  - D2 (`EffectLibrary`) and D5 (`HaloFXConfiguration`);
+- the generated registry;
+- the conformance vectors;
+- the `0.1.0` pin in Halo.
+
+Gate evidence, observed locally:
+- all 137 tests that moved from Halo pass on the iOS Simulator (iPhone 17, iOS 26, `xcodebuild` as `ios.yml` runs it),
+  with every golden plan identical;
+- the 6 portable tests pass on macOS and Linux.
+
+Not done here:
+- **A green hosted run of `ios.yml`.** GitHub has not assigned a `macos-26` runner to this repository, and both
+  attempts were cancelled unassigned; rerun it once a runner is available.
+- **Freezing `Components/Effects` in Halo (migration step 1).** This is a change in the Halo repository, to make once
+  Halo builds from a tag that carries the split.
 
 1. Move `HaloDesignSystem/Components/Effects/**`, `Resources/EffectRecipes.json` and the effect tests into
    `packages/ios` with history (`git filter-repo`), as the Swift package `HaloFX`
