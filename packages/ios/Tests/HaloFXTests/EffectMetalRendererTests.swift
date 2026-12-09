@@ -13,6 +13,7 @@ struct EffectMetalRendererTests {
     /// The Canvas renderer's drawing of the same plan, as premultiplied sRGB RGBA8.
     static func canvasPixels(_ plan: EffectFramePlan, width: Int, height: Int) throws -> [UInt8] {
         let view = Canvas { context, _ in
+            EffectSoftShape.draw(plan.below, in: context)
             var scene = context
             scene.translateBy(x: plan.offset.dx, y: plan.offset.dy)
             EffectSoftShape.draw(plan.back, in: scene)
@@ -60,7 +61,7 @@ struct EffectMetalRendererTests {
     func parity(effect: String, time: Double) throws {
         let gpu = try #require(EffectMetalRenderer.shared)
         let script = EffectScript(effect: effect, seed: 42, size: Self.size)
-        let plan = EffectFramePlan.build(script, at: time)
+        let plan = EffectFramePlan.build(script, at: time, size: Self.size)
         try #require(!(plan.back + plan.light).isEmpty, "\(effect) has soft fills at \(time)s")
         let width = Int(Self.size.width), height = Int(Self.size.height)
         let metal = try #require(gpu.renderPixels(plan, width: width, height: height, scale: 1))
@@ -70,19 +71,54 @@ struct EffectMetalRendererTests {
         #expect(far < 0.004, "\(effect) @\(time)s far pixels \(far)")
     }
 
+    @Test("Metal and Canvas draw the same smoke (plain and billow, both themes) and lens bokeh",
+          arguments: [("cozy_steam", 1.0, false), ("dino_stomp", 1.0, false), ("dino_stomp", 1.0, true),
+                      ("holiday_lights", 1.5, false), ("jar_of_hearts", 1.5, true)])
+    func smokeAndBokehParity(effect: String, time: Double, lightMode: Bool) throws {
+        let gpu = try #require(EffectMetalRenderer.shared)
+        let script = EffectScript(effect: effect, seed: 42, size: Self.size)
+        let plan = EffectFramePlan.build(script, at: time, size: Self.size, lightMode: lightMode)
+        let profiled = (plan.back + plan.light).filter { $0.fill.profile != nil }
+        try #require(!profiled.isEmpty, "\(effect) has smoke or bokeh at \(time)s")
+        let width = Int(Self.size.width), height = Int(Self.size.height)
+        let metal = try #require(gpu.renderPixels(plan, width: width, height: height, scale: 1))
+        let canvas = try Self.canvasPixels(plan, width: width, height: height)
+        let (mean, far) = Self.compare(metal, canvas)
+        #expect(mean < 1.0, "\(effect) @\(time)s mean error \(mean)")
+        #expect(far < 0.004, "\(effect) @\(time)s far pixels \(far)")
+    }
+
+    @Test("smoke-, bokeh- and spark-led effects stack to the single-Canvas frame in both themes",
+          arguments: ["cozy_steam", "dino_stomp", "holiday_lights", "rainy_window", "fireworks", "rose_petals"], [false, true])
+    func layeredSoft(effect: String, lightMode: Bool) throws {
+        let gpu = try #require(EffectMetalRenderer.shared)
+        let script = EffectScript(effect: effect, seed: 42, size: Self.size)
+        try #require(EffectFramePlan.coversSoftLayers(of: script), "\(effect) is covered")
+        let width = Int(Self.size.width), height = Int(Self.size.height)
+        for t in [script.duration * 0.3, script.duration * 0.6] {
+            let plan = EffectFramePlan.build(script, at: t, size: Self.size, lightMode: lightMode)
+            let metal = try #require(gpu.renderPixels(plan, width: width, height: height, scale: 1))
+            let above = try Self.canvasPart(script, at: t, part: .above, width: width, height: height, lightMode: lightMode)
+            let stacked = Self.over(above, metal)
+            let single = try Self.canvasPart(script, at: t, part: .all, width: width, height: height, lightMode: lightMode)
+            let (mean, far) = Self.compare(stacked, single)
+            #expect(mean < 1.0 && far < 0.004, "\(effect) \(lightMode ? "Light" : "Dark") @\(t)s stacked mean \(mean), far \(far)")
+        }
+    }
+
     @Test("a frame plan is a pure function of script and time, and counts what it leaves to Canvas")
     func plan() {
         let script = EffectScript(effect: "fireworks", seed: 42, size: Self.size)
-        let a = EffectFramePlan.build(script, at: 1), b = EffectFramePlan.build(script, at: 1)
+        let a = EffectFramePlan.build(script, at: 1, size: Self.size), b = EffectFramePlan.build(script, at: 1, size: Self.size)
         #expect(a.light == b.light && a.back == b.back && a.covered == b.covered)
         #expect(a.covered > 0)
-        #expect(EffectFramePlan.build(script, at: -1).covered == 0)
+        #expect(EffectFramePlan.build(script, at: -1, size: Self.size).covered == 0)
     }
 
     @Test("rendering returns every borrowed resource to the shared pools")
     func noLeaks() throws {
         let gpu = try #require(EffectMetalRenderer.shared)
-        let plan = EffectFramePlan.build(EffectScript(effect: "fireworks", seed: 1, size: Self.size), at: 1)
+        let plan = EffectFramePlan.build(EffectScript(effect: "fireworks", seed: 1, size: Self.size), at: 1, size: Self.size)
         for _ in 0..<20 { _ = gpu.renderPixels(plan, width: 195, height: 422, scale: 0.5) }
         #expect(gpu.gpu.buffers.outstanding == 0 && gpu.gpu.textures.outstanding == 0)
     }
@@ -93,7 +129,7 @@ struct EffectMetalRendererTests {
     func coverage() {
         for id in ["fireworks", "star_shower"] {
             let script = EffectScript(effect: id, seed: 7, size: Self.size)
-            let busiest = stride(from: 0.0, through: script.duration, by: 0.1).map { EffectFramePlan.build(script, at: $0) }
+            let busiest = stride(from: 0.0, through: script.duration, by: 0.1).map { EffectFramePlan.build(script, at: $0, size: Self.size) }
                 .max { $0.covered + $0.uncovered < $1.covered + $1.uncovered }
             let share = busiest.map { Double($0.covered) / Double(max(1, $0.covered + $0.uncovered)) } ?? 0
             #expect(share >= 0.9, "\(id) soft-fill share \(share)")
@@ -103,9 +139,10 @@ struct EffectMetalRendererTests {
     // MARK: On screen (plan step 3)
 
     /// A Canvas part as premultiplied sRGB RGBA8.
-    static func canvasPart(_ script: EffectScript, at time: Double, part: EffectRenderer.Part, width: Int, height: Int) throws -> [UInt8] {
+    static func canvasPart(_ script: EffectScript, at time: Double, part: EffectRenderer.Part, width: Int, height: Int,
+                           lightMode: Bool = false) throws -> [UInt8] {
         let view = Canvas { context, size in
-            EffectRenderer.draw(script, at: time, in: &context, size: size, part: part)
+            EffectRenderer.draw(script, at: time, in: &context, size: size, lightMode: lightMode, part: part)
         }
         .frame(width: CGFloat(width), height: CGFloat(height))
         let renderer = ImageRenderer(content: view)
@@ -134,7 +171,7 @@ struct EffectMetalRendererTests {
         return out
     }
 
-    @Test("Canvas below, the Metal layer and Canvas above stack to the single-Canvas frame")
+    @Test("the Metal layer under Canvas above stacks to the single-Canvas frame, colour and alpha")
     func layered() throws {
         let gpu = try #require(EffectMetalRenderer.shared)
         let candidates = EffectRegistry.ids.map { EffectScript(effect: $0, seed: 42, size: Self.size) }
@@ -143,11 +180,9 @@ struct EffectMetalRendererTests {
         let width = Int(Self.size.width), height = Int(Self.size.height)
         for script in candidates.prefix(3) {
             let t = script.duration * 0.35
-            let below = try Self.canvasPart(script, at: t, part: .below, width: width, height: height)
-            let metal = try #require(gpu.renderPixels(EffectFramePlan.build(script, at: t), width: width, height: height, scale: 1,
-                                                       compositing: .overlay))
+            let metal = try #require(gpu.renderPixels(EffectFramePlan.build(script, at: t, size: Self.size), width: width, height: height, scale: 1))
             let above = try Self.canvasPart(script, at: t, part: .above, width: width, height: height)
-            let stacked = Self.over(above, Self.over(metal, below))
+            let stacked = Self.over(above, metal)
             let single = try Self.canvasPart(script, at: t, part: .all, width: width, height: height)
             let (mean, far) = Self.compare(stacked, single)
             #expect(mean < 1.0 && far < 0.004, "stacked frame mean \(mean), far \(far)")
@@ -163,7 +198,7 @@ struct EffectMetalRendererTests {
         let below = try Self.canvasPart(small, at: 1, part: .below, width: width, height: height)
         let above = try Self.canvasPart(small, at: 1, part: .above, width: width, height: height)
         #expect(all != below && all != above, "neither part alone is the whole frame")
-        #expect(!EffectFramePlan.build(script, at: 1).light.isEmpty)
+        #expect(!EffectFramePlan.build(script, at: 1, size: Self.size).light.isEmpty)
     }
 
     @Test("the frame gate skips a frame instead of queueing a fourth")

@@ -4,7 +4,9 @@ import Metal
 
 /// The Metal rasteriser for soft fills ([GPU Implementation Plan](docs/effects/gpu/HALO_GPU_IMPLEMENTATION_PLAN.md) step 4):
 /// draws an `EffectFramePlan` as one instanced draw per layer, each shape a quad whose fragment shader evaluates the shape's
-/// signed distance: glows with normal blending, then the light layer additively (`plusLighter`, saturating).
+/// signed distance: the backdrop, screen flashes, glows, smoke and bokeh with normal blending, then the light layer
+/// additively in colour and alpha (`plusLighter`, saturating). The texture is the bottom of the frame exactly as
+/// `EffectRenderer` draws it, so the layer composites over the content behind like the Canvas would.
 ///
 /// The shader is compiled from source at runtime by the OS's Metal compiler (`makeLibrary(source:)`), so this path needs no
 /// offline Metal Toolchain. It borrows the shared device, queue, buffers and textures from `EffectGPU` and owns nothing else.
@@ -18,18 +20,7 @@ final class EffectMetalRenderer: @unchecked Sendable {
     let gpu: EffectGPU
     private let over: any MTLRenderPipelineState
     private let additive: any MTLRenderPipelineState
-    private let additiveOverlay: any MTLRenderPipelineState
     static let pixelFormat = MTLPixelFormat.bgra8Unorm
-
-    /// How the light layer's added light is stored.
-    enum Compositing {
-        /// Added light also adds alpha, as `plusLighter` does on a transparent canvas (offscreen parity).
-        case standalone
-        /// Added light leaves alpha alone, so a layer composited normally (premultiplied source-over) onto the content
-        /// below adds that light to it exactly: out = light + glow + (1 − glowα) × below, which is what `plusLighter` over
-        /// the Canvas's own content gives.
-        case overlay
-    }
 
     /// The GPU layout of one shape: 64 bytes (two float4 at 16-byte alignment), matching `Shape` in `source`.
     struct Instance {
@@ -49,7 +40,7 @@ final class EffectMetalRenderer: @unchecked Sendable {
         guard let library = try? gpu.device.makeLibrary(source: Self.source, options: nil),
               let vertex = library.makeFunction(name: "haloSoftVertex"),
               let fragment = library.makeFunction(name: "haloSoftFragment") else { return nil }
-        func pipeline(additive: Bool, keepAlpha: Bool = false) -> (any MTLRenderPipelineState)? {
+        func pipeline(additive: Bool) -> (any MTLRenderPipelineState)? {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.vertexFunction = vertex
             descriptor.fragmentFunction = fragment
@@ -59,16 +50,14 @@ final class EffectMetalRenderer: @unchecked Sendable {
             attachment?.rgbBlendOperation = .add
             attachment?.alphaBlendOperation = .add
             attachment?.sourceRGBBlendFactor = .one
-            attachment?.sourceAlphaBlendFactor = keepAlpha ? .zero : .one
+            attachment?.sourceAlphaBlendFactor = .one
             attachment?.destinationRGBBlendFactor = additive ? .one : .oneMinusSourceAlpha
             attachment?.destinationAlphaBlendFactor = additive ? .one : .oneMinusSourceAlpha
             return try? gpu.device.makeRenderPipelineState(descriptor: descriptor)
         }
-        guard let over = pipeline(additive: false), let additive = pipeline(additive: true),
-              let additiveOverlay = pipeline(additive: true, keepAlpha: true) else { return nil }
+        guard let over = pipeline(additive: false), let additive = pipeline(additive: true) else { return nil }
         self.over = over
         self.additive = additive
-        self.additiveOverlay = additiveOverlay
     }
 
     /// Straight (non-premultiplied) sRGB-encoded components; the shader premultiplies after interpolating, as Core Graphics
@@ -88,13 +77,28 @@ final class EffectMetalRenderer: @unchecked Sendable {
             case let .radial(inner, mid):
                 return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 1,
                                 inner: components(inner), mid: components(mid))
+            case let .night(stop):
+                // Fixed stops: `inner` carries the colour and the first alpha, `mid` the other three and the start radius.
+                var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
+                let a = Double(c.w) * stop.alpha
+                c.w = Float(a * 0.92)
+                return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 3,
+                                inner: c, mid: SIMD4(Float(a * 0.64), Float(a * 0.22), Float(a * 0.08), 0.08))
+            case let .soft(stop, _), let .lens(stop):
+                // One colour, alpha through two movable stops: `inner` carries the colour and centre alpha, `mid` the stops.
+                let p = shape.fill.profile ?? (0, 0.5, 0, 0.5, 0)
+                var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
+                let opacity = Double(c.w)
+                c.w = Float(p.alpha * opacity)
+                return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 2,
+                                inner: c, mid: SIMD4(Float(p.at1), Float(p.alpha1 * opacity), Float(p.at2), Float(p.alpha2 * opacity)))
             }
         }
     }
 
     /// Encodes `plan` into `target` (cleared to transparent first). Returns the borrowed buffers, to recycle when the command
     /// buffer completes.
-    func encode(_ plan: EffectFramePlan, scale: Double, into target: any MTLTexture, compositing: Compositing = .standalone,
+    func encode(_ plan: EffectFramePlan, scale: Double, into target: any MTLTexture,
                 commandBuffer: any MTLCommandBuffer) -> [any MTLBuffer] {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = target
@@ -105,9 +109,9 @@ final class EffectMetalRenderer: @unchecked Sendable {
         var viewport = SIMD2<Float>(Float(target.width), Float(target.height))
         encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.stride, index: 1)
         var borrowed: [any MTLBuffer] = []
-        let light = compositing == .overlay ? additiveOverlay : additive
-        for (shapes, pipeline) in [(plan.back, over), (plan.light, light)] where !shapes.isEmpty {
-            let items = Self.instances(shapes, offset: plan.offset, scale: scale)
+        for (shapes, pipeline, shaken) in [(plan.below, over, false), (plan.back, over, true), (plan.light, additive, true)]
+            where !shapes.isEmpty {
+            let items = Self.instances(shapes, offset: shaken ? plan.offset : .zero, scale: scale)
             let length = items.count * MemoryLayout<Instance>.stride
             guard let buffer = gpu.buffer(length: length) else { continue }
             items.withUnsafeBytes { bytes in
@@ -125,13 +129,12 @@ final class EffectMetalRenderer: @unchecked Sendable {
 
     /// Renders `plan` offscreen and reads the pixels back (premultiplied RGBA8, row-major). For tests and parity tooling; the
     /// on-screen path encodes into a drawable instead.
-    func renderPixels(_ plan: EffectFramePlan, width: Int, height: Int, scale: Double,
-                      compositing: Compositing = .standalone) -> [UInt8]? {
+    func renderPixels(_ plan: EffectFramePlan, width: Int, height: Int, scale: Double) -> [UInt8]? {
         guard let target = gpu.texture(width: width, height: height, format: Self.pixelFormat, usage: [.renderTarget, .shaderRead]),
               let readback = gpu.device.makeBuffer(length: width * height * 4, options: .storageModeShared),
               let commandBuffer = gpu.queue.makeCommandBuffer() else { return nil }
         defer { gpu.recycle(target) }
-        let borrowed = encode(plan, scale: scale, into: target, compositing: compositing, commandBuffer: commandBuffer)
+        let borrowed = encode(plan, scale: scale, into: target, commandBuffer: commandBuffer)
         guard let blit = commandBuffer.makeBlitCommandEncoder() else { return nil }
         blit.copy(from: target, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
                   sourceSize: MTLSize(width: width, height: height, depth: 1), to: readback, destinationOffset: 0,
@@ -175,7 +178,22 @@ final class EffectMetalRenderer: @unchecked Sendable {
         float d = length(in.pixel - (s.from + ab * h));
         float coverage = clamp(s.radius - d + 0.5, 0.0, 1.0);
         float4 c;
-        if (s.radial > 0.5) {
+        if (s.radial > 2.5) {
+            // Night backdrop: from mid.w of the radius out, inner.a, mid.x at 55%, mid.y at 88%, mid.z at the rim and beyond.
+            float r0 = s.radius * s.mid.w;
+            float t = clamp((d - r0) / max(s.radius - r0, 1e-4), 0.0, 1.0);
+            float a = t < 0.55 ? mix(s.inner.a, s.mid.x, t / 0.55)
+                    : t < 0.88 ? mix(s.mid.x, s.mid.y, (t - 0.55) / 0.33)
+                    : mix(s.mid.y, s.mid.z, (t - 0.88) / 0.12);
+            c = float4(s.inner.rgb, a);
+        } else if (s.radial > 1.5) {
+            // Profile: alpha inner.a at the centre, mid.y at mid.x, mid.w at mid.z, 0 at the rim.
+            float t = clamp(d / max(s.radius, 1e-4), 0.0, 1.0);
+            float a = t < s.mid.x ? mix(s.inner.a, s.mid.y, t / max(s.mid.x, 1e-4))
+                    : t < s.mid.z ? mix(s.mid.y, s.mid.w, (t - s.mid.x) / max(s.mid.z - s.mid.x, 1e-4))
+                    : mix(s.mid.w, 0.0, (t - s.mid.z) / max(1.0 - s.mid.z, 1e-4));
+            c = float4(s.inner.rgb, a);
+        } else if (s.radial > 0.5) {
             float t = d / max(s.radius, 1e-4);
             float4 outer = float4(s.mid.rgb, 0);
             c = t < 0.5 ? mix(s.inner, s.mid, t * 2) : mix(s.mid, outer, clamp(t * 2 - 1, 0.0, 1.0));

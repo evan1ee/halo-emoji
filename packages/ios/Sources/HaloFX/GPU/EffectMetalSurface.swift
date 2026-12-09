@@ -74,7 +74,7 @@ final class EffectMetalSurfaceView: UIView {
             gate.end()
             return
         }
-        let borrowed = renderer.encode(plan, scale: metalLayer.contentsScale, into: drawable.texture, compositing: .overlay,
+        let borrowed = renderer.encode(plan, scale: metalLayer.contentsScale, into: drawable.texture,
                                        commandBuffer: commandBuffer)
         commandBuffer.present(drawable)
         let gpu = renderer.gpu

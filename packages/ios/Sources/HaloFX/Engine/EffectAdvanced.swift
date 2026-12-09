@@ -169,12 +169,19 @@ enum EffectAdvanced {
     /// solid-body vortex — the curl of ψ = r² — so the roll adds no net expansion). Density falls off as (1-p)^1.3.
     static func drawBillowSmoke(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint,
                                 lightMode: Bool, in context: GraphicsContext) {
+        EffectSoftShape.draw(billowLobes(particle, age: age, progress: progress, center: center, lightMode: lightMode), in: context)
+    }
+
+    /// The lobes of `drawBillowSmoke`, as soft shapes both renderers draw.
+    static func billowLobes(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint,
+                            lightMode: Bool) -> [EffectSoftShape] {
         let radius = particle.size * (0.45 + 1.15 * sqrt(progress))
         // Five overlapping lobes sum to roughly the original three-disc puff's peak opacity, not double it.
         let density = (lightMode ? 0.15 : 0.13) * pow(1 - progress, 1.3) * min(1, age / 0.12)
-        guard radius > 0.5, density > 0.003 else { return }
+        guard radius > 0.5, density > 0.003 else { return [] }
         let tone = smokeTone(particle.color, lightMode: lightMode)
         let roll = 0.55 * age + particle.phase
+        var lobes: [EffectSoftShape] = []
         for i in 0..<5 {
             let index = Double(i)
             let a = roll + index * 2.39996 + particle.phase * 1.7
@@ -186,8 +193,10 @@ enum EffectAdvanced {
             lx += sin(age * 0.9 + index + particle.phase) * radius * 0.06
             let r = radius * (0.5 + 0.32 * hash01(index + 7, particle.phase)) * (upper ? 1 + 0.18 * progress : 1)
             let la = density * (i == 0 ? 0.95 : 0.62)
-            softDisc(CGPoint(x: lx, y: ly), radius: r, color: tone, alpha: la, mid: 0.5, in: context)
+            guard r > 0.01, la > 0.0005 else { continue }
+            lobes.append(.disc(CGPoint(x: lx, y: ly), r, .soft(.init(color: tone, alpha: la), billow: true)))
         }
+        return lobes
     }
 
     /// Flip-angle material shading for confetti. Paper: Lambert-like diffuse. Foil: diffuse plus a narrow specular glint.

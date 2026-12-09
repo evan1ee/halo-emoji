@@ -26,7 +26,7 @@ enum EffectRenderer {
     static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext,
                      size: CGSize, lightMode: Bool = false, part: Part = .all) {
         let screen = Path(CGRect(origin: .zero, size: size))
-        if part != .above { drawBelow(script, at: time, in: &context, size: size, screen: screen, lightMode: lightMode) }
+        if part != .above { drawBelow(script, at: time, in: &context, size: size, lightMode: lightMode) }
         if part == .below { return }
         var scene = context
         let shake = shakeOffset(script, at: time)
@@ -50,40 +50,8 @@ enum EffectRenderer {
 
     /// The backdrop and screen flashes: under everything, never shaken.
     private static func drawBelow(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext, size: CGSize,
-                                  screen: Path, lightMode: Bool) {
-        if script.backdrop > 0, script.duration > 0 {
-            let bAge = time - script.backdropDelay
-            if bAge > 0 {
-                let fadeIn = min(1, bAge / max(0.05, script.backdropFadeIn))
-                let holdEnd = script.backdropHoldEnd ?? script.duration
-                let fadeOut = min(1, max(0, holdEnd - time) / 0.6)
-                let strength = script.backdrop * min(fadeIn, fadeOut)
-                if strength > 0.002 {
-                    if lightMode {
-                        // Soft radial night window in Light Mode preserves glow contrast without darkening outer chat chrome.
-                        let center = CGPoint(x: size.width * 0.5, y: size.height * 0.42)
-                        let radius = hypot(size.width, size.height) * 0.62
-                        context.fill(screen, with: .radialGradient(
-                            Gradient(stops: [
-                                .init(color: script.backdropColor.opacity(strength * 0.92), location: 0.0),
-                                .init(color: script.backdropColor.opacity(strength * 0.64), location: 0.55),
-                                .init(color: script.backdropColor.opacity(strength * 0.22), location: 0.88),
-                                .init(color: script.backdropColor.opacity(strength * 0.08), location: 1.0),
-                            ]),
-                            center: center, startRadius: radius * 0.08, endRadius: radius
-                        ))
-                    } else {
-                        context.fill(screen, with: .color(script.backdropColor.opacity(strength)))
-                    }
-                }
-            }
-        }
-        for flash in script.flashes {
-            let age = time - flash.time
-            guard age >= 0, age < flash.life else { continue }
-            let strength = flash.strength * (1 - age / flash.life)
-            context.fill(screen, with: .color(flash.color.opacity(strength)))
-        }
+                                  lightMode: Bool) {
+        EffectSoftShape.draw(EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode), in: context)
     }
 
     /// The front layer, vignettes and the message, shaken with the scene.
@@ -184,21 +152,7 @@ enum EffectRenderer {
 
     private static func drawSmokePuff(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint, in context: GraphicsContext) {
         // Soft volumetric multi-lobe smoke/mist puff shared across back and front layers.
-        let radius = particle.size * (0.42 + 1.18 * progress)
-        let alpha = 0.28 * (1 - progress) * min(1, age / 0.1)
-        guard radius > 0.01, alpha > 0.001 else { return }
-        let drift = radius * 0.24
-        let a = particle.phase + age * 0.6
-        let lobes = [
-            center,
-            CGPoint(x: center.x + cos(a) * drift, y: center.y + sin(a) * drift * 0.7),
-            CGPoint(x: center.x - cos(a + 1.1) * drift * 0.85, y: center.y - sin(a + 1.1) * drift * 0.6),
-        ]
-        for (idx, lobe) in lobes.enumerated() {
-            let r = radius * (idx == 0 ? 1.0 : 0.76)
-            let la = alpha * (idx == 0 ? 0.75 : 0.45)
-            EffectAdvanced.softDisc(lobe, radius: r, color: particle.color, alpha: la, mid: nil, in: context)
-        }
+        EffectSoftShape.draw(EffectSoftShape.smoke(particle, age: age, progress: progress, center: center, lightMode: false), in: context)
     }
 
     // MARK: Light
@@ -1300,20 +1254,7 @@ enum EffectRenderer {
     /// Genuine soft photographic out-of-focus lens bokeh (center-weighted radial defocus, zero soap-bubble rim).
     private static func drawBokeh(_ particle: EffectScript.Particle, age: Double, progress: Double,
                                   center: CGPoint, in context: GraphicsContext) {
-        let shimmer = particle.twinkle ? (0.78 + 0.22 * sin(age * 4.5 + particle.phase)) : 1.0
-        let alpha = 0.26 * pow(sin(progress * .pi), 0.7) * shimmer
-        guard alpha > 0.004 else { return }
-        let r = particle.size * (0.97 + 0.03 * sin(age * 2.2 + particle.phase))
-        let disc = circle(center, r)
-        context.fill(disc, with: .radialGradient(
-            Gradient(stops: [
-                .init(color: particle.color.opacity(alpha * 0.65), location: 0.0),
-                .init(color: particle.color.opacity(alpha * 0.50), location: 0.58),
-                .init(color: particle.color.opacity(alpha * 0.16), location: 0.84),
-                .init(color: particle.color.opacity(0), location: 1.0),
-            ]),
-            center: center, startRadius: 0, endRadius: r
-        ))
+        EffectSoftShape.draw(EffectSoftShape.bokeh(particle, age: age, progress: progress, center: center), in: context)
     }
 
     /// Crisp 8-bit glowing pixel cube (`trail: 0`) or upward XP chevron (`trail: 1`).

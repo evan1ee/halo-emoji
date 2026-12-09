@@ -14,6 +14,24 @@ struct EffectSoftShape: Sendable, Equatable {
         case solid(Stop)
         /// Stops at 0, ½ and 1 of the radius: `inner`, `mid`, then `mid`'s colour fully transparent.
         case radial(inner: Stop, mid: Stop)
+        /// A soft disc through `EffectAdvanced.softDisc`'s sprite: alpha falls linearly to the rim, or (`billow`) to half at
+        /// 55% of the radius and then to the rim. Discs only.
+        case soft(Stop, billow: Bool)
+        /// A lens bokeh disc: 65% of the alpha at the centre, 50% at 58%, 16% at 84%, clear at the rim. Discs only.
+        case lens(Stop)
+        /// The Light Mode backdrop, a soft night window: from 8% of the radius out, 92%, 64% (at 55%), 22% (at 88%) and 8%
+        /// (at the rim) of the alpha. Discs only; the disc is sized to cover the screen.
+        case night(Stop)
+
+        /// One colour whose alpha falls through `alpha` at the centre, (`at1`, `alpha1`), (`at2`, `alpha2`) to 0 at the rim:
+        /// how the Metal renderer evaluates `soft` and `lens`. Nil for the other fills.
+        var profile: (alpha: Double, at1: Double, alpha1: Double, at2: Double, alpha2: Double)? {
+            switch self {
+            case let .soft(stop, billow): (stop.alpha, billow ? 0.55 : 0.5, stop.alpha * 0.5, billow ? 0.55 : 0.5, stop.alpha * 0.5)
+            case let .lens(stop): (stop.alpha * 0.65, 0.58, stop.alpha * 0.5, 0.84, stop.alpha * 0.16)
+            case .solid, .radial, .night: nil
+            }
+        }
     }
 
     /// The segment's ends; a disc has `from == to`.
@@ -46,6 +64,29 @@ struct EffectSoftShape: Sendable, Equatable {
                 let gradient = Gradient(colors: [inner.color.opacity(inner.alpha), mid.color.opacity(mid.alpha), mid.color.opacity(0)])
                 context.fill(circle(shape.from, shape.radius),
                              with: .radialGradient(gradient, center: shape.from, startRadius: 0, endRadius: shape.radius))
+            case let .soft(stop, billow):
+                EffectAdvanced.softDisc(shape.from, radius: shape.radius, color: stop.color, alpha: stop.alpha, mid: billow ? 0.5 : nil,
+                                        in: context)
+            case let .night(stop):
+                let a = stop.alpha
+                context.fill(circle(shape.from, shape.radius), with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: stop.color.opacity(a * 0.92), location: 0.0),
+                        .init(color: stop.color.opacity(a * 0.64), location: 0.55),
+                        .init(color: stop.color.opacity(a * 0.22), location: 0.88),
+                        .init(color: stop.color.opacity(a * 0.08), location: 1.0),
+                    ]),
+                    center: shape.from, startRadius: shape.radius * 0.08, endRadius: shape.radius))
+            case let .lens(stop):
+                let a = stop.alpha
+                context.fill(circle(shape.from, shape.radius), with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: stop.color.opacity(a * 0.65), location: 0.0),
+                        .init(color: stop.color.opacity(a * 0.50), location: 0.58),
+                        .init(color: stop.color.opacity(a * 0.16), location: 0.84),
+                        .init(color: stop.color.opacity(0), location: 1.0),
+                    ]),
+                    center: shape.from, startRadius: 0, endRadius: shape.radius))
             }
         }
     }
@@ -63,6 +104,73 @@ struct EffectSoftShape: Sendable, Equatable {
         guard radius > 0.01, alpha > 0.001 else { return [] }
         return [.disc(center, radius, .radial(inner: Stop(color: particle.color, alpha: alpha),
                                               mid: Stop(color: particle.color, alpha: alpha * 0.35)))]
+    }
+
+    /// The backdrop and screen flashes of `script` at `time` on a `size` screen: under everything, never shaken. Each is a
+    /// disc that covers the whole screen, so filling it fills the screen.
+    static func below(_ script: EffectScript, at time: Double, size: CGSize, lightMode: Bool) -> [Self] {
+        var shapes: [Self] = []
+        let middle = CGPoint(x: size.width / 2, y: size.height / 2)
+        // Past the corners by a margin, so the disc's antialiased rim never reaches the screen.
+        let covering = hypot(size.width, size.height) / 2 + 4
+        if script.backdrop > 0, script.duration > 0 {
+            let bAge = time - script.backdropDelay
+            if bAge > 0 {
+                let fadeIn = min(1, bAge / max(0.05, script.backdropFadeIn))
+                let holdEnd = script.backdropHoldEnd ?? script.duration
+                let fadeOut = min(1, max(0, holdEnd - time) / 0.6)
+                let strength = script.backdrop * min(fadeIn, fadeOut)
+                if strength > 0.002 {
+                    let stop = Stop(color: script.backdropColor, alpha: strength)
+                    if lightMode {
+                        // Soft radial night window in Light Mode preserves glow contrast without darkening outer chat chrome.
+                        // Its radius already reaches past every corner from this centre.
+                        shapes.append(.disc(CGPoint(x: size.width * 0.5, y: size.height * 0.42), hypot(size.width, size.height) * 0.62,
+                                            .night(stop)))
+                    } else {
+                        shapes.append(.disc(middle, covering, .solid(stop)))
+                    }
+                }
+            }
+        }
+        for flash in script.flashes {
+            let age = time - flash.time
+            guard age >= 0, age < flash.life else { continue }
+            shapes.append(.disc(middle, covering, .solid(Stop(color: flash.color, alpha: flash.strength * (1 - age / flash.life)))))
+        }
+        return shapes
+    }
+
+    /// A smoke puff: three drifting lobes, or (`billow` material) five rolling ones in a theme-aware tone.
+    static func smoke(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint, lightMode: Bool) -> [Self] {
+        if particle.material == .billow {
+            return EffectAdvanced.billowLobes(particle, age: age, progress: progress, center: center, lightMode: lightMode)
+        }
+        let radius = particle.size * (0.42 + 1.18 * progress)
+        let alpha = 0.28 * (1 - progress) * min(1, age / 0.1)
+        guard radius > 0.01, alpha > 0.001 else { return [] }
+        let drift = radius * 0.24
+        let a = particle.phase + age * 0.6
+        let lobes = [
+            center,
+            CGPoint(x: center.x + cos(a) * drift, y: center.y + sin(a) * drift * 0.7),
+            CGPoint(x: center.x - cos(a + 1.1) * drift * 0.85, y: center.y - sin(a + 1.1) * drift * 0.6),
+        ]
+        return lobes.enumerated().compactMap { idx, lobe in
+            let r = radius * (idx == 0 ? 1.0 : 0.76), la = alpha * (idx == 0 ? 0.75 : 0.45)
+            // softDisc draws nothing this faint or small; neither does the plan.
+            guard r > 0.01, la > 0.0005 else { return nil }
+            return .disc(lobe, r, .soft(Stop(color: particle.color, alpha: la), billow: false))
+        }
+    }
+
+    /// Photographic out-of-focus lens bokeh: centre-weighted, no rim.
+    static func bokeh(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint) -> [Self] {
+        let shimmer = particle.twinkle ? (0.78 + 0.22 * sin(age * 4.5 + particle.phase)) : 1.0
+        let alpha = 0.26 * pow(sin(progress * .pi), 0.7) * shimmer
+        guard alpha > 0.004 else { return [] }
+        let r = particle.size * (0.97 + 0.03 * sin(age * 2.2 + particle.phase))
+        return [.disc(center, r, .lens(Stop(color: particle.color, alpha: alpha)))]
     }
 
     /// A light-layer burst flash.
@@ -121,7 +229,9 @@ struct EffectSoftShape: Sendable, Equatable {
 /// One frame's soft fills, in draw order, for the Metal renderer, and how much of the frame they cover. A frame is a pure
 /// function of the script and show time, the same one `EffectRenderer.draw` evaluates.
 struct EffectFramePlan: Sendable {
-    /// Back-layer glows (normal blending), then the light layer (added light).
+    /// The backdrop and screen flashes (unshaken), back-layer glows, smoke and bokeh (normal blending), then the light layer
+    /// (added light, alpha included, as `plusLighter` adds it).
+    var below: [EffectSoftShape] = []
     var back: [EffectSoftShape] = []
     var light: [EffectSoftShape] = []
     /// The scene's shake offset at this time.
@@ -135,22 +245,32 @@ struct EffectFramePlan: Sendable {
     /// back-to-front order of `EffectRenderer.draw`. False when the script has no soft fills at all (no layer to add).
     static func coversSoftLayers(of script: EffectScript) -> Bool {
         guard !(script.back.isEmpty && script.light.isEmpty) else { return false }  // nothing for the GPU to draw
-        return script.back.allSatisfy { $0.kind == .glow } && script.light.allSatisfy { [.spark, .comet, .flash].contains($0.kind) }
+        return script.back.allSatisfy { backKinds.contains($0.kind) } && script.light.allSatisfy { lightKinds.contains($0.kind) }
     }
 
-    static func build(_ script: EffectScript, at time: TimeInterval) -> Self {
+    /// The kinds the plan draws, per layer.
+    static let backKinds: Set<EffectScript.Particle.Kind> = [.glow, .smoke, .bokeh]
+    static let lightKinds: Set<EffectScript.Particle.Kind> = [.spark, .comet, .flash, .bokeh]
+
+    /// `lightMode` must match the Canvas renderer's: the backdrop and billow smoke take their look from the theme.
+    static func build(_ script: EffectScript, at time: TimeInterval, size: CGSize, lightMode: Bool = false) -> Self {
         var plan = Self()
+        plan.below = EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode)
         plan.offset = EffectRenderer.shakeOffset(script, at: time)
         for (index, raw) in script.back.enumerated() {
             let particle = EffectRenderer.organic(raw, index: index, at: time, variation: script.variation)
             let age = time - particle.delay
             guard age >= 0, age <= particle.life else { continue }
-            if particle.kind == .glow {
-                plan.back += EffectSoftShape.glow(particle, progress: age / particle.life, center: particle.position(at: age))
-                plan.covered += 1
-            } else {
+            let progress = age / particle.life, center = particle.position(at: age)
+            switch particle.kind {
+            case .glow: plan.back += EffectSoftShape.glow(particle, progress: progress, center: center)
+            case .smoke: plan.back += EffectSoftShape.smoke(particle, age: age, progress: progress, center: center, lightMode: lightMode)
+            case .bokeh: plan.back += EffectSoftShape.bokeh(particle, age: age, progress: progress, center: center)
+            default:
                 plan.uncovered += 1
+                continue
             }
+            plan.covered += 1
         }
         for (index, raw) in script.light.enumerated() {
             let particle = EffectRenderer.organic(raw, index: 10_000 + index, at: time, variation: script.variation)
@@ -164,6 +284,9 @@ struct EffectFramePlan: Sendable {
                 plan.covered += 1
             case .flash:
                 plan.light += EffectSoftShape.flash(particle, progress: progress, center: head)
+                plan.covered += 1
+            case .bokeh:
+                plan.light += EffectSoftShape.bokeh(particle, age: age, progress: progress, center: head)
                 plan.covered += 1
             default:
                 plan.uncovered += 1

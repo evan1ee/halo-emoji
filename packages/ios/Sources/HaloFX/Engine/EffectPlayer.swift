@@ -144,7 +144,8 @@ public struct EffectPlayer: View {
     }
 
     /// The full picture at script time `t`: one Canvas, or, when the Metal renderer is on and draws every glow and light
-    /// particle of this script, Canvas below, the Metal layer, and Canvas above (same back-to-front order).
+    /// particle of this script, the Metal layer (backdrop, screen flashes, back and light layers) under a Canvas with the
+    /// rest (same back-to-front order).
     @ViewBuilder
     private func picture(_ script: EffectScript, at t: Double, showTime: Double) -> some View {
         let light = colorScheme == .light
@@ -152,10 +153,9 @@ public struct EffectPlayer: View {
         #if canImport(UIKit) && canImport(Metal)
         if EffectMetalRenderer.onScreenEnabled, EffectMetalRenderer.shared != nil, EffectFramePlan.coversSoftLayers(of: script) {
             ZStack {
-                Canvas(rendersAsynchronously: true) { context, size in
-                    EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .below)
+                GeometryReader { proxy in
+                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light))
                 }
-                EffectMetalSurface(plan: .build(script, at: t))
                 Canvas(rendersAsynchronously: true) { context, size in
                     EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .above)
                     for response in responses {
