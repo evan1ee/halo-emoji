@@ -97,14 +97,7 @@ public struct EffectPlayer: View {
                             // Script time: the show's clock through its timeline's remap (identity unless remapped).
                             let t = show.script.timeline.scriptTime(at: showTime)
                             EffectPassLayer(passes: show.script.passes, time: t, size: show.size) {
-                                Canvas(rendersAsynchronously: true) { context, size in
-                                    let light = colorScheme == .light
-                                    EffectRenderer.draw(show.script, at: t, in: &context, size: size, lightMode: light)
-                                    for response in session.responses {
-                                        EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size,
-                                                            lightMode: light)
-                                    }
-                                }
+                                picture(show.script, at: t, showTime: showTime)
                             }
                         case .reduced:
                             Canvas(rendersAsynchronously: true) { context, size in
@@ -148,6 +141,44 @@ public struct EffectPlayer: View {
             .onDisappear { finishOnce() }
             .allowsHitTesting(accepting)
             .accessibilityHidden(true)
+    }
+
+    /// The full picture at script time `t`: one Canvas, or, when the Metal renderer is on and draws every glow and light
+    /// particle of this script, Canvas below, the Metal layer, and Canvas above (same back-to-front order).
+    @ViewBuilder
+    private func picture(_ script: EffectScript, at t: Double, showTime: Double) -> some View {
+        let light = colorScheme == .light
+        let responses = session.responses
+        #if canImport(UIKit) && canImport(Metal)
+        if EffectMetalRenderer.onScreenEnabled, EffectMetalRenderer.shared != nil, EffectFramePlan.coversSoftLayers(of: script) {
+            ZStack {
+                Canvas(rendersAsynchronously: true) { context, size in
+                    EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .below)
+                }
+                EffectMetalSurface(plan: .build(script, at: t))
+                Canvas(rendersAsynchronously: true) { context, size in
+                    EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .above)
+                    for response in responses {
+                        EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: light)
+                    }
+                }
+            }
+        } else {
+            canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses)
+        }
+        #else
+        canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses)
+        #endif
+    }
+
+    private func canvasPicture(_ script: EffectScript, at t: Double, showTime: Double, lightMode: Bool,
+                               responses: [EffectInteraction.Response]) -> some View {
+        Canvas(rendersAsynchronously: true) { context, size in
+            EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: lightMode)
+            for response in responses {
+                EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: lightMode)
+            }
+        }
     }
 
     /// One drag recogniser reads all three gestures: a short still press is a tap, a long still press a long press (its

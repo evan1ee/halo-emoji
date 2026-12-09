@@ -19,9 +19,38 @@ enum EffectRenderer {
         }
     }
 
+    /// Which part of the frame to draw. `below` and `above` split it around a GPU layer that draws the glows and the light
+    /// layer (`EffectFramePlan`, only for scripts where `EffectFramePlan.coversSoftLayers` holds).
+    enum Part: Sendable { case all, below, above }
+
     static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext,
-                     size: CGSize, lightMode: Bool = false) {
+                     size: CGSize, lightMode: Bool = false, part: Part = .all) {
         let screen = Path(CGRect(origin: .zero, size: size))
+        if part != .above { drawBelow(script, at: time, in: &context, size: size, screen: screen, lightMode: lightMode) }
+        if part == .below { return }
+        var scene = context
+        let shake = shakeOffset(script, at: time)
+        if shake.dx != 0 || shake.dy != 0 { scene.translateBy(x: shake.dx, y: shake.dy) }
+        let env = FrameEnv(lightMode: lightMode, lights: script.lights, time: time)
+        func organic(_ particle: EffectScript.Particle, _ index: Int) -> EffectScript.Particle {
+            Self.organic(particle, index: index, at: time, variation: script.variation)
+        }
+        if part == .all {
+            for (index, particle) in script.back.enumerated() {
+                drawBack(organic(particle, index), at: time, in: scene, width: size.width, env: env)
+            }
+            var light = scene
+            light.blendMode = .plusLighter
+            for (index, particle) in script.light.enumerated() {
+                drawLight(organic(particle, 10_000 + index), index: index, at: time, in: light, width: size.width, env: env)
+            }
+        }
+        drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, organic: organic)
+    }
+
+    /// The backdrop and screen flashes: under everything, never shaken.
+    private static func drawBelow(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext, size: CGSize,
+                                  screen: Path, lightMode: Bool) {
         if script.backdrop > 0, script.duration > 0 {
             let bAge = time - script.backdropDelay
             if bAge > 0 {
@@ -55,38 +84,12 @@ enum EffectRenderer {
             let strength = flash.strength * (1 - age / flash.life)
             context.fill(screen, with: .color(flash.color.opacity(strength)))
         }
-        var scene = context
-        if !script.shakes.isEmpty {
-            var dx = 0.0, dy = 0.0
-            for shake in script.shakes {
-                let age = time - shake.time
-                guard age >= 0, age < shake.life else { continue }
-                let decay = pow(1 - age / shake.life, 2)
-                let amp = shake.amplitude * decay
-                let angle = age * shake.frequency * 2 * .pi + shake.phase
-                dx += cos(angle) * amp
-                dy += sin(angle * 1.37 + 1.1) * amp * 0.75
-            }
-            if dx != 0 || dy != 0 { scene.translateBy(x: dx, y: dy) }
-        }
-        let env = FrameEnv(lightMode: lightMode, lights: script.lights, time: time)
-        // Temporal variation: soft kinds breathe with coherent noise of show time (zero cost when the instance has none).
-        let variation = script.variation
-        let breathes = variation.flicker > 0
-        func organic(_ particle: EffectScript.Particle, _ index: Int) -> EffectScript.Particle {
-            guard breathes, EffectScript.breathing.contains(particle.kind) else { return particle }
-            var copy = particle
-            copy.size *= 1 + variation.temporal(at: time, index: index)
-            return copy
-        }
-        for (index, particle) in script.back.enumerated() {
-            drawBack(organic(particle, index), at: time, in: scene, width: size.width, env: env)
-        }
-        var light = scene
-        light.blendMode = .plusLighter
-        for (index, particle) in script.light.enumerated() {
-            drawLight(organic(particle, 10_000 + index), index: index, at: time, in: light, width: size.width, env: env)
-        }
+    }
+
+    /// The front layer, vignettes and the message, shaken with the scene.
+    private static func drawAbove(_ script: EffectScript, at time: TimeInterval, scene: inout GraphicsContext, size: CGSize,
+                                  screen: Path, env: FrameEnv,
+                                  organic: (EffectScript.Particle, Int) -> EffectScript.Particle) {
         let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
         for (index, particle) in script.front.enumerated() {
             drawFront(organic(particle, 20_000 + index), glyphs: glyphs, at: time, in: scene, env: env)
@@ -112,6 +115,30 @@ enum EffectRenderer {
             if script.textAdditive { textContext.blendMode = .plusLighter }
             for particle in script.textParticles { drawTextParticle(particle, at: time, in: textContext) }
         }
+    }
+
+    /// The scene's camera shake at `time`: the sum of the script's decaying shakes.
+    static func shakeOffset(_ script: EffectScript, at time: TimeInterval) -> CGVector {
+        var dx = 0.0, dy = 0.0
+        for shake in script.shakes {
+            let age = time - shake.time
+            guard age >= 0, age < shake.life else { continue }
+            let decay = pow(1 - age / shake.life, 2)
+            let amp = shake.amplitude * decay
+            let angle = age * shake.frequency * 2 * .pi + shake.phase
+            dx += cos(angle) * amp
+            dy += sin(angle * 1.37 + 1.1) * amp * 0.75
+        }
+        return CGVector(dx: dx, dy: dy)
+    }
+
+    /// Temporal variation: soft kinds breathe with coherent noise of show time (zero cost when the instance has none).
+    static func organic(_ particle: EffectScript.Particle, index: Int, at time: TimeInterval,
+                        variation: EffectVariation) -> EffectScript.Particle {
+        guard variation.flicker > 0, EffectScript.breathing.contains(particle.kind) else { return particle }
+        var copy = particle
+        copy.size *= 1 + variation.temporal(at: time, index: index)
+        return copy
     }
 
     private static func circle(_ center: CGPoint, _ radius: Double) -> Path {
@@ -152,12 +179,7 @@ enum EffectRenderer {
     }
 
     private static func drawGlow(_ particle: EffectScript.Particle, progress: Double, center: CGPoint, in context: GraphicsContext) {
-        let radius = particle.size * (0.8 + 0.2 * progress)
-        let alpha = 0.55 * pow(sin(progress * .pi), 0.8)
-        guard radius > 0.01, alpha > 0.001 else { return }
-        context.fill(circle(center, radius),
-                     with: .radialGradient(Gradient(colors: [particle.color.opacity(alpha), particle.color.opacity(alpha * 0.35), particle.color.opacity(0)]),
-                                           center: center, startRadius: 0, endRadius: radius))
+        EffectSoftShape.draw(EffectSoftShape.glow(particle, progress: progress, center: center), in: context)
     }
 
     private static func drawSmokePuff(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint, in context: GraphicsContext) {
@@ -226,53 +248,11 @@ enum EffectRenderer {
             return
         }
         if particle.kind == .flash {
-            let radius = particle.size * (0.35 + 0.9 * progress)
-            let alpha = 1 - progress
-            context.fill(circle(head, radius),
-                         with: .radialGradient(Gradient(colors: [.white.opacity(alpha), particle.color.opacity(alpha * 0.6), particle.color.opacity(0)]),
-                                               center: head, startRadius: 0, endRadius: radius))
+            EffectSoftShape.draw(EffectSoftShape.flash(particle, progress: progress, center: head), in: context)
             return
         }
-        var alpha = progress < 0.6 ? 1 : (1 - progress) / 0.4
-        var color = particle.color
-        var sizeScale = 1.0
-        if particle.material == .ember {
-            // Black-body cooling over the whole life: white-hot → yellow → orange → dull red, shrinking as it burns out.
-            let emberHeat = EffectAdvanced.emberHeat(progress)
-            color = EffectAdvanced.emberColor(emberHeat)
-            sizeScale = 0.5 + 0.5 * emberHeat
-            alpha = min(alpha, 0.35 + 0.65 * sqrt(emberHeat))
-        } else if particle.material == .dust {
-            let lit = env.dust(particle, at: head)
-            alpha *= 0.08 + 0.92 * lit
-            sizeScale = 0.75 + 0.45 * lit
-        }
-        if particle.twinkle, progress > 0.4 {
-            let tick = UInt32(truncatingIfNeeded: Int(time * 22))
-            let hash = (UInt32(truncatingIfNeeded: index) &* 0x9E37_79B1) ^ (tick &* 0x85EB_CA77)
-            if (hash >> 7) & 3 == 0 { alpha *= 0.12 }
-        }
-        // Smooth incandescent cooling ramp over the first 18% of spark life instead of a hard 0.07s snap.
-        let heat = max(0, 1 - progress / 0.18)
-        let cool = particle.material == .ember ? 0 : heat * heat
-        if particle.trail > 0 {
-            let tail = particle.position(at: max(0, age - particle.trail))
-            let middle = particle.position(at: max(0, age - particle.trail * 0.4))
-            var far = Path(); far.move(to: tail); far.addLine(to: middle)
-            var near = Path(); near.move(to: middle); near.addLine(to: head)
-            context.stroke(far, with: .color(color.opacity(alpha * 0.28)),
-                           style: StrokeStyle(lineWidth: particle.size * sizeScale * 1.1, lineCap: .round))
-            context.stroke(near, with: .color(color.opacity(alpha * 0.65)),
-                           style: StrokeStyle(lineWidth: particle.size * sizeScale * 1.5, lineCap: .round))
-        }
-        let headRadius = particle.size * sizeScale * (1 + 0.7 * cool)
-        context.fill(circle(head, headRadius), with: .color(color.opacity(alpha)))
-        if cool > 0.02 {
-            context.fill(circle(head, headRadius * (0.65 + 0.35 * cool)), with: .color(.white.opacity(alpha * cool)))
-        }
-        if particle.kind == .comet {
-            context.fill(circle(head, particle.size * 3.4), with: .color(color.opacity(alpha * 0.22)))
-        }
+        EffectSoftShape.draw(EffectSoftShape.spark(particle, index: index, time: time, age: age, progress: progress, head: head,
+                                                   lights: env.lights), in: context)
     }
 
     // MARK: Front

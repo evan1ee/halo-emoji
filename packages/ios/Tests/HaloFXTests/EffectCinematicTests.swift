@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Metal
 import SwiftUI
 import Testing
 @testable import HaloDesignSystem
@@ -293,6 +294,42 @@ struct EffectCinematicTests {
                 #expect(withShaders.script.passes.contains { $0.identity }, "\(recipe.id) @\(tier) lost its identity pass")
             }
         }
+    }
+
+    @Test("the compiled pass library ships with every pass shader")
+    func shaderLibrary() throws {
+        #expect(EffectShaders.isAvailable, "default.metallib is in the design system bundle")
+        let gpu = try #require(EffectGPU.shared)
+        let library = try gpu.device.makeDefaultLibrary(bundle: .module)
+        #expect(Set(library.functionNames).isSuperset(of: ["haloDistort", "haloGenerate", "haloColor"]), "\(library.functionNames)")
+    }
+
+    @MainActor
+    @Test("a real dissolve pass changes the picture; with no active pass the layer is the content alone")
+    func dissolveRuns() throws {
+        let json = try #require(Self.book.first { $0.contains("ref_disintegration") })
+        let (_, script) = try Self.compose(json, tier: .high)
+        let pass = try #require(script.passes.first { $0.kind == .dissolve })
+        func render(at time: Double) throws -> [UInt8] {
+            let view = EffectPassLayer(passes: [pass], time: time, size: CGSize(width: 64, height: 64)) {
+                Rectangle().fill(Color(red: 0.9, green: 0.2, blue: 0.1))
+            }
+            .frame(width: 64, height: 64)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 1
+            let image = try #require(renderer.cgImage)
+            var bytes = [UInt8](repeating: 0, count: 64 * 64 * 4)
+            let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+            try bytes.withUnsafeMutableBytes { raw in
+                let context = try #require(CGContext(data: raw.baseAddress, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 256,
+                                                     space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.draw(image, in: CGRect(x: 0, y: 0, width: 64, height: 64))
+            }
+            return bytes
+        }
+        let before = try render(at: 0), late = try render(at: pass.end - 0.05)
+        #expect(Set(stride(from: 3, to: before.count, by: 4).map { before[$0] }) == [255], "no pass yet: the solid content")
+        #expect(late != before, "the dissolve shader ran and changed pixels")
     }
 
     @Test("the portal's swirl follows the ring's radius through the timeline")
