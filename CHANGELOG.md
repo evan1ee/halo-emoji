@@ -25,6 +25,22 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Changed — R1
+
+- The release/archive split: `HaloFXLibrary` is the 30 v1.0 recipes in catalogue order (`EffectLibrary.standard`,
+  `EffectRegistry`). The 128 hand-written choreographies and the 53 archived recipes moved to the new `HaloFXArchive`
+  module and product (`EffectLibrary.complete`, `EffectLibrary.archive`; `Resources/ArchivedRecipes.json`), which the
+  `HaloFX` product does not include. Every golden plan is unchanged; release effects play identically from either
+  library. **Breaking** for apps that play archived ids: add `HaloFXArchive` and pass `EffectLibrary.complete`.
+- `tools/catalogue/author_v1.py` writes the whole release file; `npm run check` checks the split (§6b) and that
+  `HaloFXArchive` stays portable.
+
+### Added — R1
+
+- Plan-feature evidence for the 30 release effects and the 8 showcase recipes (`docs/audit/effects/evidence/r1_features.json`,
+  pinned by `R1EvidenceTests`) and rendered-similarity evidence (`r1_similarity.json`, `R1CensusEvidenceTests`); findings
+  in the audit §6.1.
+
 ### Fixed — Milestone 2
 
 - Schema 4: a pass's `substitute` was `{ "type": "object" }`, which no runtime could act on; it is now `"rings"`, the one

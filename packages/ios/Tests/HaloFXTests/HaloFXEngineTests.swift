@@ -1,4 +1,5 @@
 import Foundation
+@testable import HaloFXArchive
 @testable import HaloFXCore
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime

@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -106,28 +107,28 @@ struct EffectExpansionTests {
 
     @Test("every Wave A effect is registered and keeps its pinned show", arguments: waveA.keys.sorted())
     func waveAGolden(effect: String) {
-        #expect(EffectRegistry.contains(effect))
+        #expect(EffectLibrary.complete.contains(effect))
         let script = EffectScript(effect: effect, seed: 7, size: Self.phone)
         #expect(Self.hash(script) == Self.waveA[effect], "\(effect) golden: now \(Self.hash(script))")
     }
 
     @Test("Wave A effects come after the original 119 in the registry (the similarity census relies on it)")
     func waveAOrder() {
-        let ids = EffectRegistry.ids
+        let ids = EffectLibrary.complete.ids
         #expect(ids.count >= 119 + Self.waveA.count)
         #expect(Set(ids.dropFirst(119).prefix(Self.waveA.count)) == Set(Self.waveA.keys))
     }
 
     @Test("every Wave B recipe is registered and keeps its pinned show", arguments: waveB.keys.sorted())
     func waveBGolden(effect: String) {
-        #expect(EffectRegistry.contains(effect))
+        #expect(EffectLibrary.complete.contains(effect))
         let script = EffectScript(effect: effect, seed: 7, size: Self.phone)
         #expect(Self.hash(script) == Self.waveB[effect], "\(effect) golden: now \(Self.hash(script))")
     }
 
     @Test("Wave B recipes follow Wave A in the registry (the similarity census relies on it)")
     func waveBOrder() {
-        let ids = EffectRegistry.ids
+        let ids = EffectLibrary.complete.ids
         let start = 119 + Self.waveA.count
         #expect(ids.count >= start + Self.waveB.count)
         #expect(Set(ids.dropFirst(start).prefix(Self.waveB.count)) == Set(Self.waveB.keys))

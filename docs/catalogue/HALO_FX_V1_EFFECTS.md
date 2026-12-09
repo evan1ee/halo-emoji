@@ -14,10 +14,13 @@ their catalogue entry. Status words follow AGENTS rule 6: **implemented** (with 
 | Engines | Recipe interpreter, capability modules, passes, audio and haptic engines | No per-effect Swift code |
 | Runtime | `ExperienceSession`, `EffectRenderer`, Metal passes, `EffectAudioEngine`, `EffectHapticsEngine` | Unchanged contracts |
 
-**Recipe format.** The spec's storage format is schema 4 ([ADR-0004](../decisions/ADR-0004-recipe-v4-with-legacy-migrator.md)),
-but no runtime reads schema 4 yet and the schema 1–3 → 4 migrator is not built. The 30 therefore ship in schema 3,
-the format the 55 shipped recipes use and the iOS interpreter plays. The migrator, when built, carries them to
-schema 4 losslessly (ADR-0004 point 3). Limitation L1, §6.
+**Recipe format.** The spec's storage format is schema 4 ([ADR-0004](../decisions/ADR-0004-recipe-v4-with-legacy-migrator.md)).
+The 30 are authored and bundled in schema 3. Since M2 the iOS runtime reads schema 4 and migrates schemas 1–3
+(`packages/ios/Sources/HaloFXCore/EffectRecipeMigration.swift`), and each of the 30 plays the identical plan through
+migration (`RecipeMigrationTests`); their schema 4 form is pinned in `spec/conformance/migration_v4.json`. Limitation L1, §6.
+
+**Release build (R1 split).** `HaloFXLibrary` holds exactly these 30, in this order (`EffectLibrary.standard`; checked by
+`npm run check`). Every other effect is archived in the opt-in `HaloFXArchive` module (ADR-0026).
 
 **Status.** All 30 are **implemented** as recipes: authored in `tools/catalogue/author_v1.py` (the reviewable source,
 which writes `EffectRecipes.json`), validated by `npm run check` (catalogue identity, audio and haptic claims) and by
@@ -141,7 +144,14 @@ which the interpreter draws from the seeded visual stream.
 
 ## 6. Limitations
 
-- **L1** Schema 3, not 4 (§1). Resolution: build the migrator and a schema 4 reader (ADR-0004).
+- **L1** Authored in schema 3 (§1). The schema 4 reader and migrator exist (M2); re-authoring the source in schema 4
+  is open. 21 of the 30 carry reference-validator findings migration keeps (S4 shared beat/act labels, S12 content past
+  5 s), pinned in `RecipeMigrationTests.knownFindings`; fixing them changes their plans, so it needs new ids.
+- **L7** Twelve of the 30 are below the audit's sensory threshold (at least 5 sound cues and 2 haptic events in the plan):
+  `crying_rain`, `rage_burst`, `gratitude_burst`, `impact_explosion`, `inferno_burst`, `tornado_chaos`, `freeze_blast`,
+  `rocket_launch`, `royal_crown`, `diamond_glory`, `rose_gift`, `frost_explosion` (most have 4 cues). Evidence:
+  `docs/audit/effects/evidence/r1_features.json`. Richer sound or touch changes the playback experience, so under
+  AGENTS.md rule 11 it ships under new ids: a product decision, not made here.
 - **L2** Four ids redefined (§2). Resolution: ADR-0027.
 - **L3** No fluid, mesh or 3D simulation (§3). Water, objects and depth are drawn and choreographed, not simulated.
 - **L5** The CI contact sheets draw with `EffectRenderer` only: shader passes (shockwave, ripple, swirl, lens,

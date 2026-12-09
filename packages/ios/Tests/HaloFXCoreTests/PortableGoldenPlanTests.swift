@@ -1,4 +1,5 @@
 import Foundation
+import HaloFXArchive
 import HaloFXCore
 import HaloFXLibrary
 import HaloFXTestSupport
@@ -32,7 +33,7 @@ struct PortableGoldenPlanTests {
 
     @Test("plans are deterministic within one run")
     func deterministic() {
-        for effect in EffectLibrary.standard.ids {
+        for effect in EffectLibrary.complete.ids {
             for (name, build) in GoldenPlans.configurations(effect, glyphs: nil) {
                 #expect(PlanHash.hash(build()) == PlanHash.hash(build()), "\(effect) \(name)")
             }
@@ -41,7 +42,7 @@ struct PortableGoldenPlanTests {
 
     @Test("every shipped recipe validates and plays")
     func shippedRecipes() throws {
-        let recipes = try EffectRecipeBook.loaded.get()
+        let recipes = try EffectRecipeBook.loaded.get() + EffectArchive.recipes.loaded.get()
         #expect(!recipes.isEmpty)
         for recipe in recipes {
             #expect(recipe.problems.isEmpty, "\(recipe.id): \(recipe.problems)")

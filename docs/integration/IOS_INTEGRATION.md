@@ -15,13 +15,15 @@ dependencies: [
 ],
 targets: [
     .target(name: "FeatureTimeline", dependencies: [
-        .product(name: "HaloFXUI", package: "halo-fx"),
+        .product(name: "HaloFX", package: "halo-fx"),
     ]),
 ]
 ```
 
-Products (planned, M1): `HaloFXCore` (platform-independent, builds on Linux), `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`,
-`HaloFXHaptics`, `HaloFXRuntime`, `HaloFXUI`. Most apps need only `HaloFXUI`. Minimum platforms: iOS 26 and macOS 26, matching `HaloApple` today ([ADR-0016](../decisions/ADR-0016-platform-minimums-and-performance-targets.md)).
+Products (implemented): `HaloFX` (what an app imports: Core, the release Library, Runtime and UI), `HaloFXCore`
+(Core and the release Library, platform-independent, builds on Linux) and `HaloFXArchive` (archived effects, opt-in, no
+compatibility guarantee; an app that must still play messages sent with archived ids adds it and passes
+`EffectLibrary.complete`). Minimum platforms: iOS 26 and macOS 26, matching `HaloApple` today ([ADR-0016](../decisions/ADR-0016-platform-minimums-and-performance-targets.md)).
 
 ## Public API (specified)
 

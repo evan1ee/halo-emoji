@@ -1,6 +1,7 @@
 import Foundation
 @testable import HaloFX
 @testable import HaloFXAudio
+@testable import HaloFXArchive
 @testable import HaloFXCore
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
@@ -43,13 +44,16 @@ enum ExperienceBook {
     static var oceanWave: String { json("tidal_wave") }
 
     /// The shipped recipe file, read once (bytes are Sendable; each caller parses its own copy).
-    static let shippedData: Data = EffectRecipeBook.data ?? Data()
+    static let shippedData: [Data] = EffectArchive.recipeFiles
 
-    /// The shipped recipe `id` as a JSON object.
+    /// The shipped recipe `id` (release or archived) as a JSON object.
     static func shipped(_ id: String) -> [String: Any] {
-        let root = (try? JSONSerialization.jsonObject(with: shippedData)) as? [String: Any]
-        let recipes = root?["recipes"] as? [[String: Any]] ?? []
-        return recipes.first { $0["id"] as? String == id } ?? [:]
+        for data in shippedData {
+            let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            let recipes = root?["recipes"] as? [[String: Any]] ?? []
+            if let found = recipes.first(where: { $0["id"] as? String == id }) { return found }
+        }
+        return [:]
     }
 
     static func json(_ id: String) -> String { patched(id) { _ in } }

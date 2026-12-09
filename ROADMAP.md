@@ -107,6 +107,19 @@ Quality first ([ADR-0025](docs/decisions/ADR-0025-curated-first-release-catalogu
 5. Split the library: `HaloFXLibrary` holds the release effects; archived effects leave the build.
 
 Gate: every release effect passes [EFFECT_ACCEPTANCE](docs/quality/EFFECT_ACCEPTANCE.md) on the iPhone 13 reference.
+
+**Status (2026-12-10).** ADR-0027 made the release the 30 v1.0 recipes, which supersedes items 2 and 4 as written
+(their effects are archived; `fun` is not a v1.0 category). Done in-repo:
+- Item 2: the 8 showcase recipes and the 30 measured as plan features and rendered similarity
+  ([audit §6.1](docs/audit/EFFECT_QUALITY_AUDIT.md#61-update-2026-12-10-r1-measured-in-this-repository-and-superseded-as-a-selection)).
+  Findings: 12 release effects below the sensory threshold and 5 release pairs at ≥ 0.85 similarity, both open product
+  decisions (changing a release effect needs a new id).
+- Item 5: the split. `HaloFXLibrary` holds exactly the 30 (`EffectLibrary.standard`, catalogue order, checked by
+  `npm run check`); the 128 choreographies and 53 archived recipes moved to the opt-in `HaloFXArchive` module and product
+  (`EffectLibrary.complete`, `.archive`). Every golden plan is unchanged, and each release effect plays the identical plan
+  from the release and the complete library (`EffectLibraryTests`).
+
+Open (external): Gate D human video review (item 3) and the iPhone 13 on-screen acceptance run.
 Halo adopting the release catalogue in its picker is a Halo product decision, taken after this gate.
 
 ## M3 — Web core and recipe parity

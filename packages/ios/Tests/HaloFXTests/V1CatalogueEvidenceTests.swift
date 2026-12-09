@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime

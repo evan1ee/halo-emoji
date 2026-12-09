@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -29,7 +30,7 @@ struct GoldenPlanTests {
 
     @Test("plans are deterministic within one run")
     func deterministic() {
-        for effect in EffectRegistry.ids {
+        for effect in EffectLibrary.complete.ids {
             for (name, build) in GoldenPlans.configurations(effect, glyphs: CoreTextGlyphRasterizer()) {
                 #expect(PlanHash.hash(build()) == PlanHash.hash(build()), "\(effect) \(name)")
             }

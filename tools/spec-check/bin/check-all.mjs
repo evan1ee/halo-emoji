@@ -94,15 +94,35 @@ else {
   ok(`catalogue v${catalogue.version}: ${catalogue.effects.length} effects, ${done} implemented`);
 }
 
+// 6b. The R1 split: the release library is exactly the catalogue, in its order; the archive holds the rest, and its
+//     registry order names every recipe once.
+{
+  const archivedFile = readJSON('packages/ios/Sources/HaloFXArchive/Resources/ArchivedRecipes.json');
+  const release = bundled.map((r) => r.id);
+  const official = catalogue.effects.map((e) => e.id);
+  const archivedIds = archivedFile.recipes.map((r) => r.id);
+  const problems = [];
+  if (release.join() !== official.join()) problems.push('HaloFXLibrary/Resources/EffectRecipes.json must hold exactly the catalogue effects, in catalogue order');
+  for (const id of archivedIds) if (official.includes(id)) problems.push(`${id} is both released and archived`);
+  const order = archivedFile.registryOrder ?? [];
+  const all = [...release, ...archivedIds];
+  if (order.length !== new Set(order).size || order.length !== all.length || all.some((id) => !order.includes(id))) {
+    problems.push('ArchivedRecipes.json registryOrder must name every release and archived recipe once');
+  }
+  if (problems.length) fail(`release/archive split\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok(`release/archive split: ${release.length} release recipes, ${archivedIds.length} archived`);
+}
+
 // 7. Emblem geometry (tools/emblems) and the registry name the same variants in the same `trail` order, and the generated
-//    Swift carries them all; bundled recipes only name registered emblems.
+//    Swift carries them all; bundled recipes (release and archived) only name registered emblems.
 {
   const variants = spec.registry.capabilities.filter((c) => c.id.startsWith('shape.emblem.'))
     .sort((a, b) => a.legacyTrail - b.legacyTrail).map((c) => c.id.slice('shape.emblem.'.length));
   const designed = Object.keys(readJSON('tools/emblems/emblems.json'));
   const swift = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXCore/EffectEmblem+Geometry.swift'), 'utf8');
   const generated = [...swift.matchAll(/^ {8}\.([a-zA-Z]+): \[$/gm)].map((m) => m[1]);
-  const named = bundled.flatMap((r) => (r.layers ?? []).map((l) => l.emblem)).filter(Boolean);
+  const archived = readJSON('packages/ios/Sources/HaloFXArchive/Resources/ArchivedRecipes.json').recipes;
+  const named = [...bundled, ...archived].flatMap((r) => (r.layers ?? []).map((l) => l.emblem)).filter(Boolean);
   const problems = [];
   if (variants.some((v, i) => v !== designed[i]) || variants.length !== designed.length) problems.push(`registry ${variants} vs tools/emblems ${designed}`);
   if (generated.join() !== designed.join()) problems.push('EffectEmblem+Geometry.swift is stale: run python3 -I tools/emblems/emblems.py');

@@ -6,6 +6,7 @@
 export const PORTABLE = {
   HaloFXCore: [],
   HaloFXLibrary: ['HaloFXCore'],
+  HaloFXArchive: ['HaloFXCore', 'HaloFXLibrary'],
 };
 
 /** Problems in one Swift source of portable module `module` (empty when it is portable). */

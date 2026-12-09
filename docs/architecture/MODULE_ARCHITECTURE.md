@@ -12,13 +12,15 @@ flowchart BT
   spec[("spec/<br/>schema · registry · vectors")]
   subgraph iOS["packages/ios — Swift package HaloFX"]
     Core["HaloFXCore<br/>platform-independent (ADR-0015)"]
-    Lib["HaloFXLibrary"]
+    Lib["HaloFXLibrary<br/>release catalogue"]
+    Arc["HaloFXArchive<br/>opt-in"]
     Vis["HaloFXVisual<br/>SwiftUI · Metal · CoreText"]
     Aud["HaloFXAudio<br/>AVFoundation"]
     Hap["HaloFXHaptics<br/>CoreHaptics"]
     Run["HaloFXRuntime"]
     UI["HaloFXUI<br/>SwiftUI views"]
     Lib --> Core
+    Arc --> Lib
     Vis --> Core
     Aud --> Core
     Hap --> Core
@@ -49,7 +51,8 @@ flowchart BT
 | Module | Contents (and their origin in Halo) | Forbidden dependencies |
 |---|---|---|
 | **HaloFXCore** | Recipe model and codecs (schemas 1–4), migrator, validator, compiler (`EffectStage`, the module contract, Field/Shape/Environment modules, timeline and curves), Execution Plan (`EffectScript` with RGBA colours), closed-form motion, `ParticleTrack`, SplitMix, noise, variation, budget and tier policy, capability export | Everything but portable Foundation: SwiftUI, UIKit, AppKit, Metal, QuartzCore, CoreText, AVFoundation, CoreHaptics. Must build and test on Linux ([ADR-0015](../decisions/ADR-0015-platform-independent-core.md)) |
-| **HaloFXLibrary** | Preset definitions: the 128 hand-written effects preserved as native presets (`Library/**`) and preset recipes (`EffectRecipes.json`, later schema 4 files) ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) | Any engine |
+| **HaloFXLibrary** | The release catalogue (R1 split): the 30 v1.0 recipes (`Resources/EffectRecipes.json`) as `EffectLibrary.standard` ([ADR-0027](../decisions/ADR-0027-official-v1-catalogue.md)) | Any engine |
+| **HaloFXArchive** | Archived effects, opt-in and in no default product: the 128 hand-written choreographies (`Library/**`) and 53 archived recipes (`Resources/ArchivedRecipes.json`); `EffectLibrary.complete` (everything, pre-split registry order) and `.archive`. No compatibility guarantee ([ADR-0026](../decisions/ADR-0026-archive-without-compatibility.md)) | Any engine |
 | **HaloFXVisual** | `EffectRenderer` (Canvas), `EffectAdvanced`, `CoreTextGlyphRasterizer`, `EffectPassLayer` + `EffectPasses.metal`, `EffectGPU`, `EffectMetalRenderer`, `EffectSoftShape`, `EffectFrameStats` | Audio, Haptics |
 | **HaloFXAudio** | `EffectAudioEngine`: offline synthesis, spaces, live voice node, session policy | Visual, Haptics |
 | **HaloFXHaptics** | `EffectHapticsEngine`, pattern building and timing | Visual, Audio |

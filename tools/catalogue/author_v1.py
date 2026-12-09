@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Authoring source of the Halo FX v1.0 catalogue recipes (docs/catalogue/HALO_FX_V1_EFFECTS.md, ADR-0027).
 
-The 30 recipes are data (schema 3, version 1). This script writes them into
-packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json: an id already in the file is replaced in place (tidal_wave and
-energy_shield, redefined by ADR-0027); the others are appended in catalogue order. Run it with `python3 -I`; it touches
+The 30 recipes are data (schema 3, version 1). This script writes them, in catalogue order, as the whole of
+packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json, the release library (R1 split; archived recipes live in
+packages/ios/Sources/HaloFXArchive/Resources/ArchivedRecipes.json and are not touched). Run it with `python3 -I`; it touches
 nothing else. Every number here ends up in a reviewed golden plan, so change a released recipe only under a new id.
 
 Coordinates follow the recipe contract: `at`, `x`, `y` without `at` are screen fractions; with `at`, `x`/`y` are offsets in
@@ -1286,21 +1286,10 @@ def build():
 
 def main():
     recipes = build()
-    data = json.load(open(RECIPES))
-    by_id = {x["id"]: x for x in recipes}
-    out, seen = [], set()
-    for existing in data["recipes"]:
-        if existing["id"] in by_id:
-            out.append(by_id[existing["id"]])
-            seen.add(existing["id"])
-        else:
-            out.append(existing)
-    out += [x for x in recipes if x["id"] not in seen]
-    data["recipes"] = out
     with open(RECIPES, "w") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
+        json.dump({"recipes": recipes}, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print(f"{len(recipes)} v1.0 recipes written ({len(seen)} replaced in place); {len(out)} recipes in the file")
+    print(f"{len(recipes)} v1.0 recipes written to the release library")
 
 
 if __name__ == "__main__":

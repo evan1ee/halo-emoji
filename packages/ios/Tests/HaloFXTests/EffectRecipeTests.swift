@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -22,14 +23,14 @@ struct EffectRecipeTests {
 
     @Test("the recipe file loads, every recipe resolves, and recipe IDs are unique and new")
     func fileLoads() throws {
-        let all = try EffectRecipeBook.loaded.get()
+        let all = try EffectRecipeBook.loaded.get() + EffectArchive.recipes.loaded.get()
         #expect(!all.isEmpty)
         for recipe in all { #expect(recipe.problems.isEmpty, "\(recipe.id): \(recipe.problems)") }
-        #expect(EffectRecipeBook.recipes.count == all.count)
+        #expect(EffectArchive.allRecipes.count == all.count)
         #expect(Set(all.map(\.id)).count == all.count, "recipe IDs are unique")
-        #expect(Set(EffectRegistry.ids).count == EffectRegistry.ids.count, "no recipe reuses a hand-written ID")
+        #expect(Set(EffectLibrary.complete.ids).count == EffectLibrary.complete.ids.count, "no recipe reuses a hand-written ID")
         for recipe in all {
-            #expect(EffectRecipeBook.recipe(recipe.text) == nil, "\(recipe.id) borrows text from a hand-written effect")
+            #expect(EffectLibrary.complete.recipe(recipe.text) == nil, "\(recipe.id) borrows text from a hand-written effect")
             #expect(EffectTextFormation.explicitProfile(for: recipe.text) != nil, "\(recipe.id) text \(recipe.text) has a profile")
         }
     }

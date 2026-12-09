@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -217,7 +218,7 @@ struct EffectMetalRendererTests {
     @Test("the Metal layer under Canvas above stacks to the single-Canvas frame, colour and alpha")
     func layered() throws {
         let gpu = try #require(EffectMetalRenderer.shared)
-        let candidates = EffectRegistry.ids.map { EffectScript(effect: $0, seed: 42, size: Self.size) }
+        let candidates = EffectLibrary.complete.ids.map { EffectScript(effect: $0, seed: 42, size: Self.size) }
             .filter { EffectFramePlan.coversSoftLayers(of: $0) && !$0.light.isEmpty }
         try #require(!candidates.isEmpty, "some catalogue effects are fully covered")
         let width = Int(Self.size.width), height = Int(Self.size.height)

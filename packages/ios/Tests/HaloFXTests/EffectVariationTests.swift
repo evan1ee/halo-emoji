@@ -5,6 +5,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -155,7 +156,7 @@ struct EffectVariationTests {
     // Identity: the whole catalogue, every family.
     @Test("every effect keeps its identity under variation: counts, timing and the message never change, budgets hold")
     func catalogueIdentity() {
-        for id in EffectRegistry.ids {
+        for id in EffectLibrary.complete.ids {
             let neutral = EffectScript(effect: id, seed: 7, size: Self.phone)
             let varied = Self.varied(id, seed: 7)
             #expect(neutral.particleCount == varied.particleCount, "\(id) count")

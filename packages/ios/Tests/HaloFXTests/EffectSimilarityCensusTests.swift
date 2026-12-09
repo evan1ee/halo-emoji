@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -72,7 +73,7 @@ struct EffectSimilarityCensusTests {
     func newEffectsStayDistinct() throws {
         let env = ProcessInfo.processInfo.environment
         guard let flag = env["HALO_EFFECT_CENSUS"], !flag.isEmpty else { return }
-        let ids = EffectRegistry.ids
+        let ids = EffectLibrary.complete.ids
         var report: [String: Any] = [:]
         for light in [false, true] {
             let prints = try ids.map { try Self.fingerprint($0, light: light) }

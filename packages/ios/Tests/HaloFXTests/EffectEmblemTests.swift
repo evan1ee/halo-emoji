@@ -3,6 +3,7 @@ import Foundation
 import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
+@testable import HaloFXArchive
 @testable import HaloFXCore
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary

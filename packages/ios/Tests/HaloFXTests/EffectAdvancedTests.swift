@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -105,10 +106,10 @@ struct EffectAdvancedTests {
             .billow: ["campfire", "blow_candles", "genie_lamp", "lighthouse"], .dust: beamLit, .defocus: ["snow"],
             .foil: sheets.union(["blow_candles", "puzzle_piece"]), .paper: sheets.union(["blow_candles", "puzzle_piece", "paper_cranes"]),
         ]
-        for effect in EffectRegistry.ids {
+        for effect in EffectLibrary.complete.ids {
             let script = EffectScript(effect: effect, seed: 11, size: Self.phone)
             // A recipe opts in by declaring the material, glide or lit beam on one of its layers.
-            let recipe = EffectRecipeBook.recipe(effect)
+            let recipe = EffectLibrary.complete.recipe(effect)
             let declared = Set(recipe?.layers.compactMap { $0.material.flatMap { EffectRecipe.materials[$0] } } ?? [])
             for particle in script.back + script.light + script.front {
                 if let material = particle.material {
@@ -136,7 +137,7 @@ struct EffectAdvancedTests {
     @Test("every strong visual impact has an audio accent, except documented silent anticipation and afterglow")
     func impactsHaveAccents() {
         let silent: Set<String> = ["boom@0.05", "volcano@0.05", "lightning@2.35", "drumroll@0.2"]
-        for effect in EffectRegistry.ids {
+        for effect in EffectLibrary.complete.ids {
             let script = EffectScript(effect: effect, seed: 42, size: Self.phone)
             let peaks = script.flashes.filter { $0.strength >= 0.2 }.map(\.time) + script.shakes.filter { $0.amplitude >= 5 }.map(\.time)
             for time in peaks where !silent.contains("\(effect)@\((time * 100).rounded() / 100)") {

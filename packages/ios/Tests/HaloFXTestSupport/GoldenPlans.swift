@@ -1,5 +1,6 @@
 import Foundation
 import HaloFXCore
+import HaloFXArchive
 import HaloFXLibrary
 #if canImport(CoreGraphics)
 import CoreGraphics
@@ -38,7 +39,7 @@ package enum GoldenPlans {
     }
 
     package static func computed(glyphs: (any GlyphRasterizer)?) -> [String: [String: String]] {
-        Dictionary(uniqueKeysWithValues: EffectLibrary.standard.ids.map { effect in
+        Dictionary(uniqueKeysWithValues: EffectLibrary.complete.ids.map { effect in
             (effect, Dictionary(uniqueKeysWithValues: configurations(effect, glyphs: glyphs).map { ($0.0, PlanHash.hash($0.1())) }))
         })
     }

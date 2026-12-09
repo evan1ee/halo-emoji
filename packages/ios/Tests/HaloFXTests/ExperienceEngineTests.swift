@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -283,7 +284,7 @@ struct ExperienceEngineTests {
         session.onStart = { session.pause() }
         let task = Task { @MainActor in
             await session.run(effect: "fireworks", seed: 3, intensity: .normal, message: nil, size: Self.phone, preferences: prefs,
-                              system: Self.normal, screenPasses: nil)
+                              system: Self.normal, screenPasses: nil, library: .complete)
         }
         for _ in 0..<1000 where session.phase != .paused { try await Task.sleep(for: .milliseconds(10)) }
         #expect(session.phase == .paused)

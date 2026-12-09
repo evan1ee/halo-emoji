@@ -5,7 +5,8 @@ import PackageDescription
 // here and the sources live in packages/ios (docs/integration/MIGRATION_PLAN.md §5).
 //
 // Modules (docs/architecture/MODULE_ARCHITECTURE.md): Core ← Library, Visual, Audio, Haptics ← Runtime ← UI. Engines never
-// import each other; only the runtime composes them. HaloFXCore and HaloFXLibrary are platform-independent (ADR-0015):
+// import each other; only the runtime composes them. HaloFXArchive (archived effects, ADR-0026) depends on Library and is
+// in no default product. HaloFXCore, HaloFXLibrary and HaloFXArchive are platform-independent (ADR-0015):
 // portable Foundation only, built and tested on Linux, where this manifest declares just them and their tests. Modules
 // share internals with `package` access, never `public`.
 //
@@ -25,11 +26,18 @@ let portableTargets: [Target] = [
         path: "\(sources)/HaloFXLibrary",
         resources: [.process("Resources")]
     ),
+    // Archived effects (R1 split): opt-in, outside the release build.
+    .target(
+        name: "HaloFXArchive",
+        dependencies: ["HaloFXCore", "HaloFXLibrary"],
+        path: "\(sources)/HaloFXArchive",
+        resources: [.process("Resources")]
+    ),
     // Golden-plan hashing and configurations, shared by both test targets.
-    .target(name: "HaloFXTestSupport", dependencies: ["HaloFXCore", "HaloFXLibrary"], path: "\(tests)/HaloFXTestSupport"),
+    .target(name: "HaloFXTestSupport", dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXArchive"], path: "\(tests)/HaloFXTestSupport"),
     .testTarget(
         name: "HaloFXCoreTests",
-        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXTestSupport"],
+        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXArchive", "HaloFXTestSupport"],
         path: "\(tests)/HaloFXCoreTests"
     ),
 ]
@@ -53,7 +61,7 @@ let appleTargets: [Target] = [
     .target(name: "HaloFX", dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXRuntime", "HaloFXUI"], path: "\(sources)/HaloFX"),
     .testTarget(
         name: "HaloFXTests",
-        dependencies: ["HaloFX", "HaloFXCore", "HaloFXLibrary", "HaloFXVisual", "HaloFXAudio", "HaloFXHaptics", "HaloFXRuntime",
+        dependencies: ["HaloFX", "HaloFXCore", "HaloFXLibrary", "HaloFXArchive", "HaloFXVisual", "HaloFXAudio", "HaloFXHaptics", "HaloFXRuntime",
                        "HaloFXUI", "HaloFXTestSupport"],
         path: "\(tests)/HaloFXTests"
     ),
@@ -61,14 +69,19 @@ let appleTargets: [Target] = [
 
 #if os(Linux) || os(Windows)
 let targets = portableTargets
-let products: [Product] = [.library(name: "HaloFXCore", targets: ["HaloFXCore", "HaloFXLibrary"])]
+let products: [Product] = [
+    .library(name: "HaloFXCore", targets: ["HaloFXCore", "HaloFXLibrary"]),
+    .library(name: "HaloFXArchive", targets: ["HaloFXArchive"]),
+]
 #else
 let targets = portableTargets + appleTargets
 let products: [Product] = [
     // What an app imports.
     .library(name: "HaloFX", targets: ["HaloFX"]),
-    // The plan alone (Core and the presets), for tools and tests.
+    // The plan alone (Core and the release presets), for tools and tests.
     .library(name: "HaloFXCore", targets: ["HaloFXCore", "HaloFXLibrary"]),
+    // Archived effects, opt-in (no compatibility guarantee).
+    .library(name: "HaloFXArchive", targets: ["HaloFXArchive"]),
 ]
 #endif
 

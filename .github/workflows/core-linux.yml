@@ -1,6 +1,6 @@
 name: core-linux
 
-# ADR-0015: the portable Swift modules (HaloFXCore, HaloFXLibrary) build and their tests pass on Linux, with no Apple
+# ADR-0015: the portable Swift modules (HaloFXCore, HaloFXLibrary, HaloFXArchive) build and their tests pass on Linux, with no Apple
 # framework. On Linux, Package.swift declares only those modules and the HaloFXCoreTests target. The bit-exact golden
 # comparison is skipped here (glibc's libm differs from Darwin's in the last bits; see the ADR); the iOS workflow runs it.
 
@@ -10,6 +10,7 @@ on:
       - Package.swift
       - packages/ios/Sources/HaloFXCore/**
       - packages/ios/Sources/HaloFXLibrary/**
+      - packages/ios/Sources/HaloFXArchive/**
       - packages/ios/Tests/HaloFXCoreTests/**
       - packages/ios/Tests/HaloFXTestSupport/**
       - spec/conformance/**
@@ -20,6 +21,7 @@ on:
       - Package.swift
       - packages/ios/Sources/HaloFXCore/**
       - packages/ios/Sources/HaloFXLibrary/**
+      - packages/ios/Sources/HaloFXArchive/**
       - packages/ios/Tests/HaloFXCoreTests/**
       - packages/ios/Tests/HaloFXTestSupport/**
       - spec/conformance/**
