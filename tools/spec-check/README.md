@@ -20,7 +20,6 @@ the diagram check).
 | `src/integrity.mjs` | Canonical JSON (RFC 8785), content hash, signed and ancestor manifests, blocklist matcher and signature verifier |
 | `src/semantic.mjs` | Semantic rules S1–S5 and S8–S17 (S15–S17: lineage, attribution, remix permission), playability per platform (S6), estimated end time. S7 (budget) needs a compiler (M2) |
 | `bin/check-all.mjs`, `bin/validate.mjs`, `bin/hash.mjs`, `bin/check-mermaid.mjs` | CLIs |
-| `registry-bootstrap.py` | Generates registry revision 1 from a curated list; **temporary** until the registry is generated from the runtimes (M1) |
 | `required-docs.json` | Documents that must exist |
 
 ## Rules for changes

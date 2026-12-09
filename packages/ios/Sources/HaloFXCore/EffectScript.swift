@@ -8,9 +8,12 @@ import Foundation
 /// Effects don't build scripts themselves: a choreography in `Library/` composes one on an `EffectStage`, and the engine
 /// finishes it here (sorted cues, the time cap, Low Power thinning), so every effect gets the same guarantees.
 package struct EffectScript: Sendable {
+    /// The small particles Low Power Mode thins (`density` below 1); the others always draw.
+    package static let thinnedInLowPower: Set<Particle.Kind> = [.spark, .confetti, .smoke, .flake, .star, .drop, .bubble, .bokeh, .pixel]
+
     /// One drawn thing. Its motion is closed-form (gravity plus air drag), so a frame costs a few multiplications per particle.
     package struct Particle: Sendable {
-        package enum Kind: Sendable {
+        package enum Kind: Sendable, CaseIterable {
             /// Light layer (added light): sparks, rocket comets, burst flashes.
             case spark, comet, flash
             /// Front layer: paper confetti and petals, emoji glyphs, balloons, snowflakes, four-point twinkle stars.
@@ -50,7 +53,7 @@ package struct EffectScript: Sendable {
         /// effects that ask for it. combustion: layered flame. ember: black-body cooling spark. billow: rolling smoke.
         /// paper / foil: flip-angle shading (foil adds a specular glint). dust: lit only inside the script's light cones.
         /// defocus: a near-lens snowflake drawn as a soft blur.
-        package enum Material: Sendable, Equatable {
+        package enum Material: Sendable, Equatable, CaseIterable {
             case combustion, ember, billow, paper, foil, dust, defocus
         }
         package var kind: Kind
@@ -339,13 +342,13 @@ package struct EffectScript: Sendable {
     }
 
     /// Room/acoustic reverb space for audio rendering so intimate shows feel close and cosmic shows feel vast.
-    package enum AcousticSpace: Sendable, Equatable {
+    package enum AcousticSpace: Sendable, Equatable, CaseIterable {
         case intimate, studio, outdoor, cathedral
     }
 
     /// An explicit physical haptic choreography event, synchronized with picture and sound.
     package struct Haptic: Sendable, Equatable {
-        package enum Kind: Sendable, Equatable {
+        package enum Kind: Sendable, Equatable, CaseIterable {
             case tap, thud, swell, flutter, pulse
         }
         package var time: Double
@@ -666,7 +669,7 @@ package struct EffectScript: Sendable {
         self = composed
         self.seed = seed
         // The instance's variation goes on before anything is fitted or thinned, so every later step sees the final show.
-        apply(variation, scale: min(size.width, size.height) / 390)
+        apply(variation, scale: min(size.width, size.height) / EffectLimits.designWidth)
         fitPasses(to: tier, shadersAvailable: shadersAvailable)
         cues.sort { $0.time < $1.time }
         haptics.sort { $0.time < $1.time }
@@ -683,7 +686,7 @@ package struct EffectScript: Sendable {
                 var index = 0
                 particles.removeAll { particle in
                     defer { index += 1 }
-                    guard [.spark, .confetti, .smoke, .flake, .star, .drop, .bubble, .bokeh, .pixel].contains(particle.kind) else { return false }
+                    guard Self.thinnedInLowPower.contains(particle.kind) else { return false }
                     return Double((UInt64(index) &* 0x9E37_79B9_7F4A_7C15) >> 54) / 1024 >= density
                 }
             }

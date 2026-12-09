@@ -1,0 +1,8 @@
+{
+ "$comment": "Limits the specification sets that no runtime enforces yet: the validators (tools/spec-check) and authors read them from the registry. The registry generator merges them into `limits`; a limit moves out of this file when a runtime enforces it and exports it.",
+ "format": "halo-fx.capabilities.spec-limits",
+ "limits": {
+  "haptics": { "maxEvents": 28 },
+  "messageMaxLength": 200
+ }
+}

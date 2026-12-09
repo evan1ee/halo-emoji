@@ -147,6 +147,8 @@ extension EffectRecipe {
     package static let experienceHapticKinds: Set<String> = ["impact", "rumble", "ramp", "pattern"]
     /// Bounds that keep variation recognisable: a beat never drifts off its frame, a voice never changes character.
     package static let maxPitchJitter = 0.12, maxTimingJitter = 0.03, maxGainJitter = 0.25
+    /// The pitch a cue may play at, relative to the voice.
+    package static let pitchRange: ClosedRange<Double> = 0.25...4
     /// Continuous haptic energy budget per show (∑ intensity × seconds): beyond it touch becomes noise.
     package static let hapticComfortBudget = 1.2
 
@@ -251,7 +253,7 @@ extension EffectStage {
                 let pitch = event.pitch.map { $0.low + ($0.high - $0.low) * pitchDraw } ?? 1
                 let level = min(max((event.gain ?? 0.8) * (1 + gainDraw) * intensity.loudness, 0), 1)
                 var cue = EffectScript.Cue(time: time, kind: kind, intensity: level, pan: pan(width * (event.x ?? 0.5)),
-                                           variation: variation, pitch: max(0.25, min(4, pitch)))
+                                           variation: variation, pitch: max(EffectRecipe.pitchRange.lowerBound, min(EffectRecipe.pitchRange.upperBound, pitch)))
                 if event.envelope != nil || event.loop != nil {
                     cue.shape = .init(attack: event.envelope?.attack ?? 0, release: event.envelope?.release ?? 0,
                                       loopUntil: event.loop.map { line.resolve($0.until) }, crossfade: event.loop?.crossfade ?? 0.02)

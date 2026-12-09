@@ -6,7 +6,7 @@ The Capability Registry is the single list of what a recipe may ask for, and whe
 the validator, the AI service, the Studio and every runtime ([ADR-0005](../decisions/ADR-0005-capability-registry.md)).
 
 - Schema: [`spec/capabilities/capabilities.schema.json`](../../spec/capabilities/capabilities.schema.json)
-- Data: [`spec/capabilities/registry.json`](../../spec/capabilities/registry.json) (revision 1, 178 capabilities)
+- Data: [`spec/capabilities/registry.json`](../../spec/capabilities/registry.json) (revision 3, 195 capabilities, generated)
 
 ## Structure
 
@@ -60,8 +60,9 @@ Rules:
 
 1. Ids are permanent: `kind.name`, lowercase first segment; never renamed or reused ([AGENTS.md](../../AGENTS.md) rule 8).
 2. A capability reaches `recipe` on a platform only with evidence (a source path) and a conformance case.
-3. Revision 1 is **curated** from the Halo source by `tools/spec-check/registry-bootstrap.py`. From M1 the registry is
-   generated from the runtimes' own module manifests and checked against this file in CI.
+3. Revisions 1–2 were curated from the Halo source. **Implemented (M1):** from revision 3 the registry is generated (ADR-0005): the iOS side from `packages/ios/Sources/HaloFXCore/EffectCapabilities.swift`, the Web column from `spec/capabilities/platforms/web.json` (curated until the Web runtime exports its own, M3), spec-only limits from `spec/capabilities/spec-limits.json`.
+   `HaloFXCoreTests` (`CapabilityRegistryTests`) fails when the committed file differs, on Linux and Apple CI; regenerate
+   with `HALO_WRITE_REGISTRY=1 swift test --filter CapabilityRegistryTests` on macOS, which bumps `registry`.
 
 ## Consumers
 

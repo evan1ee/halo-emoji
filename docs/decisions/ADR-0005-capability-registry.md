@@ -18,8 +18,10 @@ dictionaries (`EffectRecipe.kinds`, `.materials`, `.cueKinds` …) and TypeScrip
 - the source files that implement it (`evidence`);
 - global `limits` (duration, budgets, jitter bounds, variation ceilings).
 
-Revision 1 was transcribed from Halo's source (`tools/spec-check/registry-bootstrap.py`). **From M1 the registry is
-generated from the runtimes**: each runtime exports its own capability list, and CI fails if the committed registry differs.
+Revision 1 was transcribed from Halo's source. **From M1 the registry is generated from the runtimes**: each runtime
+exports its own capability list, and CI fails if the committed registry differs. Implemented for iOS at revision 3
+(`packages/ios/Sources/HaloFXCore/EffectCapabilities.swift`, checked by `CapabilityRegistryTests`); the Web column is a
+curated overlay (`spec/capabilities/platforms/web.json`) until the Web runtime exports its own (M3).
 
 Every author (AI, Studio, people) and every validator reads the registry. A recipe may use only capabilities with
 status `recipe` or `degraded` on the platforms where it must play.

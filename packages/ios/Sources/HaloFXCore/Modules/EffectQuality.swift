@@ -19,13 +19,18 @@ public enum EffectTier: Int, Sendable, Comparable, CaseIterable {
     package var allowsHostHook: Bool { self >= .high }
 
     /// The budget at this tier: the standard budget scaled ×0.6 / ×1.0 / ×1.4 (soft fill ×0.6 / ×1.0 / ×1.2).
-    package var budget: EffectBudget {
-        let base = EffectBudget.standard
-        let (particles, soft): (Double, Double) = switch self {
+    /// The tier's budget relative to `EffectBudget.standard`: particles (and track samples), soft fill.
+    package var budgetScale: (particles: Double, softFill: Double) {
+        switch self {
         case .mobile: (0.6, 0.6)
         case .high: (1.0, 1.0)
         case .experimental: (1.4, 1.2)
         }
+    }
+
+    package var budget: EffectBudget {
+        let base = EffectBudget.standard
+        let (particles, soft) = budgetScale
         return EffectBudget(peakParticles: Int(Double(base.peakParticles) * particles), peakSoftFill: base.peakSoftFill * soft,
                             trackSamples: Int(Double(base.trackSamples) * particles))
     }

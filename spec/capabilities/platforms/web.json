@@ -1,0 +1,915 @@
+{
+ "$comment": "The Web column of the Capability Registry, curated from evan1ee/halo@feat/effect-modules (commit 7404580) until the Web runtime exports its own capability list (M3, ADR-0005). The registry generator (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift) merges it with the iOS export. Every capability id must appear here.",
+ "format": "halo-fx.capabilities.platform",
+ "platform": "web",
+ "capabilities": {
+  "shape.spark": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.comet": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.flash": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.confetti": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.glyph": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.balloon": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.flake": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.star": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.smoke": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.glow": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.heart": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.bubble": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.butterfly": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.drop": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.ring": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.burst": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.shard": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.flame": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.note": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.stroke": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.orb": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.bokeh": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.pixel": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.hex": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.bolt": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.ray": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.ribbon": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.beam": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.arc": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectScript.ts"
+   ]
+  },
+  "shape.confetti.rectangle": {
+   "status": "engine"
+  },
+  "shape.confetti.circle": {
+   "status": "engine"
+  },
+  "shape.confetti.streamer": {
+   "status": "engine"
+  },
+  "shape.confetti.petal": {
+   "status": "engine"
+  },
+  "shape.confetti.leaf": {
+   "status": "engine"
+  },
+  "shape.emblem": {
+   "status": "planned"
+  },
+  "shape.emblem.trophy": {
+   "status": "planned"
+  },
+  "shape.emblem.crown": {
+   "status": "planned"
+  },
+  "shape.emblem.rose": {
+   "status": "planned"
+  },
+  "shape.emblem.lips": {
+   "status": "planned"
+  },
+  "shape.emblem.bomb": {
+   "status": "planned"
+  },
+  "shape.emblem.diamond": {
+   "status": "planned"
+  },
+  "shape.emblem.envelope": {
+   "status": "planned"
+  },
+  "shape.emblem.heartHands": {
+   "status": "planned"
+  },
+  "shape.emblem.laughingFace": {
+   "status": "planned"
+  },
+  "shape.emblem.cryingFace": {
+   "status": "planned"
+  },
+  "shape.emblem.angryFace": {
+   "status": "planned"
+  },
+  "shape.emblem.prayingHands": {
+   "status": "planned"
+  },
+  "shape.emblem.heartLeft": {
+   "status": "planned"
+  },
+  "shape.emblem.heartRight": {
+   "status": "planned"
+  },
+  "shape.emblem.shield": {
+   "status": "planned"
+  },
+  "shape.emblem.rocket": {
+   "status": "planned"
+  },
+  "material.combustion": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  "material.ember": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  "material.billow": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  "material.paper": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  "material.foil": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  "material.dust": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  "material.defocus": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAdvanced.ts"
+   ]
+  },
+  "motion.ballistic": {
+   "status": "engine"
+  },
+  "motion.wave": {
+   "status": "engine"
+  },
+  "motion.orbit": {
+   "status": "engine"
+  },
+  "motion.spring": {
+   "status": "engine"
+  },
+  "motion.homing": {
+   "status": "engine"
+  },
+  "motion.bounce": {
+   "status": "engine"
+  },
+  "motion.figureEight": {
+   "status": "engine"
+  },
+  "motion.bezier": {
+   "status": "engine"
+  },
+  "motion.gust": {
+   "status": "engine"
+  },
+  "modifier.trail": {
+   "status": "engine"
+  },
+  "modifier.spin": {
+   "status": "engine"
+  },
+  "modifier.flip": {
+   "status": "engine"
+  },
+  "modifier.sway": {
+   "status": "engine"
+  },
+  "modifier.swayRate": {
+   "status": "engine"
+  },
+  "modifier.phase": {
+   "status": "engine"
+  },
+  "modifier.bob": {
+   "status": "engine"
+  },
+  "modifier.twinkle": {
+   "status": "engine"
+  },
+  "modifier.beats": {
+   "status": "engine"
+  },
+  "modifier.orient": {
+   "status": "engine"
+  },
+  "modifier.facing": {
+   "status": "engine"
+  },
+  "wash.backdrop": {
+   "status": "engine"
+  },
+  "wash.vignette": {
+   "status": "engine"
+  },
+  "wash.flash": {
+   "status": "engine"
+  },
+  "wash.shake": {
+   "status": "engine"
+  },
+  "module.field": {
+   "status": "planned"
+  },
+  "module.shapes.branch": {
+   "status": "planned"
+  },
+  "module.shapes.fragments": {
+   "status": "planned"
+  },
+  "module.shapes.morph": {
+   "status": "planned"
+  },
+  "module.shapes.helix": {
+   "status": "planned"
+  },
+  "module.shapes.ring": {
+   "status": "planned"
+  },
+  "module.environment.accumulate": {
+   "status": "planned"
+  },
+  "module.environment.frost": {
+   "status": "planned"
+  },
+  "module.environment.sky": {
+   "status": "planned"
+  },
+  "pass.swirl": {
+   "status": "planned"
+  },
+  "pass.lens": {
+   "status": "planned"
+  },
+  "pass.shockwave": {
+   "status": "planned"
+  },
+  "pass.ripple": {
+   "status": "planned"
+  },
+  "pass.shimmer": {
+   "status": "planned"
+  },
+  "pass.fog": {
+   "status": "planned"
+  },
+  "pass.sky": {
+   "status": "planned"
+  },
+  "pass.ring": {
+   "status": "planned"
+  },
+  "pass.tint": {
+   "status": "planned"
+  },
+  "pass.dissolve": {
+   "status": "planned"
+  },
+  "timeline.acts": {
+   "status": "planned"
+  },
+  "timeline.beats": {
+   "status": "planned"
+  },
+  "timeline.remap": {
+   "status": "planned"
+  },
+  "timeline.curves": {
+   "status": "planned"
+  },
+  "audio.sound.launch": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.whistle": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.boom": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.crackle": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.pop": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.bang": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.cannon": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.chime": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.heartbeat": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.shimmer": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.swoosh": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.breeze": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.squeeze": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.thunder": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.zap": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.fizz": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.clap": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.boing": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.fanfare": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.rain": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.lullaby": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.clink": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.siren": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.drumroll": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.arcade": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.bell": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.harp": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.splash": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.fire": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.ice": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.vortex": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.applause": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.bubblePop": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.sparklePing": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.honk": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.glitch": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.gong": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.bassDrop": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.windChime": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.notePluck": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.padSwell": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.kissPop": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.snip": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.lockClick": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.steamHiss": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.corkPop": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.laughChime": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.roar": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.flutter": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.discoBeat": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.cameraSnap": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.sound.crystalChoir": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.space.intimate": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.space.studio": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.space.outdoor": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.space.cathedral": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectAudio.ts"
+   ]
+  },
+  "audio.tracks": {
+   "status": "planned"
+  },
+  "haptic.tap": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  "haptic.thud": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  "haptic.swell": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  "haptic.flutter": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  "haptic.pulse": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectHaptics.ts"
+   ],
+   "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
+  },
+  "haptic.impact": {
+   "status": "planned"
+  },
+  "haptic.rumble": {
+   "status": "planned"
+  },
+  "haptic.ramp": {
+   "status": "planned"
+  },
+  "haptic.pattern": {
+   "status": "planned"
+  },
+  "haptic.style.light": {
+   "status": "planned"
+  },
+  "haptic.style.medium": {
+   "status": "planned"
+  },
+  "haptic.style.heavy": {
+   "status": "planned"
+  },
+  "haptic.style.rigid": {
+   "status": "planned"
+  },
+  "haptic.style.soft": {
+   "status": "planned"
+  },
+  "interaction.tap": {
+   "status": "planned"
+  },
+  "interaction.longPress": {
+   "status": "planned"
+  },
+  "interaction.drag": {
+   "status": "planned"
+  },
+  "variation.profile.standard": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  "variation.profile.fire": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  "variation.profile.smoke": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  "variation.profile.cosmic": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  "variation.profile.weather": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  "variation.profile.celebration": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  "variation.profile.symbolic": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  "variation.profile.neutral": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/experienceCore.ts"
+   ]
+  },
+  "text.formation": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectTextFormation.ts"
+   ]
+  },
+  "tier.mobile": {
+   "status": "planned"
+  },
+  "tier.high": {
+   "status": "planned"
+  },
+  "tier.experimental": {
+   "status": "planned"
+  },
+  "render.metal.softfill": {
+   "status": "unsupported"
+  },
+  "render.webgpu": {
+   "status": "planned"
+  },
+  "simulation.gpu-live": {
+   "status": "planned"
+  },
+  "render.3d": {
+   "status": "planned"
+  }
+ }
+}

@@ -5,6 +5,10 @@ import Foundation
 /// finger is, from the interaction stream (seeded by the show's seed and the response's index), plus a live sound and tap.
 /// Responses are drawn over the show on the same clock, so one gesture's visual, sound and touch start together.
 package struct EffectInteraction: Sendable {
+    /// Responses per gesture when the recipe does not say, and the most it may ask for.
+    package static let defaultResponses = 12
+    package static let maxResponsesPerGesture = 48
+
     package enum Gesture: String, Sendable { case tap, longPress, drag }
 
     package let gesture: Gesture
@@ -23,7 +27,7 @@ package struct EffectInteraction: Sendable {
         soundIntensity = spec.soundIntensity ?? 0.6
         haptic = spec.haptic
         sharpness = spec.sharpness ?? 0.6
-        limit = min(max(spec.limit ?? 12, 1), 48)
+        limit = min(max(spec.limit ?? EffectInteraction.defaultResponses, 1), EffectInteraction.maxResponsesPerGesture)
     }
 
     /// One response, composed off the stage's clock: `at` is the touch point, `strength` 0…1 (a long press's hold, a drag's

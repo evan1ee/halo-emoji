@@ -30,7 +30,7 @@ package struct EffectStage {
         self.seed = seed
         width = max(size.width, 1)
         height = max(size.height, 1)
-        scale = min(width, height) / 390
+        scale = min(width, height) / EffectLimits.designWidth
         self.intensity = intensity
     }
 
@@ -61,7 +61,7 @@ package struct EffectStage {
     package mutating func cue(_ kind: EffectScript.Cue.Kind, at time: Double, intensity: Double, x: Double, pitch: Double = 1.0) {
         let level = intensity * self.intensity.loudness
         script.cues.append(.init(time: time, kind: kind, intensity: min(max(level, 0), 1), pan: pan(x),
-                                 variation: random.next(), pitch: max(0.25, min(4.0, pitch))))
+                                 variation: random.next(), pitch: max(EffectRecipe.pitchRange.lowerBound, min(EffectRecipe.pitchRange.upperBound, pitch))))
     }
 
     /// Emits a custom melodic motif of pitched notes (each tuple: `(time, pitchMultiplier, intensity)`).

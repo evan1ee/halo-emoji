@@ -28,6 +28,21 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   skipped there, and the finding is recorded in the ADR-0015 amendment.
 - `swift test` on macOS builds again: the audio-shaping test is iOS-only, like its engine, and `EffectFrameGate` is
   outside the UIKit guard.
+- The Capability Registry is generated (ADR-0005) and is now at revision 3, with the same 195 capabilities. Three
+  sources feed it:
+  - the iOS side, from the runtime's export (`packages/ios/Sources/HaloFXCore/EffectCapabilities.swift`), which reads
+    the recipe vocabulary, drawable layers, soft-fill and Low Power sets, the cue, pass, emblem and tier enums, and the
+    limits;
+  - the Web column, from the curated `spec/capabilities/platforms/web.json` until M3;
+  - two specification-only limits, from `spec/capabilities/spec-limits.json`.
+- `CapabilityRegistryTests` fails when the committed file differs or when the runtime accepts a name it does not
+  export. It passes on Linux, macOS and the iOS Simulator.
+- Revision 3 matches the curated revision 2 except in four places: source paths, the status text, the Metal renderer
+  summary (`HaloFXConfiguration` replaced the launch argument), and the order of `pass.sky` and `pass.ring`.
+- `tools/spec-check/registry-bootstrap.py` is deleted.
+- To feed the export, values that were inline are now named, with identical numbers and golden plans unchanged:
+  `EffectScript.thinnedInLowPower`, `EffectTier.budgetScale`, `EffectLimits.designWidth`, `EffectRecipe.pitchRange`,
+  and the interaction response limits.
 
 ## [0.1.0] - 2026-12-09
 

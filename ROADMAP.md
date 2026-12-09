@@ -40,6 +40,7 @@ first green macOS CI run, the plan-hash baseline, then the refactors in item 2. 
    registry instead of static globals, configuration instead of launch arguments
    ([MIGRATION_PLAN §3](docs/integration/MIGRATION_PLAN.md#3-classification)).
 3. Generate the Capability Registry from the Swift runtime. Retire `tools/spec-check/registry-bootstrap.py`.
+   **Implemented** (registry revision 3): `EffectCapabilities` export, `CapabilityRegistryTests`; the bootstrap is deleted.
 4. Move the conformance vectors (`experience_core_v1.json`) into `spec/conformance`.
 5. Halo depends on `HaloFX` (a local path first, then a tag). Implemented on Halo branch `feat/halo-fx-link`:
    pinned to `0.1.0`.

@@ -1,7 +1,7 @@
 # Platform Capability Matrix
 
-A human summary of `spec/capabilities/registry.json` (revision 1). **The registry is authoritative.** This table
-groups its 178 entries.
+A human summary of `spec/capabilities/registry.json` (revision 3, generated). **The registry is authoritative.** This
+table groups its entries.
 
 Status: **recipe** = playable from a schema 4 recipe; **engine** = implemented, but not yet reachable from a recipe on
 that platform; **planned**; **unsupported**.

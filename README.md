@@ -26,8 +26,8 @@ package ([Milestone 1](ROADMAP.md#m1--extract-the-ios-engine)). What already wor
   noise, stream and variation vectors.
 
 - [`spec/recipe/v4/recipe.schema.json`](spec/recipe/v4/recipe.schema.json): the Recipe JSON Schema (schema 4).
-- [`spec/capabilities/registry.json`](spec/capabilities/registry.json): the machine-readable Capability Registry (178
-  capabilities, each with its iOS and Web status and the source files it comes from).
+- [`spec/capabilities/registry.json`](spec/capabilities/registry.json): the machine-readable Capability Registry (195
+  capabilities, each with its iOS and Web status and the source files it comes from), generated from the runtimes.
 - [`tools/spec-check`](tools/spec-check/README.md): the reference structural and semantic recipe validator, with tests,
   plus the repository gate (registry, example recipes, required documents, links and anchors, Mermaid diagrams).
 - [`recipes/examples`](recipes/README.md): schema 4 recipes, including a translation of a shipped Halo recipe.

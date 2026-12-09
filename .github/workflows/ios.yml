@@ -10,12 +10,14 @@ on:
       - Package.swift
       - packages/ios/**
       - spec/conformance/**
+      - spec/capabilities/**
       - .github/workflows/ios.yml
   pull_request:
     paths:
       - Package.swift
       - packages/ios/**
       - spec/conformance/**
+      - spec/capabilities/**
       - .github/workflows/ios.yml
   workflow_dispatch:
     inputs:

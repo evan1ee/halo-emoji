@@ -24,4 +24,6 @@ package struct EffectVector: Sendable, Equatable {
 package enum EffectLimits {
     /// No show plays longer than this, in seconds.
     package static let maximumDuration: TimeInterval = 5
+    /// The phone width motion is designed for, in points; shows scale with the screen's shorter side over it.
+    package static let designWidth: Double = 390
 }
