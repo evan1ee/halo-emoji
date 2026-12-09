@@ -191,7 +191,7 @@ enum EffectRenderer {
         case .bokeh:
             drawBokeh(particle, age: age, progress: progress, center: head, in: context)
             return
-        case .flame, .shard, .note, .star, .heart, .ring, .orb, .pixel, .hex:
+        case .flame, .shard, .note, .star, .heart, .ring, .orb, .pixel, .hex, .emblem:
             drawFront(particle, glyphs: [], at: time, in: context, env: env)
             return
         default:
@@ -412,6 +412,7 @@ enum EffectRenderer {
                 }
             }
         case .heart: drawHeart(particle, age: age, progress: progress, in: local)
+        case .emblem: drawEmblem(particle, age: age, progress: progress, in: local)
         case .bubble: drawBubble(particle, progress: progress, in: local)
         case .butterfly: drawButterfly(particle, age: age, progress: progress, in: local)
         case .shard: drawShard(particle, age: age, progress: progress, in: local)
@@ -720,6 +721,77 @@ enum EffectRenderer {
                                                 startPoint: CGPoint(x: 0, y: -side / 2), endPoint: CGPoint(x: 0, y: side / 2)))
         local.fill(Path(ellipseIn: CGRect(x: -side * 0.34, y: -side * 0.3, width: side * 0.2, height: side * 0.13)),
                    with: .color(.white.opacity(0.45)))
+    }
+
+    /// A drawn symbol (`EffectEmblem`): pops in with a little overshoot, pulses on its beats, sways by `spin` and fades out
+    /// over its last quarter. Each part is shaded from the particle's colour by its role, the base parts lit from above, so
+    /// one geometry takes any palette; `foil` sweeps a specular glint across the silhouette, `twinkle` adds a halo behind.
+    private static func drawEmblem(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
+        var local = context
+        let late = min(1, age / 0.32) - 1
+        var scale = max(0.01, 1 + 2 * late * late * late + 1.1 * late * late)
+        for beat in particle.beats {
+            let since = age - beat
+            if since >= 0, since < 0.26 { scale *= 1 + 0.22 * sin(since / 0.26 * .pi) }
+        }
+        local.opacity = progress < 0.75 ? 1 : (1 - progress) / 0.25
+        local.rotate(by: .radians(particle.spin * sin(particle.swayRate * age + particle.phase)))
+        local.scaleBy(x: particle.flip < 0 ? -scale : scale, y: scale)
+        let side = particle.size
+        let color = particle.color
+        if particle.twinkle {
+            local.fill(circle(.zero, side * 0.85),
+                       with: .radialGradient(Gradient(colors: [color.swiftUI.opacity(0.5), color.swiftUI.opacity(0)]),
+                                             center: .zero, startRadius: side * 0.1, endRadius: side * 0.85))
+        }
+        func mix(_ target: Double, _ amount: Double) -> Color {
+            Color(red: color.red + (target - color.red) * amount, green: color.green + (target - color.green) * amount,
+                  blue: color.blue + (target - color.blue) * amount)
+        }
+        var silhouette = Path()
+        for shape in EffectEmblem(trail: particle.trail).shapes {
+            let path = emblemPath(shape.commands, side: side)
+            switch shape.role {
+            case .base:
+                silhouette.addPath(path)
+                local.fill(path, with: .linearGradient(Gradient(colors: [mix(1, 0.18), color.swiftUI, mix(0, 0.22)]),
+                                                       startPoint: CGPoint(x: 0, y: -side / 2), endPoint: CGPoint(x: 0, y: side / 2)))
+            case .shade:
+                silhouette.addPath(path)
+                local.fill(path, with: .color(mix(0, 0.38)))
+            case .light: local.fill(path, with: .color(mix(1, 0.6)))
+            case .ink: local.fill(path, with: .color(Color(red: 40 / 255, green: 26 / 255, blue: 20 / 255)))
+            case let .accent(accent): local.fill(path, with: .color(accent.swiftUI))
+            }
+        }
+        if particle.material == .foil {
+            // A bright band crossing the silhouette diagonally once per 1.4 s, starting just after the pop-in.
+            let sweep = ((age - 0.25) / 1.4).truncatingRemainder(dividingBy: 1)
+            guard age > 0.25 else { return }
+            var glint = local
+            glint.clip(to: silhouette)
+            let center = -side * 0.9 + sweep * side * 1.8
+            glint.fill(Path(CGRect(x: -side, y: -side, width: side * 2, height: side * 2)), with: .linearGradient(
+                Gradient(stops: [.init(color: .white.opacity(0), location: 0), .init(color: .white.opacity(0.75), location: 0.5),
+                                 .init(color: .white.opacity(0), location: 1)]),
+                startPoint: CGPoint(x: center - side * 0.16, y: center - side * 0.16 - side * 0.3),
+                endPoint: CGPoint(x: center + side * 0.16, y: center + side * 0.16 - side * 0.3)))
+        }
+    }
+
+    private static func emblemPath(_ commands: [EffectEmblem.Command], side: Double) -> Path {
+        var path = Path()
+        func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * side, y: y * side) }
+        for command in commands {
+            switch command {
+            case let .move(x, y): path.move(to: point(x, y))
+            case let .line(x, y): path.addLine(to: point(x, y))
+            case let .quad(cx, cy, x, y): path.addQuadCurve(to: point(x, y), control: point(cx, cy))
+            case let .cubic(ax, ay, bx, by, x, y): path.addCurve(to: point(x, y), control1: point(ax, ay), control2: point(bx, by))
+            case .close: path.closeSubpath()
+            }
+        }
+        return path
     }
 
     /// A soap bubble: iridescent rim, luminous inner sheen, twin specular highlights, and delicate pop droplets.

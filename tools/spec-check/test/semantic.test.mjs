@@ -46,6 +46,16 @@ test('S3: references to undefined beats, acts and curves are rejected', () => {
   assert.deepEqual(rules(r), ['S3', 'S3', 'S3']);
 });
 
+test('S1/S5: an emblem is addressed by a registered variant', () => {
+  const r = base();
+  r.visual.layers[0].shape = 'emblem.crown';
+  assert.equal(validateRecipe(r, spec).ok, true, JSON.stringify(validateRecipe(r, spec).problems));
+  r.visual.layers[0].shape = 'emblem';
+  assert.deepEqual(rules(r), ['S5']);
+  r.visual.layers[0].shape = 'emblem.dragon';
+  assert.deepEqual(rules(r), ['S1']);
+});
+
 test('S5: emitter/velocity combinations must agree', () => {
   const r = base();
   r.visual.layers[0].velocity = { speed: [1, 2] };

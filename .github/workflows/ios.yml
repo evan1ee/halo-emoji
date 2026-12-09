@@ -83,6 +83,26 @@ jobs:
         run: |
           xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
             -resultBundlePath TestResults.xcresult test -quiet
+      - name: Render the v1.0 visual evidence (catalogue contact sheets and emblem gallery)
+        if: always()
+        env:
+          TEST_RUNNER_HALO_V1_EVIDENCE_DIR: ${{ github.workspace }}/evidence
+        run: |
+          xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
+            -only-testing:HaloFXTests/V1CatalogueEvidenceTests test -quiet
+          # Also in the log, base64 between markers: artifact storage hosts vary per run, and the log is always readable.
+          for f in evidence/*.jpg; do
+            echo "EVIDENCE-BEGIN $(basename "$f") $(wc -c < "$f")"
+            base64 -b 76 -i "$f"
+            echo "EVIDENCE-END"
+          done
+      - name: Upload the visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1-visual-evidence
+          path: evidence
+          if-no-files-found: ignore
       - name: Print the failures
         if: failure()
         run: |

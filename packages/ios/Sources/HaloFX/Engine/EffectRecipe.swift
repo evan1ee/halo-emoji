@@ -182,6 +182,8 @@ struct EffectRecipe: Decodable, Sendable {
         var points: [[Double]]?
         var segment: Double?
         var solid: Bool?
+        /// Emblems: which drawn symbol (an `EffectEmblem` raw name such as `crown`).
+        var emblem: String?
 
         struct Glide: Decodable, Sendable {
             let plate: String
@@ -200,7 +202,7 @@ struct EffectRecipe: Decodable, Sendable {
         "flake": .flake, "star": .star, "smoke": .smoke, "glow": .glow, "heart": .heart, "bubble": .bubble,
         "butterfly": .butterfly, "drop": .drop, "ring": .ring, "burst": .burst, "shard": .shard, "flame": .flame,
         "note": .note, "stroke": .stroke, "orb": .orb, "bokeh": .bokeh, "pixel": .pixel, "hex": .hex, "bolt": .bolt,
-        "ray": .ray, "ribbon": .ribbon, "beam": .beam, "arc": .arc,
+        "ray": .ray, "ribbon": .ribbon, "beam": .beam, "arc": .arc, "emblem": .emblem,
     ]
 
     static let materials: [String: EffectScript.Particle.Material] = [
@@ -222,9 +224,9 @@ struct EffectRecipe: Decodable, Sendable {
     static let drawable: [String: Set<String>] = [
         "back": ["ray", "ribbon", "beam", "arc", "bokeh", "orb", "stroke", "glow", "smoke"],
         "light": ["stroke", "ray", "beam", "arc", "ribbon", "bokeh", "flame", "shard", "note", "star", "heart", "ring", "orb", "pixel",
-                  "hex", "bolt", "flash", "spark", "comet"],
+                  "hex", "bolt", "flash", "spark", "comet", "emblem"],
         "front": ["stroke", "bokeh", "smoke", "glow", "glyph", "balloon", "flake", "star", "heart", "bubble", "butterfly", "shard", "flame",
-                  "note", "orb", "pixel", "hex", "ring", "drop", "burst", "confetti"],
+                  "note", "orb", "pixel", "hex", "ring", "drop", "burst", "confetti", "emblem"],
     ]
 
     /// Every name in the recipe resolves (kinds, layers, materials, cues, haptics, space) and every shape is complete.
@@ -250,6 +252,10 @@ struct EffectRecipe: Decodable, Sendable {
             if let glide = layer.glide, !["leaf", "petal"].contains(glide.plate) { found.append("\(name) glide \(glide.plate)") }
             if layer.glide != nil, layer.wave == nil { found.append("\(name) glide needs wave") }  // l10n:exempt: recipe diagnostic for tests
             if layer.kind == "stroke", (layer.points?.count ?? 0) < 2 { found.append("\(name) stroke needs points") }  // l10n:exempt: recipe diagnostic for tests
+            if layer.kind == "emblem", EffectEmblem(rawValue: layer.emblem ?? "") == nil {
+                found.append("\(name) emblem \(layer.emblem ?? "missing")")  // l10n:exempt: recipe diagnostic for tests
+            }
+            if layer.emblem != nil, layer.kind != "emblem" { found.append("\(name) emblem on \(layer.kind)") }  // l10n:exempt: recipe diagnostic for tests
             if layer.kind == "glyph", (glyphs ?? []).isEmpty { found.append("\(name) glyph without glyphs") }  // l10n:exempt: recipe diagnostic for tests
         }
         for (index, block) in (fields ?? []).enumerated() {
@@ -258,7 +264,7 @@ struct EffectRecipe: Decodable, Sendable {
             if let drawable = Self.drawable[block.layer.layer], !drawable.contains(block.layer.kind) {
                 found.append("\(name) \(block.layer.kind) not drawn on \(block.layer.layer)")  // l10n:exempt: recipe diagnostic for tests
             }
-            if ["stroke", "beam"].contains(block.layer.kind) { found.append("\(name) cannot carry \(block.layer.kind)") }  // l10n:exempt: recipe diagnostic for tests
+            if ["stroke", "beam", "emblem"].contains(block.layer.kind) { found.append("\(name) cannot carry \(block.layer.kind)") }  // l10n:exempt: recipe diagnostic for tests
             if block.layer.colors.isEmpty { found.append("\(name) has no colours") }  // l10n:exempt: recipe diagnostic for tests
             for v in block.vortices ?? [] where v.at.count != 2 { found.append("\(name) vortex needs `at`") }  // l10n:exempt: recipe diagnostic for tests
             for a in block.attractors ?? [] where a.at.count != 2 { found.append("\(name) attractor needs `at`") }  // l10n:exempt: recipe diagnostic for tests
@@ -453,6 +459,7 @@ extension EffectStage {
                 particle.velocity = .zero
                 particle.trail = layer.segment ?? 0
             }
+            if kind == .emblem, let emblem = layer.emblem.flatMap(EffectEmblem.init(rawValue:)) { particle.trail = emblem.trail }
             particle.material = layer.material.flatMap { EffectRecipe.materials[$0] }
             switch layer.layer {
             case "back": back(particle)

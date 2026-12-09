@@ -26,6 +26,8 @@ struct EffectScript: Sendable {
             case stroke, orb, bokeh, pixel, hex
             case bolt
             case ray, ribbon, beam, arc
+            /// A drawn symbol (`EffectEmblem`, chosen by `trail`): front or light layer.
+            case emblem
         }
         /// Closed-form trajectory model for a particle (defaults to `.ballistic`).
         enum Motion: Sendable, Equatable {

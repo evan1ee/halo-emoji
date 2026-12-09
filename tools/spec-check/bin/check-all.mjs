@@ -93,5 +93,22 @@ else {
   ok(`catalogue v${catalogue.version}: ${catalogue.effects.length} effects, ${done} implemented`);
 }
 
+// 7. Emblem geometry (tools/emblems) and the registry name the same variants in the same `trail` order, and the generated
+//    Swift carries them all; bundled recipes only name registered emblems.
+{
+  const variants = spec.registry.capabilities.filter((c) => c.id.startsWith('shape.emblem.'))
+    .sort((a, b) => a.legacyTrail - b.legacyTrail).map((c) => c.id.slice('shape.emblem.'.length));
+  const designed = Object.keys(readJSON('tools/emblems/emblems.json'));
+  const swift = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFX/Engine/EffectEmblem+Geometry.swift'), 'utf8');
+  const generated = [...swift.matchAll(/^ {8}\.([a-zA-Z]+): \[$/gm)].map((m) => m[1]);
+  const named = bundled.flatMap((r) => (r.layers ?? []).map((l) => l.emblem)).filter(Boolean);
+  const problems = [];
+  if (variants.some((v, i) => v !== designed[i]) || variants.length !== designed.length) problems.push(`registry ${variants} vs tools/emblems ${designed}`);
+  if (generated.join() !== designed.join()) problems.push('EffectEmblem+Geometry.swift is stale: run python3 -I tools/emblems/emblems.py');
+  for (const n of named) if (!variants.includes(n)) problems.push(`a bundled recipe names unregistered emblem ${n}`);
+  if (problems.length) fail(`emblems\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok(`emblems: ${variants.length} variants agree across registry, geometry and recipes`);
+}
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);
