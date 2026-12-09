@@ -213,9 +213,9 @@ struct EffectSoftShape: Sendable, Equatable {
         var shapes: [Self] = []
         if haloed { shapes.append(.polyline(line, w * 3.2 / 2, Stop(color: particle.color, alpha: alpha * 0.28))) }
         shapes.append(.polyline(line, w / 2, Stop(color: particle.color, alpha: alpha * 0.94)))
-        if haloed { shapes.append(.polyline(line, max(0.8, w * 0.35) / 2, Stop(color: .white, alpha: alpha * 0.65))) }
+        if haloed { shapes.append(.polyline(line, max(0.8, w * 0.35) / 2, Stop(color: Color.white, alpha: alpha * 0.65))) }
         if particle.twinkle, headFrac < 0.995 {
-            shapes.append(.disc(endPt, w * 2.2, .radial(inner: Stop(color: .white, alpha: alpha),
+            shapes.append(.disc(endPt, w * 2.2, .radial(inner: Stop(color: Color.white, alpha: alpha),
                                                         mid: Stop(color: particle.color, alpha: alpha * 0.55))))
         }
         return shapes
@@ -244,7 +244,7 @@ struct EffectSoftShape: Sendable, Equatable {
         return [
             .disc(center, side * 1.15 * scale, .fade(Stop(color: particle.color, alpha: 0.35 * opacity))),
             star,
-            .disc(center, side * 0.2 * scale, .solid(Stop(color: .white, alpha: 0.95 * opacity))),
+            .disc(center, side * 0.2 * scale, .solid(Stop(color: Color.white, alpha: 0.95 * opacity))),
         ]
     }
 
@@ -284,7 +284,7 @@ struct EffectSoftShape: Sendable, Equatable {
     static func flash(_ particle: EffectScript.Particle, progress: Double, center: CGPoint) -> [Self] {
         let radius = particle.size * (0.35 + 0.9 * progress)
         let alpha = 1 - progress
-        return [.disc(center, radius, .radial(inner: Stop(color: .white, alpha: alpha), mid: Stop(color: particle.color, alpha: alpha * 0.6)))]
+        return [.disc(center, radius, .radial(inner: Stop(color: Color.white, alpha: alpha), mid: Stop(color: particle.color, alpha: alpha * 0.6)))]
     }
 
     /// A light-layer spark or comet: trail, head, white-hot core while it cools, and a comet's halo.
@@ -324,7 +324,7 @@ struct EffectSoftShape: Sendable, Equatable {
         let headRadius = particle.size * sizeScale * (1 + 0.7 * cool)
         shapes.append(.disc(head, headRadius, .solid(Stop(color: color, alpha: alpha))))
         if cool > 0.02 {
-            shapes.append(.disc(head, headRadius * (0.65 + 0.35 * cool), .solid(Stop(color: .white, alpha: alpha * cool))))
+            shapes.append(.disc(head, headRadius * (0.65 + 0.35 * cool), .solid(Stop(color: Color.white, alpha: alpha * cool))))
         }
         if particle.kind == .comet {
             shapes.append(.disc(head, particle.size * 3.4, .solid(Stop(color: color, alpha: alpha * 0.22))))
