@@ -1,11 +1,16 @@
 name: ios
 
 # The Swift package HaloFX (Package.swift at the root, sources in packages/ios). The M1 gate is that every test moved
-# from Halo passes here, on the iOS Simulator where Halo ran them (ROADMAP.md, M1).
+# from Halo passes here, on the iOS Simulator where Halo ran them, and that every plan matches
+# spec/conformance/golden_plans_v1.json (ROADMAP.md, M1). Runs only when the package changes, to save macOS minutes.
 
 on:
   push:
-    branches: [main]
+    paths:
+      - Package.swift
+      - packages/ios/**
+      - spec/conformance/**
+      - .github/workflows/ios.yml
   pull_request:
     paths:
       - Package.swift
@@ -25,7 +30,7 @@ permissions:
 jobs:
   test:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       SIMULATOR: ${{ inputs.simulator || 'iPhone 17' }}
     steps:
@@ -34,14 +39,38 @@ jobs:
         run: |
           xcodebuild -version
           swift --version
+          xcrun simctl list devices available | grep -i iphone | head -20
       - name: Install the Metal Toolchain if this Xcode lacks it (effect shader passes)
         run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
       - name: Build for macOS
         run: swift build
-      - name: Test on the iOS Simulator
+      - name: Scheme
         run: |
           scheme=$(xcodebuild -list -json | jq -r '.workspace.schemes[]' | grep -x 'HaloFX-Package' || echo HaloFX)
+          echo "SCHEME=$scheme" >> "$GITHUB_ENV"
           echo "scheme: $scheme"
-          xcodebuild -scheme "$scheme" \
-            -destination "platform=iOS Simulator,name=$SIMULATOR" \
-            test -quiet
+      - name: Record the golden plans (only when none are committed)
+        id: record
+        if: hashFiles('spec/conformance/golden_plans_v1.json') == ''
+        env:
+          TEST_RUNNER_HALO_WRITE_GOLDEN_PLANS: "1"
+        run: |
+          xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
+            -only-testing:HaloFXTests/GoldenPlanTests test -quiet
+          test -s spec/conformance/golden_plans_v1.json
+      - name: Upload the recorded golden plans
+        if: steps.record.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-plans
+          path: spec/conformance/golden_plans_v1.json
+      - name: Test on the iOS Simulator
+        run: |
+          xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
+            -resultBundlePath TestResults.xcresult test -quiet
+      - name: Upload the test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults.xcresult

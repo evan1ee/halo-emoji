@@ -91,5 +91,6 @@
   "docs/audit/EFFECT_QUALITY_AUDIT.md",
   "docs/quality/EFFECT_ACCEPTANCE.md",
   "docs/decisions/ADR-0025-curated-first-release-catalogue.md",
-  "docs/audit/effects/EFFECT_SCORES.md"
+  "docs/audit/effects/EFFECT_SCORES.md",
+  "docs/decisions/ADR-0026-archive-without-compatibility.md"
 ]

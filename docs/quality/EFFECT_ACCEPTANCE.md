@@ -5,7 +5,7 @@
 The tests every effect must pass before it enters the release catalogue
 ([ADR-0025](../decisions/ADR-0025-curated-first-release-catalogue.md)). They apply to the candidates from the
 [Effect Quality Audit](../audit/EFFECT_QUALITY_AUDIT.md), to redesigned effects and to new ones. Archived effects are
-not re-tested; they only keep their identical plans.
+not tested and carry no guarantee ([ADR-0026](../decisions/ADR-0026-archive-without-compatibility.md)).
 
 An effect is accepted when **every** test below passes, on the build that will ship. A failure means redesign or
 replacement, never an exception. The record of each run (build, device, result, reviewer) is kept next to the

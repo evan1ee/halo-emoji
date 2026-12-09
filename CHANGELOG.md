@@ -21,6 +21,11 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   measured effects, and a deterministic scorer and selector (`tools/spec-check/src/effect-audit.mjs`,
   `bin/effect-audit.mjs`, checked by `npm run check`). 30 release candidates, 145 archived, 8 not yet measured.
 - EFFECT_ACCEPTANCE: visual, performance and functional acceptance tests for release effects.
+- ADR-0026: archived effects carry no playback or compatibility guarantee (supersedes ADR-0025 point 3); a new id for
+  any change of visual behaviour or playback experience, the original id only for implementation-level changes.
+- Golden plans (M1 gate): `PlanHash` hashes the whole plan by reflection; `GoldenPlanTests` checks 183 effects × 14
+  configurations against `spec/conformance/golden_plans_v1.json`, recorded by CI from the unrefactored engine.
+- CI: `ios` runs on pushes that touch the package; `spec` runs on every push.
 
 ### Added — Milestone 0 (foundation)
 

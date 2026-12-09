@@ -23,10 +23,11 @@ Rules for anyone (human or agent) changing this repository. Most are enforced by
 10. **The core is platform-independent.** `HaloFXCore` imports only portable Foundation and builds on Linux;
     `@halo-fx/core` uses no DOM, Web Audio, WebGPU or Node-only APIs. Platform facts enter as values or injected
     protocols ([ADR-0015](docs/decisions/ADR-0015-platform-independent-core.md)).
-11. **Native presets are preserved.** The hand-written effects keep their ids and identical plans, in the release
-    catalogue and in the archive; convert one to a recipe only when the conversion is exact
-    ([ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)). A redesign that changes the plan ships
-    under a new id; drawing the same plan on the GPU keeps the id ([ADR-0025](docs/decisions/ADR-0025-curated-first-release-catalogue.md)).
+11. **Release effects are preserved.** Until the R1 split every effect keeps its id and identical plan (golden plans);
+    after it, release effects do, and archived effects carry no guarantee. Convert one to a recipe only when the
+    conversion is exact ([ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)). A change to an
+    effect's visual behaviour or playback experience ships under a new id; implementation-only changes keep the id.
+    Ids are never reused ([ADR-0026](docs/decisions/ADR-0026-archive-without-compatibility.md)).
 16. **Quality first.** An effect enters the release catalogue only through the
     [audit](docs/audit/EFFECT_QUALITY_AUDIT.md) and the [acceptance tests](docs/quality/EFFECT_ACCEPTANCE.md). Never
     lower the bar to fill a count or a category; archive instead of deleting.

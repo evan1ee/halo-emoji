@@ -9,7 +9,7 @@ created in the Studio.
 
 | Kind | Where | Origin (`meta.origin`) | Mutable |
 |---|---|---|---|
-| Native presets (not recipes) | `HaloFXLibrary` (128 hand-written effects) / `@halo-fx/library` (119 web ports) | — | No; preserved with identical plans ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) |
+| Native presets (not recipes) | `HaloFXLibrary`: the hand-written effects in the release catalogue (about 30 across native and recipe presets, [ADR-0025](../decisions/ADR-0025-curated-first-release-catalogue.md)) / `@halo-fx/library` (web ports of release effects) | — | No; release effects keep identical plans ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md), [ADR-0026](../decisions/ADR-0026-archive-without-compatibility.md)) |
 | Recipe presets | `HaloFXLibrary` / `@halo-fx/library` (from M1/M3) | `builtin` or `migrated` | No; new revision per release |
 | Examples | [`recipes/examples/`](../../recipes/examples) | `human` | Repo-reviewed |
 | Legacy sources | `recipes/legacy/` (M1: the 55 schema 1–3 recipes, unchanged) | — | No; migrator test inputs |

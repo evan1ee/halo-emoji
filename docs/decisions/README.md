@@ -31,6 +31,7 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0022](ADR-0022-recipe-integrity-hashes-and-blocklist.md) | Canonical content hashes, parent/root lineage hashes, hash blocklist; stated limits | Accepted |
 | [0023](ADR-0023-ed25519-attribution-signatures.md) | Ed25519 attribution signatures over a signed manifest | Accepted (design; implementation M5+) |
 | [0024](ADR-0024-identity-and-safety-operations.md) | Identity Service owns the Creator Directory; Trust & Safety owns the signed blocklist; refresh policy; anonymisation preferred on deletion | Accepted (deletion and retention pending policy) |
-| [0025](ADR-0025-curated-first-release-catalogue.md) | Quality first: about 30 audited effects in the first release, the rest archived with identical plans | Accepted (direction; effect list pending acceptance) |
+| [0025](ADR-0025-curated-first-release-catalogue.md) | Quality first: about 30 audited effects in the first release, the rest archived with identical plans | Accepted (direction; effect list pending acceptance; archive guarantee superseded by 0026) |
+| [0026](ADR-0026-archive-without-compatibility.md) | Archived effects carry no playback or compatibility guarantee; new id for any behaviour change | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

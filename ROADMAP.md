@@ -44,8 +44,8 @@ first green macOS CI run, the plan-hash baseline, then the refactors in item 2. 
 5. Halo depends on `HaloFX` (a local path first, then a tag).
 
 Gate: every test that existed before the move passes on macOS CI. Plan hashes of all 183 effects are identical before
-and after the move (seed set fixed). All 183 move, including those that will be archived: the archive must replay
-them exactly ([ADR-0025](docs/decisions/ADR-0025-curated-first-release-catalogue.md)).
+and after the move (seed set fixed). All 183 move, including those that will be archived: the audit and the redesigns
+start from what Halo shipped ([ADR-0026](docs/decisions/ADR-0026-archive-without-compatibility.md)).
 
 ## M2 — Recipe schema 4 and the public API on iOS
 
@@ -62,7 +62,8 @@ Gate: migration goldens are equal; device numbers are recorded in [PERFORMANCE_B
 ## R1 — Curated release catalogue
 
 Quality first ([ADR-0025](docs/decisions/ADR-0025-curated-first-release-catalogue.md)): the first release offers about
-30 exceptional effects. The rest are archived with their ids and identical plans, so old messages still replay.
+30 exceptional effects. The rest are archived with no playback or compatibility guarantee
+([ADR-0026](docs/decisions/ADR-0026-archive-without-compatibility.md)).
 
 1. **Audit** (done): all 175 measured effects scored on visual quality, originality, performance and technical
    potential; 30 candidates selected under diversity rules ([EFFECT_QUALITY_AUDIT](docs/audit/EFFECT_QUALITY_AUDIT.md)).
@@ -70,7 +71,7 @@ Quality first ([ADR-0025](docs/decisions/ADR-0025-curated-first-release-catalogu
 3. Human review on video (Gate D) of every candidate, Dark and Light.
 4. Modernise: GPU path for `aurora` and `lighthouse` (over the 60 FPS budget) and for 120 FPS where it pays; sensory
    design pass for the 10 thin candidates; new `fun` effects to fill that category.
-5. Split the library into `HaloFXLibrary` (release) and a frozen `HaloFXArchive`.
+5. Split the library: `HaloFXLibrary` holds the release effects; archived effects leave the build.
 
 Gate: every release effect passes [EFFECT_ACCEPTANCE](docs/quality/EFFECT_ACCEPTANCE.md) on the iPhone 13 reference.
 Halo adopting the release catalogue in its picker is a Halo product decision, taken after this gate.
