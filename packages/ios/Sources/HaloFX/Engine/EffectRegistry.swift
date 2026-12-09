@@ -1,31 +1,55 @@
 import Foundation
 
-/// One effect the engine can play: its wire ID (`EffectID` in HaloDomain) and the choreography that composes its show.
+/// One effect the engine can play: its wire ID (`EffectID` in HaloDomain) and the choreography that composes its show,
+/// plus the recipe when the effect plays one (its variation block and text profile come from it).
 struct EffectDefinition: Sendable {
     let id: String
+    let recipe: EffectRecipe?
     let compose: @Sendable (inout EffectStage) -> Void
+
+    init(id: String, recipe: EffectRecipe? = nil, compose: @escaping @Sendable (inout EffectStage) -> Void) {
+        self.id = id
+        self.recipe = recipe
+        self.compose = compose
+    }
+
+    /// `recipe` played under `id`.
+    static func recipe(_ recipe: EffectRecipe, as id: String) -> EffectDefinition {
+        EffectDefinition(id: id, recipe: recipe) { $0.perform(recipe) }
+    }
 
     /// A registry slot played from the shipped recipe of the same id: an id a recorded decision redefined (ADR-0027)
     /// keeps its position in the registry, which the census and the wave order tests rely on. A recipe with problems
     /// plays nothing rather than half a show.
     static func recipe(_ id: String) -> EffectDefinition {
-        EffectDefinition(id: id) { stage in
-            if let recipe = EffectRecipeBook.recipe(id) { stage.perform(recipe) }
+        let recipe = EffectRecipeBook.recipe(id)
+        return EffectDefinition(id: id, recipe: recipe) { stage in
+            if let recipe { stage.perform(recipe) }
         }
     }
 }
 
-/// Every effect the engine can play, by ID. The protocol side (emoji, fallback sentence,
-/// category, inline or full-screen) is `HaloDomain.EffectCatalog`; a test keeps the two lists the same.
-///
-/// Adding an effect: write a choreography in `Library/` (an `EffectStage` extension), add one line here and a descriptor in
-/// the catalog. Playback, timing, sound, haptics, Low Power thinning and cleanup come from the engine.
-public enum EffectRegistry {
-    /// Hand-written choreographies, then the data-driven recipes (`EffectRecipeBook`, iOS-first Wave B onward).
-    static let definitions: [EffectDefinition] = handwritten
-        + EffectRecipeBook.definitions.filter { recipe in !handwritten.contains { $0.id == recipe.id } }
+extension EffectLibrary {
+    /// The presets: hand-written choreographies, then the shipped recipes (`EffectRecipeBook`), in registry order. A value,
+    /// so registering into a copy never changes it.
+    public static let standard = EffectLibrary(definitions: EffectRegistry.handwritten + EffectRecipeBook.definitions)
+}
 
-    private static let handwritten: [EffectDefinition] = [
+/// The preset ids, for code written before `EffectLibrary` (Halo's catalog test). New code uses `EffectLibrary.standard`
+/// or its own library.
+///
+/// Adding an effect: write a choreography in `Library/` (an `EffectStage` extension) and add one line to `handwritten`, or add
+/// a recipe to `Resources/EffectRecipes.json`; then a descriptor in the app's catalog. Playback, timing, sound, haptics, Low
+/// Power thinning and cleanup come from the engine.
+public enum EffectRegistry {
+    /// The IDs the engine can play, in registry order.
+    public static var ids: [String] { EffectLibrary.standard.ids }
+
+    public static func contains(_ id: String) -> Bool { EffectLibrary.standard.contains(id) }
+
+    static func definition(_ id: String) -> EffectDefinition? { EffectLibrary.standard.definition(id) }
+
+    static let handwritten: [EffectDefinition] = [
         .init(id: "fireworks") { $0.fireworks() },
         .init(id: "firecrackers") { $0.firecrackers() },
         .init(id: "celebration") { $0.celebration() },
@@ -160,13 +184,4 @@ public enum EffectRegistry {
         .init(id: "umbrella") { $0.umbrella() },
         .init(id: "puzzle_piece") { $0.puzzlePiece() },
     ]
-
-    private static let byID = Dictionary(uniqueKeysWithValues: definitions.map { ($0.id, $0) })
-
-    /// The IDs the engine can play, in registry order.
-    public static var ids: [String] { definitions.map(\.id) }
-
-    public static func contains(_ id: String) -> Bool { byID[id] != nil }
-
-    static func definition(_ id: String) -> EffectDefinition? { byID[id] }
 }

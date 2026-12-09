@@ -72,9 +72,9 @@ struct EffectVariationProfile: Sendable, Equatable, Codable {
     }
 
     /// The profile of `effect`: its recipe's `variation` block over its family.
-    static func profile(for effect: String) -> Self {
+    static func profile(for effect: String, in library: EffectLibrary) -> Self {
         let family = family(of: effect)
-        return EffectRecipeBook.recipe(effect)?.variation.map { $0.profile(default: family) } ?? family
+        return library.recipe(effect)?.variation.map { $0.profile(default: family) } ?? family
     }
 
     /// The profile family of a registry effect, by what it depicts. A recipe's `variation` block overrides it.

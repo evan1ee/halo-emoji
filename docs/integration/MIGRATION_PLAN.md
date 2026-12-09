@@ -143,6 +143,8 @@ Status (each gated by the golden plans on macOS CI):
   `(0.95, 0.6, 0.2)` turned from foil to paper. The thresholds are now inclusive where Float32 rounds the threshold
   value up (0.6, 0.72, 0.85) or down (0.65), and the same run then changes no material. What remains is colour values
   moved by about 1e-7, far below one step of 8- or 10-bit colour output. The ids stay (ADR-0026: an implementation-level change).
+- **Implemented (D2, D5):** `EffectLibrary` (instance registry, `Engine/EffectLibrary.swift`) and `HaloFXConfiguration`
+  (`Experience/HaloFXConfiguration.swift`, replacing `-HaloEffectsMetal`); golden plans unchanged.
 - **Specified:** a Linux CI job for the core (ADR-0015) and the `HaloFXCore` target split; item 9 is checked by it.
 
 ## 5. Package layout and consumption

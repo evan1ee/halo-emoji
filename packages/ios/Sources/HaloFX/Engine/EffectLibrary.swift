@@ -1,0 +1,50 @@
+import Foundation
+
+/// The effects one engine instance can play, by id: presets (hand-written choreographies and shipped recipes) plus recipes
+/// registered at run time. A value, not a global (D2): an app keeps one, a test builds its own, and registering in one never
+/// changes another. Registry order is play order for tools and tests; it never affects a show.
+public struct EffectLibrary: Sendable {
+    /// Why a recipe was refused: the problems `EffectRecipe.problems` found, or an id that would replace another effect.
+    public struct RegistrationError: Error, Sendable, Equatable, CustomStringConvertible {
+        public let id: String
+        public let problems: [String]
+        public var description: String { "recipe \(id): \(problems.joined(separator: "; "))" }
+    }
+
+    private(set) var definitions: [EffectDefinition]
+    private var index: [String: Int]
+
+    /// `definitions` in registry order; a later definition with an id already present is ignored, as in the registry.
+    init(definitions: [EffectDefinition]) {
+        self.definitions = []
+        index = [:]
+        for definition in definitions where index[definition.id] == nil {
+            index[definition.id] = self.definitions.count
+            self.definitions.append(definition)
+        }
+    }
+
+    /// A library with nothing in it (test recipe books compose their own scripts).
+    public static let empty = EffectLibrary(definitions: [])
+
+    /// The ids this library can play, in registry order.
+    public var ids: [String] { definitions.map(\.id) }
+
+    public func contains(_ id: String) -> Bool { index[id] != nil }
+
+    func definition(_ id: String) -> EffectDefinition? { index[id].map { definitions[$0] } }
+
+    /// The recipe behind `id`, when that effect plays a recipe.
+    func recipe(_ id: String) -> EffectRecipe? { definition(id)?.recipe }
+
+    /// Adds `recipe` under `id` (its own id when nil). A recipe is checked here whatever its origin (AGENTS.md §5): one with
+    /// problems, or one whose id is already taken, is refused and nothing changes — never half a recipe (§4).
+    mutating func register(_ recipe: EffectRecipe, as id: String? = nil) throws(RegistrationError) {
+        let id = id ?? recipe.id
+        var problems = recipe.problems
+        if contains(id) { problems.append("id \(id) is already in this library") }
+        guard problems.isEmpty else { throw RegistrationError(id: id, problems: problems) }
+        index[id] = definitions.count
+        definitions.append(.recipe(recipe, as: id))
+    }
+}

@@ -329,9 +329,7 @@ enum EffectRecipeBook {
 
     static func recipe(_ id: String) -> EffectRecipe? { byID[id] }
 
-    static var definitions: [EffectDefinition] {
-        recipes.map { recipe in EffectDefinition(id: recipe.id) { $0.perform(recipe) } }
-    }
+    static var definitions: [EffectDefinition] { recipes.map { .recipe($0, as: $0.id) } }
 }
 
 extension EffectStage {

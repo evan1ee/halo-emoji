@@ -93,8 +93,9 @@ enum EffectTextFormation {
 
     /// Builds element-formed text particles for `message` using `effect`'s visual profile.
     static func build(message: String, effect: String, seed: UInt64, size: CGSize,
-                      intensity: EffectIntensity, density: Double, glyphs: any GlyphRasterizer) -> Result {
-        let profile = self.profile(for: effect)
+                      intensity: EffectIntensity, density: Double, glyphs: any GlyphRasterizer,
+                      library: EffectLibrary) -> Result {
+        let profile = self.profile(for: effect, in: library)
         guard size.width >= 60, size.height >= 60 else {
             return Result(particles: [], additive: profile.additive, minBackdrop: 0, backdropColor: profile.backdropColor)
         }
@@ -384,14 +385,14 @@ enum EffectTextFormation {
         minBackdrop: 0.50, backdropColor: EffectColor(red: 0.05, green: 0.06, blue: 0.11)
     )
 
-    static func profile(for effect: String) -> Profile {
-        explicitProfile(for: effect) ?? defaultProfile
+    static func profile(for effect: String, in library: EffectLibrary) -> Profile {
+        explicitProfile(for: effect, in: library) ?? defaultProfile
     }
 
     /// A recipe effect borrows the profile of the hand-written effect it names in `text`.
-    static func explicitProfile(for effect: String) -> Profile? {
-        if let recipe = EffectRecipeBook.recipe(effect) {
-            return EffectRecipeBook.recipe(recipe.text) == nil ? handwrittenProfile(for: recipe.text) : nil
+    static func explicitProfile(for effect: String, in library: EffectLibrary) -> Profile? {
+        if let recipe = library.recipe(effect) {
+            return library.recipe(recipe.text) == nil ? handwrittenProfile(for: recipe.text) : nil
         }
         return handwrittenProfile(for: effect)
     }

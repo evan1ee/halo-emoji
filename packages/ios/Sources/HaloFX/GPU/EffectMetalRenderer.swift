@@ -268,9 +268,4 @@ final class EffectMetalRenderer: @unchecked Sendable {
     """
 }
 
-extension EffectMetalRenderer {
-    /// Off until device timing passes the plan's step 4 gate. Launch with `-HaloEffectsMetal` to try it (development builds,
-    /// UI tests, the profiling harness).
-    static let onScreenEnabled = ProcessInfo.processInfo.arguments.contains("-HaloEffectsMetal")
-}
 #endif

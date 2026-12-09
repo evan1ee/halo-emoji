@@ -6,6 +6,15 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Changed — Milestone 1
+
+- D2: the registry is an instance `EffectLibrary` (`packages/ios/Sources/HaloFX/Engine/EffectLibrary.swift`): presets as
+  `EffectLibrary.standard`, `register(_:as:)` refuses a recipe with problems or a taken id whole. `EffectScript(effect:…,
+  in:)`, text-formation and variation profiles take the library; overloads without it use `.standard`. `EffectRegistry`
+  remains as a façade over `.standard`. Golden plans unchanged (137 tests on the iOS Simulator).
+- D5: `HaloFXConfiguration.renderer` (`.automatic`, `.canvas`, `.metal`) replaces the `-HaloEffectsMetal` launch argument;
+  `EffectPlayer` takes a `library` and a `configuration`. `.automatic` draws with Canvas until the M6 device gate.
+
 ## [0.1.0] - 2026-12-09
 
 The first tag: the Swift package `HaloFX` that Halo pins (migration step 8). The library holds every effect extracted

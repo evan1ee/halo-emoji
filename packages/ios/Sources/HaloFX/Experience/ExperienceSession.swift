@@ -47,7 +47,8 @@ final class ExperienceSession {
     /// returns true; the caller decides what a cancellation means (a layout change restarts, a dismissal finishes).
     func run(effect: String, seed: UInt64, intensity: EffectPlayer.Intensity, message: String?, size: CGSize,
              preferences: EffectSensoryPreferences, system: ExperienceSystemState,
-             screenPasses: EffectScreenPassSource?, variation: EffectVariation? = nil) async -> Bool {
+             screenPasses: EffectScreenPassSource?, variation: EffectVariation? = nil,
+             library: EffectLibrary = .standard) async -> Bool {
         self.preferences = preferences
         self.system = system
         phase = .preparing
@@ -61,9 +62,9 @@ final class ExperienceSession {
         }
         // Randomize at creation: the instance's variation comes from its seed (or a stored one, restored as it was), once.
         let variation = variation.flatMap { $0.version == EffectVariation.currentVersion && $0.seed == seed ? $0 : nil }
-            ?? EffectVariation.make(seed: seed, profile: .profile(for: effect))
+            ?? EffectVariation.make(seed: seed, profile: .profile(for: effect, in: library))
         let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
-                                      tier: tier, variation: variation)
+                                      tier: tier, variation: variation, library: library)
         guard !Task.isCancelled, script.duration > 0 else { phase = .cancelled; return !Task.isCancelled }
         // Shaders compile before the clock starts, so the first frame has its passes and doesn't stall.
         await EffectShaders.precompile(script.passes, size: size)
@@ -239,10 +240,10 @@ final class ExperienceSession {
     /// Builds the script off the main thread (a few hundred particles: well under a frame, but never on the main actor).
     @concurrent nonisolated private static func build(effect: String, seed: UInt64, size: CGSize, intensity: EffectPlayer.Intensity,
                                                       density: Double, message: String?, tier: EffectTier,
-                                                      variation: EffectVariation) async -> EffectScript {
+                                                      variation: EffectVariation, library: EffectLibrary) async -> EffectScript {
         EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
                      glyphs: CoreTextGlyphRasterizer(), tier: tier, shadersAvailable: EffectShaders.isAvailable,
-                     variation: variation)
+                     variation: variation, in: library)
     }
 }
 

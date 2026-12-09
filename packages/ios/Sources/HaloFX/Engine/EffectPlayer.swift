@@ -3,7 +3,7 @@ import SwiftUI
 /// Plays one show of the Halo Effects Engine, full-screen over the timeline or inline in a card or a preview:
 /// whatever frame it is given. The engine's parts, all in this folder:
 ///
-/// - `EffectRegistry`: effect ID → choreography (`Library/`), composed on an `EffectStage` into an `EffectScript`.
+/// - `EffectLibrary`: effect ID → choreography (`Library/`) or recipe, composed on an `EffectStage` into an `EffectScript`.
 /// - `EffectRenderer`: draws the script's frame at a time, in one `Canvas`.
 /// - `EffectAudioEngine`, `EffectHapticsEngine`: the script's cues as sound and buzz.
 /// - This view: builds the script off the main thread, starts the picture, sound and haptics at the same moment, and ends,
@@ -24,6 +24,8 @@ public struct EffectPlayer: View {
     private let message: String?
     private let preferences: EffectSensoryPreferences
     private let interactive: Bool
+    private let library: EffectLibrary
+    private let configuration: HaloFXConfiguration
     private let onFinished: () -> Void
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -63,7 +65,7 @@ public struct EffectPlayer: View {
         }
     }
 
-    /// `effect` is an `EffectRegistry` ID (an unknown one finishes at once); `seed` and `intensity` make the show repeatable;
+    /// `effect` is a preset id (`EffectLibrary.standard`; an unknown one finishes at once); `seed` and `intensity` make the show repeatable;
     /// `message` optionally forms text on screen out of the effect's elements (nil = original show unchanged);
     /// `sound` and `haptics` false keep it silent or still (the reader's settings, previews, tests).
     public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil, sound: Bool = true,
@@ -72,16 +74,20 @@ public struct EffectPlayer: View {
                   preferences: EffectSensoryPreferences(sound: sound, haptics: haptics), onFinished: onFinished)
     }
 
-    /// The full form: the reader's sensory `preferences` (each modality independent; see `EffectSensoryPreferences`), and
-    /// `interactive` to let gestures reach an experience that defines interactions (otherwise touches pass through).
+    /// The full form: the reader's sensory `preferences` (each modality independent; see `EffectSensoryPreferences`),
+    /// `interactive` to let gestures reach an experience that defines interactions (otherwise touches pass through), the
+    /// `library` `effect` is looked up in, and the engine `configuration`.
     public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil,
-                preferences: EffectSensoryPreferences, interactive: Bool = false, onFinished: @escaping () -> Void) {
+                preferences: EffectSensoryPreferences, interactive: Bool = false, library: EffectLibrary = .standard,
+                configuration: HaloFXConfiguration = .default, onFinished: @escaping () -> Void) {
         self.effect = effect
         self.seed = seed
         self.intensity = intensity
         self.message = message
         self.preferences = preferences
         self.interactive = interactive
+        self.library = library
+        self.configuration = configuration
         self.onFinished = onFinished
     }
 
@@ -122,7 +128,8 @@ public struct EffectPlayer: View {
                 guard let stageSize else { return }
                 let completed = await session.run(effect: effect, seed: seed, intensity: intensity, message: message,
                                                   size: stageSize.cgSize, preferences: preferences,
-                                                  system: .current(reduceMotion: reduceMotion), screenPasses: screenPasses)
+                                                  system: .current(reduceMotion: reduceMotion), screenPasses: screenPasses,
+                                                  library: library)
                 // Only finish on natural completion here; dismissal fires `finishOnce()` via `onDisappear`, whereas a
                 // layout-size update cancels and restarts this task without ending the show.
                 if completed { finishOnce() }
@@ -143,7 +150,7 @@ public struct EffectPlayer: View {
             .accessibilityHidden(true)
     }
 
-    /// The full picture at script time `t`: one Canvas, or, when the Metal renderer is on and draws every glow and light
+    /// The full picture at script time `t`: one Canvas, or, when the configuration asks for Metal and it draws every glow and light
     /// particle of this script, the Metal layer (backdrop, screen flashes, back and light layers) under a Canvas with the
     /// rest (same back-to-front order).
     @ViewBuilder
@@ -151,7 +158,7 @@ public struct EffectPlayer: View {
         let light = colorScheme == .light
         let responses = session.responses
         #if canImport(UIKit) && canImport(Metal)
-        if EffectMetalRenderer.onScreenEnabled, EffectMetalRenderer.shared != nil, EffectFramePlan.coversSoftLayers(of: script) {
+        if configuration.prefersMetal, EffectMetalRenderer.shared != nil, EffectFramePlan.coversSoftLayers(of: script) {
             ZStack {
                 GeometryReader { proxy in
                     EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light))
