@@ -255,7 +255,7 @@ The full file-by-file table is in [MIGRATION_PLAN §3](../integration/MIGRATION_
 | **Extract** | Script model and motion, stage, SplitMix, noise, recipe interpreter, modules, budget and quality, variation, clock, session, interaction, renderer, advanced materials, text formation, passes and shader, GPU context and Metal renderer, audio and haptics engines, 128 choreographies, 55 recipes, effect tests, conformance vectors, Web effects core |
 | **Refactor** | `SwiftUI.Color` in the plan; static `EffectRegistry` and `EffectRecipeBook`; `trail` sub-shapes; Metal launch-argument flag; variation family guessed from id keywords; `maximumDuration` on the view; `Bundle.module` recipe loading |
 | **Retain** | Wire module, catalog, playback coordinator, played log, picker and card UI, preference persistence, Web domain catalog and React views |
-| **Replace** | Canvas-only Web renderer (→ WebGPU/WebGL 2), hand-ported Web choreographies (→ recipes), `navigator.vibrate` shim (→ capability-reported haptics) |
+| **Replace** | Canvas-only Web renderer (→ WebGPU/WebGL 2, Canvas 2D kept as fallback), `navigator.vibrate` shim (→ capability-reported haptics). Hand-ported Web choreographies are kept as native web presets ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) |
 | **Defer** | Metal renderer on by default, live GPU simulation, 3D, external assets, a Web port of passes |
 
 ## 9. Technical debt and risks
@@ -265,7 +265,7 @@ The full file-by-file table is in [MIGRATION_PLAN §3](../integration/MIGRATION_
 | D1 | The plan holds `SwiftUI.Color` | `EffectScript.Particle.color: Color`, `import SwiftUI` in `EffectScript.swift`, `EffectRecipe.swift` | The core cannot compile without SwiftUI (no Linux CI, no server-side compiler) | RGBA value type in `HaloFXCore`; convert at render time (M1) |
 | D2 | Static global registries | `EffectRegistry.definitions`, `EffectRecipeBook.recipes` are `static let` | Recipes cannot be registered at runtime (`register(id:recipe:)`) | An instance `EffectLibrary` with presets plus registered recipes (M1) |
 | D3 | `trail` overloads the sub-shape | `EffectScript.Particle.trail` doc comment; renderer switches | AI and Studio cannot discover shapes | Named variants in the registry (`shape.confetti.petal`) mapped to the legacy index (M2) |
-| D4 | Web duplicated by hand | 119 hand-ported files and "keep the two in step" comments | Drift, double cost per effect, 9 effects missing | Recipes plus conformance; hand-written choreographies become legacy presets (M3) |
+| D4 | Web duplicated by hand | 119 hand-ported files and "keep the two in step" comments | Drift, double cost per effect, 9 effects missing | Plan-hash conformance for presets on both platforms; new and missing effects as recipes; native presets kept ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) |
 | D5 | Metal behind a launch argument | `EffectMetalRenderer.onScreenEnabled` | No production path to turn it on | `HaloFXConfiguration.renderer` (M1), default on after device timing (M6) |
 | D6 | Variation family guessed from the id | `EffectVariationProfile.family(of:)` matches substrings | Renaming an id changes its variation | Profile declared in recipe metadata, or the registry for presets (M2) |
 | D7 | No device validation | Acceptance report §F | Budgets calibrated on one snapshot; sync unproven | Device lab gate in M2 |

@@ -11,7 +11,7 @@ modules that do not exist yet hold only a `README.md` ([CONTRIBUTING](../../CONT
 flowchart BT
   spec[("spec/<br/>schema · registry · vectors")]
   subgraph iOS["packages/ios — Swift package HaloFX"]
-    Core["HaloFXCore<br/>Foundation only"]
+    Core["HaloFXCore<br/>platform-independent (ADR-0015)"]
     Lib["HaloFXLibrary"]
     Vis["HaloFXVisual<br/>SwiftUI · Metal · CoreText"]
     Aud["HaloFXAudio<br/>AVFoundation"]
@@ -48,8 +48,8 @@ flowchart BT
 
 | Module | Contents (and their origin in Halo) | Forbidden dependencies |
 |---|---|---|
-| **HaloFXCore** | Recipe model and codecs (schemas 1–4), migrator, validator, compiler (`EffectStage`, the module contract, Field/Shape/Environment modules, timeline and curves), Execution Plan (`EffectScript` with RGBA colours), closed-form motion, `ParticleTrack`, SplitMix, noise, variation, budget and tier policy, capability export | SwiftUI, UIKit, Metal, AVFoundation, CoreHaptics. Must build and test on Linux |
-| **HaloFXLibrary** | Preset definitions: 128 hand-written choreographies (`Library/**`) and preset recipes (`EffectRecipes.json`, later schema 4 files) | Any engine |
+| **HaloFXCore** | Recipe model and codecs (schemas 1–4), migrator, validator, compiler (`EffectStage`, the module contract, Field/Shape/Environment modules, timeline and curves), Execution Plan (`EffectScript` with RGBA colours), closed-form motion, `ParticleTrack`, SplitMix, noise, variation, budget and tier policy, capability export | Everything but portable Foundation: SwiftUI, UIKit, AppKit, Metal, QuartzCore, CoreText, AVFoundation, CoreHaptics. Must build and test on Linux ([ADR-0015](../decisions/ADR-0015-platform-independent-core.md)) |
+| **HaloFXLibrary** | Preset definitions: the 128 hand-written effects preserved as native presets (`Library/**`) and preset recipes (`EffectRecipes.json`, later schema 4 files) ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) | Any engine |
 | **HaloFXVisual** | `EffectRenderer` (Canvas), `EffectAdvanced`, `EffectTextFormation`, `EffectPassLayer` + `EffectPasses.metal`, `EffectGPU`, `EffectMetalRenderer`, `EffectSoftShape`, `EffectFrameStats` | Audio, Haptics |
 | **HaloFXAudio** | `EffectAudioEngine`: offline synthesis, spaces, live voice node, session policy | Visual, Haptics |
 | **HaloFXHaptics** | `EffectHapticsEngine`, pattern building and timing | Visual, Audio |
@@ -57,15 +57,16 @@ flowchart BT
 | **HaloFXUI** | `HaloFXPlayer` (today's `EffectPlayer`), `HaloFXStage` overlay view | — |
 | **@halo-fx/spec** | The `spec/` JSON plus TypeScript types generated from the schema | — |
 | **@halo-fx/core** | The same responsibilities as HaloFXCore (from `effectScript.ts`, `buildScript.ts`, `splitMix.ts`, `experienceCore.ts`) plus the new recipe compiler | DOM, Web Audio, Node-only APIs |
-| **@halo-fx/library** | Presets (from `library/*.ts`, then recipes) | runtime-web |
+| **@halo-fx/library** | Presets: native web presets (from `library/*.ts`) and recipes ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) | runtime-web |
 | **@halo-fx/runtime-web** | Renderers (`effectRenderer.ts` → backend interface), audio (`effectAudio.ts`), haptics (`effectHaptics.ts`), orchestrator, public API | React |
 | **@halo-fx/react** | `<HaloFXPlayer>` component (from `EffectPlayer.tsx`, minus Halo specifics) | — |
 | **ai-authoring** | HTTP API, pipeline, providers, prompts | runtime-web, any renderer |
 
 ## Design decisions
 
-- **A UI-free core is the most important refactor** ([MIGRATION_PLAN](../integration/MIGRATION_PLAN.md#3-classification), D1). It lets the compiler
-  run in Linux CI and keeps the plan portable.
+- **A platform-independent core is the most important refactor** ([ADR-0015](../decisions/ADR-0015-platform-independent-core.md),
+  [MIGRATION_PLAN](../integration/MIGRATION_PLAN.md#3-classification), D1). It lets the compiler run in Linux CI, in
+  tools and in the AI service, and keeps the plan portable. CI enforces it from M1 (Linux build plus an import check).
 - **The Library is separate from the engines** so that apps that only play received recipes can drop it, and the
   service can read preset metadata without loading renderers.
 - **Engines never import each other.** Only the runtime composes them.

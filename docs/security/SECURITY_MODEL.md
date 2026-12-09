@@ -13,6 +13,7 @@ and what each component must enforce.
 | Resource exhaustion | 10⁶ particles, 10-minute duration, deep nesting | V0 envelope (≤ 256 KB, depth ≤ 32), schema bounds, duration ≤ 5 s, V5 budget per tier |
 | Sensory harm | Strobing light, painful sound, constant vibration | Flicker ceilings, loudness ceilings, haptic comfort budget and spacing; Reduce Motion plays the poster still; reader preferences override recipes |
 | Unwanted content via AI | Prompt injection, offensive text in `meta` | Output constrained to the schema and validated; `meta` text is display-only and length-limited; message text passes the app's own moderation |
+| Oversized or abusive shared recipes | A 200 KB recipe in a message, offensive names | 32 KB limit for shared recipes, strict validation and budgets on receipt, moderation of display text, fallback when refused ([ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md)) |
 | Spoofed or altered shared recipes | Recipe swapped in transit | `recipeHash` (SHA-256 of JCS) in the wire form ([ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md)); transport security is Halo's |
 | External assets | Tracking pixels, malicious media | `assets` must be empty (`maxItems: 0`) until a signed asset pipeline exists |
 | Supply chain | Copied copyleft code, compromised dependency | Clean-room rule ([AGENTS.md](../../AGENTS.md) rule 9); lockfiles; minimal dependencies; Dependabot (planned) |
@@ -44,12 +45,15 @@ No component trusts another's validation ([AGENTS.md](../../AGENTS.md) rule 5).
 
 ## AI service
 
-- Authentication: a short-lived Halo FX service token issued by Halo's backend for a signed-in user; the service never
+Decided in [ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md):
+
+- Hosting: centrally, inside Halo's backend infrastructure.
+- Authentication: short-lived, user-scoped tokens issued by Halo's backend for a signed-in user; the service never
   sees Halo account credentials.
-- Model provider keys stay server-side; clients never call providers directly.
+- Model provider keys stay server-side in the backend secret store; clients never call providers directly.
 - Rate limits and quotas per user ([AI_AUTHORING_SPECIFICATION](../ai/AI_AUTHORING_SPECIFICATION.md#limits-initial)).
-- Data: stateless by default; prompts and outputs are not stored unless the user opted in to quality evaluation; logs
-  hold metrics only.
+- Data: no prompt or output retention by default; logs hold metrics only. Storing prompts and outputs for quality
+  evaluation needs the user's explicit, revocable opt-in.
 - Transport: HTTPS only; request size limits before parsing.
 
 ## Runtime hardening

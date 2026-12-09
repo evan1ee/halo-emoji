@@ -25,7 +25,7 @@ Paths are relative to `ios/Packages/HaloApple/Sources/HaloDesignSystem/Component
 | `Engine/EffectRecipe.swift`, `EffectRecipe+Experience.swift` | Extract + Refactor | `HaloFXCore` | Interpreter for schemas 1–3; becomes migrator + schema 4 compiler (M2) |
 | `Engine/EffectRegistry.swift` | Extract + Refactor | `HaloFXLibrary` | Static registry → instance `EffectLibrary` (D2) |
 | `Engine/EffectAdvanced.swift` | Extract | `HaloFXVisual` | Materials and soft shapes |
-| `Engine/EffectTextFormation.swift` | Extract | `HaloFXCore` | Text formation (needs CoreText for glyph paths: isolate behind a protocol) |
+| `Engine/EffectTextFormation.swift` | Extract + Refactor | `HaloFXCore` + `HaloFXVisual` | Formation logic in the core; glyph outlines through an injected `GlyphOutlineProvider` (CoreText lives in Visual) ([ADR-0015](../decisions/ADR-0015-platform-independent-core.md)) |
 | `Engine/EffectRenderer.swift` | Extract | `HaloFXVisual` | Canvas backend |
 | `Engine/EffectPassLayer.swift` | Extract | `HaloFXVisual` | Metal stitchable pass layer |
 | `Engine/EffectAudioEngine.swift` | Extract | `HaloFXAudio` | |
@@ -39,7 +39,7 @@ Paths are relative to `ios/Packages/HaloApple/Sources/HaloDesignSystem/Component
 | `GPU/EffectGPU.swift`, `EffectSoftShape.swift`, `EffectFrameStats.swift` | Extract | `HaloFXVisual` | |
 | `GPU/EffectMetalRenderer.swift`, `EffectMetalSurface.swift` | Extract + Refactor | `HaloFXVisual` | Launch flag → `HaloFXConfiguration.renderer` (D5) |
 | `Shaders/EffectPasses.metal` | Extract | `HaloFXVisual` resources | |
-| `Library/*.swift`, `Library/Express/*.swift` (25 files, 128 choreographies) | Extract | `HaloFXLibrary` | Legacy presets; converted to recipes over time |
+| `Library/*.swift`, `Library/Express/*.swift` (25 files, 128 choreographies) | Extract | `HaloFXLibrary` | Preserved as native presets with identical plans; converted to a recipe only when exact ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) |
 | `../../Resources/EffectRecipes.json` (55 recipes) | Extract | `recipes/legacy/` + `HaloFXLibrary` | Migrated to schema 4 by the migrator; originals kept for migrator tests |
 | `Tests/HaloDesignSystemTests/Effect*Tests.swift`, `ExperienceEngineTests.swift`, `ExperienceBook.swift` | Extract | `packages/ios/Tests` | |
 | `docs/effects/experience/conformance/experience_core_v1.json` (repo root) | Extract | `spec/conformance/` | |
@@ -51,7 +51,7 @@ Paths are relative to `ios/Packages/HaloApple/Sources/HaloDesignSystem/Component
 | `web/src/features/effects/effectRenderer.ts` | Replace | `@halo-fx/runtime-web` | Canvas 2D stays as the last fallback behind a backend interface; WebGL 2 / WebGPU added (M6) |
 | `web/src/features/effects/effectAudio.ts` | Extract | `@halo-fx/runtime-web` | |
 | `web/src/features/effects/effectHaptics.ts` | Replace | `@halo-fx/runtime-web` | Capability-reported haptics |
-| `web/src/features/effects/library/*.ts` (119) | Replace | `@halo-fx/library` | Replaced by schema 4 recipes as each reaches plan parity |
+| `web/src/features/effects/library/*.ts` (119) | Extract | `@halo-fx/library` | Kept as native web presets; an effect moves to a recipe only when the recipe is exact; the 9 missing effects arrive as recipes ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) |
 | `web/src/features/effects/EffectPlayer.tsx`, `EffectCard.tsx`, `playbackCoordinator.ts` | Retain (card, coordinator) / Replace (player → `@halo-fx/react`) | Halo / `@halo-fx/react` | |
 | Metal renderer on by default; live GPU simulation; 3D; external assets; Web passes | Defer | M6–M7 | ([ADR-0012](../decisions/ADR-0012-simulation-tiers.md)) |
 
@@ -100,8 +100,8 @@ Details: [ADR-0009](../decisions/ADR-0009-distribution-and-versioning.md), [RELE
 
 ## 6. First modules
 
-In order: `HaloFXCore` (plan, stage, SplitMix, variation, modules, budget: the deterministic heart, Foundation-only
-after D1), then `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`, `HaloFXRuntime`, `HaloFXUI`. On the web:
+In order: `HaloFXCore` (plan, stage, SplitMix, variation, modules, budget: the deterministic heart, platform-independent
+after D1, [ADR-0015](../decisions/ADR-0015-platform-independent-core.md)), then `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`, `HaloFXRuntime`, `HaloFXUI`. On the web:
 `@halo-fx/spec`, then `@halo-fx/core`.
 
 ## 7. Rollback

@@ -32,7 +32,7 @@ recommendation.
 | Tooling | [`tools/spec-check`](../tools/spec-check/README.md): Ajv strict structural validation, semantic rules, V0 envelope, docs/link/anchor gate, Mermaid parser check, 17 tests |
 | Recipes | Three schema 4 examples, validated in CI |
 | Documentation | [Index](README.md): vision, architecture, rendering, simulation, multimodal, recipes, AI, Studio, integration, performance, security, quality |
-| Decisions | [ADR-0001 to ADR-0013](decisions/README.md) |
+| Decisions | [ADR-0001 to ADR-0017](decisions/README.md) |
 | CI and templates | `.github/workflows/spec.yml`, pull-request and issue templates |
 
 ## Key decisions
@@ -51,7 +51,11 @@ recommendation.
 | Proprietary licence | [ADR-0010](decisions/ADR-0010-proprietary-license.md) |
 | Studio inside the Halo app | [ADR-0011](decisions/ADR-0011-studio-in-halo-app.md) |
 | Simulation tiers T0/T1/T2 | [ADR-0012](decisions/ADR-0012-simulation-tiers.md) |
-| Custom recipes on the wire (Proposed) | [ADR-0013](decisions/ADR-0013-custom-recipes-on-the-wire.md) |
+| Custom recipes on the wire, 32 KB inline | [ADR-0013](decisions/ADR-0013-custom-recipes-on-the-wire.md) |
+| Hybrid native presets and recipes | [ADR-0014](decisions/ADR-0014-hybrid-native-and-recipe-effects.md) |
+| Platform-independent core | [ADR-0015](decisions/ADR-0015-platform-independent-core.md) |
+| iOS/macOS 26 minimum; iPhone 13 reference; 60/30/120 FPS | [ADR-0016](decisions/ADR-0016-platform-minimums-and-performance-targets.md) |
+| AI service in Halo's backend; user-scoped tokens; no retention by default | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md) |
 
 ## Reused, not redesigned
 
@@ -59,16 +63,27 @@ The execution model, SplitMix64 and named streams with their conformance vectors
 contract, capability modules with declared cost, separate modality engines on one clock with reader-first preferences,
 and the budgets and tiers. See [audit §10](audit/HALO_APP_ARCHITECTURE_AUDIT.md#10-reused-unchanged-by-halo-fx).
 
+## Approved decisions (2026-12-09)
+
+The six open questions of the first M0 report were answered by the product owner and recorded as ADRs.
+
+| # | Question | Decision | Record |
+|---|---|---|---|
+| 1 | Platform compatibility | iOS 26 / macOS 26 minimum | [ADR-0016](decisions/ADR-0016-platform-minimums-and-performance-targets.md) |
+| 2 | AI provider and privacy | Claude by default behind a provider abstraction; no prompt retention by default; explicit opt-in logging | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md) |
+| 3 | AI infrastructure | Centralised in Halo's backend; short-lived user-scoped tokens; provider keys server-side | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md) |
+| 4 | Performance | iPhone 13 is the low-tier reference; 60 FPS primary, 30 FPS fallback, 120 FPS optional | [ADR-0016](decisions/ADR-0016-platform-minimums-and-performance-targets.md) |
+| 5 | Effect architecture | Hybrid native + recipe: all 128 hand-written effects preserved; portable recipes introduced gradually | [ADR-0014](decisions/ADR-0014-hybrid-native-and-recipe-effects.md) |
+| 6 | Recipe sharing | 32 KB initial limit; strict schema validation, resource budgets, moderation, sandboxed declarative execution | [ADR-0013](decisions/ADR-0013-custom-recipes-on-the-wire.md) (now Accepted) |
+| — | Core portability | Halo FX Core is platform-independent | [ADR-0015](decisions/ADR-0015-platform-independent-core.md) |
+
 ## Open questions
 
 | # | Question | Needed by |
 |---|---|---|
-| Q1 | Can the package support iOS/macOS versions lower than Halo's current 26, for other consumers? | M1 |
-| Q2 | Which recipe text sizes and moderation rules does Halo want for custom recipes in messages (ADR-0013 is Proposed)? | M5 |
-| Q3 | Confirm the default model provider (ADR-0008 proposes Anthropic Claude behind a provider abstraction), the data-retention policy, and whether opt-in prompt logging is acceptable | M4 |
-| Q4 | Where does the AI service run (Halo's backend infrastructure or separate) and who issues its service tokens? | M4 |
-| Q5 | Device lab: which devices define the `mobile` tier and the frame targets? | M2 |
-| Q6 | Should the 128 handwritten choreographies all become recipes, or stay as legacy presets on iOS only? | M3 |
+| Q1 | Can recipients save recipes shared with them, and how is the author credited? | M5 |
+| Q2 | Retention period for opt-in evaluation data (set by Halo's privacy policy) | M4 |
+| Q3 | Exact frame-rate step-down rule (how long an overrun lasts before 60 → 30 FPS) | M2 |
 
 ## Technical risks
 
@@ -77,7 +92,9 @@ and the budgets and tiers. See [audit §10](audit/HALO_APP_ARCHITECTURE_AUDIT.md
 | Swift/JS floating-point differences break plan equality (R1) | High | Medium | Quantised canonical plans and tolerant diffs ([CROSS_PLATFORM_VALIDATION](quality/CROSS_PLATFORM_VALIDATION.md)) |
 | Extraction churn while Halo keeps shipping (R2) | Medium | Medium | Freeze, history-preserving extraction, plan-hash gate ([MIGRATION_PLAN](integration/MIGRATION_PLAN.md)) |
 | Migrator not exact for all 55 legacy recipes | Medium | High | Proof obligation `plan(legacy) == plan(migrate(legacy))` at the M2 gate |
-| No physical-device validation yet (D7) | High | Medium | Device gate in M2 before Metal defaults on |
+| No physical-device validation yet (D7) | High | Medium | Device gate in M2 on the iPhone 13 reference before Metal defaults on |
+| Hand-ported web presets drift from iOS (hybrid model keeps them) | Medium | Medium | Plan-hash conformance for presets present on both platforms; new effects as recipes |
+| Core refactor to platform independence touches text formation and colours | Medium | Medium | Small commits gated by identical plan hashes; Linux CI job from M1 |
 | Web renderer parity costs more than estimated | Medium | Medium | Canvas 2D fallback stays; level-2 (plan) parity is the contract, pixels within tolerance |
 | AI produces valid but poor effects | Medium | Medium | Evaluation sets and preference gating ([PROMPT_ENGINEERING](ai/PROMPT_ENGINEERING.md)) |
 | Registry curated by hand drifts from code until M1 | Medium | Low | Generated from runtimes in M1; evidence paths per entry |
@@ -86,5 +103,6 @@ and the budgets and tiers. See [audit §10](audit/HALO_APP_ARCHITECTURE_AUDIT.md
 
 Goal: Halo consumes the engine from this repository with no visible change. Steps and gate are in
 [ROADMAP](../ROADMAP.md#m1--extract-the-ios-engine) and [MIGRATION_PLAN §4](integration/MIGRATION_PLAN.md#4-extraction-sequence):
-history-preserving extraction, a UI-free core (D1), an instance library (D2), renderer configuration (D5), the registry
+history-preserving extraction, a platform-independent core that builds on Linux (D1, ADR-0015), the 128 native
+effects preserved (ADR-0014), an instance library (D2), renderer configuration (D5), the registry
 generated from Swift, conformance vectors in `spec/conformance`, and identical plan hashes for all 183 effects.

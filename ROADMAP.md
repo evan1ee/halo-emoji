@@ -28,7 +28,8 @@ Goal: Halo consumes the engine from this repository with no visible change.
 1. Move `HaloDesignSystem/Components/Effects/**`, `Resources/EffectRecipes.json` and the effect tests into
    `packages/ios` with history (`git filter-repo`), as the Swift package `HaloFX`
    ([MIGRATION_PLAN §4](docs/integration/MIGRATION_PLAN.md#4-extraction-sequence)).
-2. Refactors that extraction needs: a UI-free core (replace `SwiftUI.Color` in the plan with RGBA), an instance-based
+2. Refactors that extraction needs: a platform-independent core that builds and tests on Linux
+   ([ADR-0015](docs/decisions/ADR-0015-platform-independent-core.md)) (replace `SwiftUI.Color` in the plan with RGBA), an instance-based
    registry instead of static globals, configuration instead of launch arguments
    ([MIGRATION_PLAN §3](docs/integration/MIGRATION_PLAN.md#3-classification)).
 3. Generate the Capability Registry from the Swift runtime. Retire `tools/spec-check/registry-bootstrap.py`.
@@ -44,28 +45,34 @@ and after the move (seed set fixed).
   before and after migration.
 - Public API: `play`, `playRecipe`, `register`, `preview`, `stop` ([IOS_INTEGRATION](docs/integration/IOS_INTEGRATION.md)).
 - Shape variants named in the registry (removes the numeric `trail` overloading).
-- First physical-device validation: frame time, audio and haptic sync on at least two iPhone GPU families.
+- First physical-device validation: frame time, audio and haptic sync on the iPhone 13 reference (60 FPS at the
+  `mobile` tier) and on a ProMotion device (120 FPS opt-in), plus the 30 FPS fallback
+  ([ADR-0016](docs/decisions/ADR-0016-platform-minimums-and-performance-targets.md)).
 
 Gate: migration goldens are equal; device numbers are recorded in [PERFORMANCE_BUDGETS](docs/performance/PERFORMANCE_BUDGETS.md).
 
 ## M3 — Web core and recipe parity
 
-- Extract `web/src/features/effects` into `@halo-fx/core` and `@halo-fx/runtime-web`.
+- Extract `web/src/features/effects` into `@halo-fx/core`, `@halo-fx/library` (the hand-ported effects kept as native
+  web presets, [ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) and `@halo-fx/runtime-web`.
+- The 9 effects missing on the web arrive as recipes.
 - TypeScript recipe interpreter and migrator; capability modules (field, shapes, environment) on the web.
-- Cross-platform plan-hash conformance for every preset recipe.
+- Cross-platform plan-hash conformance for every preset recipe, and for native presets present on both platforms.
 
 Gate: [CROSS_PLATFORM_VALIDATION](docs/quality/CROSS_PLATFORM_VALIDATION.md) level 1 and 2 pass for every recipe.
 
 ## M4 — AI Authoring alpha
 
-Generate, evolve, vary and validate endpoints. The validator is `@halo-fx/core`. An evaluation set of at least 200
+Generate, evolve, vary and validate endpoints, hosted in Halo's backend with user-scoped tokens and no retention by
+default ([ADR-0017](docs/decisions/ADR-0017-ai-service-hosting-and-data.md)). The validator is `@halo-fx/core`. An evaluation set of at least 200
 prompts, with validity rate, repair rate and human preference recorded. Gate: at least 98% of returned recipes are valid
 on the first response (after server repair), and 0 invalid recipes reach a client.
 
 ## M5 — Studio in Halo
 
 Natural-language authoring, live preview, parameter editing, save, export/import, and sharing over Matrix with the
-custom-recipe wire format ([ADR-0013](docs/decisions/ADR-0013-custom-recipes-on-the-wire.md)).
+custom-recipe wire format: 32 KB inline, strict validation, budgets and moderation
+([ADR-0013](docs/decisions/ADR-0013-custom-recipes-on-the-wire.md)).
 
 ## M6 — GPU backends
 

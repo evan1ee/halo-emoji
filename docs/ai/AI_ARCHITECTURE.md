@@ -24,7 +24,7 @@ The full API contract is in [AI_AUTHORING_SPECIFICATION](AI_AUTHORING_SPECIFICAT
 
 ```mermaid
 flowchart TB
-  Client["Studio (Halo iOS / Web)"] -->|HTTPS + service token| GW["API layer<br/>auth · rate limit · quotas · request limits"]
+  Client["Studio (Halo iOS / Web)"] -->|HTTPS + user-scoped token| GW["API layer<br/>auth · rate limit · quotas · request limits"]
   GW --> Orc["Authoring pipeline"]
   subgraph Orc["Authoring pipeline (per request)"]
     direction TB
@@ -39,7 +39,7 @@ flowchart TB
     Val -->|ok| Opt
   end
   Orc --> Prov["Model provider abstraction"]
-  Prov --> P1["Anthropic Claude (default)"]
+  Prov --> P1["Anthropic Claude (default, ADR-0017)"]
   Prov --> P2["Other providers (pluggable)"]
   Orc --> Core["@halo-fx/core + @halo-fx/spec<br/>(schema, registry, migrator, validator)"]
   Orc --> Lib["Preset index<br/>(metadata + recipes for composition)"]
@@ -57,14 +57,16 @@ flowchart TB
    code, not a model call, so it is testable and cheap.
 4. **Evolution edits; it does not rewrite.** Evolve returns an RFC 6902 JSON Patch against the given recipe. Unrelated
    parts stay byte-identical ([AI_EVOLUTION](AI_EVOLUTION.md)).
-5. **Stateless service.** The client sends the current recipe with each request. The service stores no recipes. An
-   optional opt-in evaluation log stores prompts and outputs for quality work.
+5. **Stateless service, no retention by default.** The client sends the current recipe with each request. The service
+   stores no recipes, prompts or outputs; an evaluation log exists only for users who explicitly opt in
+   ([ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md)).
 6. **The server generates; clients play.** Real-time rendering never depends on the service. A generated recipe is
    saved on the device and plays offline.
 
 ## Interfaces and dependencies
 
-- In: the Studio (Halo app) with a Halo FX service token (see [SECURITY_MODEL](../security/SECURITY_MODEL.md#ai-service)).
+- Hosting: centrally in Halo's backend infrastructure ([ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md)).
+- In: the Studio (Halo app) with a short-lived, user-scoped token from Halo's backend (see [SECURITY_MODEL](../security/SECURITY_MODEL.md#ai-service)).
 - Out: model providers over HTTPS. Shared code: `@halo-fx/spec`, `@halo-fx/core`.
 - No dependency on Metal, WebGPU or any runtime renderer.
 

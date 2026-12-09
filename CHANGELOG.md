@@ -16,3 +16,6 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   repository gate (registry, recipes, required documents, links and anchors, Mermaid diagrams).
 - Example recipes in schema 4 (`recipes/examples`).
 - CI workflow for the spec gate; pull-request and issue templates; `.editorconfig`.
+- Approved product decisions: ADR-0013 accepted (32 KB shared recipes); ADR-0014 hybrid native and recipe effects;
+  ADR-0015 platform-independent core; ADR-0016 iOS/macOS 26, iPhone 13 reference, 60/30/120 FPS; ADR-0017 AI service
+  hosting, user-scoped tokens and no retention by default.

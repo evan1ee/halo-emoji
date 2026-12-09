@@ -20,6 +20,11 @@ Rules for anyone (human or agent) changing this repository. Most are enforced by
    recipes may only say `optional` or `preferred`.
 8. **Capability ids are permanent.** Deprecate, never rename or reuse.
 9. **Clean room.** Never copy code, assets or strings from copyleft projects.
+10. **The core is platform-independent.** `HaloFXCore` imports only portable Foundation and builds on Linux;
+    `@halo-fx/core` uses no DOM, Web Audio, WebGPU or Node-only APIs. Platform facts enter as values or injected
+    protocols ([ADR-0015](docs/decisions/ADR-0015-platform-independent-core.md)).
+11. **Native presets are preserved.** The hand-written effects keep their ids and identical plans; convert one to a
+    recipe only when the conversion is exact ([ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)).
 
 Gate:
 

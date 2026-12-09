@@ -8,8 +8,8 @@ Planned layout (npm workspaces):
 ```text
 packages/web/
   spec/          @halo-fx/spec        schema, registry, conformance vectors (data only; generated from /spec)
-  core/          @halo-fx/core        parser, migrator, validator, compiler, optimiser, compose
-  library/       @halo-fx/library     presets as schema 4 recipes
+  core/          @halo-fx/core        parser, migrator, validator, compiler, optimiser, compose (no DOM; ADR-0015)
+  library/       @halo-fx/library     native web presets (the 119 ports) and recipe presets (ADR-0014)
   runtime-web/   @halo-fx/runtime-web canvas2d / webgl2 / webgpu backends, Web Audio, haptics, HaloFX API
   react/         @halo-fx/react       <HaloFXPlayer>, useHaloFX()
 ```

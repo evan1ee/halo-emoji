@@ -26,7 +26,7 @@ sequenceDiagram
   participant Rcv as Receiver timeline (Halo)
   participant Coord as EffectPlaybackCoordinator (Halo)
   participant FX as HaloFXEngine (Halo FX)
-  Sender->>Wire: {effect, text, seed, intensity} (v1) or + recipe (v2, proposed)
+  Sender->>Wire: {effect, text, seed, intensity} (v1) or + recipe (v2, ≤ 32 KB)
   Wire->>Rcv: message event
   Rcv->>Coord: should play? (live window, seen, queue)
   Coord->>FX: play(id) or playRecipe(recipe) with reader preferences
@@ -42,9 +42,11 @@ and a Halo test checks that every catalog id exists in `HaloFXLibrary`.
 
 ## Custom recipes in messages
 
-[ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md) (**Proposed**) adds `express.effect` v2 with an inline
-recipe (≤ 32 KB), its `recipeHash` (SHA-256 of the JCS form) and a catalog `fallback` id. Receivers validate it like any
-other recipe and play the fallback when they cannot play it. Halo decides moderation and size policy.
+[ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md) (**Accepted**) adds `express.effect` v2 with an inline
+recipe (initial limit 32 KB of canonical JSON), its `recipeHash` (SHA-256 of the JCS form) and a catalog `fallback` id.
+Receivers apply strict schema validation, the semantic rules and their tier's resource budgets; Halo moderates the
+message and display text. The recipe runs only as declarative data in the runtime's fixed vocabulary; anything it
+cannot play falls back.
 
 ## Migration steps in Halo
 

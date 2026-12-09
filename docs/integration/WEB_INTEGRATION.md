@@ -12,7 +12,7 @@ How a web app (first, Halo web) consumes Halo FX from npm. Today Halo web has it
 |---|---|---|
 | `@halo-fx/spec` | Recipe schema, capability registry, conformance vectors (data only) | — |
 | `@halo-fx/core` | Parser, migrator, validator, compiler → execution plan, SplitMix and streams, optimiser | spec |
-| `@halo-fx/library` | Presets as schema 4 recipes | spec |
+| `@halo-fx/library` | Native web presets (the hand-ported effects) and recipe presets ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) | spec |
 | `@halo-fx/runtime-web` | Renderer backends (Canvas 2D, WebGL 2, WebGPU), Web Audio, haptics, orchestrator, `HaloFX` API | core, library |
 | `@halo-fx/react` | `<HaloFXPlayer>` and `useHaloFX()` | runtime-web |
 

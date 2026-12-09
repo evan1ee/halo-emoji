@@ -20,8 +20,8 @@ targets: [
 ]
 ```
 
-Products (planned, M1): `HaloFXCore` (Foundation only), `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`,
-`HaloFXHaptics`, `HaloFXRuntime`, `HaloFXUI`. Most apps need only `HaloFXUI`. Platforms: iOS 26 and macOS 26, matching `HaloApple` today (`ios/Packages/HaloApple/Package.swift`); lowering them is an open question in the [foundation report](../PROJECT_FOUNDATION_REPORT.md#open-questions).
+Products (planned, M1): `HaloFXCore` (platform-independent, builds on Linux), `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`,
+`HaloFXHaptics`, `HaloFXRuntime`, `HaloFXUI`. Most apps need only `HaloFXUI`. Minimum platforms: iOS 26 and macOS 26, matching `HaloApple` today ([ADR-0016](../decisions/ADR-0016-platform-minimums-and-performance-targets.md)).
 
 ## Public API (specified)
 

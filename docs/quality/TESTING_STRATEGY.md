@@ -14,7 +14,8 @@ What is tested, where, and which tests gate each change.
 | Unit | Core, modules, motion, migrator, compiler | `packages/ios/Tests`, `packages/web/*/test` | existing in Halo (about 110 Swift, 34 Vitest); moves in M1/M3 |
 | Golden plans | Plan hash for every preset × seed set, before/after each change | both platforms | specified (M1 gate) |
 | Render evidence | Offscreen renders compared with references (SSIM threshold) | iOS (existing `EffectRenderEvidenceTests`), web (Playwright, M3) | partial |
-| Device | Frame time, audio/haptic sync, Metal timing on physical devices | device lab | pending (audit D7, M2 gate) |
+| Platform independence | `HaloFXCore` builds and tests on Linux; no forbidden imports; `@halo-fx/core` compiles without DOM types ([ADR-0015](../decisions/ADR-0015-platform-independent-core.md)) | CI `core` job | specified (M1) |
+| Device | Frame time (60 FPS on iPhone 13 at `mobile`; 120 opt-in; 30 fallback), audio/haptic sync, Metal timing | device lab | pending (audit D7, M2 gate) |
 | AI evaluation | Validity, repair rate, preference | `services/ai-authoring/eval` | specified (M4) |
 
 ## Determinism tests
@@ -27,9 +28,10 @@ a hash must say so in the PR and update the goldens deliberately ([AGENTS.md](..
 ```mermaid
 flowchart LR
   PR["Pull request"] --> Spec["spec job<br/>npm ci · check · test · mermaid"]
+  PR --> Core["core job (M1)<br/>HaloFXCore on Linux + import check"]
   PR --> IOS["ios job (M1)<br/>swift test on macOS"]
   PR --> Web["web job (M3)<br/>vitest · playwright"]
-  Spec & IOS & Web --> Conf["conformance job (M3)<br/>Swift plans = TS plans"]
+  Spec & Core & IOS & Web --> Conf["conformance job (M3)<br/>Swift plans = TS plans"]
 ```
 
 Only the `spec` job exists in M0 (`.github/workflows/spec.yml`).

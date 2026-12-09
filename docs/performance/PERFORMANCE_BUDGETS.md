@@ -35,15 +35,25 @@ The one device benchmark (iPhone 16, offscreen raster at 3×, 175 effects; Halo
 `docs/effects/audit/evidence/device_perf_iphone16.json`) found frame cost follows soft-fill area and is nearly
 uncorrelated with the peak live count (correlation 0.05). The budget therefore caps both.
 
-## Frame targets (specified)
+## Frame targets (decided, [ADR-0016](../decisions/ADR-0016-platform-minimums-and-performance-targets.md))
 
-| Device class | Target | Measured |
-|---|---|---|
-| ProMotion iPhone | 120 Hz: effect work ≤ 4 ms p95 per frame | Not yet on screen. Offscreen raster at 3×: p95 ≤ 5.5 ms for 85 % of effect × theme pairs (350), worst p95 11.6 ms |
-| 60 Hz iPhone | ≤ 8 ms p95 | Not yet |
-| Web, mid-range laptop | 60 Hz: ≤ 8 ms p95 | Not yet |
+| Role | Rate | Effect work budget (p95 per frame) | When |
+|---|---|---|---|
+| Primary | 60 FPS | ≤ 8 ms | Default on every supported device |
+| Optional | 120 FPS | ≤ 4 ms | ProMotion devices, when the effect's measured cost allows it |
+| Fallback | 30 FPS | ≤ 16 ms | Sustained overrun, thermal pressure or Low Power Mode |
 
-Physical-device on-screen validation is pending (audit D7) and is a gate of M2.
+**Reference device for the lowest tier: iPhone 13** (A15, Apple GPU family 8). Every effect must hold 60 FPS on it at
+the `mobile` tier. Minimum platforms are iOS 26 and macOS 26.
+
+The frame rate is chosen at show start and drops at most once within a show. Because a frame is `f(plan, t)`, dropping
+frames never shifts sound, haptics or the end time.
+
+| Measurement | Status |
+|---|---|
+| Offscreen raster, iPhone 16 at 3× | p95 ≤ 5.5 ms for 85 % of effect × theme pairs (350), worst p95 11.6 ms (Halo snapshot) |
+| On-screen, iPhone 13 at `mobile` and `high` | Not yet: M2 device gate (audit D7). Today's tier policy gives GPU family 8 the `high` tier; if `high` misses 60 FPS there, family 8 moves to `mobile` |
+| Web, mid-range laptop and Safari on iPhone | Not yet (M3/M6); same 60 / 30 targets |
 
 ## Enforcement
 
@@ -61,4 +71,5 @@ flowchart LR
 
 ## Status
 
-Budgets and tiers **implemented** in Halo (to be extracted in M1). Frame targets **specified**; device measurement M2.
+Budgets and tiers **implemented** in Halo (to be extracted in M1). Frame targets **decided** (ADR-0016); the 30 FPS
+fallback and the 120 FPS opt-in are **specified**; device measurement is the M2 gate.

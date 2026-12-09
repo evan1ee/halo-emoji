@@ -5,11 +5,12 @@
 How recipes are organised: built-in presets shipped with Halo FX, recipes in this repository, and personal recipes
 created in the Studio.
 
-## Kinds of recipes
+## Kinds of presets and recipes
 
 | Kind | Where | Origin (`meta.origin`) | Mutable |
 |---|---|---|---|
-| Built-in presets | `HaloFXLibrary` / `@halo-fx/library` (from M1/M3) | `builtin` or `migrated` | No; new revision per release |
+| Native presets (not recipes) | `HaloFXLibrary` (128 hand-written effects) / `@halo-fx/library` (119 web ports) | — | No; preserved with identical plans ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) |
+| Recipe presets | `HaloFXLibrary` / `@halo-fx/library` (from M1/M3) | `builtin` or `migrated` | No; new revision per release |
 | Examples | [`recipes/examples/`](../../recipes/examples) | `human` | Repo-reviewed |
 | Legacy sources | `recipes/legacy/` (M1: the 55 schema 1–3 recipes, unchanged) | — | No; migrator test inputs |
 | Personal | The user's device, synced by Halo | `human` or `ai` | Yes |

@@ -28,4 +28,4 @@ Statements are marked **implemented** (with a source path), **specified** or **p
 | Studio and integration | [STUDIO_ARCHITECTURE](studio/STUDIO_ARCHITECTURE.md) · [RECIPE_LIBRARY](studio/RECIPE_LIBRARY.md) · [HALO_APP_INTEGRATION](integration/HALO_APP_INTEGRATION.md) · [IOS_INTEGRATION](integration/IOS_INTEGRATION.md) · [WEB_INTEGRATION](integration/WEB_INTEGRATION.md) · [MIGRATION_PLAN](integration/MIGRATION_PLAN.md) |
 | Performance and security | [PERFORMANCE_BUDGETS](performance/PERFORMANCE_BUDGETS.md) · [MEMORY_MANAGEMENT](performance/MEMORY_MANAGEMENT.md) · [SECURITY_MODEL](security/SECURITY_MODEL.md) |
 | Quality | [TESTING_STRATEGY](quality/TESTING_STRATEGY.md) · [CROSS_PLATFORM_VALIDATION](quality/CROSS_PLATFORM_VALIDATION.md) · [RELEASE_PROCESS](quality/RELEASE_PROCESS.md) |
-| Decisions | [ADR index](decisions/README.md) (ADR-0001 to ADR-0013) |
+| Decisions | [ADR index](decisions/README.md) (ADR-0001 to ADR-0017) |
