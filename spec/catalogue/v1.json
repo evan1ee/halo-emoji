@@ -1,0 +1,545 @@
+{
+  "format": "halo-fx-catalogue",
+  "version": 1,
+  "summary": "The official Halo FX v1.0 effects (ADR-0027). Identity lives here; behaviour lives in each effect's recipe.",
+  "categories": [
+    {
+      "id": "celebration",
+      "name": "Celebration & Social"
+    },
+    {
+      "id": "love",
+      "name": "Love & Emotion"
+    },
+    {
+      "id": "reaction",
+      "name": "Reactions & Expressions"
+    },
+    {
+      "id": "power",
+      "name": "Power & Destruction"
+    },
+    {
+      "id": "elemental",
+      "name": "Elemental & Cinematic"
+    },
+    {
+      "id": "wealth",
+      "name": "Wealth & Achievement"
+    }
+  ],
+  "effects": [
+    {
+      "id": "firework_burst",
+      "emoji": "🎆",
+      "name": "Fireworks",
+      "category": "celebration",
+      "meaning": "Celebration, congratulations",
+      "engines": [
+        "particle",
+        "physics",
+        "lighting",
+        "volumetric",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "celebration_burst",
+      "emoji": "🎉",
+      "name": "Celebration",
+      "category": "celebration",
+      "meaning": "Party, success, congratulations",
+      "engines": [
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "firecracker_burst",
+      "emoji": "🧨",
+      "name": "Firecrackers",
+      "category": "celebration",
+      "meaning": "Festivity, excitement",
+      "engines": [
+        "particle",
+        "physics",
+        "volumetric",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "red_envelope_rain",
+      "emoji": "🧧",
+      "name": "Red Envelope Rain",
+      "category": "celebration",
+      "meaning": "Good fortune, prosperity, blessings",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "victory_burst",
+      "emoji": "🏆",
+      "name": "Victory",
+      "category": "celebration",
+      "meaning": "Winning, achievement, success",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "heart_explosion",
+      "emoji": "❤️",
+      "name": "Heart Explosion",
+      "category": "love",
+      "meaning": "Love, affection",
+      "engines": [
+        "particle",
+        "physics",
+        "lighting",
+        "shader",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "kiss_burst",
+      "emoji": "😘",
+      "name": "Kiss",
+      "category": "love",
+      "meaning": "Kisses, affection",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "warm_hug",
+      "emoji": "🤗",
+      "name": "Warm Hug",
+      "category": "love",
+      "meaning": "Comfort, support, encouragement",
+      "engines": [
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "heartbreak",
+      "emoji": "💔",
+      "name": "Heartbreak",
+      "category": "love",
+      "meaning": "Sadness, disappointment, heartbreak",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "shapes",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "love_support",
+      "emoji": "🫶",
+      "name": "Love & Support",
+      "category": "love",
+      "meaning": "Appreciation, solidarity, support",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "laugh_explosion",
+      "emoji": "😂",
+      "name": "Laugh Explosion",
+      "category": "reaction",
+      "meaning": "Hilarious, laughing hard",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "crying_rain",
+      "emoji": "😭",
+      "name": "Crying Rain",
+      "category": "reaction",
+      "meaning": "Crying, sadness, deeply moved",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "shader",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "rage_burst",
+      "emoji": "😡",
+      "name": "Rage Burst",
+      "category": "reaction",
+      "meaning": "Anger, frustration",
+      "engines": [
+        "emblem",
+        "particle",
+        "volumetric",
+        "distortion",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "mind_blown",
+      "emoji": "🤯",
+      "name": "Mind Blown",
+      "category": "reaction",
+      "meaning": "Shock, amazement, disbelief",
+      "engines": [
+        "particle",
+        "physics",
+        "distortion",
+        "volumetric",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "gratitude_burst",
+      "emoji": "🙏",
+      "name": "Gratitude",
+      "category": "reaction",
+      "meaning": "Thanks, appreciation, pleading",
+      "engines": [
+        "emblem",
+        "particle",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "bomb_explosion",
+      "emoji": "💣",
+      "name": "Bomb Explosion",
+      "category": "power",
+      "meaning": "Explosive reaction, shock, impact",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "distortion",
+        "volumetric",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "impact_explosion",
+      "emoji": "💥",
+      "name": "Impact Explosion",
+      "category": "power",
+      "meaning": "Powerful impact, dramatic emphasis",
+      "engines": [
+        "particle",
+        "physics",
+        "distortion",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "lightning_strike",
+      "emoji": "⚡",
+      "name": "Lightning Strike",
+      "category": "power",
+      "meaning": "Power, speed, intensity",
+      "engines": [
+        "shapes",
+        "particle",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "inferno_burst",
+      "emoji": "🔥",
+      "name": "Inferno Burst",
+      "category": "power",
+      "meaning": "Amazing, impressive, on fire",
+      "engines": [
+        "volumetric",
+        "particle",
+        "distortion",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "tidal_wave",
+      "emoji": "🌊",
+      "name": "Tidal Wave",
+      "category": "power",
+      "meaning": "Overwhelming force, powerful emotion",
+      "engines": [
+        "flow",
+        "particle",
+        "physics",
+        "distortion",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "tornado_chaos",
+      "emoji": "🌪️",
+      "name": "Tornado",
+      "category": "elemental",
+      "meaning": "Chaos, madness, overwhelming situation",
+      "engines": [
+        "flow",
+        "shapes",
+        "particle",
+        "physics",
+        "distortion",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "freeze_blast",
+      "emoji": "🧊",
+      "name": "Freeze Blast",
+      "category": "elemental",
+      "meaning": "Coolness, freezing, staying calm",
+      "engines": [
+        "shapes",
+        "particle",
+        "physics",
+        "shader",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "meteor_impact",
+      "emoji": "☄️",
+      "name": "Meteor Impact",
+      "category": "elemental",
+      "meaning": "Massive impact, spectacular arrival",
+      "engines": [
+        "particle",
+        "physics",
+        "distortion",
+        "volumetric",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "energy_shield",
+      "emoji": "🛡️",
+      "name": "Energy Shield",
+      "category": "elemental",
+      "meaning": "Protection, safety, reassurance",
+      "engines": [
+        "emblem",
+        "particle",
+        "shader",
+        "distortion",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "rocket_launch",
+      "emoji": "🚀",
+      "name": "Rocket Launch",
+      "category": "wealth",
+      "meaning": "Takeoff, ambition, progress",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "volumetric",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "royal_crown",
+      "emoji": "👑",
+      "name": "Royal Crown",
+      "category": "wealth",
+      "meaning": "Excellence, royalty, recognition",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "money_rain",
+      "emoji": "💸",
+      "name": "Money Rain",
+      "category": "wealth",
+      "meaning": "Wealth, money, generosity",
+      "engines": [
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "diamond_glory",
+      "emoji": "💎",
+      "name": "Diamond Glory",
+      "category": "wealth",
+      "meaning": "Precious, premium, exceptional",
+      "engines": [
+        "emblem",
+        "particle",
+        "distortion",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "rose_gift",
+      "emoji": "🌹",
+      "name": "Rose Gift",
+      "category": "wealth",
+      "meaning": "Romance, admiration, appreciation",
+      "engines": [
+        "emblem",
+        "particle",
+        "physics",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    },
+    {
+      "id": "frost_explosion",
+      "emoji": "❄️",
+      "name": "Frost Explosion",
+      "category": "wealth",
+      "meaning": "Cool, icy, dramatic freeze",
+      "engines": [
+        "particle",
+        "physics",
+        "shader",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeVersion": 1,
+      "status": "specified"
+    }
+  ]
+}

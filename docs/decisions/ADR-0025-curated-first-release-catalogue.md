@@ -1,7 +1,8 @@
 # ADR-0025: Quality first: a curated first-release catalogue, the rest archived
 
 - **Status:** Accepted (direction); the list of effects is pending acceptance tests and human review. Point 3 (archived
-  effects stay playable) superseded by [ADR-0026](ADR-0026-archive-without-compatibility.md)
+  effects stay playable) superseded by [ADR-0026](ADR-0026-archive-without-compatibility.md); point 1 (selection by
+  the audit) superseded by [ADR-0027](ADR-0027-official-v1-catalogue.md)
 - **Date:** 2026-12-09
 - **Supersedes:** [ADR-0014](ADR-0014-hybrid-native-and-recipe-effects.md) point 1 ("first-class, not legacy") and
   its rejected alternative "freeze native presets as legacy". ADR-0014's id space, recipe policy and exact-conversion

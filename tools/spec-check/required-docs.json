@@ -92,5 +92,8 @@
   "docs/quality/EFFECT_ACCEPTANCE.md",
   "docs/decisions/ADR-0025-curated-first-release-catalogue.md",
   "docs/audit/effects/EFFECT_SCORES.md",
-  "docs/decisions/ADR-0026-archive-without-compatibility.md"
+  "docs/decisions/ADR-0026-archive-without-compatibility.md",
+  "docs/decisions/ADR-0027-official-v1-catalogue.md",
+  "docs/catalogue/HALO_FX_V1_EFFECTS.md",
+  "spec/catalogue/v1.json"
 ]

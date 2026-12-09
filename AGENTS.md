@@ -27,7 +27,8 @@ Rules for anyone (human or agent) changing this repository. Most are enforced by
     after it, release effects do, and archived effects carry no guarantee. Convert one to a recipe only when the
     conversion is exact ([ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)). A change to an
     effect's visual behaviour or playback experience ships under a new id; implementation-only changes keep the id.
-    Ids are never reused ([ADR-0026](docs/decisions/ADR-0026-archive-without-compatibility.md)).
+    Ids are never reused ([ADR-0026](docs/decisions/ADR-0026-archive-without-compatibility.md)); the one recorded
+    exception is the four ids the v1.0 catalogue redefined ([ADR-0027](docs/decisions/ADR-0027-official-v1-catalogue.md)).
 16. **Quality first.** An effect enters the release catalogue only through the
     [audit](docs/audit/EFFECT_QUALITY_AUDIT.md) and the [acceptance tests](docs/quality/EFFECT_ACCEPTANCE.md). Never
     lower the bar to fill a count or a category; archive instead of deleting.

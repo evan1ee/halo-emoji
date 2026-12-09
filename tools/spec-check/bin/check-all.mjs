@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { ROOT, checkShareable, loadSpec, readJSON, validateRecipeText } from '../src/load.mjs';
+import { checkCatalogue } from '../src/catalogue.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -81,6 +82,16 @@ ok(`${markdown.length} Markdown files, ${links} relative links checked`);
 const auditRun = spawnSync(process.execPath, [resolve(ROOT, 'tools/spec-check/bin/effect-audit.mjs'), '--check'], { encoding: 'utf8' });
 if (auditRun.status === 0) ok(auditRun.stdout.trim());
 else fail(`effect audit: ${(auditRun.stdout + auditRun.stderr).trim()}`);
+
+// 6. The official catalogue (ADR-0027) agrees with the recipes that carry its behaviour.
+const catalogue = readJSON('spec/catalogue/v1.json');
+const bundled = readJSON('packages/ios/Sources/HaloFX/Resources/EffectRecipes.json').recipes;
+const catalogueProblems = checkCatalogue(catalogue, bundled);
+if (catalogueProblems.length) fail(`catalogue v${catalogue.version}\n${catalogueProblems.map((p) => `       ${p}`).join('\n')}`);
+else {
+  const done = catalogue.effects.filter((e) => e.status === 'implemented').length;
+  ok(`catalogue v${catalogue.version}: ${catalogue.effects.length} effects, ${done} implemented`);
+}
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

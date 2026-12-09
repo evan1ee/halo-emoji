@@ -18,6 +18,7 @@ Statements are marked **implemented** (with a source path), **specified** or **p
 
 | Topic | Documents |
 |---|---|
+| Catalogue | [HALO_FX_V1_EFFECTS](catalogue/HALO_FX_V1_EFFECTS.md): the official 30 effects, engine coverage, plan |
 | Evidence | [HALO_APP_ARCHITECTURE_AUDIT](audit/HALO_APP_ARCHITECTURE_AUDIT.md) · [EFFECT_QUALITY_AUDIT](audit/EFFECT_QUALITY_AUDIT.md) |
 | Architecture | [SYSTEM_ARCHITECTURE](architecture/SYSTEM_ARCHITECTURE.md) · [MULTI_ENGINE_ARCHITECTURE](architecture/MULTI_ENGINE_ARCHITECTURE.md) · [CROSS_PLATFORM_ARCHITECTURE](architecture/CROSS_PLATFORM_ARCHITECTURE.md) · [MODULE_ARCHITECTURE](architecture/MODULE_ARCHITECTURE.md) · [RUNTIME_LIFECYCLE](architecture/RUNTIME_LIFECYCLE.md) · [PLATFORM_CAPABILITY_MATRIX](platforms/PLATFORM_CAPABILITY_MATRIX.md) |
 | Rendering | [RENDERING_ARCHITECTURE](rendering/RENDERING_ARCHITECTURE.md) · [METAL_RENDERING](rendering/METAL_RENDERING.md) · [WEBGPU_RENDERING](rendering/WEBGPU_RENDERING.md) · [3D_ARCHITECTURE](rendering/3D_ARCHITECTURE.md) |
@@ -28,4 +29,4 @@ Statements are marked **implemented** (with a source path), **specified** or **p
 | Studio and integration | [STUDIO_ARCHITECTURE](studio/STUDIO_ARCHITECTURE.md) · [RECIPE_LIBRARY](studio/RECIPE_LIBRARY.md) · [RECIPE_SHARING](studio/RECIPE_SHARING.md) · [HALO_APP_INTEGRATION](integration/HALO_APP_INTEGRATION.md) · [IOS_INTEGRATION](integration/IOS_INTEGRATION.md) · [WEB_INTEGRATION](integration/WEB_INTEGRATION.md) · [MIGRATION_PLAN](integration/MIGRATION_PLAN.md) |
 | Performance and security | [PERFORMANCE_BUDGETS](performance/PERFORMANCE_BUDGETS.md) · [MEMORY_MANAGEMENT](performance/MEMORY_MANAGEMENT.md) · [SECURITY_MODEL](security/SECURITY_MODEL.md) · [RECIPE_INTEGRITY](security/RECIPE_INTEGRITY.md) · [CREATOR_IDENTITY](security/CREATOR_IDENTITY.md) |
 | Quality | [TESTING_STRATEGY](quality/TESTING_STRATEGY.md) · [CROSS_PLATFORM_VALIDATION](quality/CROSS_PLATFORM_VALIDATION.md) · [EFFECT_ACCEPTANCE](quality/EFFECT_ACCEPTANCE.md) · [RELEASE_PROCESS](quality/RELEASE_PROCESS.md) |
-| Decisions | [ADR index](decisions/README.md) (ADR-0001 to ADR-0026) |
+| Decisions | [ADR index](decisions/README.md) (ADR-0001 to ADR-0027) |

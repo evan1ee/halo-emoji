@@ -1,6 +1,6 @@
 # ADR-0026: Archived effects carry no playback or compatibility guarantee
 
-- **Status:** Accepted
+- **Status:** Accepted; point 5 has one recorded exception, four redefined ids ([ADR-0027](ADR-0027-official-v1-catalogue.md))
 - **Date:** 2026-12-09
 - **Supersedes:** [ADR-0025](ADR-0025-curated-first-release-catalogue.md) point 3 (archived effects stay playable by
   id with identical plans, in a frozen `HaloFXArchive` product) and point 7's reason for the lossless move. ADR-0025's
