@@ -79,6 +79,11 @@ jobs:
         run: |
           xcodebuild -scheme "$SCHEME" -destination "platform=iOS Simulator,name=$SIMULATOR" \
             -resultBundlePath TestResults.xcresult test -quiet
+      - name: Print the failures
+        if: failure()
+        run: |
+          xcrun xcresulttool get test-results summary --path TestResults.xcresult \
+            | jq -r '.testFailures[]? | "\(.testIdentifierString // .testName): \(.failureText)"' || true
       - name: Upload the test results
         if: failure()
         uses: actions/upload-artifact@v4
