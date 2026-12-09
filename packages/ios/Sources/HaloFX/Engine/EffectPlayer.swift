@@ -1,0 +1,222 @@
+import SwiftUI
+
+/// Plays one show of the Halo Effects Engine, full-screen over the timeline or inline in a card or a preview:
+/// whatever frame it is given. The engine's parts, all in this folder:
+///
+/// - `EffectRegistry`: effect ID → choreography (`Library/`), composed on an `EffectStage` into an `EffectScript`.
+/// - `EffectRenderer`: draws the script's frame at a time, in one `Canvas`.
+/// - `EffectAudioEngine`, `EffectHapticsEngine`: the script's cues as sound and buzz.
+/// - This view: builds the script off the main thread, starts the picture, sound and haptics at the same moment, and ends,
+///   stops and releases them all when the show is over or the view goes away (`onFinished` runs once in both cases).
+///
+/// Which show plays, when, and how often is decided by the app (`EffectPlaybackCoordinator` in FeatureTimeline).
+/// Cost: one `Canvas` drawn asynchronously with closed-form motion (no views or state per particle); at most
+/// `maximumDuration`; Low Power Mode thins the particles. Never hit-testable. The caller doesn't show it with Reduce Motion.
+public struct EffectPlayer: View {
+    /// How big the show is (`EffectIntensity` on the wire).
+    public enum Intensity: Sendable, Equatable, CaseIterable { case subtle, normal, epic }
+
+    nonisolated public static let maximumDuration: TimeInterval = 5
+
+    private let effect: String
+    private let seed: UInt64
+    private let intensity: Intensity
+    private let message: String?
+    private let preferences: EffectSensoryPreferences
+    private let interactive: Bool
+    private let onFinished: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.effectScreenPassSource) private var screenPasses
+    @State private var session = ExperienceSession()
+    @State private var stageSize: StageSize?
+    @State private var finished = false
+    @State private var press: Press?
+
+    /// A finger on an interactive experience: where and when it went down, and when the last drag response was made.
+    private struct Press {
+        let start: Date
+        let location: CGPoint
+        var lastDrag: Date?
+        var dragged = false
+    }
+
+    /// Rounded container size that keys `.task(id:)` so a show rebuilds if layout settles after an initial transient pass
+    /// (for example inside a presenting `.sheet` + `NavigationStack`) without restarting on sub-pixel jitter.
+    struct StageSize: Equatable, Sendable {
+        let width: Int
+        let height: Int
+
+        var cgSize: CGSize { CGSize(width: width, height: height) }
+
+        /// Returns the updated stage size for `size`, ignoring degenerate pre-layout sizes (`< 2pt`) and `< 4pt` jitter.
+        static func resolved(from size: CGSize, previous: StageSize?) -> StageSize? {
+            guard size.width.isFinite, size.height.isFinite, size.width >= 2, size.height >= 2 else { return previous }
+            let candidate = StageSize(width: Int(size.width.rounded()), height: Int(size.height.rounded()))
+            if let previous,
+               abs(previous.width - candidate.width) < 4,
+               abs(previous.height - candidate.height) < 4 {
+                return previous
+            }
+            return candidate
+        }
+    }
+
+    /// `effect` is an `EffectRegistry` ID (an unknown one finishes at once); `seed` and `intensity` make the show repeatable;
+    /// `message` optionally forms text on screen out of the effect's elements (nil = original show unchanged);
+    /// `sound` and `haptics` false keep it silent or still (the reader's settings, previews, tests).
+    public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil, sound: Bool = true,
+                haptics: Bool = true, onFinished: @escaping () -> Void) {
+        self.init(effect: effect, seed: seed, intensity: intensity, message: message,
+                  preferences: EffectSensoryPreferences(sound: sound, haptics: haptics), onFinished: onFinished)
+    }
+
+    /// The full form: the reader's sensory `preferences` (each modality independent; see `EffectSensoryPreferences`), and
+    /// `interactive` to let gestures reach an experience that defines interactions (otherwise touches pass through).
+    public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil,
+                preferences: EffectSensoryPreferences, interactive: Bool = false, onFinished: @escaping () -> Void) {
+        self.effect = effect
+        self.seed = seed
+        self.intensity = intensity
+        self.message = message
+        self.preferences = preferences
+        self.interactive = interactive
+        self.onFinished = onFinished
+    }
+
+    public var body: some View {
+        let accepting = interactive && session.show.map { !$0.script.interactions.isEmpty } == true
+        Color.clear
+            .overlay {
+                if let show = session.show, let visual = session.visual {
+                    TimelineView(AnimationTimelineSchedule(paused: session.isPaused)) { _ in
+                        let showTime = session.clock.showTime()
+                        switch visual {
+                        case .full:
+                            // Script time: the show's clock through its timeline's remap (identity unless remapped).
+                            let t = show.script.timeline.scriptTime(at: showTime)
+                            EffectPassLayer(passes: show.script.passes, time: t, size: show.size) {
+                                picture(show.script, at: t, showTime: showTime)
+                            }
+                        case .reduced:
+                            Canvas(rendersAsynchronously: true) { context, size in
+                                EffectRenderer.draw(show.poster, at: show.posterTime, in: &context, size: size,
+                                                    lightMode: colorScheme == .light)
+                            }
+                            .opacity(ExperienceSession.stillOpacity(at: showTime, duration: show.script.duration))
+                        }
+                    }
+                }
+            }
+            .onGeometryChange(for: CGSize.self) { proxy in
+                proxy.size
+            } action: { newSize in
+                let next = StageSize.resolved(from: newSize, previous: stageSize)
+                if next != stageSize {
+                    session = ExperienceSession()
+                    stageSize = next
+                }
+            }
+            .task(id: stageSize) {
+                guard let stageSize else { return }
+                let completed = await session.run(effect: effect, seed: seed, intensity: intensity, message: message,
+                                                  size: stageSize.cgSize, preferences: preferences,
+                                                  system: .current(reduceMotion: reduceMotion), screenPasses: screenPasses)
+                // Only finish on natural completion here; dismissal fires `finishOnce()` via `onDisappear`, whereas a
+                // layout-size update cancels and restarts this task without ending the show.
+                if completed { finishOnce() }
+            }
+            .onChange(of: preferences) { _, value in
+                session.update(preferences: value, system: .current(reduceMotion: reduceMotion))
+            }
+            .onChange(of: reduceMotion) { _, value in
+                session.update(preferences: preferences, system: .current(reduceMotion: value))
+            }
+            .onChange(of: scenePhase) { _, phase in
+                // Control Center or a system alert over the app: every modality holds on the shared clock.
+                if phase == .active { session.resume() } else { session.pause() }
+            }
+            .gesture(interaction, isEnabled: accepting)
+            .onDisappear { finishOnce() }
+            .allowsHitTesting(accepting)
+            .accessibilityHidden(true)
+    }
+
+    /// The full picture at script time `t`: one Canvas, or, when the Metal renderer is on and draws every glow and light
+    /// particle of this script, the Metal layer (backdrop, screen flashes, back and light layers) under a Canvas with the
+    /// rest (same back-to-front order).
+    @ViewBuilder
+    private func picture(_ script: EffectScript, at t: Double, showTime: Double) -> some View {
+        let light = colorScheme == .light
+        let responses = session.responses
+        #if canImport(UIKit) && canImport(Metal)
+        if EffectMetalRenderer.onScreenEnabled, EffectMetalRenderer.shared != nil, EffectFramePlan.coversSoftLayers(of: script) {
+            ZStack {
+                GeometryReader { proxy in
+                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light))
+                }
+                Canvas(rendersAsynchronously: true) { context, size in
+                    EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .above)
+                    for response in responses {
+                        EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: light)
+                    }
+                }
+            }
+        } else {
+            canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses)
+        }
+        #else
+        canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses)
+        #endif
+    }
+
+    private func canvasPicture(_ script: EffectScript, at t: Double, showTime: Double, lightMode: Bool,
+                               responses: [EffectInteraction.Response]) -> some View {
+        Canvas(rendersAsynchronously: true) { context, size in
+            EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: lightMode)
+            for response in responses {
+                EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: lightMode)
+            }
+        }
+    }
+
+    /// One drag recogniser reads all three gestures: a short still press is a tap, a long still press a long press (its
+    /// length the strength), and movement a drag (responses every 60 ms along the path, speed the strength).
+    private var interaction: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                let now = Date.now
+                guard var current = press else {
+                    press = Press(start: now, location: value.startLocation)
+                    return
+                }
+                let moved = hypot(value.translation.width, value.translation.height)
+                if moved > 10 {
+                    current.dragged = true
+                    if now.timeIntervalSince(current.lastDrag ?? .distantPast) > 0.06 {
+                        let speed = hypot(value.velocity.width, value.velocity.height)
+                        session.interact(.drag, at: value.location, strength: min(1, speed / 1500))
+                        current.lastDrag = now
+                    }
+                }
+                press = current
+            }
+            .onEnded { value in
+                defer { press = nil }
+                guard let current = press, !current.dragged else { return }
+                let held = Date.now.timeIntervalSince(current.start)
+                if held >= 0.35 {
+                    session.interact(.longPress, at: value.location, strength: min(1, held / 1.2))
+                } else {
+                    session.interact(.tap, at: value.location, strength: 0.6)
+                }
+            }
+    }
+
+    private func finishOnce() {
+        guard !finished else { return }
+        finished = true
+        onFinished()
+    }
+}

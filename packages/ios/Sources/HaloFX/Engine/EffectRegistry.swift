@@ -1,0 +1,162 @@
+import Foundation
+
+/// One effect the engine can play: its wire ID (`EffectID` in HaloDomain) and the choreography that composes its show.
+struct EffectDefinition: Sendable {
+    let id: String
+    let compose: @Sendable (inout EffectStage) -> Void
+}
+
+/// Every effect the engine can play, by ID. The protocol side (emoji, fallback sentence,
+/// category, inline or full-screen) is `HaloDomain.EffectCatalog`; a test keeps the two lists the same.
+///
+/// Adding an effect: write a choreography in `Library/` (an `EffectStage` extension), add one line here and a descriptor in
+/// the catalog. Playback, timing, sound, haptics, Low Power thinning and cleanup come from the engine.
+public enum EffectRegistry {
+    /// Hand-written choreographies, then the data-driven recipes (`EffectRecipeBook`, iOS-first Wave B onward).
+    static let definitions: [EffectDefinition] = handwritten + EffectRecipeBook.definitions
+
+    private static let handwritten: [EffectDefinition] = [
+        .init(id: "fireworks") { $0.fireworks() },
+        .init(id: "firecrackers") { $0.firecrackers() },
+        .init(id: "celebration") { $0.celebration() },
+        .init(id: "balloons") { $0.balloons() },
+        .init(id: "sparkles") { $0.sparkles() },
+        .init(id: "heart") { $0.hearts() },
+        .init(id: "heart_rain") { $0.heartRain() },
+        .init(id: "hug") { $0.hug() },
+        .init(id: "star_shower") { $0.starShower() },
+        .init(id: "cherry_blossom") { $0.cherryBlossom() },
+        .init(id: "snow") { $0.snow() },
+        // Express effects.
+        .init(id: "champagne") { $0.champagne() },
+        .init(id: "golden_rain") { $0.goldenRain() },
+        .init(id: "victory") { $0.victory() },
+        .init(id: "heartbeat") { $0.heartbeat() },
+        .init(id: "rose_petals") { $0.rosePetals() },
+        .init(id: "love_bubbles") { $0.loveBubbles() },
+        .init(id: "lol") { $0.lol() },
+        .init(id: "boom") { $0.boom() },
+        .init(id: "slap") { $0.slap() },
+        .init(id: "sunshine") { $0.sunshine() },
+        .init(id: "rain") { $0.rainyMood() },
+        .init(id: "good_night") { $0.goodNight() },
+        .init(id: "fired_up") { $0.firedUp() },
+        .init(id: "mind_blown") { $0.mindBlown() },
+        .init(id: "autumn_leaves") { $0.autumnLeaves() },
+        .init(id: "butterflies") { $0.butterflies() },
+        .init(id: "fireflies") { $0.fireflies() },
+        .init(id: "lightning") { $0.lightning() },
+        .init(id: "aurora") { $0.aurora() },
+        .init(id: "high_five") { $0.highFive() },
+        .init(id: "thank_you") { $0.thankYou() },
+        .init(id: "you_got_this") { $0.youGotThis() },
+        // Expanded Express pack (30 effects).
+        .init(id: "birthday_cake") { $0.birthdayCake() },
+        .init(id: "sky_lanterns") { $0.skyLanterns() },
+        .init(id: "red_envelopes") { $0.redEnvelopes() },
+        .init(id: "disco_ball") { $0.discoBall() },
+        .init(id: "flying_kisses") { $0.flyingKisses() },
+        .init(id: "love_letter") { $0.loveLetter() },
+        .init(id: "ring_sparkle") { $0.ringSparkle() },
+        .init(id: "ghost_boo") { $0.ghostBoo() },
+        .init(id: "popcorn_pop") { $0.popcornPop() },
+        .init(id: "make_it_rain") { $0.makeItRain() },
+        .init(id: "silly_honk") { $0.sillyHonk() },
+        .init(id: "freeze") { $0.freeze() },
+        .init(id: "wind_gust") { $0.windGust() },
+        .init(id: "rainbow") { $0.rainbow() },
+        .init(id: "cozy_steam") { $0.cozySteam() },
+        .init(id: "sleepy_zzz") { $0.sleepyZzz() },
+        .init(id: "steam_puff") { $0.steamPuff() },
+        .init(id: "ocean_wave") { $0.oceanWave() },
+        .init(id: "dandelion_wishes") { $0.dandelionWishes() },
+        .init(id: "lucky_clovers") { $0.luckyClovers() },
+        .init(id: "spooky_bats") { $0.spookyBats() },
+        .init(id: "holiday_lights") { $0.holidayLights() },
+        .init(id: "crystal_aura") { $0.crystalAura() },
+        .init(id: "magic_wand") { $0.magicWand() },
+        .init(id: "ufo_beam") { $0.ufoBeam() },
+        .init(id: "comet") { $0.comet() },
+        .init(id: "standing_ovation") { $0.standingOvation() },
+        .init(id: "flower_bouquet") { $0.flowerBouquet() },
+        .init(id: "get_well_soon") { $0.getWellSoon() },
+        .init(id: "graduation_caps") { $0.graduationCaps() },
+        // Expanded Express pack 2 (28 effects).
+        .init(id: "cheers") { $0.cheers() },
+        .init(id: "pinata") { $0.pinata() },
+        .init(id: "diwali_lamps") { $0.diwaliLamps() },
+        .init(id: "full_moon") { $0.fullMoon() },
+        .init(id: "cupid_arrow") { $0.cupidArrow() },
+        .init(id: "blush") { $0.blush() },
+        .init(id: "red_thread") { $0.redThread() },
+        .init(id: "slow_dance") { $0.slowDance() },
+        .init(id: "mic_drop") { $0.micDrop() },
+        .init(id: "chefs_kiss") { $0.chefsKiss() },
+        .init(id: "ninja_vanish") { $0.ninjaVanish() },
+        .init(id: "red_alert") { $0.redAlert() },
+        .init(id: "music_vibe") { $0.musicVibe() },
+        .init(id: "zen_lotus") { $0.zenLotus() },
+        .init(id: "recharge") { $0.recharge() },
+        .init(id: "sunset_glow") { $0.sunsetGlow() },
+        .init(id: "jellyfish") { $0.jellyfish() },
+        .init(id: "tropical_bloom") { $0.tropicalBloom() },
+        .init(id: "spring_sprout") { $0.springSprout() },
+        .init(id: "volcano") { $0.volcano() },
+        .init(id: "portal") { $0.portal() },
+        .init(id: "phoenix") { $0.phoenix() },
+        .init(id: "time_warp") { $0.timeWarp() },
+        .init(id: "glitch_rain") { $0.glitchRain() },
+        .init(id: "fist_bump") { $0.fistBump() },
+        .init(id: "rocket_launch") { $0.rocketLaunch() },
+        .init(id: "warm_bowl") { $0.warmBowl() },
+        .init(id: "gold_star") { $0.goldStar() },
+        // Expanded Express pack 3 (28 effects).
+        .init(id: "wedding_bells") { $0.weddingBells() },
+        .init(id: "ribbon_cut") { $0.ribbonCut() },
+        .init(id: "pizza_party") { $0.pizzaParty() },
+        .init(id: "crown_royalty") { $0.crownRoyalty() },
+        .init(id: "love_lock") { $0.loveLock() },
+        .init(id: "cuddle_bear") { $0.cuddleBear() },
+        .init(id: "starry_kiss") { $0.starryKiss() },
+        .init(id: "forever_infinity") { $0.foreverInfinity() },
+        .init(id: "drumroll") { $0.drumroll() },
+        .init(id: "level_up") { $0.levelUp() },
+        .init(id: "facepalm") { $0.facepalm() },
+        .init(id: "duck_parade") { $0.duckParade() },
+        .init(id: "brain_freeze") { $0.brainFreeze() },
+        .init(id: "spotlight") { $0.spotlight() },
+        .init(id: "bubble_tea") { $0.bubbleTea() },
+        .init(id: "campfire") { $0.campfire() },
+        .init(id: "solar_eclipse") { $0.solarEclipse() },
+        .init(id: "sakura_night") { $0.sakuraNight() },
+        .init(id: "coral_reef") { $0.coralReef() },
+        .init(id: "alpine_gust") { $0.alpineGust() },
+        .init(id: "dragon_flight") { $0.dragonFlight() },
+        .init(id: "prism_beam") { $0.prismBeam() },
+        .init(id: "spellbook") { $0.spellbook() },
+        .init(id: "black_hole") { $0.blackHole() },
+        .init(id: "shield_up") { $0.shieldUp() },
+        .init(id: "housewarming") { $0.housewarming() },
+        .init(id: "first_place") { $0.firstPlace() },
+        .init(id: "new_journey") { $0.newJourney() },
+        // iOS-first expansion, Wave A (9 effects; after the original 119, which the similarity census relies on).
+        .init(id: "blow_candles") { $0.blowCandles() },
+        .init(id: "baby_arrival") { $0.babyArrival() },
+        .init(id: "paper_cranes") { $0.paperCranes() },
+        .init(id: "sun_after_rain") { $0.sunAfterRain() },
+        .init(id: "morning_fog") { $0.morningFog() },
+        .init(id: "genie_lamp") { $0.genieLamp() },
+        .init(id: "lighthouse") { $0.lighthouse() },
+        .init(id: "umbrella") { $0.umbrella() },
+        .init(id: "puzzle_piece") { $0.puzzlePiece() },
+    ]
+
+    private static let byID = Dictionary(uniqueKeysWithValues: definitions.map { ($0.id, $0) })
+
+    /// The IDs the engine can play, in registry order.
+    public static var ids: [String] { definitions.map(\.id) }
+
+    public static func contains(_ id: String) -> Bool { byID[id] != nil }
+
+    static func definition(_ id: String) -> EffectDefinition? { byID[id] }
+}
