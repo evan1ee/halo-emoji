@@ -446,11 +446,11 @@ struct EffectScriptTests {
         let backSupported: Set<EffectScript.Particle.Kind> = [.ray, .ribbon, .beam, .arc, .bokeh, .orb, .stroke, .glow, .smoke]
         let lightSupported: Set<EffectScript.Particle.Kind> = [
             .stroke, .ray, .beam, .arc, .ribbon, .bokeh, .flame, .shard, .note, .star, .heart, .ring, .orb, .pixel, .hex,
-            .bolt, .flash, .spark, .comet,
+            .bolt, .flash, .spark, .comet, .emblem,
         ]
         let frontSupported: Set<EffectScript.Particle.Kind> = [
             .stroke, .bokeh, .smoke, .glow, .glyph, .balloon, .flake, .star, .heart, .bubble, .butterfly, .shard,
-            .flame, .note, .orb, .pixel, .hex, .ring, .drop, .burst, .confetti,
+            .flame, .note, .orb, .pixel, .hex, .ring, .drop, .burst, .confetti, .emblem,
         ]
         let script = EffectScript(effect: effect, seed: 7, size: Self.phone)
         for p in script.back { #expect(backSupported.contains(p.kind), "\(effect) unsupported back kind \(p.kind)") }

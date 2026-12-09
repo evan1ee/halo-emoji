@@ -4974,7 +4974,7 @@
   {
    "id": "plot_twist",
    "space": "studio",
-   "text": "mind_blown",
+   "text": "boom",
    "glyphs": [
     "😱",
     "!?"
@@ -24921,8 +24921,8 @@
        0.5,
        0.45
       ],
-      "stiffness": 60,
-      "damping": 9
+      "stiffness": 6.305,
+      "damping": 4.5
      },
      "beats": [
       0.85
@@ -25455,8 +25455,8 @@
        0.5,
        0.42
       ],
-      "stiffness": 70,
-      "damping": 10
+      "stiffness": 6.708,
+      "damping": 5.0
      },
      "beats": [
       0.75
@@ -27861,8 +27861,8 @@
        0.5,
        0.48
       ],
-      "stiffness": 30,
-      "damping": 7
+      "stiffness": 4.213,
+      "damping": 3.5
      },
      "beats": [
       0.8,
@@ -30324,8 +30324,8 @@
        0.5,
        0.47
       ],
-      "stiffness": 28,
-      "damping": 7
+      "stiffness": 3.969,
+      "damping": 3.5
      },
      "beats": [
       1.2
@@ -30625,8 +30625,8 @@
        0.5,
        0.5
       ],
-      "stiffness": 60,
-      "damping": 8
+      "stiffness": 6.633,
+      "damping": 4.0
      },
      "beats": [
       0.7,
@@ -35374,8 +35374,8 @@
        0.5,
        0.42
       ],
-      "stiffness": 45,
-      "damping": 7.5
+      "stiffness": 5.562,
+      "damping": 3.75
      },
      "beats": [
       1.1
@@ -36754,8 +36754,8 @@
        0.5,
        0.46
       ],
-      "stiffness": 26,
-      "damping": 6
+      "stiffness": 4.123,
+      "damping": 3.0
      },
      "beats": [
       1.0999999999999999

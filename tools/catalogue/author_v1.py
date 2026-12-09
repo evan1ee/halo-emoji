@@ -51,6 +51,13 @@ def emblem(name, at, size, color, delay, life, where="front", **kw):
     return layer("emblem", where, 1, [color], delay, life, size, emblem=name, fixed=True, spawn="burst", at=list(at), **kw)
 
 
+def spring(to, k, c):
+    """An underdamped spring of stiffness k and damping c (unit mass), in the engine's terms: `stiffness` is the angular
+    frequency sqrt(k - c²/4) in radians per second and `damping` the decay rate c/2 per second (EffectScript.position)."""
+    assert c * c < 4 * k, "underdamped"
+    return {"to": list(to), "stiffness": r(math.sqrt(k - c * c / 4)), "damping": r(c / 2)}
+
+
 def beat(name, offset=0):
     return {"at": name, "offset": offset} if offset else {"at": name}
 
@@ -245,7 +252,7 @@ def red_envelope_rain():
         [("open", opened)],
         [
             burst("glow", "back", (0.5, 0.45), 1, [[1, 0.35, 0.2, 0.55]], 0.3, 1.6, 170, 0, fixed=True),
-            emblem("envelope", (0.5, 0.75), 130, [0.86, 0.08, 0.1], 0, 1.3, spring={"to": [0.5, 0.45], "stiffness": 60, "damping": 9},
+            emblem("envelope", (0.5, 0.75), 130, [0.86, 0.08, 0.1], 0, 1.3, spring=spring((0.5, 0.45), 60, 9),
                    beats=[0.85], material="foil", twinkle=True),
             burst("flash", "light", (0.5, 0.45), 1, [[1, 0.85, 0.5]], opened, 0.25, 150, 0, fixed=True),
             burst("confetti", "front", (0.5, 0.45), 36, [GOLD, [1, 0.9, 0.5]], [opened, opened + 0.05], [1.6, 2.4], [9, 13], [200, 420],
@@ -284,7 +291,7 @@ def victory_burst():
         [
             burst("ray", "back", (0.5, 0.42), 1, [[1, 0.85, 0.4]], 0.6, 3.2, 320, 0, fixed=True, trail=14, spin=[0.25, 0.25]),
             burst("glow", "back", (0.5, 0.42), 1, [[1, 0.75, 0.3, 0.7]], 0.5, 3.3, 170, 0, fixed=True),
-            emblem("trophy", (0.5, 0.82), 150, GOLD, 0, 3.8, spring={"to": [0.5, 0.42], "stiffness": 70, "damping": 10},
+            emblem("trophy", (0.5, 0.82), 150, GOLD, 0, 3.8, spring=spring((0.5, 0.42), 70, 10),
                    beats=[raised], material="foil", twinkle=True),
             burst("flash", "light", (0.5, 0.42), 1, [[1, 0.9, 0.6]], raised, 0.3, 200, 0, fixed=True),
             burst("confetti", "front", (0.5, 0.42), 80, [GOLD, WHITE, [0.9, 0.15, 0.2], [0.2, 0.4, 0.9]], [raised, raised + 0.05], [2.2, 3.0],
@@ -471,7 +478,7 @@ def love_support():
         [("b1", beats_[0]), ("b2", beats_[1]), ("b3", beats_[2])],
         [
             burst("glow", "back", (0.5, 0.48), 1, [[1, 0.6, 0.5, 0.6]], 0.2, 3.4, 200, 0, fixed=True, beats=beats_),
-            emblem("heartHands", (0.5, 0.62), 150, [1, 0.78, 0.35], 0.1, 3.6, spring={"to": [0.5, 0.48], "stiffness": 30, "damping": 7},
+            emblem("heartHands", (0.5, 0.62), 150, [1, 0.78, 0.35], 0.1, 3.6, spring=spring((0.5, 0.48), 30, 7),
                    beats=[b - 0.1 for b in beats_], twinkle=True),
             burst("heart", "front", (0.5, 0.42), 22, [RED, PINK, [1, 0.6, 0.55]], [0.8, 2.8], [1.4, 2.0], [8, 16], [40, 90], (-2.0, -1.1),
                   x=[-30, 30], y=[-10, 10], gravity=-20, sway=[6, 14], swayRate=[2, 3], spin=[0.2, 0.4]),
@@ -654,7 +661,7 @@ def gratitude_burst():
         [
             burst("ray", "back", (0.5, 0.45), 1, [[1, 0.85, 0.5]], 0.3, 3.5, 320, 0, fixed=True, trail=16, spin=[0.15, 0.15]),
             burst("glow", "back", (0.5, 0.45), 1, [[1, 0.8, 0.45, 0.6]], 0.2, 3.6, 180, 0, fixed=True),
-            emblem("prayingHands", (0.5, 0.62), 150, [1, 0.78, 0.4], 0, 3.8, spring={"to": [0.5, 0.47], "stiffness": 28, "damping": 7},
+            emblem("prayingHands", (0.5, 0.62), 150, [1, 0.78, 0.4], 0, 3.8, spring=spring((0.5, 0.47), 28, 7),
                    beats=[bow], material="foil", twinkle=True),
             burst("star", "light", (0.5, 0.45), 24, [GOLD_LIGHT, WHITE], [bow, bow + 0.05], [1.0, 1.6], [5, 9], [80, 200], drag=1.4,
                   twinkle=True),
@@ -685,7 +692,7 @@ def bomb_explosion():
         [("drop", 0, 0.6), ("fuse", 0.6, boom), ("blast", boom, 2.1), ("cloud", 2.1, 3.8)],
         [("land", 0.45), ("boom", boom)],
         [
-            emblem("bomb", (0.5, 0.05), 130, [0.28, 0.28, 0.34], 0, 1.62, spring={"to": [0.5, 0.5], "stiffness": 60, "damping": 8},
+            emblem("bomb", (0.5, 0.05), 130, [0.28, 0.28, 0.34], 0, 1.62, spring=spring((0.5, 0.5), 60, 8),
                    beats=[0.7, 1.0, 1.2, 1.35, 1.48], sway=[2, 2], swayRate=[30, 30]),
             burst("spark", "light", (0.5, 0.5), 40, [[1, 0.9, 0.4], [1, 0.6, 0.2]], [0.7, 1.58], [0.15, 0.35], [1, 2], [30, 120],
                   x=[32, 32], y=[-45, -45], gravity=200, twinkle=True),
@@ -1096,7 +1103,7 @@ def royal_crown():
         [("land", land)],
         [
             burst("ray", "back", (0.5, 0.42), 1, [[1, 0.82, 0.4]], 0.4, 3.4, 300, 0, fixed=True, trail=12, spin=[0.2, 0.2]),
-            emblem("crown", (0.5, -0.1), 170, GOLD, 0, 3.8, spring={"to": [0.5, 0.42], "stiffness": 45, "damping": 7.5}, beats=[land],
+            emblem("crown", (0.5, -0.1), 170, GOLD, 0, 3.8, spring=spring((0.5, 0.42), 45, 7.5), beats=[land],
                    material="foil", twinkle=True),
             burst("star", "light", (0.5, 0.42), 8, [WHITE, GOLD_LIGHT], [1.0, 3.0], [0.4, 0.6], [8, 12], 0, x=[-60, 60], y=[-30, 10],
                   twinkle=True),
@@ -1197,7 +1204,7 @@ def rose_gift():
         [("bloom", bloom)],
         [
             burst("glow", "back", (0.5, 0.46), 1, [[1, 0.45, 0.6, 0.6]], 0.2, 3.6, 190, 0, fixed=True, beats=[bloom]),
-            emblem("rose", (0.5, 0.7), 160, [0.86, 0.1, 0.2], 0.1, 3.8, spring={"to": [0.5, 0.46], "stiffness": 26, "damping": 6},
+            emblem("rose", (0.5, 0.7), 160, [0.86, 0.1, 0.2], 0.1, 3.8, spring=spring((0.5, 0.46), 26, 6),
                    beats=[bloom - 0.1], spin=[0.06, 0.06], swayRate=[1.5, 1.5]),
             layer("confetti", "front", 36, [RED, CRIMSON, [1, 0.45, 0.55]], [0.6, 3.0], [2.6, 3.4], [9, 14], x=[0, 1], y=[-0.08, 0],
                   vy=[50, 90], trail=3, wave=[10, 24, 0.8, 1.6], glide={"plate": "petal"}),

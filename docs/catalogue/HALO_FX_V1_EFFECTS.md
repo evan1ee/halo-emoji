@@ -149,7 +149,8 @@ which the interpreter draws from the seeded visual stream.
   and emblems, and every pass that matters has a `substitute` or is decoration.
 - **L6** Two interactive recipes (`rift`, `grand_finale`) were re-pinned in the golden plans because the recipe
   `Layer` their interaction specs hold gained two optional keys; their behaviour is unchanged
-  (`spec/conformance/golden_merge.txt` lists every re-recorded id with its reason).
+  (the reviewed merge that re-recorded the 30 catalogue ids and these two is committed in
+  `spec/conformance/golden_plans_v2.json`).
 - **L4** Visual verification runs on the iOS Simulator in CI with the Canvas renderer; Metal passes need a device.
   Device GPU timing has never been measured ([METAL_RENDERING](../rendering/METAL_RENDERING.md)).
 
