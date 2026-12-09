@@ -10,8 +10,8 @@ import HaloFXVisual
 public struct HaloFXConfiguration: Sendable, Equatable {
     /// Which backend draws the soft fills (glows, sparks, comets, flashes, smoke, bokeh, strokes, stars).
     public enum Renderer: Sendable, Equatable {
-        /// The engine's choice: Canvas until the Metal path passes its device timing gate (ROADMAP M6), then Metal where
-        /// the device has it and the show's soft layers are all ones it draws.
+        /// The engine's choice: Metal on a GPU family whose device timing run passed the gate (`EffectMetalGate`), where
+        /// the show's soft layers are all ones it draws; Canvas everywhere else.
         case automatic
         /// Always the SwiftUI `Canvas`.
         case canvas
@@ -28,11 +28,33 @@ public struct HaloFXConfiguration: Sendable, Equatable {
 
     public static let `default` = HaloFXConfiguration()
 
-    /// Whether a show should try the Metal layer under this configuration (availability and coverage are checked after).
-    package var prefersMetal: Bool {
+    /// Whether a show draws its soft layers with Metal: never on `.canvas`; on `.metal` wherever Metal works and covers the
+    /// show; on `.automatic` only where, in addition, this GPU family passed the device timing gate. Otherwise the whole
+    /// frame is Canvas, so a show is never drawn half on a backend that cannot draw it.
+    package func usesMetal(metalAvailable: Bool, coversShow: Bool, gpuFamily: Int) -> Bool {
+        guard metalAvailable, coversShow else { return false }
         switch renderer {
-        case .metal: true
-        case .canvas, .automatic: false
+        case .canvas: return false
+        case .metal: return true
+        case .automatic: return EffectMetalGate.passes(gpuFamily: gpuFamily)
         }
     }
+}
+
+/// The M6 device timing gate (docs/rendering/METAL_RENDERING.md): the platform and Apple GPU family pairs (`ios-9`,
+/// `macos-8`) on which a physical-device run of `EffectMetalTimingTests` passed on every measured effect, recorded in
+/// `docs/performance/evidence/metal_timing.json` and evaluated by `tools/spec-check/bin/metal-gate.mjs`. `npm run check`
+/// keeps this set equal to what that file passes. Empty: `.automatic` draws with Canvas everywhere.
+package enum EffectMetalGate {
+    package static let passed: Set<String> = []
+
+    package static var platform: String {
+        #if os(macOS)
+        "macos"
+        #else
+        "ios"
+        #endif
+    }
+
+    package static func passes(gpuFamily: Int) -> Bool { passed.contains("\(platform)-\(gpuFamily)") }
 }

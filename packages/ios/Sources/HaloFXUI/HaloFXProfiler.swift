@@ -1,0 +1,112 @@
+import Foundation
+import HaloFXCore
+import HaloFXRuntime
+import HaloFXVisual
+import SwiftUI
+#if canImport(Metal)
+import Metal
+#endif
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// Device profiling for the M6 Metal gate (docs/rendering/METAL_RENDERING.md). Not app API: `@_spi(Profiling)`, used by
+/// `EffectMetalTimingTests` and by the device harness app in `tools/device-harness`, which can run on a physical iPhone
+/// (SwiftPM test bundles cannot).
+///
+/// For the `effectCount` heaviest soft-fill effects of `library` that the Metal path covers (those in `release` first), at
+/// `samples` times through each show, it measures: `canvas`, rasterising the whole frame with `EffectRenderer` offscreen
+/// at the device scale (the audit's method); `canvasAbove`, only what Canvas still draws when Metal takes the soft layers;
+/// `encode`, building and encoding the frame plan (CPU); and `gpu`, the command buffer's GPU time. An effect passes when
+/// p95(canvasAbove + encode) ≤ p95(canvas) and p95(gpu) ≤ 8 ms (60 FPS).
+@_spi(Profiling)
+public enum HaloFXProfiler {
+    public static let stage = CGSize(width: 390, height: 844)
+
+    /// The run as JSON (`docs/performance/evidence/metal_timing.json` holds a list of these), nil without Metal.
+    @MainActor
+    public static func metalTiming(library: EffectLibrary, release: EffectLibrary, effectCount: Int = 20, samples: Int = 30) -> Data? {
+        #if canImport(Metal)
+        guard let renderer = EffectMetalRenderer.shared else { return nil }
+        #if canImport(UIKit)
+        let scale = Double(UIScreen.main.scale)
+        let model = UIDevice.current.model
+        #else
+        let scale = 2.0
+        let model = "Mac"
+        #endif
+        var machine = utsname()
+        uname(&machine)
+        let hardware = withUnsafeBytes(of: &machine.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        #if targetEnvironment(simulator)
+        let simulator = true
+        #else
+        let simulator = false
+        #endif
+        let width = Int(stage.width * scale), height = Int(stage.height * scale)
+        guard let target = renderer.gpu.texture(width: width, height: height, format: EffectMetalRenderer.pixelFormat,
+                                                usage: [.renderTarget, .shaderRead]) else { return nil }
+        defer { renderer.gpu.recycle(target) }
+
+        let candidates = library.ids.compactMap { id -> (String, Double, Bool)? in
+            let script = EffectScript(effect: id, seed: 42, size: stage, in: library)
+            guard EffectFramePlan.coversSoftLayers(of: script) else { return nil }
+            return (id, EffectCost.measure(script, screen: stage).peakSoftFill, release.contains(id))
+        }
+        .sorted { ($0.2 ? 1 : 0, $0.1) > ($1.2 ? 1 : 0, $1.1) }
+        .prefix(effectCount).map(\.0)
+
+        func raster(_ script: EffectScript, at t: Double, part: EffectRenderer.Part) -> Double {
+            let view = Canvas { context, size in
+                EffectRenderer.draw(script, at: t, in: &context, size: size, part: part)
+            }.frame(width: stage.width, height: stage.height)
+            let image = ImageRenderer(content: view)
+            image.scale = scale
+            let start = DispatchTime.now().uptimeNanoseconds
+            _ = image.cgImage
+            return Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+        }
+
+        var rows: [[String: Any]] = []
+        for id in candidates {
+            let script = EffectScript(effect: id, seed: 42, size: stage, in: library)
+            var canvas: [Double] = [], above: [Double] = [], encode: [Double] = [], gpu: [Double] = []
+            for k in 0..<samples {
+                let t = (Double(k) + 0.5) / Double(samples) * script.duration
+                canvas.append(raster(script, at: t, part: .all))
+                above.append(raster(script, at: t, part: .above))
+                let start = DispatchTime.now().uptimeNanoseconds
+                let plan = EffectFramePlan.build(script, at: t, size: stage)
+                guard let commandBuffer = renderer.gpu.queue.makeCommandBuffer() else { return nil }
+                let borrowed = renderer.encode(plan, scale: scale, into: target, commandBuffer: commandBuffer)
+                commandBuffer.commit()
+                encode.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)
+                commandBuffer.waitUntilCompleted()
+                borrowed.forEach(renderer.gpu.recycle)
+                gpu.append((commandBuffer.gpuEndTime - commandBuffer.gpuStartTime) * 1000)
+            }
+            let hybrid = zip(above, encode).map(+)
+            rows.append([
+                "id": id, "release": release.contains(id),
+                "canvasP95": p95(canvas), "canvasAboveP95": p95(above), "encodeP95": p95(encode),
+                "gpuP95": p95(gpu), "hybridP95": p95(hybrid),
+                "passes": p95(hybrid) <= p95(canvas) && p95(gpu) <= 8,
+            ])
+        }
+        let run: [String: Any] = [
+            "platform": EffectMetalGate.platform, "hardware": hardware, "model": model, "gpuFamily": renderer.gpu.gpuFamily,
+            "simulator": simulator, "scale": scale, "os": ProcessInfo.processInfo.operatingSystemVersionString,
+            "samples": samples, "effects": rows,
+        ]
+        return try? JSONSerialization.data(withJSONObject: run, options: [.sortedKeys])
+        #else
+        return nil
+        #endif
+    }
+
+    static func p95(_ values: [Double]) -> Double {
+        guard !values.isEmpty else { return 0 }
+        let sorted = values.sorted()
+        return sorted[min(sorted.count - 1, max(0, Int((0.95 * Double(sorted.count)).rounded(.up)) - 1))]
+    }
+}

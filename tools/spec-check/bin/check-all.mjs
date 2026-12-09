@@ -6,6 +6,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { ROOT, checkShareable, loadSpec, readJSON, validateRecipe, validateRecipeText } from '../src/load.mjs';
 import { checkCatalogue } from '../src/catalogue.mjs';
 import { PORTABLE, checkPortableSource } from '../src/portability.mjs';
+import { evaluateMetalGate, swiftGatePairs } from '../src/metal-gate.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -167,6 +168,15 @@ else {
   if (unexpected.length || fixed.length) {
     fail(`migrated recipes (Swift migrator vs reference validator)\n${[...unexpected.map((f) => `new: ${f}`), ...fixed.map((f) => `no longer found (unpin): ${f}`)].map((l) => `       ${l}`).join('\n')}`);
   } else ok(`migrated recipes: all ${golden.recipes.length} pass the reference validator (${known.size} pinned legacy findings)`);
+}
+
+// 10. The M6 Metal gate: `.automatic` uses Metal exactly where recorded device runs pass (no hand-edited exceptions).
+{
+  const gate = evaluateMetalGate(readJSON('docs/performance/evidence/metal_timing.json'));
+  const swift = swiftGatePairs(readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXRuntime/HaloFXConfiguration.swift'), 'utf8'));
+  if (!swift) fail('EffectMetalGate.passed not found in HaloFXConfiguration.swift');
+  else if (swift.join() !== gate.passed.join()) fail(`EffectMetalGate.passed is [${swift}] but the recorded runs pass [${gate.passed}]`);
+  else ok(`Metal gate: passed [${gate.passed.join(', ')}], failed [${gate.failed.join(', ')}] (${gate.ignored} runs not counted)`);
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

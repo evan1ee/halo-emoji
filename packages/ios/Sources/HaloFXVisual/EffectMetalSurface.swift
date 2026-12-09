@@ -1,45 +1,49 @@
 import SwiftUI
 import HaloFXCore
-#if canImport(UIKit) && canImport(Metal)
+#if canImport(Metal)
 import Metal
 import QuartzCore
+#if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 /// GPU plan step 3: the on-screen home of the Metal renderer. A `CAMetalLayer` between two Canvas layers draws one
 /// `EffectFramePlan` per SwiftUI frame (the same `TimelineView` tick, so it shares the show clock with Canvas, sound and
 /// haptics). The main thread never waits on the GPU: at most `EffectFrameGate.limit` frames are in flight, a frame over
 /// that is skipped, and the drawable request times out instead of blocking.
+///
+/// Clean fallback (M6): when the GPU keeps failing (`EffectMetalHealth`), the surface calls `onDecline` once and the
+/// player draws the rest of the show on Canvas, the whole frame, never half on each.
+#if canImport(UIKit)
 package struct EffectMetalSurface: UIViewRepresentable {
     package let plan: EffectFramePlan
+    package let onDecline: @MainActor (EffectMetalHealth.Reason) -> Void
 
-    package init(plan: EffectFramePlan) { self.plan = plan }
+    package init(plan: EffectFramePlan, onDecline: @escaping @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }) {
+        self.plan = plan
+        self.onDecline = onDecline
+    }
 
     package func makeUIView(context: Context) -> EffectMetalSurfaceView { EffectMetalSurfaceView() }
 
-    package func updateUIView(_ view: EffectMetalSurfaceView, context: Context) { view.render(plan) }
+    package func updateUIView(_ view: EffectMetalSurfaceView, context: Context) {
+        view.presenter.onDecline = onDecline
+        view.presenter.render(plan)
+    }
 }
 
 package final class EffectMetalSurfaceView: UIView {
     package override static var layerClass: AnyClass { CAMetalLayer.self }
-    private var metalLayer: CAMetalLayer? { layer as? CAMetalLayer }
-    private var gate = EffectFrameGate()
-    /// GPU time per frame, for adaptive quality (plan step 7) and the device profiling harness.
-    package private(set) var stats = EffectFrameStats()
-    private let renderer = EffectMetalRenderer.shared
+    package let presenter = EffectMetalPresenter()
 
     package override init(frame: CGRect) {
         super.init(frame: frame)
         isOpaque = false
         backgroundColor = .clear
         isUserInteractionEnabled = false
-        if let metalLayer, let renderer {
-            metalLayer.device = renderer.gpu.device
-            metalLayer.pixelFormat = EffectMetalRenderer.pixelFormat
-            metalLayer.isOpaque = false
-            metalLayer.framebufferOnly = true
-            metalLayer.maximumDrawableCount = EffectFrameGate.limit
-            metalLayer.allowsNextDrawableTimeout = true
-        }
+        if let metalLayer = layer as? CAMetalLayer { presenter.attach(metalLayer) }
     }
 
     @available(*, unavailable)
@@ -47,33 +51,176 @@ package final class EffectMetalSurfaceView: UIView {
 
     package override func layoutSubviews() {
         super.layoutSubviews()
-        let scale = window?.screen.scale ?? traitCollection.displayScale
+        presenter.resize(bounds.size, scale: window?.screen.scale ?? traitCollection.displayScale)
+    }
+}
+#elseif canImport(AppKit)
+package struct EffectMetalSurface: NSViewRepresentable {
+    package let plan: EffectFramePlan
+    package let onDecline: @MainActor (EffectMetalHealth.Reason) -> Void
+
+    package init(plan: EffectFramePlan, onDecline: @escaping @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }) {
+        self.plan = plan
+        self.onDecline = onDecline
+    }
+
+    package func makeNSView(context: Context) -> EffectMetalSurfaceView { EffectMetalSurfaceView() }
+
+    package func updateNSView(_ view: EffectMetalSurfaceView, context: Context) {
+        view.presenter.onDecline = onDecline
+        view.presenter.render(plan)
+    }
+}
+
+package final class EffectMetalSurfaceView: NSView {
+    package let presenter = EffectMetalPresenter()
+
+    package override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+    }
+
+    @available(*, unavailable)
+    package required init?(coder: NSCoder) { nil }
+
+    package override func makeBackingLayer() -> CALayer {
+        let layer = CAMetalLayer()
+        presenter.attach(layer)
+        return layer
+    }
+
+    package override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    package override func layout() {
+        super.layout()
+        presenter.resize(bounds.size, scale: window?.backingScaleFactor ?? 2)
+    }
+
+    package override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        presenter.resize(bounds.size, scale: window?.backingScaleFactor ?? 2)
+    }
+}
+#endif
+
+/// Draws frame plans into a `CAMetalLayer`, the same on iOS and macOS.
+@MainActor
+package final class EffectMetalPresenter {
+    private var metalLayer: CAMetalLayer?
+    private var gate = EffectFrameGate()
+    private var size = CGSize.zero
+    /// GPU time per frame, for adaptive quality (plan step 7) and the device profiling harness.
+    package private(set) var stats = EffectFrameStats()
+    package private(set) var health = EffectMetalHealth()
+    package var onDecline: @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }
+    private let renderer = EffectMetalRenderer.shared
+
+    package init() {}
+
+    package func attach(_ layer: CAMetalLayer) {
+        metalLayer = layer
+        guard let renderer else { return }
+        layer.device = renderer.gpu.device
+        layer.pixelFormat = EffectMetalRenderer.pixelFormat
+        layer.isOpaque = false
+        layer.framebufferOnly = true
+        layer.maximumDrawableCount = EffectFrameGate.limit
+        layer.allowsNextDrawableTimeout = true
+    }
+
+    package func resize(_ size: CGSize, scale: CGFloat) {
+        self.size = size
         metalLayer?.contentsScale = scale
-        metalLayer?.drawableSize = CGSize(width: bounds.width * scale, height: bounds.height * scale)
+        metalLayer?.drawableSize = CGSize(width: size.width * scale, height: size.height * scale)
     }
 
     package func render(_ plan: EffectFramePlan) {
-        guard let renderer, let metalLayer, bounds.width > 0, bounds.height > 0, gate.begin() else { return }
-        guard let drawable = metalLayer.nextDrawable(), let commandBuffer = renderer.gpu.queue.makeCommandBuffer() else {
-            gate.end()
+        guard !health.declined else { return }
+        guard let renderer, let metalLayer, size.width > 0, size.height > 0 else {
+            report(renderer == nil ? .unavailable : .ok)
             return
         }
-        let borrowed = renderer.encode(plan, scale: metalLayer.contentsScale, into: drawable.texture,
-                                       commandBuffer: commandBuffer)
+        guard gate.begin() else {
+            report(.skipped)
+            return
+        }
+        guard let drawable = metalLayer.nextDrawable(), let commandBuffer = renderer.gpu.queue.makeCommandBuffer() else {
+            gate.end()
+            report(.noDrawable)
+            return
+        }
+        let borrowed = Borrowed(buffers: renderer.encode(plan, scale: metalLayer.contentsScale, into: drawable.texture,
+                                                         commandBuffer: commandBuffer))
         commandBuffer.present(drawable)
         let gpu = renderer.gpu
         commandBuffer.addCompletedHandler { [weak self] buffer in
-            borrowed.forEach(gpu.recycle)
+            borrowed.buffers.forEach(gpu.recycle)
+            let failed = buffer.status == .error
             let milliseconds = (buffer.gpuEndTime - buffer.gpuStartTime) * 1000
             DispatchQueue.main.async {
-                self?.gate.end()
-                self?.stats.record(milliseconds)
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.gate.end()
+                    if failed {
+                        self.report(.gpuError)
+                    } else {
+                        self.stats.record(milliseconds)
+                        self.report(.ok)
+                    }
+                }
             }
         }
         commandBuffer.commit()
     }
+
+    /// The frame's pooled buffers, handed back from Metal's completion thread. `MTLBuffer` is thread-safe; the pool is locked.
+    private struct Borrowed: @unchecked Sendable { let buffers: [any MTLBuffer] }
+
+    private func report(_ outcome: EffectMetalHealth.Outcome) {
+        if let reason = health.record(outcome) { onDecline(reason) }
+    }
 }
 #endif
+
+/// Whether the Metal surface should keep drawing a show. A frame that cannot be drawn is not a reason by itself (a skip under
+/// load is normal), but a GPU error, or a long run with no frame reaching the screen, hands the rest of the show to Canvas.
+/// Decided once per show: a declined surface never comes back mid-show, so the picture never flips between backends.
+package struct EffectMetalHealth: Sendable, Equatable {
+    package enum Outcome: Sendable, Equatable { case ok, skipped, noDrawable, gpuError, unavailable }
+    package enum Reason: String, Sendable, Equatable { case unavailable, gpuErrors, stalled }
+
+    /// GPU errors in a row before declining (one can be a transient).
+    package static let errorLimit = 3
+    /// Frames in a row with nothing presented (about half a second at 60 FPS) before declining.
+    package static let stallLimit = 30
+
+    package private(set) var declined = false
+    private var errors = 0
+    private var stalls = 0
+
+    package init() {}
+
+    /// Records one frame's outcome; returns the reason the first time the surface declines, nil otherwise.
+    package mutating func record(_ outcome: Outcome) -> Reason? {
+        guard !declined else { return nil }
+        var reason: Reason?
+        switch outcome {
+        case .ok:
+            errors = 0
+            stalls = 0
+        case .skipped, .noDrawable:
+            stalls += 1
+            if stalls >= Self.stallLimit { reason = .stalled }
+        case .gpuError:
+            errors += 1
+            if errors >= Self.errorLimit { reason = .gpuErrors }
+        case .unavailable:
+            reason = .unavailable
+        }
+        if reason != nil { declined = true }
+        return reason
+    }
+}
 
 /// How many frames may be queued on the GPU before the next is skipped rather than waited for.
 package struct EffectFrameGate: Sendable {

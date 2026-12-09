@@ -94,7 +94,7 @@ struct EffectLibraryTests {
     @Test("configuration: only .metal asks for the Metal layer until the M6 gate; nothing is read from the process")
     func configuration() {
         #expect(HaloFXConfiguration.default.renderer == .automatic)
-        #expect(!HaloFXConfiguration(renderer: .canvas).prefersMetal)
-        #expect(HaloFXConfiguration(renderer: .metal).prefersMetal)
+        #expect(!HaloFXConfiguration(renderer: .canvas).usesMetal(metalAvailable: true, coversShow: true, gpuFamily: 9))
+        #expect(HaloFXConfiguration(renderer: .metal).usesMetal(metalAvailable: true, coversShow: true, gpuFamily: 9))
     }
 }

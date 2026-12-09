@@ -1,0 +1,221 @@
+{
+ "$comment": "M6 device timing runs of packages/ios/Tests/HaloFXTests/EffectMetalTimingTests.swift. Only physical-device runs count; a platform-family pair passes when it has at least one run and every effect of every run passes (tools/spec-check/bin/metal-gate.mjs). Milliseconds, p95 over 30 frames per effect.",
+ "format": "halo-fx.metal-timing",
+ "runs": [
+  {
+   "chip": "Apple M2",
+   "date": "2026-12-10",
+   "effects": [
+    {
+     "canvasAboveP95": 0.112959,
+     "canvasP95": 1.361583,
+     "encodeP95": 0.229667,
+     "gpuP95": 3.927875000954373,
+     "hybridP95": 0.327834,
+     "id": "rocket_launch",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.165667,
+     "canvasP95": 0.956875,
+     "encodeP95": 1.798875,
+     "gpuP95": 5.058541668404359,
+     "hybridP95": 1.933667,
+     "id": "tornado_chaos",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.192709,
+     "canvasP95": 0.236708,
+     "encodeP95": 0.115208,
+     "gpuP95": 0.9658750022936147,
+     "hybridP95": 0.303166,
+     "id": "crying_rain",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.338292,
+     "canvasP95": 0.704958,
+     "encodeP95": 0.4355,
+     "gpuP95": 1.6975833350443281,
+     "hybridP95": 0.679333,
+     "id": "inferno_burst",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.046875,
+     "canvasP95": 1.036083,
+     "encodeP95": 0.844625,
+     "gpuP95": 1.744625002174871,
+     "hybridP95": 0.874791,
+     "id": "firework_burst",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.200875,
+     "canvasP95": 0.48675,
+     "encodeP95": 0.335417,
+     "gpuP95": 1.3105000034556724,
+     "hybridP95": 0.480792,
+     "id": "rage_burst",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.054917,
+     "canvasP95": 0.181334,
+     "encodeP95": 0.188,
+     "gpuP95": 2.781291666906327,
+     "hybridP95": 0.23508400000000002,
+     "id": "warm_hug",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.52625,
+     "canvasP95": 0.914291,
+     "encodeP95": 0.388125,
+     "gpuP95": 1.308499999140622,
+     "hybridP95": 0.907,
+     "id": "firecracker_burst",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.195917,
+     "canvasP95": 0.298167,
+     "encodeP95": 0.201291,
+     "gpuP95": 0.36229166653356515,
+     "hybridP95": 0.37925,
+     "id": "rose_gift",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.648166,
+     "canvasP95": 0.723417,
+     "encodeP95": 0.172958,
+     "gpuP95": 0.5109999983687885,
+     "hybridP95": 0.826458,
+     "id": "red_envelope_rain",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.219458,
+     "canvasP95": 0.289875,
+     "encodeP95": 0.110542,
+     "gpuP95": 0.3663333336589858,
+     "hybridP95": 0.324417,
+     "id": "kiss_burst",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.211625,
+     "canvasP95": 0.296625,
+     "encodeP95": 0.083833,
+     "gpuP95": 0.3485000015643891,
+     "hybridP95": 0.292666,
+     "id": "energy_shield",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 1.216125,
+     "canvasP95": 1.29925,
+     "encodeP95": 0.180041,
+     "gpuP95": 1.471125000534812,
+     "hybridP95": 1.3893749999999998,
+     "id": "celebration_burst",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.11525,
+     "canvasP95": 0.144083,
+     "encodeP95": 0.085334,
+     "gpuP95": 0.5865416678716429,
+     "hybridP95": 0.191168,
+     "id": "heartbreak",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.858417,
+     "canvasP95": 0.896791,
+     "encodeP95": 0.129125,
+     "gpuP95": 0.3128333337372169,
+     "hybridP95": 0.997375,
+     "id": "money_rain",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.174542,
+     "canvasP95": 0.485958,
+     "encodeP95": 0.428458,
+     "gpuP95": 3.4832916644518264,
+     "hybridP95": 0.603,
+     "id": "full_moon",
+     "passes": false,
+     "release": false
+    },
+    {
+     "canvasAboveP95": 0.269958,
+     "canvasP95": 4.836541,
+     "encodeP95": 0.228459,
+     "gpuP95": 4.091375001735287,
+     "hybridP95": 0.47375100000000003,
+     "id": "ghost_boo",
+     "passes": true,
+     "release": false
+    },
+    {
+     "canvasAboveP95": 0.199667,
+     "canvasP95": 0.438167,
+     "encodeP95": 0.159042,
+     "gpuP95": 1.6979583342617843,
+     "hybridP95": 0.353958,
+     "id": "sleepy_zzz",
+     "passes": true,
+     "release": false
+    },
+    {
+     "canvasAboveP95": 0.101583,
+     "canvasP95": 0.224,
+     "encodeP95": 0.103083,
+     "gpuP95": 1.1817500017059501,
+     "hybridP95": 0.181083,
+     "id": "desert_heat",
+     "passes": true,
+     "release": false
+    },
+    {
+     "canvasAboveP95": 0.197083,
+     "canvasP95": 0.392958,
+     "encodeP95": 0.332542,
+     "gpuP95": 4.567791667795973,
+     "hybridP95": 0.523542,
+     "id": "waterfall",
+     "passes": false,
+     "release": false
+    }
+   ],
+   "gpuFamily": 8,
+   "hardware": "arm64",
+   "model": "Mac",
+   "os": "Version 27.2.1 (Build 26B131)",
+   "platform": "macos",
+   "samples": 30,
+   "scale": 2,
+   "simulator": false,
+   "source": "HALO_METAL_TIMING=1 swift test --filter EffectMetalTimingTests (macOS, this repository)"
+  }
+ ]
+}

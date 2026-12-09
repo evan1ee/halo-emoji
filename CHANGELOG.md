@@ -25,6 +25,18 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Added — Milestone 6 (iOS and macOS)
+
+- Metal soft-fill selection: `HaloFXConfiguration.renderer` `.metal` uses the Metal layer wherever Metal exists and covers
+  the show; `.automatic` only where `EffectMetalGate.passed` lists the platform and GPU family, which `npm run check`
+  derives from the recorded device runs (`docs/performance/evidence/metal_timing.json`). Today none pass: `.automatic`
+  is Canvas everywhere.
+- Clean fallback: `EffectMetalHealth` hands the rest of a show to Canvas after repeated GPU errors or a stall; never half a
+  frame on each backend (`HaloFXVisual/EffectMetalSurface.swift`).
+- The Metal surface on macOS (AppKit), sharing `EffectMetalPresenter` with iOS.
+- `HaloFXProfiler` (`@_spi(Profiling)`), `EffectMetalTimingTests`, the device harness app (`tools/device-harness`) and
+  `tools/spec-check/bin/metal-gate.mjs`. First run: Apple M2 Mac, gate failed (9 of 20 effects).
+
 ### Changed — R1
 
 - The release/archive split: `HaloFXLibrary` is the 30 v1.0 recipes in catalogue order (`EffectLibrary.standard`,

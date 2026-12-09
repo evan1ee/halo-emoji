@@ -16,8 +16,8 @@ This document describes how Halo FX uses Metal on iOS today and how that use exp
 | `EffectPasses.metal` | Stitchable shaders for the 10 Light & Surface passes, including `haloValueNoise` (the float32 twin of `EffectNoise`) |
 | `EffectFrameStats` | Rolling p50/p95 and over-budget streaks (default 8 ms) |
 
-**On for users:** the stitchable-shader passes. **Off:** `EffectMetalRenderer` (launch argument only). Offscreen
-tests compare it with Canvas output (`EffectMetalRendererTests`, 12 tests).
+**On for users:** the stitchable-shader passes. The soft-fill renderer is selected by `HaloFXConfiguration.renderer`
+(M6, below). Offscreen tests compare it with Canvas output (`EffectMetalRendererTests`, 12 tests).
 
 ## Architecture going forward
 
@@ -32,7 +32,7 @@ flowchart LR
   CS --> Buf
 ```
 
-1. **M1:** replace the launch argument with `HaloFXConfiguration.renderer = .automatic | .canvas | .metal`.
+1. **M1 (done):** replace the launch argument with `HaloFXConfiguration.renderer = .automatic | .canvas | .metal`.
 2. **M2:** device timing on ≥ 2 GPU families (A15/A16 = family 8, A17 Pro/A18 = family 9). Gate: Metal p95 frame time
    ≤ Canvas p95 on the 20 heaviest soft-fill effects, with no visual regression beyond the existing offscreen tolerance.
 3. **M6:** `.automatic` selects Metal where it covers the plan. Move instance building into a compute pre-pass if the
@@ -53,8 +53,23 @@ Metal and QuartzCore; plan types from HaloFXCore. Used by HaloFXVisual only.
 
 ## Status
 
-As described above. Device GPU timing has **never been measured**. This is a release gate risk
-([PERFORMANCE_BUDGETS](../performance/PERFORMANCE_BUDGETS.md)).
+**M6, implemented (2026-12-10):**
+
+- Selection (`packages/ios/Sources/HaloFXRuntime/HaloFXConfiguration.swift`): `.canvas` never uses Metal; `.metal` uses
+  it wherever a Metal device exists and `EffectFramePlan.coversSoftLayers` holds for the show; `.automatic` does so only
+  on a platform and GPU family in `EffectMetalGate.passed`, which `npm run check` keeps equal to the recorded device
+  runs. Otherwise the whole frame is Canvas.
+- Clean fallback (`packages/ios/Sources/HaloFXVisual/EffectMetalSurface.swift`): `EffectMetalHealth` declines a show after
+  3 GPU errors in a row or 30 frames in a row with nothing presented, or at once without a device; the player then draws
+  the rest of that show on Canvas (never back and forth). A single skip under load is normal and tolerated.
+- macOS: the same surface on an AppKit `CAMetalLayer` view (`EffectMetalPresenter` is shared), so `.metal` works on both
+  platforms.
+- Tests: `EffectMetalFallbackTests` (selection matrix, health, presenter) besides the 12 parity tests.
+- Timing: `HaloFXProfiler` (`@_spi(Profiling)`), run by `EffectMetalTimingTests` and by `tools/device-harness` on a device.
+
+**Measured:** a Mac with Apple M2 (macOS, family 8) fails the gate (9 of 20 effects pass), so `.automatic` stays on
+Canvas there. **Not measured:** any physical iPhone. Until a passing iPhone run is recorded, `.automatic` is Canvas on
+iOS and Metal is opt-in (`.metal`). This remains the M6 release gate ([PERFORMANCE_BUDGETS](../performance/PERFORMANCE_BUDGETS.md#device-runs)).
 
 ## Extension points
 

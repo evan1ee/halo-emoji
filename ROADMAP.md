@@ -149,6 +149,13 @@ custom-recipe wire format: 32 KB inline, strict validation, budgets and moderati
 
 The Metal soft-fill renderer on by default once device timing passes. WebGPU backend with a WebGL 2 fallback.
 
+**iOS/macOS part, status (2026-12-10).** Implemented ([METAL_RENDERING](docs/rendering/METAL_RENDERING.md#status)):
+gated selection (`.automatic` uses Metal only on a platform/GPU family whose recorded device run passes), the clean
+fallback to Canvas for the whole show, the macOS surface, the timing harness (`HaloFXProfiler`, `tools/device-harness`)
+and the gate check (`tools/spec-check/bin/metal-gate.mjs`, `npm run check` §10). Measured: Apple M2 Mac fails the gate,
+so `.automatic` stays on Canvas there. Open (external): a physical-iPhone run (iPhone 13 reference and a family 9
+device) with the device harness; "on by default" follows only if it passes. The WebGPU part waits for M3.
+
 ## M7 — Simulation expansion and 3D
 
 Baked grid fluids, 2D rigid-body physics, then a 3D scene plan

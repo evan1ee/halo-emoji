@@ -7,6 +7,8 @@ import Testing
 @testable import HaloFXLibrary
 @testable import HaloFXVisual
 
+#if os(iOS)  // the census fingerprint (EffectSimilarityCensusTests) is iOS-only
+
 /// R1 originality evidence: for each release effect and showcase recipe, its nearest neighbour among every other effect in
 /// the rendered Dark census (`EffectSimilarityCensusTests.fingerprint`, the audit's measure). Runs only when
 /// `HALO_R1_CENSUS_FILE` names an output file (it renders 8 frames of every effect); the result is committed as
@@ -41,3 +43,4 @@ struct R1CensusEvidenceTests {
         try (data + Data("\n".utf8)).write(to: URL(fileURLWithPath: path))
     }
 }
+#endif

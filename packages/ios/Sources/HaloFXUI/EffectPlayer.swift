@@ -39,6 +39,8 @@ public struct EffectPlayer: View {
     @State private var stageSize: StageSize?
     @State private var finished = false
     @State private var press: Press?
+    /// Set when the Metal surface declines a show (GPU errors or a stall): the rest of the show draws on Canvas.
+    @State private var metalDeclined = false
 
     /// A finger on an interactive experience: where and when it went down, and when the last drag response was made.
     private struct Press {
@@ -125,6 +127,7 @@ public struct EffectPlayer: View {
                 let next = StageSize.resolved(from: newSize, previous: stageSize)
                 if next != stageSize {
                     session = ExperienceSession()
+                    metalDeclined = false
                     stageSize = next
                 }
             }
@@ -161,11 +164,16 @@ public struct EffectPlayer: View {
     private func picture(_ script: EffectScript, at t: Double, showTime: Double) -> some View {
         let light = colorScheme == .light
         let responses = session.responses
-        #if canImport(UIKit) && canImport(Metal)
-        if configuration.prefersMetal, EffectMetalRenderer.shared != nil, EffectFramePlan.coversSoftLayers(of: script) {
+        #if canImport(Metal)
+        if !metalDeclined,
+           configuration.usesMetal(metalAvailable: EffectMetalRenderer.shared != nil,
+                                   coversShow: EffectFramePlan.coversSoftLayers(of: script),
+                                   gpuFamily: EffectMetalRenderer.shared?.gpu.gpuFamily ?? 0) {
             ZStack {
                 GeometryReader { proxy in
-                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light))
+                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light)) { _ in
+                        metalDeclined = true
+                    }
                 }
                 Canvas(rendersAsynchronously: true) { context, size in
                     EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .above)
