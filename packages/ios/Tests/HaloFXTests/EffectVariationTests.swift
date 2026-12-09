@@ -3,6 +3,13 @@ import Foundation
 import SwiftUI
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// Randomize at creation, deterministic at playback: the variation system's twelve acceptance properties, identity
 /// preservation across the whole catalogue, and the cross-platform conformance vectors.

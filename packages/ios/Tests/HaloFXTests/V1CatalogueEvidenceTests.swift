@@ -2,6 +2,13 @@
 import SwiftUI
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// Visual evidence for the v1.0 catalogue ([HALO_FX_V1_EFFECTS](docs/catalogue/HALO_FX_V1_EFFECTS.md)), not an
 /// assertion: real `EffectRenderer` frames drawn through SwiftUI's `Canvas` on the iOS Simulator, one contact sheet per

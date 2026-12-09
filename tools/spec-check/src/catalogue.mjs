@@ -11,7 +11,7 @@ export const STATUSES = Object.freeze(['specified', 'implemented']);
 
 /**
  * @param {object} catalogue  spec/catalogue/v1.json
- * @param {object[]} recipes  the recipes of packages/ios/Sources/HaloFX/Resources/EffectRecipes.json
+ * @param {object[]} recipes  the recipes of packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json
  * @returns {string[]} problems, empty when the catalogue is consistent
  */
 export function checkCatalogue(catalogue, recipes) {

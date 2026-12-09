@@ -38,3 +38,25 @@ The core (`HaloFXCore` in Swift, `@halo-fx/core` in TypeScript) is **platform-in
 
 - **Core with conditional imports (`#if canImport(SwiftUI)`).** Rejected: makes the portable surface unclear and lets
   platform types leak back into the plan.
+
+## Amendment (2026-12-09, M1 split)
+
+Observed while splitting the targets; the decision stands.
+
+1. **CoreGraphics value types.** The core uses `CGPoint`, `CGSize`, `CGFloat` and `CGVector`, which
+   swift-corelibs-foundation defines on Linux. On Apple platforms Foundation declares the same types but their
+   `Equatable`, `Hashable` and `.zero` come from the CoreGraphics overlay. So one file
+   (`packages/ios/Sources/HaloFXCore/Portability.swift`) imports `CoreGraphics` behind `#if canImport(CoreGraphics)`, and
+   no CoreGraphics API beyond those value types is used. The import check (`tools/spec-check/src/portability.mjs`) allows
+   `CoreGraphics` only behind that guard. This is the one conditional import; the rejected alternative below is about
+   conditional *platform* code, which the core still does not have.
+2. **Floating-point math differs across platforms.** The plan is computed with the platform's `sin`, `cos`, `exp`,
+   `pow` and `atan2`. glibc and Darwin's libm differ in the last bits. Observed in `swift:6.2-noble`: 115 of 183
+   effects (1,410 of the golden configurations) hash differently from `spec/conformance/golden_plans_v2.json`, which
+   was recorded on Apple platforms; 68 effects match exactly. Plans are still deterministic per platform, and the Linux
+   job checks that. The bit-exact golden comparison runs where the libm is Darwin's: the iOS Simulator and `swift test`
+   on macOS. **Planned:** a portable math layer (correctly rounded or table-driven `sin`/`cos`/`exp`/`pow` in the core).
+   It would change Apple plans in the last bits, so it needs re-recorded goldens under a reviewed decision
+   ([ADR-0026](ADR-0026-archive-without-compatibility.md) rules for release effects). It is also a prerequisite for
+   bit-exact Web conformance (M3).
+

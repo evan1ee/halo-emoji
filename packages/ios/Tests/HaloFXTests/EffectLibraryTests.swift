@@ -2,6 +2,14 @@ import CoreGraphics
 import Foundation
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
+import HaloFXTestSupport
 
 /// D2 (M1): the registry is an instance `EffectLibrary`. The presets keep their order and plans; a registered recipe plays
 /// exactly as the shipped one does; a recipe with problems or a taken id is refused whole; libraries are values. Portable.

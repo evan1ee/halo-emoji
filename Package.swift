@@ -4,27 +4,76 @@ import PackageDescription
 // Halo FX for Apple platforms. SwiftPM resolves a package from the root of a Git repository, so the manifest lives
 // here and the sources live in packages/ios (docs/integration/MIGRATION_PLAN.md §5).
 //
-// M1: one target, `HaloFX`, holding the engine exactly as extracted from Halo. The split into HaloFXCore, HaloFXLibrary,
-// HaloFXVisual, HaloFXAudio, HaloFXHaptics, HaloFXRuntime and HaloFXUI follows in separate commits (packages/ios/README.md).
+// Modules (docs/architecture/MODULE_ARCHITECTURE.md): Core ← Library, Visual, Audio, Haptics ← Runtime ← UI. Engines never
+// import each other; only the runtime composes them. HaloFXCore and HaloFXLibrary are platform-independent (ADR-0015):
+// portable Foundation only, built and tested on Linux, where this manifest declares just them and their tests. Modules
+// share internals with `package` access, never `public`.
 //
-// `Shaders/EffectPasses.metal` compiles into this module's `default.metallib`. Building needs the Metal Toolchain
-// (`xcodebuild -downloadComponent MetalToolchain` on Xcode versions that ship it separately).
+// `HaloFXVisual/Shaders/EffectPasses.metal` compiles into that module's `default.metallib`. Building needs the Metal
+// Toolchain (`xcodebuild -downloadComponent MetalToolchain` on Xcode versions that ship it separately).
+
+let sources = "packages/ios/Sources"
+let tests = "packages/ios/Tests"
+
+/// Plan only: recipes, validation, compiler, execution plan, presets. Builds anywhere Swift and Foundation do.
+let portableTargets: [Target] = [
+    .target(name: "HaloFXCore", path: "\(sources)/HaloFXCore"),
+    .target(
+        name: "HaloFXLibrary",
+        dependencies: ["HaloFXCore"],
+        path: "\(sources)/HaloFXLibrary",
+        resources: [.process("Resources")]
+    ),
+    // Golden-plan hashing and configurations, shared by both test targets.
+    .target(name: "HaloFXTestSupport", dependencies: ["HaloFXCore", "HaloFXLibrary"], path: "\(tests)/HaloFXTestSupport"),
+    .testTarget(
+        name: "HaloFXCoreTests",
+        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXTestSupport"],
+        path: "\(tests)/HaloFXCoreTests"
+    ),
+]
+
+/// The platform engines and the app-facing modules (SwiftUI, Metal, AVFoundation, CoreHaptics, CoreText).
+let appleTargets: [Target] = [
+    .target(name: "HaloFXVisual", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXVisual"),
+    .target(name: "HaloFXAudio", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXAudio"),
+    .target(name: "HaloFXHaptics", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXHaptics"),
+    .target(
+        name: "HaloFXRuntime",
+        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXVisual", "HaloFXAudio", "HaloFXHaptics"],
+        path: "\(sources)/HaloFXRuntime"
+    ),
+    .target(
+        name: "HaloFXUI",
+        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXVisual", "HaloFXRuntime"],
+        path: "\(sources)/HaloFXUI"
+    ),
+    // What an app imports: re-exports Core, Library, Runtime and UI.
+    .target(name: "HaloFX", dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXRuntime", "HaloFXUI"], path: "\(sources)/HaloFX"),
+    .testTarget(
+        name: "HaloFXTests",
+        dependencies: ["HaloFX", "HaloFXCore", "HaloFXLibrary", "HaloFXVisual", "HaloFXAudio", "HaloFXHaptics", "HaloFXRuntime",
+                       "HaloFXUI", "HaloFXTestSupport"],
+        path: "\(tests)/HaloFXTests"
+    ),
+]
+
+#if os(Linux) || os(Windows)
+let targets = portableTargets
+let products: [Product] = [.library(name: "HaloFXCore", targets: ["HaloFXCore", "HaloFXLibrary"])]
+#else
+let targets = portableTargets + appleTargets
+let products: [Product] = [
+    // What an app imports.
+    .library(name: "HaloFX", targets: ["HaloFX"]),
+    // The plan alone (Core and the presets), for tools and tests.
+    .library(name: "HaloFXCore", targets: ["HaloFXCore", "HaloFXLibrary"]),
+]
+#endif
+
 let package = Package(
     name: "HaloFX",
     platforms: [.iOS(.v26), .macOS(.v26)],
-    products: [
-        .library(name: "HaloFX", targets: ["HaloFX"]),
-    ],
-    targets: [
-        .target(
-            name: "HaloFX",
-            path: "packages/ios/Sources/HaloFX",
-            resources: [.process("Resources")]
-        ),
-        .testTarget(
-            name: "HaloFXTests",
-            dependencies: ["HaloFX"],
-            path: "packages/ios/Tests/HaloFXTests"
-        ),
-    ]
+    products: products,
+    targets: targets
 )

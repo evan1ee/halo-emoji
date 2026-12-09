@@ -2,6 +2,13 @@ import CoreGraphics
 import Foundation
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// The Unified Experience Engine: one clock, centralised preference resolution, the schema 3 experience layer (sound and
 /// touch on the timeline from independent streams), interaction responses, Reduce Motion, the session lifecycle, and the
@@ -216,6 +223,7 @@ struct ExperienceEngineTests {
 
     // MARK: Audio shaping
 
+    #if os(iOS)
     @Test("a looped voice fills its span and an envelope starts and ends silent")
     func audioShape() {
         let voice = [Float](repeating: 1, count: 4410)  // 0.1 s
@@ -226,6 +234,7 @@ struct ExperienceEngineTests {
         let middle = out[out.count / 2]
         #expect(middle > 0.9 && middle < 1.1, "crossfaded repeats keep the level steady (\(middle))")
     }
+    #endif
 
     // MARK: Interaction
 

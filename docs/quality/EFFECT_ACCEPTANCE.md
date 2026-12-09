@@ -22,7 +22,7 @@ Status column: **implemented** (with a source path), **specified** (defined here
 | V2 | Light Mode stands on its own | Legible and attractive on a light background without depending on a dark veil | specified |
 | V3 | Distinct from the rest of the release | Rendered census (Gate A) similarity to every other release effect < 0.85 in both themes; temporal fingerprint (Gate B) once built | Gate A implemented (`packages/ios/Tests/HaloFXTests/EffectSimilarityCensusTests.swift`); Gate B specified |
 | V4 | No artefacts | Frame-by-frame review of the whole show at 3 seeds and 3 intensities: no popping, clipping, stray discs or empty frames | specified |
-| V5 | Reduce Motion | With Reduce Motion the effect is not shown and its fallback sentence carries the message (today's behaviour, `packages/ios/Sources/HaloFX/Engine/EffectPlayer.swift`); a reduced variant, if one is added, passes V1 | behaviour implemented; variant review specified |
+| V5 | Reduce Motion | With Reduce Motion the effect is not shown and its fallback sentence carries the message (today's behaviour, `packages/ios/Sources/HaloFXUI/EffectPlayer.swift`); a reduced variant, if one is added, passes V1 | behaviour implemented; variant review specified |
 
 ## Performance
 
@@ -30,7 +30,7 @@ Status column: **implemented** (with a source path), **specified** (defined here
 |---|---|---|---|
 | P1 | 60 FPS on the reference device | iPhone 13, `mobile` tier, on screen: p95 effect work ≤ 8 ms and no hitch longer than one frame (`XCTHitchMetric`) over 10 plays ([ADR-0016](../decisions/ADR-0016-platform-minimums-and-performance-targets.md)) | specified (M2 device gate) |
 | P2 | 120 FPS only when earned | The 120 FPS opt-in is enabled for the effect only if p95 ≤ 4 ms on a ProMotion device | specified |
-| P3 | Within budget at every tier | Peak particles, soft fill and track samples within `EffectBudget` for `mobile`, `high` and `experimental` | implemented (`packages/ios/Sources/HaloFX/Modules/EffectBudget.swift`) |
+| P3 | Within budget at every tier | Peak particles, soft fill and track samples within `EffectBudget` for `mobile`, `high` and `experimental` | implemented (`packages/ios/Sources/HaloFXCore/Modules/EffectBudget.swift`) |
 | P4 | Sustained play | 10 plays back to back cause no tier downgrade and no thermal state above `fair` | proposed |
 | P5 | Fallback rate | Under Low Power Mode at 30 FPS the effect still passes V1 at score ≥ 3 | proposed |
 

@@ -6,7 +6,7 @@ says how a renderer colours it: `base` is the particle's colour (with the render
 Paths are absolute SVG commands M, L, Q, C and Z.
 
 Run: python3 -I tools/emblems/emblems.py  →  writes tools/emblems/emblems.json and the Swift table
-packages/ios/Sources/HaloFX/Engine/EffectEmblem+Geometry.swift. Original designs (AGENTS rule 9).
+packages/ios/Sources/HaloFXCore/EffectEmblem+Geometry.swift. Original designs (AGENTS rule 9).
 """
 import json, math, os
 
@@ -269,5 +269,5 @@ def write_swift(path):
 
 if __name__ == "__main__":
     json.dump({swift_name(k): v for k, v in E.items()}, open(os.path.join(HERE, "emblems.json"), "w"), indent=1)
-    write_swift(os.path.join(ROOT, "packages/ios/Sources/HaloFX/Engine/EffectEmblem+Geometry.swift"))
+    write_swift(os.path.join(ROOT, "packages/ios/Sources/HaloFXCore/EffectEmblem+Geometry.swift"))
     print(len(E), "emblems")

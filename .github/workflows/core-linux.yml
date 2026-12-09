@@ -1,0 +1,43 @@
+name: core-linux
+
+# ADR-0015: the portable Swift modules (HaloFXCore, HaloFXLibrary) build and their tests pass on Linux, with no Apple
+# framework. On Linux, Package.swift declares only those modules and the HaloFXCoreTests target. The bit-exact golden
+# comparison is skipped here (glibc's libm differs from Darwin's in the last bits; see the ADR); the iOS workflow runs it.
+
+on:
+  push:
+    paths:
+      - Package.swift
+      - packages/ios/Sources/HaloFXCore/**
+      - packages/ios/Sources/HaloFXLibrary/**
+      - packages/ios/Tests/HaloFXCoreTests/**
+      - packages/ios/Tests/HaloFXTestSupport/**
+      - spec/conformance/**
+      - .github/workflows/core-linux.yml
+  pull_request:
+    paths:
+      - Package.swift
+      - packages/ios/Sources/HaloFXCore/**
+      - packages/ios/Sources/HaloFXLibrary/**
+      - packages/ios/Tests/HaloFXCoreTests/**
+      - packages/ios/Tests/HaloFXTestSupport/**
+      - spec/conformance/**
+      - .github/workflows/core-linux.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Build the portable modules
+        run: swift build
+      - name: Test the portable modules
+        run: swift test

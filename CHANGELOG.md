@@ -8,12 +8,26 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed — Milestone 1
 
-- D2: the registry is an instance `EffectLibrary` (`packages/ios/Sources/HaloFX/Engine/EffectLibrary.swift`): presets as
+- D2: the registry is an instance `EffectLibrary` (`packages/ios/Sources/HaloFXCore/EffectLibrary.swift`): presets as
   `EffectLibrary.standard`, `register(_:as:)` refuses a recipe with problems or a taken id whole. `EffectScript(effect:…,
   in:)`, text-formation and variation profiles take the library; overloads without it use `.standard`. `EffectRegistry`
   remains as a façade over `.standard`. Golden plans unchanged (137 tests on the iOS Simulator).
 - D5: `HaloFXConfiguration.renderer` (`.automatic`, `.canvas`, `.metal`) replaces the `-HaloEffectsMetal` launch argument;
   `EffectPlayer` takes a `library` and a `configuration`. `.automatic` draws with Canvas until the M6 device gate.
+- The Swift package is split into `HaloFXCore`, `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`,
+  `HaloFXRuntime` and `HaloFXUI`. The `HaloFX` product re-exports what an app needs (`import HaloFX` is unchanged), and
+  the `HaloFXCore` product carries the plan and the presets. Modules share internals with `package` access.
+- HaloFXCore and HaloFXLibrary import no platform framework (ADR-0015). They build and their tests pass on Linux
+  (`swift:6.2-noble`, new `core-linux` workflow, where the manifest declares only them), and `npm run check` enforces
+  their imports.
+- New test targets: `HaloFXCoreTests` (portable golden plans, determinism, shipped recipes) and `HaloFXTestSupport`
+  (`PlanHash`, golden configurations).
+- Golden plans are unchanged. All 140 tests (137 iOS + 3 portable) pass on the iOS Simulator, and the portable suite
+  passes on macOS.
+- On Linux, 115 of 183 effects hash differently because glibc's libm differs in the last bits. The golden comparison is
+  skipped there, and the finding is recorded in the ADR-0015 amendment.
+- `swift test` on macOS builds again: the audio-shaping test is iOS-only, like its engine, and `EffectFrameGate` is
+  outside the UIKit guard.
 
 ## [0.1.0] - 2026-12-09
 

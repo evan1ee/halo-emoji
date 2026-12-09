@@ -91,7 +91,7 @@ cd halo-extract && git filter-repo \
   --path docs/effects/experience/conformance \
   --path-rename ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/:packages/ios/Sources/HaloFX/ \
   --path-rename ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/EffectPlayer.swift:packages/ios/Sources/HaloFX/EffectPlayer.swift \
-  --path-rename ios/Packages/HaloApple/Sources/HaloDesignSystem/Resources/EffectRecipes.json:packages/ios/Sources/HaloFX/Resources/EffectRecipes.json \
+  --path-rename ios/Packages/HaloApple/Sources/HaloDesignSystem/Resources/EffectRecipes.json:packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json \
   --path-rename ios/Packages/HaloApple/Tests/HaloDesignSystemTests/:packages/ios/Tests/HaloFXTests/ \
   --path-rename docs/effects/experience/conformance/:spec/conformance/
 ```
@@ -122,13 +122,13 @@ Nothing else in those files, or in the 128 choreographies, depends on an Apple f
 Status (each gated by the golden plans on macOS CI):
 
 - **Implemented:**
-  - 3: `EffectIntensity` in `packages/ios/Sources/HaloFX/Engine/EffectValues.swift`; `EffectPlayer.Intensity` is a typealias.
+  - 3: `EffectIntensity` in `packages/ios/Sources/HaloFXCore/EffectValues.swift`; `EffectPlayer.Intensity` is a typealias.
   - 4: `EffectVector` in the same file; the renderer and GPU code keep `CGVector`.
-  - 5: `current` in `packages/ios/Sources/HaloFX/GPU/EffectDeviceFacts+Current.swift`.
+  - 5: `current` in `packages/ios/Sources/HaloFXRuntime/EffectDeviceFacts+Current.swift`.
   - 6: `EffectScript(shadersAvailable:)`, default `true`; `ExperienceSession` passes `EffectShaders.isAvailable`.
-  - 7: `GlyphRasterizer` in `packages/ios/Sources/HaloFX/Engine/GlyphRasterizer.swift`; the CoreText implementation is
+  - 7: `GlyphRasterizer` in `packages/ios/Sources/HaloFXCore/GlyphRasterizer.swift`; the CoreText implementation is
     `CoreTextGlyphRasterizer.swift` beside it. `EffectScript(glyphs:)` without a rasterizer forms no message.
-  - 1, 2 (D1): `EffectColor` in `packages/ios/Sources/HaloFX/Engine/EffectColor.swift`: sRGB components as written, and
+  - 1, 2 (D1): `EffectColor` in `packages/ios/Sources/HaloFXCore/EffectColor.swift`: sRGB components as written, and
     a name for system colours, which each runtime draws as its own (`GPU/EffectColor+SwiftUI.swift`). Plan decisions
     (`isMetallic`, `isWarmEmber`, the variation tint) read the components as written, on every platform.
   - 8: the plan helpers moved to `Engine/EffectMaterials.swift`; `EffectAdvanced` keeps the drawing.
@@ -145,7 +145,11 @@ Status (each gated by the golden plans on macOS CI):
   moved by about 1e-7, far below one step of 8- or 10-bit colour output. The ids stay (ADR-0026: an implementation-level change).
 - **Implemented (D2, D5):** `EffectLibrary` (instance registry, `Engine/EffectLibrary.swift`) and `HaloFXConfiguration`
   (`Experience/HaloFXConfiguration.swift`, replacing `-HaloEffectsMetal`); golden plans unchanged.
-- **Specified:** a Linux CI job for the core (ADR-0015) and the `HaloFXCore` target split; item 9 is checked by it.
+- **Implemented (target split):** `HaloFXCore`, `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`,
+  `HaloFXRuntime`, `HaloFXUI` and the `HaloFX` umbrella ([MODULE_ARCHITECTURE](../architecture/MODULE_ARCHITECTURE.md#status));
+  the Linux CI job for the core (`.github/workflows/core-linux.yml`) checks item 9. Golden plans are unchanged: 137 + 3 tests
+  pass on the iOS Simulator; the portable suite passes on macOS (bit-exact goldens) and on Linux (golden comparison
+  skipped: libm differs, ADR-0015 amendment).
 
 ## 5. Package layout and consumption
 

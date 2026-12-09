@@ -2,6 +2,13 @@ import Foundation
 import SwiftUI
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// How Apple platforms resolve the colours the engine uses. Before D1, plan decisions (`isMetallic`, `isWarmEmber`, the
 /// variation tint) read these resolved values; since D1 the plan reads `EffectColor` components as written, and the

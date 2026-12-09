@@ -50,7 +50,7 @@ flowchart BT
 |---|---|---|
 | **HaloFXCore** | Recipe model and codecs (schemas 1–4), migrator, validator, compiler (`EffectStage`, the module contract, Field/Shape/Environment modules, timeline and curves), Execution Plan (`EffectScript` with RGBA colours), closed-form motion, `ParticleTrack`, SplitMix, noise, variation, budget and tier policy, capability export | Everything but portable Foundation: SwiftUI, UIKit, AppKit, Metal, QuartzCore, CoreText, AVFoundation, CoreHaptics. Must build and test on Linux ([ADR-0015](../decisions/ADR-0015-platform-independent-core.md)) |
 | **HaloFXLibrary** | Preset definitions: the 128 hand-written effects preserved as native presets (`Library/**`) and preset recipes (`EffectRecipes.json`, later schema 4 files) ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) | Any engine |
-| **HaloFXVisual** | `EffectRenderer` (Canvas), `EffectAdvanced`, `EffectTextFormation`, `EffectPassLayer` + `EffectPasses.metal`, `EffectGPU`, `EffectMetalRenderer`, `EffectSoftShape`, `EffectFrameStats` | Audio, Haptics |
+| **HaloFXVisual** | `EffectRenderer` (Canvas), `EffectAdvanced`, `CoreTextGlyphRasterizer`, `EffectPassLayer` + `EffectPasses.metal`, `EffectGPU`, `EffectMetalRenderer`, `EffectSoftShape`, `EffectFrameStats` | Audio, Haptics |
 | **HaloFXAudio** | `EffectAudioEngine`: offline synthesis, spaces, live voice node, session policy | Visual, Haptics |
 | **HaloFXHaptics** | `EffectHapticsEngine`, pattern building and timing | Visual, Audio |
 | **HaloFXRuntime** | Orchestrator (`ExperienceSession`, `ExperienceClock`, probes), `EffectInteraction` responses, preferences, configuration, the public `HaloFXEngine` API | UI views |
@@ -75,8 +75,15 @@ flowchart BT
 
 ## Status
 
-Only `spec/` and `tools/spec-check` contain code today. The package boundaries above are **specified**. iOS modules are
-created at M1 and Web packages at M3 ([ROADMAP](../../ROADMAP.md)).
+- **Implemented (M1, iOS):** the seven Swift targets and the `HaloFX` umbrella target in [`Package.swift`](../../Package.swift),
+  sources under `packages/ios/Sources/<Module>/`. Modules share internals with `package` access; the public surface is
+  the `HaloFX` and `HaloFXCore` products. Placement differs from the table in three places, because these are portable
+  and the plan needs them: `EffectTextFormation` (behind the `GlyphRasterizer` protocol) and `ExperiencePreferences`
+  (preference resolution) are in Core; the CoreText rasterizer is in Visual.
+- **Implemented (ADR-0015 enforcement):** HaloFXCore and HaloFXLibrary build and their tests (`HaloFXCoreTests`) pass on
+  Linux (`swift:6.2-noble`, [`core-linux.yml`](../../.github/workflows/core-linux.yml)); on Linux the manifest declares only
+  them. `npm run check` fails on any platform import in them (`tools/spec-check/src/portability.mjs`).
+- **Specified:** the Web packages (M3).
 
 ## Extension points
 

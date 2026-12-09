@@ -2,6 +2,13 @@ import CoreGraphics
 import Foundation
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// Emblems (`EffectEmblem`): the generated geometry parses into closed shapes inside the design box, a variant survives the
 /// `trail` round trip, and recipes name emblems by their registry variant (`shape.emblem.<name>`).

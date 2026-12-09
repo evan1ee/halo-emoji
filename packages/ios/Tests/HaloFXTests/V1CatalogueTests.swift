@@ -1,6 +1,13 @@
 import Foundation
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// The v1.0 catalogue ([HALO_FX_V1_EFFECTS](docs/catalogue/HALO_FX_V1_EFFECTS.md), ADR-0027): every one of the 30 effects
 /// is a shipped schema 3 recipe that loads without problems, plays from the registry, and keeps the contract a release

@@ -2,7 +2,7 @@
 """Authoring source of the Halo FX v1.0 catalogue recipes (docs/catalogue/HALO_FX_V1_EFFECTS.md, ADR-0027).
 
 The 30 recipes are data (schema 3, version 1). This script writes them into
-packages/ios/Sources/HaloFX/Resources/EffectRecipes.json: an id already in the file is replaced in place (tidal_wave and
+packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json: an id already in the file is replaced in place (tidal_wave and
 energy_shield, redefined by ADR-0027); the others are appended in catalogue order. Run it with `python3 -I`; it touches
 nothing else. Every number here ends up in a reviewed golden plan, so change a released recipe only under a new id.
 
@@ -15,7 +15,7 @@ import math
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RECIPES = os.path.join(ROOT, "packages/ios/Sources/HaloFX/Resources/EffectRecipes.json")
+RECIPES = os.path.join(ROOT, "packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json")
 CATALOGUE = os.path.join(ROOT, "spec/catalogue/v1.json")
 
 TAU = round(2 * math.pi, 3)

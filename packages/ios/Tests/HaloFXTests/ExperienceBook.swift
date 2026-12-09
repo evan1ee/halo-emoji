@@ -1,5 +1,12 @@
 import Foundation
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// The eight representative multimodal experiences (Unified Experience Engine, Phase 8), read from the shipped catalogue
 /// (`Resources/EffectRecipes.json`, one source for the app and the tests): schema 3 recipes that use
@@ -36,8 +43,7 @@ enum ExperienceBook {
     static var oceanWave: String { json("tidal_wave") }
 
     /// The shipped recipe file, read once (bytes are Sendable; each caller parses its own copy).
-    static let shippedData: Data = Bundle.module.url(forResource: "EffectRecipes", withExtension: "json")
-        .flatMap { try? Data(contentsOf: $0) } ?? Data()
+    static let shippedData: Data = EffectRecipeBook.data ?? Data()
 
     /// The shipped recipe `id` as a JSON object.
     static func shipped(_ id: String) -> [String: Any] {

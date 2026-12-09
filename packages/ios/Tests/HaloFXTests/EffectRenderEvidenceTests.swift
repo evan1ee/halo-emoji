@@ -2,6 +2,13 @@
 import SwiftUI
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// Visual evidence, not an assertion: renders real `EffectRenderer` frames of the effects touched by the advanced-effects
 /// work into PNG contact sheets so they can be compared with the web lab. Runs only when `HALO_EFFECT_RENDER_DIR` is set

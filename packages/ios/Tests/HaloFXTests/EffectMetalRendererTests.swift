@@ -2,6 +2,13 @@ import CoreGraphics
 import SwiftUI
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// GPU plan step 4: the Metal soft-fill rasteriser draws the same frame as the Canvas renderer. Runs wherever Metal exists
 /// (the simulator included); device timing is a separate, physical-device gate.

@@ -1,6 +1,13 @@
 import Foundation
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// `EffectCue` is the public way to play the engine's voices without a show (Halo's Lucky Wheel). Portable.
 @Suite("Effect cues")

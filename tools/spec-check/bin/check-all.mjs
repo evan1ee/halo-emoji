@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { ROOT, checkShareable, loadSpec, readJSON, validateRecipeText } from '../src/load.mjs';
 import { checkCatalogue } from '../src/catalogue.mjs';
+import { PORTABLE, checkPortableSource } from '../src/portability.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -85,7 +86,7 @@ else fail(`effect audit: ${(auditRun.stdout + auditRun.stderr).trim()}`);
 
 // 6. The official catalogue (ADR-0027) agrees with the recipes that carry its behaviour.
 const catalogue = readJSON('spec/catalogue/v1.json');
-const bundled = readJSON('packages/ios/Sources/HaloFX/Resources/EffectRecipes.json').recipes;
+const bundled = readJSON('packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json').recipes;
 const catalogueProblems = checkCatalogue(catalogue, bundled);
 if (catalogueProblems.length) fail(`catalogue v${catalogue.version}\n${catalogueProblems.map((p) => `       ${p}`).join('\n')}`);
 else {
@@ -99,7 +100,7 @@ else {
   const variants = spec.registry.capabilities.filter((c) => c.id.startsWith('shape.emblem.'))
     .sort((a, b) => a.legacyTrail - b.legacyTrail).map((c) => c.id.slice('shape.emblem.'.length));
   const designed = Object.keys(readJSON('tools/emblems/emblems.json'));
-  const swift = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFX/Engine/EffectEmblem+Geometry.swift'), 'utf8');
+  const swift = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXCore/EffectEmblem+Geometry.swift'), 'utf8');
   const generated = [...swift.matchAll(/^ {8}\.([a-zA-Z]+): \[$/gm)].map((m) => m[1]);
   const named = bundled.flatMap((r) => (r.layers ?? []).map((l) => l.emblem)).filter(Boolean);
   const problems = [];
@@ -108,6 +109,21 @@ else {
   for (const n of named) if (!variants.includes(n)) problems.push(`a bundled recipe names unregistered emblem ${n}`);
   if (problems.length) fail(`emblems\n${problems.map((p) => `       ${p}`).join('\n')}`);
   else ok(`emblems: ${variants.length} variants agree across registry, geometry and recipes`);
+}
+
+// 8. The portable Swift modules import no platform framework (ADR-0015; the Linux CI job builds and tests them).
+{
+  const problems = [];
+  let files = 0;
+  for (const module of Object.keys(PORTABLE)) {
+    const dir = join(ROOT, 'packages/ios/Sources', module);
+    for (const file of walk(dir).filter((f) => f.endsWith('.swift'))) {
+      files++;
+      for (const p of checkPortableSource(module, readFileSync(file, 'utf8'))) problems.push(`${relative(ROOT, file)} ${p}`);
+    }
+  }
+  if (problems.length) fail(`portable core (ADR-0015)\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok(`portable core: ${files} sources in ${Object.keys(PORTABLE).join(', ')} import no platform framework`);
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

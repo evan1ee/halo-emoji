@@ -10,7 +10,7 @@ their catalogue entry. Status words follow AGENTS rule 6: **implemented** (with 
 | Concern | Where | Notes |
 |---|---|---|
 | Identity: id, emoji, display name, category, meaning | `spec/catalogue/v1.json` | Validated by `tools/spec-check` (ids unique, recipe exists, categories closed) |
-| Recipe: what happens | `packages/ios/Sources/HaloFX/Resources/EffectRecipes.json` | Schema 3, `version` 1, played by the one recipe interpreter (ADR-0014: new effects are recipes) |
+| Recipe: what happens | `packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json` | Schema 3, `version` 1, played by the one recipe interpreter (ADR-0014: new effects are recipes) |
 | Engines | Recipe interpreter, capability modules, passes, audio and haptic engines | No per-effect Swift code |
 | Runtime | `ExperienceSession`, `EffectRenderer`, Metal passes, `EffectAudioEngine`, `EffectHapticsEngine` | Unchanged contracts |
 

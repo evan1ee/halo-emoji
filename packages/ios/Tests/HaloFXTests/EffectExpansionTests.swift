@@ -2,6 +2,13 @@ import CoreGraphics
 import Foundation
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// Goldens for the iOS-first expansion (docs/effects/expansion/HALO_EFFECTS_EXPANSION_PLAN.md). Each new effect's show at
 /// seed 7 is pinned by a hash of every particle (with its motion and material), cue, flash and the backdrop, so a change to its choreography or to its random draw
@@ -90,9 +97,10 @@ struct EffectExpansionTests {
         let numbers = values.reduce(UInt64(0xcbf2_9ce4_8422_2325)) { ($0 ^ $1.bitPattern) &* 0x0000_0100_0000_01B3 }
         // Motions and materials as text (enum descriptions with shortest-form numbers are stable across runs).
         // Optional and struct payloads print module-qualified type names. The pins were taken in Halo, where the engine's
-        // module was `HaloDesignSystem`, so the extracted `HaloFX` is spelled back to keep comparing behaviour, not names.
+        // module was `HaloDesignSystem`, so the plan types' module (`HaloFXCore` since the M1 split) is spelled back to keep
+        // comparing behaviour, not names.
         let shapes = (script.back + script.light + script.front).map { "\($0.motion)|\(String(describing: $0.material))" }
-            .joined(separator: ";").replacingOccurrences(of: "HaloFX.", with: "HaloDesignSystem.")
+            .joined(separator: ";").replacingOccurrences(of: "HaloFXCore.", with: "HaloDesignSystem.")
         return String(shapes.utf8.reduce(numbers) { ($0 ^ UInt64($1)) &* 0x0000_0100_0000_01B3 }, radix: 16)
     }
 

@@ -2,6 +2,13 @@
 import SwiftUI
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// Identity gate for new effects, on iOS (the web lab can't see effects that exist only on iOS). Each effect's fingerprint is
 /// its show averaged over 8 evenly spaced frames, downsampled to 26×56 RGB, measured as distance from the theme's background

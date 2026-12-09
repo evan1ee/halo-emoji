@@ -4,6 +4,13 @@ import Metal
 import SwiftUI
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// The cinematic engines (Multi-Engine Architecture §2.6): Choreography, quality tiers, Light & Surface pass fitting,
 /// Shape & Growth, Environment, and a test-only reference book (portal, explosion, black hole, disintegration).
@@ -300,7 +307,7 @@ struct EffectCinematicTests {
     func shaderLibrary() throws {
         #expect(EffectShaders.isAvailable, "default.metallib is in the design system bundle")
         let gpu = try #require(EffectGPU.shared)
-        let library = try gpu.device.makeDefaultLibrary(bundle: .module)
+        let library = try gpu.device.makeDefaultLibrary(bundle: EffectShaders.bundle)
         #expect(Set(library.functionNames).isSuperset(of: ["haloDistort", "haloGenerate", "haloColor"]), "\(library.functionNames)")
     }
 

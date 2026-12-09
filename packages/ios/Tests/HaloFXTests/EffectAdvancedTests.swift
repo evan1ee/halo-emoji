@@ -2,6 +2,13 @@ import CoreGraphics
 import SwiftUI
 import Testing
 @testable import HaloFX
+@testable import HaloFXAudio
+@testable import HaloFXCore
+@testable import HaloFXHaptics
+@testable import HaloFXLibrary
+@testable import HaloFXRuntime
+@testable import HaloFXUI
+@testable import HaloFXVisual
 
 /// Advanced effect primitives: closed-form glide/gust motion with the same golden values as the web engine, black-body
 /// ember cooling, beam-lit dust, foil vs paper, materials scoped to the effects that opted in, and every strong visual

@@ -1,0 +1,96 @@
+import Foundation
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+
+/// A canonical hash of a whole execution plan, for golden tests (ROADMAP M1: identical plans before and after every
+/// refactor). It walks the value by reflection, so every stored field is covered, including fields added later.
+///
+/// Stable across refactors by construction: it feeds field labels and leaf values only, never type names; doubles by
+/// their exact bit pattern; dictionary and set entries in sorted order (Swift's hashing order changes per process).
+/// A SwiftUI `Color` goes through `colorToken` (its description and resolved components); since D1 plan colours are
+/// `EffectColor`, a plain struct hashed field by field.
+package enum PlanHash {
+    /// FNV-1a, 64 bit: portable and dependency-free (no CryptoKit on Linux).
+    package struct FNV {
+        private(set) var value: UInt64 = 0xcbf2_9ce4_8422_2325
+        mutating func feed(_ text: String) {
+            for byte in text.utf8 { value = (value ^ UInt64(byte)) &* 0x0000_0100_0000_01B3 }
+            value = (value ^ 0xff) &* 0x0000_0100_0000_01B3  // token separator
+        }
+        var hex: String { let s = String(value, radix: 16); return String(repeating: "0", count: 16 - s.count) + s }
+    }
+
+    package static func hash(_ value: Any) -> String {
+        var fnv = FNV()
+        walk(value, label: "root", into: &fnv, depth: 0)
+        return fnv.hex
+    }
+
+    /// The canonical text of a value (used for sorting dictionary and set entries).
+    package static func text(_ value: Any) -> String {
+        var fnv = FNV()
+        walk(value, label: "", into: &fnv, depth: 0)
+        return fnv.hex
+    }
+
+    /// Extra leaf types a caller can teach the hasher (the RGBA colour type after D1 registers itself here).
+    nonisolated(unsafe) package static var customLeaf: (Any) -> String? = { _ in nil }
+
+    static func leaf(_ value: Any) -> String? {
+        if let custom = customLeaf(value) { return custom }
+        switch value {
+        case let v as Double: return "d\(String(v.bitPattern, radix: 16))"
+        case let v as Float: return "f\(String(v.bitPattern, radix: 16))"
+        case let v as CGFloat: return "d\(String(Double(v).bitPattern, radix: 16))"
+        case let v as Bool: return v ? "T" : "F"
+        case let v as String: return "s\(v.utf8.count):\(v)"
+        case let v as Int: return "i\(v)"
+        case let v as Int64: return "i\(v)"
+        case let v as Int32: return "i\(v)"
+        case let v as UInt64: return "u\(v)"
+        case let v as UInt32: return "u\(v)"
+        case let v as UInt8: return "u\(v)"
+        case let v as UInt: return "u\(v)"
+        default: break
+        }
+        #if canImport(SwiftUI)
+        if let color = value as? Color { return colorToken(color) }
+        #endif
+        return nil
+    }
+
+    #if canImport(SwiftUI)
+    /// A SwiftUI colour as it draws: its description and its components resolved in a default (light) environment.
+    static func colorToken(_ color: Color) -> String {
+        let r = color.resolve(in: EnvironmentValues())
+        let parts = [r.red, r.green, r.blue, r.opacity].map { String($0.bitPattern, radix: 16) }
+        return "c\(color.description)|\(parts.joined(separator: ","))"
+    }
+    #endif
+
+    private static func walk(_ value: Any, label: String, into fnv: inout FNV, depth: Int) {
+        fnv.feed(label)
+        if let token = leaf(value) { fnv.feed(token); return }
+        precondition(depth < 64, "PlanHash: value nested too deeply (a cycle?) at \(label)")
+        let mirror = Mirror(reflecting: value)
+        switch mirror.displayStyle {
+        case .optional:
+            if let child = mirror.children.first { walk(child.value, label: "?", into: &fnv, depth: depth + 1) }
+            else { fnv.feed("nil") }
+        case .enum:
+            if mirror.children.isEmpty { fnv.feed("e:\(value)") }
+            for child in mirror.children { walk(child.value, label: "e:\(child.label ?? "_")", into: &fnv, depth: depth + 1) }
+        case .dictionary, .set:
+            let entries = mirror.children.map { text($0.value) }.sorted()
+            fnv.feed("n\(entries.count)")
+            for entry in entries { fnv.feed(entry) }
+        case .collection:
+            fnv.feed("n\(mirror.children.count)")
+            for child in mirror.children { walk(child.value, label: "", into: &fnv, depth: depth + 1) }
+        default:
+            if mirror.children.isEmpty { fnv.feed("v") }  // opaque leaf (a closure, an empty struct): no type names
+            for child in mirror.children { walk(child.value, label: child.label ?? "_", into: &fnv, depth: depth + 1) }
+        }
+    }
+}
