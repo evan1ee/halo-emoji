@@ -14,11 +14,16 @@ plays 183 effects on iOS and 119 on the web. This repository makes it an indepen
 | **Halo FX AI** | A service that turns natural language into validated recipes | [`services/ai-authoring/`](services/ai-authoring/README.md) |
 | **Halo FX Studio** | The creation page inside the Halo app (it uses the engine and the AI service) | [docs/studio](docs/studio/STUDIO_ARCHITECTURE.md) |
 
-## Status: foundation (Milestone 0)
+## Status: Milestone 1 in progress (extracting the iOS engine)
 
-This repository holds the architecture, the specification and the repository layout. **No runtime code has been moved
-here yet.** The engine still lives in Halo and moves here at
-[Milestone 1](ROADMAP.md#m1--extract-the-ios-engine). What already works in this repository:
+The iOS engine has moved here with its history, unchanged: the Swift package `HaloFX` ([`Package.swift`](Package.swift),
+sources in [`packages/ios`](packages/ios/README.md)). Halo still ships its own frozen copy until it depends on this
+package ([Milestone 1](ROADMAP.md#m1--extract-the-ios-engine)). What already works in this repository:
+
+- [`packages/ios`](packages/ios/README.md): the engine and its tests, extracted from Halo at `7404580` (byte-identical
+  except the test module name and the conformance path). macOS CI: [`.github/workflows/ios.yml`](.github/workflows/ios.yml).
+- [`spec/conformance/experience_core_v1.json`](spec/conformance/experience_core_v1.json): the cross-platform SplitMix,
+  noise, stream and variation vectors.
 
 - [`spec/recipe/v4/recipe.schema.json`](spec/recipe/v4/recipe.schema.json): the Recipe JSON Schema (schema 4).
 - [`spec/capabilities/registry.json`](spec/capabilities/registry.json): the machine-readable Capability Registry (178

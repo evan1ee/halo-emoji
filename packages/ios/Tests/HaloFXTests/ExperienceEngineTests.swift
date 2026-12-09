@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// The Unified Experience Engine: one clock, centralised preference resolution, the schema 3 experience layer (sound and
 /// touch on the timeline from independent streams), interaction responses, Reduce Motion, the session lifecycle, and the

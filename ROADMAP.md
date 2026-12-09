@@ -25,6 +25,11 @@ repository layout, ADRs. Gate: `npm run check` passes in CI.
 
 Goal: Halo consumes the engine from this repository with no visible change.
 
+**In progress.** Item 1 is done (extracted with history from `7404580`, all 73 files byte-identical; root `Package.swift`
+with the single target `HaloFX`; macOS CI in `.github/workflows/ios.yml`, not yet run). Item 4 is done. Next: the
+first green macOS CI run, the plan-hash baseline, then the refactors in item 2. Freezing `Components/Effects` in Halo
+(migration step 1) is a change in the Halo repository and is still open.
+
 1. Move `HaloDesignSystem/Components/Effects/**`, `Resources/EffectRecipes.json` and the effect tests into
    `packages/ios` with history (`git filter-repo`), as the Swift package `HaloFX`
    ([MIGRATION_PLAN §4](docs/integration/MIGRATION_PLAN.md#4-extraction-sequence)).

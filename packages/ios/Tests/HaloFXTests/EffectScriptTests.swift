@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// The Halo Effects Engine (D157, D158): one effect, seed and intensity give one show everywhere; different seeds give
 /// different shows; every show stays within its time and particle budget; sound and haptics come from the same cues as the

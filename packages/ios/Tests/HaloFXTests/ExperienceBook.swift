@@ -1,5 +1,5 @@
 import Foundation
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// The eight representative multimodal experiences (Unified Experience Engine, Phase 8), read from the shipped catalogue
 /// (`Resources/EffectRecipes.json`, one source for the app and the tests): schema 3 recipes that use

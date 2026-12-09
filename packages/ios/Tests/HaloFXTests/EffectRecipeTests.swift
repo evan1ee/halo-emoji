@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// The recipe interpreter (`EffectRecipe.swift`) and the shipped recipe file: every recipe loads and resolves, and the
 /// interpreter keeps its contract with the future web port (fixed draws per particle, positions in screen fractions).

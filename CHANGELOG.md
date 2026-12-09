@@ -6,6 +6,16 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — Milestone 1 (in progress)
+
+- The iOS effects engine, extracted from `evan1ee/halo@feat/effect-modules` (`7404580`) with its history by
+  `git filter-repo` (28 commits): `packages/ios/Sources/HaloFX` (engine, experience, GPU, 128 native choreographies,
+  modules, Metal passes, `EffectRecipes.json` with 55 recipes) and `packages/ios/Tests/HaloFXTests` (13 files).
+  Sources are byte-identical; the tests import `HaloFX` and find the conformance vectors at their new path.
+- `Package.swift` at the repository root: Swift package `HaloFX`, one library target, iOS 26 and macOS 26.
+- `spec/conformance/experience_core_v1.json`, moved from Halo.
+- CI workflow `ios`: macOS build and the moved tests on the iOS Simulator.
+
 ### Added — Milestone 0 (foundation)
 
 - Architecture audit of the Halo effects engine (`evan1ee/halo@feat/effect-modules`, commit `7404580`).

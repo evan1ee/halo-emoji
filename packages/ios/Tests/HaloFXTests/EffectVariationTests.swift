@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import SwiftUI
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// Randomize at creation, deterministic at playback: the variation system's twelve acceptance properties, identity
 /// preservation across the whole catalogue, and the cross-platform conformance vectors.
@@ -190,8 +190,8 @@ struct EffectVariationTests {
     /// versioned change.
     static var conformanceURL: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "docs/effects/experience/conformance/experience_core_v1.json")
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "spec/conformance/experience_core_v1.json")
     }
 
     static func vectors() -> [String: Any] {

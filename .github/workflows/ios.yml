@@ -1,0 +1,47 @@
+name: ios
+
+# The Swift package HaloFX (Package.swift at the root, sources in packages/ios). The M1 gate is that every test moved
+# from Halo passes here, on the iOS Simulator where Halo ran them (ROADMAP.md, M1).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - Package.swift
+      - packages/ios/**
+      - spec/conformance/**
+      - .github/workflows/ios.yml
+  workflow_dispatch:
+    inputs:
+      simulator:
+        description: "iOS Simulator device name"
+        required: false
+        default: "iPhone 17"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      SIMULATOR: ${{ inputs.simulator || 'iPhone 17' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Install the Metal Toolchain if this Xcode lacks it (effect shader passes)
+        run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+      - name: Build for macOS
+        run: swift build
+      - name: Test on the iOS Simulator
+        run: |
+          scheme=$(xcodebuild -list -json | jq -r '.workspace.schemes[]' | grep -x 'HaloFX-Package' || echo HaloFX)
+          echo "scheme: $scheme"
+          xcodebuild -scheme "$scheme" \
+            -destination "platform=iOS Simulator,name=$SIMULATOR" \
+            test -quiet

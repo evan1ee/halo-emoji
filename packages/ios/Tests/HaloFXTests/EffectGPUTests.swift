@@ -1,7 +1,7 @@
 import Foundation
 import Metal
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// GPU step 1 ([GPU Implementation Plan](docs/effects/gpu/HALO_GPU_IMPLEMENTATION_PLAN.md)): the shared context, its pools
 /// and the frame statistics behave, and nothing leaks.

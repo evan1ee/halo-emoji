@@ -3,7 +3,7 @@ import Foundation
 import Metal
 import SwiftUI
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// The cinematic engines (Multi-Engine Architecture §2.6): Choreography, quality tiers, Light & Surface pass fitting,
 /// Shape & Growth, Environment, and a test-only reference book (portal, explosion, black hole, disintegration).

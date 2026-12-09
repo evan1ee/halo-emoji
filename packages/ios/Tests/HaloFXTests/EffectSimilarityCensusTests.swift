@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 import SwiftUI
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// Identity gate for new effects, on iOS (the web lab can't see effects that exist only on iOS). Each effect's fingerprint is
 /// its show averaged over 8 evenly spaced frames, downsampled to 26×56 RGB, measured as distance from the theme's background

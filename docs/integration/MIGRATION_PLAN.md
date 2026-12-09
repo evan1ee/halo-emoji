@@ -68,7 +68,12 @@ flowchart TB
   G --> H["8 Gate passes → tag 0.1.0<br/>Halo pins the tag, deletes Components/Effects"]
 ```
 
-Commands for step 2 (run in a scratch clone, never in the working Halo checkout):
+Status (M1): steps 2–4 are done; the workflow for the step 4 gate is [`.github/workflows/ios.yml`](../../.github/workflows/ios.yml). Step 1 is open (it
+lands in Halo); steps 5–8 follow.
+
+Commands for step 2 as run (in a scratch clone, never in the working Halo checkout). Compared with the first draft they
+also keep `EffectPlayer.swift` from its earlier path (`Components/EffectPlayer.swift`, so its first commits survive) and
+move `EffectRecipes.json` into the target's `Resources/`:
 
 ```bash
 git clone --branch feat/effect-modules https://github.com/evan1ee/halo.git halo-extract
@@ -77,11 +82,14 @@ git clone --branch feat/effect-modules https://github.com/evan1ee/halo.git halo-
 ```bash
 cd halo-extract && git filter-repo \
   --path ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects \
+  --path ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/EffectPlayer.swift \
   --path ios/Packages/HaloApple/Sources/HaloDesignSystem/Resources/EffectRecipes.json \
   --path-glob 'ios/Packages/HaloApple/Tests/HaloDesignSystemTests/Effect*' \
   --path-glob 'ios/Packages/HaloApple/Tests/HaloDesignSystemTests/Experience*' \
   --path docs/effects/experience/conformance \
   --path-rename ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/Effects/:packages/ios/Sources/HaloFX/ \
+  --path-rename ios/Packages/HaloApple/Sources/HaloDesignSystem/Components/EffectPlayer.swift:packages/ios/Sources/HaloFX/EffectPlayer.swift \
+  --path-rename ios/Packages/HaloApple/Sources/HaloDesignSystem/Resources/EffectRecipes.json:packages/ios/Sources/HaloFX/Resources/EffectRecipes.json \
   --path-rename ios/Packages/HaloApple/Tests/HaloDesignSystemTests/:packages/ios/Tests/HaloFXTests/ \
   --path-rename docs/effects/experience/conformance/:spec/conformance/
 ```

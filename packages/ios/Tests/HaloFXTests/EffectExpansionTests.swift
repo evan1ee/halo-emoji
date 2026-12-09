@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// Goldens for the iOS-first expansion (docs/effects/expansion/HALO_EFFECTS_EXPANSION_PLAN.md). Each new effect's show at
 /// seed 7 is pinned by a hash of every particle (with its motion and material), cue, flash and the backdrop, so a change to its choreography or to its random draw

@@ -1,10 +1,33 @@
 # packages/ios — Swift package `HaloFX`
 
-**Status: planned (M1).** Minimum platforms iOS 26 and macOS 26 ([ADR-0016](../../docs/decisions/ADR-0016-platform-minimums-and-performance-targets.md)). Populated by extraction from Halo with history
-([MIGRATION_PLAN §4](../../docs/integration/MIGRATION_PLAN.md#4-extraction-sequence)). `Package.swift` will sit at the
-repository root, because SwiftPM resolves a package from the root of a Git repository.
+**Status: extracted (M1, in progress).** Minimum platforms iOS 26 and macOS 26 ([ADR-0016](../../docs/decisions/ADR-0016-platform-minimums-and-performance-targets.md)).
+Extracted from Halo (`evan1ee/halo@feat/effect-modules`, commit `7404580`) with history
+([MIGRATION_PLAN §4](../../docs/integration/MIGRATION_PLAN.md#4-extraction-sequence)). [`Package.swift`](../../Package.swift)
+sits at the repository root, because SwiftPM resolves a package from the root of a Git repository.
 
-Planned layout:
+Current layout (implemented): one library target holding the engine as it was in Halo.
+
+```text
+packages/ios/
+  Sources/HaloFX/       Engine, Experience, GPU, Library (+ Express), Modules, Shaders, Resources/EffectRecipes.json
+  Tests/HaloFXTests/    the 13 effect test files moved from HaloDesignSystemTests
+```
+
+Changes from the Halo sources: tests import `HaloFX` instead of `HaloDesignSystem`, and
+`EffectVariationTests.conformanceURL` points at [`spec/conformance`](../../spec/conformance/experience_core_v1.json).
+Everything else is byte-identical. Tests run on the iOS Simulator in [CI](../../.github/workflows/ios.yml).
+
+Run locally (macOS with Xcode 26):
+
+```bash
+swift build
+```
+
+```bash
+xcodebuild -scheme HaloFX -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+Planned layout (the split comes after the plan-hash baseline, in separate commits):
 
 ```text
 packages/ios/

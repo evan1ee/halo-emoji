@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import SwiftUI
 import Testing
-@testable import HaloDesignSystem
+@testable import HaloFX
 
 /// Capability modules (Multi-Engine Architecture §2): baked tracks replay smoothly and exactly, Field & Flow is
 /// deterministic and physically sensible, the cost budget holds for the whole catalogue and refuses an over-budget block.

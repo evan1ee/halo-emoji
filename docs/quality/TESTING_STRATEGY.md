@@ -10,7 +10,7 @@ What is tested, where, and which tests gate each change.
 |---|---|---|---|
 | Specification | Schema compiles (Ajv strict), registry valid, example recipes valid, semantic rules | `tools/spec-check` (`npm run check`, 13 unit tests) | implemented |
 | Documentation | Required docs exist, relative links resolve, Mermaid diagrams parse | `tools/spec-check` (`check`, `mermaid`) | implemented |
-| Conformance | SplitMix, noise, stream derivation, variation vectors; plan hashes per recipe and seed | `spec/conformance` (M1), run by Swift and TS | specified |
+| Conformance | SplitMix, noise, stream derivation, variation vectors; plan hashes per recipe and seed | `spec/conformance`, run by Swift and TS | vectors moved (`spec/conformance/experience_core_v1.json`, Swift check in `packages/ios/Tests/HaloFXTests/EffectVariationTests.swift`); plan hashes specified |
 | Unit | Core, modules, motion, migrator, compiler | `packages/ios/Tests`, `packages/web/*/test` | existing in Halo (about 110 Swift, 34 Vitest); moves in M1/M3 |
 | Golden plans | Plan hash for every preset × seed set, before/after each change | both platforms | specified (M1 gate) |
 | Render evidence | Offscreen renders compared with references (SSIM threshold) | iOS (existing `EffectRenderEvidenceTests`), web (Playwright, M3) | partial |

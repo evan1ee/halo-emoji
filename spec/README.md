@@ -9,7 +9,8 @@ redefine them ([AGENTS.md](../AGENTS.md) rule 1).
 | [`capabilities/capabilities.schema.json`](capabilities/capabilities.schema.json) | Schema of the registry file | — |
 | [`capabilities/registry.json`](capabilities/registry.json) | Capability Registry: 178 capabilities, platform status, limits | `registry: 1` |
 | [`moderation/blocklist.schema.json`](moderation/blocklist.schema.json) | Recipe hash blocklist, Ed25519-signed by Halo Trust & Safety | `revision` |
-| `conformance/` | SplitMix, noise, stream and variation vectors; golden plans | planned (M1: `experience_core_v1.json` moves here from Halo) |
+| [`conformance/experience_core_v1.json`](conformance/experience_core_v1.json) | SplitMix, noise, stream and variation vectors (moved from Halo in M1; checked by `packages/ios/Tests/HaloFXTests/EffectVariationTests.swift`) | `v1` |
+| `conformance/` (golden plans) | Plan hashes per effect and seed | planned (M1) |
 
 Explained in [RECIPE_SCHEMA](../docs/recipes/RECIPE_SCHEMA.md) and [CAPABILITY_REGISTRY](../docs/ai/CAPABILITY_REGISTRY.md).
 Registry revision 1 is curated by `tools/spec-check/registry-bootstrap.py`; from M1 it is generated from the runtimes.
