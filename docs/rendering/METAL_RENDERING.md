@@ -67,9 +67,11 @@ Metal and QuartzCore; plan types from HaloFXCore. Used by HaloFXVisual only.
 - Tests: `EffectMetalFallbackTests` (selection matrix, health, presenter) besides the 12 parity tests.
 - Timing: `HaloFXProfiler` (`@_spi(Profiling)`), run by `EffectMetalTimingTests` and by `tools/device-harness` on a device.
 
-**Measured:** a Mac with Apple M2 (macOS, family 8) fails the gate (9 of 20 effects pass), so `.automatic` stays on
-Canvas there. **Not measured:** any physical iPhone. Until a passing iPhone run is recorded, `.automatic` is Canvas on
-iOS and Metal is opt-in (`.metal`). This remains the M6 release gate ([PERFORMANCE_BUDGETS](../performance/PERFORMANCE_BUDGETS.md#device-runs)).
+**Measured** (`docs/performance/evidence/metal_timing.json`): a Mac with Apple M2 (macOS, family 8) fails the gate
+(9 of 20 effects pass), and an iPhone 16 (A18, family 9) fails it (12 of 20: `tornado_chaos` needs 14.6 ms of GPU time,
+and seven effects cost slightly more per frame than Canvas). On both, Canvas already rasterises each of the 20 heaviest
+soft-fill effects in at most 1.6 ms at p95, so the Metal path has little to win. `.automatic` is therefore Canvas on iOS
+and macOS, and Metal is opt-in (`.metal`). **Not measured:** the iPhone 13 reference device. This remains the M6 release gate ([PERFORMANCE_BUDGETS](../performance/PERFORMANCE_BUDGETS.md#device-runs)).
 
 ## Extension points
 

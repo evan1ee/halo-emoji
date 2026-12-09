@@ -35,7 +35,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   frame on each backend (`HaloFXVisual/EffectMetalSurface.swift`).
 - The Metal surface on macOS (AppKit), sharing `EffectMetalPresenter` with iOS.
 - `HaloFXProfiler` (`@_spi(Profiling)`), `EffectMetalTimingTests`, the device harness app (`tools/device-harness`) and
-  `tools/spec-check/bin/metal-gate.mjs`. First run: Apple M2 Mac, gate failed (9 of 20 effects).
+  `tools/spec-check/bin/metal-gate.mjs`. Runs recorded: Apple M2 Mac, gate failed (9 of 20 effects);
+  iPhone 16 (family 9), gate failed (12 of 20; `tornado_chaos` needs 14.6 ms of GPU time).
 
 ### Changed — R1
 

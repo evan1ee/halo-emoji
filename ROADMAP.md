@@ -152,9 +152,10 @@ The Metal soft-fill renderer on by default once device timing passes. WebGPU bac
 **iOS/macOS part, status (2026-12-10).** Implemented ([METAL_RENDERING](docs/rendering/METAL_RENDERING.md#status)):
 gated selection (`.automatic` uses Metal only on a platform/GPU family whose recorded device run passes), the clean
 fallback to Canvas for the whole show, the macOS surface, the timing harness (`HaloFXProfiler`, `tools/device-harness`)
-and the gate check (`tools/spec-check/bin/metal-gate.mjs`, `npm run check` §10). Measured: Apple M2 Mac fails the gate,
-so `.automatic` stays on Canvas there. Open (external): a physical-iPhone run (iPhone 13 reference and a family 9
-device) with the device harness; "on by default" follows only if it passes. The WebGPU part waits for M3.
+and the gate check (`tools/spec-check/bin/metal-gate.mjs`, `npm run check` §10). Measured: an Apple M2 Mac (9 of 20 effects)
+and an iPhone 16, family 9 (12 of 20; `tornado_chaos` over the GPU budget) both fail the gate, so `.automatic` stays on
+Canvas; Canvas raster is at most 1.6 ms p95 on both. Open (external): the iPhone 13 reference run. Turning Metal on by
+default would need `tornado_chaos`'s GPU cost and the encode overhead reduced first. The WebGPU part waits for M3.
 
 ## M7 — Simulation expansion and 3D
 

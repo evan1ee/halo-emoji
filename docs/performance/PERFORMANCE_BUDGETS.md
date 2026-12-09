@@ -56,7 +56,8 @@ frames never shifts sound, haptics or the end time.
 | On-screen, iPhone 13 at `mobile` and `high` | Not yet: M2 device gate (audit D7). Today's tier policy gives GPU family 8 the `high` tier; if `high` misses 60 FPS there, family 8 moves to `mobile` |
 | Web, mid-range laptop and Safari on iPhone | Not yet (M3/M6); same 60 / 30 targets |
 | Metal soft-fill vs Canvas (M6 gate), Mac with Apple M2 (macOS, GPU family 8), 2026-12-10 | **Fails** the gate: 9 of 20 effects pass; Canvas's offscreen raster is already 0.1–4 ms on that CPU, so the Metal path's encode cost does not pay back (`docs/performance/evidence/metal_timing.json`). `.automatic` stays on Canvas on macOS |
-| Metal soft-fill vs Canvas, iPhone (any family) | Not yet: no physical-iPhone run recorded. Procedure below |
+| Metal soft-fill vs Canvas, iPhone 16 (A18, iOS 27.2.1, GPU family 9), 2026-12-10, `tools/device-harness` | **Fails** the gate: 12 of 20 effects pass. `tornado_chaos` needs 14.6 ms of GPU time (budget 8 ms); seven others (`crying_rain`, `firework_burst`, `rose_gift`, `red_envelope_rain`, `celebration_burst`, `money_rain`, `full_moon`) cost 0.01–0.16 ms more per frame on the Metal path than on Canvas. Canvas raster p95 is 0.13–1.6 ms for all 20. `.automatic` stays on Canvas on iOS |
+| Metal soft-fill vs Canvas, iPhone 13 (family 8, the reference device) | Not yet: no run recorded. Procedure below |
 
 ### Device runs
 

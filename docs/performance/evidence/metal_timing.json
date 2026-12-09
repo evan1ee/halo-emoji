@@ -1,5 +1,5 @@
 {
- "$comment": "M6 device timing runs of packages/ios/Tests/HaloFXTests/EffectMetalTimingTests.swift. Only physical-device runs count; a platform-family pair passes when it has at least one run and every effect of every run passes (tools/spec-check/bin/metal-gate.mjs). Milliseconds, p95 over 30 frames per effect.",
+ "$comment": "M6 device timing runs of HaloFXProfiler.metalTiming (EffectMetalTimingTests on a Mac, tools/device-harness on an iPhone). Only physical-device runs count; a platform-family pair passes when it has at least one run and every effect of every run passes (tools/spec-check/bin/metal-gate.mjs). Milliseconds, p95 over 30 frames per effect.",
  "format": "halo-fx.metal-timing",
  "runs": [
   {
@@ -216,6 +216,221 @@
    "scale": 2,
    "simulator": false,
    "source": "HALO_METAL_TIMING=1 swift test --filter EffectMetalTimingTests (macOS, this repository)"
+  },
+  {
+   "chip": "Apple A18",
+   "date": "2026-12-10",
+   "effects": [
+    {
+     "canvasAboveP95": 0.153542,
+     "canvasP95": 1.599166,
+     "encodeP95": 0.581708,
+     "gpuP95": 5.157083331141621,
+     "hybridP95": 0.669041,
+     "id": "rocket_launch",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.196167,
+     "canvasP95": 0.74475,
+     "encodeP95": 1.26,
+     "gpuP95": 14.640375004091766,
+     "hybridP95": 1.390918,
+     "id": "tornado_chaos",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.139125,
+     "canvasP95": 0.244666,
+     "encodeP95": 0.198958,
+     "gpuP95": 2.4538750003557652,
+     "hybridP95": 0.40475,
+     "id": "crying_rain",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.185334,
+     "canvasP95": 0.599083,
+     "encodeP95": 0.334458,
+     "gpuP95": 3.1147500048973598,
+     "hybridP95": 0.519792,
+     "id": "inferno_burst",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.045167,
+     "canvasP95": 0.756,
+     "encodeP95": 0.768375,
+     "gpuP95": 2.6082500044140033,
+     "hybridP95": 0.8509589999999999,
+     "id": "firework_burst",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.10125,
+     "canvasP95": 0.295083,
+     "encodeP95": 0.197625,
+     "gpuP95": 2.43995832715882,
+     "hybridP95": 0.265916,
+     "id": "rage_burst",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.035458,
+     "canvasP95": 0.20075,
+     "encodeP95": 0.122083,
+     "gpuP95": 3.4582500011310913,
+     "hybridP95": 0.157541,
+     "id": "warm_hug",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.206417,
+     "canvasP95": 0.435875,
+     "encodeP95": 0.164375,
+     "gpuP95": 2.376249998633284,
+     "hybridP95": 0.368208,
+     "id": "firecracker_burst",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.076959,
+     "canvasP95": 0.129541,
+     "encodeP95": 0.089667,
+     "gpuP95": 0.5776666657766327,
+     "hybridP95": 0.159917,
+     "id": "rose_gift",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.235166,
+     "canvasP95": 0.278625,
+     "encodeP95": 0.081584,
+     "gpuP95": 0.5960833368590102,
+     "hybridP95": 0.294292,
+     "id": "red_envelope_rain",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.104208,
+     "canvasP95": 0.2245,
+     "encodeP95": 0.087167,
+     "gpuP95": 0.6593750003958121,
+     "hybridP95": 0.186917,
+     "id": "kiss_burst",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.164917,
+     "canvasP95": 0.496958,
+     "encodeP95": 0.062916,
+     "gpuP95": 0.5536250027944334,
+     "hybridP95": 0.214625,
+     "id": "energy_shield",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.577375,
+     "canvasP95": 0.6715,
+     "encodeP95": 0.131583,
+     "gpuP95": 0.4057499972986989,
+     "hybridP95": 0.6918329999999999,
+     "id": "celebration_burst",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.146125,
+     "canvasP95": 0.454167,
+     "encodeP95": 0.132458,
+     "gpuP95": 0.3959166642744094,
+     "hybridP95": 0.278583,
+     "id": "heartbreak",
+     "passes": true,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.410958,
+     "canvasP95": 0.448375,
+     "encodeP95": 0.082458,
+     "gpuP95": 0.5664166674250737,
+     "hybridP95": 0.494208,
+     "id": "money_rain",
+     "passes": false,
+     "release": true
+    },
+    {
+     "canvasAboveP95": 0.075792,
+     "canvasP95": 0.243875,
+     "encodeP95": 0.196375,
+     "gpuP95": 2.2832499962532893,
+     "hybridP95": 0.268,
+     "id": "full_moon",
+     "passes": false,
+     "release": false
+    },
+    {
+     "canvasAboveP95": 0.136416,
+     "canvasP95": 1.476083,
+     "encodeP95": 0.112791,
+     "gpuP95": 2.891875003115274,
+     "hybridP95": 0.253958,
+     "id": "ghost_boo",
+     "passes": true,
+     "release": false
+    },
+    {
+     "canvasAboveP95": 0.156167,
+     "canvasP95": 0.6045,
+     "encodeP95": 0.119958,
+     "gpuP95": 2.6395416643936187,
+     "hybridP95": 0.25475000000000003,
+     "id": "sleepy_zzz",
+     "passes": true,
+     "release": false
+    },
+    {
+     "canvasAboveP95": 0.076084,
+     "canvasP95": 0.336958,
+     "encodeP95": 0.086417,
+     "gpuP95": 2.457416667311918,
+     "hybridP95": 0.160459,
+     "id": "desert_heat",
+     "passes": true,
+     "release": false
+    },
+    {
+     "canvasAboveP95": 0.142667,
+     "canvasP95": 0.561,
+     "encodeP95": 0.215083,
+     "gpuP95": 6.230999999388587,
+     "hybridP95": 0.33745899999999995,
+     "id": "waterfall",
+     "passes": true,
+     "release": false
+    }
+   ],
+   "gpuFamily": 9,
+   "hardware": "iPhone17,3",
+   "model": "iPhone",
+   "os": "Version 27.2.1 (Build 24B156)",
+   "platform": "ios",
+   "samples": 30,
+   "scale": 3,
+   "simulator": false,
+   "source": "tools/device-harness on a physical iPhone 16 (xcrun devicectl, console)"
   }
  ]
 }
