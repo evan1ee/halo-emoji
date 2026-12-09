@@ -65,8 +65,9 @@ Decided in [ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md):
 ## Creator identity and integrity
 
 Recipes carry pseudonymous Creator IDs only ([CREATOR_IDENTITY](CREATOR_IDENTITY.md)). Content hashes, lineage hashes,
-the hash blocklist and Ed25519 signatures are defined in [RECIPE_INTEGRITY](RECIPE_INTEGRITY.md), including what they do
-**not** guarantee.
+the signed hash blocklist (Halo Trust & Safety) and Ed25519 signatures are defined in
+[RECIPE_INTEGRITY](RECIPE_INTEGRITY.md), including what they do **not** guarantee. The Creator Directory is run by the
+Halo Backend Identity Service ([ADR-0024](../decisions/ADR-0024-identity-and-safety-operations.md)).
 
 ## Runtime hardening
 

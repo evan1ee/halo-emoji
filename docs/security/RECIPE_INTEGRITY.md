@@ -39,16 +39,17 @@ lineage for well-behaved clients, and (with signatures) tamper evidence for attr
 
 Originals have neither field. Rule S15 checks the relationships ([RECIPE_VALIDATION](../recipes/RECIPE_VALIDATION.md)).
 
-## Reporting and blocking *(blocklist schema and matcher implemented; service M5)*
+## Reporting and blocking *(blocklist schema, matcher and verifier implemented; service M5)*
 
 ```mermaid
 sequenceDiagram
   participant U as Recipient (Halo)
-  participant M as Halo moderation
+  participant M as Halo Trust & Safety
   participant C as Other clients
   U->>M: report {contentHash, rootHash, parentHash, recipe id, Matrix event id, reason}
   M->>M: review
-  M-->>C: blocklist revision N (signed by Halo, fetched periodically)
+  M-->>C: blocklist revision N, Ed25519-signed<br/>(launch, every 6 h, critical notification)
+  C->>C: verifyBlocklist: pinned key, newer revision
   C->>C: before play / save / reshare: blockedBy(recipe, blocklist)
   C-->>U: blocked recipes show the fallback effect and a notice
 ```
@@ -57,8 +58,13 @@ sequenceDiagram
   `{format, revision, entries: [{hash, scope: content | lineage, reason}]}`.
 - `content` blocks the exact recipe. `lineage` also blocks recipes that name the hash as parent, root or any ancestor;
   this catches honest remixes, not copies whose lineage was stripped.
-- The blocklist is distributed by Halo's backend over an authenticated channel; Halo FX defines the format and the
-  matcher. Clients check it before playing, saving and resharing; the server can also reject sharing of a blocked hash.
+- **Owner:** Halo Trust & Safety reviews reports and signs the blocklist ([ADR-0024](../decisions/ADR-0024-identity-and-safety-operations.md)).
+- **Refresh:** on app launch, every 6 hours, and immediately on a critical-update notification (which only announces a
+  new revision and is not trusted).
+- **Verification:** every update must carry an Ed25519 signature by a Trust & Safety key pinned in the app, over the
+  canonical JSON without `$schema` and `signature`, and a revision higher than the one held. Otherwise it is discarded
+  and the last verified blocklist stays in force (`verifyBlocklist` in `integrity.mjs`, tested).
+- Halo FX defines the format, the verifier and the matcher. Clients check it before playing, saving and resharing; the server can also reject sharing of a blocked hash.
 
 ## Signatures *(design accepted; implementation M5 or later)*
 
@@ -94,7 +100,7 @@ The signed message is the canonical JSON (UTF-8) of:
 
 | Concern | Design |
 |---|---|
-| Publication | Halo's creator directory maps `keyId → {creatorId, publicKey, createdAt, status}` |
+| Publication | The Creator Directory (Halo Backend Identity Service) maps `keyId → {creatorId, publicKey, createdAt, status}` |
 | Rotation | A creator registers a new key; the old key becomes `retired` and stays valid for signatures it already made |
 | Revocation | `revoked` with `revokedAt`; signatures are then shown as unverified. A `compromisedSince` time marks signatures after it invalid |
 | Deleted creators | Keys are revoked; signatures become unverifiable and attribution shows as deleted ([CREATOR_IDENTITY](CREATOR_IDENTITY.md)) |
@@ -113,6 +119,7 @@ as "original" or "authorised".
 
 ## Status
 
-Canonical JSON, content hashes, manifests, lineage rules and the blocklist matcher: **implemented** in the reference
-tooling with tests. Moderation service, blocklist distribution, key directory, signing and verification: **specified**
+Canonical JSON, content hashes, manifests, lineage rules, the blocklist matcher and blocklist signature verification:
+**implemented** in the reference
+tooling with tests. Trust & Safety service, blocklist distribution, Creator Directory keys, recipe signing and verification: **specified**
 (M5 or later).

@@ -9,11 +9,11 @@ is deleted. Decision: [ADR-0021](../decisions/ADR-0021-pseudonymous-creator-iden
 
 ```mermaid
 flowchart LR
-  subgraph Private["Halo backend (private)"]
+  subgraph Private["Halo Backend Identity Service (private)"]
     Acc["Halo account<br/>(Matrix id, email, credentials)"]
     Map["account ↔ Creator ID mapping"]
   end
-  subgraph Public["Creator directory (public)"]
+  subgraph Public["Creator Directory (public; Identity Service)"]
     Prof["Creator ID → public profile<br/>(chosen creator name, status)"]
     Keys["Creator ID → public keys (M5)"]
   end
@@ -47,17 +47,16 @@ flowchart LR
 1. Halo deletes the account and the account ↔ Creator ID mapping.
 2. The directory marks the Creator ID `deleted`, removes the public profile (name, avatar) and revokes its keys.
 3. Clients stop showing the name and show "Deleted creator" when they next refresh the directory.
-4. **Proposed:** recipes already shared keep the pseudonymous Creator ID in `meta.author` and `meta.lineage`, so
-   lineage and other creators' attribution stay intact, **only where Halo's approved Privacy Policy and applicable law
-   permit it**.
-5. If the policy requires more, saved copies are **anonymised** by Halo clients: the deleted creator's entries become
-   `{kind: "anonymous"}`. This changes those recipes' content hashes and makes that creator's signatures unverifiable;
-   lineage structure and other creators' attribution are kept.
+4. **Preferred** ([ADR-0024](../decisions/ADR-0024-identity-and-safety-operations.md)): saved copies are **anonymised where legally
+   permitted**. Halo clients rewrite the deleted creator's entries to `{kind: "anonymous"}`. This changes those
+   recipes' content hashes and makes that creator's signatures unverifiable; lineage structure, ancestor hashes and
+   other creators' attribution are kept.
+5. **Fallback:** keep the pseudonymous Creator ID only where anonymisation is not permitted or not required, and only
+   as Halo's approved Privacy Policy and applicable law allow.
 
-Retaining pseudonymous attribution after account deletion is **pending Halo Privacy Policy approval** and must not be
-implemented before it is approved.
+Both options are **pending Halo Privacy Policy approval** and must not be implemented before it is approved.
 
 ## Status
 
-Schema (Creator ID, anonymous state) and validation (S16) **implemented**. Creator directory, mapping, deletion flow and
-anonymisation **specified** (M5), pending policy approval.
+Schema (Creator ID, anonymous state) and validation (S16) **implemented**. Creator Directory (run by the Halo Backend Identity
+Service), mapping, deletion flow and anonymisation **specified** (M5); deletion behaviour pending policy approval.

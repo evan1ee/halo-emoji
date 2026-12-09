@@ -1,7 +1,7 @@
 // Recipe integrity: canonical serialisation, content hashes, the signed manifest and the hash blocklist.
 // See docs/security/RECIPE_INTEGRITY.md. These detect changed bytes and support moderation. They do not prove who
 // made a recipe, and they cannot stop a modified client from stripping attribution.
-import { createHash } from 'node:crypto';
+import { createHash, createPublicKey, verify } from 'node:crypto';
 
 /** Canonical JSON (RFC 8785 for the values recipes use): sorted keys, no whitespace, ECMAScript number form. */
 export function canonicalJSON(value) {
@@ -56,4 +56,25 @@ export function blockedBy(recipe, blocklist) {
   const own = contentHash(recipe);
   const ancestry = new Set([recipe.meta?.parentHash, recipe.meta?.rootHash, ...(recipe.meta?.lineage ?? []).flatMap((e) => [e.hash, e.parentHash, e.rootHash])].filter(Boolean));
   return blocklist.entries.filter((e) => e.hash === own || (e.scope === 'lineage' && ancestry.has(e.hash)));
+}
+
+/** The bytes a blocklist signature covers: canonical JSON without `$schema` and `signature`. */
+export function blocklistSigningBytes(blocklist) {
+  const { $schema, signature, ...signed } = blocklist;
+  return Buffer.from(canonicalJSON(signed), 'utf8');
+}
+
+/**
+ * Accept a blocklist update only if it is signed by a pinned Trust & Safety key and is newer than the one held.
+ * `trustedKeys` maps keyId to a raw 32-byte Ed25519 public key in base64url. Returns { ok, reason }.
+ */
+export function verifyBlocklist(blocklist, trustedKeys, currentRevision = 0) {
+  const sig = blocklist.signature;
+  if (!sig || sig.alg !== 'Ed25519') return { ok: false, reason: 'unsigned' };
+  const x = trustedKeys[sig.keyId];
+  if (!x) return { ok: false, reason: 'untrusted key' };
+  const key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x }, format: 'jwk' });
+  if (!verify(null, blocklistSigningBytes(blocklist), key, Buffer.from(sig.value, 'base64url'))) return { ok: false, reason: 'bad signature' };
+  if (!(blocklist.revision > currentRevision)) return { ok: false, reason: 'rollback' };
+  return { ok: true };
 }

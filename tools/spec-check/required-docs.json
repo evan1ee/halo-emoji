@@ -86,5 +86,6 @@
   "docs/decisions/ADR-0023-ed25519-attribution-signatures.md",
   "docs/security/RECIPE_INTEGRITY.md",
   "docs/security/CREATOR_IDENTITY.md",
-  "spec/moderation/blocklist.schema.json"
+  "spec/moderation/blocklist.schema.json",
+  "docs/decisions/ADR-0024-identity-and-safety-operations.md"
 ]

@@ -49,7 +49,7 @@ flowchart LR
 | Reshare | Unchanged bytes only, so the hash and attribution are identical; not offered for `recipient-only` unless you are the author | Studio |
 | Remix | Only from `public` recipes (or your own). New id, `author` = your Creator ID, the source appended to `lineage` with its permission, hash and signature; all earlier entries copied; `parentHash` and `rootHash` set; you sign your own manifest (M5) | Studio; validators (S15–S17) |
 | Evolve your own | Same id, `revision + 1`; no lineage entry | Studio |
-| Report | Sends the content, parent and root hashes, the recipe id and the Matrix event id to Halo moderation; blocked hashes reach clients through the blocklist | Halo ([RECIPE_INTEGRITY](../security/RECIPE_INTEGRITY.md#reporting-and-blocking-blocklist-schema-and-matcher-implemented-service-m5)) |
+| Report | Sends the content, parent and root hashes, the recipe id and the Matrix event id to Halo moderation; blocked hashes reach clients through the blocklist | Halo ([RECIPE_INTEGRITY](../security/RECIPE_INTEGRITY.md#reporting-and-blocking-blocklist-schema-matcher-and-verifier-implemented-service-m5)) |
 
 `recipient-only` is enforced by the sender's Halo client, which does not offer reshare. Receivers cannot tell a
 legitimate share from a reshare by someone else without linking Matrix accounts to Creator IDs, which recipes

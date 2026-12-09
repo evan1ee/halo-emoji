@@ -2,14 +2,25 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://halo-fx.dev/spec/moderation/blocklist.schema.json",
   "title": "Halo FX recipe hash blocklist",
-  "description": "Prohibited recipe content hashes, published by Halo moderation and checked by clients before playing, saving or resharing. A content-scope entry blocks that exact recipe; a lineage-scope entry also blocks recipes that name the hash as parent, root or ancestor. Hashes match bytes, not ideas: an edited copy has a new hash, and a modified client can strip lineage (docs/security/RECIPE_INTEGRITY.md).",
+  "description": "Prohibited recipe content hashes, published by Halo Trust & Safety and checked by clients before playing, saving or resharing. A content-scope entry blocks that exact recipe; a lineage-scope entry also blocks recipes that name the hash as parent, root or ancestor. Hashes match bytes, not ideas: an edited copy has a new hash, and a modified client can strip lineage (docs/security/RECIPE_INTEGRITY.md).",
   "type": "object",
-  "required": ["format", "revision", "entries"],
+  "required": ["format", "revision", "entries", "signature"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
     "format": { "const": "halo-fx.blocklist" },
-    "revision": { "type": "integer", "minimum": 1 },
+    "revision": { "type": "integer", "minimum": 1, "description": "Strictly increasing. Clients reject a revision lower than or equal to the one they hold (rollback protection)." },
+    "signature": {
+      "type": "object",
+      "required": ["alg", "keyId", "value"],
+      "additionalProperties": false,
+      "description": "Ed25519 signature by Halo Trust & Safety over the canonical JSON (RFC 8785) of this document without $schema and signature. Clients accept only signatures by pinned Trust & Safety keys.",
+      "properties": {
+        "alg": { "const": "Ed25519" },
+        "keyId": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" },
+        "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$" }
+      }
+    },
     "entries": {
       "type": "array",
       "items": {

@@ -1,7 +1,8 @@
 // Canonical serialisation, content hashes, signed manifests and the blocklist. See docs/security/RECIPE_INTEGRITY.md.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ancestorManifest, blockedBy, canonicalJSON, contentHash, signedManifest } from '../src/integrity.mjs';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { ancestorManifest, blockedBy, blocklistSigningBytes, canonicalJSON, contentHash, signedManifest, verifyBlocklist } from '../src/integrity.mjs';
 import { loadSpec, readJSON } from '../src/load.mjs';
 
 const remix = () => structuredClone(readJSON('recipes/examples/minimal-snow-remix.v4.json'));
@@ -50,7 +51,7 @@ test('the signed manifest names id, creator, revision and hashes', () => {
 test('the blocklist matches exact content, and ancestry only at lineage scope', () => {
   const spec = loadSpec();
   const r = remix();
-  const list = (entries) => ({ format: 'halo-fx.blocklist', revision: 1, entries });
+  const list = (entries) => ({ format: 'halo-fx.blocklist', revision: 1, entries, signature: { alg: 'Ed25519', keyId: 'tns-1', value: 'A'.repeat(86) } });
   const own = { hash: contentHash(r), scope: 'content', reason: 'abuse' };
   const rootContent = { hash: r.meta.rootHash, scope: 'content', reason: 'abuse' };
   const rootLineage = { hash: r.meta.rootHash, scope: 'lineage', reason: 'abuse' };
@@ -59,4 +60,27 @@ test('the blocklist matches exact content, and ancestry only at lineage scope', 
   assert.deepEqual(blockedBy(r, list([rootContent])), []);
   assert.deepEqual(blockedBy(r, list([rootLineage])), [rootLineage]);
   assert.deepEqual(blockedBy(r, list([{ hash: zeros('1'), scope: 'lineage', reason: 'other' }])), []);
+});
+
+test('blocklist updates are accepted only when signed by a pinned key and newer', () => {
+  const spec = loadSpec();
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const other = generateKeyPairSync('ed25519');
+  const trusted = { 'tns-1': publicKey.export({ format: 'jwk' }).x };
+  const signed = (doc, key = privateKey, keyId = 'tns-1') => ({
+    ...doc, signature: { alg: 'Ed25519', keyId, value: sign(null, blocklistSigningBytes(doc), key).toString('base64url') },
+  });
+  const doc = { format: 'halo-fx.blocklist', revision: 7, entries: [{ hash: zeros('a'), scope: 'content', reason: 'abuse' }] };
+  const good = signed(doc);
+  assert.ok(spec.validateBlocklistStructure(good));
+  assert.deepEqual(verifyBlocklist(good, trusted, 6), { ok: true });
+  assert.equal(verifyBlocklist(good, trusted, 7).reason, 'rollback');
+  const tampered = structuredClone(good);
+  tampered.entries = [];
+  assert.equal(verifyBlocklist(tampered, trusted, 0).reason, 'bad signature');
+  assert.equal(verifyBlocklist(signed(doc, other.privateKey), trusted, 0).reason, 'bad signature');
+  assert.equal(verifyBlocklist(signed(doc, other.privateKey, 'evil'), trusted, 0).reason, 'untrusted key');
+  const { signature, ...unsigned } = good;
+  assert.equal(verifyBlocklist(unsigned, trusted, 0).reason, 'unsigned');
+  assert.ok(!spec.validateBlocklistStructure(unsigned));
 });

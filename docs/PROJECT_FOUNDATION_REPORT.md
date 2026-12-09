@@ -29,10 +29,10 @@ recommendation.
 |---|---|
 | Root | README, LICENSE (proprietary), CHANGELOG, ROADMAP (M0–M7), CONTRIBUTING, AGENTS (invariants) |
 | Specification | [`spec/recipe/v4/recipe.schema.json`](../spec/recipe/v4/recipe.schema.json), [`spec/capabilities/`](../spec/README.md) (schema + registry: 178 capabilities with per-platform status and shared limits) |
-| Tooling | [`tools/spec-check`](../tools/spec-check/README.md): Ajv strict structural validation, semantic rules, V0 envelope, docs/link/anchor gate, Mermaid parser check, ownership and wire rules, content hashes and blocklist, 35 tests |
+| Tooling | [`tools/spec-check`](../tools/spec-check/README.md): Ajv strict structural validation, semantic rules, V0 envelope, docs/link/anchor gate, Mermaid parser check, ownership and wire rules, content hashes, blocklist matching and signature verification, 36 tests |
 | Recipes | Four schema 4 examples (one a shared remix), validated in CI |
 | Documentation | [Index](README.md): vision, architecture, rendering, simulation, multimodal, recipes, AI, Studio, integration, performance, security, quality |
-| Decisions | [ADR-0001 to ADR-0023](decisions/README.md) |
+| Decisions | [ADR-0001 to ADR-0024](decisions/README.md) |
 | CI and templates | `.github/workflows/spec.yml`, pull-request and issue templates |
 
 ## Key decisions
@@ -62,6 +62,7 @@ recommendation.
 | Pseudonymous creator identity and erasure | [ADR-0021](decisions/ADR-0021-pseudonymous-creator-identity.md) |
 | Recipe integrity: hashes, lineage hashes, blocklist | [ADR-0022](decisions/ADR-0022-recipe-integrity-hashes-and-blocklist.md) |
 | Ed25519 attribution signatures (design) | [ADR-0023](decisions/ADR-0023-ed25519-attribution-signatures.md) |
+| Identity and Trust & Safety operations | [ADR-0024](decisions/ADR-0024-identity-and-safety-operations.md) |
 
 ## Reused, not redesigned
 
@@ -92,15 +93,15 @@ The six open questions of the first M0 report were answered by the product owner
 | Adaptive frame rate (M2) | 2 s rolling overload → 30 FPS, then non-essential reductions; serious thermal immediate; 10 s recovery with hysteresis; tuned on devices | [ADR-0020](decisions/ADR-0020-adaptive-frame-rate-and-quality.md) |
 | Creator identity and erasure | Pseudonymous Creator IDs; no direct identifiers in recipes; public creator profile separate from the account; anonymous and deleted-creator states; post-deletion retention pending Privacy Policy approval | [ADR-0021](decisions/ADR-0021-pseudonymous-creator-identity.md), [CREATOR_IDENTITY](security/CREATOR_IDENTITY.md) |
 | Recipe integrity | Canonical serialisation, SHA-256 content hashes, `parentHash`/`rootHash` lineage, reports and hash blocklist; enforcement is application-level, not cryptographic | [ADR-0022](decisions/ADR-0022-recipe-integrity-hashes-and-blocklist.md), [RECIPE_INTEGRITY](security/RECIPE_INTEGRITY.md) |
+| Operations | Identity Service runs the Creator Directory; Trust & Safety runs the blocklist; refresh on launch, every 6 h and on critical notifications; signed updates with pinned keys and rollback protection | [ADR-0024](decisions/ADR-0024-identity-and-safety-operations.md) |
 | Attribution signatures | Ed25519 over a canonical signed manifest; ancestor signatures preserved; remixers sign independently; key rotation and revocation; unsigned = unverified; implementation M5 or later | [ADR-0023](decisions/ADR-0023-ed25519-attribution-signatures.md) |
 
 ## Open questions
 
-| # | Question | Needed by |
+| # | Question | Status |
 |---|---|---|
-| Q1 | Privacy Policy approval: retaining pseudonymous attribution after account deletion, or anonymising saved copies | M5 |
-| Q2 | Privacy Policy approval of the proposed 30-day evaluation-sample and 12-month aggregate periods | M4 |
-| Q3 | Who operates the creator directory and blocklist distribution inside Halo's backend, and the blocklist refresh interval | M5 |
+| Q1 | Account deletion: anonymous attribution in saved recipes preferred where legally permitted ([ADR-0024](decisions/ADR-0024-identity-and-safety-operations.md)) | Pending Halo Privacy Policy approval |
+| Q2 | Retention: 30 days for opt-in evaluation data, 12 months for aggregated analytics (proposed) | Pending Halo Privacy Policy approval |
 
 ## Technical risks
 

@@ -27,3 +27,6 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   display names); `meta.parentHash`, `meta.rootHash`, lineage hashes and copied signatures; top-level Ed25519
   `signature` field; blocklist schema. Content hashes, signed manifests and the blocklist matcher in
   `tools/spec-check` (`hash.mjs`), with tests. ADR-0021 to ADR-0023, RECIPE_INTEGRITY, CREATOR_IDENTITY.
+- ADR-0024: Identity Service owns the Creator Directory, Trust & Safety owns the blocklist; refresh on launch, every
+  6 h and on critical notifications; blocklist updates Ed25519-signed with pinned keys and rollback protection
+  (`verifyBlocklist`, tested); anonymous attribution preferred on account deletion (pending policy).
