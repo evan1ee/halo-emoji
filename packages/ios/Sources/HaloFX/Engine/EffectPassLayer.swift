@@ -8,6 +8,30 @@ enum EffectShaders {
     /// identity passes leave their drawn substitutes.
     static let isAvailable: Bool = Bundle.module.url(forResource: "default", withExtension: "metallib") != nil
 
+    /// Compiles the shader of every pass stage `passes` use, ahead of the show, so the first frame neither stalls nor
+    /// draws without its pass. SwiftUI caches by function and argument types, so one compile per stage covers every pass.
+    static func precompile(_ passes: [EffectPass], size: CGSize) async {
+        var done: Set<String> = []
+        for pass in passes where isAvailable && done.insert("\(pass.kind.stage)").inserted {
+            let t = pass.start
+            switch pass.kind.stage {
+            case .color:
+                _ = try? await ColorSlot.shader(pass, at: t).compile(as: .colorEffect)  // best-effort: SwiftUI compiles it on first use instead
+            case .distort:
+                _ = try? await DistortSlot.shader(pass, at: t).compile(as: .distortionEffect)  // best-effort: SwiftUI compiles it on first use instead
+            case .generateBehind, .generateFront:
+                _ = try? await generatorShader(pass, at: t, size: size).compile(as: .colorEffect)  // best-effort: SwiftUI compiles it on first use instead
+            }
+        }
+    }
+
+    static func generatorShader(_ pass: EffectPass, at time: Double, size: CGSize) -> Shader {
+        library.haloGenerate(
+            .float(pass.kind.shaderIndex), .float2(pass.center), .float(pass.radius.value(at: time)),
+            .float(pass.strength.value(at: time)), .float(pass.width), .float(time), .float(pass.seed),
+            .color(color(pass.colorA)), .color(color(pass.colorB)), .float2(size))
+    }
+
     static func color(_ c: SIMD4<Float>) -> Color {
         Color(.sRGB, red: Double(c.x), green: Double(c.y), blue: Double(c.z), opacity: Double(c.w))
     }
@@ -42,10 +66,7 @@ struct EffectPassLayer<Content: View>: View {
     private func generator(_ pass: EffectPass) -> some View {
         Rectangle()
             .fill(.white)
-            .colorEffect(EffectShaders.library.haloGenerate(
-                .float(pass.kind.shaderIndex), .float2(pass.center), .float(pass.radius.value(at: time)),
-                .float(pass.strength.value(at: time)), .float(pass.width), .float(time), .float(pass.seed),
-                .color(EffectShaders.color(pass.colorA)), .color(EffectShaders.color(pass.colorB)), .float2(size)))
+            .colorEffect(EffectShaders.generatorShader(pass, at: time, size: size))
             .allowsHitTesting(false)
     }
 }
@@ -78,10 +99,13 @@ struct ColorSlot: ViewModifier {
     let time: Double
 
     func body(content: Content) -> some View {
-        let shader = EffectShaders.library.haloColor(
+        content.colorEffect(Self.shader(pass, at: time), isEnabled: pass != nil)
+    }
+
+    static func shader(_ pass: EffectPass?, at time: Double) -> Shader {
+        EffectShaders.library.haloColor(
             .float(pass?.kind.shaderIndex ?? 0), .float(pass?.strength.value(at: time) ?? 0), .float(pass?.width ?? 24),
             .float(pass?.seed ?? 0), .color(EffectShaders.color(pass?.colorA ?? [1, 1, 1, 1])))
-        content.colorEffect(shader, isEnabled: pass != nil)
     }
 }
 

@@ -306,10 +306,12 @@ struct EffectCinematicTests {
 
     @MainActor
     @Test("a real dissolve pass changes the picture; with no active pass the layer is the content alone")
-    func dissolveRuns() throws {
+    func dissolveRuns() async throws {
         let json = try #require(Self.book.first { $0.contains("ref_disintegration") })
         let (_, script) = try Self.compose(json, tier: .high)
         let pass = try #require(script.passes.first { $0.kind == .dissolve })
+        // As a session does before its clock starts: otherwise the first render can run before the shader is compiled.
+        await EffectShaders.precompile([pass], size: CGSize(width: 64, height: 64))
         func render(at time: Double) throws -> [UInt8] {
             let view = EffectPassLayer(passes: [pass], time: time, size: CGSize(width: 64, height: 64)) {
                 Rectangle().fill(Color(red: 0.9, green: 0.2, blue: 0.1))

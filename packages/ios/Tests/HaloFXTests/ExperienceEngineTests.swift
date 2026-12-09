@@ -159,23 +159,28 @@ struct ExperienceEngineTests {
 
     @Test("out-of-bounds variation, unknown sounds and an over-budget haptic track are refused")
     func refused() throws {
-        let base = ExperienceBook.fireworks
+        func fireworks(_ edit: (inout [String: Any]) -> Void) -> String { ExperienceBook.patched("grand_finale", edit) }
+        func swap(_ key: String, _ old: Any, _ new: Any) -> String { fireworks { ExperienceBook.swap(&$0, key: key, from: old, to: new) } }
         let cases: [(String, String)] = [
-            (base.replacingOccurrences(of: #""schema": 3"#, with: #""schema": 2"#), "experience keys need schema 3"),
-            (base.replacingOccurrences(of: #""pitch": [0.95, 1.05]"#, with: #""pitch": [0.5, 1.5]"#), "pitch range too wide"),
-            (base.replacingOccurrences(of: #""timingJitter": 0.01"#, with: #""timingJitter": 0.2"#), "timing jitter too wide"),
-            (base.replacingOccurrences(of: #""sound": "launch""#, with: #""sound": "kazoo""#), "sound kazoo"),
-            (base.replacingOccurrences(of: #""on": "drag""#, with: #""on": "shake""#), "gesture shake"),
-            (base.replacingOccurrences(of: #""style": "light""#, with: #""style": "feathery""#), "style feathery"),
-            (base.replacingOccurrences(of: #""category": "celebration","#, with: #""category": "celebration", "loop": "forever","#),
-             "loop forever"),
-            (base.replacingOccurrences(of: #""category": "celebration","#,
-                                       with: #""category": "celebration", "requires": {"audio": "required"},"#), "requires required"),
-            (base.replacingOccurrences(of: #""kind": "impact", "style": "light", "intensity": 0.3}"#,
-                                       with: #""kind": "rumble", "intensity": 1, "duration": 2}"#), "comfort budget"),
-            (base.replacingOccurrences(of: #""beats": [{"id": "burst", "t": 0.95}]"#,
-                                       with: #""beats": [{"id": "burst", "t": 0.95}], "remap": [[0, 0], [2, 1]]"#),
-             "cannot be combined with a time remap"),
+            (fireworks { $0["schema"] = 2 }, "experience keys need schema 3"),
+            (swap("pitch", [0.95, 1.05], [0.5, 1.5]), "pitch range too wide"),
+            (swap("timingJitter", 0.01, 0.2), "timing jitter too wide"),
+            (swap("sound", "launch", "kazoo"), "sound kazoo"),
+            (swap("on", "drag", "shake"), "gesture shake"),
+            (swap("style", "light", "feathery"), "style feathery"),
+            (fireworks { $0["loop"] = "forever" }, "loop forever"),
+            (fireworks { $0["requires"] = ["audio": "required"] }, "requires required"),
+            (fireworks { recipe in
+                recipe = ExperienceBook.mapDicts(recipe) { event in
+                    event["kind"] as? String == "impact" && event["style"] as? String == "light"
+                        ? ["t": event["t"] ?? 0, "kind": "rumble", "intensity": 1, "duration": 2] : event
+                } as? [String: Any] ?? recipe
+            }, "comfort budget"),
+            (fireworks { recipe in
+                var timeline = recipe["timeline"] as? [String: Any] ?? [:]
+                timeline["remap"] = [[0, 0], [2, 1]]
+                recipe["timeline"] = timeline
+            }, "cannot be combined with a time remap"),
         ]
         for (json, expected) in cases {
             let recipe = try Self.recipe(json)
@@ -185,9 +190,15 @@ struct ExperienceEngineTests {
 
     @Test("optional haptic events are dropped first when the comfort budget runs out")
     func comfortBudget() throws {
-        let json = ExperienceBook.blackHole.replacingOccurrences(
-            of: #"{"t": {"act": "stable"}, "kind": "rumble", "intensity": 0.2, "duration": 0.5, "optional": true}"#,
-            with: #"{"t": {"act": "stable"}, "kind": "rumble", "intensity": 0.9, "duration": 1.2, "optional": true}"#)
+        let json = ExperienceBook.patched("event_horizon") { recipe in
+            recipe = ExperienceBook.mapDicts(recipe) { event in
+                guard event["kind"] as? String == "rumble", event["optional"] as? Bool == true else { return event }
+                var stronger = event
+                stronger["intensity"] = 0.9
+                stronger["duration"] = 1.2
+                return stronger
+            } as? [String: Any] ?? recipe
+        }
         #expect(try Self.recipe(json).problems.isEmpty, "optional events don't count against validity")
         let script = try Self.compose(json)
         #expect(!script.haptics.contains { $0.kind == .pulse && $0.duration >= 1.2 }, "the optional rumble didn't fit and was dropped")
@@ -249,8 +260,7 @@ struct ExperienceEngineTests {
         #expect(ExperienceSession.stillOpacity(at: 3, duration: 3) == 0)
         #expect(ExperienceSession.stillOpacity(at: 0.2, duration: 3) < 1, "a dissolve, never a cut")
         // Without a poster, the still is when the most is on screen.
-        let fireworks = try Self.compose(ExperienceBook.fireworks.replacingOccurrences(
-            of: #""quality": {"poster": {"at": "burst", "offset": 0.3}}"#, with: #""quality": {}"#))
+        let fireworks = try Self.compose(ExperienceBook.patched("grand_finale") { $0["quality"] = [String: Any]() })
         #expect(ExperienceSession.posterTime(fireworks) > 0.9, "after the burst")
     }
 

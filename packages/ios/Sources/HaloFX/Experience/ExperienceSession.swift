@@ -65,6 +65,9 @@ final class ExperienceSession {
         let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
                                       tier: tier, variation: variation)
         guard !Task.isCancelled, script.duration > 0 else { phase = .cancelled; return !Task.isCancelled }
+        // Shaders compile before the clock starts, so the first frame has its passes and doesn't stall.
+        await EffectShaders.precompile(script.passes, size: size)
+        guard !Task.isCancelled else { phase = .cancelled; return false }
         // The recipe's own mix is known only now: resolve again with it (it can only lower).
         resolved = ExperiencePreferenceResolver.resolve(preferences, system: system, defaults: script.defaults)
         #if os(iOS)
