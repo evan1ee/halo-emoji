@@ -39,7 +39,7 @@ Paths are relative to `ios/Packages/HaloApple/Sources/HaloDesignSystem/Component
 | `GPU/EffectGPU.swift`, `EffectSoftShape.swift`, `EffectFrameStats.swift` | Extract | `HaloFXVisual` | |
 | `GPU/EffectMetalRenderer.swift`, `EffectMetalSurface.swift` | Extract + Refactor | `HaloFXVisual` | Launch flag → `HaloFXConfiguration.renderer` (D5) |
 | `Shaders/EffectPasses.metal` | Extract | `HaloFXVisual` resources | |
-| `Library/*.swift`, `Library/Express/*.swift` (25 files, 128 choreographies) | Extract | `HaloFXLibrary` | Preserved as native presets with identical plans; converted to a recipe only when exact ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) |
+| `Library/*.swift`, `Library/Express/*.swift` (25 files, 128 choreographies) | Extract | `HaloFXLibrary` (release) + `HaloFXArchive` | Preserved with identical plans; converted to a recipe only when exact ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)). Release or archive is decided by the [audit](../audit/EFFECT_QUALITY_AUDIT.md) ([ADR-0025](../decisions/ADR-0025-curated-first-release-catalogue.md)) |
 | `../../Resources/EffectRecipes.json` (55 recipes) | Extract | `recipes/legacy/` + `HaloFXLibrary` | Migrated to schema 4 by the migrator; originals kept for migrator tests |
 | `Tests/HaloDesignSystemTests/Effect*Tests.swift`, `ExperienceEngineTests.swift`, `ExperienceBook.swift` | Extract | `packages/ios/Tests` | |
 | `docs/effects/experience/conformance/experience_core_v1.json` (repo root) | Extract | `spec/conformance/` | |

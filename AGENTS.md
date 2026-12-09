@@ -23,8 +23,13 @@ Rules for anyone (human or agent) changing this repository. Most are enforced by
 10. **The core is platform-independent.** `HaloFXCore` imports only portable Foundation and builds on Linux;
     `@halo-fx/core` uses no DOM, Web Audio, WebGPU or Node-only APIs. Platform facts enter as values or injected
     protocols ([ADR-0015](docs/decisions/ADR-0015-platform-independent-core.md)).
-11. **Native presets are preserved.** The hand-written effects keep their ids and identical plans; convert one to a
-    recipe only when the conversion is exact ([ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)).
+11. **Native presets are preserved.** The hand-written effects keep their ids and identical plans, in the release
+    catalogue and in the archive; convert one to a recipe only when the conversion is exact
+    ([ADR-0014](docs/decisions/ADR-0014-hybrid-native-and-recipe-effects.md)). A redesign that changes the plan ships
+    under a new id; drawing the same plan on the GPU keeps the id ([ADR-0025](docs/decisions/ADR-0025-curated-first-release-catalogue.md)).
+16. **Quality first.** An effect enters the release catalogue only through the
+    [audit](docs/audit/EFFECT_QUALITY_AUDIT.md) and the [acceptance tests](docs/quality/EFFECT_ACCEPTANCE.md). Never
+    lower the bar to fill a count or a category; archive instead of deleting.
 12. **Attribution is never removed.** Remixes append to `meta.lineage` and add their own author; no tool or AI
     step may drop or replace an earlier author ([ADR-0018](docs/decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md)).
 13. **No direct identifiers in recipes.** Creators appear only as pseudonymous Creator IDs; never emails, Matrix ids,

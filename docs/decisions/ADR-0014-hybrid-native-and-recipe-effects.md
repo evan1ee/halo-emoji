@@ -1,6 +1,7 @@
 # ADR-0014: Hybrid effects: native presets and portable recipes
 
-- **Status:** Accepted
+- **Status:** Accepted; point 1's catalogue role ("first-class, not legacy") superseded by
+  [ADR-0025](ADR-0025-curated-first-release-catalogue.md)
 - **Date:** 2026-12-09
 
 ## Context

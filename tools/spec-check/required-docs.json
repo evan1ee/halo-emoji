@@ -87,5 +87,9 @@
   "docs/security/RECIPE_INTEGRITY.md",
   "docs/security/CREATOR_IDENTITY.md",
   "spec/moderation/blocklist.schema.json",
-  "docs/decisions/ADR-0024-identity-and-safety-operations.md"
+  "docs/decisions/ADR-0024-identity-and-safety-operations.md",
+  "docs/audit/EFFECT_QUALITY_AUDIT.md",
+  "docs/quality/EFFECT_ACCEPTANCE.md",
+  "docs/decisions/ADR-0025-curated-first-release-catalogue.md",
+  "docs/audit/effects/EFFECT_SCORES.md"
 ]

@@ -1,0 +1,4115 @@
+{
+ "weights": {
+  "visual": 0.4,
+  "originality": 0.25,
+  "performance": 0.2,
+  "potential": 0.15
+ },
+ "rules": {
+  "target": 30,
+  "minVisual": 4,
+  "familyCap": 4,
+  "haloCap": 3,
+  "duplicateSimilarity": 0.85,
+  "categoryMin": 3,
+  "categoryMax": 6
+ },
+ "frame": {
+  "promotion": 4,
+  "primary": 8
+ },
+ "gaps": [
+  {
+   "category": "fun",
+   "picked": 2
+  }
+ ],
+ "effects": [
+  {
+   "index": 0,
+   "id": "fireworks",
+   "category": "celebrate",
+   "family": "Radial burst",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 5,
+    "originality": 4,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 4.05,
+   "p95": 6.21,
+   "nearest": {
+    "id": "aurora",
+    "similarity": 0.641
+   },
+   "note": "Layered peonies, a heart shell and rising rockets; real depth and colour range",
+   "status": "release",
+   "rank": 3,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 1,
+   "id": "firecrackers",
+   "category": "celebrate",
+   "family": "Radial burst",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.55,
+   "p95": 4.16,
+   "nearest": {
+    "id": "golden_rain",
+    "similarity": 0.484
+   },
+   "note": "Busy but small-scale; reads as noise at chat size",
+   "status": "archive",
+   "rank": 51,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 2,
+   "id": "celebration",
+   "category": "celebrate",
+   "family": "Field rise",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.7,
+   "p95": 4.48,
+   "nearest": {
+    "id": "full_moon",
+    "similarity": 0.843
+   },
+   "note": "Confetti band under soft glows; generic",
+   "status": "archive",
+   "rank": 123,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 3,
+   "id": "balloons",
+   "category": "celebrate",
+   "family": "Field rise",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 4.3,
+   "p95": 0.9,
+   "nearest": {
+    "id": "heartbeat",
+    "similarity": 0.145
+   },
+   "note": "Bright, legible, joyful rise with a clear arc",
+   "status": "archive",
+   "rank": 10,
+   "reason": "family cap (Field rise, 4)"
+  },
+  {
+   "index": 4,
+   "id": "sparkles",
+   "category": "celebrate",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 2,
+    "originality": 5,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 3.35,
+   "p95": 0.84,
+   "nearest": {
+    "id": "planet_rings",
+    "similarity": 0.132
+   },
+   "note": "Sparse; little happens",
+   "status": "archive",
+   "rank": 68,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 5,
+   "id": "heart",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 2.75,
+   "p95": 3.6,
+   "nearest": {
+    "id": "hug",
+    "similarity": 0.859
+   },
+   "note": "Clean glowing heart, then a scatter; template",
+   "status": "archive",
+   "rank": 119,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 6,
+   "id": "heart_rain",
+   "category": "love",
+   "family": "Field fall",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 3.5,
+   "p95": 2.95,
+   "nearest": {
+    "id": "desert_heat",
+    "similarity": 0.588
+   },
+   "note": "Pleasant fall, low distinctiveness",
+   "status": "archive",
+   "rank": 54,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 7,
+   "id": "hug",
+   "category": "support",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.25,
+   "p95": 5.49,
+   "nearest": {
+    "id": "heart",
+    "similarity": 0.859
+   },
+   "note": "Two arcs interlace around a warm core; elegant",
+   "status": "archive",
+   "rank": 77,
+   "reason": "family cap (Traced figure, 4)"
+  },
+  {
+   "index": 8,
+   "id": "star_shower",
+   "category": "magic",
+   "family": "Traverse",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 4,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.7,
+   "p95": 4.25,
+   "nearest": {
+    "id": "moon_phases",
+    "similarity": 0.647
+   },
+   "note": "Long streaks on a deep blue field; calm and cinematic",
+   "status": "release",
+   "rank": 34,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget",
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 9,
+   "id": "cherry_blossom",
+   "category": "nature",
+   "family": "Field fall",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.15,
+   "p95": 3.5,
+   "nearest": {
+    "id": "autumn_leaves",
+    "similarity": 0.751
+   },
+   "note": "Thin petal drift; soft but sparse",
+   "status": "archive",
+   "rank": 88,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 10,
+   "id": "snow",
+   "category": "nature",
+   "family": "Field fall",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.1,
+   "p95": 4.92,
+   "nearest": {
+    "id": "rain",
+    "similarity": 0.765
+   },
+   "note": "Competent, expected",
+   "status": "archive",
+   "rank": 94,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 11,
+   "id": "champagne",
+   "category": "celebrate",
+   "family": "Field rise",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.85,
+   "p95": 4.79,
+   "nearest": {
+    "id": "pizza_party",
+    "similarity": 0.428
+   },
+   "note": "Bottle and bubbles; small hero",
+   "status": "archive",
+   "rank": 28,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 12,
+   "id": "golden_rain",
+   "category": "celebrate",
+   "family": "Field fall",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 3,
+    "potential": 4
+   },
+   "total": 4.05,
+   "p95": 5.86,
+   "nearest": {
+    "id": "phoenix",
+    "similarity": 0.484
+   },
+   "note": "Gold streaks through light shafts; rich",
+   "status": "release",
+   "rank": 17,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 13,
+   "id": "victory",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 2.9,
+   "p95": 6.21,
+   "nearest": {
+    "id": "thank_you",
+    "similarity": 0.791
+   },
+   "note": "Trophy under god-rays with confetti bursts; strong composition",
+   "status": "archive",
+   "rank": 106,
+   "reason": "below the cut"
+  },
+  {
+   "index": 14,
+   "id": "heartbeat",
+   "category": "love",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 2,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.55,
+   "p95": 2.84,
+   "nearest": {
+    "id": "heart",
+    "similarity": 0.77
+   },
+   "note": "ECG trace with a pulsing heart; clear idea, clean execution",
+   "status": "archive",
+   "rank": 49,
+   "reason": "family cap (Traced figure, 4)"
+  },
+  {
+   "index": 15,
+   "id": "rose_petals",
+   "category": "love",
+   "family": "Field fall",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.15,
+   "p95": 3.02,
+   "nearest": {
+    "id": "campfire",
+    "similarity": 0.77
+   },
+   "note": "Dense petal fall; dark and muddy",
+   "status": "archive",
+   "rank": 89,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 16,
+   "id": "love_bubbles",
+   "category": "love",
+   "family": "Field rise",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 5,
+    "potential": 4
+   },
+   "total": 4.45,
+   "p95": 2.15,
+   "nearest": {
+    "id": "popcorn_pop",
+    "similarity": 0.393
+   },
+   "note": "Glassy bubbles with hearts inside; tactile",
+   "status": "release",
+   "rank": 9,
+   "modernise": []
+  },
+  {
+   "index": 17,
+   "id": "lol",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 2,
+    "originality": 4,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.25,
+   "p95": 2.36,
+   "nearest": {
+    "id": "banana_slip",
+    "similarity": 0.372
+   },
+   "note": "Scattered emoji; little craft",
+   "status": "archive",
+   "rank": 84,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 18,
+   "id": "boom",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 4,
+    "potential": 1
+   },
+   "total": 2.8,
+   "p95": 4.24,
+   "nearest": {
+    "id": "slap",
+    "similarity": 0.848
+   },
+   "note": "Comic-book starburst; punchy and graphic",
+   "status": "release",
+   "rank": 112,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget",
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 19,
+   "id": "slap",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 2.35,
+   "p95": 1.78,
+   "nearest": {
+    "id": "boom",
+    "similarity": 0.848
+   },
+   "note": "Emoji with a flash; thin",
+   "status": "archive",
+   "rank": 152,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 20,
+   "id": "sunshine",
+   "category": "mood",
+   "family": "Beam / stage",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 3.25,
+   "p95": 6.41,
+   "nearest": {
+    "id": "tropical_bloom",
+    "similarity": 0.708
+   },
+   "note": "Strong corner sunburst with dust",
+   "status": "archive",
+   "rank": 78,
+   "reason": "family cap (Beam / stage, 4)"
+  },
+  {
+   "index": 21,
+   "id": "rain",
+   "category": "mood",
+   "family": "Field fall",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.7,
+   "p95": 4.91,
+   "nearest": {
+    "id": "lightning",
+    "similarity": 0.879
+   },
+   "note": "Good rain with splash rings; muted",
+   "status": "archive",
+   "rank": 124,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 22,
+   "id": "good_night",
+   "category": "mood",
+   "family": "Scene / horizon",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.8,
+   "p95": 4.24,
+   "nearest": {
+    "id": "spooky_bats",
+    "similarity": 0.813
+   },
+   "note": "Moon and notes; gentle, simple",
+   "status": "archive",
+   "rank": 114,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 23,
+   "id": "fired_up",
+   "category": "mood",
+   "family": "Full-screen texture",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 4,
+    "originality": 4,
+    "performance": 4,
+    "potential": 5
+   },
+   "total": 4.15,
+   "p95": 4.72,
+   "nearest": {
+    "id": "popcorn_pop",
+    "similarity": 0.569
+   },
+   "note": "Wall of flames rising; energetic",
+   "status": "release",
+   "rank": 13,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 24,
+   "id": "mind_blown",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 2,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.35,
+   "p95": 4.1,
+   "nearest": {
+    "id": "high_five",
+    "similarity": 0.701
+   },
+   "note": "Neon shock rings around the emoji; vivid",
+   "status": "release",
+   "rank": 64,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 25,
+   "id": "autumn_leaves",
+   "category": "nature",
+   "family": "Field fall",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 5,
+    "potential": 4
+   },
+   "total": 3.3,
+   "p95": 2.18,
+   "nearest": {
+    "id": "cherry_blossom",
+    "similarity": 0.751
+   },
+   "note": "Leaf fall in warm light; expected",
+   "status": "archive",
+   "rank": 73,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 26,
+   "id": "butterflies",
+   "category": "nature",
+   "family": "Traverse",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 5,
+    "potential": 4
+   },
+   "total": 4.05,
+   "p95": 2.14,
+   "nearest": {
+    "id": "hug",
+    "similarity": 0.412
+   },
+   "note": "Colourful flock, flat motion",
+   "status": "archive",
+   "rank": 21,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 27,
+   "id": "fireflies",
+   "category": "nature",
+   "family": "Field rise",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 4.15,
+   "p95": 2.22,
+   "nearest": {
+    "id": "glow_forest",
+    "similarity": 0.533
+   },
+   "note": "Soft glowing points in a green dusk; atmospheric",
+   "status": "release",
+   "rank": 14,
+   "modernise": [
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 28,
+   "id": "lightning",
+   "category": "magic",
+   "family": "Radial burst",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.95,
+   "p95": 4.69,
+   "nearest": {
+    "id": "alpine_gust",
+    "similarity": 0.901
+   },
+   "note": "Bolt with a ground splash; dramatic first beat, quiet after",
+   "status": "archive",
+   "rank": 101,
+   "reason": "category cap (magic, 6)"
+  },
+  {
+   "index": 29,
+   "id": "aurora",
+   "category": "magic",
+   "family": "Full-screen texture",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 5,
+    "originality": 4,
+    "performance": 2,
+    "potential": 2
+   },
+   "total": 3.7,
+   "p95": 9.74,
+   "nearest": {
+    "id": "fireworks",
+    "similarity": 0.641
+   },
+   "note": "Full-screen curtain of colour; the most distinctive surface effect",
+   "status": "release",
+   "rank": 6,
+   "modernise": [
+    "GPU path required: over the 60 FPS budget on the measured device",
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 30,
+   "id": "high_five",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 2,
+    "originality": 2,
+    "performance": 5,
+    "potential": 1
+   },
+   "total": 2.45,
+   "p95": 1.57,
+   "nearest": {
+    "id": "mind_blown",
+    "similarity": 0.701
+   },
+   "note": "Small emoji and sparks",
+   "status": "archive",
+   "rank": 145,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 31,
+   "id": "thank_you",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 2.75,
+   "p95": 1.9,
+   "nearest": {
+    "id": "gold_star",
+    "similarity": 0.866
+   },
+   "note": "Glowing hands, warm motes; template",
+   "status": "archive",
+   "rank": 120,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 32,
+   "id": "you_got_this",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 3,
+   "p95": 2.3,
+   "nearest": {
+    "id": "drumroll",
+    "similarity": 0.75
+   },
+   "note": "Flex emoji with rays; template",
+   "status": "archive",
+   "rank": 97,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 33,
+   "id": "birthday_cake",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 2.75,
+   "p95": 2.28,
+   "nearest": {
+    "id": "magic_mirror",
+    "similarity": 0.886
+   },
+   "note": "Cake with a flash; plain",
+   "status": "archive",
+   "rank": 121,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 34,
+   "id": "sky_lanterns",
+   "category": "celebrate",
+   "family": "Field rise",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 5,
+    "originality": 5,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 4.7,
+   "p95": 3.82,
+   "nearest": {
+    "id": "love_bubbles",
+    "similarity": 0.327
+   },
+   "note": "Lanterns rise and recede in depth; beautiful and calm",
+   "status": "release",
+   "rank": 1,
+   "modernise": []
+  },
+  {
+   "index": 35,
+   "id": "red_envelopes",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 3.15,
+   "p95": 3.97,
+   "nearest": {
+    "id": "phoenix",
+    "similarity": 0.815
+   },
+   "note": "Envelopes and coins burst; culturally specific and rich",
+   "status": "archive",
+   "rank": 86,
+   "reason": "below the cut"
+  },
+  {
+   "index": 36,
+   "id": "disco_ball",
+   "category": "celebrate",
+   "family": "Beam / stage",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 5,
+    "originality": 4,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 4.3,
+   "p95": 3.66,
+   "nearest": {
+    "id": "fireworks",
+    "similarity": 0.588
+   },
+   "note": "Mirror ball throwing coloured beams; full-scene and alive",
+   "status": "release",
+   "rank": 2,
+   "modernise": [
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 37,
+   "id": "flying_kisses",
+   "category": "love",
+   "family": "Traverse",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 5,
+    "potential": 4
+   },
+   "total": 4.05,
+   "p95": 3.01,
+   "nearest": {
+    "id": "heartbeat",
+    "similarity": 0.487
+   },
+   "note": "Lip prints drifting; fine",
+   "status": "archive",
+   "rank": 22,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 38,
+   "id": "love_letter",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 2.75,
+   "p95": 3.7,
+   "nearest": {
+    "id": "love_lock",
+    "similarity": 0.877
+   },
+   "note": "Envelope bursts into hearts; template",
+   "status": "archive",
+   "rank": 122,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 39,
+   "id": "ring_sparkle",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.3,
+   "p95": 2.93,
+   "nearest": {
+    "id": "ninja_vanish",
+    "similarity": 0.876
+   },
+   "note": "Diamond ring with crisp star rays; premium feel",
+   "status": "archive",
+   "rank": 69,
+   "reason": "below the cut"
+  },
+  {
+   "index": 40,
+   "id": "ghost_boo",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 3,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 2.85,
+   "p95": 5.8,
+   "nearest": {
+    "id": "ring_sparkle",
+    "similarity": 0.618
+   },
+   "note": "Ghosts in bokeh; playful",
+   "status": "archive",
+   "rank": 109,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 41,
+   "id": "popcorn_pop",
+   "category": "fun",
+   "family": "Field rise",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 5,
+    "potential": 4
+   },
+   "total": 3.8,
+   "p95": 2.56,
+   "nearest": {
+    "id": "fired_up",
+    "similarity": 0.569
+   },
+   "note": "Popcorn burst; cute",
+   "status": "archive",
+   "rank": 32,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 42,
+   "id": "make_it_rain",
+   "category": "fun",
+   "family": "Field rise",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.65,
+   "p95": 3.56,
+   "nearest": {
+    "id": "care_package",
+    "similarity": 0.59
+   },
+   "note": "Banknotes shower; cluttered",
+   "status": "archive",
+   "rank": 41,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 43,
+   "id": "silly_honk",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 2.5,
+   "p95": 1.97,
+   "nearest": {
+    "id": "gold_star",
+    "similarity": 0.813
+   },
+   "note": "Clown and confetti; thin",
+   "status": "archive",
+   "rank": 143,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 44,
+   "id": "freeze",
+   "category": "fun",
+   "family": "Field fall",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 3.15,
+   "p95": 3.37,
+   "nearest": {
+    "id": "alpine_gust",
+    "similarity": 0.835
+   },
+   "note": "Frost branches crawl across a blue field; distinctive growth",
+   "status": "release",
+   "rank": 87,
+   "modernise": [
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 45,
+   "id": "wind_gust",
+   "category": "fun",
+   "family": "Traverse",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 2,
+    "originality": 5,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.5,
+   "p95": 1.44,
+   "nearest": {
+    "id": "mic_drop",
+    "similarity": 0.171
+   },
+   "note": "Streaks and leaves; hard to read",
+   "status": "archive",
+   "rank": 57,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 46,
+   "id": "rainbow",
+   "category": "mood",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 4.3,
+   "p95": 2.29,
+   "nearest": {
+    "id": "full_moon",
+    "similarity": 0.501
+   },
+   "note": "Arc drawn in neon bands; clean",
+   "status": "release",
+   "rank": 11,
+   "modernise": []
+  },
+  {
+   "index": 47,
+   "id": "cozy_steam",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.3,
+   "p95": 3.87,
+   "nearest": {
+    "id": "jar_of_hearts",
+    "similarity": 0.776
+   },
+   "note": "Cup with curling steam; intimate",
+   "status": "archive",
+   "rank": 70,
+   "reason": "below the cut"
+  },
+  {
+   "index": 48,
+   "id": "sleepy_zzz",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 3.1,
+   "p95": 7.61,
+   "nearest": {
+    "id": "spellbook",
+    "similarity": 0.517
+   },
+   "note": "Zs over clouds; template",
+   "status": "archive",
+   "rank": 95,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 49,
+   "id": "steam_puff",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 1.95,
+   "p95": 6.24,
+   "nearest": {
+    "id": "blush",
+    "similarity": 0.879
+   },
+   "note": "Emoji with puffs; thin",
+   "status": "archive",
+   "rank": 175,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 50,
+   "id": "ocean_wave",
+   "category": "nature",
+   "family": "Full-screen texture",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.95,
+   "p95": 5.24,
+   "nearest": {
+    "id": "whale_song",
+    "similarity": 0.542
+   },
+   "note": "Layered translucent waves with bubbles; strong surface",
+   "status": "release",
+   "rank": 23,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget",
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 51,
+   "id": "dandelion_wishes",
+   "category": "nature",
+   "family": "Field rise",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.9,
+   "p95": 3.51,
+   "nearest": {
+    "id": "dino_stomp",
+    "similarity": 0.426
+   },
+   "note": "Seeds drifting; delicate but faint",
+   "status": "archive",
+   "rank": 26,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 52,
+   "id": "lucky_clovers",
+   "category": "nature",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.3,
+   "p95": 4.36,
+   "nearest": {
+    "id": "cheers",
+    "similarity": 0.767
+   },
+   "note": "Green confetti; generic",
+   "status": "archive",
+   "rank": 155,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 53,
+   "id": "spooky_bats",
+   "category": "nature",
+   "family": "Scene / horizon",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.95,
+   "p95": 5.05,
+   "nearest": {
+    "id": "good_night",
+    "similarity": 0.813
+   },
+   "note": "Moon, bats, pumpkin; seasonal",
+   "status": "archive",
+   "rank": 103,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 54,
+   "id": "holiday_lights",
+   "category": "nature",
+   "family": "Scene / horizon",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 4.1,
+   "p95": 4.21,
+   "nearest": {
+    "id": "aurora",
+    "similarity": 0.432
+   },
+   "note": "Strings of coloured bulbs with snow; warm and legible",
+   "status": "release",
+   "rank": 16,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 55,
+   "id": "crystal_aura",
+   "category": "magic",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.95,
+   "p95": 5.06,
+   "nearest": {
+    "id": "portal",
+    "similarity": 0.844
+   },
+   "note": "Crystal ball with orbiting rings; magical",
+   "status": "archive",
+   "rank": 102,
+   "reason": "category cap (magic, 6)"
+  },
+  {
+   "index": 56,
+   "id": "magic_wand",
+   "category": "magic",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 4,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 4.05,
+   "p95": 4,
+   "nearest": {
+    "id": "star_shower",
+    "similarity": 0.593
+   },
+   "note": "Wand trail with a sparkle head; graceful path",
+   "status": "archive",
+   "rank": 18,
+   "reason": "family cap (Traced figure, 4)"
+  },
+  {
+   "index": 57,
+   "id": "ufo_beam",
+   "category": "magic",
+   "family": "Beam / stage",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 3.25,
+   "p95": 5.83,
+   "nearest": {
+    "id": "level_up",
+    "similarity": 0.713
+   },
+   "note": "Tractor beam with rings; fun and well staged",
+   "status": "archive",
+   "rank": 79,
+   "reason": "family cap (Beam / stage, 4)"
+  },
+  {
+   "index": 58,
+   "id": "comet",
+   "category": "magic",
+   "family": "Traverse",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 3,
+   "p95": 3.88,
+   "nearest": {
+    "id": "lightning",
+    "similarity": 0.778
+   },
+   "note": "Single streak; brief",
+   "status": "archive",
+   "rank": 98,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 59,
+   "id": "standing_ovation",
+   "category": "support",
+   "family": "Beam / stage",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.6,
+   "p95": 5.49,
+   "nearest": {
+    "id": "victory",
+    "similarity": 0.655
+   },
+   "note": "Spotlights over clapping hands; staged",
+   "status": "release",
+   "rank": 43,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 60,
+   "id": "flower_bouquet",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 1
+   },
+   "total": 2.4,
+   "p95": 4.93,
+   "nearest": {
+    "id": "housewarming",
+    "similarity": 0.846
+   },
+   "note": "Bouquet bursts; template",
+   "status": "archive",
+   "rank": 146,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 61,
+   "id": "get_well_soon",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 4.97,
+   "nearest": {
+    "id": "magic_mirror",
+    "similarity": 0.882
+   },
+   "note": "Bandage with hearts; thin",
+   "status": "archive",
+   "rank": 166,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 62,
+   "id": "graduation_caps",
+   "category": "support",
+   "family": "Field rise",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.7,
+   "p95": 4.3,
+   "nearest": {
+    "id": "proud_of_you",
+    "similarity": 0.49
+   },
+   "note": "Caps thrown with streamers; busy",
+   "status": "archive",
+   "rank": 38,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 63,
+   "id": "cheers",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 4.88,
+   "nearest": {
+    "id": "gold_star",
+    "similarity": 0.914
+   },
+   "note": "Mugs and bubbles; near-duplicate of gold_star",
+   "status": "archive",
+   "rank": 167,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 64,
+   "id": "pinata",
+   "category": "celebrate",
+   "family": "Radial burst",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.85,
+   "p95": 4.62,
+   "nearest": {
+    "id": "celebration",
+    "similarity": 0.496
+   },
+   "note": "Pinata bursts into candy; fun, cluttered",
+   "status": "archive",
+   "rank": 29,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 65,
+   "id": "diwali_lamps",
+   "category": "celebrate",
+   "family": "Scene / horizon",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 3.9,
+   "p95": 5.55,
+   "nearest": {
+    "id": "chocolate_box",
+    "similarity": 0.496
+   },
+   "note": "Arc of diyas in warm glow; specific and lovely",
+   "status": "archive",
+   "rank": 24,
+   "reason": "family cap (Scene / horizon, 4)"
+  },
+  {
+   "index": 66,
+   "id": "full_moon",
+   "category": "celebrate",
+   "family": "Scene / horizon",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 2.35,
+   "p95": 7.82,
+   "nearest": {
+    "id": "celebration",
+    "similarity": 0.843
+   },
+   "note": "Moon with clouds; simple",
+   "status": "archive",
+   "rank": 149,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 67,
+   "id": "cupid_arrow",
+   "category": "love",
+   "family": "Radial burst",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.8,
+   "p95": 5.38,
+   "nearest": {
+    "id": "gold_star",
+    "similarity": 0.797
+   },
+   "note": "Arrow into a heart burst; template",
+   "status": "archive",
+   "rank": 115,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 68,
+   "id": "blush",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.3,
+   "p95": 4.71,
+   "nearest": {
+    "id": "steam_puff",
+    "similarity": 0.879
+   },
+   "note": "Smiley and hearts; template",
+   "status": "archive",
+   "rank": 156,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 69,
+   "id": "red_thread",
+   "category": "love",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.75,
+   "p95": 4.44,
+   "nearest": {
+    "id": "phoenix",
+    "similarity": 0.737
+   },
+   "note": "A red thread weaves around a heart; poetic",
+   "status": "release",
+   "rank": 33,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 70,
+   "id": "slow_dance",
+   "category": "love",
+   "family": "Beam / stage",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 2,
+    "performance": 3,
+    "potential": 4
+   },
+   "total": 3.3,
+   "p95": 6.53,
+   "nearest": {
+    "id": "spotlight",
+    "similarity": 0.763
+   },
+   "note": "Dancers under coloured spots; atmospheric",
+   "status": "archive",
+   "rank": 71,
+   "reason": "family cap (Beam / stage, 4)"
+  },
+  {
+   "index": 71,
+   "id": "mic_drop",
+   "category": "fun",
+   "family": "Beam / stage",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 3.25,
+   "p95": 5.63,
+   "nearest": {
+    "id": "coral_reef",
+    "similarity": 0.665
+   },
+   "note": "Spotlight, drop and shock ring; good beat",
+   "status": "archive",
+   "rank": 80,
+   "reason": "family cap (Beam / stage, 4)"
+  },
+  {
+   "index": 72,
+   "id": "chefs_kiss",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 4.92,
+   "nearest": {
+    "id": "cuddle_bear",
+    "similarity": 0.839
+   },
+   "note": "Hand with petals; thin",
+   "status": "archive",
+   "rank": 168,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 73,
+   "id": "ninja_vanish",
+   "category": "fun",
+   "family": "Volume cloud",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 2,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 8.81,
+   "nearest": {
+    "id": "ring_sparkle",
+    "similarity": 0.876
+   },
+   "note": "Smoke-bomb vanish; good idea, grey",
+   "status": "archive",
+   "rank": 165,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 74,
+   "id": "red_alert",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 2.35,
+   "p95": 6.6,
+   "nearest": {
+    "id": "red_envelopes",
+    "similarity": 0.807
+   },
+   "note": "Siren with rings; loud, flat",
+   "status": "archive",
+   "rank": 150,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 75,
+   "id": "music_vibe",
+   "category": "mood",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.6,
+   "p95": 4.46,
+   "nearest": {
+    "id": "lightning",
+    "similarity": 0.616
+   },
+   "note": "Notes and waves; busy",
+   "status": "archive",
+   "rank": 45,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 76,
+   "id": "zen_lotus",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 4,
+    "potential": 1
+   },
+   "total": 2.8,
+   "p95": 5.21,
+   "nearest": {
+    "id": "get_well_soon",
+    "similarity": 0.845
+   },
+   "note": "Lotus with ripples; serene",
+   "status": "archive",
+   "rank": 113,
+   "reason": "below the cut"
+  },
+  {
+   "index": 77,
+   "id": "recharge",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.7,
+   "p95": 4.23,
+   "nearest": {
+    "id": "get_well_soon",
+    "similarity": 0.823
+   },
+   "note": "Battery and ring; clean but literal",
+   "status": "archive",
+   "rank": 125,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 78,
+   "id": "sunset_glow",
+   "category": "mood",
+   "family": "Scene / horizon",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 2,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.35,
+   "p95": 5.19,
+   "nearest": {
+    "id": "cuddle_bear",
+    "similarity": 0.771
+   },
+   "note": "Sunset with layered bands and rays; rich",
+   "status": "archive",
+   "rank": 65,
+   "reason": "family cap (Scene / horizon, 4)"
+  },
+  {
+   "index": 79,
+   "id": "jellyfish",
+   "category": "nature",
+   "family": "Field rise",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 3.4,
+   "p95": 5.95,
+   "nearest": {
+    "id": "comet",
+    "similarity": 0.716
+   },
+   "note": "Glowing jellyfish rise with bubbles; atmospheric",
+   "status": "archive",
+   "rank": 63,
+   "reason": "family cap (Field rise, 4)"
+  },
+  {
+   "index": 80,
+   "id": "tropical_bloom",
+   "category": "nature",
+   "family": "Traverse",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 3,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.2,
+   "p95": 4.26,
+   "nearest": {
+    "id": "autumn_leaves",
+    "similarity": 0.713
+   },
+   "note": "Flowers falling; sparse",
+   "status": "archive",
+   "rank": 85,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 81,
+   "id": "spring_sprout",
+   "category": "nature",
+   "family": "Scene / horizon",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 3,
+    "potential": 4
+   },
+   "total": 4.05,
+   "p95": 6.41,
+   "nearest": {
+    "id": "victory",
+    "similarity": 0.484
+   },
+   "note": "Rain then sprouts bloom under light; a story",
+   "status": "release",
+   "rank": 19,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 82,
+   "id": "volcano",
+   "category": "nature",
+   "family": "Radial burst",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 2,
+    "potential": 4
+   },
+   "total": 3.35,
+   "p95": 8.88,
+   "nearest": {
+    "id": "campfire",
+    "similarity": 0.674
+   },
+   "note": "Eruption with smoke; dramatic",
+   "status": "archive",
+   "rank": 66,
+   "reason": "category cap (nature, 6)"
+  },
+  {
+   "index": 83,
+   "id": "portal",
+   "category": "magic",
+   "family": "Ring / vortex",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.1,
+   "p95": 5.25,
+   "nearest": {
+    "id": "ninja_vanish",
+    "similarity": 0.861
+   },
+   "note": "Neon hexagon portal; graphic and bold",
+   "status": "archive",
+   "rank": 91,
+   "reason": "category cap (magic, 6)"
+  },
+  {
+   "index": 84,
+   "id": "phoenix",
+   "category": "magic",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 5,
+    "originality": 2,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 3.55,
+   "p95": 5.78,
+   "nearest": {
+    "id": "fist_bump",
+    "similarity": 0.822
+   },
+   "note": "Spark rises and opens into fiery wings; the strongest transformation",
+   "status": "release",
+   "rank": 8,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 85,
+   "id": "time_warp",
+   "category": "magic",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 4.05,
+   "nearest": {
+    "id": "magic_mirror",
+    "similarity": 0.883
+   },
+   "note": "Hourglass with arcs; fine",
+   "status": "archive",
+   "rank": 133,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 86,
+   "id": "glitch_rain",
+   "category": "magic",
+   "family": "Full-screen texture",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 4,
+    "originality": 4,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.7,
+   "p95": 4.49,
+   "nearest": {
+    "id": "dragon_flight",
+    "similarity": 0.621
+   },
+   "note": "Digital rain with an invader; distinctive palette",
+   "status": "release",
+   "rank": 35,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget",
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 87,
+   "id": "fist_bump",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 1
+   },
+   "total": 2,
+   "p95": 5.31,
+   "nearest": {
+    "id": "cheers",
+    "similarity": 0.898
+   },
+   "note": "Near-duplicate of boom with a fist",
+   "status": "archive",
+   "rank": 174,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 88,
+   "id": "rocket_launch",
+   "category": "support",
+   "family": "Traverse",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 3.9,
+   "p95": 7.13,
+   "nearest": {
+    "id": "constellation",
+    "similarity": 0.481
+   },
+   "note": "Rocket climbs and bursts; clear arc",
+   "status": "release",
+   "rank": 25,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 89,
+   "id": "warm_bowl",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.7,
+   "p95": 5.4,
+   "nearest": {
+    "id": "housewarming",
+    "similarity": 0.872
+   },
+   "note": "Bowl with steam; small",
+   "status": "archive",
+   "rank": 126,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 90,
+   "id": "gold_star",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 5.05,
+   "nearest": {
+    "id": "cheers",
+    "similarity": 0.914
+   },
+   "note": "Star with confetti; template, R2 with cheers",
+   "status": "archive",
+   "rank": 169,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 91,
+   "id": "wedding_bells",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.8,
+   "p95": 4.91,
+   "nearest": {
+    "id": "full_moon",
+    "similarity": 0.74
+   },
+   "note": "Bells and petals; template",
+   "status": "archive",
+   "rank": 116,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 92,
+   "id": "ribbon_cut",
+   "category": "celebrate",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 3,
+   "p95": 3.91,
+   "nearest": {
+    "id": "love_letter",
+    "similarity": 0.821
+   },
+   "note": "Scissors and bow; template",
+   "status": "archive",
+   "rank": 99,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 93,
+   "id": "pizza_party",
+   "category": "celebrate",
+   "family": "Radial burst",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 2,
+    "originality": 5,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.45,
+   "p95": 4.22,
+   "nearest": {
+    "id": "champagne",
+    "similarity": 0.428
+   },
+   "note": "Pizza confetti; thin",
+   "status": "archive",
+   "rank": 61,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 94,
+   "id": "crown_royalty",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 3,
+    "potential": 2
+   },
+   "total": 2.35,
+   "p95": 5.87,
+   "nearest": {
+    "id": "love_lock",
+    "similarity": 0.82
+   },
+   "note": "Crown under rays; template",
+   "status": "archive",
+   "rank": 151,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 95,
+   "id": "love_lock",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 1
+   },
+   "total": 2.4,
+   "p95": 4.96,
+   "nearest": {
+    "id": "cheers",
+    "similarity": 0.88
+   },
+   "note": "Lock bursts into hearts; template",
+   "status": "archive",
+   "rank": 147,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 96,
+   "id": "cuddle_bear",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.3,
+   "p95": 4.75,
+   "nearest": {
+    "id": "cheers",
+    "similarity": 0.876
+   },
+   "note": "Bear and hearts; template",
+   "status": "archive",
+   "rank": 157,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 97,
+   "id": "starry_kiss",
+   "category": "love",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.7,
+   "p95": 5.39,
+   "nearest": {
+    "id": "crystal_aura",
+    "similarity": 0.396
+   },
+   "note": "Kiss trail; fine",
+   "status": "archive",
+   "rank": 39,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 98,
+   "id": "forever_infinity",
+   "category": "love",
+   "family": "Traced figure",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.6,
+   "p95": 4.9,
+   "nearest": {
+    "id": "love_letter",
+    "similarity": 0.748
+   },
+   "note": "Infinity traced in light; clean and elegant",
+   "status": "release",
+   "rank": 44,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 99,
+   "id": "drumroll",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 5,
+    "potential": 1
+   },
+   "total": 2.2,
+   "p95": 3.87,
+   "nearest": {
+    "id": "birthday_cake",
+    "similarity": 0.852
+   },
+   "note": "Drum and confetti; template",
+   "status": "archive",
+   "rank": 163,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 100,
+   "id": "level_up",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 1
+   },
+   "total": 2.4,
+   "p95": 4.36,
+   "nearest": {
+    "id": "zen_lotus",
+    "similarity": 0.814
+   },
+   "note": "Controller and chevrons; literal",
+   "status": "archive",
+   "rank": 148,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 101,
+   "id": "facepalm",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 5,
+    "potential": 1
+   },
+   "total": 2.2,
+   "p95": 1.53,
+   "nearest": {
+    "id": "gold_star",
+    "similarity": 0.843
+   },
+   "note": "Emoji with drops; thin",
+   "status": "archive",
+   "rank": 164,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 102,
+   "id": "duck_parade",
+   "category": "fun",
+   "family": "Traverse",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 5,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 3.5,
+   "p95": 2.15,
+   "nearest": {
+    "id": "make_it_rain",
+    "similarity": 0.529
+   },
+   "note": "Ducks and bubbles; cluttered",
+   "status": "archive",
+   "rank": 58,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 103,
+   "id": "brain_freeze",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 5,
+    "potential": 1
+   },
+   "total": 2.6,
+   "p95": 3.46,
+   "nearest": {
+    "id": "level_up",
+    "similarity": 0.75
+   },
+   "note": "Bolt and frost on emoji; fun",
+   "status": "archive",
+   "rank": 130,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 104,
+   "id": "spotlight",
+   "category": "mood",
+   "family": "Beam / stage",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 3,
+    "potential": 4
+   },
+   "total": 2.9,
+   "p95": 6.03,
+   "nearest": {
+    "id": "slow_dance",
+    "similarity": 0.763
+   },
+   "note": "Masks under spots; muted",
+   "status": "archive",
+   "rank": 107,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 105,
+   "id": "bubble_tea",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 2.35,
+   "p95": 2.72,
+   "nearest": {
+    "id": "chefs_kiss",
+    "similarity": 0.83
+   },
+   "note": "Cup with pearls; thin",
+   "status": "archive",
+   "rank": 153,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 106,
+   "id": "campfire",
+   "category": "mood",
+   "family": "Scene / horizon",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 4,
+    "originality": 2,
+    "performance": 3,
+    "potential": 4
+   },
+   "total": 3.3,
+   "p95": 5.88,
+   "nearest": {
+    "id": "rose_petals",
+    "similarity": 0.77
+   },
+   "note": "Fire with sparks and smoke; warm",
+   "status": "archive",
+   "rank": 72,
+   "reason": "family cap (Scene / horizon, 4)"
+  },
+  {
+   "index": 107,
+   "id": "solar_eclipse",
+   "category": "nature",
+   "family": "Scene / horizon",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 5,
+    "originality": 2,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.6,
+   "p95": 5.38,
+   "nearest": {
+    "id": "boom",
+    "similarity": 0.822
+   },
+   "note": "Corona flares around the disc; striking and simple",
+   "status": "release",
+   "rank": 7,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget",
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 108,
+   "id": "sakura_night",
+   "category": "nature",
+   "family": "Field fall",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.95,
+   "p95": 4.64,
+   "nearest": {
+    "id": "good_night",
+    "similarity": 0.805
+   },
+   "note": "Petals under a pink moon; pretty, sparse",
+   "status": "archive",
+   "rank": 104,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 109,
+   "id": "coral_reef",
+   "category": "nature",
+   "family": "Field rise",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 2,
+    "potential": 4
+   },
+   "total": 3.35,
+   "p95": 8.01,
+   "nearest": {
+    "id": "mic_drop",
+    "similarity": 0.665
+   },
+   "note": "Fish and bubbles in light shafts; lively",
+   "status": "archive",
+   "rank": 67,
+   "reason": "family cap (Field rise, 4)"
+  },
+  {
+   "index": 110,
+   "id": "alpine_gust",
+   "category": "nature",
+   "family": "Traverse",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 4.53,
+   "nearest": {
+    "id": "lightning",
+    "similarity": 0.901
+   },
+   "note": "Wind streaks with snow; lookalike of lightning in census",
+   "status": "archive",
+   "rank": 134,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 111,
+   "id": "dragon_flight",
+   "category": "magic",
+   "family": "Traverse",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 4,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.7,
+   "p95": 4.88,
+   "nearest": {
+    "id": "glitch_rain",
+    "similarity": 0.621
+   },
+   "note": "Dragon on a jade trail; striking",
+   "status": "archive",
+   "rank": 36,
+   "reason": "category cap (magic, 6)"
+  },
+  {
+   "index": 112,
+   "id": "prism_beam",
+   "category": "magic",
+   "family": "Beam / stage",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 5,
+    "originality": 2,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.75,
+   "p95": 5.28,
+   "nearest": {
+    "id": "ring_sparkle",
+    "similarity": 0.804
+   },
+   "note": "Beam splits into a spectrum through a gem; precise and original",
+   "status": "release",
+   "rank": 4,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 113,
+   "id": "spellbook",
+   "category": "magic",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.1,
+   "p95": 5.14,
+   "nearest": {
+    "id": "warm_bowl",
+    "similarity": 0.769
+   },
+   "note": "Book with a rising DNA-like helix; magical",
+   "status": "archive",
+   "rank": 92,
+   "reason": "category cap (magic, 6)"
+  },
+  {
+   "index": 114,
+   "id": "black_hole",
+   "category": "magic",
+   "family": "Ring / vortex",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 5,
+    "originality": 2,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.75,
+   "p95": 5.1,
+   "nearest": {
+    "id": "portal",
+    "similarity": 0.769
+   },
+   "note": "Accretion swirl around a dark core; the strongest field effect",
+   "status": "release",
+   "rank": 5,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 115,
+   "id": "shield_up",
+   "category": "support",
+   "family": "Ring / vortex",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.45,
+   "p95": 5.44,
+   "nearest": {
+    "id": "crystal_aura",
+    "similarity": 0.735
+   },
+   "note": "Hex shield dome assembles; crisp sci-fi",
+   "status": "release",
+   "rank": 59,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget",
+    "sensory design pass: thin sound/haptics or a single motion model"
+   ]
+  },
+  {
+   "index": 116,
+   "id": "housewarming",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.3,
+   "p95": 4.93,
+   "nearest": {
+    "id": "warm_bowl",
+    "similarity": 0.872
+   },
+   "note": "House with confetti; template",
+   "status": "archive",
+   "rank": 158,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 117,
+   "id": "first_place",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 5.35,
+   "nearest": {
+    "id": "gold_star",
+    "similarity": 0.811
+   },
+   "note": "Medal with sparkles; template",
+   "status": "archive",
+   "rank": 135,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 118,
+   "id": "new_journey",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 4.73,
+   "nearest": {
+    "id": "birthday_cake",
+    "similarity": 0.838
+   },
+   "note": "Compass with a comet; quiet",
+   "status": "archive",
+   "rank": 136,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 119,
+   "id": "blow_candles",
+   "category": "celebrate",
+   "family": "Scene / horizon",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 4.25,
+   "p95": 4.69,
+   "nearest": {
+    "id": "retirement",
+    "similarity": 0.497
+   },
+   "note": "Candles blown out to smoke; a story",
+   "status": "release",
+   "rank": 12,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 120,
+   "id": "baby_arrival",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.8,
+   "p95": 4.34,
+   "nearest": {
+    "id": "gold_star",
+    "similarity": 0.694
+   },
+   "note": "Bottle halo with pastel balloons; template",
+   "status": "archive",
+   "rank": 117,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 121,
+   "id": "paper_cranes",
+   "category": "love",
+   "family": "Field fall",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 5,
+    "performance": 4,
+    "potential": 5
+   },
+   "total": 3.6,
+   "p95": 4.38,
+   "nearest": {
+    "id": "sun_after_rain",
+    "similarity": 0.348
+   },
+   "note": "Sparse paper fall",
+   "status": "archive",
+   "rank": 48,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 122,
+   "id": "sun_after_rain",
+   "category": "mood",
+   "family": "Field fall",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 4,
+    "originality": 3,
+    "performance": 3,
+    "potential": 4
+   },
+   "total": 3.55,
+   "p95": 6.68,
+   "nearest": {
+    "id": "first_day",
+    "similarity": 0.702
+   },
+   "note": "Rain thins into a sunbeam; a story",
+   "status": "release",
+   "rank": 50,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 123,
+   "id": "morning_fog",
+   "category": "nature",
+   "family": "Beam / stage",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 2,
+    "potential": 4
+   },
+   "total": 3.45,
+   "p95": 10.47,
+   "nearest": {
+    "id": "celebration",
+    "similarity": 0.462
+   },
+   "note": "Fog then rays; soft, low contrast",
+   "status": "archive",
+   "rank": 60,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 124,
+   "id": "genie_lamp",
+   "category": "magic",
+   "family": "Centre-glyph halo",
+   "recipeTier": "B",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 1,
+    "potential": 4
+   },
+   "total": 3,
+   "p95": 11.56,
+   "nearest": {
+    "id": "banana_slip",
+    "similarity": 0.531
+   },
+   "note": "Lamp smoke and genie; heaviest frame cost",
+   "status": "archive",
+   "rank": 100,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 125,
+   "id": "lighthouse",
+   "category": "support",
+   "family": "Beam / stage",
+   "recipeTier": "C",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 2,
+    "potential": 4
+   },
+   "total": 3.85,
+   "p95": 10.6,
+   "nearest": {
+    "id": "waterfall",
+    "similarity": 0.41
+   },
+   "note": "Sweeping beam over water; atmospheric",
+   "status": "release",
+   "rank": 27,
+   "modernise": [
+    "GPU path required: over the 60 FPS budget on the measured device"
+   ]
+  },
+  {
+   "index": 126,
+   "id": "umbrella",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 4.36,
+   "nearest": {
+    "id": "in_the_zone",
+    "similarity": 0.754
+   },
+   "note": "Umbrella in rain; simple",
+   "status": "archive",
+   "rank": 137,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 127,
+   "id": "puzzle_piece",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.3,
+   "p95": 4.13,
+   "nearest": {
+    "id": "get_well_soon",
+    "similarity": 0.821
+   },
+   "note": "Pieces join; flat",
+   "status": "archive",
+   "rank": 159,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 128,
+   "id": "kite_festival",
+   "category": "celebrate",
+   "family": "Traverse",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 3,
+    "performance": 3,
+    "potential": 5
+   },
+   "total": 3.3,
+   "p95": 7.58,
+   "nearest": {
+    "id": "cherry_blossom",
+    "similarity": 0.739
+   },
+   "note": "Kites in cloud; cluttered",
+   "status": "archive",
+   "rank": 74,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 129,
+   "id": "promotion",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 5.06,
+   "nearest": {
+    "id": "thank_you",
+    "similarity": 0.85
+   },
+   "note": "Briefcase with a progress bar; template",
+   "status": "archive",
+   "rank": 170,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 130,
+   "id": "retirement",
+   "category": "celebrate",
+   "family": "Scene / horizon",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 3,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.8,
+   "p95": 4.94,
+   "nearest": {
+    "id": "sunset_glow",
+    "similarity": 0.737
+   },
+   "note": "Fishing scene; hard to read",
+   "status": "archive",
+   "rank": 118,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 131,
+   "id": "cheer_squad",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 5,
+    "potential": 3
+   },
+   "total": 2.5,
+   "p95": 3.85,
+   "nearest": {
+    "id": "golden_ticket",
+    "similarity": 0.77
+   },
+   "note": "Megaphone with confetti; template",
+   "status": "archive",
+   "rank": 144,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 132,
+   "id": "first_day",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 2,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.55,
+   "p95": 4.69,
+   "nearest": {
+    "id": "sun_after_rain",
+    "similarity": 0.702
+   },
+   "note": "Backpack with confetti; template",
+   "status": "archive",
+   "rank": 142,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 133,
+   "id": "golden_ticket",
+   "category": "celebrate",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 5,
+   "nearest": {
+    "id": "thank_you",
+    "similarity": 0.864
+   },
+   "note": "Ticket under rays; template",
+   "status": "archive",
+   "rank": 171,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 134,
+   "id": "miss_you",
+   "category": "love",
+   "family": "Traverse",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.95,
+   "p95": 4.49,
+   "nearest": {
+    "id": "crystal_aura",
+    "similarity": 0.758
+   },
+   "note": "Bokeh lights and a pleading face; soft",
+   "status": "archive",
+   "rank": 105,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 135,
+   "id": "lovebirds",
+   "category": "love",
+   "family": "Traced figure",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 5
+   },
+   "total": 3.25,
+   "p95": 5.14,
+   "nearest": {
+    "id": "promotion",
+    "similarity": 0.791
+   },
+   "note": "Doves trace a heart; sweet",
+   "status": "archive",
+   "rank": 81,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 136,
+   "id": "love_potion",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 5.38,
+   "nearest": {
+    "id": "jar_of_hearts",
+    "similarity": 0.813
+   },
+   "note": "Potion with hearts; template",
+   "status": "archive",
+   "rank": 138,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 137,
+   "id": "love_song",
+   "category": "love",
+   "family": "Traced figure",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.7,
+   "p95": 4.77,
+   "nearest": {
+    "id": "retirement",
+    "similarity": 0.533
+   },
+   "note": "Violin with notes; template",
+   "status": "archive",
+   "rank": 40,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 138,
+   "id": "chocolate_box",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 4.94,
+   "nearest": {
+    "id": "jar_of_hearts",
+    "similarity": 0.791
+   },
+   "note": "Heart box with crumbs; template",
+   "status": "archive",
+   "rank": 172,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 139,
+   "id": "jar_of_hearts",
+   "category": "love",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 4.89,
+   "nearest": {
+    "id": "care_package",
+    "similarity": 0.828
+   },
+   "note": "Hearts fill a jar; nice idea, dim",
+   "status": "archive",
+   "rank": 139,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 140,
+   "id": "honey_drip",
+   "category": "love",
+   "family": "Field fall",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.55,
+   "p95": 4.32,
+   "nearest": {
+    "id": "sun_after_rain",
+    "similarity": 0.504
+   },
+   "note": "Honey drips; interesting, sparse",
+   "status": "archive",
+   "rank": 52,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 141,
+   "id": "plot_twist",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 2,
+    "performance": 4,
+    "potential": 1
+   },
+   "total": 2.65,
+   "p95": 4.88,
+   "nearest": {
+    "id": "birthday_cake",
+    "similarity": 0.712
+   },
+   "note": "Shock rings then a static frame",
+   "status": "archive",
+   "rank": 128,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 142,
+   "id": "paper_planes",
+   "category": "fun",
+   "family": "Traverse",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.85,
+   "p95": 4.5,
+   "nearest": {
+    "id": "first_day",
+    "similarity": 0.431
+   },
+   "note": "Planes loop; light",
+   "status": "archive",
+   "rank": 30,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 143,
+   "id": "dino_stomp",
+   "category": "fun",
+   "family": "Traverse",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 4,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 2.85,
+   "p95": 7.45,
+   "nearest": {
+    "id": "waterfall",
+    "similarity": 0.565
+   },
+   "note": "Dino walks; little effect",
+   "status": "archive",
+   "rank": 110,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 144,
+   "id": "bullseye",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 3,
+    "performance": 4,
+    "potential": 1
+   },
+   "total": 2.9,
+   "p95": 5.19,
+   "nearest": {
+    "id": "drumroll",
+    "similarity": 0.607
+   },
+   "note": "Dart and score; graphic",
+   "status": "archive",
+   "rank": 108,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 145,
+   "id": "peekaboo",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 5,
+    "potential": 2
+   },
+   "total": 2.35,
+   "p95": 3.85,
+   "nearest": {
+    "id": "flower_bouquet",
+    "similarity": 0.788
+   },
+   "note": "Monkey cover; thin",
+   "status": "archive",
+   "rank": 154,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 146,
+   "id": "banana_slip",
+   "category": "fun",
+   "family": "Traverse",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 3,
+    "performance": 4,
+    "potential": 5
+   },
+   "total": 3.1,
+   "p95": 4.59,
+   "nearest": {
+    "id": "study_buddy",
+    "similarity": 0.721
+   },
+   "note": "Banana sparkle; thin",
+   "status": "archive",
+   "rank": 96,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 147,
+   "id": "frog_hop",
+   "category": "fun",
+   "family": "Traverse",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 5,
+    "performance": 5,
+    "potential": 4
+   },
+   "total": 3.65,
+   "p95": 3.95,
+   "nearest": {
+    "id": "banana_slip",
+    "similarity": 0.4
+   },
+   "note": "Frogs in bokeh; sparse",
+   "status": "archive",
+   "rank": 42,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 148,
+   "id": "jackpot",
+   "category": "fun",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.3,
+   "p95": 4.55,
+   "nearest": {
+    "id": "magic_mirror",
+    "similarity": 0.856
+   },
+   "note": "Reels do not spin (Halo audit)",
+   "status": "archive",
+   "rank": 160,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 149,
+   "id": "rainy_window",
+   "category": "mood",
+   "family": "Field fall",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.85,
+   "p95": 4.34,
+   "nearest": {
+    "id": "mic_drop",
+    "similarity": 0.408
+   },
+   "note": "Rain on a window with bokeh; mood",
+   "status": "archive",
+   "rank": 31,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 150,
+   "id": "night_owl",
+   "category": "mood",
+   "family": "Scene / horizon",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 3.25,
+   "p95": 5.51,
+   "nearest": {
+    "id": "cherry_blossom",
+    "similarity": 0.621
+   },
+   "note": "Owl and eyes under moon; simple",
+   "status": "archive",
+   "rank": 82,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 151,
+   "id": "stormy",
+   "category": "mood",
+   "family": "Field fall",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 3,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 2.6,
+   "p95": 6.54,
+   "nearest": {
+    "id": "full_moon",
+    "similarity": 0.712
+   },
+   "note": "Possible disc artefact (Halo audit, unverified)",
+   "status": "archive",
+   "rank": 131,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 152,
+   "id": "daydream",
+   "category": "mood",
+   "family": "Field rise",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.6,
+   "p95": 4.24,
+   "nearest": {
+    "id": "celebration",
+    "similarity": 0.592
+   },
+   "note": "Thought cloud and bubbles",
+   "status": "archive",
+   "rank": 46,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 153,
+   "id": "in_the_zone",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.15,
+   "p95": 5.43,
+   "nearest": {
+    "id": "magic_mirror",
+    "similarity": 0.854
+   },
+   "note": "Brain in rings; no blur (Halo audit)",
+   "status": "archive",
+   "rank": 173,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 154,
+   "id": "slow_sunday",
+   "category": "mood",
+   "family": "Scene / horizon",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 3.5,
+   "p95": 6.33,
+   "nearest": {
+    "id": "boom",
+    "similarity": 0.447
+   },
+   "note": "Sofa and lamp light; quiet",
+   "status": "archive",
+   "rank": 55,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 155,
+   "id": "brew_calm",
+   "category": "mood",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.3,
+   "p95": 4.39,
+   "nearest": {
+    "id": "chocolate_box",
+    "similarity": 0.499
+   },
+   "note": "Teapot pour; small",
+   "status": "archive",
+   "rank": 75,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 156,
+   "id": "thunderstorm",
+   "category": "nature",
+   "family": "Field fall",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 4,
+    "performance": 2,
+    "potential": 3
+   },
+   "total": 2.65,
+   "p95": 9.41,
+   "nearest": {
+    "id": "snow",
+    "similarity": 0.564
+   },
+   "note": "Visible disc artefact in frame 3 (Halo audit, unverified on device)",
+   "status": "archive",
+   "rank": 129,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 157,
+   "id": "golden_fields",
+   "category": "nature",
+   "family": "Scene / horizon",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 4,
+    "originality": 5,
+    "performance": 3,
+    "potential": 4
+   },
+   "total": 4.05,
+   "p95": 5.77,
+   "nearest": {
+    "id": "fired_up",
+    "similarity": 0.472
+   },
+   "note": "Wheat sways in warm haze; painterly",
+   "status": "archive",
+   "rank": 20,
+   "reason": "family cap (Scene / horizon, 4)"
+  },
+  {
+   "index": 158,
+   "id": "glow_forest",
+   "category": "nature",
+   "family": "Field rise",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 4,
+    "originality": 4,
+    "performance": 4,
+    "potential": 5
+   },
+   "total": 4.15,
+   "p95": 4.86,
+   "nearest": {
+    "id": "waterfall",
+    "similarity": 0.634
+   },
+   "note": "Mushrooms and spores in teal light; atmospheric",
+   "status": "release",
+   "rank": 15,
+   "modernise": [
+    "GPU path for 120 FPS: over the ProMotion budget"
+   ]
+  },
+  {
+   "index": 159,
+   "id": "bee_buzz",
+   "category": "nature",
+   "family": "Traverse",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.7,
+   "p95": 4.5,
+   "nearest": {
+    "id": "flower_bouquet",
+    "similarity": 0.834
+   },
+   "note": "Bees with a path; fine",
+   "status": "archive",
+   "rank": 127,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 160,
+   "id": "whale_song",
+   "category": "nature",
+   "family": "Scene / horizon",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 3,
+    "performance": 3,
+    "potential": 4
+   },
+   "total": 3.15,
+   "p95": 5.77,
+   "nearest": {
+    "id": "jellyfish",
+    "similarity": 0.662
+   },
+   "note": "Whale with bubbles; calm",
+   "status": "archive",
+   "rank": 90,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 161,
+   "id": "desert_heat",
+   "category": "nature",
+   "family": "Scene / horizon",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 3.25,
+   "p95": 5.97,
+   "nearest": {
+    "id": "heart_rain",
+    "similarity": 0.588
+   },
+   "note": "Cactus in heat haze; flat",
+   "status": "archive",
+   "rank": 83,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 162,
+   "id": "waterfall",
+   "category": "nature",
+   "family": "Field fall",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 4,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 2.85,
+   "p95": 6.05,
+   "nearest": {
+    "id": "glow_forest",
+    "similarity": 0.634
+   },
+   "note": "Reads as rain (Halo audit)",
+   "status": "archive",
+   "rank": 111,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 163,
+   "id": "fairy_dust",
+   "category": "magic",
+   "family": "Traced figure",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 4,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.6,
+   "p95": 4.7,
+   "nearest": {
+    "id": "brain_freeze",
+    "similarity": 0.62
+   },
+   "note": "Fairy trail; faint",
+   "status": "archive",
+   "rank": 47,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 164,
+   "id": "constellation",
+   "category": "magic",
+   "family": "Traced figure",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 4,
+    "originality": 4,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.7,
+   "p95": 4.11,
+   "nearest": {
+    "id": "moon_phases",
+    "similarity": 0.625
+   },
+   "note": "Stars connect into a heart; elegant reveal",
+   "status": "archive",
+   "rank": 37,
+   "reason": "family cap (Traced figure, 4)"
+  },
+  {
+   "index": 165,
+   "id": "planet_rings",
+   "category": "magic",
+   "family": "Ring / vortex",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 4,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.1,
+   "p95": 5.37,
+   "nearest": {
+    "id": "full_moon",
+    "similarity": 0.835
+   },
+   "note": "Saturn with orbit rings; rich",
+   "status": "archive",
+   "rank": 93,
+   "reason": "category cap (magic, 6)"
+  },
+  {
+   "index": 166,
+   "id": "unicorn_dash",
+   "category": "magic",
+   "family": "Traverse",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 3.55,
+   "p95": 4.62,
+   "nearest": {
+    "id": "bubble_tea",
+    "similarity": 0.486
+   },
+   "note": "Unicorn on rainbow trail",
+   "status": "archive",
+   "rank": 53,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 167,
+   "id": "magic_mirror",
+   "category": "magic",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 5.13,
+   "nearest": {
+    "id": "birthday_cake",
+    "similarity": 0.886
+   },
+   "note": "Mirror with orbit; template",
+   "status": "archive",
+   "rank": 140,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 168,
+   "id": "levitation",
+   "category": "magic",
+   "family": "Field rise",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 5,
+    "performance": 4,
+    "potential": 4
+   },
+   "total": 3.45,
+   "p95": 4.7,
+   "nearest": {
+    "id": "glow_forest",
+    "similarity": 0.223
+   },
+   "note": "Feathers and bubbles; unclear",
+   "status": "archive",
+   "rank": 62,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 169,
+   "id": "moon_phases",
+   "category": "magic",
+   "family": "Traced figure",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 1,
+    "performance": 4,
+    "potential": 2
+   },
+   "total": 2.55,
+   "p95": 4.17,
+   "nearest": {
+    "id": "ninja_vanish",
+    "similarity": 0.832
+   },
+   "note": "Moon arcs through phases; clever, small",
+   "status": "archive",
+   "rank": 141,
+   "reason": "visual 3 < 4"
+  },
+  {
+   "index": 170,
+   "id": "proud_of_you",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 3,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 2.6,
+   "p95": 6.66,
+   "nearest": {
+    "id": "care_package",
+    "similarity": 0.613
+   },
+   "note": "Medal; template",
+   "status": "archive",
+   "rank": 132,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 171,
+   "id": "care_package",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.3,
+   "p95": 5.34,
+   "nearest": {
+    "id": "study_buddy",
+    "similarity": 0.856
+   },
+   "note": "Box with hearts; R2 with study_buddy",
+   "status": "archive",
+   "rank": 161,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 172,
+   "id": "finish_line",
+   "category": "support",
+   "family": "Traced figure",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 5,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 3.3,
+   "p95": 4.04,
+   "nearest": {
+    "id": "rainbow",
+    "similarity": 0.258
+   },
+   "note": "Flags and arcs; unclear",
+   "status": "archive",
+   "rank": 76,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 173,
+   "id": "study_buddy",
+   "category": "support",
+   "family": "Centre-glyph halo",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 2,
+    "originality": 1,
+    "performance": 4,
+    "potential": 3
+   },
+   "total": 2.3,
+   "p95": 4.56,
+   "nearest": {
+    "id": "care_package",
+    "similarity": 0.856
+   },
+   "note": "Books; template, R2 with care_package",
+   "status": "archive",
+   "rank": 162,
+   "reason": "visual 2 < 4"
+  },
+  {
+   "index": 174,
+   "id": "summit",
+   "category": "support",
+   "family": "Scene / horizon",
+   "recipeTier": "A (is recipe)",
+   "scores": {
+    "visual": 3,
+    "originality": 5,
+    "performance": 3,
+    "potential": 3
+   },
+   "total": 3.5,
+   "p95": 7.01,
+   "nearest": {
+    "id": "planet_rings",
+    "similarity": 0.411
+   },
+   "note": "Flag on a mountain with haze",
+   "status": "archive",
+   "rank": 56,
+   "reason": "visual 3 < 4"
+  }
+ ]
+}

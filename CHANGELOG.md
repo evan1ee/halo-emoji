@@ -15,6 +15,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `Package.swift` at the repository root: Swift package `HaloFX`, one library target, iOS 26 and macOS 26.
 - `spec/conformance/experience_core_v1.json`, moved from Halo.
 - CI workflow `ios`: macOS build and the moved tests on the iOS Simulator.
+- ADR-0025 quality first: a curated first-release catalogue of about 30 effects; the rest archived with identical plans;
+  redesigns ship under new ids. AGENTS rule 11 extended and rule 16 added.
+- Effect Quality Audit: evidence from Halo's diversity audit (`docs/audit/effects/evidence`), a visual review of all 175
+  measured effects, and a deterministic scorer and selector (`tools/spec-check/src/effect-audit.mjs`,
+  `bin/effect-audit.mjs`, checked by `npm run check`). 30 release candidates, 145 archived, 8 not yet measured.
+- EFFECT_ACCEPTANCE: visual, performance and functional acceptance tests for release effects.
 
 ### Added — Milestone 0 (foundation)
 

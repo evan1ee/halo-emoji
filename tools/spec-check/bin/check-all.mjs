@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Repository gate: registry, example recipes, required documents and relative Markdown links.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { ROOT, checkShareable, loadSpec, readJSON, validateRecipeText } from '../src/load.mjs';
@@ -75,6 +76,11 @@ for (const file of markdown) {
   }
 }
 ok(`${markdown.length} Markdown files, ${links} relative links checked`);
+
+// 5. The effect quality audit (ADR-0025) is reproducible: its committed results match the evidence.
+const auditRun = spawnSync(process.execPath, [resolve(ROOT, 'tools/spec-check/bin/effect-audit.mjs'), '--check'], { encoding: 'utf8' });
+if (auditRun.status === 0) ok(auditRun.stdout.trim());
+else fail(`effect audit: ${(auditRun.stdout + auditRun.stderr).trim()}`);
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

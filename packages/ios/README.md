@@ -34,7 +34,8 @@ packages/ios/
   Sources/
     HaloFXCore/       plan, stage, SplitMix, variation, modules, budget, recipe migrator + compiler
                       (platform-independent: portable Foundation only, builds on Linux; ADR-0015)
-    HaloFXLibrary/    presets: the 128 native effects (preserved) and recipes; instance EffectLibrary
+    HaloFXLibrary/    release presets (about 30 audited effects, ADR-0025); instance EffectLibrary
+    HaloFXArchive/    every other effect, frozen with identical plans, linked only to replay old content
     HaloFXVisual/     Canvas and Metal backends, passes, materials, shaders
     HaloFXAudio/      offline synthesis, AVAudioEngine playback
     HaloFXHaptics/    Core Haptics patterns

@@ -20,7 +20,7 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0011](ADR-0011-studio-in-halo-app.md) | Studio lives in the Halo app and previews through the runtime | Accepted |
 | [0012](ADR-0012-simulation-tiers.md) | Three simulation tiers: closed-form, baked, live | Accepted |
 | [0013](ADR-0013-custom-recipes-on-the-wire.md) | Custom recipes on the Matrix wire (32 KB inline) | Accepted |
-| [0014](ADR-0014-hybrid-native-and-recipe-effects.md) | Hybrid effects: native presets preserved, recipes introduced gradually | Accepted |
+| [0014](ADR-0014-hybrid-native-and-recipe-effects.md) | Hybrid effects: native presets preserved, recipes introduced gradually | Accepted (catalogue role superseded by 0025) |
 | [0015](ADR-0015-platform-independent-core.md) | Halo FX Core is platform-independent | Accepted |
 | [0016](ADR-0016-platform-minimums-and-performance-targets.md) | iOS/macOS 26 minimum; iPhone 13 reference; 60 FPS primary, 30 fallback, 120 optional | Accepted |
 | [0017](ADR-0017-ai-service-hosting-and-data.md) | AI service in Halo's backend; user-scoped tokens; no retention by default | Accepted |
@@ -31,5 +31,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0022](ADR-0022-recipe-integrity-hashes-and-blocklist.md) | Canonical content hashes, parent/root lineage hashes, hash blocklist; stated limits | Accepted |
 | [0023](ADR-0023-ed25519-attribution-signatures.md) | Ed25519 attribution signatures over a signed manifest | Accepted (design; implementation M5+) |
 | [0024](ADR-0024-identity-and-safety-operations.md) | Identity Service owns the Creator Directory; Trust & Safety owns the signed blocklist; refresh policy; anonymisation preferred on deletion | Accepted (deletion and retention pending policy) |
+| [0025](ADR-0025-curated-first-release-catalogue.md) | Quality first: about 30 audited effects in the first release, the rest archived with identical plans | Accepted (direction; effect list pending acceptance) |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

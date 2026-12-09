@@ -1,0 +1,706 @@
+{
+ "method": "Each effect's Dark contact sheet (4 frames at 15/35/60/85% of the show, seed 42, 390x844; Halo docs/effects/audit/evidence/dark_*.jpg at 7404580) was viewed once and scored 1-5 for visual quality: composition, legibility at chat size, colour, depth and craft. 5 exceptional, 4 strong, 3 competent, 2 weak, 1 broken.",
+ "reviewer": "AI reviewer (Claude), 2026-12-09. Observation, not measurement: four still frames cannot show motion, timing, sound or haptics, and Light Mode was not reviewed. Gate D (human A/B review) must confirm every release pick.",
+ "scores": {
+  "fireworks": {
+   "visual": 5,
+   "note": "Layered peonies, a heart shell and rising rockets; real depth and colour range"
+  },
+  "firecrackers": {
+   "visual": 3,
+   "note": "Busy but small-scale; reads as noise at chat size"
+  },
+  "celebration": {
+   "visual": 3,
+   "note": "Confetti band under soft glows; generic"
+  },
+  "balloons": {
+   "visual": 4,
+   "note": "Bright, legible, joyful rise with a clear arc"
+  },
+  "sparkles": {
+   "visual": 2,
+   "note": "Sparse; little happens"
+  },
+  "heart": {
+   "visual": 3,
+   "note": "Clean glowing heart, then a scatter; template"
+  },
+  "heart_rain": {
+   "visual": 3,
+   "note": "Pleasant fall, low distinctiveness"
+  },
+  "hug": {
+   "visual": 4,
+   "note": "Two arcs interlace around a warm core; elegant"
+  },
+  "star_shower": {
+   "visual": 4,
+   "note": "Long streaks on a deep blue field; calm and cinematic"
+  },
+  "cherry_blossom": {
+   "visual": 3,
+   "note": "Thin petal drift; soft but sparse"
+  },
+  "snow": {
+   "visual": 3,
+   "note": "Competent, expected"
+  },
+  "champagne": {
+   "visual": 3,
+   "note": "Bottle and bubbles; small hero"
+  },
+  "golden_rain": {
+   "visual": 4,
+   "note": "Gold streaks through light shafts; rich"
+  },
+  "victory": {
+   "visual": 4,
+   "note": "Trophy under god-rays with confetti bursts; strong composition"
+  },
+  "heartbeat": {
+   "visual": 4,
+   "note": "ECG trace with a pulsing heart; clear idea, clean execution"
+  },
+  "rose_petals": {
+   "visual": 3,
+   "note": "Dense petal fall; dark and muddy"
+  },
+  "love_bubbles": {
+   "visual": 4,
+   "note": "Glassy bubbles with hearts inside; tactile"
+  },
+  "lol": {
+   "visual": 2,
+   "note": "Scattered emoji; little craft"
+  },
+  "boom": {
+   "visual": 4,
+   "note": "Comic-book starburst; punchy and graphic"
+  },
+  "slap": {
+   "visual": 2,
+   "note": "Emoji with a flash; thin"
+  },
+  "sunshine": {
+   "visual": 4,
+   "note": "Strong corner sunburst with dust"
+  },
+  "rain": {
+   "visual": 3,
+   "note": "Good rain with splash rings; muted"
+  },
+  "good_night": {
+   "visual": 3,
+   "note": "Moon and notes; gentle, simple"
+  },
+  "fired_up": {
+   "visual": 4,
+   "note": "Wall of flames rising; energetic"
+  },
+  "mind_blown": {
+   "visual": 4,
+   "note": "Neon shock rings around the emoji; vivid"
+  },
+  "autumn_leaves": {
+   "visual": 3,
+   "note": "Leaf fall in warm light; expected"
+  },
+  "butterflies": {
+   "visual": 3,
+   "note": "Colourful flock, flat motion"
+  },
+  "fireflies": {
+   "visual": 4,
+   "note": "Soft glowing points in a green dusk; atmospheric"
+  },
+  "lightning": {
+   "visual": 4,
+   "note": "Bolt with a ground splash; dramatic first beat, quiet after"
+  },
+  "aurora": {
+   "visual": 5,
+   "note": "Full-screen curtain of colour; the most distinctive surface effect"
+  },
+  "high_five": {
+   "visual": 2,
+   "note": "Small emoji and sparks"
+  },
+  "thank_you": {
+   "visual": 3,
+   "note": "Glowing hands, warm motes; template"
+  },
+  "you_got_this": {
+   "visual": 3,
+   "note": "Flex emoji with rays; template"
+  },
+  "birthday_cake": {
+   "visual": 3,
+   "note": "Cake with a flash; plain"
+  },
+  "sky_lanterns": {
+   "visual": 5,
+   "note": "Lanterns rise and recede in depth; beautiful and calm"
+  },
+  "red_envelopes": {
+   "visual": 4,
+   "note": "Envelopes and coins burst; culturally specific and rich"
+  },
+  "disco_ball": {
+   "visual": 5,
+   "note": "Mirror ball throwing coloured beams; full-scene and alive"
+  },
+  "flying_kisses": {
+   "visual": 3,
+   "note": "Lip prints drifting; fine"
+  },
+  "love_letter": {
+   "visual": 3,
+   "note": "Envelope bursts into hearts; template"
+  },
+  "ring_sparkle": {
+   "visual": 4,
+   "note": "Diamond ring with crisp star rays; premium feel"
+  },
+  "ghost_boo": {
+   "visual": 3,
+   "note": "Ghosts in bokeh; playful"
+  },
+  "popcorn_pop": {
+   "visual": 3,
+   "note": "Popcorn burst; cute"
+  },
+  "make_it_rain": {
+   "visual": 3,
+   "note": "Banknotes shower; cluttered"
+  },
+  "silly_honk": {
+   "visual": 2,
+   "note": "Clown and confetti; thin"
+  },
+  "freeze": {
+   "visual": 4,
+   "note": "Frost branches crawl across a blue field; distinctive growth"
+  },
+  "wind_gust": {
+   "visual": 2,
+   "note": "Streaks and leaves; hard to read"
+  },
+  "rainbow": {
+   "visual": 4,
+   "note": "Arc drawn in neon bands; clean"
+  },
+  "cozy_steam": {
+   "visual": 4,
+   "note": "Cup with curling steam; intimate"
+  },
+  "sleepy_zzz": {
+   "visual": 3,
+   "note": "Zs over clouds; template"
+  },
+  "steam_puff": {
+   "visual": 2,
+   "note": "Emoji with puffs; thin"
+  },
+  "ocean_wave": {
+   "visual": 4,
+   "note": "Layered translucent waves with bubbles; strong surface"
+  },
+  "dandelion_wishes": {
+   "visual": 3,
+   "note": "Seeds drifting; delicate but faint"
+  },
+  "lucky_clovers": {
+   "visual": 2,
+   "note": "Green confetti; generic"
+  },
+  "spooky_bats": {
+   "visual": 3,
+   "note": "Moon, bats, pumpkin; seasonal"
+  },
+  "holiday_lights": {
+   "visual": 4,
+   "note": "Strings of coloured bulbs with snow; warm and legible"
+  },
+  "crystal_aura": {
+   "visual": 4,
+   "note": "Crystal ball with orbiting rings; magical"
+  },
+  "magic_wand": {
+   "visual": 4,
+   "note": "Wand trail with a sparkle head; graceful path"
+  },
+  "ufo_beam": {
+   "visual": 4,
+   "note": "Tractor beam with rings; fun and well staged"
+  },
+  "comet": {
+   "visual": 3,
+   "note": "Single streak; brief"
+  },
+  "standing_ovation": {
+   "visual": 4,
+   "note": "Spotlights over clapping hands; staged"
+  },
+  "flower_bouquet": {
+   "visual": 3,
+   "note": "Bouquet bursts; template"
+  },
+  "get_well_soon": {
+   "visual": 2,
+   "note": "Bandage with hearts; thin"
+  },
+  "graduation_caps": {
+   "visual": 3,
+   "note": "Caps thrown with streamers; busy"
+  },
+  "cheers": {
+   "visual": 2,
+   "note": "Mugs and bubbles; near-duplicate of gold_star"
+  },
+  "pinata": {
+   "visual": 3,
+   "note": "Pinata bursts into candy; fun, cluttered"
+  },
+  "diwali_lamps": {
+   "visual": 4,
+   "note": "Arc of diyas in warm glow; specific and lovely"
+  },
+  "full_moon": {
+   "visual": 3,
+   "note": "Moon with clouds; simple"
+  },
+  "cupid_arrow": {
+   "visual": 3,
+   "note": "Arrow into a heart burst; template"
+  },
+  "blush": {
+   "visual": 2,
+   "note": "Smiley and hearts; template"
+  },
+  "red_thread": {
+   "visual": 4,
+   "note": "A red thread weaves around a heart; poetic"
+  },
+  "slow_dance": {
+   "visual": 4,
+   "note": "Dancers under coloured spots; atmospheric"
+  },
+  "mic_drop": {
+   "visual": 4,
+   "note": "Spotlight, drop and shock ring; good beat"
+  },
+  "chefs_kiss": {
+   "visual": 2,
+   "note": "Hand with petals; thin"
+  },
+  "ninja_vanish": {
+   "visual": 3,
+   "note": "Smoke-bomb vanish; good idea, grey"
+  },
+  "red_alert": {
+   "visual": 3,
+   "note": "Siren with rings; loud, flat"
+  },
+  "music_vibe": {
+   "visual": 3,
+   "note": "Notes and waves; busy"
+  },
+  "zen_lotus": {
+   "visual": 4,
+   "note": "Lotus with ripples; serene"
+  },
+  "recharge": {
+   "visual": 3,
+   "note": "Battery and ring; clean but literal"
+  },
+  "sunset_glow": {
+   "visual": 4,
+   "note": "Sunset with layered bands and rays; rich"
+  },
+  "jellyfish": {
+   "visual": 4,
+   "note": "Glowing jellyfish rise with bubbles; atmospheric"
+  },
+  "tropical_bloom": {
+   "visual": 3,
+   "note": "Flowers falling; sparse"
+  },
+  "spring_sprout": {
+   "visual": 4,
+   "note": "Rain then sprouts bloom under light; a story"
+  },
+  "volcano": {
+   "visual": 4,
+   "note": "Eruption with smoke; dramatic"
+  },
+  "portal": {
+   "visual": 4,
+   "note": "Neon hexagon portal; graphic and bold"
+  },
+  "phoenix": {
+   "visual": 5,
+   "note": "Spark rises and opens into fiery wings; the strongest transformation"
+  },
+  "time_warp": {
+   "visual": 3,
+   "note": "Hourglass with arcs; fine"
+  },
+  "glitch_rain": {
+   "visual": 4,
+   "note": "Digital rain with an invader; distinctive palette"
+  },
+  "fist_bump": {
+   "visual": 2,
+   "note": "Near-duplicate of boom with a fist"
+  },
+  "rocket_launch": {
+   "visual": 4,
+   "note": "Rocket climbs and bursts; clear arc"
+  },
+  "warm_bowl": {
+   "visual": 3,
+   "note": "Bowl with steam; small"
+  },
+  "gold_star": {
+   "visual": 2,
+   "note": "Star with confetti; template, R2 with cheers"
+  },
+  "wedding_bells": {
+   "visual": 3,
+   "note": "Bells and petals; template"
+  },
+  "ribbon_cut": {
+   "visual": 3,
+   "note": "Scissors and bow; template"
+  },
+  "pizza_party": {
+   "visual": 2,
+   "note": "Pizza confetti; thin"
+  },
+  "crown_royalty": {
+   "visual": 3,
+   "note": "Crown under rays; template"
+  },
+  "love_lock": {
+   "visual": 3,
+   "note": "Lock bursts into hearts; template"
+  },
+  "cuddle_bear": {
+   "visual": 2,
+   "note": "Bear and hearts; template"
+  },
+  "starry_kiss": {
+   "visual": 3,
+   "note": "Kiss trail; fine"
+  },
+  "forever_infinity": {
+   "visual": 4,
+   "note": "Infinity traced in light; clean and elegant"
+  },
+  "drumroll": {
+   "visual": 2,
+   "note": "Drum and confetti; template"
+  },
+  "level_up": {
+   "visual": 3,
+   "note": "Controller and chevrons; literal"
+  },
+  "facepalm": {
+   "visual": 2,
+   "note": "Emoji with drops; thin"
+  },
+  "duck_parade": {
+   "visual": 2,
+   "note": "Ducks and bubbles; cluttered"
+  },
+  "brain_freeze": {
+   "visual": 3,
+   "note": "Bolt and frost on emoji; fun"
+  },
+  "spotlight": {
+   "visual": 3,
+   "note": "Masks under spots; muted"
+  },
+  "bubble_tea": {
+   "visual": 2,
+   "note": "Cup with pearls; thin"
+  },
+  "campfire": {
+   "visual": 4,
+   "note": "Fire with sparks and smoke; warm"
+  },
+  "solar_eclipse": {
+   "visual": 5,
+   "note": "Corona flares around the disc; striking and simple"
+  },
+  "sakura_night": {
+   "visual": 3,
+   "note": "Petals under a pink moon; pretty, sparse"
+  },
+  "coral_reef": {
+   "visual": 4,
+   "note": "Fish and bubbles in light shafts; lively"
+  },
+  "alpine_gust": {
+   "visual": 3,
+   "note": "Wind streaks with snow; lookalike of lightning in census"
+  },
+  "dragon_flight": {
+   "visual": 4,
+   "note": "Dragon on a jade trail; striking"
+  },
+  "prism_beam": {
+   "visual": 5,
+   "note": "Beam splits into a spectrum through a gem; precise and original"
+  },
+  "spellbook": {
+   "visual": 4,
+   "note": "Book with a rising DNA-like helix; magical"
+  },
+  "black_hole": {
+   "visual": 5,
+   "note": "Accretion swirl around a dark core; the strongest field effect"
+  },
+  "shield_up": {
+   "visual": 4,
+   "note": "Hex shield dome assembles; crisp sci-fi"
+  },
+  "housewarming": {
+   "visual": 2,
+   "note": "House with confetti; template"
+  },
+  "first_place": {
+   "visual": 3,
+   "note": "Medal with sparkles; template"
+  },
+  "new_journey": {
+   "visual": 3,
+   "note": "Compass with a comet; quiet"
+  },
+  "blow_candles": {
+   "visual": 4,
+   "note": "Candles blown out to smoke; a story"
+  },
+  "baby_arrival": {
+   "visual": 3,
+   "note": "Bottle halo with pastel balloons; template"
+  },
+  "paper_cranes": {
+   "visual": 2,
+   "note": "Sparse paper fall"
+  },
+  "sun_after_rain": {
+   "visual": 4,
+   "note": "Rain thins into a sunbeam; a story"
+  },
+  "morning_fog": {
+   "visual": 3,
+   "note": "Fog then rays; soft, low contrast"
+  },
+  "genie_lamp": {
+   "visual": 3,
+   "note": "Lamp smoke and genie; heaviest frame cost"
+  },
+  "lighthouse": {
+   "visual": 4,
+   "note": "Sweeping beam over water; atmospheric"
+  },
+  "umbrella": {
+   "visual": 3,
+   "note": "Umbrella in rain; simple"
+  },
+  "puzzle_piece": {
+   "visual": 2,
+   "note": "Pieces join; flat"
+  },
+  "kite_festival": {
+   "visual": 3,
+   "note": "Kites in cloud; cluttered"
+  },
+  "promotion": {
+   "visual": 2,
+   "note": "Briefcase with a progress bar; template"
+  },
+  "retirement": {
+   "visual": 2,
+   "note": "Fishing scene; hard to read"
+  },
+  "cheer_squad": {
+   "visual": 2,
+   "note": "Megaphone with confetti; template"
+  },
+  "first_day": {
+   "visual": 2,
+   "note": "Backpack with confetti; template"
+  },
+  "golden_ticket": {
+   "visual": 2,
+   "note": "Ticket under rays; template"
+  },
+  "miss_you": {
+   "visual": 3,
+   "note": "Bokeh lights and a pleading face; soft"
+  },
+  "lovebirds": {
+   "visual": 3,
+   "note": "Doves trace a heart; sweet"
+  },
+  "love_potion": {
+   "visual": 3,
+   "note": "Potion with hearts; template"
+  },
+  "love_song": {
+   "visual": 3,
+   "note": "Violin with notes; template"
+  },
+  "chocolate_box": {
+   "visual": 2,
+   "note": "Heart box with crumbs; template"
+  },
+  "jar_of_hearts": {
+   "visual": 3,
+   "note": "Hearts fill a jar; nice idea, dim"
+  },
+  "honey_drip": {
+   "visual": 3,
+   "note": "Honey drips; interesting, sparse"
+  },
+  "plot_twist": {
+   "visual": 3,
+   "note": "Shock rings then a static frame"
+  },
+  "paper_planes": {
+   "visual": 3,
+   "note": "Planes loop; light"
+  },
+  "dino_stomp": {
+   "visual": 2,
+   "note": "Dino walks; little effect"
+  },
+  "bullseye": {
+   "visual": 3,
+   "note": "Dart and score; graphic"
+  },
+  "peekaboo": {
+   "visual": 2,
+   "note": "Monkey cover; thin"
+  },
+  "banana_slip": {
+   "visual": 2,
+   "note": "Banana sparkle; thin"
+  },
+  "frog_hop": {
+   "visual": 2,
+   "note": "Frogs in bokeh; sparse"
+  },
+  "jackpot": {
+   "visual": 2,
+   "note": "Reels do not spin (Halo audit)"
+  },
+  "rainy_window": {
+   "visual": 3,
+   "note": "Rain on a window with bokeh; mood"
+  },
+  "night_owl": {
+   "visual": 3,
+   "note": "Owl and eyes under moon; simple"
+  },
+  "stormy": {
+   "visual": 2,
+   "note": "Possible disc artefact (Halo audit, unverified)"
+  },
+  "daydream": {
+   "visual": 3,
+   "note": "Thought cloud and bubbles"
+  },
+  "in_the_zone": {
+   "visual": 2,
+   "note": "Brain in rings; no blur (Halo audit)"
+  },
+  "slow_sunday": {
+   "visual": 3,
+   "note": "Sofa and lamp light; quiet"
+  },
+  "brew_calm": {
+   "visual": 3,
+   "note": "Teapot pour; small"
+  },
+  "thunderstorm": {
+   "visual": 2,
+   "note": "Visible disc artefact in frame 3 (Halo audit, unverified on device)"
+  },
+  "golden_fields": {
+   "visual": 4,
+   "note": "Wheat sways in warm haze; painterly"
+  },
+  "glow_forest": {
+   "visual": 4,
+   "note": "Mushrooms and spores in teal light; atmospheric"
+  },
+  "bee_buzz": {
+   "visual": 3,
+   "note": "Bees with a path; fine"
+  },
+  "whale_song": {
+   "visual": 3,
+   "note": "Whale with bubbles; calm"
+  },
+  "desert_heat": {
+   "visual": 3,
+   "note": "Cactus in heat haze; flat"
+  },
+  "waterfall": {
+   "visual": 2,
+   "note": "Reads as rain (Halo audit)"
+  },
+  "fairy_dust": {
+   "visual": 3,
+   "note": "Fairy trail; faint"
+  },
+  "constellation": {
+   "visual": 4,
+   "note": "Stars connect into a heart; elegant reveal"
+  },
+  "planet_rings": {
+   "visual": 4,
+   "note": "Saturn with orbit rings; rich"
+  },
+  "unicorn_dash": {
+   "visual": 3,
+   "note": "Unicorn on rainbow trail"
+  },
+  "magic_mirror": {
+   "visual": 3,
+   "note": "Mirror with orbit; template"
+  },
+  "levitation": {
+   "visual": 2,
+   "note": "Feathers and bubbles; unclear"
+  },
+  "moon_phases": {
+   "visual": 3,
+   "note": "Moon arcs through phases; clever, small"
+  },
+  "proud_of_you": {
+   "visual": 2,
+   "note": "Medal; template"
+  },
+  "care_package": {
+   "visual": 2,
+   "note": "Box with hearts; R2 with study_buddy"
+  },
+  "finish_line": {
+   "visual": 2,
+   "note": "Flags and arcs; unclear"
+  },
+  "study_buddy": {
+   "visual": 2,
+   "note": "Books; template, R2 with care_package"
+  },
+  "summit": {
+   "visual": 3,
+   "note": "Flag on a mountain with haze"
+  }
+ }
+}
