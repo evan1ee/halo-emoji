@@ -38,4 +38,5 @@ Branch from the tag, fix, tag a patch. Never move or delete a published tag.
 
 ## Status
 
-**Specified.** No releases yet; M0 ends without a tag. The first tag is `0.1.0` at the M1 gate.
+**Implemented for Swift.** `0.1.0` is the first tag (2026-12-09), on a commit whose `ios` and `spec` workflows
+passed; Halo pins it exactly. npm publishing is specified; there are no web packages yet.

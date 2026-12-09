@@ -6,7 +6,14 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
-### Added — Milestone 1 (in progress)
+## [0.1.0] - 2026-12-09
+
+The first tag: the Swift package `HaloFX` that Halo pins (migration step 8). The library holds every effect extracted
+from Halo plus the 30 recipes of the v1.0 catalogue; the release split into `HaloFXLibrary` and the other products
+(R1, M1 item 2) has not happened yet, so the API is the extracted engine plus `EffectCuePlayer`. Before 1.0 a minor
+version may break it. No web packages yet, so no `web-v0.1.0`.
+
+### Added — Milestone 1
 
 - `EffectCuePlayer` and `EffectCue` (`packages/ios/Sources/HaloFX/Engine/EffectCuePlayer.swift`): public, plays a timed
   list of the engine's voices, named as in recipes, through its audio and haptics without a show. Halo's Lucky Wheel

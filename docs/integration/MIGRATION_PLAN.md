@@ -68,9 +68,10 @@ flowchart TB
   G --> H["8 Gate passes → tag 0.1.0<br/>Halo pins the tag, deletes Components/Effects"]
 ```
 
-Status (M1): steps 2–4 are done; the workflow for the step 4 gate is [`.github/workflows/ios.yml`](../../.github/workflows/ios.yml). Step 7 is
-implemented on Halo branch `feat/halo-fx-link` (`ios/Packages/HaloApple/Package.swift`, path `../../../../halo-fx`, a
-sibling checkout; not yet merged in Halo). Step 1 is open (it lands in Halo); step 8 follows.
+Status (M1): steps 2–4 are done; the workflow for the step 4 gate is [`.github/workflows/ios.yml`](../../.github/workflows/ios.yml). Steps 7
+and 8 are implemented on Halo branch `feat/halo-fx-link` (not yet merged in Halo): Halo's `Components/Effects` is
+deleted and `ios/Packages/HaloApple/Package.swift` pins `halo-fx` `exact: "0.1.0"`. Step 1 is moot once that branch
+merges, as the engine no longer exists in Halo.
 
 Commands for step 2 as run (in a scratch clone, never in the working Halo checkout). Compared with the first draft they
 also keep `EffectPlayer.swift` from its earlier path (`Components/EffectPlayer.swift`, so its first commits survive) and
