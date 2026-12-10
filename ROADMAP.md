@@ -155,7 +155,10 @@ GPU errors, stalls, or 20 frames in a row over the 8 ms GPU budget; the macOS su
 (`HaloFXProfiler`, `tools/device-harness`). Measured (a record since ADR-0028): an Apple M2 Mac (9 of 20 effects pass the
 strict per-effect criterion) and an iPhone 16 (12 of 20; only `tornado_chaos` is over the GPU budget, and it falls back
 at run time). Fallback verified on-screen on the iPhone 16 (`tornado_chaos` and `waterfall` fall back; three
-heavy effects keep Metal at about 60 FPS). Open (external): the iPhone 13 reference run.
+heavy effects keep Metal at about 60 FPS, measured through the probe). Corrected 2026-12-10: until then the player itself
+never drew the Metal layers (ADR-0028 correction); it does now for shows without colour or distortion passes, and the
+ADR-0020 quality governor is built and stepped down on the iPhone 16 (`waterfall`, L1). Open (external): the iPhone 13
+reference run.
 The WebGPU part waits for M3.
 
 ## M7 — Simulation expansion and 3D
