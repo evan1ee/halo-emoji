@@ -1,7 +1,9 @@
 # ADR-0020: Adaptive frame rate and quality
 
-- **Status:** Accepted. Refines point 4 of [ADR-0016](ADR-0016-platform-minimums-and-performance-targets.md).
-  Thresholds are initial values, tuned by physical-device testing (M2).
+- **Status:** Accepted; implemented on iOS/macOS (2026-12-10, `packages/ios/Sources/HaloFXRuntime/EffectQualityGovernor.swift`),
+  except Canvas resolution and L2's simpler simulation. Refines point 4 of
+  [ADR-0016](ADR-0016-platform-minimums-and-performance-targets.md). Thresholds are initial values, tuned by
+  physical-device testing (M2).
 - **Date:** 2026-12-09
 
 ## Context

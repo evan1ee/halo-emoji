@@ -22,9 +22,13 @@ public struct HaloFXConfiguration: Sendable, Equatable {
     }
 
     public var renderer: Renderer
+    /// Opt in to 120 FPS on ProMotion displays (ADR-0016): the quality governor's top rung (ADR-0020). The app's Info.plist
+    /// must also allow it (`CADisableMinimumFrameDurationOnPhone`). Off: shows run at 60 FPS at most.
+    public var highFrameRate: Bool
 
-    public init(renderer: Renderer = .automatic) {
+    public init(renderer: Renderer = .automatic, highFrameRate: Bool = false) {
         self.renderer = renderer
+        self.highFrameRate = highFrameRate
     }
 
     public static let `default` = HaloFXConfiguration()

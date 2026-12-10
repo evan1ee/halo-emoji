@@ -154,6 +154,7 @@ public final class HaloFXSurface {
         let loops: Bool
         let library: EffectLibrary
         let configuration: HaloFXConfiguration
+        let governor: HaloFXQualityGovernor
         /// Bumped on each loop so the player restarts.
         var round = 0
         var id: UUID { handle.id }
@@ -201,7 +202,7 @@ public struct HaloFXSurfaceView: View {
             ForEach(surface.plays) { play in
                 EffectPlayer(effect: play.handle.effect, seed: play.handle.seed, intensity: play.intensity, message: play.message,
                              preferences: play.preferences, interactive: play.interactive, library: play.library,
-                             configuration: play.configuration) {
+                             configuration: play.configuration, governor: play.governor) {
                     surface.ended(play.handle)
                 }
                 .id("\(play.id)-\(play.round)")
@@ -218,11 +219,14 @@ public final class HaloFXEngine {
     public let configuration: HaloFXConfiguration
     /// The presets plus every recipe registered on this engine.
     public private(set) var library: EffectLibrary
+    /// This engine's quality governor (ADR-0020); its state spans every show the engine plays.
+    public let governor: HaloFXQualityGovernor
 
     /// `library` is what `play(_:)` looks ids up in: the release presets unless the app passes its own.
     public init(configuration: HaloFXConfiguration = .default, library: EffectLibrary = .standard) {
         self.configuration = configuration
         self.library = library
+        governor = HaloFXQualityGovernor(highFrameRate: configuration.highFrameRate)
     }
 
     /// Plays a preset or registered recipe by id. An unknown id is refused (nothing plays).
@@ -340,7 +344,7 @@ public final class HaloFXEngine {
         surfaces.add(surface)
         surface.add(.init(handle: handle, intensity: options.intensity, message: options.message,
                           preferences: options.preferences, interactive: options.interactive, loops: loops,
-                          library: library, configuration: configuration))
+                          library: library, configuration: configuration, governor: governor))
         return handle
     }
 }

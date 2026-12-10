@@ -45,8 +45,8 @@ one it fits the GPU budget. Product direction (2026-12-10) is to make Metal the 
 - Canvas and Metal draw the same picture: the parity tests (`EffectMetalRendererTests`) compare them offscreen. A fallback
   mid-show changes the backend, not the picture; it is not pixel-identical, so a reader may see at most one subtle frame
   change.
-- The ADR-0020 quality governor is still specified, not built. When it is, budget overload under Metal falls back to
-  Canvas first, then the governor's ladder applies.
+- The ADR-0020 quality governor (built after this decision) measures the frame either way: a show over budget under
+  Metal falls back to Canvas within about a third of a second, before the governor's 2 s overload rule can step down.
 - The iPhone 13 (family 8) has no recorded run. Its behaviour rests on the runtime fallback, not on a measurement; the
   reference-device run remains part of the M2/R1 device validation.
 

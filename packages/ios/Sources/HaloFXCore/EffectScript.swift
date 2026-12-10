@@ -11,6 +11,14 @@ package struct EffectScript: Sendable {
     /// The small particles Low Power Mode thins (`density` below 1); the others always draw.
     package static let thinnedInLowPower: Set<Particle.Kind> = [.spark, .confetti, .smoke, .flake, .star, .drop, .bubble, .bokeh, .pixel]
 
+    /// Whether the particle at `index` of its layer survives thinning to `density` (0…1): thinnable kinds keep a fixed,
+    /// index-hashed share, everything else always stays. Low Power Mode applies it when the script is built; the quality
+    /// governor (ADR-0020) applies the same hash at render time, so both thin the same particles.
+    package static func keeps(_ kind: Particle.Kind, index: Int, density: Double) -> Bool {
+        guard density < 1, thinnedInLowPower.contains(kind) else { return true }
+        return Double((UInt64(index) &* 0x9E37_79B9_7F4A_7C15) >> 54) / 1024 < density
+    }
+
     /// One drawn thing. Its motion is closed-form (gravity plus air drag), so a frame costs a few multiplications per particle.
     package struct Particle: Sendable {
         package enum Kind: Sendable, CaseIterable {
@@ -686,8 +694,7 @@ package struct EffectScript: Sendable {
                 var index = 0
                 particles.removeAll { particle in
                     defer { index += 1 }
-                    guard Self.thinnedInLowPower.contains(particle.kind) else { return false }
-                    return Double((UInt64(index) &* 0x9E37_79B9_7F4A_7C15) >> 54) / 1024 >= density
+                    return !Self.keeps(particle.kind, index: index, density: density)
                 }
             }
             thin(&back); thin(&light); thin(&front)

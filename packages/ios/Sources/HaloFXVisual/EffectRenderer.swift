@@ -24,8 +24,10 @@ package enum EffectRenderer {
     /// layer (`EffectFramePlan`, only for scripts where `EffectFramePlan.coversSoftLayers` holds).
     package enum Part: Sendable { case all, below, above }
 
+    /// `density` below 1 thins the thinnable particles at render time (the quality governor, ADR-0020) with the Low Power
+    /// index hash; at 1 nothing is skipped.
     package static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext,
-                     size: CGSize, lightMode: Bool = false, part: Part = .all) {
+                     size: CGSize, lightMode: Bool = false, part: Part = .all, density: Double = 1) {
         let screen = Path(CGRect(origin: .zero, size: size))
         if part != .above { drawBelow(script, at: time, in: &context, size: size, lightMode: lightMode) }
         if part == .below { return }
@@ -37,16 +39,16 @@ package enum EffectRenderer {
             Self.organic(particle, index: index, at: time, variation: script.variation)
         }
         if part == .all {
-            for (index, particle) in script.back.enumerated() {
+            for (index, particle) in script.back.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
                 drawBack(organic(particle, index), at: time, in: scene, width: size.width, env: env)
             }
             var light = scene
             light.blendMode = .plusLighter
-            for (index, particle) in script.light.enumerated() {
+            for (index, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
                 drawLight(organic(particle, 10_000 + index), index: index, at: time, in: light, width: size.width, env: env)
             }
         }
-        drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, organic: organic)
+        drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, density: density, organic: organic)
     }
 
     /// The backdrop and screen flashes: under everything, never shaken.
@@ -57,10 +59,10 @@ package enum EffectRenderer {
 
     /// The front layer, vignettes and the message, shaken with the scene.
     private static func drawAbove(_ script: EffectScript, at time: TimeInterval, scene: inout GraphicsContext, size: CGSize,
-                                  screen: Path, env: FrameEnv,
+                                  screen: Path, env: FrameEnv, density: Double,
                                   organic: (EffectScript.Particle, Int) -> EffectScript.Particle) {
         let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
-        for (index, particle) in script.front.enumerated() {
+        for (index, particle) in script.front.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
             drawFront(organic(particle, 20_000 + index), glyphs: glyphs, at: time, in: scene, env: env)
         }
         for vignette in script.vignettes {

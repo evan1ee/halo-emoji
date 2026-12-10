@@ -25,6 +25,18 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Added — quality governor (ADR-0020, iOS and macOS)
+
+- `EffectQualityGovernor`: the ADR-0020 ladder (120 when opted in → 60 → L1 30 FPS, optional passes off, Metal ×0.75 →
+  L2 thinning ×0.7 → L3 Metal ×0.5, thinning ×0.5), 2 s sustained-overload steps, `serious` thermal to L2 at once, 10 s
+  recovery at show start only, relapse doubling to 60 s. A pure state machine with unit tests.
+- `HaloFXQualityGovernor` (the engine's, spanning shows; `HaloFXQualityGovernor.shared` for players without an engine) and
+  `EffectFrameMeter`; `EffectPlayer` feeds it and draws with its settings. `HaloFXConfiguration.highFrameRate` opts in to
+  120 FPS (off: at most 60).
+- Render-time thinning (`EffectScript.keeps`, the Low Power hash) in the Canvas renderer and the Metal frame plan; the
+  Metal surface's `renderScale`. At full quality the picture is unchanged (`RenderDigestTests`).
+- Not yet: Canvas resolution, L2's simpler simulation, and device tuning of the thresholds.
+
 ### Changed — engine debt (2026-12-10)
 
 - `EffectRenderer` (1,535 lines, one 455-line function) is split by layer into `EffectRenderer.swift` (frame and layer

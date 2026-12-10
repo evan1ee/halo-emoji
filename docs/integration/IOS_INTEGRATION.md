@@ -87,6 +87,10 @@ HaloFXView(effect: "fireworks", seed: seed, intensity: .normal, message: text,
 - **No global state.** `HaloFXEngine` is an instance (fixes D2); an app usually keeps one.
 - **The renderer is configuration.** `HaloFXConfiguration.renderer = .automatic | .canvas | .metal` replaces the
   launch argument (D5).
+- **Quality adapts at run time** ([ADR-0020](../decisions/ADR-0020-adaptive-frame-rate-and-quality.md)). Each
+  `HaloFXEngine` owns a `HaloFXQualityGovernor` whose state spans its shows; an `EffectPlayer` created on its own uses
+  `HaloFXQualityGovernor.shared` unless given one. `HaloFXConfiguration.highFrameRate` opts in to 120 FPS (the app's
+  Info.plist must allow it). `.automatic` renders with Metal where it covers the show ([ADR-0028](../decisions/ADR-0028-metal-soft-fill-on-by-default.md)).
 
 ## Status
 

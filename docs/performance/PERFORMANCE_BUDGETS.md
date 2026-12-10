@@ -89,8 +89,14 @@ flowchart LR
 - Run time: the quality governor ([ADR-0020](../decisions/ADR-0020-adaptive-frame-rate-and-quality.md)) watches rolling
   frame times. A p95 over budget for 2 s steps down (first to 30 FPS, then resolution, thinning and simulation
   reductions); `serious` thermal steps down at once; recovery needs 10 s of stable conditions and happens one level at
-  a time, at show start. The shapes, colours, timing, sound and haptics of an effect are never reduced. Today Halo
-  records rolling frame stats (`GPU/EffectFrameStats.swift`) in the Metal path only; the governor is **specified** (M2).
+  a time, at show start. The shapes, colours, timing, sound and haptics of an effect are never reduced. **Implemented
+  (iOS/macOS, 2026-12-10):** `HaloFXRuntime/EffectQualityGovernor.swift` (the state machine, `EffectQualityGovernorTests`)
+  and `HaloFXQualityGovernor.swift` (the engine's instance; `EffectPlayer` feeds it each frame's Canvas recording time plus
+  the Metal GPU time). Acted on: frame rate, optional passes, Metal resolution, render-time thinning (the Low Power hash,
+  so it drops exactly the particles Low Power would). Not acted on: Canvas resolution (SwiftUI's Canvas has no resolution
+  control) and L2's simpler simulation. Thresholds are untuned: on the iPhone 16 (2026-12-10, `-governor` in the device
+  harness) four forced-Metal shows of `tornado_chaos` stayed at L0, thermal nominal, no step taken, so no device run has
+  exercised a step yet.
 
 ## Status
 

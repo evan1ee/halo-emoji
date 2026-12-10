@@ -21,14 +21,17 @@ import AppKit
 package struct EffectMetalSurface: UIViewRepresentable {
     package let plan: EffectFramePlan
     package let fallsBackOverBudget: Bool
+    /// Resolution as a fraction of the screen's (the quality governor's `renderScale`).
+    package let renderScale: Double
     package let onStats: (@MainActor (EffectFrameStats) -> Void)?
     package let onDecline: @MainActor (EffectMetalHealth.Reason) -> Void
 
-    package init(plan: EffectFramePlan, fallsBackOverBudget: Bool = false,
+    package init(plan: EffectFramePlan, fallsBackOverBudget: Bool = false, renderScale: Double = 1,
                  onStats: (@MainActor (EffectFrameStats) -> Void)? = nil,
                  onDecline: @escaping @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }) {
         self.plan = plan
         self.fallsBackOverBudget = fallsBackOverBudget
+        self.renderScale = renderScale
         self.onStats = onStats
         self.onDecline = onDecline
     }
@@ -42,6 +45,7 @@ package struct EffectMetalSurface: UIViewRepresentable {
     package func updateUIView(_ view: EffectMetalSurfaceView, context: Context) {
         view.presenter.onDecline = onDecline
         view.presenter.onStats = onStats
+        view.presenter.renderScale = renderScale
         view.presenter.render(plan)
     }
 }
@@ -70,14 +74,17 @@ package final class EffectMetalSurfaceView: UIView {
 package struct EffectMetalSurface: NSViewRepresentable {
     package let plan: EffectFramePlan
     package let fallsBackOverBudget: Bool
+    /// Resolution as a fraction of the screen's (the quality governor's `renderScale`).
+    package let renderScale: Double
     package let onStats: (@MainActor (EffectFrameStats) -> Void)?
     package let onDecline: @MainActor (EffectMetalHealth.Reason) -> Void
 
-    package init(plan: EffectFramePlan, fallsBackOverBudget: Bool = false,
+    package init(plan: EffectFramePlan, fallsBackOverBudget: Bool = false, renderScale: Double = 1,
                  onStats: (@MainActor (EffectFrameStats) -> Void)? = nil,
                  onDecline: @escaping @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }) {
         self.plan = plan
         self.fallsBackOverBudget = fallsBackOverBudget
+        self.renderScale = renderScale
         self.onStats = onStats
         self.onDecline = onDecline
     }
@@ -91,6 +98,7 @@ package struct EffectMetalSurface: NSViewRepresentable {
     package func updateNSView(_ view: EffectMetalSurfaceView, context: Context) {
         view.presenter.onDecline = onDecline
         view.presenter.onStats = onStats
+        view.presenter.renderScale = renderScale
         view.presenter.render(plan)
     }
 }
@@ -157,8 +165,20 @@ package final class EffectMetalPresenter {
         layer.allowsNextDrawableTimeout = true
     }
 
+    /// The drawable's resolution as a fraction of the screen's; the layer scales it up to fill the view.
+    package var renderScale = 1.0 {
+        didSet { if renderScale != oldValue { applySize() } }
+    }
+    private var screenScale: CGFloat = 2
+
     package func resize(_ size: CGSize, scale: CGFloat) {
         self.size = size
+        screenScale = scale
+        applySize()
+    }
+
+    private func applySize() {
+        let scale = screenScale * min(max(renderScale, 0.25), 1)
         metalLayer?.contentsScale = scale
         metalLayer?.drawableSize = CGSize(width: size.width * scale, height: size.height * scale)
     }

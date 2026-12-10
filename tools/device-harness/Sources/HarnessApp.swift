@@ -8,12 +8,19 @@ import HaloFXArchive
 ///    `xcrun devicectl device process launch --console`) and saves it in Documents (skipped with `-probe-only`);
 /// 2. plays each of `probeEffects` on-screen through the real Metal surface under the default policy (ADR-0028), printing
 ///    one `HALO_METAL_FALLBACK {json}` line per show: whether it kept Metal or why it fell back to Canvas.
+/// With `-governor` it instead plays `governorEffect` `governorShows` times through `EffectPlayer`, forced onto Metal
+/// (`.metal`, no budget fallback), with its own quality governor (ADR-0020), printing `HALO_GOVERNOR {json}` after each show.
 @main
 struct HarnessApp: App {
     /// The iPhone 16 run's only over-budget effect first, then the heaviest effects that fit the budget.
     static let probeEffects = ["tornado_chaos", "rocket_launch", "firework_burst", "inferno_burst", "waterfall"]
 
+    static let governorEffect = "tornado_chaos"
+    static let governorShows = 4
+
     @State private var status = "Measuring… keep the screen on."
+    @State private var governor = HaloFXQualityGovernor()
+    @State private var governorShow: Int?
     @State private var probing: Int?
     @State private var results: [String] = []
 
@@ -29,6 +36,15 @@ struct HarnessApp: App {
                     .id(index)
                     .ignoresSafeArea()
                 }
+                if let show = governorShow, show < Self.governorShows {
+                    EffectPlayer(effect: Self.governorEffect, seed: UInt64(show + 1), preferences: EffectSensoryPreferences(sound: false, haptics: false),
+                                 library: .complete, configuration: HaloFXConfiguration(renderer: .metal), governor: governor) {
+                        reportGovernor(show)
+                        governorShow = show + 1
+                    }
+                    .id(show)
+                    .ignoresSafeArea()
+                }
                 Text(status).foregroundStyle(.white).padding()
             }
             .task { await run() }
@@ -37,6 +53,11 @@ struct HarnessApp: App {
 
     private func run() async {
         try? await Task.sleep(for: .seconds(2))  // let launch work settle before timing
+        if CommandLine.arguments.contains("-governor") {
+            status = "Governor run…"
+            governorShow = 0
+            return
+        }
         if !CommandLine.arguments.contains("-probe-only") {
             guard let data = HaloFXProfiler.metalTiming(library: .complete, release: .standard) else {
                 status = "No Metal device."
@@ -61,6 +82,20 @@ struct HarnessApp: App {
         if results.count == Self.probeEffects.count {
             status = "Done."
             print("HALO_METAL_FALLBACK_DONE")
+        }
+    }
+
+    private func reportGovernor(_ show: Int) {
+        let state = governor.state
+        let line: [String: Any] = ["show": show + 1, "effect": Self.governorEffect, "rung": "\(state.rung)",
+                                   "frameRate": state.settings.frameRate, "renderScale": state.settings.renderScale,
+                                   "density": state.settings.density, "stepsDown": state.stepsDown, "stepsUp": state.stepsUp,
+                                   "thermal": state.thermal]
+        let json = (try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        print("HALO_GOVERNOR " + json)
+        if show + 1 == Self.governorShows {
+            status = "Done."
+            print("HALO_GOVERNOR_DONE")
         }
     }
 }

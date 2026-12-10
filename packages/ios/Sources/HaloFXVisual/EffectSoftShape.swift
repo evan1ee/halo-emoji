@@ -361,11 +361,13 @@ package struct EffectFramePlan: Sendable {
     package static let lightKinds: Set<EffectScript.Particle.Kind> = [.spark, .comet, .flash, .bokeh, .stroke, .star]
 
     /// `lightMode` must match the Canvas renderer's: the backdrop and billow smoke take their look from the theme.
-    package static func build(_ script: EffectScript, at time: TimeInterval, size: CGSize, lightMode: Bool = false) -> Self {
+    /// `density` thins as `EffectRenderer.draw` does, so the two backends drop the same particles.
+    package static func build(_ script: EffectScript, at time: TimeInterval, size: CGSize, lightMode: Bool = false,
+                              density: Double = 1) -> Self {
         var plan = Self()
         plan.below = EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode)
         plan.offset = EffectRenderer.shakeOffset(script, at: time)
-        for (index, raw) in script.back.enumerated() {
+        for (index, raw) in script.back.enumerated() where EffectScript.keeps(raw.kind, index: index, density: density) {
             let particle = EffectRenderer.organic(raw, index: index, at: time, variation: script.variation)
             let age = time - particle.delay
             guard age >= 0, age <= particle.life else { continue }
@@ -381,7 +383,7 @@ package struct EffectFramePlan: Sendable {
             }
             plan.covered += 1
         }
-        for (index, raw) in script.light.enumerated() {
+        for (index, raw) in script.light.enumerated() where EffectScript.keeps(raw.kind, index: index, density: density) {
             let particle = EffectRenderer.organic(raw, index: 10_000 + index, at: time, variation: script.variation)
             let age = time - particle.delay
             guard age >= 0, age <= particle.life else { continue }
@@ -409,7 +411,10 @@ package struct EffectFramePlan: Sendable {
                 plan.uncovered += 1
             }
         }
-        for particle in script.front where time >= particle.delay && time - particle.delay <= particle.life { plan.uncovered += 1 }
+        for (index, particle) in script.front.enumerated()
+        where time >= particle.delay && time - particle.delay <= particle.life && EffectScript.keeps(particle.kind, index: index, density: density) {
+            plan.uncovered += 1
+        }
         return plan
     }
 }

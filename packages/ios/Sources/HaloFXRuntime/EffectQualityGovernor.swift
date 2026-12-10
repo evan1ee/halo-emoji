@@ -1,0 +1,170 @@
+import Foundation
+import HaloFXVisual
+
+/// What a quality level asks of the renderers (ADR-0020). Render-time only: the plan never changes, so time, sound and
+/// haptics are untouched, and a frame stays `f(plan, t)`.
+public struct EffectQualitySettings: Sendable, Equatable {
+    /// Frames per second the show is drawn at.
+    public var frameRate: Int
+    /// Whether Light & Surface passes that are not the effect's identity (`EffectPass.identity`) run.
+    public var optionalPasses: Bool
+    /// Resolution of the Metal soft-fill layer, as a fraction of the screen's (Canvas draws at full resolution).
+    public var renderScale: Double
+    /// Share of thinnable particles (`EffectScript.thinnedInLowPower`) drawn, chosen by the Low Power index hash.
+    public var density: Double
+
+    public static let full = EffectQualitySettings(frameRate: 60, optionalPasses: true, renderScale: 1, density: 1)
+}
+
+/// The quality governor of ADR-0020 as a pure state machine over (frame work samples, thermal state, time), so it is
+/// tested without a device. The runtime feeds it each drawn frame's work time and the thermal state, tells it when a show
+/// starts and ends, and draws with `settings`.
+///
+/// - **Overload** is the rolling p95 of frame work over the current rung's budget (120 FPS: 4 ms, 60: 8 ms, 30: 16 ms)
+///   continuously for `overloadSeconds`; each one steps down one rung, mid-show if need be. Single slow frames never do.
+/// - **Ladder:** 120 (when opted in) → L0 at 60 → L1 (30 FPS, optional passes off, Metal at ×0.75) → L2 (thinnable
+///   particles ×0.7) → L3 (Metal at ×0.5, thinnable ×0.5). Never reduced: shapes, colours, timing, beats, text, sound,
+///   haptics, non-thinnable particles.
+/// - **Thermal:** `serious` puts the ladder at L2 at once. (`critical` plays no effects; that rule is the session's.)
+/// - **Recovery:** one rung up after `recoverySeconds` of stable conditions (while playing, p95 under 70 % of the higher
+///   rung's budget; thermal nominal or fair throughout), applied only when a show starts, so a show never visibly improves
+///   halfway. An overload within `relapseSeconds` of a recovery doubles the next recovery window, up to `maxRecoverySeconds`.
+///
+/// Not yet acted on: L2's "simpler non-essential simulation" (fewer field samples, coarser trails), which needs the
+/// simulation modules to expose a fidelity; the levels above say what is.
+public struct EffectQualityGovernor: Sendable, Equatable {
+    public enum Rung: Int, Sendable, Comparable, CaseIterable {
+        /// L0 at 120 FPS, only when the app opts in.
+        case high
+        case l0, l1, l2, l3
+
+        public static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+
+        /// Frame work budget in milliseconds at this rung's frame rate.
+        public var budget: Double {
+            switch self {
+            case .high: 4
+            case .l0: 8
+            case .l1, .l2, .l3: 16
+            }
+        }
+
+        public var settings: EffectQualitySettings {
+            switch self {
+            case .high: EffectQualitySettings(frameRate: 120, optionalPasses: true, renderScale: 1, density: 1)
+            case .l0: .full
+            case .l1: EffectQualitySettings(frameRate: 30, optionalPasses: false, renderScale: 0.75, density: 1)
+            case .l2: EffectQualitySettings(frameRate: 30, optionalPasses: false, renderScale: 0.75, density: 0.7)
+            case .l3: EffectQualitySettings(frameRate: 30, optionalPasses: false, renderScale: 0.5, density: 0.5)
+            }
+        }
+    }
+
+    public static let overloadSeconds = 2.0
+    public static let recoverySeconds = 10.0
+    public static let relapseSeconds = 30.0
+    public static let maxRecoverySeconds = 60.0
+    /// Recovery needs p95 under this share of the higher rung's budget.
+    public static let headroom = 0.7
+    /// Samples in the rolling window (half a second at 60 FPS).
+    public static let window = 30
+
+    /// The best rung this engine may reach: `.high` when the app opted in to 120 FPS.
+    public let top: Rung
+    public private(set) var rung: Rung
+    public private(set) var thermal = 0
+    /// Steps taken, for aggregate telemetry (ADR-0020): down and up.
+    public private(set) var stepsDown = 0
+    public private(set) var stepsUp = 0
+
+    private var stats = EffectFrameStats(capacity: Self.window)
+    private var overloadSince: Double?
+    private var stableSince: Double?
+    private var recoveryWindow = Self.recoverySeconds
+    private var lastRecovery: Double?
+
+    public init(highFrameRate: Bool = false) {
+        top = highFrameRate ? .high : .l0
+        rung = top
+    }
+
+    public var settings: EffectQualitySettings { rung.settings }
+
+    /// One drawn frame's work time (CPU encode and GPU where measured), at monotonic time `now` in seconds.
+    @discardableResult
+    public mutating func record(frameMilliseconds: Double, at now: Double) -> Bool {
+        guard frameMilliseconds.isFinite, frameMilliseconds >= 0 else { return false }
+        stats.record(frameMilliseconds)
+        guard stats.samples.count >= Self.window / 2, let p95 = stats.p95 else { return false }
+        if p95 > rung.budget {
+            stableSince = nil
+            let since = overloadSince ?? now
+            overloadSince = since
+            if now - since >= Self.overloadSeconds { return stepDown(at: now) }
+        } else {
+            overloadSince = nil
+            if let higher = Rung(rawValue: rung.rawValue - 1), higher >= top, p95 < higher.budget * Self.headroom, thermal <= 1 {
+                if stableSince == nil { stableSince = now }
+            } else if rung != top {
+                stableSince = nil
+            }
+        }
+        return false
+    }
+
+    /// The system thermal state (0 nominal … 3 critical). `serious` applies L2 at once.
+    @discardableResult
+    public mutating func thermal(_ state: Int, at now: Double) -> Bool {
+        thermal = state
+        guard state >= 2 else { return false }
+        stableSince = nil
+        guard rung < .l2 else { return false }
+        rung = .l2
+        stepsDown += 1
+        reset()
+        return true
+    }
+
+    /// A show starts: an earned recovery is applied now, never mid-show.
+    @discardableResult
+    public mutating func showStarted(at now: Double) -> Bool {
+        guard rung > top, thermal <= 1, overloadSince == nil else { return false }
+        guard let since = stableSince, now - since >= recoveryWindow else { return false }
+        rung = Rung(rawValue: rung.rawValue - 1) ?? top
+        stepsUp += 1
+        lastRecovery = now
+        stats.reset()
+        stableSince = rung > top ? now : nil
+        return true
+    }
+
+    /// A show ends: an overload still pending is dropped, and the idle time from here counts as stable (no overload
+    /// pending), if the thermal state allows.
+    public mutating func showEnded(at now: Double) {
+        overloadSince = nil
+        stats.reset()
+        if rung > top, thermal <= 1, stableSince == nil { stableSince = now }
+    }
+
+    private mutating func stepDown(at now: Double) -> Bool {
+        guard rung < .l3 else {
+            overloadSince = nil
+            return false
+        }
+        rung = Rung(rawValue: rung.rawValue + 1) ?? .l3
+        stepsDown += 1
+        if let lastRecovery, now - lastRecovery < Self.relapseSeconds {
+            recoveryWindow = min(recoveryWindow * 2, Self.maxRecoverySeconds)
+        } else {
+            recoveryWindow = Self.recoverySeconds
+        }
+        reset()
+        return true
+    }
+
+    private mutating func reset() {
+        overloadSince = nil
+        stableSince = nil
+        stats.reset()
+    }
+}

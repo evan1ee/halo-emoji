@@ -30,6 +30,7 @@ public struct EffectPlayer: View {
     private let interactive: Bool
     private let library: EffectLibrary
     private let configuration: HaloFXConfiguration
+    private let governor: HaloFXQualityGovernor?
     private let onFinished: () -> Void
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -41,6 +42,8 @@ public struct EffectPlayer: View {
     @State private var press: Press?
     /// Set when the Metal surface declines a show (GPU errors or a stall): the rest of the show draws on Canvas.
     @State private var metalDeclined = false
+    /// Each drawn frame's work, for the quality governor.
+    @State private var meter = EffectFrameMeter()
 
     /// A finger on an interactive experience: where and when it went down, and when the last drag response was made.
     private struct Press {
@@ -82,10 +85,12 @@ public struct EffectPlayer: View {
 
     /// The full form: the reader's sensory `preferences` (each modality independent; see `EffectSensoryPreferences`),
     /// `interactive` to let gestures reach an experience that defines interactions (otherwise touches pass through), the
-    /// `library` `effect` is looked up in, and the engine `configuration`.
+    /// `library` `effect` is looked up in, the engine `configuration`, and the quality `governor` whose state spans shows
+    /// (`HaloFXQualityGovernor.shared` when nil; `HaloFXEngine` passes its own).
     public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil,
                 preferences: EffectSensoryPreferences, interactive: Bool = false, library: EffectLibrary = .standard,
-                configuration: HaloFXConfiguration = .default, onFinished: @escaping () -> Void) {
+                configuration: HaloFXConfiguration = .default, governor: HaloFXQualityGovernor? = nil,
+                onFinished: @escaping () -> Void) {
         self.effect = effect
         self.seed = seed
         self.intensity = intensity
@@ -94,22 +99,30 @@ public struct EffectPlayer: View {
         self.interactive = interactive
         self.library = library
         self.configuration = configuration
+        self.governor = governor
         self.onFinished = onFinished
     }
 
+    private var quality: HaloFXQualityGovernor { governor ?? .shared }
+
     public var body: some View {
         let accepting = interactive && session.show.map { !$0.script.interactions.isEmpty } == true
+        let settings = quality.settings
         Color.clear
             .overlay {
                 if let show = session.show, let visual = session.visual {
-                    TimelineView(AnimationTimelineSchedule(paused: session.isPaused)) { _ in
+                    // The governor's frame rate (ADR-0020): a lower rate drops frames without shifting time, sound or haptics.
+                    TimelineView(AnimationTimelineSchedule(minimumInterval: settings.frameRate >= 120 ? nil : 1 / Double(settings.frameRate + 1),
+                                                           paused: session.isPaused)) { _ in
                         let showTime = session.clock.showTime()
+                        let _ = meter.take().map { quality.record(frameMilliseconds: $0) }
                         switch visual {
                         case .full:
                             // Script time: the show's clock through its timeline's remap (identity unless remapped).
                             let t = show.script.timeline.scriptTime(at: showTime)
-                            EffectPassLayer(passes: show.script.passes, time: t, size: show.size) {
-                                picture(show.script, at: t, showTime: showTime)
+                            EffectPassLayer(passes: show.script.passes.filter { $0.identity || settings.optionalPasses }, time: t,
+                                            size: show.size) {
+                                picture(show.script, at: t, showTime: showTime, settings: settings)
                             }
                         case .reduced:
                             Canvas(rendersAsynchronously: true) { context, size in
@@ -133,6 +146,9 @@ public struct EffectPlayer: View {
             }
             .task(id: stageSize) {
                 guard let stageSize else { return }
+                quality.thermal(ProcessInfo.processInfo.thermalState)
+                quality.showStarted()
+                defer { quality.showEnded() }
                 let completed = await session.run(effect: effect, seed: seed, intensity: intensity, message: message,
                                                   size: stageSize.cgSize, preferences: preferences,
                                                   system: .current(reduceMotion: reduceMotion), screenPasses: screenPasses,
@@ -146,6 +162,9 @@ public struct EffectPlayer: View {
             }
             .onChange(of: reduceMotion) { _, value in
                 session.update(preferences: preferences, system: .current(reduceMotion: value))
+            }
+            .onReceive(NotificationCenter.default.publisher(for: ProcessInfo.thermalStateDidChangeNotification)) { _ in
+                quality.thermal(ProcessInfo.processInfo.thermalState)
             }
             .onChange(of: scenePhase) { _, phase in
                 // Control Center or a system alert over the app: every modality holds on the shared clock.
@@ -161,41 +180,51 @@ public struct EffectPlayer: View {
     /// particle of this script, the Metal layer (backdrop, screen flashes, back and light layers) under a Canvas with the
     /// rest (same back-to-front order).
     @ViewBuilder
-    private func picture(_ script: EffectScript, at t: Double, showTime: Double) -> some View {
+    private func picture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings) -> some View {
         let light = colorScheme == .light
         let responses = session.responses
+        let density = settings.density, meter = meter
         #if canImport(Metal)
         if !metalDeclined,
            configuration.usesMetal(metalAvailable: EffectMetalRenderer.shared != nil,
                                    coversShow: EffectFramePlan.coversSoftLayers(of: script)) {
             ZStack {
                 GeometryReader { proxy in
-                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light),
-                                       fallsBackOverBudget: configuration.metalFallsBackOverBudget) { _ in
+                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light, density: density),
+                                       fallsBackOverBudget: configuration.metalFallsBackOverBudget,
+                                       renderScale: settings.renderScale,
+                                       onStats: { stats in stats.latest.map(meter.gpu) }) { _ in
                         metalDeclined = true
                     }
                 }
                 Canvas(rendersAsynchronously: true) { context, size in
-                    EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .above)
-                    for response in responses {
-                        EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: light)
+                    meter.measure {
+                        EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .above, density: density)
+                        for response in responses {
+                            EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: light,
+                                                density: density)
+                        }
                     }
                 }
             }
         } else {
-            canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses)
+            canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses, density: density)
         }
         #else
-        canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses)
+        canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses, density: density)
         #endif
     }
 
     private func canvasPicture(_ script: EffectScript, at t: Double, showTime: Double, lightMode: Bool,
-                               responses: [EffectInteraction.Response]) -> some View {
-        Canvas(rendersAsynchronously: true) { context, size in
-            EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: lightMode)
-            for response in responses {
-                EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: lightMode)
+                               responses: [EffectInteraction.Response], density: Double) -> some View {
+        let meter = meter
+        return Canvas(rendersAsynchronously: true) { context, size in
+            meter.measure {
+                EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: lightMode, density: density)
+                for response in responses {
+                    EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: lightMode,
+                                        density: density)
+                }
             }
         }
     }

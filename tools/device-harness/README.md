@@ -52,3 +52,9 @@ Record the lines in `docs/performance/evidence/metal_fallback.json`.
 
 The reference device for the 60 FPS budget is an iPhone 13 (GPU family 8); run it there too
 ([ADR-0016](../../docs/decisions/ADR-0016-platform-minimums-and-performance-targets.md)).
+
+## Quality governor run
+
+`-governor` plays `tornado_chaos` four times through `EffectPlayer` on Metal (no budget fallback) with its own
+`HaloFXQualityGovernor` (ADR-0020) and prints `HALO_GOVERNOR {json}` after each show (rung, frame rate, render scale,
+density, steps, thermal), then `HALO_GOVERNOR_DONE`. iPhone 16, 2026-12-10: L0 throughout, no steps.

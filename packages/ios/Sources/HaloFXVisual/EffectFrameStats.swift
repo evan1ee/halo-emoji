@@ -38,6 +38,9 @@ package struct EffectFrameStats: Sendable, Equatable {
         return sorted[min(max(rank, 0), sorted.count - 1)]
     }
 
+    /// The most recent sample.
+    package var latest: Double? { samples.isEmpty ? nil : samples[(next + capacity - 1) % capacity] }
+
     package var p50: Double? { percentile(0.5) }
     package var p95: Double? { percentile(0.95) }
 
