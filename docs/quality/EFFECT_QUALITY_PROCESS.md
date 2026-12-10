@@ -120,6 +120,32 @@ its two nearest neighbours, without being told its name. Each scores 1–5:
 **Pass:** both reviewers give every criterion ≥ 3 and a mean ≥ 4. An AI pre-review of the video may screen effects out
 before human review; it never accepts one.
 
+**The kit (implemented 2026-12-10).** Each round is run like this:
+
+1. Render the videos. `EffectReviewVideoTests` writes each effect as a 60 FPS H.264 video, 780×1688, Dark and Light,
+   with half a second of empty page before and after. Each video is named by an anonymous code (`HKS-16-dark.mp4`), and
+   the names are kept in a separate `key.json` that reviewers don't open. A new `HALO_REVIEW_SALT` gives new codes for
+   each round. Kits go under `review/`, which git ignores.
+
+   ```bash
+   TEST_RUNNER_HALO_REVIEW_DIR=$PWD/review/round-1 xcodebuild test-without-building -scheme HaloFX-Package -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:HaloFXTests/EffectReviewVideoTests
+   ```
+
+2. Give each reviewer a blank score sheet.
+
+   ```bash
+   node tools/spec-check/bin/review.mjs sheet review/round-1 reviewer-a
+   ```
+
+3. Score the round. The tool reads every `scores-*.csv` and applies the rule above. An effect is PASS, FAIL, or OPEN
+   while it has fewer than two complete sheets.
+
+   ```bash
+   node tools/spec-check/bin/review.mjs result review/round-1
+   ```
+
+Not yet in the kit: the two nearest neighbours shown beside each effect, chat-size framing, and sound.
+
 ### Stage 5: Device run
 
 EFFECT_ACCEPTANCE P1, P2 and F4 on the reference devices.
