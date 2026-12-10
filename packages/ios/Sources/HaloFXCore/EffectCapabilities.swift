@@ -235,12 +235,12 @@ package enum EffectCapabilities {
         for cue in EffectScript.Cue.Kind.allCases {
             let name = "\(cue)"
             add("audio.sound.\(name)", "sound", "Synthesised voice `\(name)` (no bundled audio).",
-                EffectRecipe.cueKinds[name] == nil ? "engine" : "recipe", [audio + "EffectAudioEngine.swift"])
+                EffectRecipe.cueKinds[name] == nil ? "engine" : "recipe", [audio + "EffectSynth.swift"])
         }
         for space in EffectScript.AcousticSpace.allCases {
             let name = "\(space)"
             add("audio.space.\(name)", "acoustic-space", "Room reverb `\(name)`.", EffectRecipe.spaces[name] == nil ? "engine" : "recipe",
-                [audio + "EffectAudioEngine.swift"])
+                [audio + "EffectSynth.swift"])
         }
         add("audio.tracks", "audio", summary("audio.tracks"), "recipe", [core + "EffectRecipe+Experience.swift"])
         for haptic in EffectScript.Haptic.Kind.allCases {

@@ -25,6 +25,13 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Changed — audio synthesis is portable
+
+- The synthesiser moved verbatim from `EffectAudioEngine` (iOS only) to `HaloFXAudio/EffectSynth.swift`, which uses no
+  audio framework: the sound tests (52 voices, every effect's mix, envelopes) now run on macOS as well as the iOS
+  simulator. (Linux CI builds only the portable Core, Library and Archive targets, so not there yet.)
+  `EffectAudioEngine` keeps playback and session policy. Registry evidence paths follow; no capability changed.
+
 ### Added — quality governor (ADR-0020, iOS and macOS)
 
 - `EffectQualityGovernor`: the ADR-0020 ladder (120 when opted in → 60 → L1 30 FPS, optional passes off, Metal ×0.75 →

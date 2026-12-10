@@ -12,7 +12,7 @@ How Halo FX keeps memory small and predictable inside a chat app.
    download or cache per effect.
 3. **Synthesised audio is bounded.** Each show's cues are synthesised off the main thread into one PCM buffer
    (44.1 kHz, at most 5 s of stereo, about 1.7 MB as Float32) that lives only as long as the show
-   (`EffectAudioEngine.render`). Nothing is cached between shows today.
+   (`EffectSynth.render`). Nothing is cached between shows today.
 4. **GPU resources are pooled and lazy.** The GPU context is created on first use; buffers and textures come from
    pools sized by the budget and are trimmed on memory warning or background.
 5. **Sessions end.** Every show ends within 5 s; the session releases its renderer state, audio player node and haptic

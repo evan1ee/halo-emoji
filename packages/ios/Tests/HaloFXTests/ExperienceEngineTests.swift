@@ -224,18 +224,16 @@ struct ExperienceEngineTests {
 
     // MARK: Audio shaping
 
-    #if os(iOS)
     @Test("a looped voice fills its span and an envelope starts and ends silent")
     func audioShape() {
         let voice = [Float](repeating: 1, count: 4410)  // 0.1 s
         let shape = EffectScript.Cue.Shape(attack: 0.05, release: 0.05, loopUntil: 1.0, crossfade: 0.01)
-        let out = EffectAudioEngine.shaped(voice, shape, from: 0.5)
-        #expect(out.count == Int(0.5 * EffectAudioEngine.sampleRate))
+        let out = EffectSynth.shaped(voice, shape, from: 0.5)
+        #expect(out.count == Int(0.5 * EffectSynth.sampleRate))
         #expect(out[0] == 0 && abs(out[out.count - 1]) < 0.01)
         let middle = out[out.count / 2]
         #expect(middle > 0.9 && middle < 1.1, "crossfaded repeats keep the level steady (\(middle))")
     }
-    #endif
 
     // MARK: Interaction
 
