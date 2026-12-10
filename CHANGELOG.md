@@ -6,6 +6,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added — Milestone 2
 
 - Schema 4 on iOS: `EffectRecipeReader` reads schema 1–4 recipes (size, JSON, version, structure, `requires`, semantics)

@@ -11,7 +11,7 @@ it wraps what exists today in Halo as `EffectPlayer` (a SwiftUI view), `EffectRe
 ```swift
 // Package.swift of the consuming app or package
 dependencies: [
-    .package(url: "https://github.com/evan1ee/halo-fx.git", from: "0.1.0") // plain SemVer tags (ADR-0009)
+    .package(url: "https://github.com/evan1ee/halo-fx.git", from: "0.2.0") // plain SemVer tags (ADR-0009)
 ],
 targets: [
     .target(name: "FeatureTimeline", dependencies: [
