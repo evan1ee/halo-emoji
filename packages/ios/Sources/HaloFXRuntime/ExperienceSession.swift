@@ -33,10 +33,7 @@ package final class ExperienceSession {
     private var preferences = EffectSensoryPreferences()
     private var system = ExperienceSystemState()
     private var responseCounts: [EffectInteraction.Gesture: Int] = [:]
-    #if os(iOS)
-    private var audio: EffectAudioEngine?
-    private var haptics: EffectHapticsEngine?
-    #endif
+    private let outputs = ExperienceOutputs()
 
     /// Lead between deciding to start and the shared start instant: enough for the audio output latency and the haptic
     /// engine to land their first event on the first frame.
@@ -78,20 +75,10 @@ package final class ExperienceSession {
         guard !Task.isCancelled else { phase = .cancelled; return false }
         // The recipe's own mix is known only now: resolve again with it (it can only lower).
         resolved = ExperiencePreferenceResolver.resolve(preferences, system: system, defaults: script.defaults)
-        #if os(iOS)
-        let audio = resolved.audio != nil ? await EffectAudioEngine(script: script, gain: resolved.audio?.gain ?? 1) : nil
-        let haptics = resolved.haptics.flatMap { EffectHapticsEngine(script: script, scale: $0.scale) }
-        guard !Task.isCancelled else {
-            audio?.stop()
-            haptics?.stop()
+        guard await outputs.prepare(script, gain: resolved.audio.map { $0.gain }, hapticScale: resolved.haptics?.scale) else {
             phase = .cancelled
             return false
         }
-        self.audio = audio
-        self.haptics = haptics
-        audio?.onStopped = { [weak self] in self?.audio = nil }
-        haptics?.onStopped = { [weak self] in self?.haptics = nil }
-        #endif
 
         let start = ExperienceClock.now() + Self.lead
         clock = ExperienceClock(origin: start)
@@ -99,10 +86,7 @@ package final class ExperienceSession {
         show = Show(script: script, size: size, poster: Self.still(script), posterTime: Self.posterTime(script))
         phase = .playing
         if case .full = visual { screenPasses?.publish(script, start: Date.now.addingTimeInterval(Self.lead)) }
-        #if os(iOS)
-        audio?.play(atHost: start)
-        haptics?.play(atHost: start)
-        #endif
+        outputs.play(atHost: start)
         onStart?()
 
         // Wait on show time, not wall time: a pause holds the end back by exactly as long as it lasted.
@@ -113,48 +97,23 @@ package final class ExperienceSession {
         }
         let cancelled = Task.isCancelled
         screenPasses?.clear()
-        release(cancelled: cancelled)
+        outputs.finish(cancelled: cancelled)
         phase = cancelled ? .cancelled : .finished
         return !cancelled
-    }
-
-    private func release(cancelled: Bool) {
-        #if os(iOS)
-        haptics?.stop()
-        haptics = nil
-        if let audio {
-            self.audio = nil
-            if cancelled {
-                audio.stop()
-            } else {
-                // Let the last echo ring out after the picture ends, even though the view is going away.
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(600))
-                    audio.stop()
-                }
-            }
-        }
-        #endif
     }
 
     /// Freezes every modality on the shared clock (the app went inactive: Control Center, a system alert).
     package func pause() {
         guard phase == .playing else { return }
         clock.pause()
-        #if os(iOS)
-        audio?.pause()
-        haptics?.pause()
-        #endif
+        outputs.pause()
         phase = .paused
     }
 
     package func resume() {
         guard phase == .paused else { return }
         clock.resume()
-        #if os(iOS)
-        audio?.resume()
-        haptics?.resume()
-        #endif
+        outputs.resume()
         phase = .playing
     }
 
@@ -168,18 +127,8 @@ package final class ExperienceSession {
         self.system = system
         guard phase == .playing || phase == .paused, let show else { return }
         let next = ExperiencePreferenceResolver.resolve(preferences, system: system, defaults: show.script.defaults)
-        #if os(iOS)
-        if next.audio == nil {
-            audio?.stop()
-            audio = nil
-        } else if let gain = next.audio?.gain {
-            audio?.setGain(gain)
-        }
-        if next.haptics == nil || (next.haptics?.scale ?? 0) < (resolved.haptics?.scale ?? 0) - 0.25 {
-            haptics?.stop()
-            haptics = nil
-        }
-        #endif
+        outputs.update(gain: next.audio.map { $0.gain },
+                       keepHaptics: next.haptics != nil && (next.haptics?.scale ?? 0) >= (resolved.haptics?.scale ?? 0) - 0.25)
         // Reduce Motion switched mid-show: the picture changes mode, sound and touch play on unchanged.
         switch (visual, next.visual) {
         case (.full, .reduced), (.reduced, .full): visual = next.visual
@@ -202,10 +151,7 @@ package final class ExperienceSession {
         let response = interaction.respond(at: point, strength: strength, start: clock.showTime(), index: responses.count,
                                            seed: show.script.seed, size: show.size, tier: show.script.tier)
         responses.append(response)
-        #if os(iOS)
-        if let cue = response.cue, let audio { Task { await audio.playLive(cue) } }
-        if let tap = response.haptic { haptics?.playLive(intensity: tap.intensity, sharpness: tap.sharpness) }
-        #endif
+        outputs.respond(cue: response.cue, tap: response.haptic.map { ($0.intensity, $0.sharpness) })
     }
 
     // MARK: Reduce Motion

@@ -2,8 +2,8 @@ import Foundation
 import HaloFXCore
 
 /// The show's sound synthesis (ADR-0005): pure arithmetic from cues to stereo samples, deterministic per cue variation,
-/// with no audio framework. `EffectAudioEngine` (iOS) plays what it renders; keeping it apart lets macOS build and test
-/// it too.
+/// with no audio framework. `EffectAudioEngine` (iOS) plays what it renders; keeping it apart lets every platform, Linux
+/// included, build and test it.
 package enum EffectSynth {
     package nonisolated static let sampleRate = 44_100.0
 
@@ -219,7 +219,8 @@ package enum EffectSynth {
             let rate = 0.6 + Double(noise.next() % 100) / 200
             let cut = Float(min(0.14, max(0.012, 0.03 * pitch)))
             return samples(2.6) { time, _ in
-                let breath = Float((0.55 + 0.45 * sin(2 * .pi * rate * time)) * min(1, time / 0.5) * min(1, (2.6 - time) / 0.6))
+                let swell: Double = (0.55 + 0.45 * sin(2 * .pi * rate * time)) * min(1, time / 0.5) * min(1, (2.6 - time) / 0.6)
+                let breath = Float(swell)
                 return lowPass(white(), cut) * breath * 1.4 * level
             }
         case .squeeze:
@@ -568,13 +569,15 @@ package enum EffectSynth {
             // Pitched celesta/harp/kalimba note (`pitch = 1.0` -> A4 440Hz) for bespoke melodic motifs.
             let freq = 440.0 * pitch
             return samples(1.05) { time, _ in
-                let attack = min(1, time / 0.003)
-                let env = exp(-time * 3.8)
-                let body = sin(2 * .pi * freq * time)
-                    + 0.36 * sin(2 * .pi * freq * 2.0 * time) * exp(-time * 5.5)
-                    + 0.14 * sin(2 * .pi * freq * 3.0 * time) * exp(-time * 9.0)
-                    + 0.06 * sin(2 * .pi * freq * 4.02 * time) * exp(-time * 14.0)
-                let pluck = time < 0.006 ? highPass(white()) * Float(1 - time / 0.006) * 0.12 : 0
+                let attack: Double = min(1, time / 0.003)
+                let env: Double = exp(-time * 3.8)
+                // Harmonics summed left to right, as one expression would (split for the Linux type checker).
+                let h1: Double = sin(2 * .pi * freq * time)
+                let h2: Double = 0.36 * sin(2 * .pi * freq * 2.0 * time) * exp(-time * 5.5)
+                let h3: Double = 0.14 * sin(2 * .pi * freq * 3.0 * time) * exp(-time * 9.0)
+                let h4: Double = 0.06 * sin(2 * .pi * freq * 4.02 * time) * exp(-time * 14.0)
+                let body = h1 + h2 + h3 + h4
+                let pluck: Float = time < 0.006 ? highPass(white()) * Float(1 - time / 0.006) * 0.12 : 0
                 return (Float(body * attack * env) * 0.24 + pluck) * level
             }
         case .padSwell:

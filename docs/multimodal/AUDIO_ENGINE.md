@@ -5,7 +5,7 @@
 The audio engine plays the plan's cues as sound that is synthesised, spatialised by pan, placed in a room, and started
 on the shared clock.
 
-## Architecture [implemented: `EffectSynth.swift` (synthesis, no audio framework), `EffectAudioEngine.swift` (iOS playback), `effectAudio.ts`]
+## Architecture [implemented: `EffectSynth.swift` (synthesis, portable, tested on Linux), `EffectAudioEngine.swift` (iOS playback), `effectAudio.ts`]
 
 ```mermaid
 flowchart LR

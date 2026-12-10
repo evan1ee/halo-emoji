@@ -2,7 +2,6 @@ import CoreGraphics
 import Foundation
 import Testing
 @testable import HaloFX
-@testable import HaloFXAudio
 @testable import HaloFXCore
 @testable import HaloFXArchive
 @testable import HaloFXHaptics
@@ -220,19 +219,6 @@ struct ExperienceEngineTests {
         #expect(zip(taps, taps.dropFirst()).allSatisfy { $1.intensity < $0.intensity })
         let presets = EffectRecipe.impactStyles
         #expect(presets["heavy"]?.kind == .thud && (presets["rigid"]?.sharpness ?? 0) > (presets["soft"]?.sharpness ?? 1))
-    }
-
-    // MARK: Audio shaping
-
-    @Test("a looped voice fills its span and an envelope starts and ends silent")
-    func audioShape() {
-        let voice = [Float](repeating: 1, count: 4410)  // 0.1 s
-        let shape = EffectScript.Cue.Shape(attack: 0.05, release: 0.05, loopUntil: 1.0, crossfade: 0.01)
-        let out = EffectSynth.shaped(voice, shape, from: 0.5)
-        #expect(out.count == Int(0.5 * EffectSynth.sampleRate))
-        #expect(out[0] == 0 && abs(out[out.count - 1]) < 0.01)
-        let middle = out[out.count / 2]
-        #expect(middle > 0.9 && middle < 1.1, "crossfaded repeats keep the level steady (\(middle))")
     }
 
     // MARK: Interaction

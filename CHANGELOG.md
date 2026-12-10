@@ -25,6 +25,13 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Changed — one owner for sound and touch
+
+- `ExperienceOutputs` (HaloFXRuntime) holds the Audio and Haptics engines behind one lifecycle (prepare, play, pause,
+  resume, update, respond, finish). `ExperienceSession` and `EffectCuePlayer` no longer have platform conditionals for
+  them; behaviour is unchanged, except that `EffectCuePlayer.play` now plays nothing when its task is cancelled during
+  preparation.
+
 ### Changed — core files split by concern
 
 - `EffectTextFormation` is three files: the formation builder, `+Sampler` (glyph sampling) and `+Profiles` (the
@@ -36,8 +43,10 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 ### Changed — audio synthesis is portable
 
 - The synthesiser moved verbatim from `EffectAudioEngine` (iOS only) to `HaloFXAudio/EffectSynth.swift`, which uses no
-  audio framework: the sound tests (52 voices, every effect's mix, envelopes) now run on macOS as well as the iOS
-  simulator. (Linux CI builds only the portable Core, Library and Archive targets, so not there yet.)
+  audio framework: the sound tests (52 voices, every effect's mix, envelopes) run on macOS, the iOS simulator and
+  Linux: `HaloFXAudio` is a portable target (its playback engine compiles on iOS only) and the tests live in
+  `HaloFXCoreTests/EffectSynthTests.swift`. Two expressions are split for Linux's type checker; the samples are
+  bit-identical (hashed over every voice and every effect's mix).
   `EffectAudioEngine` keeps playback and session policy. Registry evidence paths follow; no capability changed.
 
 ### Added — quality governor (ADR-0020, iOS and macOS)

@@ -54,7 +54,7 @@ flowchart BT
 | **HaloFXLibrary** | The release catalogue (R1 split): the 30 v1.0 recipes (`Resources/EffectRecipes.json`) as `EffectLibrary.standard` ([ADR-0027](../decisions/ADR-0027-official-v1-catalogue.md)) | Any engine |
 | **HaloFXArchive** | Archived effects, opt-in and in no default product: the 128 hand-written choreographies (`Library/**`) and 53 archived recipes (`Resources/ArchivedRecipes.json`); `EffectLibrary.complete` (everything, pre-split registry order) and `.archive`. No compatibility guarantee ([ADR-0026](../decisions/ADR-0026-archive-without-compatibility.md)) | Any engine |
 | **HaloFXVisual** | `EffectRenderer` (Canvas), `EffectAdvanced`, `CoreTextGlyphRasterizer`, `EffectPassLayer` + `EffectPasses.metal`, `EffectGPU`, `EffectMetalRenderer`, `EffectSoftShape`, `EffectFrameStats` | Audio, Haptics |
-| **HaloFXAudio** | `EffectSynth`: offline synthesis and spaces (no audio framework; tested on macOS and iOS); `EffectAudioEngine` (iOS): playback, live voice node, session policy | Visual, Haptics |
+| **HaloFXAudio** | `EffectSynth`: offline synthesis and spaces (no audio framework; builds and is tested on Linux too); `EffectAudioEngine` (iOS): playback, live voice node, session policy | Visual, Haptics |
 | **HaloFXHaptics** | `EffectHapticsEngine`, pattern building and timing | Visual, Audio |
 | **HaloFXRuntime** | Orchestrator (`ExperienceSession`, `ExperienceClock`, probes), `EffectInteraction` responses, preferences, configuration, the public `HaloFXEngine` API | UI views |
 | **HaloFXUI** | `HaloFXPlayer` (today's `EffectPlayer`), `HaloFXStage` overlay view | — |

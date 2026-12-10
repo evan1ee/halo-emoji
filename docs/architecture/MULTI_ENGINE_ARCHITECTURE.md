@@ -81,8 +81,10 @@ Rules that every module follows:
 ## Interfaces and dependencies
 
 Modules depend on the stage API (`HaloFXCore`). Engines depend on the plan type (`HaloFXCore`) and their platform
-framework. The orchestrator depends on engine protocols, not on concrete engines (refactor at M1: today
-`ExperienceSession` holds the concrete `EffectAudioEngine` and `EffectHapticsEngine`).
+framework. The orchestrator depends on engine protocols, not on concrete engines. Partly done (2026-12-10): `ExperienceSession`
+and `EffectCuePlayer` drive sound and touch through `HaloFXRuntime/ExperienceOutputs.swift`, the one type that holds the
+concrete `EffectAudioEngine` and `EffectHapticsEngine` and knows they exist on iOS only; engine protocols behind it are
+planned.
 
 ## Status
 

@@ -16,7 +16,8 @@ import PackageDescription
 let sources = "packages/ios/Sources"
 let tests = "packages/ios/Tests"
 
-/// Plan only: recipes, validation, compiler, execution plan, presets. Builds anywhere Swift and Foundation do.
+/// Plan and arithmetic: recipes, validation, compiler, execution plan, presets, sound synthesis (`EffectSynth`; the
+/// playback engine beside it is iOS only). Builds anywhere Swift and Foundation do.
 let portableTargets: [Target] = [
     // `Resources/recipe.schema.json` is the embedded copy of spec/recipe/v4/recipe.schema.json (`npm run check` keeps them equal).
     .target(name: "HaloFXCore", path: "\(sources)/HaloFXCore", resources: [.copy("Resources/recipe.schema.json")]),
@@ -33,11 +34,12 @@ let portableTargets: [Target] = [
         path: "\(sources)/HaloFXArchive",
         resources: [.process("Resources")]
     ),
+    .target(name: "HaloFXAudio", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXAudio"),
     // Golden-plan hashing and configurations, shared by both test targets.
     .target(name: "HaloFXTestSupport", dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXArchive"], path: "\(tests)/HaloFXTestSupport"),
     .testTarget(
         name: "HaloFXCoreTests",
-        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXArchive", "HaloFXTestSupport"],
+        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXArchive", "HaloFXAudio", "HaloFXTestSupport"],
         path: "\(tests)/HaloFXCoreTests"
     ),
 ]
@@ -45,7 +47,6 @@ let portableTargets: [Target] = [
 /// The platform engines and the app-facing modules (SwiftUI, Metal, AVFoundation, CoreHaptics, CoreText).
 let appleTargets: [Target] = [
     .target(name: "HaloFXVisual", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXVisual"),
-    .target(name: "HaloFXAudio", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXAudio"),
     .target(name: "HaloFXHaptics", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXHaptics"),
     .target(
         name: "HaloFXRuntime",
