@@ -3,117 +3,162 @@ import HaloFXCore
 import HaloFXHaptics
 import HaloFXLibrary
 
-/// The sound and touch of one show: the Audio and Haptics engines behind one lifecycle (prepare → play ⇄ pause → stop),
-/// so the session and the cue player never deal with platforms. Both engines exist on iOS only; elsewhere every call does
-/// nothing and a show is picture only. Either engine may be absent (the reader's choice, the system, no hardware) or go
-/// away mid-show (the system took it), and the other plays on.
+/// What the orchestrator needs from a sound engine ([MULTI_ENGINE_ARCHITECTURE](docs/architecture/MULTI_ENGINE_ARCHITECTURE.md)):
+/// a show's sound, prepared before the clock starts and played against it. `EffectAudioEngine` is the iOS one.
+@MainActor
+package protocol ExperienceSoundOutput: AnyObject {
+    /// Called once if the system takes the sound away; the show plays on without it.
+    var onStopped: (() -> Void)? { get set }
+    func play(atHost host: Double)
+    func play()
+    func pause()
+    func resume()
+    func stop()
+    func setGain(_ gain: Double)
+    /// An interaction's sound, on its own voice.
+    func playLive(_ cue: EffectScript.Cue) async
+}
+
+/// What the orchestrator needs from a touch engine. `EffectHapticsEngine` is the iOS one.
+@MainActor
+package protocol ExperienceTouchOutput: AnyObject {
+    var onStopped: (() -> Void)? { get set }
+    func play(atHost host: Double)
+    func play()
+    func pause()
+    func resume()
+    func stop()
+    func playLive(intensity: Double, sharpness: Double)
+}
+
+#if os(iOS)
+extension EffectAudioEngine: ExperienceSoundOutput {}
+#endif
+#if canImport(CoreHaptics) && os(iOS)
+extension EffectHapticsEngine: ExperienceTouchOutput {}
+#endif
+
+/// The sound and touch of one show: whichever engines `Engines` makes, behind one lifecycle (prepare → play ⇄ pause →
+/// finish), so the session and the cue player never deal with platforms. Either engine may be absent (the reader's
+/// choice, the system, no hardware, a platform without it) or go away mid-show (the system took it), and the other plays on.
 @MainActor
 package final class ExperienceOutputs {
-    #if os(iOS)
-    private var audio: EffectAudioEngine?
-    private var haptics: EffectHapticsEngine?
-    #endif
+    /// How engines are made for a script: sound at a gain, touch at a scale. Nil means none (declined or unavailable).
+    package struct Engines {
+        package var sound: @MainActor (EffectScript, Double) async -> (any ExperienceSoundOutput)?
+        package var touch: @MainActor (EffectScript, Double) -> (any ExperienceTouchOutput)?
 
-    package init() {}
+        package init(sound: @escaping @MainActor (EffectScript, Double) async -> (any ExperienceSoundOutput)?,
+                     touch: @escaping @MainActor (EffectScript, Double) -> (any ExperienceTouchOutput)?) {
+            self.sound = sound
+            self.touch = touch
+        }
 
-    /// Prepares the engines `script` needs: sound at `gain` when non-nil, haptics at `hapticScale` when non-nil. Returns
+        /// No sound or touch: picture only.
+        package static let none = Engines(sound: { _, _ in nil }, touch: { _, _ in nil })
+
+        /// The platform's engines: `EffectAudioEngine` and `EffectHapticsEngine` on iOS, none elsewhere.
+        package static var system: Engines {
+            var engines = Engines.none
+            #if os(iOS)
+            engines.sound = { script, gain in await EffectAudioEngine(script: script, gain: gain) }
+            #endif
+            #if canImport(CoreHaptics) && os(iOS)
+            engines.touch = { script, scale in EffectHapticsEngine(script: script, scale: scale) }
+            #endif
+            return engines
+        }
+    }
+
+    private let engines: Engines
+    package private(set) var sound: (any ExperienceSoundOutput)?
+    package private(set) var touch: (any ExperienceTouchOutput)?
+
+    package init(engines: Engines = .system) {
+        self.engines = engines
+    }
+
+    /// Prepares the engines `script` needs: sound at `gain` when non-nil, touch at `hapticScale` when non-nil. Returns
     /// false, with nothing left running, when the calling task was cancelled meanwhile.
     package func prepare(_ script: EffectScript, gain: Double?, hapticScale: Double?) async -> Bool {
-        #if os(iOS)
         stop()
-        let audio = if let gain { await EffectAudioEngine(script: script, gain: gain) } else { EffectAudioEngine?.none }
-        let haptics = hapticScale.flatMap { EffectHapticsEngine(script: script, scale: $0) }
+        let sound = if let gain { await engines.sound(script, gain) } else { (any ExperienceSoundOutput)?.none }
+        let touch = hapticScale.flatMap { engines.touch(script, $0) }
         guard !Task.isCancelled else {
-            audio?.stop()
-            haptics?.stop()
+            sound?.stop()
+            touch?.stop()
             return false
         }
-        self.audio = audio
-        self.haptics = haptics
-        audio?.onStopped = { [weak self] in self?.audio = nil }
-        haptics?.onStopped = { [weak self] in self?.haptics = nil }
-        #endif
-        return !Task.isCancelled
+        self.sound = sound
+        self.touch = touch
+        sound?.onStopped = { [weak self] in self?.sound = nil }
+        touch?.onStopped = { [weak self] in self?.touch = nil }
+        return true
     }
 
     /// Starts both at host time `host` (`ExperienceClock.now()`'s timebase), or now.
     package func play(atHost host: Double? = nil) {
-        #if os(iOS)
         if let host {
-            audio?.play(atHost: host)
-            haptics?.play(atHost: host)
+            sound?.play(atHost: host)
+            touch?.play(atHost: host)
         } else {
-            audio?.play()
-            haptics?.play()
+            sound?.play()
+            touch?.play()
         }
-        #endif
     }
 
     package func pause() {
-        #if os(iOS)
-        audio?.pause()
-        haptics?.pause()
-        #endif
+        sound?.pause()
+        touch?.pause()
     }
 
     package func resume() {
-        #if os(iOS)
-        audio?.resume()
-        haptics?.resume()
-        #endif
+        sound?.resume()
+        touch?.resume()
     }
 
     /// Stops both at once.
     package func stop() {
-        #if os(iOS)
-        audio?.stop()
-        audio = nil
-        haptics?.stop()
-        haptics = nil
-        #endif
+        sound?.stop()
+        sound = nil
+        touch?.stop()
+        touch = nil
     }
 
-    /// The show ended. Haptics stop now; sound stops now if `cancelled`, else after `ringOut` seconds so the last echo
-    /// rings out after the picture ends.
+    /// The show ended. Touch stops now; sound stops now if `cancelled`, else after `ringOut` so the last echo rings out
+    /// after the picture ends.
     package func finish(cancelled: Bool, ringOut: Duration = .milliseconds(600)) {
-        #if os(iOS)
-        haptics?.stop()
-        haptics = nil
-        if let audio {
-            self.audio = nil
-            if cancelled {
-                audio.stop()
-            } else {
-                Task { @MainActor in
-                    try? await Task.sleep(for: ringOut)
-                    audio.stop()
-                }
+        touch?.stop()
+        touch = nil
+        guard let sound else { return }
+        self.sound = nil
+        if cancelled {
+            sound.stop()
+        } else {
+            Task { @MainActor in
+                try? await Task.sleep(for: ringOut)
+                sound.stop()
             }
         }
-        #endif
     }
 
-    /// Mid-show preference change: sound stops when `gain` is nil, else follows it; haptics stop when `keepHaptics` is false.
-    package func update(gain: Double?, keepHaptics: Bool) {
-        #if os(iOS)
+    /// Mid-show preference change: sound stops when `gain` is nil, else follows it; touch stops when `keepTouch` is false.
+    package func update(gain: Double?, keepTouch: Bool) {
         if let gain {
-            audio?.setGain(gain)
+            sound?.setGain(gain)
         } else {
-            audio?.stop()
-            audio = nil
+            sound?.stop()
+            sound = nil
         }
-        if !keepHaptics {
-            haptics?.stop()
-            haptics = nil
+        if !keepTouch {
+            touch?.stop()
+            touch = nil
         }
-        #endif
     }
 
     /// An interaction's response: its sound cue and tap, on the live voices.
     package func respond(cue: EffectScript.Cue?, tap: (intensity: Double, sharpness: Double)?) {
-        #if os(iOS)
-        if let cue, let audio { Task { await audio.playLive(cue) } }
-        if let tap { haptics?.playLive(intensity: tap.intensity, sharpness: tap.sharpness) }
-        #endif
+        if let cue, let sound { Task { await sound.playLive(cue) } }
+        if let tap { touch?.playLive(intensity: tap.intensity, sharpness: tap.sharpness) }
     }
 }

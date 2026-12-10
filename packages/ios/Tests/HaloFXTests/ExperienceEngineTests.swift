@@ -286,4 +286,51 @@ struct ExperienceEngineTests {
         let completed = await task.value
         #expect(!completed && session.phase == .cancelled)
     }
+
+    @Test("sound and touch start on the clock's instant, pause and resume together, follow preferences, and stop on cancel")
+    @MainActor func sessionOutputs() async throws {
+        let sound = FakeOutput(), touch = FakeOutput()
+        var made: [String] = []
+        let engines = ExperienceOutputs.Engines(
+            sound: { _, gain in made.append("sound \(gain)"); return sound },
+            touch: { _, scale in made.append("touch \(scale)"); return touch })
+        let session = ExperienceSession(engines: engines)
+        session.onStart = { session.pause() }
+        let task = Task { @MainActor in
+            await session.run(effect: "fireworks", seed: 3, intensity: .normal, message: nil, size: Self.phone,
+                              preferences: EffectSensoryPreferences(), system: Self.normal, screenPasses: nil, library: .complete)
+        }
+        for _ in 0..<1000 where session.phase != .paused { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(made.count == 2)
+        let start = try #require(sound.log.first)
+        #expect(start.hasPrefix("play@") && touch.log.first == start, "both start at the same host instant")
+        #expect(start == "play@\(session.clock.origin)", "the clock's origin")
+        #expect(sound.log.last == "pause" && touch.log.last == "pause")
+        session.resume()
+        #expect(sound.log.last == "resume" && touch.log.last == "resume")
+        session.update(preferences: EffectSensoryPreferences(sound: false), system: Self.normal)
+        #expect(sound.log.last == "stop" && touch.log.last == "resume", "turning sound off leaves touch playing")
+        touch.onStopped?()  // the system takes the haptics away
+        session.pause()
+        #expect(touch.log.last == "resume", "a stopped engine is no longer driven")
+        session.resume()
+        task.cancel()
+        _ = await task.value
+        #expect(session.phase == .cancelled)
+    }
+}
+
+/// A stand-in sound and touch engine that records what the orchestrator asks of it.
+@MainActor
+final class FakeOutput: ExperienceSoundOutput, ExperienceTouchOutput {
+    var log: [String] = []
+    var onStopped: (() -> Void)?
+    func play(atHost host: Double) { log.append("play@\(host)") }
+    func play() { log.append("play") }
+    func pause() { log.append("pause") }
+    func resume() { log.append("resume") }
+    func stop() { log.append("stop") }
+    func setGain(_ gain: Double) { log.append("gain \(gain)") }
+    func playLive(_ cue: EffectScript.Cue) async { log.append("live") }
+    func playLive(intensity: Double, sharpness: Double) { log.append("tap") }
 }

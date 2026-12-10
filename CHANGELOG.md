@@ -28,7 +28,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 ### Changed — one owner for sound and touch
 
 - `ExperienceOutputs` (HaloFXRuntime) holds the Audio and Haptics engines behind one lifecycle (prepare, play, pause,
-  resume, update, respond, finish). `ExperienceSession` and `EffectCuePlayer` no longer have platform conditionals for
+  resume, update, respond, finish), through the `ExperienceSoundOutput` and `ExperienceTouchOutput` protocols. Engines are
+  injected (`ExperienceSession(engines:)`), so the orchestration is tested with fakes on any platform. `ExperienceSession` and `EffectCuePlayer` no longer have platform conditionals for
   them; behaviour is unchanged, except that `EffectCuePlayer.play` now plays nothing when its task is cancelled during
   preparation.
 

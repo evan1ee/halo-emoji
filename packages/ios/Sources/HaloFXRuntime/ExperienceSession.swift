@@ -33,13 +33,16 @@ package final class ExperienceSession {
     private var preferences = EffectSensoryPreferences()
     private var system = ExperienceSystemState()
     private var responseCounts: [EffectInteraction.Gesture: Int] = [:]
-    private let outputs = ExperienceOutputs()
+    private let outputs: ExperienceOutputs
 
     /// Lead between deciding to start and the shared start instant: enough for the audio output latency and the haptic
     /// engine to land their first event on the first frame.
     package static let lead = 0.05
 
-    package init() {}
+    /// `engines` makes the sound and touch engines: the platform's by default, fakes in tests.
+    package init(engines: ExperienceOutputs.Engines = .system) {
+        outputs = ExperienceOutputs(engines: engines)
+    }
 
     package var isPaused: Bool { phase == .paused }
     /// Called on the main actor the moment every modality has been started (hosts and tests hook lifecycle here).
@@ -128,7 +131,7 @@ package final class ExperienceSession {
         guard phase == .playing || phase == .paused, let show else { return }
         let next = ExperiencePreferenceResolver.resolve(preferences, system: system, defaults: show.script.defaults)
         outputs.update(gain: next.audio.map { $0.gain },
-                       keepHaptics: next.haptics != nil && (next.haptics?.scale ?? 0) >= (resolved.haptics?.scale ?? 0) - 0.25)
+                       keepTouch: next.haptics != nil && (next.haptics?.scale ?? 0) >= (resolved.haptics?.scale ?? 0) - 0.25)
         // Reduce Motion switched mid-show: the picture changes mode, sound and touch play on unchanged.
         switch (visual, next.visual) {
         case (.full, .reduced), (.reduced, .full): visual = next.visual
