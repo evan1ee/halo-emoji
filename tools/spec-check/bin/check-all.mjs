@@ -8,6 +8,7 @@ import { checkCatalogue } from '../src/catalogue.mjs';
 import { PORTABLE, checkPortableSource } from '../src/portability.mjs';
 import { evaluateMetalGate } from '../src/metal-gate.mjs';
 import { checkWebCoreSource } from '../src/web-core.mjs';
+import { evaluateFrameMetrics } from '../src/visual-gates.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -192,6 +193,19 @@ else {
   const problems = sources.flatMap((file) => checkWebCoreSource(readFileSync(file, 'utf8')).map((p) => `${relative(ROOT, file)} ${p}`));
   if (problems.length) fail(`portable Web core (ADR-0015)\n${problems.map((p) => `       ${p}`).join('\n')}`);
   else ok(`portable Web core: ${sources.length} sources in @halo-fx/core use no platform API`);
+}
+
+// 12. Automated visual gates (EFFECT_QUALITY_PROCESS stage 3; proposed, so a record, not yet a release gate): the
+//     calibration reference must pass; report the release effects that fail.
+{
+  const { release, reference } = evaluateFrameMetrics(readJSON('docs/audit/effects/evidence/frame_metrics.json'));
+  const badReference = reference.filter((r) => r.failed.length);
+  if (badReference.length) fail(`visual gates: reference effects fail their own calibration: ${badReference.map((r) => r.id).join(', ')}`);
+  else {
+    const failing = release.filter((r) => r.failed.length);
+    ok(`visual gates (record only): ${release.length - failing.length} of ${release.length} release effects pass Q1, Q2, Q4; `
+      + `failing: ${failing.map((r) => `${r.id} ${r.failed.join('+')}`).join(', ')}`);
+  }
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

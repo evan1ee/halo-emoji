@@ -73,15 +73,29 @@ the side-by-side are new.
 
 ### Stage 3: Automated visual gates (from rendered frames)
 
-These catch the failures in §1 before a person spends time on them. Thresholds are **proposed**; they are set by
-running the gates on effects that reviewers already rated well (the audit's exceptional effects) and on the current 30.
+These catch the failures in §1 before a person spends time on them. They are necessary, not sufficient: passing
+them says nothing about motion quality or craft.
+
+**Implemented for Q1, Q2 and Q4 (2026-12-10), as a record, not yet a release gate.**
+`packages/ios/Tests/HaloFXTests/EffectFrameMetricsTests.swift` renders each show every 0.1 s (Dark, seed 42) and writes
+per-frame measures to [`frame_metrics.json`](../audit/effects/evidence/frame_metrics.json);
+`tools/spec-check/src/visual-gates.mjs` evaluates them, and `npm run check` §12 reports the result. The thresholds are
+calibrated so that the audit's eight effects rated exceptional (`sky_lanterns`, `disco_ball`, `fireworks`,
+`prism_beam`, `black_hole`, `aurora`, `solar_eclipse`, `phoenix`) all pass, and the check fails if one stops passing.
+
+**Result for the release: 5 of 30 pass** (`gratitude_burst`, `impact_explosion`, `inferno_burst`, `money_rain`,
+`royal_crown`). 24 fail Q1, 6 fail Q2 and 11 fail Q4; `npm run check` prints the list. The automated result agrees
+with the visual reading in §1, with two exceptions: `impact_explosion` passes Q1 on a full-screen flash although its
+show is empty after 1.6 s, and `celebration_burst` and `money_rain`, which read clearly, split on Q1.
+
+Planned: the same measures in Light; temporal motion quality; Q5–Q8 from the plan.
 
 | Id | Gate | Fails when |
 |---|---|---|
-| Q1 | Stage use | The peak frame's lit area < 25% of the stage, or the subject's bounding box < 40% of the short side |
-| Q2 | Arc | No single dominant peak in the brightness-and-motion curve; any frame before the resolve with almost nothing lit; a hold with no change longer than 0.8 s |
-| Q3 | Flat fills | Any frame where more than 50% of the stage is one uniform non-background colour |
-| Q4 | Clip-art hero | The largest element at the peak is a glyph or emblem (read from the plan) |
+| Q1 | Stage use | Median mean luma over 20–70% of the show < 0.06 (calibrated: reference minimum 0.064) |
+| Q2 | Arc, no dead air | More than 15% of the frames between 0.3 s and 75% of the show have under 1% of the stage lit (reference maximum 0.14) |
+| Q3 | Flat fills | Not automated: a uniform-colour measure does not separate faults from the full-screen tinted light the reference effects also use (measured 2026-12-10). Stays with human review (Craft) |
+| Q4 | Clip-art hero | Glyphs and emblems are more than 25% of the drawn area within 0.3 s of the peak (reference maximum 0.18) |
 | Q5 | Flash safety | More than 3 flashes per second (EFFECT_ACCEPTANCE F7) |
 | Q6 | Distinct | Rendered similarity ≥ 0.85 to any release effect, Dark and Light; temporal fingerprint once built |
 | Q7 | Sensory | Fewer than one cue on each of anticipation, peak and resolve, or fewer than 2 haptic events (F5) |
