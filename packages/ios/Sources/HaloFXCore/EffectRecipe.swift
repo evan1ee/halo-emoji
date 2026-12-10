@@ -22,6 +22,10 @@ package struct EffectRecipe: Decodable, Sendable {
     package var flashes: [Wash]?
     package var shakes: [Shake]?
     package let layers: [Layer]
+    /// Each layer's depth (capability C6: 0 far … 1 near), or nil; nil when no layer uses depth. Set by the reader from the
+    /// lowered layers, and kept beside `layers` rather than in `Layer` because plans store interaction layers whole and
+    /// every plan must hash as before.
+    package var layerDepths: [Span?]?
     package let cues: [Cue]
     package var motifs: [Motif]?
     package let haptics: [Haptic]
@@ -361,7 +365,10 @@ extension EffectStage {
         for wash in recipe.vignettes ?? [] { vignette(at: wash.t, color: wash.color.color, strength: wash.strength, life: wash.life) }
         for wash in recipe.flashes ?? [] { flash(at: wash.t, color: wash.color.color, strength: wash.strength, life: wash.life) }
         if let timeline = recipe.timeline { script.timeline = timeline.timeline }
-        for layer in recipe.layers { perform(layer: layer) }
+        for (index, layer) in recipe.layers.enumerated() {
+            let depths = recipe.layerDepths ?? []
+            perform(layer: layer, depth: index < depths.count ? depths[index] : nil)
+        }
         // Capability modules run after the plain layers, in a fixed order, so adding one never shifts an earlier draw.
         for block in recipe.fields ?? [] { compose(FlowFieldModule.self, block) }
         for block in recipe.shapes ?? [] { compose(ShapeGrowthModule.self, block) }
@@ -385,10 +392,14 @@ extension EffectStage {
         performExperience(recipe)
     }
 
-    package mutating func perform(layer: EffectRecipe.Layer) {
+    package mutating func perform(layer: EffectRecipe.Layer, depth: EffectRecipe.Span? = nil) {
         guard let kind = EffectRecipe.kinds[layer.kind] else { return }
         let total = layer.fixed == true ? Int(layer.count) : count(layer.count)
         let at = layer.at.map { CGPoint(x: width * $0[0], y: height * $0[1]) } ?? CGPoint(x: width / 2, y: height / 2)
+        // Depth draws come from their own stream (one per depth layer, in order), so they never shift the spatial draws.
+        var depthRandom = depth.map { _ in stream(.depth, depthLayers) }
+        if depth != nil { depthLayers += 1 }
+        var deep: [(depth: Double, index: Int, particle: EffectScript.Particle)] = []
         for index in 0..<total {
             let s = sample(layer)
             var origin: CGPoint
@@ -444,11 +455,36 @@ extension EffectStage {
                 particle.trail = emblem.trail(settled: layer.entrance == "none")
             }
             particle.material = layer.material.flatMap { EffectRecipe.materials[$0] }
-            switch layer.layer {
-            case "back": back(particle)
-            case "light": light(particle)
-            default: front(particle)
+            if let span = depth, var random = depthRandom {
+                let d = span.at(Double(random.next() >> 11) / Double(UInt64(1) << 53))
+                depthRandom = random
+                deep.append((d, index, Self.atDepth(particle, d)))
+            } else {
+                add(particle, to: layer.layer)
             }
         }
+        // Far to near, so near particles are drawn in front.
+        for item in deep.sorted(by: { ($0.depth, $0.index) < ($1.depth, $1.index) }) { add(item.particle, to: layer.layer) }
+    }
+
+    private mutating func add(_ particle: EffectScript.Particle, to layer: String) {
+        switch layer {
+        case "back": back(particle)
+        case "light": light(particle)
+        default: front(particle)
+        }
+    }
+
+    /// A particle seen at depth `d` (0 far … 1 near): size 0.45–1.55×, motion 0.55–1.45×, opacity 0.45–1×.
+    package static func atDepth(_ particle: EffectScript.Particle, _ d: Double) -> EffectScript.Particle {
+        var p = particle
+        let size = 0.45 + 1.1 * d, motion = 0.55 + 0.9 * d
+        p.size *= size
+        p.velocity = EffectVector(dx: p.velocity.dx * motion, dy: p.velocity.dy * motion)
+        p.gravity *= motion
+        p.sway *= motion
+        p.bob *= motion
+        p.color.opacity *= 0.45 + 0.55 * d
+        return p
     }
 }

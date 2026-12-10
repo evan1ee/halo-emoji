@@ -97,6 +97,7 @@ export function validateSemantics(recipe, index) {
     if (kind === 'glyph' && !(recipe.visual?.glyphs ?? []).length) report('S5', path, '`glyph` shape without `visual.glyphs`');
     if (layer.motion) need(`motion.${layer.motion.type === 'orbit' ? 'orbit' : layer.motion.type}`, `${path}/motion`, 'motion');
     for (const m of Object.keys(layer.modifiers ?? {})) used.add(`modifier.${m}`);
+    if (interaction && layer.modifiers?.depth !== undefined) report('S5', `${path}/modifiers/depth`, '`depth` is for stage layers, not interaction layers');
     if (layer.timing.start !== undefined) checkRef(layer.timing.start, `${path}/timing/start`);
     if (!interaction) end(resolve(layer.timing.start ?? 0) + hi(layer.timing.delay) + hi(layer.timing.life));
   };

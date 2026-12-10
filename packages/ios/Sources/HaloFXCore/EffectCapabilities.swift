@@ -40,7 +40,7 @@ package enum EffectCapabilities {
         ("gust", "Shared one-sided wind gust front."),
     ]
     /// Per-particle modifiers a recipe layer sets.
-    package static let modifiers = ["trail", "spin", "flip", "sway", "swayRate", "phase", "bob", "twinkle", "beats", "orient", "facing"]
+    package static let modifiers = ["trail", "spin", "flip", "sway", "swayRate", "phase", "bob", "twinkle", "beats", "orient", "facing", "depth"]
     /// Screen-wide washes a recipe sets.
     package static let washes: [(String, String)] = [
         ("backdrop", "Dark veil behind the show."), ("vignette", "Screen-edge glow."), ("flash", "Full-screen wash of light."),

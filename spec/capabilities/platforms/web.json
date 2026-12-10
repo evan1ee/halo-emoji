@@ -405,6 +405,9 @@
   "modifier.facing": {
    "status": "engine"
   },
+  "modifier.depth": {
+   "status": "planned"
+  },
   "wash.backdrop": {
    "status": "engine"
   },

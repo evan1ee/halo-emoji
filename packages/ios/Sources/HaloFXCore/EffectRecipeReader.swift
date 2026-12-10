@@ -72,14 +72,30 @@ package enum EffectRecipeReader {
         // Lowering and semantics.
         let lowered: [String: Any]
         do { lowered = try EffectRecipeMigration.lower(recipe) } catch { return refuse(["\(error)"]) }
-        let decoded: EffectRecipe
+        var decoded: EffectRecipe
         do {
             decoded = try JSONDecoder().decode(EffectRecipe.self, from: JSONSerialization.data(withJSONObject: lowered))
+            decoded.layerDepths = try depths(lowered)
         } catch {
             return refuse(["\(error)"])
         }
+        let touchDepth = (lowered["interaction"] as? [[String: Any]] ?? []).enumerated()
+            .filter { ($0.element["layer"] as? [String: Any])?["depth"] != nil }
+            .map { "/interaction/\($0.offset)/layer/modifiers/depth: depth is for stage layers, not interaction layers" }
+        if !touchDepth.isEmpty { return refuse(touchDepth) }
         let problems = decoded.problems
         return problems.isEmpty ? .success(decoded) : refuse(problems)
+    }
+}
+
+/// Each lowered layer's `depth` span, or nil; nil when no layer uses depth (see `EffectRecipe.layerDepths`).
+private func depths(_ lowered: [String: Any]) throws -> [EffectRecipe.Span?]? {
+    let layers = lowered["layers"] as? [[String: Any]] ?? []
+    guard layers.contains(where: { $0["depth"] != nil }) else { return nil }
+    return try layers.map { layer in
+        try layer["depth"].map {
+            try JSONDecoder().decode(EffectRecipe.Span.self, from: JSONSerialization.data(withJSONObject: $0, options: .fragmentsAllowed))
+        }
     }
 }
 
@@ -103,7 +119,7 @@ package enum HaloFXVersion {
 extension EffectCapabilities {
     /// The Capability Registry revision this runtime's export corresponds to (`registry` in the generated file; the
     /// registry test checks they agree).
-    package static let registryRevision = 8
+    package static let registryRevision = 9
 
     /// Capability ids a recipe may require here: those with iOS status `recipe` or `degraded`.
     package static let playable: Set<String> = Set(entries.filter { $0.ios == "recipe" || $0.ios == "degraded" }.map(\.id))

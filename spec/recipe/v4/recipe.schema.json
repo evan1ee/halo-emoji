@@ -367,7 +367,11 @@
             "twinkle": { "type": "boolean" },
             "beats": { "type": "array", "items": { "type": "number", "minimum": 0 }, "maxItems": 16 },
             "orient": { "type": "boolean" },
-            "facing": { "type": "boolean" }
+            "facing": { "type": "boolean" },
+            "depth": {
+              "description": "Depth (capability C6): each particle is drawn a depth from the layer's own seeded stream, 0 far … 1 near; near particles are larger and faster, far ones smaller, slower and dimmer, and near ones are drawn in front.",
+              "oneOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 2, "maxItems": 2}]
+            }
           }
         },
         "material": { "type": "string", "description": "Registry material id." },

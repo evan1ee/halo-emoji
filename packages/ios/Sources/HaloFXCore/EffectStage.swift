@@ -23,6 +23,8 @@ package struct EffectStage {
     package let tier: EffectTier
     /// Curves registered by name (a ring's radius) for later blocks to `ref`.
     package var namedCurves: [String: EffectCurve] = [:]
+    /// Layers composed so far that use depth: the index of the next one's `depth` stream.
+    package var depthLayers = 0
 
     package init(seed: UInt64, size: CGSize, intensity: EffectIntensity = .normal, tier: EffectTier = .high) {
         self.tier = tier
@@ -42,7 +44,7 @@ package struct EffectStage {
     package mutating func pick<T>(_ values: [T]) -> T { values[Int(random.next() % UInt64(values.count))] }
 
     /// Independent random streams per modality ([Procedural Variation](docs/effects/experience/HALO_PROCEDURAL_VARIATION_SPECIFICATION.md)).
-    package enum Stream: UInt64 { case audio = 0xA0D1, haptic = 0x4A71, interaction = 0x1A7E }
+    package enum Stream: UInt64 { case audio = 0xA0D1, haptic = 0x4A71, interaction = 0x1A7E, depth = 0xDE97 }
 
     package func stream(_ stream: Stream, _ index: Int = 0) -> SplitMix {
         SplitMix(seed: EffectNoise.derive(seed, stream.rawValue &+ UInt64(index)))

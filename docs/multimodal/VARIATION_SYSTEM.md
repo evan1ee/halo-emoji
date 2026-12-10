@@ -21,6 +21,7 @@ flowchart LR
   Seed --> audio["audio · 0xA0D1"]
   Seed --> haptic["haptic · 0x4A71"]
   Seed --> interaction["interaction · 0x1A7E + n"]
+  Seed --> depth["depth · 0xDE97 + n"]
 ```
 
 Each derived stream is `SplitMix(derive(seed, salt))`. A salt is never reused, and no stream's values depend on
@@ -34,6 +35,7 @@ another stream's draws.
 | **2 Temporal** | Organic change during the show: soft kinds breathe and flicker; airborne kinds drift | temporal | coherent value noise evaluated at show time per particle (`temporal(at:index:)`), independent of frame rate | `flicker`, `flickerRate` |
 | **3 Event** | Each moment's energy, and per-event audio and haptic jitter (pitch, timing, gain, voice variants) | event, audio, haptic | 30 ms time-slot keyed energy; fixed draws per event | `eventJitter` ≤ 0.2; pitch ±12%, timing 30 ms, gain ±25% |
 | **4 Spatial** | Where and how every particle spawns and moves | visual | spans drawn in the fixed 20-draw order; modules use the same stream | the recipe's own spans |
+| **4a Depth** (C6) | Each particle's depth in a layer with `modifiers.depth` | depth (one per depth layer, in order) | one draw per particle after its spatial draws, so the spatial stream is unchanged; `EffectRecipe.swift` `atDepth` | the layer's `depth` span, inside 0…1 |
 | **5 Cross-modal** | The same moment is equally big in picture, sound and touch | — | one energy latent read through per-modality curves (√e, e^0.8, e^1.2…) | — |
 
 ## Profiles and ceilings [implemented]

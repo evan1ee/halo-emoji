@@ -69,6 +69,18 @@ test('S5: emitter/velocity combinations must agree', () => {
   assert.deepEqual(rules(r), ['S5', 'S5']);
 });
 
+test('S5/schema: depth is bounded to 0…1 and only for stage layers', () => {
+  const r = base();
+  r.visual.layers[0].modifiers.depth = [0.2, 1];
+  assert.deepEqual(rules(r), []);
+  r.visual.layers[0].modifiers.depth = [0, 1.5];
+  assert.ok(rules(r).includes('schema'));
+  r.visual.layers[0].modifiers.depth = [0, 1];
+  const touch = { ...structuredClone(r.visual.layers[0]), emitter: { type: 'touch' }, velocity: { speed: 50, angle: [0, 6.28] } };
+  r.interaction = [{ on: 'tap', layer: touch }];
+  assert.deepEqual(rules(r), ['S5']);
+});
+
 test('S8: jitter beyond the recognisability bounds is rejected', () => {
   const r = base();
   r.audio = { tracks: [{ events: [{ t: 0, sound: 'chime', pitch: [0.5, 2], timingJitter: 0.2 }] }] };

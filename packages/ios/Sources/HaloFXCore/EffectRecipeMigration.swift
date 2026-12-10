@@ -35,7 +35,7 @@ package enum EffectRecipeMigration {
         "solid", "emblem", "entrance",
     ]
 
-    static let modifierKeys = ["trail", "spin", "flip", "sway", "swayRate", "phase", "bob", "twinkle", "beats", "orient", "facing"]
+    static let modifierKeys = ["trail", "spin", "flip", "sway", "swayRate", "phase", "bob", "twinkle", "beats", "orient", "facing", "depth"]
 
     /// Where a layer is spawned: on the stage (`point` or `area`), or at the finger (`touch`, interaction layers).
     enum Context { case stage, touch }
