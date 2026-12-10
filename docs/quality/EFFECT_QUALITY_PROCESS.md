@@ -1,0 +1,133 @@
+# Effect Quality Process
+
+- **Status:** proposed (2026-12-10). Nothing here is implemented yet, except where a source path is given.
+- **Why:** the 30 v1.0 release effects ([ADR-0027](../decisions/ADR-0027-official-v1-catalogue.md)) were written as
+  recipes and shipped in 0.2.0 without any visual review. The gates that ran (budgets, plan features, similarity census)
+  check structure, not appearance. The [acceptance tests](EFFECT_ACCEPTANCE.md) define a human video review (V1) but
+  nothing enforces it, so it never ran.
+
+## 1. What the release effects look like (2026-12-10)
+
+Observation from contact sheets of all 30, Dark, seed 42, 390×844, at 0.4, 1.0, 1.6, 2.4 and 3.4 s
+(`EffectRenderEvidenceTests` with `HALO_EFFECT_RENDER_EFFECTS`). One reviewer, still frames: it finds faults, it does
+not accept anything.
+
+| Problem | Effects |
+|---|---|
+| **The hero is clip-art.** An emoji or flat icon sits in the centre and particles spray around it: an icon plus confetti, not a scene | `bomb_explosion`, `crying_rain`, `rage_burst`, `laugh_explosion`, `energy_shield`, `diamond_glory`, `royal_crown`, `victory_burst`, `gratitude_burst`, `love_support`, `kiss_burst`, `heart_explosion`, `heartbreak`, `rose_gift`, `red_envelope_rain`, `rocket_launch` |
+| **The stage is mostly empty.** The subject covers a small part of the screen; no foreground, background or depth | most; worst: `kiss_burst`, `impact_explosion`, `meteor_impact`, `mind_blown`, `energy_shield`, `rose_gift` |
+| **Line-drawing primitives** stand in for real forms: a single polyline wave, a stacked helix for a tornado, stick-figure lightning, polyline arms for a hug, tiled stick cracks for ice | `tidal_wave`, `tornado_chaos`, `lightning_strike`, `warm_hug`, `freeze_blast`, `frost_explosion` |
+| **Flat fills and artefacts.** A flash drawn as a uniform full-stage rectangle; solid unshaded starburst polygons; grey blobs for smoke | `bomb_explosion`, `rocket_launch` (flat full-stage fill), `impact_explosion`, `rage_burst`, `laugh_explosion` (flat starbursts), `inferno_burst`, `rocket_launch` (smoke) |
+| **No arc.** The peak is at about 1 s and the stage is empty or near-empty from 1.6 to 2.4 s; or the same frame holds for the whole show | empty early: `impact_explosion`, `firework_burst`, `firecracker_burst`, `bomb_explosion`; static: `diamond_glory`, `royal_crown`, `love_support`, `gratitude_burst` |
+| **Variants of each other** | `freeze_blast` ≈ `frost_explosion`; `royal_crown` ≈ `victory_burst` ≈ `diamond_glory` ≈ `gratitude_burst` (glyph + god rays); `rage_burst`, `laugh_explosion`, `impact_explosion` share one starburst |
+
+Fair to say: `celebration_burst`, `money_rain`, `inferno_burst` and `firework_burst` read clearly. None reaches the
+level of the audit's "exceptional" effects (`sky_lanterns`, `black_hole`, `aurora`, now archived).
+
+## 2. Why the process let this through
+
+1. **No visual gate ran.** The 30 have no visual score; Gate D was "specified". A specified gate is not a gate.
+2. **Release did not depend on acceptance.** ADR-0027 point 4 says an effect is not "released" until it is accepted,
+   but the release library, the 0.2.0 tag and Halo's pin don't check that.
+3. **Recipes were written blind.** The author tuned JSON numbers without watching the result each iteration.
+4. **No design brief.** Nothing said what each effect should look like at its peak, what its hero is made of, or
+   how it should use the screen; the brief was a name and a meaning.
+5. **The automated gates measure the wrong things for quality:** particle counts, cue counts and similarity say
+   nothing about composition, motion quality or artefacts.
+
+## 3. The process
+
+An effect moves through five stages. Each stage has an artefact that is committed and checked. Failing any stage sends
+the effect back; the bar is never lowered (AGENTS.md rule 16).
+
+```mermaid
+flowchart LR
+  B["1 Brief"] --> D["2 Build with a review loop"] --> A["3 Automated visual gates"] --> H["4 Blind human review"] --> P["5 Device run"] --> R["Accepted record"]
+  A -->|fail| D
+  H -->|fail| D
+  P -->|fail| D
+```
+
+### Stage 1: Brief (before any recipe)
+
+One page per effect, reviewed before building:
+
+- **Message:** what the reader should feel, in one sentence, readable in under 1 s without the text.
+- **Arc:** anticipation, peak and resolve, with times (the peak no earlier than 0.8 s, the resolve done by 4.5 s).
+- **Hero:** what the main subject is and how it is drawn as a lit, shaded, moving form. An emoji or flat icon may
+  appear only as a supporting accent, never as the hero.
+- **Stage use:** the peak frame's composition (foreground, mid, background), at chat size and full screen.
+- **Sound and touch beats:** on the anticipation, the peak and the resolve.
+- **References:** the team's own sketches or storyboards (clean room, AGENTS.md rule 9).
+- **Capabilities needed:** anything the engine can't draw yet is recorded as engine work, not faked with lines.
+
+### Stage 2: Build with a review loop
+
+A review kit renders the effect every iteration, so nothing is tuned blind:
+
+- a contact sheet (8 moments), at 3 seeds × 3 intensities, Dark and Light;
+- a 60 FPS video at chat size and full screen, with its two nearest neighbours beside it.
+
+Partly implemented: contact sheets (`packages/ios/Tests/HaloFXTests/EffectRenderEvidenceTests.swift`). The video and
+the side-by-side are new.
+
+### Stage 3: Automated visual gates (from rendered frames)
+
+These catch the failures in §1 before a person spends time on them. Thresholds are **proposed**; they are set by
+running the gates on effects that reviewers already rated well (the audit's exceptional effects) and on the current 30.
+
+| Id | Gate | Fails when |
+|---|---|---|
+| Q1 | Stage use | The peak frame's lit area < 25% of the stage, or the subject's bounding box < 40% of the short side |
+| Q2 | Arc | No single dominant peak in the brightness-and-motion curve; any frame before the resolve with almost nothing lit; a hold with no change longer than 0.8 s |
+| Q3 | Flat fills | Any frame where more than 50% of the stage is one uniform non-background colour |
+| Q4 | Clip-art hero | The largest element at the peak is a glyph or emblem (read from the plan) |
+| Q5 | Flash safety | More than 3 flashes per second (EFFECT_ACCEPTANCE F7) |
+| Q6 | Distinct | Rendered similarity ≥ 0.85 to any release effect, Dark and Light; temporal fingerprint once built |
+| Q7 | Sensory | Fewer than one cue on each of anticipation, peak and resolve, or fewer than 2 haptic events (F5) |
+| Q8 | Budget | Over `EffectBudget` at any tier (P3, implemented) |
+
+### Stage 4: Blind human review on video
+
+Two reviewers who did not build the effect watch it on video, Dark and Light, at chat size and full screen, beside
+its two nearest neighbours, without being told its name. Each scores 1–5:
+
+| Criterion | 5 means |
+|---|---|
+| Readability | The message is clear in under 1 s, without the text |
+| Composition | Uses the screen with a clear focal point and depth |
+| Motion | Eased, with anticipation, follow-through and secondary motion; nothing linear or robotic |
+| Light and colour | Light-led (glow, bloom, additive light), harmonious, strong in both themes |
+| Craft | No artefacts, popping, clipping, flat fills or clip-art |
+| Arc | A build, one peak and a resolve that lands |
+| Sound and touch | They land on the beats and add to the moment |
+| Distinct | Nobody would mistake it for another release effect |
+
+**Pass:** both reviewers give every criterion ≥ 3 and a mean ≥ 4. An AI pre-review of the video may screen effects out
+before human review; it never accepts one.
+
+### Stage 5: Device run
+
+EFFECT_ACCEPTANCE P1, P2 and F4 on the reference devices.
+
+### The record, and enforcement
+
+Each accepted effect has a record in `spec/catalogue/acceptance/<id>.json`: build, brief, gate results, both
+reviewers' scores, device run. `npm run check` will:
+
+- refuse an effect in the release library without a complete record;
+- refuse a record older than the effect's current recipe hash, so a change to an effect means a new review.
+
+Until an effect has a record it is a **candidate**: it can play, but it is not released and is not offered in the
+release picker.
+
+## 4. Applying it to the 30
+
+1. Write the 30 briefs, grouped by what they communicate, merging the variants in §1.
+2. List the engine capabilities the briefs need that the recipe vocabulary lacks (lit shaded hero forms in place of
+   glyphs, tapered and glowing strokes, volumetric smoke, bloom), and build those first.
+3. Build the review kit and gates Q1–Q5; calibrate them.
+4. Redesign in waves of about 6, each wave through the whole process before the next.
+
+Open decision: whether the redesigns keep the 30 ids (none was ever accepted, so arguably none was ever released under
+ADR-0027 point 4), or take new ids under AGENTS.md rule 11.

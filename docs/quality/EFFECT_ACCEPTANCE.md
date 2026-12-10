@@ -11,6 +11,8 @@ An effect is accepted when **every** test below passes, on the build that will s
 replacement, never an exception. The record of each run (build, device, result, reviewer) is kept next to the
 effect's entry in the release catalogue.
 
+How an effect gets here, from brief to accepted record: [EFFECT_QUALITY_PROCESS](EFFECT_QUALITY_PROCESS.md) (proposed).
+
 Status column: **implemented** (with a source path), **specified** (defined here, tooling to build), **proposed**
 (the number needs agreement).
 
