@@ -33,6 +33,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - Lit emblems (C1): emblems are drawn with a shadow, a cast glow, a volume gradient, edge occlusion, a rim light and a
   specular highlight. Renderer only: plans are unchanged; the 15 recipes that use emblems look different.
 - Tapered strokes (C3, part): trim-path strokes and bolts taper along their length instead of keeping one width.
+- Textured smoke (C4, smoke): smoke puffs are drawn from seeded noise sprites (ragged edge, inner structure, lit top) by
+  both renderers instead of soft discs. Renderer only: plans are unchanged.
 - M3 plan vectors: `spec/conformance/plan_vectors_v1.json` (quantised canonical plans, SHA-256; pass on macOS and Linux).
 
 ### Added — M3 started: `@halo-fx/core`

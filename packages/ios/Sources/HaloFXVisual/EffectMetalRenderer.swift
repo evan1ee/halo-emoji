@@ -21,6 +21,8 @@ package final class EffectMetalRenderer: @unchecked Sendable {
     package let gpu: EffectGPU
     private let over: any MTLRenderPipelineState
     private let additive: any MTLRenderPipelineState
+    /// `EffectPuffSprites`, as a texture array the puff fill samples.
+    private let puffs: any MTLTexture
     package static let pixelFormat = MTLPixelFormat.bgra8Unorm
 
     /// The GPU layout of one shape: 64 bytes (two float4 at 16-byte alignment), matching `Shape` in `source`.
@@ -58,8 +60,25 @@ package final class EffectMetalRenderer: @unchecked Sendable {
             return try? gpu.device.makeRenderPipelineState(descriptor: descriptor)
         }
         guard let over = pipeline(additive: false), let additive = pipeline(additive: true) else { return nil }
+        let side = EffectPuffSprites.side
+        let texture = MTLTextureDescriptor()
+        texture.textureType = .type2DArray
+        texture.pixelFormat = .rgba8Unorm
+        texture.width = side
+        texture.height = side
+        texture.arrayLength = EffectPuffSprites.count
+        texture.usage = .shaderRead
+        guard let puffs = gpu.device.makeTexture(descriptor: texture) else { return nil }
+        EffectPuffSprites.bytes.withUnsafeBytes { raw in
+            guard let base = raw.baseAddress else { return }
+            for layer in 0..<EffectPuffSprites.count {
+                puffs.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0, slice: layer,
+                              withBytes: base + layer * side * side * 4, bytesPerRow: side * 4, bytesPerImage: side * side * 4)
+            }
+        }
         self.over = over
         self.additive = additive
+        self.puffs = puffs
     }
 
     /// Straight (non-premultiplied) sRGB-encoded components; the shader premultiplies after interpolating, as Core Graphics
@@ -103,6 +122,12 @@ package final class EffectMetalRenderer: @unchecked Sendable {
             c.w = Float(a * 0.92)
             return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 3,
                             inner: c, mid: SIMD4(Float(a * 0.64), Float(a * 0.22), Float(a * 0.08), 0.08))
+        case let .puff(stop, sprite, rotation):
+            // `inner` carries the colour at the stop's alpha, `mid` the sprite layer and the rotation.
+            var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
+            c.w *= Float(stop.alpha)
+            return Instance(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 5,
+                            inner: c, mid: SIMD4(Float(EffectPuffSprites.layer(sprite)), Float(rotation), 0, 0))
         case let .soft(stop, _), let .lens(stop), let .fade(stop):
             // One colour, alpha through two movable stops: `inner` carries the colour and centre alpha, `mid` the stops.
             let p = shape.fill.profile ?? (0, 0.5, 0, 0.5, 0)
@@ -152,6 +177,7 @@ package final class EffectMetalRenderer: @unchecked Sendable {
             encoder.setRenderPipelineState(pipeline)
             encoder.setVertexBuffer(buffer, offset: 0, index: 0)
             encoder.setFragmentBuffer(buffer, offset: 0, index: 0)
+            encoder.setFragmentTexture(puffs, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: items.count)
         }
         encoder.endEncoding()
@@ -209,8 +235,20 @@ package final class EffectMetalRenderer: @unchecked Sendable {
     }
 
     fragment float4 haloSoftFragment(Varying in [[stage_in]], const device Shape *shapes [[buffer(0)]],
-                                     const device float2 *points [[buffer(1)]]) {
+                                     const device float2 *points [[buffer(1)]],
+                                     texture2d_array<float> puffs [[texture(0)]]) {
         Shape s = shapes[in.shape];
+        if (s.radial > 4.5) {
+            // A puff sprite: the pixel turned back by the rotation into the sprite's square, its premultiplied grey light
+            // multiplied by the colour, at the colour's alpha.
+            constexpr sampler linear(filter::linear, address::clamp_to_zero);
+            float2 q = in.pixel - s.from;
+            float cr = cos(s.mid.y), sr = sin(s.mid.y);
+            float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
+            float2 uv = local / max(2 * s.radius, 1e-4) + 0.5;
+            float4 t = puffs.sample(linear, uv, uint(s.mid.x));
+            return float4(t.rgb * s.inner.rgb * s.inner.a, t.a * s.inner.a);
+        }
         float d;
         uint count = uint(s.pad.y);
         if (count > 0 && s.radial > 3.5) {

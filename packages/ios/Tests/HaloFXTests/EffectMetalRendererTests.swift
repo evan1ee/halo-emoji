@@ -64,8 +64,9 @@ struct EffectMetalRendererTests {
         #expect(EffectGPU.shared == nil || EffectMetalRenderer.shared != nil)
     }
 
-    @Test("Metal and Canvas draw the same soft fills: sparks, trails, comets, flashes and glows",
-          arguments: [("fireworks", 0.6), ("fireworks", 1.4), ("comet", 1.0), ("star_shower", 0.8), ("campfire", 1.2)])
+    @Test("Metal and Canvas draw the same soft fills: sparks, trails, comets, flashes, glows and smoke puffs",
+          arguments: [("fireworks", 0.6), ("fireworks", 1.4), ("comet", 1.0), ("star_shower", 0.8), ("campfire", 1.2),
+                     ("rocket_launch", 2.4), ("firecracker_burst", 2.4)])
     func parity(effect: String, time: Double) throws {
         let gpu = try #require(EffectMetalRenderer.shared)
         let script = EffectScript(effect: effect, seed: 42, size: Self.size)
@@ -86,8 +87,11 @@ struct EffectMetalRendererTests {
         let gpu = try #require(EffectMetalRenderer.shared)
         let script = EffectScript(effect: effect, seed: 42, size: Self.size)
         let plan = EffectFramePlan.build(script, at: time, size: Self.size, lightMode: lightMode)
-        let profiled = (plan.back + plan.light).filter { $0.fill.profile != nil }
-        try #require(!profiled.isEmpty, "\(effect) has smoke or bokeh at \(time)s")
+        let smokeOrBokeh = (plan.back + plan.light).filter {
+            if case .puff = $0.fill { return true }
+            return $0.fill.profile != nil
+        }
+        try #require(!smokeOrBokeh.isEmpty, "\(effect) has smoke or bokeh at \(time)s")
         let width = Int(Self.size.width), height = Int(Self.size.height)
         let metal = try #require(gpu.renderPixels(plan, width: width, height: height, scale: 1))
         let canvas = try Self.canvasPixels(plan, width: width, height: height)

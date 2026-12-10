@@ -166,7 +166,7 @@ package enum EffectAdvanced {
         return Color(red: min(1, c.r * k), green: min(1, c.g * k), blue: min(1, c.b * k))
     }
 
-    /// A billowing smoke puff: five seeded lobes expanding like √t, sheared upward, rolling about the centre (a
+    /// A billowing smoke puff: five seeded, noise-textured lobes expanding like √t, sheared upward, rolling about the centre (a
     /// solid-body vortex — the curl of ψ = r² — so the roll adds no net expansion). Density falls off as (1-p)^1.3.
     package static func drawBillowSmoke(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint,
                                 lightMode: Bool, in context: GraphicsContext) {
@@ -195,7 +195,8 @@ package enum EffectAdvanced {
             let r = radius * (0.5 + 0.32 * hash01(index + 7, particle.phase)) * (upper ? 1 + 0.18 * progress : 1)
             let la = density * (i == 0 ? 0.95 : 0.62)
             guard r > 0.01, la > 0.0005 else { continue }
-            lobes.append(.disc(CGPoint(x: lx, y: ly), r, .soft(.init(color: tone, alpha: la), billow: true)))
+            lobes.append(.disc(CGPoint(x: lx, y: ly), r * 1.25, .puff(.init(color: tone, alpha: min(1, la * (lightMode ? 2.2 : 3.0))), sprite: i + Int(particle.phase * 7),
+                                                                    rotation: particle.phase * 3 + index * 1.3 + age * 0.25)))
         }
         return lobes
     }

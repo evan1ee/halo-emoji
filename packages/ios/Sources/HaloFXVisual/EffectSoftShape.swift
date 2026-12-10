@@ -25,6 +25,9 @@ package struct EffectSoftShape: Sendable, Equatable {
         /// The Light Mode backdrop, a soft night window: from 8% of the radius out, 92%, 64% (at 55%), 22% (at 88%) and 8%
         /// (at the rim) of the alpha. Discs only; the disc is sized to cover the screen.
         case night(Stop)
+        /// A smoke puff: `EffectPuffSprites` sprite `sprite`, turned `rotation` radians, filling the disc's square, its grey
+        /// light multiplied by the colour at the stop's alpha. Discs only.
+        case puff(Stop, sprite: Int, rotation: Double)
 
         /// One colour whose alpha falls through `alpha` at the centre, (`at1`, `alpha1`), (`at2`, `alpha2`) to 0 at the rim:
         /// how the Metal renderer evaluates `soft` and `lens`. Nil for the other fills.
@@ -33,7 +36,7 @@ package struct EffectSoftShape: Sendable, Equatable {
             case let .soft(stop, billow): (stop.alpha, billow ? 0.55 : 0.5, stop.alpha * 0.5, billow ? 0.55 : 0.5, stop.alpha * 0.5)
             case let .lens(stop): (stop.alpha * 0.65, 0.58, stop.alpha * 0.5, 0.84, stop.alpha * 0.16)
             case let .fade(stop): (stop.alpha, 0.5, stop.alpha * 0.5, 0.5, stop.alpha * 0.5)
-            case .solid, .radial, .night: nil
+            case .solid, .radial, .night, .puff: nil
             }
         }
     }
@@ -107,6 +110,14 @@ package struct EffectSoftShape: Sendable, Equatable {
                 context.fill(circle(shape.from, shape.radius), with: .radialGradient(
                     Gradient(colors: [stop.color.opacity(stop.alpha), stop.color.opacity(0)]),
                     center: shape.from, startRadius: 0, endRadius: shape.radius))
+            case let .puff(stop, sprite, rotation):
+                var puff = context
+                puff.opacity *= stop.alpha
+                puff.addFilter(.colorMultiply(stop.color))
+                puff.translateBy(x: shape.from.x, y: shape.from.y)
+                puff.rotate(by: .radians(rotation))
+                let r = shape.radius
+                puff.draw(EffectPuffSprites.images[EffectPuffSprites.layer(sprite)], in: CGRect(x: -r, y: -r, width: 2 * r, height: 2 * r))
             case let .lens(stop):
                 let a = stop.alpha
                 context.fill(circle(shape.from, shape.radius), with: .radialGradient(
@@ -306,7 +317,10 @@ package struct EffectSoftShape: Sendable, Equatable {
             let r = radius * (idx == 0 ? 1.0 : 0.76), la = alpha * (idx == 0 ? 0.75 : 0.45)
             // softDisc draws nothing this faint or small; neither does the plan.
             guard r > 0.01, la > 0.0005 else { return nil }
-            return .disc(lobe, r, .soft(Stop(color: particle.color, alpha: la), billow: false))
+            // Textured (capability C4): a puff sprite reads as smoke where a soft disc reads as blur. The sprite is denser
+            // than the disc's linear falloff only in its body, so the alpha gain keeps the puff's overall weight similar.
+            return .disc(lobe, r * 1.25, .puff(Stop(color: particle.color, alpha: min(1, la * 2.4)), sprite: idx + Int(particle.phase * 7),
+                                               rotation: particle.phase * 3 + Double(idx) * 1.3 + age * 0.25))
         }
     }
 
