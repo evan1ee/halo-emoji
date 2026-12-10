@@ -153,6 +153,7 @@ package enum EffectCapabilities {
         "pass.ring": "Light & Surface pass (generateFront stage), Metal stitchable shader.",
         "pass.tint": "Light & Surface pass (color stage), Metal stitchable shader.",
         "pass.dissolve": "Light & Surface pass (color stage), Metal stitchable shader.",
+        "pass.grade": "Light & Surface pass (color stage), Metal stitchable shader: colour grade keeping luminance, toward the tint's hue.",
         "timeline.acts": "Named acts; time references `{act, u}`.",
         "timeline.beats": "Named beats; time references `{at, offset}`.",
         "timeline.remap": "Piecewise-linear time remap (slow motion, freeze, reverse). Excludes audio/haptic tracks.",
@@ -231,7 +232,7 @@ package enum EffectCapabilities {
                     "recipe", [core + "Modules/LightSurfaceModule.swift", visual + "EffectRenderer.swift"], [("stage", stage)])
                 continue
             }
-            add("pass.\(pass.rawValue)", "pass", "Light & Surface pass (\(stage) stage), Metal stitchable shader.", "recipe",
+            add("pass.\(pass.rawValue)", "pass", summary("pass.\(pass.rawValue)"), "recipe",
                 [core + "Modules/LightSurfaceModule.swift", visual + "Shaders/EffectPasses.metal"], [("stage", stage)])
         }
         for name in timeline {

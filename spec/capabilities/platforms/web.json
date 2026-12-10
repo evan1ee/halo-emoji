@@ -480,6 +480,9 @@
   "pass.bloom": {
    "status": "planned"
   },
+  "pass.grade": {
+   "status": "planned"
+  },
   "timeline.acts": {
    "status": "planned"
   },

@@ -99,10 +99,18 @@ static float haloFbm(float3 p, float seed) {
 }
 
 // Colour passes on the effect layer: 0 tint toward `tint` by strength, 1 dissolve (noise threshold `strength` with a
-// glowing rim in `tint`).
+// glowing rim in `tint`), 2 grade (keep each pixel's luminance, move its hue toward `tint`'s by strength).
 [[ stitchable ]] half4 haloColor(float2 position, half4 color, float kind, float strength, float width, float seed, half4 tint) {
     if (kind < 0.5) {
         half3 rgb = mix(color.rgb, tint.rgb * color.a, half(saturate(strength)));
+        return half4(rgb, color.a);
+    }
+    if (kind > 1.5) {
+        // Rec. 709 luminance; premultiplied colour scales it by alpha, so the graded colour stays premultiplied.
+        half3 weights = half3(0.2126h, 0.7152h, 0.0722h);
+        half luma = dot(color.rgb, weights);
+        half3 graded = tint.rgb * (luma / max(dot(tint.rgb, weights), half(1e-3)));
+        half3 rgb = mix(color.rgb, min(graded, half3(color.a)), half(saturate(strength)));
         return half4(rgb, color.a);
     }
     float n = haloFbm(float3(position / max(width, 1.0), 0.0), seed) * 0.5 + 0.5;

@@ -40,6 +40,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - Depth (C6, registry revision 9): `modifiers.depth` gives each particle a depth from its own seeded stream; near
   particles are larger, faster and brighter, far ones smaller, slower and dimmer, drawn far to near. Every existing plan
   is unchanged. Example: `recipes/examples/snow-in-depth.v4.json`.
+- Colour grade (C7, registry revision 10): `pass.grade` keeps each pixel's luminance and moves its hue toward the tint by
+  `strength`, so a scene can drain to grey or turn cold over time. Pass summaries in the registry now come from the
+  capability table instead of a generic line.
 - M3 plan vectors: `spec/conformance/plan_vectors_v1.json` (quantised canonical plans, SHA-256; pass on macOS and Linux).
 
 ### Added — M3 started: `@halo-fx/core`

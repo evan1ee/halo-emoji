@@ -479,7 +479,7 @@
     "pass": {
       "type": "object", "required": ["kind"], "additionalProperties": false,
       "properties": {
-        "kind": { "type": "string", "description": "Registry `pass.*`: swirl, lens, shockwave, ripple, shimmer, fog, ring, sky, tint, dissolve, bloom." },
+        "kind": { "type": "string", "description": "Registry `pass.*`: swirl, lens, shockwave, ripple, shimmer, fog, ring, sky, tint, dissolve, grade, bloom." },
         "target": { "enum": ["effect", "timeline"] },
         "at": { "$ref": "#/$defs/point" },
         "radius": { "$ref": "#/$defs/param" },

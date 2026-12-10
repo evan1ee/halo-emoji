@@ -11,6 +11,9 @@ package struct EffectPass: Sendable, Equatable {
         case fog, ring, sky
         /// Colour on the effect layer.
         case tint, dissolve
+        /// Colour grade (capability C7): each pixel keeps its luminance and moves toward the tint's hue by `strength`, so a
+        /// white tint drains the scene to grey and a blue one makes it cold, without flattening its light and shade.
+        case grade
         /// Bloom: the light layer spreads into a soft halo. Drawn by the renderer (a blurred additive copy of the light
         /// layer), not by a shader, so it needs no compiled shaders and is drawn wherever the light layer is.
         case bloom
@@ -22,7 +25,7 @@ package struct EffectPass: Sendable, Equatable {
             case .swirl, .lens, .shockwave, .ripple, .shimmer: .distort
             case .fog, .sky: .generateBehind
             case .ring: .generateFront
-            case .tint, .dissolve: .color
+            case .tint, .dissolve, .grade: .color
             case .bloom: .light
             }
         }
@@ -32,7 +35,7 @@ package struct EffectPass: Sendable, Equatable {
             switch self {
             case .swirl, .fog, .tint: 0
             case .lens, .ring, .dissolve: 1
-            case .shockwave, .sky: 2
+            case .shockwave, .sky, .grade: 2
             case .ripple: 3
             case .shimmer: 4
             case .bloom: 0
