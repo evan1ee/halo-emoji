@@ -91,10 +91,11 @@ struct EffectLibraryTests {
         #expect(EffectScript(effect: "fireworks", seed: 1, size: Self.phone, in: .empty).duration == 0)
     }
 
-    @Test("configuration: only .metal asks for the Metal layer until the M6 gate; nothing is read from the process")
+    @Test("configuration: Metal by default where it covers the show (ADR-0028); nothing is read from the process")
     func configuration() {
         #expect(HaloFXConfiguration.default.renderer == .automatic)
-        #expect(!HaloFXConfiguration(renderer: .canvas).usesMetal(metalAvailable: true, coversShow: true, gpuFamily: 9))
-        #expect(HaloFXConfiguration(renderer: .metal).usesMetal(metalAvailable: true, coversShow: true, gpuFamily: 9))
+        #expect(HaloFXConfiguration.default.usesMetal(metalAvailable: true, coversShow: true))
+        #expect(!HaloFXConfiguration(renderer: .canvas).usesMetal(metalAvailable: true, coversShow: true))
+        #expect(HaloFXConfiguration(renderer: .metal).usesMetal(metalAvailable: true, coversShow: true))
     }
 }

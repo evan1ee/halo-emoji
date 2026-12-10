@@ -3,28 +3,64 @@ import HaloFX
 @_spi(Profiling) import HaloFXUI
 import HaloFXArchive
 
-/// Runs the M6 Metal timing once at launch, prints `HALO_METAL_TIMING {json}` to the console (read it with
-/// `xcrun devicectl device process launch --console`), saves it in the app's Documents folder, and shows when it is done.
+/// The M6 device harness. At launch it:
+/// 1. runs the Metal timing (`HaloFXProfiler.metalTiming`), prints `HALO_METAL_TIMING {json}` (read it with
+///    `xcrun devicectl device process launch --console`) and saves it in Documents (skipped with `-probe-only`);
+/// 2. plays each of `probeEffects` on-screen through the real Metal surface under the default policy (ADR-0028), printing
+///    one `HALO_METAL_FALLBACK {json}` line per show: whether it kept Metal or why it fell back to Canvas.
 @main
 struct HarnessApp: App {
+    /// The iPhone 16 run's only over-budget effect first, then the heaviest effects that fit the budget.
+    static let probeEffects = ["tornado_chaos", "rocket_launch", "firework_burst", "inferno_burst", "waterfall"]
+
     @State private var status = "Measuring… keep the screen on."
+    @State private var probing: Int?
+    @State private var results: [String] = []
 
     var body: some Scene {
         WindowGroup {
-            Text(status)
-                .padding()
-                .task {
-                    try? await Task.sleep(for: .seconds(2))  // let launch work settle before timing
-                    guard let data = HaloFXProfiler.metalTiming(library: .complete, release: .standard) else {
-                        status = "No Metal device."
-                        print("HALO_METAL_TIMING_FAILED no Metal device")
-                        return
+            ZStack {
+                Color.black.ignoresSafeArea()
+                if let index = probing, index < Self.probeEffects.count {
+                    HaloFXMetalFallbackProbe(effect: Self.probeEffects[index], library: .complete) { result in
+                        report(result)
+                        probing = index + 1
                     }
-                    print("HALO_METAL_TIMING " + String(decoding: data, as: UTF8.self))
-                    let url = URL.documentsDirectory.appending(path: "metal_timing.json")
-                    try? data.write(to: url)
-                    status = "Done. Results printed and saved to Documents/metal_timing.json."
+                    .id(index)
+                    .ignoresSafeArea()
                 }
+                Text(status).foregroundStyle(.white).padding()
+            }
+            .task { await run() }
+        }
+    }
+
+    private func run() async {
+        try? await Task.sleep(for: .seconds(2))  // let launch work settle before timing
+        if !CommandLine.arguments.contains("-probe-only") {
+            guard let data = HaloFXProfiler.metalTiming(library: .complete, release: .standard) else {
+                status = "No Metal device."
+                print("HALO_METAL_TIMING_FAILED no Metal device")
+                return
+            }
+            print("HALO_METAL_TIMING " + String(decoding: data, as: UTF8.self))
+            try? data.write(to: URL.documentsDirectory.appending(path: "metal_timing.json"))
+        }
+        status = "Playing fallback probes…"
+        probing = 0
+    }
+
+    private func report(_ result: HaloFXMetalFallbackProbe.Result) {
+        var line: [String: Any] = ["effect": result.effect, "frames": result.frames, "keptMetal": result.declined == nil]
+        if let reason = result.declined { line["declined"] = reason }
+        if let at = result.declinedAt { line["declinedAt"] = (at * 1000).rounded() / 1000 }
+        if let p95 = result.gpuP95 { line["gpuP95"] = (p95 * 100).rounded() / 100 }
+        let json = (try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        print("HALO_METAL_FALLBACK " + json)
+        results.append(json)
+        if results.count == Self.probeEffects.count {
+            status = "Done."
+            print("HALO_METAL_FALLBACK_DONE")
         }
     }
 }

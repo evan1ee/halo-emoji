@@ -35,7 +35,7 @@ flowchart LR
 1. **M1 (done):** replace the launch argument with `HaloFXConfiguration.renderer = .automatic | .canvas | .metal`.
 2. **M2:** device timing on ≥ 2 GPU families (A15/A16 = family 8, A17 Pro/A18 = family 9). Gate: Metal p95 frame time
    ≤ Canvas p95 on the 20 heaviest soft-fill effects, with no visual regression beyond the existing offscreen tolerance.
-3. **M6:** `.automatic` selects Metal where it covers the plan. Move instance building into a compute pre-pass if the
+3. **M6 (done, [ADR-0028](../decisions/ADR-0028-metal-soft-fill-on-by-default.md)):** `.automatic` selects Metal where it covers the plan. Move instance building into a compute pre-pass if the
    CPU encode time is above 1 ms at p95.
 4. **M7:** a compute stage for tier 2 modules (live fluids, large particle counts), with a ring of triple-buffered
    state textures from the texture pool.
@@ -53,15 +53,15 @@ Metal and QuartzCore; plan types from HaloFXCore. Used by HaloFXVisual only.
 
 ## Status
 
-**M6, implemented (2026-12-10):**
+**M6, implemented (2026-12-10). Metal is the default** ([ADR-0028](../decisions/ADR-0028-metal-soft-fill-on-by-default.md)):
 
-- Selection (`packages/ios/Sources/HaloFXRuntime/HaloFXConfiguration.swift`): `.canvas` never uses Metal; `.metal` uses
-  it wherever a Metal device exists and `EffectFramePlan.coversSoftLayers` holds for the show; `.automatic` does so only
-  on a platform and GPU family in `EffectMetalGate.passed`, which `npm run check` keeps equal to the recorded device
-  runs. Otherwise the whole frame is Canvas.
+- Selection (`packages/ios/Sources/HaloFXRuntime/HaloFXConfiguration.swift`): `.automatic` (the default) and `.metal` use
+  Metal wherever a Metal device exists and `EffectFramePlan.coversSoftLayers` holds for the show, on iOS and macOS;
+  `.canvas` never does. Otherwise the whole frame is Canvas.
 - Clean fallback (`packages/ios/Sources/HaloFXVisual/EffectMetalSurface.swift`): `EffectMetalHealth` declines a show after
-  3 GPU errors in a row or 30 frames in a row with nothing presented, or at once without a device; the player then draws
-  the rest of that show on Canvas (never back and forth). A single skip under load is normal and tolerated.
+  3 GPU errors in a row or 30 frames in a row with nothing presented, or at once without a device; under `.automatic`
+  also after 20 presented frames in a row over the 8 ms GPU budget. The player then draws the rest of that show on
+  Canvas (never back and forth). A single skip or slow frame is tolerated.
 - macOS: the same surface on an AppKit `CAMetalLayer` view (`EffectMetalPresenter` is shared), so `.metal` works on both
   platforms.
 - Tests: `EffectMetalFallbackTests` (selection matrix, health, presenter) besides the 12 parity tests.
@@ -69,9 +69,11 @@ Metal and QuartzCore; plan types from HaloFXCore. Used by HaloFXVisual only.
 
 **Measured** (`docs/performance/evidence/metal_timing.json`): a Mac with Apple M2 (macOS, family 8) fails the gate
 (9 of 20 effects pass), and an iPhone 16 (A18, family 9) fails it (12 of 20: `tornado_chaos` needs 14.6 ms of GPU time,
-and seven effects cost slightly more per frame than Canvas). On both, Canvas already rasterises each of the 20 heaviest
-soft-fill effects in at most 1.6 ms at p95, so the Metal path has little to win. `.automatic` is therefore Canvas on iOS
-and macOS, and Metal is opt-in (`.metal`). **Not measured:** the iPhone 13 reference device. This remains the M6 release gate ([PERFORMANCE_BUDGETS](../performance/PERFORMANCE_BUDGETS.md#device-runs)).
+and seven effects cost slightly more per frame than Canvas). These runs no longer select the
+renderer (ADR-0028). **Fallback verified on a device** (`docs/performance/evidence/metal_fallback.json`): on the
+iPhone 16, `tornado_chaos` and `waterfall` fell back to Canvas at 1.4 s and 1.9 s (on-screen GPU p95 about 15 ms),
+while `rocket_launch`, `firework_burst` and `inferno_burst` kept Metal at about 60 FPS (GPU p95 5.2–6.3 ms). **Not measured:** the iPhone 13 reference device, which relies on the same
+runtime fallback until a run is recorded ([PERFORMANCE_BUDGETS](../performance/PERFORMANCE_BUDGETS.md#device-runs)).
 
 ## Extension points
 

@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { ROOT, checkShareable, loadSpec, readJSON, validateRecipe, validateRecipeText } from '../src/load.mjs';
 import { checkCatalogue } from '../src/catalogue.mjs';
 import { PORTABLE, checkPortableSource } from '../src/portability.mjs';
-import { evaluateMetalGate, swiftGatePairs } from '../src/metal-gate.mjs';
+import { evaluateMetalGate } from '../src/metal-gate.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -170,13 +170,18 @@ else {
   } else ok(`migrated recipes: all ${golden.recipes.length} pass the reference validator (${known.size} pinned legacy findings)`);
 }
 
-// 10. The M6 Metal gate: `.automatic` uses Metal exactly where recorded device runs pass (no hand-edited exceptions).
+// 10. M6 device timing record (ADR-0028: a measurement, not a selection gate). Every run is well formed; report it.
 {
-  const gate = evaluateMetalGate(readJSON('docs/performance/evidence/metal_timing.json'));
-  const swift = swiftGatePairs(readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXRuntime/HaloFXConfiguration.swift'), 'utf8'));
-  if (!swift) fail('EffectMetalGate.passed not found in HaloFXConfiguration.swift');
-  else if (swift.join() !== gate.passed.join()) fail(`EffectMetalGate.passed is [${swift}] but the recorded runs pass [${gate.passed}]`);
-  else ok(`Metal gate: passed [${gate.passed.join(', ')}], failed [${gate.failed.join(', ')}] (${gate.ignored} runs not counted)`);
+  const evidence = readJSON('docs/performance/evidence/metal_timing.json');
+  const bad = (evidence.runs ?? []).filter((r) => typeof r.platform !== 'string' || !Number.isInteger(r.gpuFamily)
+    || typeof r.date !== 'string' || !Array.isArray(r.effects)
+    || r.effects.some((e) => typeof e.id !== 'string' || typeof e.passes !== 'boolean'));
+  if (evidence.format !== 'halo-fx.metal-timing') fail('metal_timing.json: unexpected format');
+  else if (bad.length) fail(`metal_timing.json: ${bad.length} malformed run(s)`);
+  else {
+    const gate = evaluateMetalGate(evidence);
+    ok(`Metal device timing (record only): all effects pass on [${gate.passed.join(', ')}], not on [${gate.failed.join(', ')}]`);
+  }
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

@@ -1,0 +1,52 @@
+{
+ "$comment": "ADR-0028 on-screen fallback probe: each show played once through the real Metal surface under .automatic (tools/device-harness, -probe-only). keptMetal false means EffectMetalHealth handed the rest of the show to Canvas; declinedAt is show seconds; gpuP95 is the on-screen GPU time per frame in ms.",
+ "format": "halo-fx.metal-fallback",
+ "runs": [
+  {
+   "date": "2026-12-10",
+   "device": "iPhone 16",
+   "chip": "Apple A18",
+   "hardware": "iPhone17,3",
+   "platform": "ios",
+   "gpuFamily": 9,
+   "os": "Version 27.2.1 (Build 24B156)",
+   "simulator": false,
+   "shows": [
+    {
+     "declined": "overBudget",
+     "declinedAt": 1.416,
+     "effect": "tornado_chaos",
+     "frames": 85,
+     "gpuP95": 15.07,
+     "keptMetal": false
+    },
+    {
+     "effect": "rocket_launch",
+     "frames": 246,
+     "gpuP95": 5.15,
+     "keptMetal": true
+    },
+    {
+     "effect": "firework_burst",
+     "frames": 248,
+     "gpuP95": 6.32,
+     "keptMetal": true
+    },
+    {
+     "effect": "inferno_burst",
+     "frames": 275,
+     "gpuP95": 6.22,
+     "keptMetal": true
+    },
+    {
+     "declined": "overBudget",
+     "declinedAt": 1.873,
+     "effect": "waterfall",
+     "frames": 112,
+     "gpuP95": 15.32,
+     "keptMetal": false
+    }
+   ]
+  }
+ ]
+}

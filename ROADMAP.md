@@ -147,15 +147,16 @@ custom-recipe wire format: 32 KB inline, strict validation, budgets and moderati
 
 ## M6 — GPU backends
 
-The Metal soft-fill renderer on by default once device timing passes. WebGPU backend with a WebGL 2 fallback.
+The Metal soft-fill renderer on by default (done on iOS/macOS, [ADR-0028](docs/decisions/ADR-0028-metal-soft-fill-on-by-default.md)). WebGPU backend with a WebGL 2 fallback.
 
 **iOS/macOS part, status (2026-12-10).** Implemented ([METAL_RENDERING](docs/rendering/METAL_RENDERING.md#status)):
-gated selection (`.automatic` uses Metal only on a platform/GPU family whose recorded device run passes), the clean
-fallback to Canvas for the whole show, the macOS surface, the timing harness (`HaloFXProfiler`, `tools/device-harness`)
-and the gate check (`tools/spec-check/bin/metal-gate.mjs`, `npm run check` §10). Measured: an Apple M2 Mac (9 of 20 effects)
-and an iPhone 16, family 9 (12 of 20; `tornado_chaos` over the GPU budget) both fail the gate, so `.automatic` stays on
-Canvas; Canvas raster is at most 1.6 ms p95 on both. Open (external): the iPhone 13 reference run. Turning Metal on by
-default would need `tornado_chaos`'s GPU cost and the encode overhead reduced first. The WebGPU part waits for M3.
+Metal is the default (`.automatic`) wherever it covers the show, with the clean fallback to Canvas for the whole show on
+GPU errors, stalls, or 20 frames in a row over the 8 ms GPU budget; the macOS surface; the timing harness
+(`HaloFXProfiler`, `tools/device-harness`). Measured (a record since ADR-0028): an Apple M2 Mac (9 of 20 effects pass the
+strict per-effect criterion) and an iPhone 16 (12 of 20; only `tornado_chaos` is over the GPU budget, and it falls back
+at run time). Fallback verified on-screen on the iPhone 16 (`tornado_chaos` and `waterfall` fall back; three
+heavy effects keep Metal at about 60 FPS). Open (external): the iPhone 13 reference run.
+The WebGPU part waits for M3.
 
 ## M7 — Simulation expansion and 3D
 

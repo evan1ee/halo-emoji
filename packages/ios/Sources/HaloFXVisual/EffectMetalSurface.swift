@@ -14,22 +14,34 @@ import AppKit
 /// haptics). The main thread never waits on the GPU: at most `EffectFrameGate.limit` frames are in flight, a frame over
 /// that is skipped, and the drawable request times out instead of blocking.
 ///
-/// Clean fallback (M6): when the GPU keeps failing (`EffectMetalHealth`), the surface calls `onDecline` once and the
-/// player draws the rest of the show on Canvas, the whole frame, never half on each.
+/// Clean fallback (M6): when the GPU keeps failing or, with `fallsBackOverBudget`, keeps running over budget
+/// (`EffectMetalHealth`), the surface calls `onDecline` once and the player draws the rest of the show on Canvas, the whole
+/// frame, never half on each.
 #if canImport(UIKit)
 package struct EffectMetalSurface: UIViewRepresentable {
     package let plan: EffectFramePlan
+    package let fallsBackOverBudget: Bool
+    package let onStats: (@MainActor (EffectFrameStats) -> Void)?
     package let onDecline: @MainActor (EffectMetalHealth.Reason) -> Void
 
-    package init(plan: EffectFramePlan, onDecline: @escaping @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }) {
+    package init(plan: EffectFramePlan, fallsBackOverBudget: Bool = false,
+                 onStats: (@MainActor (EffectFrameStats) -> Void)? = nil,
+                 onDecline: @escaping @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }) {
         self.plan = plan
+        self.fallsBackOverBudget = fallsBackOverBudget
+        self.onStats = onStats
         self.onDecline = onDecline
     }
 
-    package func makeUIView(context: Context) -> EffectMetalSurfaceView { EffectMetalSurfaceView() }
+    package func makeUIView(context: Context) -> EffectMetalSurfaceView {
+        let view = EffectMetalSurfaceView()
+        view.presenter.fallsBackOverBudget = fallsBackOverBudget
+        return view
+    }
 
     package func updateUIView(_ view: EffectMetalSurfaceView, context: Context) {
         view.presenter.onDecline = onDecline
+        view.presenter.onStats = onStats
         view.presenter.render(plan)
     }
 }
@@ -57,17 +69,28 @@ package final class EffectMetalSurfaceView: UIView {
 #elseif canImport(AppKit)
 package struct EffectMetalSurface: NSViewRepresentable {
     package let plan: EffectFramePlan
+    package let fallsBackOverBudget: Bool
+    package let onStats: (@MainActor (EffectFrameStats) -> Void)?
     package let onDecline: @MainActor (EffectMetalHealth.Reason) -> Void
 
-    package init(plan: EffectFramePlan, onDecline: @escaping @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }) {
+    package init(plan: EffectFramePlan, fallsBackOverBudget: Bool = false,
+                 onStats: (@MainActor (EffectFrameStats) -> Void)? = nil,
+                 onDecline: @escaping @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }) {
         self.plan = plan
+        self.fallsBackOverBudget = fallsBackOverBudget
+        self.onStats = onStats
         self.onDecline = onDecline
     }
 
-    package func makeNSView(context: Context) -> EffectMetalSurfaceView { EffectMetalSurfaceView() }
+    package func makeNSView(context: Context) -> EffectMetalSurfaceView {
+        let view = EffectMetalSurfaceView()
+        view.presenter.fallsBackOverBudget = fallsBackOverBudget
+        return view
+    }
 
     package func updateNSView(_ view: EffectMetalSurfaceView, context: Context) {
         view.presenter.onDecline = onDecline
+        view.presenter.onStats = onStats
         view.presenter.render(plan)
     }
 }
@@ -112,7 +135,13 @@ package final class EffectMetalPresenter {
     /// GPU time per frame, for adaptive quality (plan step 7) and the device profiling harness.
     package private(set) var stats = EffectFrameStats()
     package private(set) var health = EffectMetalHealth()
+    /// Set before the first frame: whether a run of frames over the GPU budget declines the show (`.automatic`).
+    package var fallsBackOverBudget = false {
+        didSet { health = EffectMetalHealth(fallsBackOverBudget: fallsBackOverBudget) }
+    }
     package var onDecline: @MainActor (EffectMetalHealth.Reason) -> Void = { _ in }
+    /// Called with the rolling GPU timings after each presented frame (profiling only).
+    package var onStats: (@MainActor (EffectFrameStats) -> Void)?
     private let renderer = EffectMetalRenderer.shared
 
     package init() {}
@@ -165,7 +194,8 @@ package final class EffectMetalPresenter {
                         self.report(.gpuError)
                     } else {
                         self.stats.record(milliseconds)
-                        self.report(.ok)
+                        self.onStats?(self.stats)
+                        self.report(milliseconds > EffectMetalHealth.gpuBudget ? .slow : .ok)
                     }
                 }
             }
@@ -183,22 +213,32 @@ package final class EffectMetalPresenter {
 #endif
 
 /// Whether the Metal surface should keep drawing a show. A frame that cannot be drawn is not a reason by itself (a skip under
-/// load is normal), but a GPU error, or a long run with no frame reaching the screen, hands the rest of the show to Canvas.
-/// Decided once per show: a declined surface never comes back mid-show, so the picture never flips between backends.
+/// load is normal), but a run of GPU errors, a long run with no frame reaching the screen, or (with `fallsBackOverBudget`)
+/// a run of frames over the GPU budget hands the rest of the show to Canvas (ADR-0028). Decided once per show: a declined
+/// surface never comes back mid-show, so the picture never flips between backends.
 package struct EffectMetalHealth: Sendable, Equatable {
-    package enum Outcome: Sendable, Equatable { case ok, skipped, noDrawable, gpuError, unavailable }
-    package enum Reason: String, Sendable, Equatable { case unavailable, gpuErrors, stalled }
+    /// `ok` and `slow` are presented frames, within and over `gpuBudget`.
+    package enum Outcome: Sendable, Equatable { case ok, slow, skipped, noDrawable, gpuError, unavailable }
+    package enum Reason: String, Sendable, Equatable { case unavailable, gpuErrors, stalled, overBudget }
 
     /// GPU errors in a row before declining (one can be a transient).
     package static let errorLimit = 3
     /// Frames in a row with nothing presented (about half a second at 60 FPS) before declining.
     package static let stallLimit = 30
+    /// GPU milliseconds a frame may take at 60 FPS (the `EffectFrameStats` budget).
+    package static let gpuBudget = 8.0
+    /// Presented frames in a row over `gpuBudget` (about a third of a second at 60 FPS) before declining.
+    package static let overBudgetLimit = 20
 
+    package let fallsBackOverBudget: Bool
     package private(set) var declined = false
     private var errors = 0
     private var stalls = 0
+    private var slow = 0
 
-    package init() {}
+    package init(fallsBackOverBudget: Bool = false) {
+        self.fallsBackOverBudget = fallsBackOverBudget
+    }
 
     /// Records one frame's outcome; returns the reason the first time the surface declines, nil otherwise.
     package mutating func record(_ outcome: Outcome) -> Reason? {
@@ -208,6 +248,12 @@ package struct EffectMetalHealth: Sendable, Equatable {
         case .ok:
             errors = 0
             stalls = 0
+            slow = 0
+        case .slow:
+            errors = 0
+            stalls = 0
+            slow += 1
+            if fallsBackOverBudget, slow >= Self.overBudgetLimit { reason = .overBudget }
         case .skipped, .noDrawable:
             stalls += 1
             if stalls >= Self.stallLimit { reason = .stalled }

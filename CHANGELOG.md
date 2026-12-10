@@ -27,16 +27,19 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added — Milestone 6 (iOS and macOS)
 
-- Metal soft-fill selection: `HaloFXConfiguration.renderer` `.metal` uses the Metal layer wherever Metal exists and covers
-  the show; `.automatic` only where `EffectMetalGate.passed` lists the platform and GPU family, which `npm run check`
-  derives from the recorded device runs (`docs/performance/evidence/metal_timing.json`). Today none pass: `.automatic`
-  is Canvas everywhere.
-- Clean fallback: `EffectMetalHealth` hands the rest of a show to Canvas after repeated GPU errors or a stall; never half a
-  frame on each backend (`HaloFXVisual/EffectMetalSurface.swift`).
+- **Metal soft-fill on by default** ([ADR-0028](docs/decisions/ADR-0028-metal-soft-fill-on-by-default.md)):
+  `HaloFXConfiguration.renderer` `.automatic` (the default) and `.metal` use the Metal layer wherever Metal exists and
+  covers the show, on iOS and macOS.
+- Clean fallback: `EffectMetalHealth` hands the rest of a show to Canvas after repeated GPU errors or a stall, and under
+  `.automatic` after 20 frames in a row over the 8 ms GPU budget; never half a frame on each backend
+  (`HaloFXVisual/EffectMetalSurface.swift`).
 - The Metal surface on macOS (AppKit), sharing `EffectMetalPresenter` with iOS.
 - `HaloFXProfiler` (`@_spi(Profiling)`), `EffectMetalTimingTests`, the device harness app (`tools/device-harness`) and
-  `tools/spec-check/bin/metal-gate.mjs`. Runs recorded: Apple M2 Mac, gate failed (9 of 20 effects);
+  `tools/spec-check/bin/metal-gate.mjs` (a record, not a selection gate). Runs recorded: Apple M2 Mac, gate failed (9 of 20 effects);
   iPhone 16 (family 9), gate failed (12 of 20; `tornado_chaos` needs 14.6 ms of GPU time).
+- `HaloFXMetalFallbackProbe` (`@_spi(Profiling)`) and the harness's `-probe-only` mode: on an iPhone 16 under the default,
+  `tornado_chaos` and `waterfall` fall back to Canvas mid-show and three heavy effects keep Metal
+  (`docs/performance/evidence/metal_fallback.json`).
 
 ### Changed — R1
 
@@ -75,7 +78,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   in:)`, text-formation and variation profiles take the library; overloads without it use `.standard`. `EffectRegistry`
   remains as a façade over `.standard`. Golden plans unchanged (137 tests on the iOS Simulator).
 - D5: `HaloFXConfiguration.renderer` (`.automatic`, `.canvas`, `.metal`) replaces the `-HaloEffectsMetal` launch argument;
-  `EffectPlayer` takes a `library` and a `configuration`. `.automatic` draws with Canvas until the M6 device gate.
+  `EffectPlayer` takes a `library` and a `configuration`. `.automatic` drew with Canvas until M6 (now Metal by default, ADR-0028).
 - The Swift package is split into `HaloFXCore`, `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`,
   `HaloFXRuntime` and `HaloFXUI`. The `HaloFX` product re-exports what an app needs (`import HaloFX` is unchanged), and
   the `HaloFXCore` product carries the plan and the presets. Modules share internals with `package` access.

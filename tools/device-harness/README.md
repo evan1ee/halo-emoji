@@ -1,4 +1,4 @@
-# Device harness (M6 Metal timing gate)
+# Device harness (M6 Metal timing)
 
 SwiftPM test bundles are tool-hosted, and Xcode cannot run them on a physical iPhone. This tiny app hosts
 `HaloFXProfiler.metalTiming` (`packages/ios/Sources/HaloFXUI/HaloFXProfiler.swift`) instead: at launch it measures the
@@ -34,9 +34,21 @@ Keep the screen on until the app says "Done" (a few minutes). Then add the JSON 
 node tools/spec-check/bin/metal-gate.mjs
 ```
 
-If a pair now passes (for example `ios-9`), add it to `EffectMetalGate.passed` in
-`packages/ios/Sources/HaloFXRuntime/HaloFXConfiguration.swift`; `npm run check` fails until the two agree. Record the run
-in `docs/performance/PERFORMANCE_BUDGETS.md`.
+Record the run in `docs/performance/PERFORMANCE_BUDGETS.md`. The runs are a record for tuning: since
+[ADR-0028](../../docs/decisions/ADR-0028-metal-soft-fill-on-by-default.md), Metal is the default and a show over the GPU
+budget falls back to Canvas at run time.
+
+## Fallback probe (ADR-0028)
+
+After the timing, the app plays a few heavy effects on-screen through the real Metal surface under the default policy and
+prints one `HALO_METAL_FALLBACK {json}` line per show (kept Metal, or the reason and show time it fell back to Canvas).
+To run only that, pass `-probe-only`:
+
+```bash
+xcrun devicectl device process launch --console --device <device UDID> dev.halofx.deviceharness -- -probe-only
+```
+
+Record the lines in `docs/performance/evidence/metal_fallback.json`.
 
 The reference device for the 60 FPS budget is an iPhone 13 (GPU family 8); run it there too
 ([ADR-0016](../../docs/decisions/ADR-0016-platform-minimums-and-performance-targets.md)).

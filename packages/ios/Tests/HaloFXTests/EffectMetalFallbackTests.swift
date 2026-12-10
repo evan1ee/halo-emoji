@@ -6,22 +6,37 @@ import Testing
 @testable import HaloFXRuntime
 @testable import HaloFXVisual
 
-/// M6: the Metal soft-fill path is chosen by configuration and the device timing gate, and falls back to Canvas whole.
+/// M6 and ADR-0028: the Metal soft-fill path is the default where it covers the show, and falls back to Canvas whole.
 @Suite("Metal path: selection and clean fallback (M6)")
 struct EffectMetalFallbackTests {
-    @Test("canvas never, metal wherever Metal works and covers the show, automatic only on a gated GPU family")
+    @Test("canvas never; automatic (the default) and metal wherever Metal works and covers the show")
     func selection() {
-        let canvas = HaloFXConfiguration(renderer: .canvas), metal = HaloFXConfiguration(renderer: .metal)
-        let automatic = HaloFXConfiguration(renderer: .automatic)
-        for family in 0...12 {
-            #expect(!canvas.usesMetal(metalAvailable: true, coversShow: true, gpuFamily: family))
-            #expect(metal.usesMetal(metalAvailable: true, coversShow: true, gpuFamily: family))
-            #expect(!metal.usesMetal(metalAvailable: false, coversShow: true, gpuFamily: family), "no Metal: Canvas")
-            #expect(!metal.usesMetal(metalAvailable: true, coversShow: false, gpuFamily: family), "not covered: whole frame on Canvas")
-            #expect(automatic.usesMetal(metalAvailable: true, coversShow: true, gpuFamily: family)
-                    == EffectMetalGate.passes(gpuFamily: family))
-            #expect(!automatic.usesMetal(metalAvailable: true, coversShow: false, gpuFamily: family))
+        #expect(HaloFXConfiguration.default.renderer == .automatic)
+        let canvas = HaloFXConfiguration(renderer: .canvas)
+        #expect(!canvas.usesMetal(metalAvailable: true, coversShow: true))
+        for configuration in [HaloFXConfiguration(renderer: .metal), HaloFXConfiguration(renderer: .automatic)] {
+            #expect(configuration.usesMetal(metalAvailable: true, coversShow: true))
+            #expect(!configuration.usesMetal(metalAvailable: false, coversShow: true), "no Metal: Canvas")
+            #expect(!configuration.usesMetal(metalAvailable: true, coversShow: false), "not covered: whole frame on Canvas")
         }
+        #expect(HaloFXConfiguration(renderer: .automatic).metalFallsBackOverBudget)
+        #expect(!HaloFXConfiguration(renderer: .metal).metalFallsBackOverBudget)
+        #expect(!canvas.metalFallsBackOverBudget)
+    }
+
+    @Test("over the GPU budget: automatic declines after a run of slow frames, never on one; metal keeps drawing")
+    func overBudget() {
+        var automatic = EffectMetalHealth(fallsBackOverBudget: true)
+        for _ in 0..<(EffectMetalHealth.overBudgetLimit - 1) { #expect(automatic.record(.slow) == nil) }
+        #expect(automatic.record(.ok) == nil, "a frame within budget resets the run")
+        for _ in 0..<(EffectMetalHealth.overBudgetLimit - 1) { #expect(automatic.record(.slow) == nil) }
+        #expect(automatic.record(.slow) == .overBudget)
+        #expect(automatic.declined)
+
+        var metal = EffectMetalHealth()
+        for _ in 0..<(EffectMetalHealth.overBudgetLimit * 5) { #expect(metal.record(.slow) == nil) }
+        #expect(!metal.declined)
+        #expect(metal.record(.gpuError) == nil, "one GPU error is still tolerated")
     }
 
     @Test("a single skip or GPU error is tolerated; a run of them declines the show, once")

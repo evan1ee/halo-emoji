@@ -34,5 +34,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0025](ADR-0025-curated-first-release-catalogue.md) | Quality first: about 30 audited effects in the first release, the rest archived with identical plans | Accepted (direction; archive guarantee superseded by 0026; selection superseded by 0027) |
 | [0026](ADR-0026-archive-without-compatibility.md) | Archived effects carry no playback or compatibility guarantee; new id for any behaviour change | Accepted (id reuse: one exception in 0027) |
 | [0027](ADR-0027-official-v1-catalogue.md) | The official v1.0 catalogue: 30 communication-driven effects as recipes; four ids redefined once | Accepted |
+| [0028](ADR-0028-metal-soft-fill-on-by-default.md) | Metal soft-fill on by default on iOS and macOS; a runtime GPU-budget fallback replaces the static device gate | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateMetalGate, swiftGatePairs } from '../src/metal-gate.mjs';
+import { evaluateMetalGate } from '../src/metal-gate.mjs';
 
 const effects = (pass) => Array.from({ length: 20 }, (_, i) => ({ id: `e${i}`, passes: pass || i > 0 }));
 
@@ -22,9 +22,4 @@ test('simulator and incomplete runs never count', () => {
   ] });
   assert.deepEqual(r.passed, []);
   assert.equal(r.ignored, 2);
-});
-
-test('the Swift gate set is read from source', () => {
-  assert.deepEqual(swiftGatePairs('package static let passed: Set<String> = ["macos-8", "ios-9"]'), ['ios-9', 'macos-8']);
-  assert.deepEqual(swiftGatePairs('package static let passed: Set<String> = []'), []);
 });

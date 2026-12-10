@@ -10,13 +10,14 @@ import HaloFXVisual
 public struct HaloFXConfiguration: Sendable, Equatable {
     /// Which backend draws the soft fills (glows, sparks, comets, flashes, smoke, bokeh, strokes, stars).
     public enum Renderer: Sendable, Equatable {
-        /// The engine's choice: Metal on a GPU family whose device timing run passed the gate (`EffectMetalGate`), where
-        /// the show's soft layers are all ones it draws; Canvas everywhere else.
+        /// The default: Metal wherever it is available and draws every soft layer of the show, on iOS and macOS; a show
+        /// whose Metal frames keep running over the GPU budget is handed to Canvas for the rest of the show (ADR-0028).
+        /// Canvas where Metal cannot draw the show.
         case automatic
         /// Always the SwiftUI `Canvas`.
         case canvas
-        /// The Metal soft-fill layer under a Canvas for the rest, where Metal is available and covers the show's soft
-        /// layers; otherwise the Canvas, so a show is never drawn half on a backend that cannot draw it.
+        /// Metal wherever it is available and covers the show, even over the GPU budget (for profiling and tests); it still
+        /// falls back to Canvas on GPU errors, stalls or no device.
         case metal
     }
 
@@ -28,33 +29,13 @@ public struct HaloFXConfiguration: Sendable, Equatable {
 
     public static let `default` = HaloFXConfiguration()
 
-    /// Whether a show draws its soft layers with Metal: never on `.canvas`; on `.metal` wherever Metal works and covers the
-    /// show; on `.automatic` only where, in addition, this GPU family passed the device timing gate. Otherwise the whole
-    /// frame is Canvas, so a show is never drawn half on a backend that cannot draw it.
-    package func usesMetal(metalAvailable: Bool, coversShow: Bool, gpuFamily: Int) -> Bool {
-        guard metalAvailable, coversShow else { return false }
-        switch renderer {
-        case .canvas: return false
-        case .metal: return true
-        case .automatic: return EffectMetalGate.passes(gpuFamily: gpuFamily)
-        }
-    }
-}
-
-/// The M6 device timing gate (docs/rendering/METAL_RENDERING.md): the platform and Apple GPU family pairs (`ios-9`,
-/// `macos-8`) on which a physical-device run of `EffectMetalTimingTests` passed on every measured effect, recorded in
-/// `docs/performance/evidence/metal_timing.json` and evaluated by `tools/spec-check/bin/metal-gate.mjs`. `npm run check`
-/// keeps this set equal to what that file passes. Empty: `.automatic` draws with Canvas everywhere.
-package enum EffectMetalGate {
-    package static let passed: Set<String> = []
-
-    package static var platform: String {
-        #if os(macOS)
-        "macos"
-        #else
-        "ios"
-        #endif
+    /// Whether a show draws its soft layers with Metal: never on `.canvas`; on `.automatic` and `.metal` wherever Metal
+    /// works and covers the show. Otherwise the whole frame is Canvas, so a show is never drawn half on a backend that
+    /// cannot draw it.
+    package func usesMetal(metalAvailable: Bool, coversShow: Bool) -> Bool {
+        metalAvailable && coversShow && renderer != .canvas
     }
 
-    package static func passes(gpuFamily: Int) -> Bool { passed.contains("\(platform)-\(gpuFamily)") }
+    /// Whether a Metal show over the GPU budget falls back to Canvas (`EffectMetalHealth`, ADR-0028).
+    package var metalFallsBackOverBudget: Bool { renderer == .automatic }
 }

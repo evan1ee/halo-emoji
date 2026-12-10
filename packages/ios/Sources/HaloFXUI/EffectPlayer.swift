@@ -167,11 +167,11 @@ public struct EffectPlayer: View {
         #if canImport(Metal)
         if !metalDeclined,
            configuration.usesMetal(metalAvailable: EffectMetalRenderer.shared != nil,
-                                   coversShow: EffectFramePlan.coversSoftLayers(of: script),
-                                   gpuFamily: EffectMetalRenderer.shared?.gpu.gpuFamily ?? 0) {
+                                   coversShow: EffectFramePlan.coversSoftLayers(of: script)) {
             ZStack {
                 GeometryReader { proxy in
-                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light)) { _ in
+                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light),
+                                       fallsBackOverBudget: configuration.metalFallsBackOverBudget) { _ in
                         metalDeclined = true
                     }
                 }

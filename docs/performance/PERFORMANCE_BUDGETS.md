@@ -55,18 +55,19 @@ frames never shifts sound, haptics or the end time.
 | Offscreen raster, iPhone 16 at 3× | p95 ≤ 5.5 ms for 85 % of effect × theme pairs (350), worst p95 11.6 ms (Halo snapshot) |
 | On-screen, iPhone 13 at `mobile` and `high` | Not yet: M2 device gate (audit D7). Today's tier policy gives GPU family 8 the `high` tier; if `high` misses 60 FPS there, family 8 moves to `mobile` |
 | Web, mid-range laptop and Safari on iPhone | Not yet (M3/M6); same 60 / 30 targets |
-| Metal soft-fill vs Canvas (M6 gate), Mac with Apple M2 (macOS, GPU family 8), 2026-12-10 | **Fails** the gate: 9 of 20 effects pass; Canvas's offscreen raster is already 0.1–4 ms on that CPU, so the Metal path's encode cost does not pay back (`docs/performance/evidence/metal_timing.json`). `.automatic` stays on Canvas on macOS |
-| Metal soft-fill vs Canvas, iPhone 16 (A18, iOS 27.2.1, GPU family 9), 2026-12-10, `tools/device-harness` | **Fails** the gate: 12 of 20 effects pass. `tornado_chaos` needs 14.6 ms of GPU time (budget 8 ms); seven others (`crying_rain`, `firework_burst`, `rose_gift`, `red_envelope_rain`, `celebration_burst`, `money_rain`, `full_moon`) cost 0.01–0.16 ms more per frame on the Metal path than on Canvas. Canvas raster p95 is 0.13–1.6 ms for all 20. `.automatic` stays on Canvas on iOS |
+| Metal soft-fill vs Canvas (M6 timing), Mac with Apple M2 (macOS, GPU family 8), 2026-12-10 | **Fails** the gate: 9 of 20 effects pass; Canvas's offscreen raster is already 0.1–4 ms on that CPU, so the Metal path's encode cost does not pay back (`docs/performance/evidence/metal_timing.json`). Since ADR-0028 these runs are a record; selection uses the runtime GPU-budget fallback |
+| Metal soft-fill vs Canvas, iPhone 16 (A18, iOS 27.2.1, GPU family 9), 2026-12-10, `tools/device-harness` | **Fails** the gate: 12 of 20 effects pass. `tornado_chaos` needs 14.6 ms of GPU time (budget 8 ms); seven others (`crying_rain`, `firework_burst`, `rose_gift`, `red_envelope_rain`, `celebration_burst`, `money_rain`, `full_moon`) cost 0.01–0.16 ms more per frame on the Metal path than on Canvas. Canvas raster p95 is 0.13–1.6 ms for all 20. With Metal on by default (ADR-0028), `tornado_chaos` falls back to Canvas at run time |
+| Metal on by default, on-screen fallback probe, iPhone 16, 2026-12-10 | `tornado_chaos` and `waterfall` fall back to Canvas at 1.4 s and 1.9 s (on-screen GPU p95 15.1 / 15.3 ms); `rocket_launch`, `firework_burst`, `inferno_burst` keep Metal at about 60 FPS (GPU p95 5.2–6.3 ms) (`docs/performance/evidence/metal_fallback.json`) |
 | Metal soft-fill vs Canvas, iPhone 13 (family 8, the reference device) | Not yet: no run recorded. Procedure below |
 
 ### Device runs
 
 Two harnesses produce the evidence, and neither counts a simulator run:
 
-- **M6 Metal gate:** `tools/device-harness` (an app, because SwiftPM test bundles cannot run on a physical iPhone).
+- **M6 Metal timing:** `tools/device-harness` (an app, because SwiftPM test bundles cannot run on a physical iPhone).
   Steps are in its [README](../../tools/device-harness/README.md). Record the run in
-  `docs/performance/evidence/metal_timing.json`; `node tools/spec-check/bin/metal-gate.mjs` evaluates it, and
-  `npm run check` keeps `EffectMetalGate.passed` in step.
+  `docs/performance/evidence/metal_timing.json`; `node tools/spec-check/bin/metal-gate.mjs` summarises it, and
+  `npm run check` checks the file is well formed. It informs tuning; it does not select the renderer (ADR-0028).
 - **On-screen frame pacing on the iPhone 13 and a ProMotion device (M2 / R1 acceptance):** Instruments' Animation
   Hitches and Metal System Trace templates while Halo plays each release effect from its picker, Dark and Light, at
   `high` and `mobile`. Record p95 frame time, hitches and dropped frames per effect in this table. This needs the

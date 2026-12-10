@@ -1,6 +1,7 @@
-// M6 device timing gate (docs/rendering/METAL_RENDERING.md). A run is one physical-device execution of
-// EffectMetalTimingTests; a `platform-gpuFamily` pair passes when it has at least one non-simulator run and every effect
-// in every such run passes (Metal path frame cost at or under Canvas, GPU time within the 60 FPS budget).
+// M6 device timing record (docs/rendering/METAL_RENDERING.md). A run is one physical-device execution of
+// HaloFXProfiler.metalTiming; a `platform-gpuFamily` pair passes when it has at least one non-simulator run and every
+// effect in every such run passes (Metal path frame cost at or under Canvas, GPU time within the 60 FPS budget).
+// Since ADR-0028 this is a measurement only: it no longer selects the renderer.
 
 /** @returns {{ passed: string[], failed: string[], ignored: number }} */
 export function evaluateMetalGate(evidence) {
@@ -15,11 +16,4 @@ export function evaluateMetalGate(evidence) {
   const passed = [...byKey].filter(([, ok]) => ok).map(([k]) => k).sort();
   const failed = [...byKey].filter(([, ok]) => !ok).map(([k]) => k).sort();
   return { passed, failed, ignored };
-}
-
-/** The pairs `EffectMetalGate.passed` lists in the Swift source. */
-export function swiftGatePairs(source) {
-  const match = source.match(/static let passed: Set<String> = \[([^\]]*)\]/);
-  if (!match) return null;
-  return [...match[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
 }
