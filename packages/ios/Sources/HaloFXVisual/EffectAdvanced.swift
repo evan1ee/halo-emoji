@@ -118,27 +118,26 @@ package enum EffectAdvanced {
         local.opacity = min(1, age / 0.08) * (progress < 0.7 ? 1 : (1 - progress) / 0.3)
         let tipX = side * 0.55 * n2
         let midX = side * 0.22 * n1
-        // The cooler envelope thins out first as a tongue dies, so a fading flame stays orange instead of turning to a drop.
-        let envelope = 0.58 * (1 - 0.7 * progress)
-        local.fill(tongue(width: w, height: h, tipX: tipX, midX: midX), with: .linearGradient(
-            Gradient(stops: [
-                .init(color: particle.color.swiftUI.opacity(envelope), location: 0),
-                .init(color: particle.color.swiftUI.opacity(envelope * 0.8), location: 0.45),
-                .init(color: particle.color.swiftUI.opacity(0), location: 1),
-            ]),
-            startPoint: CGPoint(x: 0, y: h * 0.22), endPoint: CGPoint(x: tipX * 0.5, y: -h * 0.78)))
-        local.fill(tongue(width: w * 0.68, height: h * 0.78, tipX: tipX * 0.75, midX: midX * 0.7), with: .linearGradient(
-            Gradient(stops: [
-                .init(color: Color(red: 1, green: 200 / 255, blue: 70 / 255).opacity(0.95), location: 0),
-                .init(color: Color(red: 1, green: 146 / 255, blue: 34 / 255).opacity(0.7), location: 0.5),
-                .init(color: Color(red: 1, green: 110 / 255, blue: 20 / 255).opacity(0), location: 1),
-            ]),
-            startPoint: CGPoint(x: 0, y: h * 0.2), endPoint: CGPoint(x: 0, y: -h * 0.6)))
-        // The hottest gas hugs the fuel: short and base-anchored, never a white bulb in the middle.
-        local.fill(tongue(width: w * 0.38, height: h * 0.42, tipX: tipX * 0.3, midX: midX * 0.3), with: .linearGradient(
-            Gradient(colors: [Color(red: 1, green: 246 / 255, blue: 200 / 255).opacity(0.9),
-                              Color(red: 1, green: 226 / 255, blue: 120 / 255).opacity(0)]),
-            startPoint: CGPoint(x: 0, y: h * 0.1), endPoint: CGPoint(x: 0, y: -h * 0.33)))
+        // Fire (capability C4): the flame is drawn from the flame sprites, cross-fading between neighbouring frames so it
+        // licks, leaned toward its swaying tip. The cooler envelope thins out first as a tongue dies, so a fading flame
+        // stays orange instead of turning to a drop.
+        let envelope = 0.95 * (1 - 0.6 * progress)
+        let clock = age * 7 + particle.phase * 3
+        let frame = Int(floor(clock)), blend = clock - floor(clock)
+        let count = EffectFlameSprites.frames
+        var body = local
+        body.concatenate(CGAffineTransform(a: 1, b: 0, c: -(tipX + midX) / max(h, 1e-3), d: 1, tx: 0, ty: 0))
+        let rect = CGRect(x: -w * 1.15, y: -h * 0.9, width: w * 2.3, height: h * 1.18)
+        for (k, weight) in [(frame, 1 - blend), (frame + 1, blend)] where weight > 0.01 {
+            let sprites = EffectFlameSprites.images[((k % count) + count) % count]
+            var outer = body
+            outer.opacity *= envelope * weight
+            outer.addFilter(.colorMultiply(particle.color.swiftUI))
+            outer.draw(sprites.envelope, in: rect)
+            var hot = body
+            hot.opacity *= weight
+            hot.draw(sprites.core, in: rect.insetBy(dx: w * 0.12, dy: 0).offsetBy(dx: 0, dy: h * 0.06))
+        }
         // Late in life the tongue necks and sheds a flamelet that rises and burns out above the tip.
         if progress > 0.45 {
             let shed = (progress - 0.45) / 0.55
