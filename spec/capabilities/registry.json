@@ -3,7 +3,7 @@
   "capabilities" : [
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.spark",
@@ -21,7 +21,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.comet",
@@ -39,7 +39,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.flash",
@@ -57,7 +57,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.confetti",
@@ -75,7 +75,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.glyph",
@@ -93,7 +93,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.balloon",
@@ -111,7 +111,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.flake",
@@ -129,7 +129,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.star",
@@ -148,7 +148,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.smoke",
@@ -167,7 +167,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.glow",
@@ -186,7 +186,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.heart",
@@ -205,7 +205,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.bubble",
@@ -223,7 +223,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.butterfly",
@@ -241,7 +241,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.drop",
@@ -259,7 +259,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.ring",
@@ -278,7 +278,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.burst",
@@ -296,7 +296,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.shard",
@@ -315,7 +315,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.flame",
@@ -334,7 +334,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.note",
@@ -353,7 +353,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.stroke",
@@ -373,7 +373,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.orb",
@@ -393,7 +393,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.bokeh",
@@ -413,7 +413,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.pixel",
@@ -432,7 +432,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.hex",
@@ -451,7 +451,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.bolt",
@@ -469,7 +469,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.ray",
@@ -488,7 +488,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.ribbon",
@@ -507,7 +507,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.beam",
@@ -526,7 +526,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
         "web/src/features/effects/effectScript.ts"
       ],
       "id" : "shape.arc",
@@ -1372,7 +1372,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.ballistic",
       "kind" : "motion",
@@ -1384,7 +1384,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.wave",
       "kind" : "motion",
@@ -1396,7 +1396,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.orbit",
       "kind" : "motion",
@@ -1408,7 +1408,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.spring",
       "kind" : "motion",
@@ -1420,7 +1420,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.homing",
       "kind" : "motion",
@@ -1432,7 +1432,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.bounce",
       "kind" : "motion",
@@ -1444,7 +1444,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.figureEight",
       "kind" : "motion",
@@ -1456,7 +1456,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.bezier",
       "kind" : "motion",
@@ -1468,7 +1468,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript.swift"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.gust",
       "kind" : "motion",
@@ -3197,6 +3197,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 4,
-  "registry" : 6,
+  "registry" : 7,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

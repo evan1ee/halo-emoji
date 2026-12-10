@@ -191,7 +191,7 @@ package enum EffectCapabilities {
         for kind in EffectScript.Particle.Kind.allCases where kind != .emblem {
             let name = kindName(kind)
             add("shape.\(name)", "shape", summary("shape.\(name)"), EffectRecipe.kinds[name] == nil ? "engine" : "recipe",
-                [core + "EffectScript.swift"], shapeExtra(kind, layers: layers))
+                [core + "EffectScript+Particle.swift"], shapeExtra(kind, layers: layers))
         }
         for (kind, variants) in EffectShapeVariants.byKind {
             for (trail, variant) in variants.enumerated() {
@@ -215,7 +215,7 @@ package enum EffectCapabilities {
                 [visual + "EffectAdvanced.swift"])
         }
         for (name, text) in motions {
-            add("motion.\(name)", "motion", text, recipeMotions.contains(name) ? "recipe" : "engine", [core + "EffectScript.swift"])
+            add("motion.\(name)", "motion", text, recipeMotions.contains(name) ? "recipe" : "engine", [core + "EffectScript+Particle.swift"])
         }
         for name in modifiers {
             add("modifier.\(name)", "modifier", "Per-particle `\(name)` modifier.", "recipe", [core + "EffectRecipe.swift"])

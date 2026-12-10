@@ -25,6 +25,14 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Changed — core files split by concern
+
+- `EffectTextFormation` is three files: the formation builder, `+Sampler` (glyph sampling) and `+Profiles` (the
+  per-effect element table). Its header no longer claims the core rasterises with CoreText: rasterising is the injected
+  `GlyphRasterizer`'s (ADR-0015).
+- `EffectScript.Particle` (with its closed-form motion) and `EffectScript.TextParticle` moved to `EffectScript+Particle`
+  and `EffectScript+TextParticle`. All moves are verbatim; registry evidence paths follow (revision 7).
+
 ### Changed — audio synthesis is portable
 
 - The synthesiser moved verbatim from `EffectAudioEngine` (iOS only) to `HaloFXAudio/EffectSynth.swift`, which uses no
