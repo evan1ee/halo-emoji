@@ -1,12 +1,18 @@
 {
   "name": "halo-fx",
   "private": true,
-  "description": "Halo FX monorepo root. JavaScript tooling only; the iOS runtime is a Swift package (packages/ios).",
+  "description": "Halo FX monorepo root: JavaScript tooling (tools/*) and the Web packages (packages/web/*); the iOS runtime is a Swift package (packages/ios).",
   "type": "module",
-  "workspaces": ["tools/*"],
+  "workspaces": [
+    "tools/*",
+    "packages/web/*"
+  ],
   "scripts": {
     "check": "npm run check --workspace tools/spec-check",
-    "check:mermaid": "npm run mermaid --workspace tools/spec-check"
+    "check:mermaid": "npm run mermaid --workspace tools/spec-check",
+    "test:web": "npm test --workspace packages/web/core"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

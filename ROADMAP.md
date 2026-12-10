@@ -132,6 +132,10 @@ Halo adopting the release catalogue in its picker is a Halo product decision, ta
 
 Gate: [CROSS_PLATFORM_VALIDATION](docs/quality/CROSS_PLATFORM_VALIDATION.md) level 1 and 2 pass for every recipe.
 
+**Status (2026-12-10): started.** `@halo-fx/core` holds SplitMix and the Experience Core, conformance-tested against the
+iOS vectors in CI, without Halo's id-guessed variation family (D6). The composition core, the library and the runtime are
+next ([WEB_INTEGRATION](docs/integration/WEB_INTEGRATION.md#status)).
+
 ## M4 — AI Authoring alpha
 
 Generate, evolve, vary and validate endpoints, hosted in Halo's backend with user-scoped tokens and no retention by

@@ -22,6 +22,8 @@ jobs:
         run: npm run check
       - name: Validator tests
         run: npm test --workspace tools/spec-check
+      - name: Web core tests (@halo-fx/core, conformance with the Swift core)
+        run: npm run test:web
       - name: Mermaid diagrams
         run: |
           npm install --no-save playwright

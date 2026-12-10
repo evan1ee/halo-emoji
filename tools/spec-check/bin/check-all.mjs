@@ -7,6 +7,7 @@ import { ROOT, checkShareable, loadSpec, readJSON, validateRecipe, validateRecip
 import { checkCatalogue } from '../src/catalogue.mjs';
 import { PORTABLE, checkPortableSource } from '../src/portability.mjs';
 import { evaluateMetalGate } from '../src/metal-gate.mjs';
+import { checkWebCoreSource } from '../src/web-core.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -182,6 +183,15 @@ else {
     const gate = evaluateMetalGate(evidence);
     ok(`Metal device timing (record only): all effects pass on [${gate.passed.join(', ')}], not on [${gate.failed.join(', ')}]`);
   }
+}
+
+// 11. The Web core (@halo-fx/core) is portable (ADR-0015): no DOM, Web Audio, WebGPU or Node-only APIs, relative imports.
+{
+  const dir = join(ROOT, 'packages/web/core/src');
+  const sources = existsSync(dir) ? walk(dir).filter((f) => f.endsWith('.ts')) : [];
+  const problems = sources.flatMap((file) => checkWebCoreSource(readFileSync(file, 'utf8')).map((p) => `${relative(ROOT, file)} ${p}`));
+  if (problems.length) fail(`portable Web core (ADR-0015)\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok(`portable Web core: ${sources.length} sources in @halo-fx/core use no platform API`);
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

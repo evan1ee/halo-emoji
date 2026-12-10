@@ -57,4 +57,18 @@ React:
 
 ## Status
 
-**Specified** (M3). Halo web keeps its current engine until `@halo-fx/runtime-web` plays every preset that Halo uses.
+**Specified** (M3), with the first package started. Halo web keeps its current engine until `@halo-fx/runtime-web` plays
+every preset that Halo uses.
+
+- **Implemented (2026-12-10):** `@halo-fx/core` (`packages/web/core`) holds SplitMix and the Experience Core (stream
+  derivation, value noise and fbm, instance variation, event energy, temporal noise), seeded from Halo's
+  `web/src/features/effects`. Its tests check the committed iOS vectors (`spec/conformance/experience_core_v1.json`) and
+  run in CI (`npm run test:web`); `npm run check` (§11) keeps its sources free of DOM, Web Audio, WebGPU and Node APIs.
+- **Not carried over:** Halo's `profileFamily(id)`, which guessed a variation family from the effect id. The family is
+  declared by the effect's definition, as on iOS (audit D6); callers pass it to `makeVariation`.
+- **Known gap:** `encodeVariation` writes seeds as decimal strings, iOS as JSON numbers (JavaScript cannot hold a UInt64
+  number exactly), so the two encodings do not interchange yet.
+- **Tooling:** tests run on Node's own runner with `--experimental-strip-types` (no added dependencies), so sources use
+  only erasable TypeScript syntax. Type checking is planned with the next package.
+- **Planned next:** the composition core (`effectScript`, the recipe compiler) with plan-hash conformance against the
+  Swift golden plans, then `@halo-fx/library` and `@halo-fx/runtime-web`.

@@ -1,7 +1,8 @@
 # packages/web — npm packages `@halo-fx/*`
 
-**Status: planned (M3).** Seeded from Halo's `web/src/features/effects` (conformance-tested SplitMix and
-`experienceCore` first), then the recipe compiler.
+**Status: started (M3).** `core/` (`@halo-fx/core`) holds SplitMix and the Experience Core, seeded from Halo's
+`web/src/features/effects` and conformance-tested against the iOS vectors (`npm run test:web`). The recipe compiler is
+next; the other packages are planned.
 
 Planned layout (npm workspaces):
 

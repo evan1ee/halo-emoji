@@ -6,6 +6,14 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — M3 started: `@halo-fx/core`
+
+- `packages/web/core`: SplitMix and the Experience Core from Halo's web effects, tested against the committed iOS
+  vectors (`spec/conformance/experience_core_v1.json`) on Node's test runner, with no added dependencies. Halo's
+  id-guessed `profileFamily` is not carried over (audit D6).
+- Web tests in CI (`npm run test:web`, audit D8 for the core); `npm run check` §11 keeps the Web core free of DOM,
+  Web Audio, WebGPU and Node APIs (`tools/spec-check/src/web-core.mjs`, tested).
+
 ## [0.2.0] - 2026-12-10
 
 ### Added — Milestone 2
