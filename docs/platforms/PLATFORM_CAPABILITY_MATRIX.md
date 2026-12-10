@@ -9,7 +9,7 @@ that platform; **planned**; **unsupported**.
 | Family | Count | iOS | Web | Notes |
 |---|---:|---|---|---|
 | Shapes (`shape.*`) | 29 | recipe | engine | Web has every kind but no recipe interpreter (M3) |
-| Shape variants (`shape.confetti.*`) | 5 verified | recipe | engine | Other variants (orb, butterfly, pixel, more confetti) are enumerated at M2 |
+| Shape variants (`shape.<kind>.<variant>`) | 31 | recipe | engine | confetti 15, orb 7, butterfly 4, pixel 2, flake 3 (`HaloFXCore/EffectShapeVariants.swift`, registry revision 5); emblems are listed separately |
 | Materials | 7 | recipe | engine | |
 | Motions: ballistic, wave, orbit, spring | 4 | recipe | engine | |
 | Motions: homing, bounce, figureEight, bezier, gust | 5 | engine | engine | Not exposed to recipes yet |

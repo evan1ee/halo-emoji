@@ -546,7 +546,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.rectangle",
       "kind" : "shape-variant",
@@ -561,7 +561,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.circle",
       "kind" : "shape-variant",
@@ -576,7 +576,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.streamer",
       "kind" : "shape-variant",
@@ -591,7 +591,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.petal",
       "kind" : "shape-variant",
@@ -606,7 +606,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.leaf",
       "kind" : "shape-variant",
@@ -621,7 +621,167 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.clover",
+      "kind" : "shape-variant",
+      "legacyTrail" : 5,
+      "notes" : "Schema 4 names it (`shape: \"confetti.clover\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape clover (legacy `trail: 5`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.coin",
+      "kind" : "shape-variant",
+      "legacyTrail" : 6,
+      "notes" : "Schema 4 names it (`shape: \"confetti.coin\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape coin (legacy `trail: 6`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.banknote",
+      "kind" : "shape-variant",
+      "legacyTrail" : 7,
+      "notes" : "Schema 4 names it (`shape: \"confetti.banknote\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape banknote (legacy `trail: 7`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.candy",
+      "kind" : "shape-variant",
+      "legacyTrail" : 8,
+      "notes" : "Schema 4 names it (`shape: \"confetti.candy\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape candy (legacy `trail: 8`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.miniHeart",
+      "kind" : "shape-variant",
+      "legacyTrail" : 9,
+      "notes" : "Schema 4 names it (`shape: \"confetti.miniHeart\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape miniHeart (legacy `trail: 9`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.diamond",
+      "kind" : "shape-variant",
+      "legacyTrail" : 10,
+      "notes" : "Schema 4 names it (`shape: \"confetti.diamond\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape diamond (legacy `trail: 10`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.sakura",
+      "kind" : "shape-variant",
+      "legacyTrail" : 11,
+      "notes" : "Schema 4 names it (`shape: \"confetti.sakura\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape sakura (legacy `trail: 11`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.popcorn",
+      "kind" : "shape-variant",
+      "legacyTrail" : 12,
+      "notes" : "Schema 4 names it (`shape: \"confetti.popcorn\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape popcorn (legacy `trail: 12`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.goldStar",
+      "kind" : "shape-variant",
+      "legacyTrail" : 13,
+      "notes" : "Schema 4 names it (`shape: \"confetti.goldStar\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape goldStar (legacy `trail: 13`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.confetti.hibiscus",
+      "kind" : "shape-variant",
+      "legacyTrail" : 14,
+      "notes" : "Schema 4 names it (`shape: \"confetti.hibiscus\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Confetti sub-shape hibiscus (legacy `trail: 14`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.orb.moon",
@@ -637,7 +797,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.orb.bobaPearl",
@@ -653,7 +813,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.orb.blackHole",
@@ -669,7 +829,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.orb.eclipse",
@@ -685,7 +845,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.orb.discoBall",
@@ -701,7 +861,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.orb.skyLantern",
@@ -717,7 +877,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.orb.sunCore",
@@ -733,7 +893,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.butterfly.butterfly",
@@ -749,7 +909,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.butterfly.bat",
@@ -765,7 +925,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.butterfly.phoenix",
@@ -781,7 +941,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.butterfly.seed",
@@ -797,7 +957,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.pixel.cube",
@@ -813,7 +973,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
         "web/src/features/effects/effectRenderer.ts"
       ],
       "id" : "shape.pixel.chevron",
@@ -828,9 +988,57 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.flake.dendrite",
+      "kind" : "shape-variant",
+      "legacyTrail" : 0,
+      "notes" : "Schema 4 names it (`shape: \"flake.dendrite\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Flake sub-shape dendrite (legacy `trail: 0`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.flake.stellarPlate",
+      "kind" : "shape-variant",
+      "legacyTrail" : 1,
+      "notes" : "Schema 4 names it (`shape: \"flake.stellarPlate\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Flake sub-shape stellarPlate (legacy `trail: 1`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
+        "web/src/features/effects/effectRenderer.ts"
+      ],
+      "id" : "shape.flake.fern",
+      "kind" : "shape-variant",
+      "legacyTrail" : 2,
+      "notes" : "Schema 4 names it (`shape: \"flake.fern\"`); schema 1–3 recipes select it with the numeric `trail`.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "engine"
+      },
+      "summary" : "Flake sub-shape fern (legacy `trail: 2`)."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectEmblem.swift",
         "packages/ios/Sources/HaloFXCore/EffectEmblem+Geometry.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.emblem",
       "kind" : "shape",
@@ -2989,6 +3197,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 4,
-  "registry" : 4,
+  "registry" : 5,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

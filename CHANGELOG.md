@@ -25,6 +25,16 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Changed — engine debt (2026-12-10)
+
+- `EffectRenderer` (1,535 lines, one 455-line function) is split by layer into `EffectRenderer.swift` (frame and layer
+  dispatch), `+Paper` (confetti, balloons, snowflakes), `+Figures` (express shapes), `+Light` (rays, aurora, beams, arcs,
+  lightning) and `+Text` (element-formed text). Output is pixel-identical: every effect, Dark and Light, matches the
+  digests recorded before the split (`RenderDigestTests`).
+- Shape variants are typed enums (`EffectShapeVariants.Confetti`, `.Orb`, `.Butterfly`, `.Pixel`, `.Flake`); the renderer
+  switches on them instead of bare `trail` numbers. The registry (revision 5) names the 10 confetti variants and 3 snowflake
+  crystals it drew without names (`shape.confetti.clover` … `hibiscus`, `shape.flake.dendrite`, `stellarPlate`, `fern`).
+
 ### Added — Milestone 6 (iOS and macOS)
 
 - **Metal soft-fill on by default** ([ADR-0028](docs/decisions/ADR-0028-metal-soft-fill-on-by-default.md)):

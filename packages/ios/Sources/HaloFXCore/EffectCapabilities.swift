@@ -196,13 +196,14 @@ package enum EffectCapabilities {
         for (kind, variants) in EffectShapeVariants.byKind {
             for (trail, variant) in variants.enumerated() {
                 add("shape.\(kind).\(variant)", "shape-variant", "\(kind.prefix(1).uppercased() + kind.dropFirst()) sub-shape \(variant) (legacy `trail: \(trail)`).",
-                    "recipe", [core + "EffectShapeVariants.swift", visual + "EffectRenderer.swift"],
+                    "recipe", [core + "EffectShapeVariants.swift",
+                               visual + (["confetti", "flake"].contains(kind) ? "EffectRenderer+Paper.swift" : "EffectRenderer+Figures.swift")],
                     [("legacyTrail", trail),
                      ("notes", "Schema 4 names it (`shape: \"\(kind).\(variant)\"`); schema 1–3 recipes select it with the numeric `trail`.")])
             }
         }
         add("shape.emblem", "shape", summary("shape.emblem"), EffectRecipe.kinds["emblem"] == nil ? "engine" : "recipe",
-            [core + "EffectEmblem.swift", core + "EffectEmblem+Geometry.swift", visual + "EffectRenderer.swift"],
+            [core + "EffectEmblem.swift", core + "EffectEmblem+Geometry.swift", visual + "EffectRenderer+Figures.swift"],
             shapeExtra(.emblem, layers: layers) + [("notes", summary("shape.emblem.notes"))])
         for (trail, emblem) in EffectEmblem.allCases.enumerated() {
             add("shape.emblem.\(emblem.rawValue)", "shape-variant", summary("shape.emblem.\(emblem.rawValue)"), "recipe",

@@ -192,6 +192,66 @@
   "shape.confetti.leaf": {
    "status": "engine"
   },
+  "shape.confetti.clover": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.coin": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.banknote": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.candy": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.miniHeart": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.diamond": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.sakura": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.popcorn": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.goldStar": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.confetti.hibiscus": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
   "shape.emblem": {
    "status": "planned"
   },
@@ -984,6 +1044,24 @@
    ]
   },
   "shape.pixel.chevron": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.flake.dendrite": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.flake.stellarPlate": {
+   "status": "engine",
+   "evidence": [
+    "web/src/features/effects/effectRenderer.ts"
+   ]
+  },
+  "shape.flake.fern": {
    "status": "engine",
    "evidence": [
     "web/src/features/effects/effectRenderer.ts"
