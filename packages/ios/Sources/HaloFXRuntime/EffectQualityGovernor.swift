@@ -76,6 +76,9 @@ public struct EffectQualityGovernor: Sendable, Equatable {
     /// Steps taken, for aggregate telemetry (ADR-0020): down and up.
     public private(set) var stepsDown = 0
     public private(set) var stepsUp = 0
+    /// Frames recorded, and the highest rolling p95 seen (ms), for telemetry and device runs.
+    public private(set) var framesRecorded = 0
+    public private(set) var peakP95 = 0.0
 
     private var stats = EffectFrameStats(capacity: Self.window)
     private var overloadSince: Double?
@@ -95,7 +98,9 @@ public struct EffectQualityGovernor: Sendable, Equatable {
     public mutating func record(frameMilliseconds: Double, at now: Double) -> Bool {
         guard frameMilliseconds.isFinite, frameMilliseconds >= 0 else { return false }
         stats.record(frameMilliseconds)
+        framesRecorded += 1
         guard stats.samples.count >= Self.window / 2, let p95 = stats.p95 else { return false }
+        peakP95 = max(peakP95, p95)
         if p95 > rung.budget {
             stableSince = nil
             let since = overloadSince ?? now

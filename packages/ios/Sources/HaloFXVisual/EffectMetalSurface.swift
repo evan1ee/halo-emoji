@@ -185,8 +185,14 @@ package final class EffectMetalPresenter {
 
     package func render(_ plan: EffectFramePlan) {
         guard !health.declined else { return }
-        guard let renderer, let metalLayer, size.width > 0, size.height > 0 else {
-            report(renderer == nil ? .unavailable : .ok)
+        guard let renderer else {
+            report(.unavailable)
+            return
+        }
+        // No layer or not laid out (yet): nothing can be drawn. A surface that is never laid out (inside a SwiftUI shader
+        // effect, for one) stalls and declines, so the show falls back to Canvas instead of silently missing its soft layers.
+        guard let metalLayer, size.width > 0, size.height > 0 else {
+            report(.noDrawable)
             return
         }
         guard gate.begin() else {

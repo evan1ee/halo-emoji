@@ -58,21 +58,37 @@ package struct EffectPassLayer<Content: View>: View {
         self.content = content()
     }
 
+    /// Whether `passes` include colour or distortion passes, which wrap the content in SwiftUI shader effects. A platform
+    /// view (the Metal surface) cannot be drawn inside one, so the player draws such shows on Canvas.
+    package nonisolated static func wrapsContent(_ passes: [EffectPass]) -> Bool {
+        passes.contains { $0.target == .effect && ($0.kind.stage == .color || $0.kind.stage == .distort) }
+    }
+
     package var body: some View {
-        let active = passes.filter { $0.target == .effect && $0.isActive(at: time) }
+        if Self.wrapsContent(passes) {
+            stack.modifier(ColorSlot(pass: colors.first, time: time))
+                .modifier(DistortSlot(pass: distorts.first, time: time))
+                .modifier(DistortSlot(pass: distorts.dropFirst().first, time: time))
+                .modifier(DistortSlot(pass: distorts.dropFirst(2).first, time: time))
+        } else {
+            // Fixed for the whole show (it depends on the script, not the time), so the tree never changes shape mid-show.
+            stack
+        }
+    }
+
+    private var active: [EffectPass] { passes.filter { $0.target == .effect && $0.isActive(at: time) } }
+    private var colors: [EffectPass] { active.filter { $0.kind.stage == .color } }
+    private var distorts: [EffectPass] { active.filter { $0.kind.stage == .distort } }
+
+    private var stack: some View {
+        let active = active
         let behind = active.filter { $0.kind.stage == .generateBehind }
         let front = active.filter { $0.kind.stage == .generateFront }
-        let colors = active.filter { $0.kind.stage == .color }
-        let distorts = active.filter { $0.kind.stage == .distort }
-        ZStack {
+        return ZStack {
             ForEach(Array(behind.enumerated()), id: \.offset) { _, pass in generator(pass) }
             content
             ForEach(Array(front.enumerated()), id: \.offset) { _, pass in generator(pass).blendMode(.plusLighter) }
         }
-        .modifier(ColorSlot(pass: colors.first, time: time))
-        .modifier(DistortSlot(pass: distorts.first, time: time))
-        .modifier(DistortSlot(pass: distorts.dropFirst().first, time: time))
-        .modifier(DistortSlot(pass: distorts.dropFirst(2).first, time: time))
     }
 
     private func generator(_ pass: EffectPass) -> some View {

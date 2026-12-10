@@ -55,6 +55,8 @@ The reference device for the 60 FPS budget is an iPhone 13 (GPU family 8); run i
 
 ## Quality governor run
 
-`-governor` plays `tornado_chaos` four times through `EffectPlayer` on Metal (no budget fallback) with its own
+`-governor` plays `tornado_chaos` (or `-governor-effect <id>`) four times through `EffectPlayer` on Metal
+(`-governor-canvas`: Canvas; no budget fallback) with its own
 `HaloFXQualityGovernor` (ADR-0020) and prints `HALO_GOVERNOR {json}` after each show (rung, frame rate, render scale,
-density, steps, thermal), then `HALO_GOVERNOR_DONE`. iPhone 16, 2026-12-10: L0 throughout, no steps.
+density, steps, thermal), then `HALO_GOVERNOR_DONE`. Each line also has `frames` and `peakP95` (the highest rolling p95 of frame work, ms). iPhone 16, 2026-12-10:
+`tornado_chaos` L0 throughout (peak 4.2 ms); `-governor-effect waterfall` stepped to L1 in its first show (peak 16.4 ms).

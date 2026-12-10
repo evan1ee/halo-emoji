@@ -50,6 +50,22 @@ one it fits the GPU budget. Product direction (2026-12-10) is to make Metal the 
 - The iPhone 13 (family 8) has no recorded run. Its behaviour rests on the runtime fallback, not on a measurement; the
   reference-device run remains part of the M2/R1 device validation.
 
+## Correction (2026-12-10)
+
+Until this date the player (`EffectPlayer`) never drew the Metal soft layers on iOS. `EffectPassLayer` wrapped the picture
+in SwiftUI colour and distortion modifiers (disabled when unused), the Metal surface is a UIKit view, and SwiftUI does not
+lay out a platform view inside a shader effect: the surface stayed at size zero and drew nothing, while reporting
+nothing wrong. The device evidence above came from `HaloFXMetalFallbackProbe`, which drives the surface without the pass
+layer, so it measured the GPU cost correctly but did not exercise the player. Found by the ADR-0020 governor's device run
+(GPU time never reached it).
+
+Fixed: `EffectPassLayer` applies the colour and distortion modifiers only to scripts that have such passes (fixed per
+show), and the player uses Metal only for scripts without them (`EffectPassLayer.wrapsContent`): 10 of the 15 covered
+release effects; `crying_rain`, `rage_burst`, `inferno_burst`, `tornado_chaos` and `energy_shield` draw on Canvas. A
+surface that is never laid out now stalls and declines to Canvas instead of drawing nothing. Verified on the iPhone 16
+by GPU timings reaching the governor from the player (`waterfall`: p95 16.4 ms); no screenshot comparison was made.
+Verified on iOS only; macOS uses the same routing.
+
 ## Alternatives considered
 
 - **Keep the static gate until every effect passes.** Rejected: it keeps Metal off for 19 effects because of one, and its

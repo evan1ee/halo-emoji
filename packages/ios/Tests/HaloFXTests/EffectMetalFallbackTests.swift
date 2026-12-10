@@ -58,16 +58,37 @@ struct EffectMetalFallbackTests {
     }
 
     @MainActor
-    @Test("a presenter with nothing attached draws nothing and does not decline")
-    func presenterWithoutLayer() throws {
+    @Test("a surface that is never laid out waits briefly, then declines (to Canvas) instead of silently drawing nothing")
+    func presenterNeverLaidOut() throws {
         let presenter = EffectMetalPresenter()
         let script = EffectScript(effect: "firework_burst", seed: 1, size: CGSize(width: 390, height: 844), in: .standard)
-        var declined: EffectMetalHealth.Reason?
-        presenter.onDecline = { declined = $0 }
-        for t in stride(from: 0.0, to: 1, by: 0.1) {
-            presenter.render(.build(script, at: t, size: CGSize(width: 390, height: 844)))
+        var declined: [EffectMetalHealth.Reason] = []
+        presenter.onDecline = { declined.append($0) }
+        let plan = EffectFramePlan.build(script, at: 0.5, size: CGSize(width: 390, height: 844))
+        for _ in 0..<10 { presenter.render(plan) }
+        if EffectMetalRenderer.shared == nil {
+            #expect(declined == [.unavailable])
+            return
         }
-        #expect(declined == (EffectMetalRenderer.shared == nil ? .unavailable : nil))
+        #expect(declined.isEmpty, "a few frames before layout are normal")
+        for _ in 0..<EffectMetalHealth.stallLimit { presenter.render(plan) }
+        #expect(declined == [.stalled])
+    }
+
+    @Test("Metal draws only shows without colour or distortion passes (SwiftUI shader effects cannot draw a platform view)")
+    func passRouting() {
+        let release = EffectLibrary.standard.ids.map { EffectScript(effect: $0, seed: 42, size: CGSize(width: 390, height: 844), in: .standard) }
+        let wrapped = release.filter { EffectPassLayer<Never>.wrapsContent($0.passes) }
+        #expect(!wrapped.isEmpty && wrapped.count < release.count)
+        for script in wrapped {
+            #expect(script.passes.contains { $0.kind.stage == .color || $0.kind.stage == .distort })
+        }
+        let generators = EffectLibrary.complete.ids.lazy
+            .flatMap { EffectScript(effect: $0, seed: 42, size: CGSize(width: 390, height: 844)).passes }
+            .filter { $0.kind.stage == .generateBehind || $0.kind.stage == .generateFront }
+        let some = Array(generators.prefix(4))
+        #expect(!some.isEmpty)
+        #expect(!EffectPassLayer<Never>.wrapsContent(some), "fog, sky and rings are separate views, not wrappers")
     }
 
     @Test("most release effects can take the Metal path (their soft layers are all ones it draws)")

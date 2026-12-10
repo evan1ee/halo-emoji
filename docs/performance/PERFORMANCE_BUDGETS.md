@@ -94,9 +94,11 @@ flowchart LR
   and `HaloFXQualityGovernor.swift` (the engine's instance; `EffectPlayer` feeds it each frame's Canvas recording time plus
   the Metal GPU time). Acted on: frame rate, optional passes, Metal resolution, render-time thinning (the Low Power hash,
   so it drops exactly the particles Low Power would). Not acted on: Canvas resolution (SwiftUI's Canvas has no resolution
-  control) and L2's simpler simulation. Thresholds are untuned: on the iPhone 16 (2026-12-10, `-governor` in the device
-  harness) four forced-Metal shows of `tornado_chaos` stayed at L0, thermal nominal, no step taken, so no device run has
-  exercised a step yet.
+  control) and L2's simpler simulation. Device runs (iPhone 16, 2026-12-10, `-governor` in the device harness, four shows each):
+  `tornado_chaos` (Canvas: it has distortion passes) peaked at a 4.2 ms p95 and stayed at L0; `waterfall` on Metal
+  (GPU p95 16.4 ms against the 8 ms budget) stepped down to L1 (30 FPS, Metal ×0.75) during its first show and stayed
+  there, since recovery needs p95 under 5.6 ms. The thresholds are unchanged: one effect stepping down on one device is
+  not enough to tune them.
 
 ## Status
 

@@ -120,7 +120,7 @@ public struct EffectPlayer: View {
                         case .full:
                             // Script time: the show's clock through its timeline's remap (identity unless remapped).
                             let t = show.script.timeline.scriptTime(at: showTime)
-                            EffectPassLayer(passes: show.script.passes.filter { $0.identity || settings.optionalPasses }, time: t,
+                            EffectPassLayer(passes: passes(show.script, settings), time: t,
                                             size: show.size) {
                                 picture(show.script, at: t, showTime: showTime, settings: settings)
                             }
@@ -179,6 +179,11 @@ public struct EffectPlayer: View {
     /// The full picture at script time `t`: one Canvas, or, when the configuration asks for Metal and it draws every glow and light
     /// particle of this script, the Metal layer (backdrop, screen flashes, back and light layers) under a Canvas with the
     /// rest (same back-to-front order).
+    /// The Light & Surface passes drawn at this quality level (identity passes always).
+    private func passes(_ script: EffectScript, _ settings: EffectQualitySettings) -> [EffectPass] {
+        script.passes.filter { $0.identity || settings.optionalPasses }
+    }
+
     @ViewBuilder
     private func picture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings) -> some View {
         let light = colorScheme == .light
@@ -187,7 +192,8 @@ public struct EffectPlayer: View {
         #if canImport(Metal)
         if !metalDeclined,
            configuration.usesMetal(metalAvailable: EffectMetalRenderer.shared != nil,
-                                   coversShow: EffectFramePlan.coversSoftLayers(of: script)) {
+                                   coversShow: EffectFramePlan.coversSoftLayers(of: script)
+                                       && !EffectPassLayer<EmptyView>.wrapsContent(passes(script, settings))) {
             ZStack {
                 GeometryReader { proxy in
                     EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light, density: density),

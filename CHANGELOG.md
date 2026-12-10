@@ -25,6 +25,14 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Fixed — Metal soft layers were never drawn by the player (ADR-0028 correction)
+
+- The Metal surface, a platform view, sat inside `EffectPassLayer`'s SwiftUI shader modifiers, where SwiftUI never lays
+  it out: it stayed at size zero and drew nothing. The modifiers now apply only to scripts with colour or distortion
+  passes, and those shows draw on Canvas (5 release effects); the other 10 covered release effects now draw on Metal.
+  A surface that is never laid out declines to Canvas after `EffectMetalHealth.stallLimit` frames.
+- Quality governor telemetry: `framesRecorded`, `peakP95`. Device harness: `-governor-effect`, `-governor-canvas`.
+
 ### Changed — one owner for sound and touch
 
 - `ExperienceOutputs` (HaloFXRuntime) holds the Audio and Haptics engines behind one lifecycle (prepare, play, pause,
