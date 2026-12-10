@@ -131,13 +131,17 @@ extension EffectRenderer {
     /// A lightning bolt along `points`: bright at once, then flickering out.
     static func drawBolt(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
         let flicker = progress < 0.2 ? 1 : (sin(age * 70 + particle.phase) > -0.2 ? 1 - progress : 0.15 * (1 - progress))
-        var bolt = Path()
-        bolt.addLines(particle.points)
-        context.stroke(bolt, with: .color(particle.color.swiftUI.opacity(0.35 * flicker)),
-                       style: StrokeStyle(lineWidth: particle.size * 5, lineCap: .round, lineJoin: .round))
-        context.stroke(bolt, with: .color(particle.color.swiftUI.opacity(0.8 * flicker)),
-                       style: StrokeStyle(lineWidth: particle.size * 1.8, lineCap: .round, lineJoin: .round))
-        context.stroke(bolt, with: .color(.white.opacity(flicker)),
-                       style: StrokeStyle(lineWidth: particle.size * 0.7, lineCap: .round, lineJoin: .round))
+        // Tapered from its origin to its tip (capability C3), so a branch reads as discharge rather than a drawn line.
+        func band(_ width: Double) -> Path {
+            var path = Path()
+            path.addLines(EffectSoftShape.taperedOutline(particle.points, halfWidth: width / 2) { u in 1 - 0.7 * u })
+            path.closeSubpath()
+            return path
+        }
+        var glow = context
+        glow.addFilter(.blur(radius: particle.size * 1.2))
+        glow.fill(band(particle.size * 5), with: .color(particle.color.swiftUI.opacity(0.35 * flicker)))
+        context.fill(band(particle.size * 1.8), with: .color(particle.color.swiftUI.opacity(0.8 * flicker)))
+        context.fill(band(particle.size * 0.7), with: .color(.white.opacity(flicker)))
     }
 }

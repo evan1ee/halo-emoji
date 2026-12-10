@@ -211,15 +211,53 @@ package struct EffectSoftShape: Sendable, Equatable {
         line.append(endPt)
         let w = max(1, particle.size)
         let haloed = particle.twinkle || w <= 8
+        // Tapered (capability C3): a writing stroke (with a trail) thickens from its tail to its head, like a comet; a drawn
+        // line swells in the middle and thins to its ends, like a brush. Each layer is one closed outline, so the Canvas and
+        // the GPU renderer fill exactly the same polygon.
+        let profile: (Double) -> Double = particle.trail > 0.01
+            ? { u in 0.18 + 0.82 * pow(u, 0.6) }
+            : { u in 0.3 + 0.7 * pow(sin(.pi * u), 0.5) }
+        func band(_ halfWidth: Double, _ stop: Stop) -> Self {
+            var shape = Self.polyline(Self.taperedOutline(line, halfWidth: halfWidth, profile: profile), 0, stop)
+            shape.closed = true
+            return shape
+        }
         var shapes: [Self] = []
-        if haloed { shapes.append(.polyline(line, w * 3.2 / 2, Stop(color: particle.color, alpha: alpha * 0.28))) }
-        shapes.append(.polyline(line, w / 2, Stop(color: particle.color, alpha: alpha * 0.94)))
-        if haloed { shapes.append(.polyline(line, max(0.8, w * 0.35) / 2, Stop(color: Color.white, alpha: alpha * 0.65))) }
+        if haloed { shapes.append(band(w * 3.2 / 2, Stop(color: particle.color, alpha: alpha * 0.28))) }
+        shapes.append(band(w / 2, Stop(color: particle.color, alpha: alpha * 0.94)))
+        if haloed { shapes.append(band(max(0.8, w * 0.35) / 2, Stop(color: Color.white, alpha: alpha * 0.65))) }
         if particle.twinkle, headFrac < 0.995 {
             shapes.append(.disc(endPt, w * 2.2, .radial(inner: Stop(color: Color.white, alpha: alpha),
                                                         mid: Stop(color: particle.color, alpha: alpha * 0.55))))
         }
         return shapes
+    }
+
+    /// The closed outline of `line` drawn `halfWidth × profile(u)` either side, where `u` runs 0…1 along its length. Normals
+    /// average the neighbouring segments without miter scaling, so sharp turns thin slightly instead of spiking.
+    package static func taperedOutline(_ line: [CGPoint], halfWidth: Double, profile: (Double) -> Double) -> [CGPoint] {
+        var pts: [CGPoint] = []
+        for point in line where pts.last.map({ hypot(point.x - $0.x, point.y - $0.y) > 0.01 }) ?? true { pts.append(point) }
+        guard pts.count >= 2 else { return [] }
+        var lengths = [0.0]
+        for i in 1..<pts.count { lengths.append(lengths[i - 1] + hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)) }
+        let total = max(lengths.last ?? 1, 1e-6)
+        func direction(_ a: CGPoint, _ b: CGPoint) -> CGVector {
+            let d = hypot(b.x - a.x, b.y - a.y)
+            return CGVector(dx: (b.x - a.x) / d, dy: (b.y - a.y) / d)
+        }
+        var left: [CGPoint] = [], right: [CGPoint] = []
+        for i in pts.indices {
+            let before = i > 0 ? direction(pts[i - 1], pts[i]) : direction(pts[i], pts[i + 1])
+            let after = i < pts.count - 1 ? direction(pts[i], pts[i + 1]) : before
+            var nx = -(before.dy + after.dy), ny = before.dx + after.dx
+            let n = hypot(nx, ny)
+            if n < 1e-6 { nx = -before.dy; ny = before.dx } else { nx /= n; ny /= n }
+            let h = halfWidth * profile(lengths[i] / total)
+            left.append(CGPoint(x: pts[i].x + nx * h, y: pts[i].y + ny * h))
+            right.append(CGPoint(x: pts[i].x - nx * h, y: pts[i].y - ny * h))
+        }
+        return left + right.reversed()
     }
 
     /// A four-point twinkle star at `center`: a halo, the star and a white core, swelling in and out and spinning. `turn` is

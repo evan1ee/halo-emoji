@@ -19,6 +19,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `pass.bloom` (registry revision 8): the light layer spreads into a halo, drawn by the renderer at every tier.
 - Lit emblems (C1): emblems are drawn with a shadow, a cast glow, a volume gradient, edge occlusion, a rim light and a
   specular highlight. Renderer only: plans are unchanged; the 15 recipes that use emblems look different.
+- Tapered strokes (C3, part): trim-path strokes and bolts taper along their length instead of keeping one width.
 - M3 plan vectors: `spec/conformance/plan_vectors_v1.json` (quantised canonical plans, SHA-256; pass on macOS and Linux).
 
 ### Added — M3 started: `@halo-fx/core`
