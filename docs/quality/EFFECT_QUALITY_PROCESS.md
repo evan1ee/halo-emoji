@@ -95,7 +95,7 @@ Planned: the same measures in Light; temporal motion quality; Q5–Q8 from the p
 | Q1 | Stage use | Median mean luma over 20–70% of the show < 0.06 (calibrated: reference minimum 0.064) |
 | Q2 | Arc, no dead air | More than 15% of the frames between 0.3 s and 75% of the show have under 1% of the stage lit (reference maximum 0.14) |
 | Q3 | Flat fills | Not automated: a uniform-colour measure does not separate faults from the full-screen tinted light the reference effects also use (measured 2026-12-10). Stays with human review (Craft) |
-| Q4 | Clip-art hero | Glyphs and emblems are more than 25% of the drawn area within 0.3 s of the peak (reference maximum 0.18) |
+| Q4 | Clip-art hero | Glyphs and emblems are more than 25% of the drawn area within 0.3 s of the peak (reference maximum 0.18). Open: since emblems are lit (C1), a brief may make one the hero (briefs rule 2); Q4 is revised to count emoji glyphs only once a redesign with a lit emblem hero passes human review |
 | Q5 | Flash safety | More than 3 flashes per second (EFFECT_ACCEPTANCE F7) |
 | Q6 | Distinct | Rendered similarity ≥ 0.85 to any release effect, Dark and Light; temporal fingerprint once built |
 | Q7 | Sensory | Fewer than one cue on each of anticipation, peak and resolve, or fewer than 2 haptic events (F5) |

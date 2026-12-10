@@ -138,22 +138,25 @@ extension EffectRenderer {
             Color(red: color.red + (target - color.red) * amount, green: color.green + (target - color.green) * amount,
                   blue: color.blue + (target - color.blue) * amount)
         }
+        let shapes = EffectEmblem(trail: particle.trail).shapes.map { (role: $0.role, path: emblemPath($0.commands, side: side)) }
         var silhouette = Path()
-        for shape in EffectEmblem(trail: particle.trail).shapes {
-            let path = emblemPath(shape.commands, side: side)
+        for shape in shapes where shape.role == .base || shape.role == .shade { silhouette.addPath(shape.path) }
+        drawEmblemSetting(silhouette, color: color, side: side, in: local)
+        for shape in shapes {
             switch shape.role {
             case .base:
-                silhouette.addPath(path)
-                local.fill(path, with: .linearGradient(Gradient(colors: [mix(1, 0.18), color.swiftUI, mix(0, 0.22)]),
-                                                       startPoint: CGPoint(x: 0, y: -side / 2), endPoint: CGPoint(x: 0, y: side / 2)))
-            case .shade:
-                silhouette.addPath(path)
-                local.fill(path, with: .color(mix(0, 0.38)))
-            case .light: local.fill(path, with: .color(mix(1, 0.6)))
-            case .ink: local.fill(path, with: .color(Color(red: 40 / 255, green: 26 / 255, blue: 20 / 255)))
-            case let .accent(accent): local.fill(path, with: .color(accent.swiftUI))
+                // Volume: lit from the upper left, falling off to the lower right.
+                local.fill(shape.path, with: .radialGradient(
+                    Gradient(stops: [.init(color: mix(1, 0.45), location: 0), .init(color: color.swiftUI, location: 0.5),
+                                     .init(color: mix(0, 0.18), location: 1)]),
+                    center: CGPoint(x: -side * 0.22, y: -side * 0.28), startRadius: 0, endRadius: side * 1.1))
+            case .shade: local.fill(shape.path, with: .color(mix(0, 0.38)))
+            case .light: local.fill(shape.path, with: .color(mix(1, 0.6)))
+            case .ink: local.fill(shape.path, with: .color(Color(red: 40 / 255, green: 26 / 255, blue: 20 / 255)))
+            case let .accent(accent): local.fill(shape.path, with: .color(accent.swiftUI))
             }
         }
+        drawEmblemLighting(silhouette, side: side, in: local)
         if particle.material == .foil {
             // A bright band crossing the silhouette diagonally once per 1.4 s, starting just after the pop-in.
             let sweep = ((age - 0.25) / 1.4).truncatingRemainder(dividingBy: 1)
@@ -166,6 +169,45 @@ extension EffectRenderer {
                                  .init(color: .white.opacity(0), location: 1)]),
                 startPoint: CGPoint(x: center - side * 0.16, y: center - side * 0.16 - side * 0.3),
                 endPoint: CGPoint(x: center + side * 0.16, y: center + side * 0.16 - side * 0.3)))
+        }
+    }
+
+    /// An emblem in its scene (capability C1): a soft shadow under it and a little of its colour cast as light around it,
+    /// so it sits in the light instead of floating on top of it.
+    static func drawEmblemSetting(_ silhouette: Path, color: EffectColor, side: Double, in context: GraphicsContext) {
+        var glow = context
+        glow.blendMode = .plusLighter
+        glow.fill(circle(.zero, side * 1.05), with: .radialGradient(
+            Gradient(colors: [color.swiftUI.opacity(0.28), color.swiftUI.opacity(0)]),
+            center: .zero, startRadius: side * 0.2, endRadius: side * 1.05))
+        context.drawLayer { shadow in
+            shadow.addFilter(.blur(radius: side * 0.06))
+            shadow.translateBy(x: side * 0.03, y: side * 0.07)
+            shadow.fill(silhouette, with: .color(.black.opacity(0.4)))
+        }
+    }
+
+    /// Light on an emblem's form (capability C1), from the upper left: edges darkened inward (occlusion), a rim of light
+    /// along the lit edge and a soft specular highlight. All clipped to the silhouette.
+    static func drawEmblemLighting(_ silhouette: Path, side: Double, in context: GraphicsContext) {
+        var inside = context
+        inside.clip(to: silhouette)
+        inside.drawLayer { edge in
+            edge.addFilter(.blur(radius: side * 0.05))
+            edge.stroke(silhouette, with: .color(.black.opacity(0.18)), lineWidth: side * 0.08)
+        }
+        // The rim: the part of the silhouette that a copy shifted away from the light does not cover.
+        inside.drawLayer { rim in
+            rim.addFilter(.blur(radius: side * 0.012))
+            rim.clip(to: silhouette.offsetBy(dx: side * 0.035, dy: side * 0.045), options: .inverse)
+            rim.fill(silhouette, with: .color(.white.opacity(0.7)))
+        }
+        inside.drawLayer { spec in
+            spec.addFilter(.blur(radius: side * 0.04))
+            spec.translateBy(x: -side * 0.24, y: -side * 0.27)
+            spec.rotate(by: .radians(-0.55))
+            spec.fill(Path(ellipseIn: CGRect(x: -side * 0.19, y: -side * 0.1, width: side * 0.38, height: side * 0.2)),
+                      with: .color(.white.opacity(0.5)))
         }
     }
 
