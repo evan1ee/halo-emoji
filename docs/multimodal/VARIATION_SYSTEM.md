@@ -54,8 +54,12 @@ flags keep their meaning), `neutral` (nothing varies). A recipe may pick a famil
 
 - **Identity is invariant:** timing, choreography, counts, shapes and the message never vary. Only energy, colour,
   wind and texture vary.
-- The family should be **declared, not guessed.** Today presets without a recipe get their family from keywords in the
-  id (`family(of:)`, debt D6). Schema 4 recipes declare `variation.profile`.
+- The family is **declared, not guessed** (D6, implemented 2026-12-10). A recipe names it in `variation.profile`; every
+  release recipe does (checked by `EffectVariationTests.familyTables`). A definition carries a fallback `family`
+  (`HaloFXCore/EffectDefinition.swift`): archived effects take theirs from a frozen table
+  (`HaloFXArchive/EffectArchive.swift`, `EffectArchive.families`) equal to what the old id-based guess gave, so every plan
+  is unchanged; anything else, including a recipe registered at run time that names none, varies as `standard`. Renaming
+  an id no longer changes how it varies.
 
 ## Status
 

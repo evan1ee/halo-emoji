@@ -148,6 +148,34 @@ package enum EffectArchive {
     /// The archived recipes.
     package static let recipes = RecipeBook(resource: "ArchivedRecipes", in: .module)
 
+    /// The archived effects' variation families (D6), frozen as the id-based guess left them. Not listed: `standard`.
+    package static let families = EffectVariationProfile.Family.table([
+        .fire: [
+            "blow_candles", "campfire", "dragon_flight", "fire_and_smoke", "firecrackers", "fired_up", "fireflies",
+            "fireworks", "phoenix", "volcano"
+        ],
+        .smoke: [
+            "cozy_steam", "genie_lamp", "morning_fog", "ninja_vanish", "steam_puff"
+        ],
+        .cosmic: [
+            "aurora", "black_hole", "comet", "full_moon", "gold_star", "moon_phases", "planet_rings", "portal",
+            "solar_eclipse", "star_shower", "ufo_beam"
+        ],
+        .weather: [
+            "autumn_leaves", "brain_freeze", "bubble_tea", "glitch_rain", "golden_rain", "lightning", "make_it_rain",
+            "ocean_wave", "rain", "rainy_window", "sakura_night", "snow", "stormy", "sun_after_rain", "thunderstorm",
+            "wind_gust"
+        ],
+        .celebration: [
+            "balloons", "birthday_cake", "celebration", "champagne", "disco_ball", "pizza_party", "victory"
+        ],
+        .symbolic: [
+            "chefs_kiss", "flying_kisses", "heart", "heart_rain", "heartbeat", "hug", "jar_of_hearts",
+            "love_bubbles", "love_letter", "love_lock", "love_potion", "love_song", "lovebirds", "lucky_clovers",
+            "rainbow", "ring_sparkle", "rose_petals", "spring_sprout", "starry_kiss"
+        ],
+    ])
+
     /// Every recipe id, release and archived, in the order of the single recipe file before the split.
     package static let registryOrder: [String] = {
         struct Order: Decodable { let registryOrder: [String] }
@@ -179,7 +207,7 @@ extension EffectLibrary {
     public static let complete: EffectLibrary = {
         let byID = Dictionary(uniqueKeysWithValues: (EffectRecipeBook.recipes + EffectArchive.recipes.recipes).map { ($0.id, $0) })
         let recipes = EffectArchive.registryOrder.compactMap { byID[$0] }.map { EffectDefinition.recipe($0, as: $0.id) }
-        return EffectLibrary(definitions: EffectArchive.handwritten + recipes)
+        return EffectLibrary(definitions: (EffectArchive.handwritten + recipes).map { $0.family(from: EffectArchive.families) })
     }()
 
     /// The archived effects only.

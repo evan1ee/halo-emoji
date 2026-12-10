@@ -39,5 +39,6 @@ package enum EffectRecipeBook {
     package static var loaded: Result<[EffectRecipe], any Error> { book.loaded }
     package static var recipes: [EffectRecipe] { book.recipes }
     package static func recipe(_ id: String) -> EffectRecipe? { book.recipe(id) }
+    /// Release effects are recipes that each name their variation family (`variation.profile`), so they need no table.
     package static var definitions: [EffectDefinition] { book.definitions }
 }

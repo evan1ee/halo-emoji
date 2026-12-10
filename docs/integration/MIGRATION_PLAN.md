@@ -143,6 +143,10 @@ Status (each gated by the golden plans on macOS CI):
   `(0.95, 0.6, 0.2)` turned from foil to paper. The thresholds are now inclusive where Float32 rounds the threshold
   value up (0.6, 0.72, 0.85) or down (0.65), and the same run then changes no material. What remains is colour values
   moved by about 1e-7, far below one step of 8- or 10-bit colour output. The ids stay (ADR-0026: an implementation-level change).
+- **Implemented (D3, D6, 2026-12-10):** shape variants are typed enums in `HaloFXCore/EffectShapeVariants.swift` that the
+  renderer switches on (registry revision 5 names all 31); variation families are declared by recipes and definitions,
+  with the archive's guesses frozen in `EffectArchive.families` ([VARIATION_SYSTEM](../multimodal/VARIATION_SYSTEM.md#design-decisions)).
+  Golden plans and Canvas pixels unchanged.
 - **Implemented (D2, D5):** `EffectLibrary` (instance registry, `Engine/EffectLibrary.swift`) and `HaloFXConfiguration`
   (`Experience/HaloFXConfiguration.swift`, replacing `-HaloEffectsMetal`); golden plans unchanged.
 - **Implemented (target split):** `HaloFXCore`, `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`,

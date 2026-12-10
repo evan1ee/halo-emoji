@@ -171,16 +171,36 @@ struct EffectVariationTests {
         #expect(messaged.textParticles.map(\.target) == plain.textParticles.map(\.target), "the message is invariant")
     }
 
-    @Test("families follow what an effect depicts, and a recipe can override its profile")
+    @Test("families are declared by the definition, never guessed from the id (D6); a recipe can override its profile")
     func profiles() throws {
-        #expect(EffectVariationProfile.family(of: "campfire") == .fire)
-        #expect(EffectVariationProfile.family(of: "black_hole") == .cosmic)
-        #expect(EffectVariationProfile.family(of: "heart_burst") == .symbolic)
-        #expect(EffectVariationProfile.family(of: "snowfall") == .weather)
+        #expect(EffectLibrary.complete.definition("aurora")?.family == .cosmic)
+        #expect(EffectLibrary.complete.definition("fire_and_smoke")?.family == .fire)
+        #expect(EffectLibrary.complete.definition("kite_festival")?.family == .standard)
+
+        // The same recipe under a fiery name varies by what its definition declares, not by its id.
+        let recipe = try #require(EffectArchive.recipes.recipe("fire_and_smoke"))
+        #expect(recipe.variation?.profile == nil)
+        var library = EffectLibrary.empty
+        try library.register(recipe, as: "campfire_flames")
+        #expect(library.definition("campfire_flames")?.family == .standard)
+        #expect(EffectVariationProfile.profile(for: "campfire_flames", in: library) == .standard)
+        #expect(EffectVariationProfile.profile(for: "fire_and_smoke", in: .complete) == .fire)
+
         let spec = try JSONDecoder().decode(EffectRecipe.VariationSpec.self,
                                             from: Data(#"{"profile": "cosmic", "hue": 40, "invariant": ["wind"]}"#.utf8))
         let profile = spec.profile(default: .standard)
         #expect(profile.hue == 15 && profile.invariant.contains(.wind) && profile.energy == EffectVariationProfile.cosmic.energy)
+    }
+
+    @Test("every release recipe names its variation family; the archive's frozen table names only archived effects")
+    func familyTables() {
+        for recipe in EffectRecipeBook.recipes {
+            #expect(recipe.variation?.profile.flatMap(EffectVariationProfile.Family.init(rawValue:)) != nil, "\(recipe.id)")
+        }
+        #expect(Set(EffectArchive.families.keys).isSubset(of: Set(EffectLibrary.archive.ids)))
+        for definition in EffectLibrary.complete.definitions {
+            #expect(definition.family == EffectArchive.families[definition.id] ?? .standard, "\(definition.id)")
+        }
     }
 
     @Test("playback is deterministic: an instance replays exactly")

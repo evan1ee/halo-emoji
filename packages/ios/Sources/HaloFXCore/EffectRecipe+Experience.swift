@@ -104,10 +104,8 @@ extension EffectRecipe {
         package var flickerRate: Double?
         package var invariant: [String]?
 
-        package static let families: [String: EffectVariationProfile] = [
-            "standard": .standard, "fire": .fire, "smoke": .smoke, "cosmic": .cosmic, "weather": .weather,
-            "celebration": .celebration, "symbolic": .symbolic, "neutral": .neutral,
-        ]
+        package static let families: [String: EffectVariationProfile] = Dictionary(
+            uniqueKeysWithValues: EffectVariationProfile.Family.allCases.map { ($0.rawValue, $0.profile) })
 
         package func profile(default fallback: EffectVariationProfile) -> EffectVariationProfile {
             var p = profile.flatMap { Self.families[$0] } ?? fallback

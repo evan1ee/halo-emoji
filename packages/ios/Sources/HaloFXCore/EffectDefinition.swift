@@ -6,11 +6,21 @@ package struct EffectDefinition: Sendable {
     package let id: String
     package let recipe: EffectRecipe?
     package let compose: @Sendable (inout EffectStage) -> Void
+    /// The variation family this effect varies by when its recipe names none (D6). Shipped effects take theirs from their
+    /// module's frozen table; anything else is `standard`.
+    package private(set) var family: EffectVariationProfile.Family = .standard
 
     package init(id: String, recipe: EffectRecipe? = nil, compose: @escaping @Sendable (inout EffectStage) -> Void) {
         self.id = id
         self.recipe = recipe
         self.compose = compose
+    }
+
+    /// This definition with its family taken from `table` (`standard` when absent).
+    package func family(from table: [String: EffectVariationProfile.Family]) -> EffectDefinition {
+        var copy = self
+        copy.family = table[id] ?? .standard
+        return copy
     }
 
     /// `recipe` played under `id`.

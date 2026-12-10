@@ -71,28 +71,38 @@ package struct EffectVariationProfile: Sendable, Equatable, Codable {
         return p
     }
 
-    /// The profile of `effect`: its recipe's `variation` block over its family.
-    package static func profile(for effect: String, in library: EffectLibrary) -> Self {
-        let family = family(of: effect)
-        return library.recipe(effect)?.variation.map { $0.profile(default: family) } ?? family
+    /// The named profile families. A recipe names one in `variation.profile`; a shipped effect's definition carries one
+    /// (D6: declared, never guessed from the id).
+    package enum Family: String, CaseIterable, Sendable {
+        case standard, fire, smoke, cosmic, weather, celebration, symbolic, neutral
+
+        package var profile: EffectVariationProfile {
+            switch self {
+            case .standard: .standard
+            case .fire: .fire
+            case .smoke: .smoke
+            case .cosmic: .cosmic
+            case .weather: .weather
+            case .celebration: .celebration
+            case .symbolic: .symbolic
+            case .neutral: .neutral
+            }
+        }
+
+        /// A lookup from groups of ids (the shipped effects' frozen tables); ids not listed are `standard`.
+        package static func table(_ groups: [Family: [String]]) -> [String: Family] {
+            var out: [String: Family] = [:]
+            for (family, ids) in groups { for id in ids { out[id] = family } }
+            return out
+        }
     }
 
-    /// The profile family of a registry effect, by what it depicts. A recipe's `variation` block overrides it.
-    package static func family(of effect: String) -> Self {
-        let id = effect.lowercased()
-        func any(_ words: [String]) -> Bool { words.contains { id.contains($0) } }
-        if any(["heart", "love", "kiss", "rose", "flag", "rainbow", "pride", "valentine", "ring_", "lock", "hug"]) { return .symbolic }
-        if any(["fire", "flame", "campfire", "volcano", "dragon", "phoenix", "torch", "candle", "ember", "burn", "lava", "combust"]) {
-            return .fire
-        }
-        if any(["smoke", "fog", "mist", "steam", "vanish", "haze", "genie"]) { return .smoke }
-        if any(["black_hole", "galaxy", "nebula", "supernova", "meteor", "comet", "planet", "eclipse", "ufo", "cosmic", "space",
-                "aurora", "star", "moon", "orbit", "portal", "wormhole"]) { return .cosmic }
-        if any(["snow", "rain", "storm", "thunder", "lightning", "wind", "blizzard", "tornado", "leaf", "leaves", "autumn", "sakura",
-                "ocean", "wave", "sea", "petal", "bubble", "cloud"]) { return .weather }
-        if any(["firework", "confetti", "party", "celebrat", "balloon", "champagne", "cake", "birthday", "sparkler", "disco",
-                "trophy", "victory", "cracker"]) { return .celebration }
-        return .standard
+    /// The profile of `effect`: its recipe's `variation` block over its definition's family (`standard` for an effect the
+    /// library doesn't have, and for a recipe registered at run time that names none).
+    package static func profile(for effect: String, in library: EffectLibrary) -> Self {
+        let definition = library.definition(effect)
+        let family = (definition?.family ?? .standard).profile
+        return definition?.recipe?.variation.map { $0.profile(default: family) } ?? family
     }
 }
 
