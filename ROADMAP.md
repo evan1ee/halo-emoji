@@ -11,10 +11,13 @@ flowchart LR
   M2 --> M4[M4 AI authoring with Claude Code]
   M3 --> M5[M5 Studio in Halo]
   M2 --> M6[M6 GPU backends]
-  M2 --> R1[R1 Curated release catalogue]
+  M2 --> E1[E1 Engine completion on iOS]
+  E1 --> R1[R1 Curated release catalogue]
+  E1 --> M4
   M6 --> R1
   M3 --> M6
   M6 --> M7[M7 Simulation expansion and 3D]
+  E1 --> M7
 ```
 
 ## M0 — Foundation *(this milestone, done)*
@@ -91,6 +94,45 @@ Gate: migration goldens are equal; device numbers are recorded in [PERFORMANCE_B
 - Open (external): the first physical-device validation on an iPhone 13 and a ProMotion device. Steps are in
   [PERFORMANCE_BUDGETS](docs/performance/PERFORMANCE_BUDGETS.md); no device numbers are recorded yet.
 
+## E1 — Engine completion on iOS
+
+Complete the multi-engine architecture on iOS without duplicating anything that exists. The audit and the reasons for
+each item are in [MULTI_ENGINE_ARCHITECTURE](docs/architecture/MULTI_ENGINE_ARCHITECTURE.md) (§4, §9). It also builds
+the engine capabilities the v1.0 redesign briefs need
+([V1_REDESIGN_BRIEFS](docs/catalogue/V1_REDESIGN_BRIEFS.md#2-capabilities-the-briefs-need), C1–C12). No new modality
+engine is needed.
+
+**P1: complete the contract and remove forced fallbacks**
+1. A visual engine protocol, so all three engines meet the modality contract (sound and touch already do).
+2. The Metal layer draws bloom, so shows with bloom are no longer kept on Canvas.
+3. One offline renderer (Canvas, Metal soft fill, passes, offline-mixed sound) at a fixed frame rate. It serves the
+   review kit (today Canvas only, silent), M4's render host and any later video export.
+4. Scene light: one key light, ambient level and flash fill that every renderer follows. Needs approval: a new recipe
+   block.
+5. Depth (C6), in progress.
+
+**P2: the remaining redesign capabilities, and the base for GPU simulation**
+1. Physics: 2D rigid bodies, collision, constraints, as a T1 composition module baked at compile time. Moved here from
+   M7; needs an ADR on the solver and its determinism first.
+2. Procedural geometry in Shape & Growth: parametric paths, recursive growth, tile fields, filled water bodies
+   (C10–C12).
+3. Colour grade (C7) as a colour-stage pass; squash and stretch (C8) in the renderer; camera punch (C9); finish
+   tapered glowing strokes and beams with haze (C3).
+4. A GPU compute layer in `EffectGPU` (pipelines, per-show buffers, fencing), needed before any T2 module.
+
+Gate: every P1 and P2 item is built with tests on macOS, the iOS Simulator and (for the portable core) Linux. Golden
+plans and plan vectors change only where a change is intended, and are re-recorded in that change. The
+[architecture document](docs/architecture/MULTI_ENGINE_ARCHITECTURE.md) shows every item BUILT. Device cost of the new
+renderer work is measured on the iPhone 16 and recorded.
+
+**Status (2026-12-10): started.** Built (renderer only, golden plans unchanged):
+- C1 lit emblems;
+- C2 bloom (Canvas; Metal is P1);
+- part of C3: tapered strokes and bolts;
+- C4 textured smoke and sprite fire.
+
+In progress: C6 depth. Decisions open: the five in the architecture document (§10).
+
 ## R1 — Curated release catalogue
 
 Quality first ([ADR-0025](docs/decisions/ADR-0025-curated-first-release-catalogue.md)): the first release offers about
@@ -121,6 +163,17 @@ Gate: every release effect passes [EFFECT_ACCEPTANCE](docs/quality/EFFECT_ACCEPT
 Open (external): Gate D human video review (item 3) and the iPhone 13 on-screen acceptance run.
 Halo adopting the release catalogue in its picker is a Halo product decision, taken after this gate.
 
+**Redesign (2026-12-10).** The 30 shipped in 0.2.0 without a visual review, and the rendered evidence shows they fall
+short. 5 of 30 pass the automated visual gates; the eight best archived effects, all native choreographies, pass every
+gate. The work:
+- They are redesigned under the same ids (ADR-0027 amendment: an effect is fixed from its acceptance).
+- The process: [EFFECT_QUALITY_PROCESS](docs/quality/EFFECT_QUALITY_PROCESS.md). Each effect needs a brief, a review
+  loop, automated frame gates (Q1, Q2 and Q4 implemented), a blind human review (the kit is implemented) and a device
+  run.
+- The briefs: [V1_REDESIGN_BRIEFS](docs/catalogue/V1_REDESIGN_BRIEFS.md). The capabilities they need are built in E1.
+
+The redesign waves start once the E1 P1 items that the briefs rely on are built.
+
 ## M3 — Web core and recipe parity
 
 - Extract `web/src/features/effects` into `@halo-fx/core`, `@halo-fx/library` (the hand-ported effects kept as native
@@ -145,7 +198,8 @@ Gate: the tornado brief runs end to end (brief, design, recipe, validation, rend
 approved publication) ([definition of done](docs/ai/AUTHORING_MIGRATION_PLAN.md#7-definition-of-done)), and every
 library recipe carries a report that matches its content hash.
 
-**Status (2026-12-10):** plan and specifications written; implementation not started.
+**Status (2026-12-10):** plan and specifications written; implementation not started. The render host is E1's offline
+renderer, not a second renderer.
 
 ## M5 — Studio in Halo
 
@@ -167,14 +221,19 @@ heavy effects keep Metal at about 60 FPS, measured through the probe). Corrected
 never drew the Metal layers (ADR-0028 correction); it does now for shows without colour or distortion passes, and the
 ADR-0020 quality governor is built and stepped down on the iPhone 16 (`waterfall`, L1). Open (external): the iPhone 13
 reference run.
-The WebGPU part waits for M3.
+The WebGPU part waits for M3. Metal drawing bloom, and a GPU compute layer, are part of E1.
 
 ## M7 — Simulation expansion and 3D
 
-Baked grid fluids, 2D rigid-body physics, then a 3D scene plan
+Baked grid fluids, then T2 live GPU modules (high-resolution fluid, large particle counts), then a 3D scene plan
 ([3D_ARCHITECTURE](docs/rendering/3D_ARCHITECTURE.md), [ADR-0012](docs/decisions/ADR-0012-simulation-tiers.md)).
+2D rigid-body physics moved to E1. Polish that waits for this milestone or a decision: tone mapping (with the
+extended-range rendering decision), distance attenuation of sound from depth, and morphing of filled shapes. 3D
+readiness and its dependencies: [MULTI_ENGINE_ARCHITECTURE §7](docs/architecture/MULTI_ENGINE_ARCHITECTURE.md#7-3d-readiness).
 
 ## Not planned
 
 Arbitrary user shaders or scripts in recipes. External asset URLs in recipes (until a signed asset pipeline exists).
-Server-side rendering of shows.
+Server-side rendering of shows. AR. Full-frame motion blur, cast shadows, mesh deformation in 2D, positional (HRTF)
+audio before 3D, and a shared Metal/WebGPU wrapper layer
+([MULTI_ENGINE_ARCHITECTURE §5](docs/architecture/MULTI_ENGINE_ARCHITECTURE.md#5-recommended-additions-by-kind)).
