@@ -53,6 +53,13 @@ Record the lines in `docs/performance/evidence/metal_fallback.json`.
 The reference device for the 60 FPS budget is an iPhone 13 (GPU family 8); run it there too
 ([ADR-0016](../../docs/decisions/ADR-0016-platform-minimums-and-performance-targets.md)).
 
+## Release sweep
+
+`-release-sweep` plays each of the 30 release effects once through `EffectPlayer` under the default configuration, each
+with a fresh governor, and prints `HALO_SWEEP {json}` per effect (renderer, frames, duration, peak p95, rung), then
+`HALO_SWEEP_DONE`. iPhone 16, 2026-12-10: all at L0, highest p95 5.95 ms
+([evidence](../../docs/performance/evidence/release_sweep.json)).
+
 ## Quality governor run
 
 `-governor` plays `tornado_chaos` (or `-governor-effect <id>`) four times through `EffectPlayer` on Metal

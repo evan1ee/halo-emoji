@@ -11,6 +11,9 @@ import HaloFXArchive
 /// With `-governor` it instead plays `governorEffect` `governorShows` times through `EffectPlayer`, forced onto Metal
 /// (`.metal`, no budget fallback; `-governor-canvas` draws on Canvas instead), with its own quality governor (ADR-0020),
 /// printing `HALO_GOVERNOR {json}` after each show.
+/// With `-release-sweep` it plays every release effect once through `EffectPlayer` under the default configuration (Metal
+/// where it covers the show), each with a fresh governor, printing `HALO_SWEEP {json}` per effect: frames, peak p95 of
+/// frame work, the rung it ended on and the renderer it used.
 @main
 struct HarnessApp: App {
     /// The iPhone 16 run's only over-budget effect first, then the heaviest effects that fit the budget.
@@ -29,6 +32,9 @@ struct HarnessApp: App {
     @State private var governor = HaloFXQualityGovernor()
     @State private var governorShow: Int?
     @State private var probing: Int?
+    @State private var sweep: Int?
+    @State private var sweepGovernor = HaloFXQualityGovernor()
+    static let sweepEffects = EffectLibrary.standard.ids
     @State private var results: [String] = []
 
     var body: some Scene {
@@ -52,6 +58,16 @@ struct HarnessApp: App {
                     .id(show)
                     .ignoresSafeArea()
                 }
+                if let index = sweep, index < Self.sweepEffects.count {
+                    EffectPlayer(effect: Self.sweepEffects[index], seed: 42, preferences: EffectSensoryPreferences(sound: false, haptics: false),
+                                 governor: sweepGovernor) {
+                        reportSweep(index)
+                        sweepGovernor = HaloFXQualityGovernor()
+                        sweep = index + 1
+                    }
+                    .id("sweep-\(index)")
+                    .ignoresSafeArea()
+                }
                 Text(status).foregroundStyle(.white).padding()
             }
             .task { await run() }
@@ -60,6 +76,11 @@ struct HarnessApp: App {
 
     private func run() async {
         try? await Task.sleep(for: .seconds(2))  // let launch work settle before timing
+        if CommandLine.arguments.contains("-release-sweep") {
+            status = "Release sweep…"
+            sweep = 0
+            return
+        }
         if CommandLine.arguments.contains("-governor") || CommandLine.arguments.contains("-governor-canvas") {
             status = "Governor run…"
             governorShow = 0
@@ -104,6 +125,21 @@ struct HarnessApp: App {
         if show + 1 == Self.governorShows {
             status = "Done."
             print("HALO_GOVERNOR_DONE")
+        }
+    }
+
+    private func reportSweep(_ index: Int) {
+        let id = Self.sweepEffects[index]
+        let state = sweepGovernor.state
+        let metal = HaloFXProfiler.drawsOnMetal(id)
+        let line: [String: Any] = ["effect": id, "renderer": metal ? "metal" : "canvas", "frames": state.framesRecorded,
+                                   "peakP95": (state.peakP95 * 100).rounded() / 100, "rung": "\(state.rung)",
+                                   "stepsDown": state.stepsDown, "duration": (HaloFXProfiler.duration(id) * 100).rounded() / 100]
+        let json = (try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        print("HALO_SWEEP " + json)
+        if index + 1 == Self.sweepEffects.count {
+            status = "Done."
+            print("HALO_SWEEP_DONE")
         }
     }
 }

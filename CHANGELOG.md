@@ -25,6 +25,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - `HaloFXVersion.current` (0.2.0, for `requires.runtime`) and `EffectCapabilities.registryRevision`, checked against
   the generated registry.
 
+### Added — release sweep on device
+
+- Device harness `-release-sweep` and `HaloFXProfiler.drawsOnMetal` / `duration` (`@_spi(Profiling)`). iPhone 16: all 30
+  release effects through the player stay at L0 at about 60 FPS, highest p95 5.95 ms
+  (`docs/performance/evidence/release_sweep.json`).
+
 ### Fixed — Metal soft layers were never drawn by the player (ADR-0028 correction)
 
 - The Metal surface, a platform view, sat inside `EffectPassLayer`'s SwiftUI shader modifiers, where SwiftUI never lays

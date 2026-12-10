@@ -99,6 +99,11 @@ flowchart LR
   (GPU p95 16.4 ms against the 8 ms budget) stepped down to L1 (30 FPS, Metal ×0.75) during its first show and stayed
   there, since recovery needs p95 under 5.6 ms. The thresholds are unchanged: one effect stepping down on one device is
   not enough to tune them.
+- Release sweep (iPhone 16, 2026-12-10, `-release-sweep`; [evidence](evidence/release_sweep.json)): all 30 release
+  effects through `EffectPlayer` under the default configuration (10 on Metal, 20 on Canvas) stayed at L0 at about
+  60 FPS; the highest rolling p95 of frame work was 5.95 ms (`warm_hug`, Metal) against the 8 ms budget. Frame work is
+  Canvas recording CPU plus Metal GPU time; SwiftUI layout and the render server's compositing are not in it. This is a
+  current-generation device, not the iPhone 13 reference the M2 gate names.
 
 ## Status
 

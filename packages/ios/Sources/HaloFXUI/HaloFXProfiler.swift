@@ -1,5 +1,6 @@
 import Foundation
 import HaloFXCore
+import HaloFXLibrary
 import HaloFXRuntime
 import HaloFXVisual
 import SwiftUI
@@ -22,6 +23,20 @@ import UIKit
 @_spi(Profiling)
 public enum HaloFXProfiler {
     public static let stage = CGSize(width: 390, height: 844)
+
+    /// Whether `EffectPlayer` draws `effect`'s soft layers on Metal under `configuration` (where Metal is available): the
+    /// layers must be ones Metal draws, and the show must have no colour or distortion pass (ADR-0028 correction).
+    public static func drawsOnMetal(_ effect: String, library: EffectLibrary = .standard,
+                                    configuration: HaloFXConfiguration = .default) -> Bool {
+        let script = EffectScript(effect: effect, seed: 42, size: stage, in: library)
+        return configuration.usesMetal(metalAvailable: true, coversShow: EffectFramePlan.coversSoftLayers(of: script))
+            && !EffectPassLayer<EmptyView>.wrapsContent(script.passes)
+    }
+
+    /// The length of `effect`'s show at the profiling stage, in seconds.
+    public static func duration(_ effect: String, library: EffectLibrary = .standard) -> Double {
+        EffectScript(effect: effect, seed: 42, size: stage, in: library).duration
+    }
 
     /// The run as JSON (`docs/performance/evidence/metal_timing.json` holds a list of these), nil without Metal.
     @MainActor

@@ -1,0 +1,323 @@
+{
+ "$comment": "Release sweep (tools/device-harness, -release-sweep): each of the 30 release effects played once through EffectPlayer under the default configuration, seed 42, sound and haptics off, with a fresh ADR-0020 governor. peakP95 is the highest rolling p95 (30 frames) of frame work in ms: Canvas recording CPU time plus Metal GPU time. It does not include SwiftUI layout or the render server's compositing. fps is frames recorded over the show's duration.",
+ "format": "halo-fx.release-sweep",
+ "runs": [
+  {
+   "date": "2026-12-10",
+   "device": "iPhone 16",
+   "chip": "Apple A18",
+   "platform": "ios",
+   "simulator": false,
+   "budgetMs": 8,
+   "summary": {
+    "effects": 30,
+    "metal": 10,
+    "canvas": 20,
+    "allAtL0": true,
+    "maxPeakP95": 5.95
+   },
+   "effects": [
+    {
+     "duration": 4.13,
+     "effect": "firework_burst",
+     "frames": 250,
+     "peakP95": 5.66,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.5
+    },
+    {
+     "duration": 4.8,
+     "effect": "celebration_burst",
+     "frames": 291,
+     "peakP95": 4.52,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 3.85,
+     "effect": "firecracker_burst",
+     "frames": 233,
+     "peakP95": 5.3,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.5
+    },
+    {
+     "duration": 4.91,
+     "effect": "red_envelope_rain",
+     "frames": 297,
+     "peakP95": 4.79,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.5
+    },
+    {
+     "duration": 3.8,
+     "effect": "victory_burst",
+     "frames": 230,
+     "peakP95": 3.02,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.5
+    },
+    {
+     "duration": 3.6,
+     "effect": "heart_explosion",
+     "frames": 219,
+     "peakP95": 1.33,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.8
+    },
+    {
+     "duration": 3.73,
+     "effect": "kiss_burst",
+     "frames": 227,
+     "peakP95": 2.74,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.9
+    },
+    {
+     "duration": 3.8,
+     "effect": "warm_hug",
+     "frames": 231,
+     "peakP95": 5.95,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.8
+    },
+    {
+     "duration": 3.72,
+     "effect": "heartbreak",
+     "frames": 226,
+     "peakP95": 1.26,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.8
+    },
+    {
+     "duration": 4.36,
+     "effect": "love_support",
+     "frames": 264,
+     "peakP95": 0.5,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 3.4,
+     "effect": "laugh_explosion",
+     "frames": 206,
+     "peakP95": 1.22,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 4.87,
+     "effect": "crying_rain",
+     "frames": 295,
+     "peakP95": 2.16,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 4.39,
+     "effect": "rage_burst",
+     "frames": 266,
+     "peakP95": 2.15,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 3.95,
+     "effect": "mind_blown",
+     "frames": 240,
+     "peakP95": 2.68,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.8
+    },
+    {
+     "duration": 3.94,
+     "effect": "gratitude_burst",
+     "frames": 239,
+     "peakP95": 1.53,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.7
+    },
+    {
+     "duration": 4.21,
+     "effect": "bomb_explosion",
+     "frames": 256,
+     "peakP95": 2.81,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.8
+    },
+    {
+     "duration": 2.36,
+     "effect": "impact_explosion",
+     "frames": 144,
+     "peakP95": 1.2,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 61.0
+    },
+    {
+     "duration": 4.58,
+     "effect": "lightning_strike",
+     "frames": 277,
+     "peakP95": 1.34,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.5
+    },
+    {
+     "duration": 4.58,
+     "effect": "inferno_burst",
+     "frames": 277,
+     "peakP95": 3.46,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.5
+    },
+    {
+     "duration": 4.38,
+     "effect": "tidal_wave",
+     "frames": 266,
+     "peakP95": 1.29,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.7
+    },
+    {
+     "duration": 4.22,
+     "effect": "tornado_chaos",
+     "frames": 255,
+     "peakP95": 4.3,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.4
+    },
+    {
+     "duration": 4.06,
+     "effect": "freeze_blast",
+     "frames": 245,
+     "peakP95": 4.2,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.3
+    },
+    {
+     "duration": 3.66,
+     "effect": "meteor_impact",
+     "frames": 222,
+     "peakP95": 2.11,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.7
+    },
+    {
+     "duration": 3.8,
+     "effect": "energy_shield",
+     "frames": 230,
+     "peakP95": 0.95,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.5
+    },
+    {
+     "duration": 4.08,
+     "effect": "rocket_launch",
+     "frames": 247,
+     "peakP95": 5.78,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.5
+    },
+    {
+     "duration": 4.95,
+     "effect": "royal_crown",
+     "frames": 300,
+     "peakP95": 2.6,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 4.95,
+     "effect": "money_rain",
+     "frames": 300,
+     "peakP95": 3.43,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 3.96,
+     "effect": "diamond_glory",
+     "frames": 240,
+     "peakP95": 0.87,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 4.95,
+     "effect": "rose_gift",
+     "frames": 300,
+     "peakP95": 2.66,
+     "renderer": "metal",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    },
+    {
+     "duration": 4.95,
+     "effect": "frost_explosion",
+     "frames": 300,
+     "peakP95": 4.32,
+     "renderer": "canvas",
+     "rung": "l0",
+     "stepsDown": 0,
+     "fps": 60.6
+    }
+   ]
+  }
+ ]
+}
