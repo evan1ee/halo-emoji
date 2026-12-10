@@ -38,12 +38,14 @@ flowchart BT
     WRun --> WCore & WLib
     WReact --> WRun
   end
-  subgraph Svc["services/ai-authoring"]
-    AI["ai-authoring"]
+  subgraph Tools["tools (planned, ADR-0029)"]
+    MCP["mcp-server<br/>(Node, stdio)"]
+    Render["HaloFXRender<br/>(macOS host)"]
   end
   Core -.bundles.-> spec
   WSpec -.packages.-> spec
-  AI --> WCore
+  MCP --> Render
+  Render --> Vis & Arc
 ```
 
 ## Responsibilities
@@ -63,15 +65,16 @@ flowchart BT
 | **@halo-fx/library** | Presets: native web presets (from `library/*.ts`) and recipes ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md)) | runtime-web |
 | **@halo-fx/runtime-web** | Renderers (`effectRenderer.ts` → backend interface), audio (`effectAudio.ts`), haptics (`effectHaptics.ts`), orchestrator, public API | React |
 | **@halo-fx/react** | `<HaloFXPlayer>` component (from `EffectPlayer.tsx`, minus Halo specifics) | — |
-| **ai-authoring** | HTTP API, pipeline, providers, prompts | runtime-web, any renderer |
+| **HaloFXRender** (planned, macOS executable, no product) | Render host for authoring tools: reads a recipe or preset id, renders frames with `EffectRenderer` and `EffectPassLayer`, writes PNGs and a manifest ([MCP_SERVER](../ai/MCP_SERVER.md)) | Being linked by apps; drawing anything itself |
+| **tools/mcp-server** (planned) | The Halo FX MCP server: validation through `tools/spec-check`, rendering through `HaloFXRender`, publishing to `recipes/library/` | Network, model APIs, creative logic, a renderer of its own |
 
 ## Design decisions
 
 - **A platform-independent core is the most important refactor** ([ADR-0015](../decisions/ADR-0015-platform-independent-core.md),
   [MIGRATION_PLAN](../integration/MIGRATION_PLAN.md#3-classification), D1). It lets the compiler run in Linux CI, in
-  tools and in the AI service, and keeps the plan portable. CI enforces it from M1 (Linux build plus an import check).
-- **The Library is separate from the engines** so that apps that only play received recipes can drop it, and the
-  service can read preset metadata without loading renderers.
+  tools (the MCP server among them), and keeps the plan portable. CI enforces it from M1 (Linux build plus an import check).
+- **The Library is separate from the engines** so that apps that only play received recipes can drop it, and
+  tools can read preset metadata without loading renderers.
 - **Engines never import each other.** Only the runtime composes them.
 - **Products, not targets, are the public surface.** iOS products: `HaloFX` (Runtime + UI, re-exporting what apps
   need) and `HaloFXCore` (for tools and tests). Web: `@halo-fx/runtime-web`, `@halo-fx/react`, `@halo-fx/core`.

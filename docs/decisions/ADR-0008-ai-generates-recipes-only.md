@@ -1,6 +1,7 @@
 # ADR-0008: The AI service generates validated recipes only, in TypeScript
 
-- **Status:** Accepted
+- **Status:** Accepted; the service (standalone TypeScript service, provider abstraction) superseded by
+  [ADR-0029](ADR-0029-claude-code-authoring-skill-and-mcp.md). The rule that AI outputs recipes only, never code, stands
 - **Date:** 2026-12-09
 
 ## Context

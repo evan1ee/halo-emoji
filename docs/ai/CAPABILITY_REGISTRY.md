@@ -3,7 +3,7 @@
 ## Purpose
 
 The Capability Registry is the single list of what a recipe may ask for, and where each item plays. It is shared by
-the validator, the AI service, the Studio and every runtime ([ADR-0005](../decisions/ADR-0005-capability-registry.md)).
+the validator, the AI authoring tools (the Halo FX MCP server and Skill), the Studio and every runtime ([ADR-0005](../decisions/ADR-0005-capability-registry.md)).
 
 - Schema: [`spec/capabilities/capabilities.schema.json`](../../spec/capabilities/capabilities.schema.json)
 - Data: [`spec/capabilities/registry.json`](../../spec/capabilities/registry.json) (revision 3, 195 capabilities, generated)
@@ -69,7 +69,7 @@ Rules:
 | Consumer | Use |
 |---|---|
 | `tools/spec-check` (now), `@halo-fx/core` (M3) | Semantic validation (unknown ids, playability per platform) |
-| AI service | The capability slice in the prompt; `GET /v1/capabilities` |
+| AI authoring ([ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)) | `list_capabilities` and `get_recipe_schema` in the [MCP server](MCP_SERVER.md); the [Skill](AUTHORING_SKILL.md) explains the vocabulary by id |
 | Studio | Palettes of what can be added; badges for platform support |
 | Runtimes | Startup self-check: the runtime's manifest must match its `recipe` entries |
 

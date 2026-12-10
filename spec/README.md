@@ -1,6 +1,6 @@
 # spec
 
-The normative, language-neutral contracts. Runtimes, the Studio and the AI service implement these; they do not
+The normative, language-neutral contracts. Runtimes, the Studio and the AI authoring tools implement these; they do not
 redefine them ([AGENTS.md](../AGENTS.md) rule 1).
 
 | Path | What | Version |

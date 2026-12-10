@@ -25,8 +25,8 @@ written today keep playing, and new recipes fail safely on old runtimes.
    Migration is in memory and lossless (identical plans).
 3. **Capabilities are permanent.** A capability may be marked deprecated (with `replacedBy`) but stays playable until
    the next schema major. Its id is never reused.
-4. **Authors write the newest schema.** The AI service and the Studio emit only the current major, and set
-   `requires.runtime` to the lowest runtime that supports every key and capability used. The service computes this
+4. **Authors write the newest schema.** AI authoring and the Studio emit only the current major, and set
+   `requires.runtime` to the lowest runtime that supports every key and capability used, computed
    from the registry (each capability will carry a `since` runtime version from M2).
 5. **Determinism is versioned with the runtime major.** A change that alters the plan for an unchanged recipe and seed
    (for example a bug fix in a motion formula) is a **runtime major** bump and is listed in the changelog under

@@ -1,5 +1,7 @@
 # AI Composition
 
+> **Superseded (2026-12-10) by [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md).** This document describes the withdrawn AI Authoring Service and is kept as a record. Composition is authoring practice in the [Skill](AUTHORING_SKILL.md), done by Claude Code. What carries over: attribution and lineage of every source recipe ([ADR-0018](../decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md), AGENTS.md rule 12).
+
 ## Purpose
 
 `recipes:compose` builds one recipe from several sources (library presets or the user's recipes), for example "start

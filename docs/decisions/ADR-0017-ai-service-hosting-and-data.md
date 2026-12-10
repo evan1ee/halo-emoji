@@ -1,6 +1,6 @@
 # ADR-0017: AI service hosting, authentication and data policy
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0029](ADR-0029-claude-code-authoring-skill-and-mcp.md) (no AI service is built)
 - **Date:** 2026-12-09
 
 ## Context

@@ -15,5 +15,5 @@ packages/web/
   react/         @halo-fx/react       <HaloFXPlayer>, useHaloFX()
 ```
 
-`@halo-fx/core` is shared with the [AI Authoring Service](../../services/ai-authoring/README.md) and must stay free of
+`@halo-fx/core` is shared with tools (such as the [Halo FX MCP server](../../docs/ai/MCP_SERVER.md)) and must stay free of
 DOM APIs. See [WEB_INTEGRATION](../../docs/integration/WEB_INTEGRATION.md).

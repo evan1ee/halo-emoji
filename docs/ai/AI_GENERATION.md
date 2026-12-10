@@ -1,5 +1,7 @@
 # AI Generation
 
+> **Superseded (2026-12-10) by [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md).** This document describes the withdrawn AI Authoring Service and is kept as a record. Generation is done by Claude Code with the [`halo-fx-author` Skill](AUTHORING_SKILL.md) and the [MCP tools](MCP_SERVER.md). What carries over: brief before recipe, validation with problems fed back by JSON Pointer, and deterministic optimisation passes (still planned for `@halo-fx/core`, M3). What is new: every draft is rendered and inspected.
+
 ## Purpose
 
 How the service turns a prompt into one valid recipe (`recipes:generate`) and how it fits a recipe to a budget

@@ -1,5 +1,7 @@
 # AI Validation
 
+> **Superseded (2026-12-10) by [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md).** This document describes the withdrawn AI Authoring Service and is kept as a record. The guarantees below (V0–V4, budget, registry revision) are now enforced locally by [`validate_recipe`](MCP_SERVER.md#validate_recipe), [`profile_recipe`](MCP_SERVER.md#profile_recipe) and [`publish_recipe`](MCP_SERVER.md#publish_recipe), with rendering added. Clients still re-validate before every play (AGENTS.md rule 5).
+
 ## Purpose
 
 What the service guarantees about every recipe it returns, and how clients re-check it.

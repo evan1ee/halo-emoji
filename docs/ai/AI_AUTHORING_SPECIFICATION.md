@@ -1,5 +1,7 @@
 # AI Authoring Specification (API v1)
 
+> **Superseded (2026-12-10) by [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md).** This document describes the withdrawn AI Authoring Service and is kept as a record. No HTTP API will be built. The local MCP tools replace these endpoints ([MCP_SERVER](MCP_SERVER.md)); the mapping is in [AUTHORING_MIGRATION_PLAN §2](AUTHORING_MIGRATION_PLAN.md#2-remove-replace-or-keep).
+
 ## Purpose
 
 This is the HTTP contract between authoring clients (the Studio) and the Halo FX AI Authoring Service. All bodies are

@@ -8,9 +8,8 @@ flowchart LR
   M0[M0 Foundation] --> M1[M1 Extract iOS engine]
   M1 --> M2[M2 Recipe v4 + public API on iOS]
   M2 --> M3[M3 Web core + recipe parity]
-  M2 --> M4[M4 AI Authoring alpha]
+  M2 --> M4[M4 AI authoring with Claude Code]
   M3 --> M5[M5 Studio in Halo]
-  M4 --> M5
   M2 --> M6[M6 GPU backends]
   M2 --> R1[R1 Curated release catalogue]
   M6 --> R1
@@ -136,16 +135,21 @@ Gate: [CROSS_PLATFORM_VALIDATION](docs/quality/CROSS_PLATFORM_VALIDATION.md) lev
 iOS vectors in CI, without Halo's id-guessed variation family (D6). The composition core, the library and the runtime are
 next ([WEB_INTEGRATION](docs/integration/WEB_INTEGRATION.md#status)).
 
-## M4 — AI Authoring alpha
+## M4 — AI authoring with Claude Code
 
-Generate, evolve, vary and validate endpoints, hosted in Halo's backend with user-scoped tokens and no retention by
-default ([ADR-0017](docs/decisions/ADR-0017-ai-service-hosting-and-data.md)). The validator is `@halo-fx/core`. An evaluation set of at least 200
-prompts, with validity rate, repair rate and human preference recorded. Gate: at least 98% of returned recipes are valid
-on the first response (after server repair), and 0 invalid recipes reach a client.
+No AI service ([ADR-0029](docs/decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md), superseding the hosted
+service of ADR-0017). Claude Code authors with the `halo-fx-author` Skill and a local Halo FX MCP server that drives
+the real engine. Steps: render host, MCP tools, Skill, `sky_lanterns` benchmark, library publishing, then the
+capability extensions the benchmark finds ([AUTHORING_MIGRATION_PLAN](docs/ai/AUTHORING_MIGRATION_PLAN.md#6-increments)).
+Gate: the tornado brief runs end to end (brief, design, recipe, validation, render, inspection, refinement, profile,
+approved publication) ([definition of done](docs/ai/AUTHORING_MIGRATION_PLAN.md#7-definition-of-done)), and every
+library recipe carries a report that matches its content hash.
+
+**Status (2026-12-10):** plan and specifications written; implementation not started.
 
 ## M5 — Studio in Halo
 
-Natural-language authoring, live preview, parameter editing, save, export/import, and sharing over Matrix with the
+Live preview, parameter editing, save, export/import, and sharing over Matrix with the
 custom-recipe wire format: 32 KB inline, strict validation, budgets and moderation
 ([ADR-0013](docs/decisions/ADR-0013-custom-recipes-on-the-wire.md)).
 

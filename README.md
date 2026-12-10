@@ -11,8 +11,8 @@ plays 183 effects on iOS and 119 on the web. This repository makes it an indepen
 | Part | What it is | Where |
 |---|---|---|
 | **Halo FX Engine** | Runtimes that validate, compile and play recipes offline | [`packages/`](packages/README.md) |
-| **Halo FX AI** | A service that turns natural language into validated recipes | [`services/ai-authoring/`](services/ai-authoring/README.md) |
-| **Halo FX Studio** | The creation page inside the Halo app (it uses the engine and the AI service) | [docs/studio](docs/studio/STUDIO_ARCHITECTURE.md) |
+| **Halo FX AI authoring** | Claude Code with the `halo-fx-author` Skill and a local Halo FX MCP server: designs, validates, renders, inspects and refines recipes on the real engine; no AI service ([ADR-0029](docs/decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)) | [docs/ai](docs/ai/AI_ARCHITECTURE.md) |
+| **Halo FX Studio** | The creation page inside the Halo app (it uses the engine) | [docs/studio](docs/studio/STUDIO_ARCHITECTURE.md) |
 
 ## Status: Milestone 1 in progress (extracting the iOS engine)
 

@@ -1,6 +1,7 @@
 # ADR-0011: Studio lives in the Halo app and previews through the runtime
 
-- **Status:** Accepted
+- **Status:** Accepted; the Studio's calls to the AI service superseded by [ADR-0029](ADR-0029-claude-code-authoring-skill-and-mcp.md) (no AI service;
+  AI authoring happens in Claude Code)
 - **Date:** 2026-12-09
 
 ## Context

@@ -1,5 +1,7 @@
 # Prompt Engineering
 
+> **Superseded (2026-12-10) by [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md).** This document describes the withdrawn AI Authoring Service and is kept as a record. There are no service prompts. The authoring knowledge they would have held is the [`halo-fx-author` Skill](AUTHORING_SKILL.md); its quality standard replaces the evaluation set.
+
 ## Purpose
 
 How the AI service instructs the model. Prompts are versioned code in `services/ai-authoring/prompts/` (planned), with

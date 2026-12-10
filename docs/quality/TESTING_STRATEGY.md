@@ -16,7 +16,7 @@ What is tested, where, and which tests gate each change.
 | Render evidence | Offscreen renders compared with references (SSIM threshold) | iOS (existing `EffectRenderEvidenceTests`), web (Playwright, M3) | partial |
 | Platform independence | `HaloFXCore` builds and tests on Linux; no forbidden imports; `@halo-fx/core` compiles without DOM types ([ADR-0015](../decisions/ADR-0015-platform-independent-core.md)) | CI `core` job | specified (M1) |
 | Device | Frame time (60 FPS on iPhone 13 at `mobile`; 120 opt-in; 30 fallback), audio/haptic sync, Metal timing | device lab | pending (audit D7, M2 gate) |
-| AI evaluation | Validity, repair rate, preference | `services/ai-authoring/eval` | specified (M4) |
+| AI authoring | Every published AI recipe: both validators, rendered gates Q1/Q2/Q4, budget Q8, human approval; the `sky_lanterns` benchmark | Halo FX MCP server (`publish_recipe`), [SKY_LANTERNS_BENCHMARK](../ai/SKY_LANTERNS_BENCHMARK.md) | specified ([ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)) |
 
 ## Determinism tests
 

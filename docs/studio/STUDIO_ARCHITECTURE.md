@@ -3,8 +3,10 @@
 ## Purpose
 
 The Studio is where people create, refine and save effects. It lives **inside the Halo app**
-([ADR-0011](../decisions/ADR-0011-studio-in-halo-app.md)); Halo FX supplies the engine, validation, composition and
-the AI client contract. It is not a separate product.
+([ADR-0011](../decisions/ADR-0011-studio-in-halo-app.md)); Halo FX supplies the engine, validation and composition.
+Since [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md) the Studio has no AI client: AI
+authoring happens in Claude Code ([AI_ARCHITECTURE](../ai/AI_ARCHITECTURE.md)), and its published recipes reach the
+Studio like any other recipe. It is not a separate product.
 
 ## Responsibilities
 
@@ -12,7 +14,6 @@ the AI client contract. It is not a separate product.
 |---|---|
 | Screens: prompt, preview, timeline, layer list, palette, sound and haptic toggles, save and share | `preview`, `validate`, `optimize`, `compose`, migrator, registry |
 | Undo stack of JSON Patches | Patch application and validation |
-| Calls to the AI service with the user's session | API contract and diagnostics ([AI_AUTHORING_SPECIFICATION](../ai/AI_AUTHORING_SPECIFICATION.md)) |
 | Personal library storage and sync | Recipe format, ids, revisions ([RECIPE_LIBRARY](RECIPE_LIBRARY.md)) |
 
 ## Architecture
@@ -23,19 +24,15 @@ flowchart TB
     UI["Studio screens"]
     Store["Draft store<br/>recipe + patch history"]
     Lib["Personal library"]
-    AIC["AI client"]
   end
   subgraph FX["Halo FX (on device)"]
     Core["Core: validate · optimize · compose · migrate"]
     Prev["Runtime: preview (silent, loop)"]
   end
-  Svc["AI Authoring Service"]
   UI --> Store
   Store -->|every change| Core
   Core -->|diagnostics| UI
   Store --> Prev
-  UI --> AIC --> Svc
-  Svc -->|recipe / patch| Store
   Store -->|save| Lib
 ```
 
@@ -49,12 +46,12 @@ flowchart TB
 
 ## Offline behaviour
 
-Editing, validation, preview, composition by hand and optimisation work offline. Only prompting (generate, evolve,
-vary, AI compose) needs the network.
+Editing, validation, preview, composition by hand and optimisation work offline. Sharing needs the network.
 
 ## Status
 
-**Specified** (M5). Depends on M2 (iOS API) and M4 (AI service).
+**Specified** (M5). Depends on M2 (iOS API). Natural-language prompting is out of its scope since
+ADR-0029; bringing it into the app would need a new ADR.
 
 ## Extension points
 

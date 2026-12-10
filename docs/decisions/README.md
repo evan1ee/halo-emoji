@@ -14,16 +14,16 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0005](ADR-0005-capability-registry.md) | Machine-readable Capability Registry as the single source of capabilities | Accepted |
 | [0006](ADR-0006-seeded-stream-variation.md) | Seeded, named-stream variation with conformance vectors | Accepted |
 | [0007](ADR-0007-independent-modality-engines-one-clock.md) | Independent visual, audio and haptic engines on one clock | Accepted |
-| [0008](ADR-0008-ai-generates-recipes-only.md) | The AI service generates validated recipes only, in TypeScript | Accepted |
+| [0008](ADR-0008-ai-generates-recipes-only.md) | The AI service generates validated recipes only, in TypeScript | Accepted (service superseded by 0029; recipes-only rule stands) |
 | [0009](ADR-0009-distribution-and-versioning.md) | Distribution through SwiftPM and npm, with independent version lines | Accepted |
 | [0010](ADR-0010-proprietary-license.md) | Proprietary license | Accepted |
-| [0011](ADR-0011-studio-in-halo-app.md) | Studio lives in the Halo app and previews through the runtime | Accepted |
+| [0011](ADR-0011-studio-in-halo-app.md) | Studio lives in the Halo app and previews through the runtime | Accepted (AI-service calls superseded by 0029) |
 | [0012](ADR-0012-simulation-tiers.md) | Three simulation tiers: closed-form, baked, live | Accepted |
 | [0013](ADR-0013-custom-recipes-on-the-wire.md) | Custom recipes on the Matrix wire (32 KB inline) | Accepted |
 | [0014](ADR-0014-hybrid-native-and-recipe-effects.md) | Hybrid effects: native presets preserved, recipes introduced gradually | Accepted (catalogue role superseded by 0025) |
 | [0015](ADR-0015-platform-independent-core.md) | Halo FX Core is platform-independent | Accepted |
 | [0016](ADR-0016-platform-minimums-and-performance-targets.md) | iOS/macOS 26 minimum; iPhone 13 reference; 60 FPS primary, 30 fallback, 120 optional | Accepted |
-| [0017](ADR-0017-ai-service-hosting-and-data.md) | AI service in Halo's backend; user-scoped tokens; no retention by default | Accepted |
+| [0017](ADR-0017-ai-service-hosting-and-data.md) | AI service in Halo's backend; user-scoped tokens; no retention by default | Superseded by 0029 |
 | [0018](ADR-0018-recipe-ownership-attribution-and-sharing.md) | Recipe ownership, mandatory attribution, lineage and sharing permissions | Accepted (identity superseded by 0021) |
 | [0019](ADR-0019-evaluation-data-consent-and-retention.md) | Evaluation data: opt-in, withdrawal, no training; 30-day / 12-month periods pending policy approval | Accepted |
 | [0020](ADR-0020-adaptive-frame-rate-and-quality.md) | Adaptive frame rate and quality: 2 s overload, 10 s recovery, hysteresis | Accepted |
@@ -35,5 +35,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0026](ADR-0026-archive-without-compatibility.md) | Archived effects carry no playback or compatibility guarantee; new id for any behaviour change | Accepted (id reuse: one exception in 0027) |
 | [0027](ADR-0027-official-v1-catalogue.md) | The official v1.0 catalogue: 30 communication-driven effects as recipes; four ids redefined once | Accepted |
 | [0028](ADR-0028-metal-soft-fill-on-by-default.md) | Metal soft-fill on by default on iOS and macOS; a runtime GPU-budget fallback replaces the static device gate | Accepted |
+| [0029](ADR-0029-claude-code-authoring-skill-and-mcp.md) | AI authoring through Claude Code, a Halo FX Skill and a local MCP server; no AI service | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

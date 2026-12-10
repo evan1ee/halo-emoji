@@ -26,13 +26,13 @@ and what each component must enforce.
 ```mermaid
 flowchart LR
   subgraph Untrusted
-    U["User prompt"]
-    M["Model output"]
+    U["Author's brief"]
+    M["Claude Code output"]
     W["Recipe from the wire"]
     F["Imported file"]
   end
   subgraph Validated["Validated on every boundary"]
-    S["AI service validator"]
+    S["MCP validators<br/>(reference + runtime reader)"]
     C["Studio validator"]
     R["Runtime validator<br/>(before every compile)"]
   end
@@ -46,21 +46,24 @@ flowchart LR
 
 No component trusts another's validation ([AGENTS.md](../../AGENTS.md) rule 5).
 
-## AI service
+## AI authoring
 
-Decided in [ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md):
+Decided in [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md), which supersedes the hosted
+service of ADR-0017:
 
-- Hosting: centrally, inside Halo's backend infrastructure.
-- Authentication: short-lived, user-scoped tokens issued by Halo's backend for a signed-in user; the service never
-  sees Halo account credentials.
-- Model provider keys stay server-side in the backend secret store; clients never call providers directly.
-- Rate limits and quotas per user ([AI_AUTHORING_SPECIFICATION](../ai/AI_AUTHORING_SPECIFICATION.md#limits-initial)).
-- Data ([ADR-0019](../decisions/ADR-0019-evaluation-data-consent-and-retention.md)): Halo's Privacy Policy is authoritative and Halo FX makes no
-  independent retention commitments. No raw prompt or output retention by default; logs hold metrics only; evaluation
-  logging is disabled unless the user explicitly opts in. Proposed, **pending Privacy Policy approval**: evaluation
-  samples (pseudonymous) at most 30 days, aggregated non-identifying analytics at most 12 months. Withdrawal stops
-  collection and triggers deletion. No model training on collected content without separate explicit consent.
-- Transport: HTTPS only; request size limits before parsing.
+- There is no AI service, no model API integration and no provider key in Halo FX. Claude Code runs on the author's
+  machine under the author's own account.
+- The Halo FX MCP server is local (stdio): no network connection, no secrets, reads and writes only inside the
+  repository (`.halo-fx/` scratch and, on approval, `recipes/library/`) ([MCP_SERVER](../ai/MCP_SERVER.md#security)).
+- AI output is untrusted like any other recipe: it is validated by both validators before rendering and again by every
+  runtime before playing. AI output is data only, never code (ADR-0008).
+- Publishing needs a human approval recorded by a pseudonymous id (AGENTS.md rule 13); nothing is committed, pushed
+  or released by the tools.
+- Data ([ADR-0019](../decisions/ADR-0019-evaluation-data-consent-and-retention.md)): briefs and drafts stay on the
+  author's machine and reach no Halo server. Halo's Privacy Policy stays authoritative for any evaluation content; none
+  is committed to the repository without explicit opt-in, and none is used for training without separate consent
+  (AGENTS.md rule 15).
+- Envelope: the 256 KB recipe limit (V0) applies before parsing, in the tools as in the runtimes.
 
 ## Creator identity and integrity
 
@@ -77,5 +80,5 @@ Halo Backend Identity Service ([ADR-0024](../decisions/ADR-0024-identity-and-saf
 
 ## Status
 
-Recipe-level rules **implemented** in the schema and reference validator (`spec/`, `tools/spec-check`). Service and
-runtime controls **specified** (M2–M4).
+Recipe-level rules **implemented** in the schema and reference validator (`spec/`, `tools/spec-check`). Runtime controls
+**specified** (M2); AI authoring controls **specified** ([ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)).

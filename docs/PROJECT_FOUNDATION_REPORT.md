@@ -46,7 +46,7 @@ recommendation.
 | Capability Registry as the shared world model | [ADR-0005](decisions/ADR-0005-capability-registry.md) |
 | Seeded named streams for all variation | [ADR-0006](decisions/ADR-0006-seeded-stream-variation.md) |
 | Independent modality engines on one clock | [ADR-0007](decisions/ADR-0007-independent-modality-engines-one-clock.md) |
-| AI generates recipes only; TypeScript/Node service | [ADR-0008](decisions/ADR-0008-ai-generates-recipes-only.md) |
+| AI generates recipes only; TypeScript/Node service (service superseded 2026-12-10: AI authoring in Claude Code with a Skill and a local MCP server) | [ADR-0008](decisions/ADR-0008-ai-generates-recipes-only.md), [ADR-0029](decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md) |
 | SwiftPM plain SemVer tags; npm `@halo-fx/*` on GitHub Packages | [ADR-0009](decisions/ADR-0009-distribution-and-versioning.md) |
 | Proprietary licence | [ADR-0010](decisions/ADR-0010-proprietary-license.md) |
 | Studio inside the Halo app | [ADR-0011](decisions/ADR-0011-studio-in-halo-app.md) |
@@ -55,7 +55,7 @@ recommendation.
 | Hybrid native presets and recipes | [ADR-0014](decisions/ADR-0014-hybrid-native-and-recipe-effects.md) |
 | Platform-independent core | [ADR-0015](decisions/ADR-0015-platform-independent-core.md) |
 | iOS/macOS 26 minimum; iPhone 13 reference; 60/30/120 FPS | [ADR-0016](decisions/ADR-0016-platform-minimums-and-performance-targets.md) |
-| AI service in Halo's backend; user-scoped tokens; no retention by default | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md) |
+| AI service in Halo's backend; user-scoped tokens; no retention by default (superseded: no AI service) | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md), [ADR-0029](decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md) |
 | Recipe ownership, attribution, lineage and sharing permissions | [ADR-0018](decisions/ADR-0018-recipe-ownership-attribution-and-sharing.md) |
 | Evaluation data consent and retention | [ADR-0019](decisions/ADR-0019-evaluation-data-consent-and-retention.md) |
 | Adaptive frame rate and quality | [ADR-0020](decisions/ADR-0020-adaptive-frame-rate-and-quality.md) |
@@ -77,8 +77,8 @@ The six open questions of the first M0 report were answered by the product owner
 | # | Question | Decision | Record |
 |---|---|---|---|
 | 1 | Platform compatibility | iOS 26 / macOS 26 minimum | [ADR-0016](decisions/ADR-0016-platform-minimums-and-performance-targets.md) |
-| 2 | AI provider and privacy | Claude by default behind a provider abstraction; no prompt retention by default; explicit opt-in logging | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md) |
-| 3 | AI infrastructure | Centralised in Halo's backend; short-lived user-scoped tokens; provider keys server-side | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md) |
+| 2 | AI provider and privacy | Claude by default behind a provider abstraction; no prompt retention by default; explicit opt-in logging. Superseded 2026-12-10: Claude Code is the author; no provider integration | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md), [ADR-0029](decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md) |
+| 3 | AI infrastructure | Centralised in Halo's backend; short-lived user-scoped tokens; provider keys server-side. Superseded 2026-12-10: local MCP server, no AI infrastructure | [ADR-0017](decisions/ADR-0017-ai-service-hosting-and-data.md), [ADR-0029](decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md) |
 | 4 | Performance | iPhone 13 is the low-tier reference; 60 FPS primary, 30 FPS fallback, 120 FPS optional | [ADR-0016](decisions/ADR-0016-platform-minimums-and-performance-targets.md) |
 | 5 | Effect architecture | Hybrid native + recipe: all 128 hand-written effects preserved; portable recipes introduced gradually | [ADR-0014](decisions/ADR-0014-hybrid-native-and-recipe-effects.md) |
 | 6 | Recipe sharing | 32 KB initial limit; strict schema validation, resource budgets, moderation, sandboxed declarative execution | [ADR-0013](decisions/ADR-0013-custom-recipes-on-the-wire.md) (now Accepted) |

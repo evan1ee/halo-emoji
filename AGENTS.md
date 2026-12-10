@@ -12,8 +12,8 @@ Rules for anyone (human or agent) changing this repository. Most are enforced by
    clock or an unseeded generator in composition. Adding a field never changes the random draws of existing fields.
 4. **Never play half a recipe.** A runtime that cannot play every capability a recipe needs plays its declared fallback
    (or nothing), and says why.
-5. **Validate everywhere.** The AI service, the Studio and every runtime validate independently. A recipe is never
-   trusted because of where it came from.
+5. **Validate everywhere.** The AI authoring tools (the Halo FX MCP server), the Studio and every runtime validate
+   independently. A recipe is never trusted because of where it came from.
 6. **Honest documentation.** Mark statements as implemented (with a source path), specified, or planned. The
    [audit](docs/audit/HALO_APP_ARCHITECTURE_AUDIT.md) is the evidence base.
 7. **Reader's choice.** Sound and haptics are always optional and follow the reader's preferences and the system state;

@@ -60,7 +60,7 @@ recipe has flashes or shakes.
 
 | Place | Levels | Why |
 |---|---|---|
-| AI Authoring Service | V0–V4 for the requested platforms, V5 by estimate | Never return an invalid recipe |
+| Halo FX MCP server (AI authoring, [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)) | V0–V4 with both the reference validator and the runtime reader; V5 measured on the compiled plan (`profile_recipe`) | Never render or publish an invalid recipe |
 | Studio, before preview and save | V0–V5 locally | Immediate diagnostics; offline |
 | Runtime, before every compile | V0–V5 | **The runtime trusts no one** ([ADR-0008](../decisions/ADR-0008-ai-generates-recipes-only.md)) |
 | CI (`npm run check`) | V0–V4 for every recipe in `recipes/` | Presets and examples stay valid |

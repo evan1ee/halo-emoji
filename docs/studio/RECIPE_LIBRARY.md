@@ -12,6 +12,7 @@ created in the Studio.
 | Native presets (not recipes) | `HaloFXLibrary`: the hand-written effects in the release catalogue (about 30 across native and recipe presets, [ADR-0025](../decisions/ADR-0025-curated-first-release-catalogue.md)) / `@halo-fx/library` (web ports of release effects) | — | No; release effects keep identical plans ([ADR-0014](../decisions/ADR-0014-hybrid-native-and-recipe-effects.md), [ADR-0026](../decisions/ADR-0026-archive-without-compatibility.md)) |
 | Recipe presets | `HaloFXLibrary` / `@halo-fx/library` (from M1/M3) | `builtin` or `migrated` | No; new revision per release |
 | Examples | [`recipes/examples/`](../../recipes/examples) | `human` | Repo-reviewed |
+| AI-authored library (planned, [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)) | `recipes/library/<id>.v4.json` with `recipes/library/reports/<id>.report.json`, written only by the MCP tool [`publish_recipe`](../ai/MCP_SERVER.md#publish_recipe) after validation, rendering, gates, profiling and a human approval | `ai` | Repo-reviewed; new revision per change. Not the release catalogue: release still needs the audit and acceptance |
 | Legacy sources | `recipes/legacy/` (M1: the 55 schema 1–3 recipes, unchanged) | — | No; migrator test inputs |
 | Personal | The user's device, synced by Halo | `human` or `ai` | Yes |
 

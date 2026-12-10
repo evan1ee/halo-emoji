@@ -36,10 +36,9 @@ can write them safely, people can read and diff them, and the engine can validat
 |---|---|
 | Halo effects served by Halo FX | 100% by end of M1 |
 | Recipes that play identically on iOS and web (plan equality) | 100% of presets by end of M3 |
-| AI recipes that reach clients valid | 100% (server and client validation) |
-| First-response validity from the AI service after repair | ≥ 98% (M4 evaluation set) |
+| AI recipes that reach clients valid | 100% (MCP and client validation) |
+| AI recipes published with a render, gate results and a human approval | 100% ([ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)) |
 | p95 frame time on reference devices | within [PERFORMANCE_BUDGETS](../performance/PERFORMANCE_BUDGETS.md) |
-| Time from prompt to first preview in the Studio | ≤ 6 s p50 (network and model dependent) |
 
 ## Status
 

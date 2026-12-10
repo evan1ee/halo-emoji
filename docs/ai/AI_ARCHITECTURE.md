@@ -1,83 +1,92 @@
-# AI Architecture — Halo FX AI Authoring Service
+# AI Architecture — authoring with Claude Code, the Halo FX Skill and MCP
 
 ## Purpose
 
-The Halo FX AI Authoring Service turns creative intent in natural language into **valid schema 4 recipes**. It never
-renders and never generates code ([ADR-0008](../decisions/ADR-0008-ai-generates-recipes-only.md)). It is a single
-TypeScript/Node deployable in `services/ai-authoring`.
+How effects are authored with AI. Since [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)
+there is **no AI service**: Claude Code is the author, a Skill holds the knowledge, a local MCP server executes and
+inspects against the real engine, and published recipes go to the Recipe Library. The earlier service design
+(HTTP API, model-provider abstraction, hosting) is superseded; the migration is in
+[AUTHORING_MIGRATION_PLAN](AUTHORING_MIGRATION_PLAN.md).
 
-## Responsibilities
+## Components
 
-| Capability | Endpoint | Doc |
-|---|---|---|
-| Generation | `POST /v1/recipes:generate` | [AI_GENERATION](AI_GENERATION.md) |
-| Composition | `POST /v1/recipes:compose` | [AI_COMPOSITION](AI_COMPOSITION.md) |
-| Evolution | `POST /v1/recipes:evolve` | [AI_EVOLUTION](AI_EVOLUTION.md) |
-| Variation | `POST /v1/recipes:vary` | [AI_EVOLUTION](AI_EVOLUTION.md#variation-recipesvary) |
-| Optimisation | `POST /v1/recipes:optimize` | [AI_GENERATION](AI_GENERATION.md#optimisation) |
-| Validation | `POST /v1/recipes:validate` | [AI_VALIDATION](AI_VALIDATION.md) |
-| Capability discovery | `GET /v1/capabilities` | [CAPABILITY_REGISTRY](CAPABILITY_REGISTRY.md) |
-
-The full API contract is in [AI_AUTHORING_SPECIFICATION](AI_AUTHORING_SPECIFICATION.md).
+| Component | Is | Never | Doc |
+|---|---|---|---|
+| **Claude Code** | The AI author: understands the brief, designs, writes the recipe, inspects renders, refines | Trusted: its recipes are validated like any other | — |
+| **`halo-fx-author` Skill** | Creative and technical knowledge: format, vocabulary, composition, choreography, light, determinism, budgets, the quality standard, examples | Executes anything; restates the specification as its own | [AUTHORING_SKILL](AUTHORING_SKILL.md) |
+| **Halo FX MCP server** | Local execution and inspection: capabilities, schema, validation, rendering, frames, images, comparison, profiling, publishing | Holds creative or effect-specific logic; renders with anything but the engine; talks to the network | [MCP_SERVER](MCP_SERVER.md) |
+| **Halo FX Engine** | The runtime: reader, compiler, plan, renderer, budgets | Knows about AI | [SYSTEM_ARCHITECTURE](../architecture/SYSTEM_ARCHITECTURE.md) |
+| **Recipe Library** | The production output: approved recipes with their reports | Accepts a recipe without its checks | [RECIPE_LIBRARY](../studio/RECIPE_LIBRARY.md) |
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-  Client["Studio (Halo iOS / Web)"] -->|HTTPS + user-scoped token| GW["API layer<br/>auth · rate limit · quotas · request limits"]
-  GW --> Orc["Authoring pipeline"]
-  subgraph Orc["Authoring pipeline (per request)"]
-    direction TB
-    Intent["1 Intent understanding<br/>→ effect brief (structured)"]
-    Ctx["2 Capability context<br/>registry slice for the targets + relevant presets"]
-    Gen["3 Generate / compose / evolve<br/>schema-constrained model call"]
-    Val["4 Validate<br/>@halo-fx/core: V0–V4 + budget estimate"]
-    Rep["5 Repair loop<br/>≤ 2 rounds with the problems as feedback"]
-    Opt["6 Optimise<br/>deterministic passes to fit the budget and targets"]
-    Intent --> Ctx --> Gen --> Val
-    Val -->|problems| Rep --> Val
-    Val -->|ok| Opt
+  Brief["Brief (natural language)"] --> CC
+  subgraph Machine["Author's machine"]
+    CC["Claude Code"]
+    Skill["halo-fx-author Skill"]
+    MCP["Halo FX MCP server (stdio)"]
+    Val["Reference validator<br/>tools/spec-check"]
+    Host["Render host (macOS)<br/>real EffectRenderer"]
+    Skill -.knowledge.-> CC
+    CC <-->|tools · images| MCP
+    MCP --> Val
+    MCP --> Host
   end
-  Orc --> Prov["Model provider abstraction"]
-  Prov --> P1["Anthropic Claude (default, ADR-0017)"]
-  Prov --> P2["Other providers (pluggable)"]
-  Orc --> Core["@halo-fx/core + @halo-fx/spec<br/>(schema, registry, migrator, validator)"]
-  Orc --> Lib["Preset index<br/>(metadata + recipes for composition)"]
-  GW --> Obs["Telemetry: latency, validity, repairs, tokens<br/>(no prompt storage by default)"]
+  MCP -->|human-approved| Lib[("recipes/library/<br/>recipe + report")]
+  Lib -->|review, merge, ship| Apps["Halo apps (iOS, Web)<br/>validate again before play"]
 ```
+
+## The authoring loop
+
+```mermaid
+flowchart LR
+  B["Brief"] --> D["Design note"] --> R["Recipe JSON"] --> V["validate_recipe"]
+  V -->|problems| R
+  V -->|ok| Rn["render_recipe"] --> I["inspect_render<br/>critique vs quality standard"]
+  I -->|weak| R
+  I -->|good| P["profile_recipe"]
+  P -->|over budget| R
+  P -->|ok| A{"Human approval"}
+  A -->|no| R
+  A -->|yes| Pub["publish_recipe"]
+```
+
+Generating JSON is never the end: rendering and visual inspection are mandatory, and each change is checked against
+the previous render (`compare_renders`).
 
 ## Key design decisions
 
-1. **The registry is the world model.** The model sees only capabilities that are playable on the requested targets.
-   It cannot reference anything else, and the validator rejects it if it tries ([ADR-0005](../decisions/ADR-0005-capability-registry.md)).
-2. **Structured output, then validation, then bounded repair.** The model call is constrained by the JSON Schema.
-   Semantic problems (S-rules) are fed back with their JSON Pointers. After 2 failed repairs the service returns an
-   error, never an invalid recipe.
-3. **Deterministic post-processing.** Optimisation (budget fitting, target restriction, `requires` computation) is
-   code, not a model call, so it is testable and cheap.
-4. **Evolution edits; it does not rewrite.** Evolve returns an RFC 6902 JSON Patch against the given recipe. Unrelated
-   parts stay byte-identical ([AI_EVOLUTION](AI_EVOLUTION.md)).
-5. **Stateless service, no retention by default.** The client sends the current recipe with each request. The service
-   stores no recipes, prompts or outputs; evaluation samples exist only for users who explicitly opt in, are kept
-   at most 30 days (proposed, pending Privacy Policy approval) and are never used for training without separate consent
-   ([ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md), [ADR-0019](../decisions/ADR-0019-evaluation-data-consent-and-retention.md)).
-6. **The server generates; clients play.** Real-time rendering never depends on the service. A generated recipe is
-   saved on the device and plays offline.
-
-## Interfaces and dependencies
-
-- Hosting: centrally in Halo's backend infrastructure ([ADR-0017](../decisions/ADR-0017-ai-service-hosting-and-data.md)).
-- In: the Studio (Halo app) with a short-lived, user-scoped token from Halo's backend (see [SECURITY_MODEL](../security/SECURITY_MODEL.md#ai-service)).
-- Out: model providers over HTTPS. Shared code: `@halo-fx/spec`, `@halo-fx/core`.
-- No dependency on Metal, WebGPU or any runtime renderer.
+1. **The registry is the world model.** The author uses only capabilities the registry marks playable from a recipe;
+   both validators reject anything else ([ADR-0005](../decisions/ADR-0005-capability-registry.md)). New expressive
+   power comes from new capabilities through the specification, never from prompts or tools.
+2. **Recipes only.** AI output is schema 4 recipes and reports, never code ([ADR-0008](../decisions/ADR-0008-ai-generates-recipes-only.md)).
+3. **The real renderer only.** No preview renderer exists outside the engine.
+4. **Knowledge and execution are separate.** The Skill says how to author; the MCP server provides the tools. Neither
+   contains the other's concerns, and neither redefines the specification.
+5. **Validate everywhere.** The MCP server, the Studio and every runtime validate independently (AGENTS.md rule 5).
+6. **People approve.** Publishing needs a human approval; release needs the audit and acceptance (AGENTS.md rule 16).
+7. **Local, no retention.** Prompts and drafts stay on the author's machine; no Halo server receives them.
 
 ## Status
 
-**Specified.** Implementation is M4 and depends on `@halo-fx/core` (M3) for the validator and migrator. Until then the
-reference validator in `tools/spec-check` is the contract the service must match.
+| Part | Status |
+|---|---|
+| Specification, Capability Registry, reference validator | **Implemented** (`spec/`, `tools/spec-check`) |
+| Runtime reader and renderer the MCP server drives | **Implemented** (`HaloFXCore/EffectRecipeReader.swift`, `HaloFXVisual/EffectRenderer.swift`) |
+| Render host, MCP server, Skill, library folder | **Specified**; [migration plan steps 2–7](AUTHORING_MIGRATION_PLAN.md#6-increments) |
+| `sky_lanterns` benchmark | **Planned**; source analysis in [SKY_LANTERNS_BENCHMARK](SKY_LANTERNS_BENCHMARK.md) |
+
+## Superseded documents
+
+[AI_AUTHORING_SPECIFICATION](AI_AUTHORING_SPECIFICATION.md), [AI_GENERATION](AI_GENERATION.md),
+[AI_COMPOSITION](AI_COMPOSITION.md), [AI_EVOLUTION](AI_EVOLUTION.md), [AI_VALIDATION](AI_VALIDATION.md) and
+[PROMPT_ENGINEERING](PROMPT_ENGINEERING.md) describe the withdrawn service. They are kept as records; each says which
+of its ideas carry over.
 
 ## Extension points
 
-New providers (the `ModelProvider` interface); retrieval over a growing library of community recipes; evaluation jobs
-(batch prompts → validity and preference metrics); image or audio references as intent input (as descriptions only;
-assets remain out of recipes).
+More MCP tools that expose existing engine functions (for example Light-theme metrics, chat-size framing, review
+videos through `EffectReviewVideoTests`' writer); more Skill examples as recipes pass review; Web renders once the Web
+runtime plays recipes (M3).

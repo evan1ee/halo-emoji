@@ -1,26 +1,15 @@
-# services/ai-authoring — Halo FX AI Authoring Service
+# services/ai-authoring — withdrawn
 
-**Status: specified (M4).** A stateless TypeScript/Node HTTP service that generates, composes, evolves, varies,
-optimises and validates schema 4 recipes. It generates recipes only, never code or rendering
-([ADR-0008](../../docs/decisions/ADR-0008-ai-generates-recipes-only.md)).
+**Status: withdrawn (2026-12-10), never built.** The planned hosted AI Authoring Service (a TypeScript/Node HTTP
+service with a model-provider abstraction) is replaced by AI authoring in Claude Code
+([ADR-0029](../../docs/decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)):
 
-| Read | For |
+| Replaced by | For |
 |---|---|
-| [AI_ARCHITECTURE](../../docs/ai/AI_ARCHITECTURE.md) | Pipeline and components |
-| [AI_AUTHORING_SPECIFICATION](../../docs/ai/AI_AUTHORING_SPECIFICATION.md) | HTTP API v1 |
-| [PROMPT_ENGINEERING](../../docs/ai/PROMPT_ENGINEERING.md) | Prompts and evaluation |
-| [AI_VALIDATION](../../docs/ai/AI_VALIDATION.md) | Guarantees |
-| [SECURITY_MODEL](../../docs/security/SECURITY_MODEL.md#ai-service) | Auth, data, limits |
+| [AI_ARCHITECTURE](../../docs/ai/AI_ARCHITECTURE.md) | Claude Code, the Skill, the MCP server, the engine and the library |
+| [AUTHORING_MIGRATION_PLAN](../../docs/ai/AUTHORING_MIGRATION_PLAN.md) | What happened to each planned part |
+| [MCP_SERVER](../../docs/ai/MCP_SERVER.md) | The local tools (planned at `tools/mcp-server`) |
+| [AUTHORING_SKILL](../../docs/ai/AUTHORING_SKILL.md) | The authoring knowledge (planned at `.claude/skills/halo-fx-author`) |
 
-Planned layout:
-
-```text
-services/ai-authoring/
-  api/        request/response JSON Schemas (contract tests)
-  src/        server, pipeline (brief → generate → validate → repair → optimise), provider adapters
-  prompts/    versioned prompt parts
-  eval/       validity, preference, evolution and adversarial sets
-```
-
-Depends on `@halo-fx/spec` and `@halo-fx/core`. Until `@halo-fx/core` exists, [`tools/spec-check`](../../tools/spec-check/README.md)
-is the validator contract it must match.
+Nothing will be added to this folder. It is kept so that older links resolve; it can be deleted once no document
+points here.

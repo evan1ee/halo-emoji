@@ -11,8 +11,8 @@ Halo FX is proprietary; contributions come from the Halo team and invited collab
 | `recipes/` | Example recipes now; the preset library from M1 | JSON |
 | `packages/ios/` | Swift package `HaloFX` (from M1) | Swift, Metal |
 | `packages/web/` | npm packages `@halo-fx/*` (from M3) | TypeScript |
-| `services/ai-authoring/` | Halo FX AI Authoring Service (from M4) | TypeScript (Node) |
-| `tools/` | Developer tooling, starting with `spec-check` | JavaScript |
+| `services/ai-authoring/` | Withdrawn AI service (README only; [ADR-0029](docs/decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md)) | — |
+| `tools/` | Developer tooling: `spec-check`; the Halo FX MCP server (planned, `tools/mcp-server`, [MCP_SERVER](docs/ai/MCP_SERVER.md)) | JavaScript |
 | `docs/` | Architecture, specifications, ADRs, plans | Markdown |
 
 A directory exists only when it has a purpose now. Planned packages have a `README.md` that gives their scope and

@@ -71,7 +71,8 @@ the shipped `fire_and_smoke`.
 
 - A recipe is **portable** when every capability it uses has status `recipe` (or `degraded`) on every target platform.
   The validator reports `playable: {ios, web}`, and the Studio shows a badge.
-- The AI service accepts `targets: ["ios", "web"]` and restricts generation to the intersection.
+- AI authoring (the [Skill](../ai/AUTHORING_SKILL.md)) uses only capabilities playable on the intended targets, and
+  `validate_recipe` reports `playable` per platform ([MCP_SERVER](../ai/MCP_SERVER.md#validate_recipe)).
 - Recipes that use iOS-only capabilities should declare a `requires.fallback` preset that is playable everywhere.
 
 ## Status

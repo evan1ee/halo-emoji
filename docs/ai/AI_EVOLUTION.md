@@ -1,5 +1,7 @@
 # AI Evolution and Variation
 
+> **Superseded (2026-12-10) by [ADR-0029](../decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md).** This document describes the withdrawn AI Authoring Service and is kept as a record. Evolution and variation are authoring practice in the [Skill](AUTHORING_SKILL.md). What carries over: an edit changes only what the request asks for and leaves the rest byte-identical; each version is rendered and compared with the previous one ([`compare_renders`](MCP_SERVER.md#compare_renders)).
+
 ## Purpose
 
 Refining a recipe by conversation ("make it warmer", "slower smoke", "add a thump at the end") and proposing
