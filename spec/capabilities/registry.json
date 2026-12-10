@@ -1917,6 +1917,20 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/Modules/LightSurfaceModule.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer.swift"
+      ],
+      "id" : "pass.bloom",
+      "kind" : "pass",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "stage" : "light",
+      "summary" : "Light & Surface pass (light stage): the light layer spreads into a soft halo, drawn by the renderer as a blurred additive copy (no shader)."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/Modules/EffectChoreography.swift"
       ],
       "id" : "timeline.acts",
@@ -3197,6 +3211,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 4,
-  "registry" : 7,
+  "registry" : 8,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

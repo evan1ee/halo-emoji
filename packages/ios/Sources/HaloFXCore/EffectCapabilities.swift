@@ -226,6 +226,11 @@ package enum EffectCapabilities {
         }
         for pass in EffectPass.Kind.allCases {
             let stage = "\(pass.stage)"
+            if pass.stage == .light {
+                add("pass.\(pass.rawValue)", "pass", "Light & Surface pass (light stage): the light layer spreads into a soft halo, drawn by the renderer as a blurred additive copy (no shader).",
+                    "recipe", [core + "Modules/LightSurfaceModule.swift", visual + "EffectRenderer.swift"], [("stage", stage)])
+                continue
+            }
             add("pass.\(pass.rawValue)", "pass", "Light & Surface pass (\(stage) stage), Metal stitchable shader.", "recipe",
                 [core + "Modules/LightSurfaceModule.swift", visual + "Shaders/EffectPasses.metal"], [("stage", stage)])
         }

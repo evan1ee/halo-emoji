@@ -214,19 +214,22 @@ public struct EffectPlayer: View {
                 }
             }
         } else {
-            canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses, density: density)
+            canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses, density: density,
+                      optionalPasses: settings.optionalPasses)
         }
         #else
-        canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses, density: density)
+        canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses, density: density,
+                      optionalPasses: settings.optionalPasses)
         #endif
     }
 
     private func canvasPicture(_ script: EffectScript, at t: Double, showTime: Double, lightMode: Bool,
-                               responses: [EffectInteraction.Response], density: Double) -> some View {
+                               responses: [EffectInteraction.Response], density: Double, optionalPasses: Bool) -> some View {
         let meter = meter
         return Canvas(rendersAsynchronously: true) { context, size in
             meter.measure {
-                EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: lightMode, density: density)
+                EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: lightMode, density: density,
+                                    optionalPasses: optionalPasses)
                 for response in responses {
                     EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: lightMode,
                                         density: density)

@@ -216,7 +216,7 @@ Ordered by how many briefs need each. Each goes through the specification first 
 
 | Id | Capability | Briefs | Kind |
 |---|---|---|---|
-| C2 | **Bloom:** bright light spreads into a soft halo (Metal pass, with a Canvas approximation) | 14 | renderer pass |
+| C2 | **Bloom:** bright light spreads into a soft halo. **Implemented 2026-12-10** as `pass.bloom` (registry 8): the renderer draws the light layer again, blurred, brightened and added (`EffectRenderer.drawBloom`); no shader, so it plays at every tier and in the review kit; the governor drops it under load unless it is the identity; a show with bloom stays on Canvas until the GPU layer draws it. Device cost not measured | 14 | renderer pass |
 | C1 | **Lit emblems:** volume shading across the form, a rim light from the scene's light direction, a specular highlight per material (metal, gem, gloss, paper), and the glow the hero casts on the scene | 11 | renderer, plus a recipe light direction |
 | C4 | **Volumetric smoke and fire:** layered, noise-shaped puffs lit by the scene's lights, replacing the grey disc | 8 | renderer and materials |
 | C3 | **Tapered glowing strokes and beams with haze:** width profile along a path, glow, light shafts with dust | 7 | renderer and shapes |

@@ -6,6 +6,19 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — effect quality
+
+- `docs/quality/EFFECT_QUALITY_PROCESS.md` (proposed): brief, build with a review loop, automated frame gates, blind
+  human review, device run, and an enforced acceptance record. Records the 30 release effects' visual faults.
+- Automated visual gates Q1 (stage use), Q2 (dead air) and Q4 (clip-art hero) from rendered frames
+  (`EffectFrameMetricsTests`, `tools/spec-check/src/visual-gates.mjs`), calibrated on the audit's exceptional effects;
+  `npm run check` §12 reports them (5 of 30 release effects pass).
+- Blind review kit: `EffectReviewVideoTests` (60 FPS videos under anonymous codes) and `tools/spec-check/bin/review.mjs`
+  (score sheets and the acceptance rule).
+- ADR-0027 amendment: the 30 v1.0 effects are redesigned under their ids until accepted. `docs/catalogue/V1_REDESIGN_BRIEFS.md`.
+- `pass.bloom` (registry revision 8): the light layer spreads into a halo, drawn by the renderer at every tier.
+- M3 plan vectors: `spec/conformance/plan_vectors_v1.json` (quantised canonical plans, SHA-256; pass on macOS and Linux).
+
 ### Added — M3 started: `@halo-fx/core`
 
 - `packages/web/core`: SplitMix and the Experience Core from Halo's web effects, tested against the committed iOS

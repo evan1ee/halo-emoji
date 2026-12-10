@@ -353,6 +353,8 @@ package struct EffectFramePlan: Sendable {
     /// back-to-front order of `EffectRenderer.draw`. False when the script has no soft fills at all (no layer to add).
     package static func coversSoftLayers(of script: EffectScript) -> Bool {
         guard !(script.back.isEmpty && script.light.isEmpty) else { return false }  // nothing for the GPU to draw
+        // The GPU layer does not draw bloom yet: a show with bloom stays on Canvas rather than lose it (rule 4).
+        guard !script.passes.contains(where: { $0.kind == .bloom }) else { return false }
         return script.back.allSatisfy { backKinds.contains($0.kind) } && script.light.allSatisfy { lightKinds.contains($0.kind) }
     }
 

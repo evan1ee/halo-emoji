@@ -11,8 +11,11 @@ package struct EffectPass: Sendable, Equatable {
         case fog, ring, sky
         /// Colour on the effect layer.
         case tint, dissolve
+        /// Bloom: the light layer spreads into a soft halo. Drawn by the renderer (a blurred additive copy of the light
+        /// layer), not by a shader, so it needs no compiled shaders and is drawn wherever the light layer is.
+        case bloom
 
-        package enum Stage { case distort, generateBehind, generateFront, color }
+        package enum Stage { case distort, generateBehind, generateFront, color, light }
 
         package var stage: Stage {
             switch self {
@@ -20,6 +23,7 @@ package struct EffectPass: Sendable, Equatable {
             case .fog, .sky: .generateBehind
             case .ring: .generateFront
             case .tint, .dissolve: .color
+            case .bloom: .light
             }
         }
 
@@ -31,6 +35,7 @@ package struct EffectPass: Sendable, Equatable {
             case .shockwave, .sky: 2
             case .ripple: 3
             case .shimmer: 4
+            case .bloom: 0
             }
         }
     }
@@ -137,8 +142,13 @@ extension EffectScript {
         let ordered = passes.enumerated().sorted { a, b in
             a.element.identity != b.element.identity ? a.element.identity : a.offset < b.offset
         }
+        // Shader passes share the tier's pass limit (none without compiled shaders). Bloom is drawn by the renderer, so it
+        // needs no shaders and does not take a shader slot: the first bloom is kept at every tier, and the quality governor
+        // drops it under load unless it is the effect's identity.
         let limit = shadersAvailable ? tier.passLimit : 0
-        let kept = Set(ordered.prefix(limit).map(\.offset))
+        let shaderPasses = ordered.filter { $0.element.kind.stage != .light }
+        var kept = Set(shaderPasses.prefix(limit).map(\.offset))
+        if let bloom = ordered.first(where: { $0.element.kind == .bloom }) { kept.insert(bloom.offset) }
         for (index, pass) in passes.enumerated() where !kept.contains(index) {
             guard pass.substitute == .rings else { continue }
             let c = EffectColor(red: Double(pass.colorA.x), green: Double(pass.colorA.y), blue: Double(pass.colorA.z))

@@ -25,9 +25,10 @@ package enum EffectRenderer {
     package enum Part: Sendable { case all, below, above }
 
     /// `density` below 1 thins the thinnable particles at render time (the quality governor, ADR-0020) with the Low Power
-    /// index hash; at 1 nothing is skipped.
+    /// index hash; at 1 nothing is skipped. `optionalPasses` false drops a bloom that is not the effect's identity, as the
+    /// governor drops optional shader passes.
     package static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext,
-                     size: CGSize, lightMode: Bool = false, part: Part = .all, density: Double = 1) {
+                     size: CGSize, lightMode: Bool = false, part: Part = .all, density: Double = 1, optionalPasses: Bool = true) {
         let screen = Path(CGRect(origin: .zero, size: size))
         if part != .above { drawBelow(script, at: time, in: &context, size: size, lightMode: lightMode) }
         if part == .below { return }
@@ -44,11 +45,41 @@ package enum EffectRenderer {
             }
             var light = scene
             light.blendMode = .plusLighter
-            for (index, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-                drawLight(organic(particle, 10_000 + index), index: index, at: time, in: light, width: size.width, env: env)
+            func lightLayer(_ target: GraphicsContext) {
+                for (index, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
+                    drawLight(organic(particle, 10_000 + index), index: index, at: time, in: target, width: size.width, env: env)
+                }
+            }
+            lightLayer(light)
+            if let bloom = script.passes.first(where: { $0.kind == .bloom && $0.isActive(at: time) && ($0.identity || optionalPasses) }) {
+                drawBloom(bloom, at: time, in: light, layer: lightLayer)
             }
         }
         drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, density: density, organic: organic)
+    }
+
+    /// Bloom: the light layer again, blurred, brightened and added, so bright light spreads into a halo. A display can't
+    /// hold how bright a spark is, so its blur alone would fade to nothing: the blurred copy is brightened by a gain that
+    /// grows with the radius (radius / 4, at least 1) and clips at white, which also lets large lights blow out softly.
+    /// Strength up to 1 sets the halo's opacity; above 1 a second, twice as wide halo carries the rest.
+    private static func drawBloom(_ pass: EffectPass, at time: TimeInterval, in light: GraphicsContext,
+                                  layer: (GraphicsContext) -> Void) {
+        let radius = pass.radius.value(at: time), strength = pass.strength.value(at: time)
+        guard radius > 0, strength > 0 else { return }
+        for (scale, amount) in [(1.0, min(1, strength)), (2.0, min(1, strength - 1))] where amount > 0 {
+            let gain = Float(max(1, radius * scale / 4))
+            var halo = light
+            halo.opacity = amount
+            halo.drawLayer { inner in
+                inner.addFilter(.blur(radius: radius * scale))
+                var matrix = ColorMatrix()
+                matrix.r1 = gain; matrix.g2 = gain; matrix.b3 = gain
+                inner.addFilter(.colorMatrix(matrix))
+                var additive = inner
+                additive.blendMode = .plusLighter
+                layer(additive)
+            }
+        }
     }
 
     /// The backdrop and screen flashes: under everything, never shaken.

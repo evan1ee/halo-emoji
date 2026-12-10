@@ -25,6 +25,8 @@ package enum EffectShaders {
                 _ = try? await DistortSlot.shader(pass, at: t).compile(as: .distortionEffect)  // best-effort: SwiftUI compiles it on first use instead
             case .generateBehind, .generateFront:
                 _ = try? await generatorShader(pass, at: t, size: size).compile(as: .colorEffect)  // best-effort: SwiftUI compiles it on first use instead
+            case .light:
+                break  // drawn by EffectRenderer, no shader
             }
         }
     }

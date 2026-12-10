@@ -48,4 +48,6 @@ Level 1 **implemented** (Swift: `EffectVariationTests`; TypeScript: `packages/we
 the Swift side (2026-12-10)**: `packages/ios/Tests/HaloFXTestSupport/CanonicalPlan.swift` writes every shipped recipe's
 hash for this seed set to `spec/conformance/plan_vectors_v1.json` (83 recipes × 48 configurations), and the release
 recipes' whole canonical plans for `seed1-normal-390x844-high` to `plan_samples_v1.json`; `PlanVectorTests` pins them.
-The TypeScript compiler that must reproduce them is **planned** (M3). Levels 3–4 **specified**.
+The vectors also pass on Linux (glibc, `swift:6.2-noble`, 2026-12-10), where the unquantised golden plans differ in
+115 effects: quantisation absorbs the libm's last-bit differences, which is what a second language needs. The
+TypeScript compiler that must reproduce them is **planned** (M3). Levels 3–4 **specified**.
