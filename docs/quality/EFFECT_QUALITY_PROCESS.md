@@ -144,7 +144,9 @@ before human review; it never accepts one.
    node tools/spec-check/bin/review.mjs result review/round-1
    ```
 
-Not yet in the kit: the two nearest neighbours shown beside each effect, chat-size framing, and sound.
+Not yet in the kit: the Metal passes (shockwave, ripple, swirl, shimmer, fog: the kit draws with `EffectRenderer` only,
+so an effect that depends on a pass looks weaker in it than on a device), the two nearest neighbours shown beside each
+effect, chat-size framing, and sound.
 
 ### Stage 5: Device run
 
@@ -169,5 +171,6 @@ release picker.
 3. Build the review kit and gates Q1–Q5; calibrate them.
 4. Redesign in waves of about 6, each wave through the whole process before the next.
 
-Open decision: whether the redesigns keep the 30 ids (none was ever accepted, so arguably none was ever released under
-ADR-0027 point 4), or take new ids under AGENTS.md rule 11.
+Decided 2026-12-10: the redesigns keep the 30 ids, since none was ever accepted ([ADR-0027
+amendment](../decisions/ADR-0027-official-v1-catalogue.md#amendment-2026-12-10-redesign-before-acceptance-keeps-the-id)).
+The briefs are in [V1_REDESIGN_BRIEFS](../catalogue/V1_REDESIGN_BRIEFS.md), with the engine capabilities they need.

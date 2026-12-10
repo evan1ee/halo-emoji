@@ -44,3 +44,18 @@ and `tidal_wave` and `energy_shield` (recipes).
 - **New ids for the four** (for example `mind_blown_v1`). Rejected by product direction: the ids are part of the
   official list.
 - **Keep the audit's selection.** Rejected: it optimised visual quality and diversity, not communication.
+
+## Amendment (2026-12-10): redesign before acceptance keeps the id
+
+The 30 v1.0 effects shipped in Halo FX 0.2.0 without passing the acceptance tests (point 4); none has an acceptance
+record. Their rendered evidence shows they fall short of the bar
+([EFFECT_QUALITY_PROCESS](../quality/EFFECT_QUALITY_PROCESS.md) §1), and they are being redesigned.
+
+**Decision (product, 2026-12-10):** the redesigns keep the 30 ids. An effect's behaviour is fixed by AGENTS.md rule 11
+from the moment it is **accepted**, not from the moment it is in the release library. Until a v1.0 effect has an
+acceptance record, a redesign may change its plan under the same id; its golden plans and plan vectors are re-recorded
+in the same change, reviewed. Once accepted, any change of behaviour takes a new id as before.
+
+Consequence: Halo messages carrying one of the 30 ids play the redesign after Halo moves its pin. Accepted for the same
+reason as point 3: nothing about these effects was ever accepted, so nothing accepted changes meaning.
+

@@ -29,6 +29,7 @@ Rules for anyone (human or agent) changing this repository. Most are enforced by
     effect's visual behaviour or playback experience ships under a new id; implementation-only changes keep the id.
     Ids are never reused ([ADR-0026](docs/decisions/ADR-0026-archive-without-compatibility.md)); the one recorded
     exception is the four ids the v1.0 catalogue redefined ([ADR-0027](docs/decisions/ADR-0027-official-v1-catalogue.md)).
+    A v1.0 effect is fixed from its acceptance; before it, a redesign keeps the id (ADR-0027 amendment).
 16. **Quality first.** An effect enters the release catalogue only through the
     [audit](docs/audit/EFFECT_QUALITY_AUDIT.md) and the [acceptance tests](docs/quality/EFFECT_ACCEPTANCE.md). Never
     lower the bar to fill a count or a category; archive instead of deleting.
