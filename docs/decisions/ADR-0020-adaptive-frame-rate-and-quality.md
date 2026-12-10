@@ -1,7 +1,7 @@
 # ADR-0020: Adaptive frame rate and quality
 
-- **Status:** Accepted; implemented on iOS/macOS (2026-12-10, `packages/ios/Sources/HaloFXRuntime/EffectQualityGovernor.swift`),
-  except Canvas resolution and L2's simpler simulation. Refines point 4 of
+- **Status:** Accepted; implemented on iOS/macOS (2026-12-10, `packages/ios/Sources/HaloFXRuntime/EffectQualityGovernor.swift`).
+  Amended 2026-12-10: resolution applies to Metal only, and L2 has no simulation reduction (see the amendment). Refines point 4 of
   [ADR-0016](ADR-0016-platform-minimums-and-performance-targets.md). Thresholds are initial values, tuned by
   physical-device testing (M2).
 - **Date:** 2026-12-09
@@ -41,6 +41,20 @@ A **quality governor** in the runtime (`HaloFXRuntime`, `@halo-fx/runtime-web`),
 6. **Determinism.** The plan is unchanged. Reductions are render-time functions of (plan, level): thinning uses the
    same index hash as Low Power Mode, so it is reproducible; because a frame is `f(plan, t)`, a lower rate drops frames
    without shifting time, sound or haptics.
+
+## Amendment (2026-12-10, at implementation)
+
+Two reductions in the ladder above are not built, by decision:
+
+- **Canvas resolution.** SwiftUI's `Canvas` has no resolution control, and what the governor measures on Canvas is the
+  CPU time to record the frame, which resolution does not change. Rasterising into a smaller offscreen layer and scaling
+  it up would trade sharpness for a cost the governor cannot see. Resolution steps apply to the Metal soft-fill layer
+  only.
+- **L2's simpler simulation.** The renderer draws closed-form shapes (a frame is `f(plan, t)`); the only sampled curve is
+  the aurora ribbon (24 points). Fields and trails are evaluated when the plan is composed, and point 6 keeps the plan
+  independent of the level, so there is no non-essential simulation to coarsen at render time. L2 is thinning ×0.7.
+
+Revisit either only if a device run shows a Canvas show overloading after L3's thinning.
 
 ## Consequences
 

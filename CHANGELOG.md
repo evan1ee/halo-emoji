@@ -68,7 +68,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   120 FPS (off: at most 60).
 - Render-time thinning (`EffectScript.keeps`, the Low Power hash) in the Canvas renderer and the Metal frame plan; the
   Metal surface's `renderScale`. At full quality the picture is unchanged (`RenderDigestTests`).
-- Not yet: Canvas resolution, L2's simpler simulation, and device tuning of the thresholds.
+- Not built, by decision (ADR-0020 amendment): Canvas resolution and L2's simpler simulation. Thresholds are not yet
+  tuned on devices.
 
 ### Changed — engine debt (2026-12-10)
 

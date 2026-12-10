@@ -30,8 +30,8 @@ public struct EffectQualitySettings: Sendable, Equatable {
 ///   rung's budget; thermal nominal or fair throughout), applied only when a show starts, so a show never visibly improves
 ///   halfway. An overload within `relapseSeconds` of a recovery doubles the next recovery window, up to `maxRecoverySeconds`.
 ///
-/// Not yet acted on: L2's "simpler non-essential simulation" (fewer field samples, coarser trails), which needs the
-/// simulation modules to expose a fidelity; the levels above say what is.
+/// By decision (ADR-0020 amendment), resolution steps apply to Metal only and L2 has no simulation reduction: the renderer
+/// draws closed-form shapes, and fields are evaluated in the plan, which never depends on the level.
 public struct EffectQualityGovernor: Sendable, Equatable {
     public enum Rung: Int, Sendable, Comparable, CaseIterable {
         /// L0 at 120 FPS, only when the app opts in.
