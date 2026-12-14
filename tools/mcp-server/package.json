@@ -1,0 +1,16 @@
+{
+  "name": "@halo-fx/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local stdio MCP server for AI-assisted Halo Emoji recipe authoring (ADR-0029, ADR-0030).",
+  "type": "module",
+  "bin": {
+    "halo-emoji-mcp": "./bin/halo-emoji-mcp.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

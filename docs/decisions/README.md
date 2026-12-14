@@ -36,5 +36,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0027](ADR-0027-official-v1-catalogue.md) | The official v1.0 catalogue: 30 communication-driven effects as recipes; four ids redefined once | Accepted |
 | [0028](ADR-0028-metal-soft-fill-on-by-default.md) | Metal soft-fill on by default on iOS and macOS; a runtime GPU-budget fallback replaces the static device gate | Accepted |
 | [0029](ADR-0029-claude-code-authoring-skill-and-mcp.md) | AI authoring through Claude Code, a Halo FX Skill and a local MCP server; no AI service | Accepted |
+| [0030](ADR-0030-halo-emoji-product-direction.md) | Halo Emoji product direction, Schema 5 and reusable library architecture | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

@@ -15,7 +15,7 @@ quotas and an evaluation pipeline. None of it was built (`services/ai-authoring/
 Two facts changed the case for it:
 
 1. **Blind generation is the failure the quality audit found.** The 30 v1.0 effects were written as recipes without
-   anyone watching the result ([EFFECT_QUALITY_PROCESS §2](../quality/EFFECT_QUALITY_PROCESS.md#2-why-the-process-let-this-through)).
+   anyone watching the result (`EFFECT_QUALITY_PROCESS §2`).
    The planned service validated structure and estimated budgets but never rendered (ADR-0008: "never renders"), so it
    would have produced recipes the same blind way, faster.
 2. **An agent that can run tools already exists.** Claude Code can read the specification, write JSON, call local
@@ -32,12 +32,12 @@ Two facts changed the case for it:
 3. **The `halo-fx-author` Skill is the creative and technical knowledge**: the recipe format, the capability
    vocabulary, composition, choreography, lighting, determinism, budgets, the quality standard and worked examples.
    It is authoring guidance, kept apart from the normative specification (`spec/`, `docs/recipes/`), which it cites
-   and never redefines (AGENTS.md rule 1). Specified in [AUTHORING_SKILL](../ai/AUTHORING_SKILL.md).
+   and never redefines (AGENTS.md rule 1). Specified in `AUTHORING_SKILL`.
 4. **The Halo FX MCP server is the execution and inspection interface**: a lightweight, local (stdio) server that
    exposes the existing implementation: the reference validator (`tools/spec-check`), the runtime reader
    (`EffectRecipeReader`), the real renderer (`EffectRenderer` and `EffectPassLayer`), the budget measure
    (`EffectCost`) and the visual gates (`visual-gates.mjs`). It holds no creative logic and no second renderer.
-   Specified in [MCP_SERVER](../ai/MCP_SERVER.md).
+   Specified in `MCP_SERVER`.
 5. **The Halo FX Engine stays the rendering runtime.** No renderer, compiler or validator is duplicated for authoring.
    The only engine-side addition is a thin macOS command-line host for the existing renderer, so the MCP server can
    drive it outside the test runner.
@@ -46,7 +46,7 @@ Two facts changed the case for it:
 7. **Publishing is gated.** `publish_recipe` writes to the repository's recipe library only when the recipe passes both
    validators, has a render of its exact content hash, passes the budget and the automated visual gates, carries the
    attribution rules (ADR-0018, ADR-0021) and a human has approved it. Entry into the release catalogue still goes
-   through the [audit](../audit/EFFECT_QUALITY_AUDIT.md) and [acceptance](../quality/EFFECT_ACCEPTANCE.md) (AGENTS.md
+   through the [audit](../audit/EFFECT_QUALITY_AUDIT.md) and `acceptance` (AGENTS.md
    rule 16); an AI pre-review may screen an effect out, never accept one.
 8. **ADR-0008's rule stands:** AI output is schema 4 recipes (or patches to them) and reports, never Swift,
    TypeScript, shader source or scripts.
@@ -66,7 +66,7 @@ Two facts changed the case for it:
 - Quality evidence improves: every published recipe carries the validation, render, gate and budget results that
   produced it.
 - The registry, schema and validator remain the limits of what the AI can express. Missing expressive power is found
-  by authoring (starting with the [sky_lanterns benchmark](../ai/SKY_LANTERNS_BENCHMARK.md)) and added through the
+  by authoring (starting with the `sky_lanterns benchmark`) and added through the
   specification, never through prompts or the MCP server.
 
 ## Alternatives considered

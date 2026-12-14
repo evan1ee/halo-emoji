@@ -23,7 +23,7 @@ coordinates separate engines on one `ExperienceClock`.
 
 - Each engine can be replaced per platform, for example a WebGPU visual engine or a Web Audio worklet.
 - Sync quality depends on each engine's ability to schedule at a host time. It is measured per platform
-  ([CROSS_MODAL_SYNCHRONIZATION](../multimodal/CROSS_MODAL_SYNCHRONIZATION.md)).
+  (`CROSS_MODAL_SYNCHRONIZATION`).
 
 ## Alternatives considered
 

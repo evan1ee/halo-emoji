@@ -7,6 +7,16 @@
 /** @typedef {{ rule: string, path: string, message: string }} Problem */
 
 const CONTINUOUS_HAPTICS = new Set(['swell', 'pulse', 'rumble', 'ramp']);
+const GRAPHEME_SEGMENTER = new Intl.Segmenter('en', { granularity: 'grapheme' });
+const EMOJI_PATTERN = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3)/u;
+
+/** Returns true iff `value` is a single extended grapheme cluster representing a native emoji. */
+export function isSingleNativeEmoji(value) {
+  if (typeof value !== 'string' || value.length === 0) return false;
+  const segments = [...GRAPHEME_SEGMENTER.segment(value)];
+  if (segments.length !== 1) return false;
+  return EMOJI_PATTERN.test(value);
+}
 
 export function indexRegistry(registry) {
   const byId = new Map(registry.capabilities.map((c) => [c.id, c]));
@@ -50,10 +60,17 @@ export function validateSemantics(recipe, index) {
       const a = acts.get(ref.act);
       return a ? a.start + (a.end - a.start) * (ref.u ?? 0) : 0;
     }
+    if (ref && 'on' in ref) {
+      return eventTimes.get(ref.on) !== undefined ? eventTimes.get(ref.on) + (ref.offset ?? 0) : 0;
+    }
     return 0;
   };
   const checkRef = (ref, path) => {
     if (ref === undefined || typeof ref === 'number') return;
+    if ('on' in ref) {
+      if (!knownEvents.has(ref.on)) report('S20', path, `references unknown interaction event \`${ref.on}\``);
+      return;
+    }
     const label = ref.at ?? ref.act;
     const known = 'at' in ref ? beats.has(label) || acts.has(label) : acts.has(label);
     if (!known) report('S3', path, `names unknown label \`${label}\``);
@@ -68,6 +85,20 @@ export function validateSemantics(recipe, index) {
     param.curve.forEach((row, i) => checkRef(row[0], `${path}/curve/${i}`));
   };
   const hi = (span) => (Array.isArray(span) ? Math.max(...span) : span ?? 0);
+
+  const isV5 = recipe.schema === 5 || recipe.format === 'halo-emoji.recipe';
+  const knownEvents = new Set();
+  const eventTimes = new Map();
+  if (isV5) {
+    for (const act of recipe.actions ?? []) {
+      if (act.id) {
+        knownEvents.add(`${act.id}.start`);
+        knownEvents.add(`${act.id}.peak`);
+        knownEvents.add(`${act.id}.end`);
+      }
+      if (act.emits) knownEvents.add(act.emits);
+    }
+  }
 
   let estimatedEnd = 0;
   const end = (t) => { if (Number.isFinite(t)) estimatedEnd = Math.max(estimatedEnd, t); };
@@ -94,6 +125,7 @@ export function validateSemantics(recipe, index) {
     if (kind !== 'beam' && layer.beam) report('S5', `${path}/beam`, '`beam` block on a non-beam shape');
     if (kind !== 'emblem' && layer.entrance) report('S5', `${path}/entrance`, '`entrance` is only for emblems');
     if (kind === 'emblem' && !variant) report('S5', `${path}/shape`, '`emblem` needs a variant (e.g. `emblem.crown`)');
+    if (isV5 && kind === 'emblem') report('S18', `${path}/shape`, 'deprecated `shape.emblem.*` clip-art is forbidden in Halo Emoji schema 5 recipes (ADR-0030)');
     if (kind === 'glyph' && !(recipe.visual?.glyphs ?? []).length) report('S5', path, '`glyph` shape without `visual.glyphs`');
     if (layer.motion) need(`motion.${layer.motion.type === 'orbit' ? 'orbit' : layer.motion.type}`, `${path}/motion`, 'motion');
     for (const m of Object.keys(layer.modifiers ?? {})) used.add(`modifier.${m}`);
@@ -106,6 +138,135 @@ export function validateSemantics(recipe, index) {
   if (recipe.stage?.backdrop) used.add('wash.backdrop');
   if (recipe.visual?.text) used.add('text.formation');
   if (recipe.visual?.text?.profile === undefined && recipe.visual?.text) report('S1', '/visual/text', '`text` needs a `profile`');
+
+  // Halo Emoji Schema 5 blocks: characters (S18), expressions/actions/fx (S19), event DAG (S20).
+  if (isV5) {
+    if (!(recipe.characters?.length || recipe.fx?.length || recipe.visual)) {
+      report('S18', '/', 'schema 5 recipe must define at least one of `characters`, `fx`, or `visual`');
+    }
+    const characters = new Map();
+    (recipe.characters ?? []).forEach((ch, i) => {
+      const p = `/characters/${i}`;
+      need('emoji.character', p, 'emoji capability');
+      if (characters.has(ch.id)) report('S18', `${p}/id`, `duplicate character id \`${ch.id}\``);
+      else characters.set(ch.id, ch);
+      if (!isSingleNativeEmoji(ch.emoji)) report('S18', `${p}/emoji`, `\`${ch.emoji}\` is not a single native emoji grapheme cluster`);
+      if (ch.start !== undefined) checkRef(ch.start, `${p}/start`);
+      const chStart = resolve(ch.start ?? 0);
+      if (ch.duration !== undefined) end(chStart + ch.duration);
+      if (ch.keyframes?.length) {
+        need('emoji.keyframes', `${p}/keyframes`, 'emoji capability');
+        ch.keyframes.forEach((kf, ki) => {
+          const kp = `${p}/keyframes/${ki}`;
+          checkRef(kf.t, `${kp}/t`);
+          if (kf.emoji !== undefined) {
+            need('emoji.glyph-swap', `${kp}/emoji`, 'emoji capability');
+            if (!isSingleNativeEmoji(kf.emoji)) report('S18', `${kp}/emoji`, `\`${kf.emoji}\` is not a single native emoji grapheme cluster`);
+          }
+          end(resolve(kf.t));
+        });
+      }
+    });
+
+    // Resolve action event timestamps so S12 catches event-chained durations > 5.0s.
+    for (let pass = 0; pass < 9; pass++) {
+      let changed = false;
+      for (const act of recipe.actions ?? []) {
+        const ref = act.start;
+        if (ref && typeof ref === 'object' && 'on' in ref && !eventTimes.has(ref.on)) continue;
+        const tStart = resolve(ref);
+        const tPeak = tStart + act.duration * 0.5;
+        const tEnd = tStart + act.duration;
+        const setIf = (k, v) => { if (eventTimes.get(k) !== v) { eventTimes.set(k, v); changed = true; } };
+        if (act.id) {
+          setIf(`${act.id}.start`, tStart);
+          setIf(`${act.id}.peak`, tPeak);
+          setIf(`${act.id}.end`, tEnd);
+        }
+        if (act.emits) setIf(act.emits, tPeak);
+      }
+      if (!changed) break;
+    }
+
+    // Expressions (S19).
+    (recipe.expressions ?? []).forEach((ex, i) => {
+      const p = `/expressions/${i}`;
+      if (!characters.has(ex.character)) report('S19', `${p}/character`, `unknown character \`${ex.character}\``);
+      need(ex.expression, `${p}/expression`, 'expression');
+      checkRef(ex.start, `${p}/start`);
+      if (ex.glyphSwap !== undefined) {
+        need('emoji.glyph-swap', `${p}/glyphSwap`, 'emoji capability');
+        if (!isSingleNativeEmoji(ex.glyphSwap)) report('S18', `${p}/glyphSwap`, `\`${ex.glyphSwap}\` is not a single native emoji`);
+      }
+      if (ex.overlayEmoji !== undefined) {
+        need('emoji.overlay', `${p}/overlayEmoji`, 'emoji capability');
+        if (!isSingleNativeEmoji(ex.overlayEmoji)) report('S18', `${p}/overlayEmoji`, `\`${ex.overlayEmoji}\` is not a single native emoji`);
+      }
+      end(resolve(ex.start) + ex.duration);
+    });
+
+    // Actions & event DAG (S19, S20).
+    const eventProducer = new Map();
+    const actionDeps = new Map();
+    (recipe.actions ?? []).forEach((act, i) => {
+      const p = `/actions/${i}`;
+      need(act.kind, `${p}/kind`, 'interaction action');
+      for (const refField of ['actor', 'target', 'from']) {
+        if (act[refField] && !characters.has(act[refField])) report('S19', `${p}/${refField}`, `unknown character \`${act[refField]}\``);
+      }
+      (act.actors ?? []).forEach((cid, ci) => {
+        if (!characters.has(cid)) report('S19', `${p}/actors/${ci}`, `unknown character \`${cid}\``);
+      });
+      checkRef(act.start, `${p}/start`);
+      const node = act.id ?? `#${i}`;
+      if (act.id) {
+        eventProducer.set(`${act.id}.start`, node);
+        eventProducer.set(`${act.id}.peak`, node);
+        eventProducer.set(`${act.id}.end`, node);
+      }
+      if (act.emits) eventProducer.set(act.emits, node);
+      if (act.start && typeof act.start === 'object' && 'on' in act.start) {
+        actionDeps.set(node, act.start.on);
+      }
+      end(resolve(act.start) + act.duration);
+    });
+    // Cycle check on action event dependencies (S20).
+    for (const [startNode] of actionDeps) {
+      const visiting = new Set([startNode]);
+      let cur = startNode;
+      let depth = 0;
+      while (actionDeps.has(cur)) {
+        const depEvent = actionDeps.get(cur);
+        const producer = eventProducer.get(depEvent);
+        if (!producer) break;
+        if (visiting.has(producer)) {
+          report('S20', '/actions', `cyclic event dependency involving \`${depEvent}\``);
+          break;
+        }
+        visiting.add(producer);
+        cur = producer;
+        if (++depth > 8) {
+          report('S20', '/actions', `event dependency chain exceeds depth limit (8) at \`${depEvent}\``);
+          break;
+        }
+      }
+    }
+
+    // FX presets (S19).
+    const checkAnchor = (anchor, path) => {
+      if (!anchor || Array.isArray(anchor)) return;
+      if ('character' in anchor && !characters.has(anchor.character)) report('S19', path, `unknown character \`${anchor.character}\``);
+      if ('event' in anchor && !knownEvents.has(anchor.event)) report('S20', path, `unknown event \`${anchor.event}\``);
+    };
+    (recipe.fx ?? []).forEach((fx, i) => {
+      const p = `/fx/${i}`;
+      need(fx.fx, `${p}/fx`, 'FX preset');
+      checkAnchor(fx.at, `${p}/at`);
+      if (fx.target) checkAnchor(fx.target, `${p}/target`);
+      checkRef(fx.start, `${p}/start`);
+      end(resolve(fx.start) + fx.duration);
+    });
+  }
 
   (recipe.visual?.layers ?? []).forEach((l, i) => checkLayer(l, `/visual/layers/${i}`));
   (recipe.visual?.fields ?? []).forEach((f, i) => {
@@ -208,11 +369,20 @@ export function validateSemantics(recipe, index) {
   // Duration (S12): the runtime clamps, but a recipe that relies on clamping is an authoring error.
   if (estimatedEnd > limits.maxDurationSeconds + 1e-9) report('S12', '/', `content runs to ${estimatedEnd.toFixed(2)}s, beyond the ${limits.maxDurationSeconds}s cap`);
 
-  // Declared requirements (S13) must cover what is used.
+  // Declared requirements (S13) must cover what is used and reference only valid capabilities.
   const declared = recipe.requires?.capabilities;
-  if (declared) for (const id of used) if (!declared.includes(id)) report('S13', '/requires/capabilities', `uses \`${id}\` without declaring it`);
+  if (declared) {
+    for (const id of used) if (!declared.includes(id)) report('S13', '/requires/capabilities', `uses \`${id}\` without declaring it`);
+    for (const id of declared) {
+      if (!byId.has(id)) report('S1', '/requires/capabilities', `declares unknown capability \`${id}\``);
+      else if (isV5 && (id === 'shape.emblem' || id.startsWith('shape.emblem.'))) {
+        report('S18', '/requires/capabilities', `deprecated \`${id}\` is forbidden in Halo Emoji Schema 5 recipes`);
+      }
+    }
+  }
   if (recipe.requires?.registry && recipe.requires.registry > index.registry.registry) report('S14', '/requires/registry', `needs registry ${recipe.requires.registry}, have ${index.registry.registry}`);
 
+  checkDataOnlyAndPii(recipe, report);
   checkOwnership(recipe, report);
 
   const capabilities = [...used].sort();
@@ -226,7 +396,29 @@ export function validateSemantics(recipe, index) {
 const CREATOR_ID = /^cr_[0-9a-z]{26}$/;
 // Direct identifiers that must never appear as a creator id (ADR-0021): Matrix ids, e-mail addresses, phone numbers.
 const DIRECT_IDENTIFIER = /[@:]|^\+?\d[\d\s-]{6,}$/;
+const FORBIDDEN_URL_OR_SCRIPT = /(?:https?:\/\/|file:\/\/|javascript:|<script\b)/i;
+const EMAIL_OR_MATRIX = /(?:^|\s)(?:@[^\s:]+:[^\s]+|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 const sameCreator = (a, b) => !!a && !!b && a.kind !== 'anonymous' && a.kind === b.kind && a.id === b.id;
+
+/** Data-only & no-direct-identifiers scan across user-facing recipe strings (AGENTS.md #2, #13). */
+function checkDataOnlyAndPii(recipe, report) {
+  const fields = [
+    ['/id', recipe.id],
+    ['/meta/name', recipe.meta?.name],
+    ['/meta/summary', recipe.meta?.summary],
+    ...(recipe.meta?.tags ?? []).map((t, i) => [`/meta/tags/${i}`, t]),
+    ...(recipe.characters ?? []).map((c, i) => [`/characters/${i}/role`, c.role]),
+  ];
+  for (const [path, val] of fields) {
+    if (typeof val !== 'string') continue;
+    if (FORBIDDEN_URL_OR_SCRIPT.test(val)) {
+      report('S2', path, 'recipes are data only: URLs and script tags are forbidden');
+    }
+    if (EMAIL_OR_MATRIX.test(val)) {
+      report('S16', path, 'direct identifiers (emails or Matrix IDs) are forbidden in recipes');
+    }
+  }
+}
 
 /** Ownership and lineage (S15-S17). Metadata only: none of this affects compilation. */
 function checkOwnership(recipe, report) {

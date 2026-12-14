@@ -15,7 +15,7 @@ TypeScript cores against shared vectors ([audit §3.4](../audit/HALO_APP_ARCHITE
 - Streams are derived with `derive(seed, salt)` and the fixed salts (`visual`, `playback`, `event`, `temporal`,
   `audio`, `haptic`, `interaction + n`). A salt is never reused, and adding a stream never changes the others.
 - The five variation levels (playback, temporal, event, spatial, cross-modal) map onto these streams
-  ([VARIATION_SYSTEM](../multimodal/VARIATION_SYSTEM.md)).
+  (`VARIATION_SYSTEM`).
 - Variation profiles are bounded by hard ceilings that no recipe can exceed. A recipe can narrow variation, never widen it.
 - `spec/conformance/` holds the vectors (moved from Halo at M1). Every runtime must pass them.
 

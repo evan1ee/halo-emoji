@@ -28,7 +28,7 @@ status `recipe` or `degraded` on the platforms where it must play.
 
 ## Consequences
 
-- The AI prompt context is built from the registry, not hand-written ([PROMPT_ENGINEERING](../ai/PROMPT_ENGINEERING.md)).
+- The AI prompt context is built from the registry, not hand-written (`PROMPT_ENGINEERING`).
 - A new capability ships in this order: runtime, registry, then authoring.
 - Capability ids are never renamed.
 

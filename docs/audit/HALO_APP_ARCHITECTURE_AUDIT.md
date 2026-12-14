@@ -189,7 +189,7 @@ Limits:
 - Keys are flat and stringly typed, and `layer.kind` overloads `trail` as a sub-shape selector (confetti, orb,
   butterfly and pixel have hidden variants).
 - Legacy `cues` draw from the **visual** stream, while schema 3 audio tracks draw from the audio stream. A migration
-  must keep the two forms apart to stay bit-identical ([RECIPE_COMPILATION](../recipes/RECIPE_COMPILATION.md)).
+  must keep the two forms apart to stay bit-identical (`RECIPE_COMPILATION`).
 - There is no JSON Schema, no capability discovery, and no content identity (hash).
 - There is no Web interpreter, so the 55 recipes play on iOS only.
 
@@ -248,7 +248,7 @@ soft-fill area, not particle count).
 
 ## 8. Classification (summary)
 
-The full file-by-file table is in [MIGRATION_PLAN §3](../integration/MIGRATION_PLAN.md#3-classification).
+The full file-by-file table is in `MIGRATION_PLAN §3`.
 
 | Class | Items |
 |---|---|
@@ -271,7 +271,7 @@ The full file-by-file table is in [MIGRATION_PLAN §3](../integration/MIGRATION_
 | D7 | No device validation | Acceptance report §F | Budgets calibrated on one snapshot; sync unproven | Device lab gate in M2 |
 | D8 | Web tests not in CI | Halo workflows | Regressions in the port go unseen | `halo-fx` CI runs Web tests from M3 |
 | D9 | Custom recipes cannot travel | `EffectModule.Root` carries only a catalog id | Studio sharing needs a new wire form | [ADR-0013](../decisions/ADR-0013-custom-recipes-on-the-wire.md) |
-| R1 | Determinism across languages | float `exp/sin` can differ by ulps between Swift and JS | Plans can be equal in structure but differ in the last bits | Compare plans with tolerance; hash only integer-quantised values ([CROSS_PLATFORM_VALIDATION](../quality/CROSS_PLATFORM_VALIDATION.md)) |
+| R1 | Determinism across languages | float `exp/sin` can differ by ulps between Swift and JS | Plans can be equal in structure but differ in the last bits | Compare plans with tolerance; hash only integer-quantised values (`CROSS_PLATFORM_VALIDATION`) |
 | R2 | Extraction churn while Halo ships | Active branch | Merge conflicts | Extract with history, freeze `Components/Effects` in Halo during M1, one-way sync |
 
 ## 10. Reused unchanged by Halo FX

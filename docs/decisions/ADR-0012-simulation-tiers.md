@@ -30,8 +30,8 @@ Rules:
 
 - New simulation modules implement the existing `EffectCapabilityModule` contract (block, cost, compose), and T2 modules
   add a GPU stage.
-- Physics and fluid docs describe T1 first ([PHYSICS_SIMULATION](../simulation/PHYSICS_SIMULATION.md),
-  [FLUID_SIMULATION](../simulation/FLUID_SIMULATION.md)).
+- Physics and fluid docs describe T1 first (`PHYSICS_SIMULATION`,
+  `FLUID_SIMULATION`).
 
 ## Alternatives considered
 

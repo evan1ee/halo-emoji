@@ -45,7 +45,8 @@ ${archive.map(row).join('\n')}
 
 const targets = [[resolve(ROOT, AUDIT_DIR, 'scores.json'), json], [resolve(ROOT, AUDIT_DIR, 'EFFECT_SCORES.md'), md]];
 if (process.argv.includes('--check')) {
-  const stale = targets.filter(([p, text]) => !existsSync(p) || readFileSync(p, 'utf8') !== text);
+  const norm = (s) => s.replace(/\r\n/g, '\n');
+  const stale = targets.filter(([p, text]) => !existsSync(p) || norm(readFileSync(p, 'utf8')) !== norm(text));
   if (stale.length) {
     console.log(`stale: ${stale.map(([p]) => p).join(', ')} (run node tools/spec-check/bin/effect-audit.mjs)`);
     process.exit(1);

@@ -17,7 +17,7 @@ performance or cross-platform behaviour, and cannot run offline on the client wi
   same code as the Web runtime.
 - Model output is constrained by the JSON Schema (structured output or tool use). Then the service validates it
   structurally and semantically and repairs it in a bounded loop. Only valid recipes are returned.
-- Clients validate again before playing ([AI_VALIDATION](../ai/AI_VALIDATION.md)). The service is not trusted.
+- Clients validate again before playing (`AI_VALIDATION`). The service is not trusted.
 - Models are reached through a provider abstraction. The default provider is Anthropic Claude, configured by model id.
 
 ## Consequences

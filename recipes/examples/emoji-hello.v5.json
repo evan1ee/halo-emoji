@@ -1,0 +1,69 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "example.emoji_hello",
+  "meta": {
+    "name": "Emoji Hello",
+    "summary": "Two native emoji characters pop in, bounce with squash and stretch, and swap expressions.",
+    "category": "reaction",
+    "tags": ["emoji", "example", "phase2"],
+    "revision": 1,
+    "origin": "human"
+  },
+  "requires": {
+    "registry": 11,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "emoji.glyph-swap",
+      "audio.sound.pop"
+    ],
+    "audio": "optional",
+    "haptics": "optional",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "hero",
+      "role": "lead",
+      "emoji": "😀",
+      "at": [0.38, 0.52],
+      "scale": 1.15,
+      "facing": "right",
+      "zIndex": 2,
+      "start": 0.0,
+      "duration": 2.4,
+      "enter": { "style": "pop", "duration": 0.25 },
+      "exit": { "style": "fade", "duration": 0.35 },
+      "keyframes": [
+        { "t": 0.45, "at": [0.42, 0.46], "scaleX": 1.18, "scaleY": 0.85, "ease": "easeOut" },
+        { "t": 0.70, "at": [0.42, 0.52], "scaleX": 0.92, "scaleY": 1.14, "emoji": "😂", "ease": "outBack" },
+        { "t": 1.25, "at": [0.42, 0.52], "scaleX": 1.0, "scaleY": 1.0, "rotation": 0.08, "ease": "easeInOut" }
+      ]
+    },
+    {
+      "id": "partner",
+      "role": "companion",
+      "emoji": "🎉",
+      "at": [0.64, 0.54],
+      "scale": 0.95,
+      "facing": "left",
+      "zIndex": 1,
+      "start": 0.15,
+      "duration": 2.25,
+      "enter": { "style": "bounce", "duration": 0.3 },
+      "exit": { "style": "fade", "duration": 0.35 },
+      "keyframes": [
+        { "t": 0.70, "rotation": -0.22, "scale": 1.12, "ease": "outBack" },
+        { "t": 1.20, "rotation": 0.12, "scale": 1.0, "ease": "easeInOut" }
+      ]
+    }
+  ],
+  "audio": {
+    "cues": [
+      { "t": 0.05, "sound": "pop", "intensity": 0.7, "x": 0.38 },
+      { "t": 0.70, "sound": "pop", "intensity": 0.85, "x": 0.5 }
+    ]
+  }
+}

@@ -2,7 +2,7 @@
 
 All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Packages follow
 [Semantic Versioning](https://semver.org/). The recipe format and the Capability Registry are versioned separately
-(see [RECIPE_VERSIONING](docs/recipes/RECIPE_VERSIONING.md)).
+(see `RECIPE_VERSIONING`).
 
 ## [Unreleased]
 

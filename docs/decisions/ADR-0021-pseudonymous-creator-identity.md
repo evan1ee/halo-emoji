@@ -28,8 +28,8 @@ they were sent in, and cannot be recalled, so any direct identifier inside them 
 
 - Display names need the directory (cached for offline use).
 - Recipients can no longer compare a Matrix sender with the recipe's author without the directory; reshare
-  restrictions are enforced by the sender's client ([RECIPE_SHARING](../studio/RECIPE_SHARING.md)).
-- Details: [CREATOR_IDENTITY](../security/CREATOR_IDENTITY.md).
+  restrictions are enforced by the sender's client (`RECIPE_SHARING`).
+- Details: `CREATOR_IDENTITY`.
 
 ## Alternatives considered
 

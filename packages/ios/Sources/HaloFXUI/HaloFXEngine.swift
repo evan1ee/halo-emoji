@@ -252,12 +252,12 @@ public final class HaloFXEngine {
         }
     }
 
-    /// Validates and stores a recipe under `id` (its own when nil) for later `play(_:)`. Throws `RecipeProblems` when the
+    /// Validates and stores a recipe (schema 1–5) under `id` (its own when nil) for later `play(_:)`. Throws `RecipeProblems` when the
     /// recipe is invalid, unplayable here, or the id is taken; the library is then unchanged.
     public func register(_ recipe: HaloFXRecipe, as id: String? = nil) throws(RecipeProblems) {
-        switch EffectRecipeReader.read(recipe.data) {
-        case let .success(read):
-            do { try library.register(read, as: id) } catch { throw RecipeProblems(problems: error.problems, fallback: nil) }
+        switch EffectRecipeReader.readAny(recipe.data) {
+        case let .success(definition):
+            do { try library.register(definition, as: id) } catch { throw RecipeProblems(problems: error.problems, fallback: nil) }
         case let .failure(refusal):
             throw RecipeProblems(problems: refusal.problems, fallback: refusal.fallback)
         }
@@ -300,7 +300,7 @@ public final class HaloFXEngine {
     /// this device.
     public func validate(_ data: Data) -> ValidationReport {
         let id = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["id"] as? String
-        switch EffectRecipeReader.read(data) {
+        switch EffectRecipeReader.readAny(data) {
         case .success: return ValidationReport(id: id, problems: [], fallback: nil)
         case let .failure(refusal): return ValidationReport(id: id, problems: refusal.problems, fallback: refusal.fallback)
         }
@@ -317,16 +317,16 @@ public final class HaloFXEngine {
 
     /// The recipe read and validated, and a library it plays from: this engine's, plus the recipe when it is not already
     /// there under its id (an inline recipe never replaces a registered one).
-    private func readable(_ recipe: HaloFXRecipe) -> Result<(EffectRecipe, EffectLibrary), RecipeProblems> {
-        switch EffectRecipeReader.read(recipe.data) {
+    private func readable(_ recipe: HaloFXRecipe) -> Result<(EffectDefinition, EffectLibrary), RecipeProblems> {
+        switch EffectRecipeReader.readAny(recipe.data) {
         case let .failure(refusal):
             return .failure(RecipeProblems(problems: refusal.problems, fallback: refusal.fallback))
-        case let .success(read):
+        case let .success(definition):
             var playing = EffectLibrary(definitions: [])
-            do { try playing.register(read) } catch {
+            do { try playing.register(definition) } catch {
                 return .failure(RecipeProblems(problems: error.problems, fallback: nil))
             }
-            return .success((read, playing))
+            return .success((definition, playing))
         }
     }
 

@@ -5,6 +5,13 @@ const FORBIDDEN = [
   'window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'requestAnimationFrame', 'HTMLElement',
   'HTMLCanvasElement', 'CanvasRenderingContext2D', 'OffscreenCanvas', 'AudioContext', 'OfflineAudioContext', 'GPUDevice',
   'process', 'Buffer', 'require', '__dirname', '__filename',
+  'Date', 'performance', 'fetch', 'WebSocket', 'XMLHttpRequest',
+];
+
+const FORBIDDEN_PATTERNS = [
+  { name: 'Math.random', re: /\bMath\.random\b/ },
+  { name: 'crypto.randomUUID', re: /\bcrypto\.randomUUID\b/ },
+  { name: 'crypto.getRandomValues', re: /\bcrypto\.getRandomValues\b/ },
 ];
 
 const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
@@ -23,6 +30,9 @@ export function checkWebCoreSource(text) {
   for (const name of FORBIDDEN) {
     // Not as a property (`o.process`) or an object key (`{ process: 1 }`).
     if (new RegExp(`(?<![.\\w$])${name}\\b(?!\\s*:)`).test(bare)) problems.push(`uses ${name}`);
+  }
+  for (const rule of FORBIDDEN_PATTERNS) {
+    if (rule.re.test(bare)) problems.push(`uses ${rule.name}`);
   }
   return problems;
 }

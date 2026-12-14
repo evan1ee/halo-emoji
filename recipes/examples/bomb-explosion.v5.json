@@ -1,0 +1,95 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "showcase.bomb_explosion",
+  "meta": {
+    "name": "Bomb Explosion",
+    "summary": "A bomb emoji sizzles with fuse sparks, swells with tension, and detonates into composed fire, explosion, shockwave, smoke and debris FX.",
+    "category": "power",
+    "tags": ["emoji", "fx", "bomb", "explosion", "showcase"],
+    "revision": 1,
+    "origin": "human"
+  },
+  "requires": {
+    "registry": 13,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.fear.nervous",
+      "fx.impact.sparks",
+      "fx.impact.flash",
+      "fx.impact.explosion",
+      "fx.impact.shockwave",
+      "fx.fire.flames",
+      "fx.fire.smoke",
+      "fx.impact.debris",
+      "audio.tracks",
+      "audio.sound.fizz",
+      "audio.sound.boom",
+      "audio.sound.crackle",
+      "haptic.ramp",
+      "haptic.impact",
+      "haptic.style.heavy",
+      "haptic.rumble"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "bomb",
+      "role": "lead",
+      "emoji": "💣",
+      "at": [0.5, 0.54],
+      "scale": 1.25,
+      "zIndex": 2,
+      "start": 0.0,
+      "duration": 0.92,
+      "enter": { "style": "pop", "duration": 0.18 },
+      "exit": { "style": "pop", "duration": 0.08 },
+      "keyframes": [
+        { "t": 0.72, "scale": 1.42, "ease": "easeIn" },
+        { "t": 0.88, "scale": 1.55, "ease": "easeOut" }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "fuse_tremble",
+      "character": "bomb",
+      "expression": "expression.fear.nervous",
+      "start": 0.15,
+      "duration": 0.72,
+      "intensity": 0.9,
+      "blendIn": 0.1,
+      "blendOut": 0.05
+    }
+  ],
+  "fx": [
+    { "id": "fuse", "fx": "fx.impact.sparks", "at": { "character": "bomb", "offset": [0.06, -0.07] }, "start": 0.08, "duration": 0.78, "intensity": 0.65, "scale": 0.75, "direction": -0.8 },
+    { "id": "flash", "fx": "fx.impact.flash", "at": [0.5, 0.54], "start": 0.88, "duration": 0.25, "intensity": 1.0 },
+    { "id": "blast", "fx": "fx.impact.explosion", "at": [0.5, 0.54], "start": 0.88, "duration": 1.25, "intensity": 1.0, "scale": 1.25 },
+    { "id": "wave", "fx": "fx.impact.shockwave", "at": [0.5, 0.54], "start": 0.88, "duration": 0.75, "intensity": 1.0, "scale": 1.2 },
+    { "id": "fire", "fx": "fx.fire.flames", "at": [0.5, 0.54], "start": 0.90, "duration": 1.15, "intensity": 0.9, "scale": 1.1 },
+    { "id": "smoke", "fx": "fx.fire.smoke", "at": [0.5, 0.52], "start": 0.95, "duration": 1.85, "intensity": 0.95, "scale": 1.2 },
+    { "id": "debris", "fx": "fx.impact.debris", "at": [0.5, 0.54], "start": 0.89, "duration": 1.35, "intensity": 0.9, "scale": 1.0 }
+  ],
+  "audio": {
+    "tracks": [
+      { "role": "buildup", "events": [{ "t": 0.10, "sound": "fizz", "gain": 0.6 }] },
+      { "role": "impact", "events": [
+        { "t": 0.88, "sound": "boom", "gain": 1.0 },
+        { "t": 1.05, "sound": "crackle", "gain": 0.55 }
+      ]}
+    ]
+  },
+  "haptics": {
+    "tracks": [{ "events": [
+      { "t": 0.15, "kind": "ramp", "intensity": 0.5, "duration": 0.65 },
+      { "t": 0.88, "kind": "impact", "style": "heavy", "intensity": 1.0 },
+      { "t": 0.95, "kind": "rumble", "intensity": 0.75, "duration": 0.5 }
+    ]}]
+  }
+}

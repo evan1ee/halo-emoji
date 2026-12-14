@@ -1,0 +1,2290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "halo-emoji:spec/recipe/v5/recipe.schema.json",
+  "title": "Halo Emoji Recipe, schema 5",
+  "description": "Structural contract for a Halo Emoji Recipe (ADR-0030). Additive superset of schema 4 adding reusable Emoji, Expression, FX and Interaction library blocks. Names are checked against the Capability Registry by the semantic validator, never by this schema.",
+  "type": "object",
+  "required": [
+    "format",
+    "schema",
+    "id",
+    "meta"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "halo-emoji.recipe"
+    },
+    "schema": {
+      "const": 5,
+      "description": "Halo Emoji recipe format major version (ADR-0030)."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,95}$",
+      "description": "Stable identifier. Built-in presets use bare ids (`fireworks`); user and AI recipes use a namespace (`user.<uuid>`, `ai.<uuid>`)."
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "requires": {
+      "$ref": "#/$defs/requires"
+    },
+    "stage": {
+      "$ref": "#/$defs/stage"
+    },
+    "timeline": {
+      "$ref": "#/$defs/timeline"
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "description": "Native emoji characters in the scene (Emoji Library).",
+      "items": {
+        "$ref": "#/$defs/character"
+      }
+    },
+    "expressions": {
+      "type": "array",
+      "maxItems": 48,
+      "description": "Reusable emotional states and transitions applied to characters (Expression Library).",
+      "items": {
+        "$ref": "#/$defs/expressionCue"
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 64,
+      "description": "Reusable movement, relationship and action/reaction choreography (Interaction Library).",
+      "items": {
+        "$ref": "#/$defs/actionCue"
+      }
+    },
+    "fx": {
+      "type": "array",
+      "maxItems": 32,
+      "description": "Reusable procedural FX presets composed around characters and events (FX Library).",
+      "items": {
+        "$ref": "#/$defs/fxCue"
+      }
+    },
+    "visual": {
+      "$ref": "#/$defs/visual"
+    },
+    "audio": {
+      "$ref": "#/$defs/audio"
+    },
+    "haptics": {
+      "$ref": "#/$defs/haptics"
+    },
+    "interaction": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/interaction"
+      }
+    },
+    "variation": {
+      "$ref": "#/$defs/variation"
+    },
+    "quality": {
+      "$ref": "#/$defs/quality"
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 0,
+      "description": "Reserved. Halo Emoji recipes carry no external image or illustration assets; characters use native emoji glyphs and FX are procedural."
+    },
+    "signature": {
+      "$ref": "#/$defs/signature",
+      "description": "The author's Ed25519 signature over this recipe's signed manifest. Excluded from the content hash. Optional: unsigned recipes are unverified. Verification is M5 (docs/security/RECIPE_INTEGRITY.md)."
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced keys (`vendor.key`) that runtimes ignore. Never changes playback.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+\\.[a-z0-9_.-]+$"
+      }
+    }
+  },
+  "$defs": {
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "number": {
+      "type": "number"
+    },
+    "span": {
+      "description": "A number, or `[low, high]` drawn uniformly per particle/event.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "point": {
+      "description": "`[x, y]` as fractions of the stage width and height.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "color": {
+      "description": "`[r, g, b]` / `[r, g, b, a]` with components 0...1 (sRGB), or `#RRGGBB` / `#RRGGBBAA`.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 3,
+          "maxItems": 4
+        },
+        {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+        }
+      ]
+    },
+    "palette": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/color"
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "label": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,31}$"
+    },
+    "timeRef": {
+      "description": "Seconds, `{ \"at\": beatOrAct, \"offset\": s }`, `{ \"act\": id, \"u\": 0...1 }`, or `{ \"on\": eventId, \"offset\": s }`.",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "object",
+          "required": [
+            "at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/label"
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "act"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "act": {
+              "$ref": "#/$defs/label"
+            },
+            "u": {
+              "$ref": "#/$defs/unit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "on"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "on": {
+              "$ref": "#/$defs/eventLabel"
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "ease": {
+      "enum": [
+        "linear",
+        "easeIn",
+        "easeOut",
+        "easeInOut",
+        "outBack",
+        "hold"
+      ]
+    },
+    "param": {
+      "description": "A number, a keyframed curve `{ \"curve\": [[t, value, ease?], ...] }`, or `{ \"ref\": name, \"scale\": k }`.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "required": [
+            "curve"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "curve": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 3,
+                "prefixItems": [
+                  {
+                    "$ref": "#/$defs/timeRef"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/ease"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "ref"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/label"
+            },
+            "scale": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "maxItems": 16
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Content revision of this recipe id; bumps on every saved edit."
+        },
+        "author": {
+          "$ref": "#/$defs/creator",
+          "description": "Who made this revision: the original creator, or the remix author of a remix (the user who prompted, for AI-made recipes). A pseudonymous Creator ID, never an account identifier. Required to share (wire rule W2)."
+        },
+        "parentHash": {
+          "$ref": "#/$defs/hash",
+          "description": "Content hash of the immediate parent: the last lineage entry (S15). Absent for originals."
+        },
+        "rootHash": {
+          "$ref": "#/$defs/hash",
+          "description": "Content hash of the original at the root of the parent's chain (S15). Absent for originals."
+        },
+        "lineage": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/lineageEntry"
+          },
+          "description": "Recipes this one derives from, oldest first: lineage[0] is the original creation, the last entry the immediate parent. Remixing appends; entries are never removed or rewritten (S15)."
+        },
+        "sharing": {
+          "$ref": "#/$defs/sharing"
+        },
+        "origin": {
+          "enum": [
+            "builtin",
+            "human",
+            "ai",
+            "migrated"
+          ]
+        },
+        "locale": {
+          "type": "string",
+          "maxLength": 35
+        }
+      }
+    },
+    "creator": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "description": "A public creator identity. Pseudonymous: never an email address, Matrix id, phone number, credential or other direct identifier (ADR-0021). Names are resolved from Halo's creator directory, not stored here. Metadata only: never read by the compiler.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "creator",
+            "builtin",
+            "anonymous"
+          ],
+          "description": "creator: a Halo FX Creator ID. builtin: Halo FX or the Halo team, for presets. anonymous: attribution withheld or removed (for example after account deletion); has no id."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]{1,64}$",
+          "description": "creator: cr_ + 26 lowercase base32 characters, random, not derived from any account data (S16). builtin: a team name."
+        }
+      }
+    },
+    "lineageEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "revision",
+        "author",
+        "relation",
+        "hash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]{0,95}$",
+          "description": "The ancestor's recipe id, preserved unchanged."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "author": {
+          "$ref": "#/$defs/creator"
+        },
+        "relation": {
+          "enum": [
+            "remix",
+            "evolution",
+            "variation",
+            "composition",
+            "fork"
+          ],
+          "description": "How the next recipe was derived from this one."
+        },
+        "permission": {
+          "$ref": "#/$defs/permission",
+          "description": "The ancestor's sharing permission when it was derived from (S17)."
+        },
+        "hash": {
+          "$ref": "#/$defs/hash",
+          "description": "The ancestor's content hash."
+        },
+        "parentHash": {
+          "$ref": "#/$defs/hash",
+          "description": "The ancestor's own parentHash, copied unchanged."
+        },
+        "rootHash": {
+          "$ref": "#/$defs/hash",
+          "description": "The ancestor's own rootHash, copied unchanged."
+        },
+        "signature": {
+          "$ref": "#/$defs/signature",
+          "description": "The ancestor author's signature, copied unchanged so it stays verifiable."
+        }
+      }
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Content hash: SHA-256 of the recipe's RFC 8785 canonical JSON without $schema and without the top-level signature."
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "alg",
+        "keyId",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "A detached Ed25519 signature over the canonical signed manifest (recipe id, creator id, revision, content hash, parent and root hashes). Holds no private key material.",
+      "properties": {
+        "alg": {
+          "const": "Ed25519"
+        },
+        "keyId": {
+          "type": "string",
+          "pattern": "^key_[0-9a-z]{26}$",
+          "description": "Public key id in Halo's creator directory."
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "description": "The 64-byte signature, base64url without padding."
+        }
+      }
+    },
+    "sharing": {
+      "type": "object",
+      "required": [
+        "permission"
+      ],
+      "additionalProperties": false,
+      "description": "What recipients may do. Honoured by Halo clients. Never grants commercial redistribution rights.",
+      "properties": {
+        "permission": {
+          "$ref": "#/$defs/permission"
+        }
+      }
+    },
+    "permission": {
+      "enum": [
+        "public",
+        "recipient-only",
+        "remix-restricted"
+      ],
+      "description": "public: save, remix, reshare. remix-restricted: save and reshare unchanged; no remix. recipient-only: play and save for personal use; no remix, no reshare."
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "type": "string",
+          "pattern": "^>=\\d+\\.\\d+(\\.\\d+)?$",
+          "description": "Lowest runtime version that plays this recipe as authored."
+        },
+        "registry": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Capability Registry revision the recipe was validated against."
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "Capability ids the recipe needs (computed by the validator; may be supplied for early rejection)."
+        },
+        "audio": {
+          "enum": [
+            "optional",
+            "preferred"
+          ]
+        },
+        "haptics": {
+          "enum": [
+            "optional",
+            "preferred"
+          ]
+        },
+        "fallback": {
+          "type": "string",
+          "description": "A built-in effect id a runtime plays when it cannot play this recipe."
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "space": {
+          "type": "string",
+          "description": "Acoustic space name (registry `audio.space.*`)."
+        },
+        "loop": {
+          "enum": [
+            "once"
+          ]
+        },
+        "backdrop": {
+          "type": "object",
+          "required": [
+            "opacity",
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "opacity": {
+              "$ref": "#/$defs/unit"
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "holdEnd": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "acts": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "start",
+              "end"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/label"
+              },
+              "start": {
+                "type": "number",
+                "minimum": 0
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "beats": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "t"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/label"
+              },
+              "t": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "remap": {
+          "type": "array",
+          "maxItems": 32,
+          "description": "Piecewise-linear `[showTime, scriptTime]` pairs (slow motion, freeze, reverse). Not combinable with audio or haptic tracks.",
+          "items": {
+            "$ref": "#/$defs/vector"
+          }
+        }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "glyphs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "maxItems": 32
+        },
+        "text": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How an optional message is formed from particles. `profile` names a built-in effect whose formation profile is borrowed.",
+          "properties": {
+            "profile": {
+              "type": "string"
+            }
+          }
+        },
+        "layers": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/fieldBlock"
+          }
+        },
+        "shapes": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/shapeBlock"
+          }
+        },
+        "environment": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/environmentBlock"
+          }
+        },
+        "passes": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/pass"
+          }
+        },
+        "washes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vignettes": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/wash"
+              }
+            },
+            "flashes": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/wash"
+              }
+            },
+            "shakes": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": [
+                  "t",
+                  "amplitude",
+                  "life"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "t": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "amplitude": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "life": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "wash": {
+      "type": "object",
+      "required": [
+        "t",
+        "color",
+        "strength",
+        "life"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "strength": {
+          "$ref": "#/$defs/unit"
+        },
+        "life": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "description": "A population of particles. Every particle draws the same fixed sequence of random numbers whatever fields are present (docs/recipes/RECIPE_COMPILATION.md#determinism-contract).",
+      "required": [
+        "shape",
+        "layer",
+        "count",
+        "colors",
+        "emitter",
+        "timing",
+        "size"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "shape": {
+          "type": "string",
+          "pattern": "^[a-z]+(\\.[a-zA-Z0-9]+)?$",
+          "description": "Registry shape id: `kind` or `kind.variant` (e.g. `confetti.petal`)."
+        },
+        "layer": {
+          "enum": [
+            "back",
+            "light",
+            "front"
+          ]
+        },
+        "entrance": {
+          "enum": [
+            "pop",
+            "none"
+          ],
+          "description": "Emblems only (semantic rule): `pop` (default) scales in with an overshoot; `none` continues an emblem already on screen."
+        },
+        "count": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "fixedCount": {
+          "type": "boolean",
+          "description": "true: exact count; false (default): scaled by intensity."
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        },
+        "emitter": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "area"
+                },
+                "x": {
+                  "$ref": "#/$defs/span"
+                },
+                "y": {
+                  "$ref": "#/$defs/span"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "at"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "point"
+                },
+                "at": {
+                  "$ref": "#/$defs/point"
+                },
+                "offsetX": {
+                  "$ref": "#/$defs/span"
+                },
+                "offsetY": {
+                  "$ref": "#/$defs/span"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false,
+              "description": "Spawns where the finger is. Only valid in `interaction[].layer` (semantic rule).",
+              "properties": {
+                "type": {
+                  "const": "touch"
+                },
+                "offsetX": {
+                  "$ref": "#/$defs/span"
+                },
+                "offsetY": {
+                  "$ref": "#/$defs/span"
+                }
+              }
+            }
+          ]
+        },
+        "velocity": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Area emitters use `x`/`y` (design points per second); point emitters use `speed`/`angle` (radians).",
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/span"
+            },
+            "y": {
+              "$ref": "#/$defs/span"
+            },
+            "speed": {
+              "$ref": "#/$defs/span"
+            },
+            "angle": {
+              "$ref": "#/$defs/span"
+            }
+          }
+        },
+        "timing": {
+          "type": "object",
+          "required": [
+            "delay",
+            "life"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "start": {
+              "$ref": "#/$defs/timeRef",
+              "description": "Added to every particle's delay (schema 4)."
+            },
+            "delay": {
+              "$ref": "#/$defs/span"
+            },
+            "life": {
+              "$ref": "#/$defs/span"
+            }
+          }
+        },
+        "size": {
+          "$ref": "#/$defs/span"
+        },
+        "forces": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gravity": {
+              "type": "number"
+            },
+            "drag": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "motion": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "ballistic"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "amplitude",
+                "frequency"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "wave"
+                },
+                "amplitude": {
+                  "$ref": "#/$defs/vector"
+                },
+                "frequency": {
+                  "$ref": "#/$defs/vector"
+                },
+                "glide": {
+                  "type": "object",
+                  "required": [
+                    "plate"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "plate": {
+                      "enum": [
+                        "leaf",
+                        "petal"
+                      ]
+                    },
+                    "every": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "radius"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "orbit"
+                },
+                "radius": {
+                  "$ref": "#/$defs/span"
+                },
+                "spinRate": {
+                  "$ref": "#/$defs/span"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "to",
+                "stiffness",
+                "damping"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "spring"
+                },
+                "to": {
+                  "$ref": "#/$defs/point"
+                },
+                "stiffness": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "damping": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "modifiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "trail": {
+              "$ref": "#/$defs/span"
+            },
+            "spin": {
+              "$ref": "#/$defs/span"
+            },
+            "flip": {
+              "$ref": "#/$defs/span"
+            },
+            "sway": {
+              "$ref": "#/$defs/span"
+            },
+            "swayRate": {
+              "$ref": "#/$defs/span"
+            },
+            "phase": {
+              "$ref": "#/$defs/span"
+            },
+            "bob": {
+              "type": "number"
+            },
+            "twinkle": {
+              "type": "boolean"
+            },
+            "beats": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "maxItems": 16
+            },
+            "orient": {
+              "type": "boolean"
+            },
+            "facing": {
+              "type": "boolean"
+            },
+            "depth": {
+              "description": "Depth (capability C6): each particle is drawn a depth from the layer's own seeded stream, 0 far … 1 near; near particles are larger and faster, far ones smaller, slower and dimmer, and near ones are drawn in front.",
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          }
+        },
+        "material": {
+          "type": "string",
+          "description": "Registry material id."
+        },
+        "beam": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reach": {
+              "type": "number",
+              "minimum": 0
+            },
+            "lit": {
+              "type": "boolean"
+            }
+          }
+        },
+        "stroke": {
+          "type": "object",
+          "required": [
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/point"
+              },
+              "minItems": 2,
+              "maxItems": 256
+            },
+            "segment": {
+              "type": "number",
+              "minimum": 0
+            },
+            "solid": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "forces": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "curl": {
+          "type": "object",
+          "required": [
+            "scale",
+            "strength"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "strength": {
+              "type": "number"
+            },
+            "evolve": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "vortices": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "strength",
+              "radius"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/point"
+              },
+              "strength": {
+                "type": "number"
+              },
+              "radius": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "inflow": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "attractors": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "strength",
+              "radius"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/point"
+              },
+              "strength": {
+                "type": "number"
+              },
+              "radius": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "wind": {
+          "$ref": "#/$defs/vector"
+        },
+        "coupling": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "fieldBlock": {
+      "description": "Field & Flow: particles spawned like `layer`, carried by a velocity field baked at compile time.",
+      "type": "object",
+      "required": [
+        "layer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "$ref": "#/$defs/layer"
+        },
+        "curl": {
+          "$ref": "#/$defs/forces/properties/curl"
+        },
+        "vortices": {
+          "$ref": "#/$defs/forces/properties/vortices"
+        },
+        "attractors": {
+          "$ref": "#/$defs/forces/properties/attractors"
+        },
+        "wind": {
+          "$ref": "#/$defs/vector"
+        },
+        "coupling": {
+          "type": "number",
+          "minimum": 0
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0.008,
+          "maximum": 0.1
+        }
+      }
+    },
+    "shapeBlock": {
+      "type": "object",
+      "required": [
+        "shape"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "type": "string",
+          "description": "Registry `module.shapes.*` operator: branch, fragments, morph, helix, ring."
+        },
+        "name": {
+          "$ref": "#/$defs/label"
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        },
+        "layer": {
+          "enum": [
+            "back",
+            "light",
+            "front"
+          ]
+        },
+        "delay": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "life": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "from": {
+          "$ref": "#/$defs/point"
+        },
+        "to": {
+          "$ref": "#/$defs/point"
+        },
+        "generations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "kinks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jitter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spread": {
+          "type": "number"
+        },
+        "draw": {
+          "enum": [
+            "bolt",
+            "stroke"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "sweep": {
+          "$ref": "#/$defs/vector"
+        },
+        "release": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "releaseSpan": {
+          "type": "number",
+          "minimum": 0
+        },
+        "then": {
+          "$ref": "#/$defs/forces"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 2,
+          "maxItems": 256
+        },
+        "target": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 2,
+          "maxItems": 256
+        },
+        "turns": {
+          "type": "number"
+        },
+        "amplitude": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/param"
+        },
+        "strength": {
+          "$ref": "#/$defs/param"
+        },
+        "identity": {
+          "type": "boolean"
+        }
+      }
+    },
+    "environmentBlock": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Registry `module.environment.*`: accumulate, frost, sky."
+        },
+        "layer": {
+          "$ref": "#/$defs/layer"
+        },
+        "ground": {
+          "$ref": "#/$defs/unit"
+        },
+        "then": {
+          "$ref": "#/$defs/forces"
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "reach": {
+          "type": "number",
+          "minimum": 0
+        },
+        "density": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        },
+        "delay": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "life": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "strength": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "pass": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Registry `pass.*`: swirl, lens, shockwave, ripple, shimmer, fog, ring, sky, tint, dissolve, grade, bloom."
+        },
+        "target": {
+          "enum": [
+            "effect",
+            "timeline"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "radius": {
+          "$ref": "#/$defs/param"
+        },
+        "strength": {
+          "$ref": "#/$defs/param"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "end": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "identity": {
+          "type": "boolean",
+          "description": "Never dropped under degradation; replaced by `substitute` when the tier cannot run it."
+        },
+        "substitute": {
+          "enum": [
+            "rings"
+          ],
+          "description": "What draws instead when the tier cannot run the pass: `rings`, expanding drawn rings where the pass would have been."
+        },
+        "name": {
+          "$ref": "#/$defs/label"
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "$ref": "#/$defs/unit"
+        },
+        "cues": {
+          "type": "array",
+          "maxItems": 96,
+          "description": "Fixed cues on the visual random stream (the legacy schema 1-2 form, kept so migrated recipes play identically). New recipes should prefer `tracks`.",
+          "items": {
+            "type": "object",
+            "required": [
+              "t",
+              "sound",
+              "intensity"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "sound": {
+                "type": "string"
+              },
+              "intensity": {
+                "$ref": "#/$defs/unit"
+              },
+              "x": {
+                "type": "number"
+              },
+              "pitch": {
+                "type": "number",
+                "minimum": 0.25,
+                "maximum": 4
+              }
+            }
+          }
+        },
+        "motifs": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "sound",
+              "notes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sound": {
+                "type": "string"
+              },
+              "x": {
+                "type": "number"
+              },
+              "notes": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "[time, pitch, intensity]"
+                }
+              }
+            }
+          }
+        },
+        "tracks": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "events"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/label"
+              },
+              "role": {
+                "enum": [
+                  "impact",
+                  "buildup",
+                  "ambient",
+                  "detail"
+                ]
+              },
+              "events": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "$ref": "#/$defs/audioEvent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "audioEvent": {
+      "type": "object",
+      "required": [
+        "t"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "sound": {
+          "type": "string"
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "sound"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sound": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "gain": {
+          "$ref": "#/$defs/unit"
+        },
+        "gainJitter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pitch": {
+          "$ref": "#/$defs/span"
+        },
+        "timingJitter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "x": {
+          "type": "number"
+        },
+        "envelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "attack": {
+              "type": "number",
+              "minimum": 0
+            },
+            "release": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "loop": {
+          "type": "object",
+          "required": [
+            "until"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "until": {
+              "$ref": "#/$defs/timeRef"
+            },
+            "crossfade": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "haptics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "$ref": "#/$defs/unit"
+        },
+        "beats": {
+          "type": "array",
+          "maxItems": 64,
+          "description": "Fixed haptic beats (the legacy schema 1-2 form).",
+          "items": {
+            "type": "object",
+            "required": [
+              "t",
+              "kind",
+              "intensity"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "kind": {
+                "type": "string"
+              },
+              "intensity": {
+                "$ref": "#/$defs/unit"
+              },
+              "sharpness": {
+                "$ref": "#/$defs/unit"
+              },
+              "duration": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "tracks": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "events"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "$ref": "#/$defs/hapticEvent"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "hapticEvent": {
+      "type": "object",
+      "required": [
+        "t",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "style": {
+          "type": "string"
+        },
+        "intensity": {
+          "$ref": "#/$defs/span"
+        },
+        "sharpness": {
+          "$ref": "#/$defs/unit"
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0
+        },
+        "every": {
+          "type": "number",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "timingJitter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "optional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "required": [
+        "on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "enum": [
+            "tap",
+            "longPress",
+            "drag"
+          ]
+        },
+        "layer": {
+          "$ref": "#/$defs/layer"
+        },
+        "sound": {
+          "type": "string"
+        },
+        "soundIntensity": {
+          "$ref": "#/$defs/unit"
+        },
+        "haptic": {
+          "$ref": "#/$defs/unit"
+        },
+        "sharpness": {
+          "$ref": "#/$defs/unit"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 48
+        }
+      }
+    },
+    "variation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "type": "string",
+          "description": "Registry `variation.profile.*`."
+        },
+        "energy": {
+          "$ref": "#/$defs/vector"
+        },
+        "eventJitter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hue": {
+          "type": "number",
+          "minimum": 0
+        },
+        "warmth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wind": {
+          "type": "number",
+          "minimum": 0
+        },
+        "flicker": {
+          "type": "number",
+          "minimum": 0
+        },
+        "flickerRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "invariant": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "color",
+              "energy",
+              "wind",
+              "flicker"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": 0
+        },
+        "timing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gain": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "poster": {
+          "$ref": "#/$defs/timeRef",
+          "description": "The Reduce Motion still: the experience's identity moment."
+        },
+        "minimumTier": {
+          "enum": [
+            "mobile",
+            "high",
+            "experimental"
+          ]
+        }
+      }
+    },
+    "eventLabel": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,47}$"
+    },
+    "anchorPoint": {
+      "description": "Stage fraction `[x, y]`, a character anchor `{ \"character\": id, \"offset\"?: [dx, dy] }`, or an interaction event position `{ \"event\": id, \"offset\"?: [dx, dy] }`.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/point"
+        },
+        {
+          "type": "object",
+          "required": [
+            "character"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "character": {
+              "$ref": "#/$defs/label"
+            },
+            "offset": {
+              "$ref": "#/$defs/vector"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "event"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "event": {
+              "$ref": "#/$defs/eventLabel"
+            },
+            "offset": {
+              "$ref": "#/$defs/vector"
+            }
+          }
+        }
+      ]
+    },
+    "characterKeyframe": {
+      "type": "object",
+      "required": [
+        "t"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 8
+        },
+        "scaleX": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 8
+        },
+        "scaleY": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 8
+        },
+        "rotation": {
+          "type": "number"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unit"
+        },
+        "flipX": {
+          "type": "boolean"
+        },
+        "emoji": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
+        }
+      }
+    },
+    "character": {
+      "type": "object",
+      "required": [
+        "id",
+        "emoji",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "emoji": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Single native emoji extended grapheme cluster (ZWJ/VS16 supported)."
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "rotation": {
+          "type": "number"
+        },
+        "opacity": {
+          "$ref": "#/$defs/unit"
+        },
+        "zIndex": {
+          "type": "integer",
+          "minimum": -32,
+          "maximum": 32
+        },
+        "facing": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "anchor": {
+          "$ref": "#/$defs/point"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5
+        },
+        "enter": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "style": {
+              "enum": [
+                "none",
+                "pop",
+                "fade",
+                "bounce"
+              ]
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          }
+        },
+        "exit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "style": {
+              "enum": [
+                "none",
+                "pop",
+                "fade"
+              ]
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          }
+        },
+        "keyframes": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/characterKeyframe"
+          }
+        }
+      }
+    },
+    "expressionCue": {
+      "type": "object",
+      "required": [
+        "character",
+        "expression",
+        "start",
+        "duration"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "character": {
+          "$ref": "#/$defs/label"
+        },
+        "expression": {
+          "type": "string",
+          "pattern": "^expression\\.[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5
+        },
+        "intensity": {
+          "$ref": "#/$defs/unit"
+        },
+        "blendIn": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendOut": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "glyphSwap": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "overlayEmoji": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      }
+    },
+    "actionCue": {
+      "type": "object",
+      "required": [
+        "kind",
+        "start",
+        "duration"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^interaction\\.(move|relation|action)\\.[a-z0-9-]+$"
+        },
+        "actor": {
+          "$ref": "#/$defs/label"
+        },
+        "actors": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/label"
+          },
+          "uniqueItems": true
+        },
+        "target": {
+          "$ref": "#/$defs/label"
+        },
+        "from": {
+          "$ref": "#/$defs/label"
+        },
+        "to": {
+          "$ref": "#/$defs/point"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5
+        },
+        "intensity": {
+          "$ref": "#/$defs/unit"
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "emits": {
+          "$ref": "#/$defs/eventLabel"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          }
+        }
+      }
+    },
+    "fxCue": {
+      "type": "object",
+      "required": [
+        "fx",
+        "at",
+        "start",
+        "duration"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "fx": {
+          "type": "string",
+          "pattern": "^fx\\.[a-z0-9-]+\\.[a-z0-9-]+$"
+        },
+        "at": {
+          "$ref": "#/$defs/anchorPoint"
+        },
+        "target": {
+          "$ref": "#/$defs/anchorPoint"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5
+        },
+        "intensity": {
+          "$ref": "#/$defs/unit"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        },
+        "direction": {
+          "type": "number"
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        },
+        "layer": {
+          "enum": [
+            "back",
+            "light",
+            "front",
+            "auto"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

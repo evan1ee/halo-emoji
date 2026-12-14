@@ -23,15 +23,20 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
     }
 
     /// The embedded schema 4 validator.
-    package static let v4: RecipeSchemaValidator = {
-        guard let url = Bundle.module.url(forResource: "recipe.schema", withExtension: "json"),
+    package static let v4: RecipeSchemaValidator = loadEmbedded(resource: "recipe.schema")
+
+    /// The embedded schema 5 (Halo Emoji) validator.
+    package static let v5: RecipeSchemaValidator = loadEmbedded(resource: "recipe.v5.schema")
+
+    private static func loadEmbedded(resource: String) -> RecipeSchemaValidator {
+        guard let url = Bundle.module.url(forResource: resource, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let schema = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             // A missing schema refuses every recipe rather than accepting unchecked ones.
             return RecipeSchemaValidator(schema: ["not": [:] as [String: Any]])
         }
         return RecipeSchemaValidator(schema: schema)
-    }()
+    }
 
     /// Every structural problem in `value` (empty when it is valid).
     package func problems(_ value: Any) -> [Problem] {

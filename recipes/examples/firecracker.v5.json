@@ -1,0 +1,84 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "showcase.firecracker",
+  "meta": {
+    "name": "Firecracker",
+    "summary": "A firecracker emoji ignites with sizzling fuse sparks and pops through a rapid crackling chain of bursts and smoke.",
+    "category": "celebration",
+    "tags": ["emoji", "fx", "firecracker", "sparks", "showcase"],
+    "revision": 1,
+    "origin": "human"
+  },
+  "requires": {
+    "registry": 13,
+    "capabilities": [
+      "emoji.character",
+      "expression.angry.frustrated",
+      "fx.impact.sparks",
+      "fx.impact.explosion",
+      "fx.impact.flash",
+      "fx.fire.smoke",
+      "audio.tracks",
+      "audio.sound.fizz",
+      "audio.sound.bang",
+      "audio.sound.crackle",
+      "haptic.pattern",
+      "haptic.impact",
+      "haptic.style.rigid"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "cracker",
+      "role": "lead",
+      "emoji": "🧨",
+      "at": [0.5, 0.54],
+      "scale": 1.2,
+      "zIndex": 2,
+      "start": 0.0,
+      "duration": 1.35,
+      "enter": { "style": "pop", "duration": 0.18 },
+      "exit": { "style": "pop", "duration": 0.12 }
+    }
+  ],
+  "expressions": [
+    {
+      "character": "cracker",
+      "expression": "expression.angry.frustrated",
+      "start": 0.15,
+      "duration": 1.0,
+      "intensity": 0.8
+    }
+  ],
+  "fx": [
+    { "fx": "fx.impact.sparks", "at": { "character": "cracker", "offset": [0.05, -0.07] }, "start": 0.08, "duration": 0.65, "intensity": 0.75, "scale": 0.8, "direction": -1.0 },
+    { "fx": "fx.impact.explosion", "at": [0.46, 0.50], "start": 0.72, "duration": 0.65, "intensity": 0.75, "scale": 0.85, "colors": ["#ffdf59", "#ff3b2f"] },
+    { "fx": "fx.impact.explosion", "at": [0.55, 0.56], "start": 0.94, "duration": 0.65, "intensity": 0.8, "scale": 0.9, "colors": ["#ffdf59", "#ff3b2f"] },
+    { "fx": "fx.impact.flash", "at": [0.5, 0.53], "start": 1.18, "duration": 0.22, "intensity": 0.9 },
+    { "fx": "fx.impact.explosion", "at": [0.5, 0.53], "start": 1.18, "duration": 1.05, "intensity": 1.0, "scale": 1.15, "colors": ["#fff27a", "#ff472b", "#ff9e22"] },
+    { "fx": "fx.impact.sparks", "at": [0.5, 0.53], "start": 1.20, "duration": 0.95, "intensity": 1.0, "scale": 1.1 },
+    { "fx": "fx.fire.smoke", "at": [0.5, 0.50], "start": 1.25, "duration": 1.45, "intensity": 0.75 }
+  ],
+  "audio": {
+    "tracks": [
+      { "role": "buildup", "events": [{ "t": 0.08, "sound": "fizz", "gain": 0.65 }] },
+      { "role": "impact", "events": [
+        { "t": 0.72, "sound": "bang", "gain": 0.75, "pitch": [1.05, 1.12] },
+        { "t": 0.94, "sound": "bang", "gain": 0.8, "pitch": [0.98, 1.06] },
+        { "t": 1.18, "sound": "bang", "gain": 1.0, "pitch": [0.92, 0.98] },
+        { "t": 1.25, "sound": "crackle", "gain": 0.7 }
+      ]}
+    ]
+  },
+  "haptics": {
+    "tracks": [{ "events": [
+      { "t": 0.72, "kind": "pattern", "intensity": 0.75, "every": 0.22, "count": 2 },
+      { "t": 1.18, "kind": "impact", "style": "rigid", "intensity": 1.0 }
+    ]}]
+  }
+}

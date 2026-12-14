@@ -1,0 +1,447 @@
+import Foundation
+
+/// Portable Interaction Library & Deterministic 60 Hz Solver (ADR-0030, Phase 5).
+/// Evaluates multi-character movement, relationships, actions/reactions, and event triggers at composition time,
+/// baking results into immutable `CharacterTrack` keyframes and an `EventTable` so `frame = f(plan, t)` stays pure.
+/// Platform-independent (ADR-0015): imports only `Foundation`.
+package enum InteractionActionKind: String, CaseIterable, Codable, Sendable, Equatable {
+    case moveApproach = "interaction.move.approach"
+    case moveRetreat = "interaction.move.retreat"
+    case moveOrbit = "interaction.move.orbit"
+    case moveJump = "interaction.move.jump"
+    case moveDodge = "interaction.move.dodge"
+    case moveFly = "interaction.move.fly"
+    case relationFaceEachOther = "interaction.relation.face-each-other"
+    case relationAttract = "interaction.relation.attract"
+    case relationRepel = "interaction.relation.repel"
+    case relationGroup = "interaction.relation.group"
+    case actionAttack = "interaction.action.attack"
+    case actionDodge = "interaction.action.dodge"
+    case actionBlock = "interaction.action.block"
+    case actionHit = "interaction.action.hit"
+    case actionRecoil = "interaction.action.recoil"
+    case actionCelebrate = "interaction.action.celebrate"
+    case actionHug = "interaction.action.hug"
+    case actionKiss = "interaction.action.kiss"
+    case actionGive = "interaction.action.give"
+    case actionReceive = "interaction.action.receive"
+}
+
+/// Time reference supporting absolute seconds or event-triggered offsets (`{ "on": eventId, "offset": s }`).
+package enum RecipeTimeRef: Sendable, Equatable {
+    case seconds(Double)
+    case event(id: String, offset: Double = 0)
+
+    package func resolve(events: [String: InteractionEvent]) -> Double? {
+        switch self {
+        case let .seconds(t): return max(0, t)
+        case let .event(id, offset):
+            guard let ev = events[id] else { return nil }
+            return max(0, ev.time + offset)
+        }
+    }
+}
+
+/// A resolved interaction event recorded during composition-time simulation.
+package struct InteractionEvent: Sendable, Equatable {
+    package var id: String
+    package var time: Double
+    package var x: Double
+    package var y: Double
+    package var actors: [String]
+
+    package init(id: String, time: Double, x: Double, y: Double, actors: [String] = []) {
+        self.id = id
+        self.time = time
+        self.x = x
+        self.y = y
+        self.actors = actors
+    }
+}
+
+package struct ActionSpec: Sendable, Equatable {
+    package var id: String?
+    package var kind: String
+    package var actor: String?
+    package var actors: [String]
+    package var target: String?
+    package var from: String?
+    package var to: [Double]?
+    package var start: RecipeTimeRef
+    package var duration: Double
+    package var intensity: Double
+    package var distance: Double?
+    package var emits: String?
+
+    package init(
+        id: String? = nil,
+        kind: String,
+        actor: String? = nil,
+        actors: [String] = [],
+        target: String? = nil,
+        from: String? = nil,
+        to: [Double]? = nil,
+        start: RecipeTimeRef,
+        duration: Double,
+        intensity: Double = 1.0,
+        distance: Double? = nil,
+        emits: String? = nil
+    ) {
+        self.id = id
+        self.kind = kind
+        self.actor = actor
+        self.actors = actors
+        self.target = target
+        self.from = from
+        self.to = to
+        self.start = start
+        self.duration = max(duration, 0.05)
+        self.intensity = min(max(intensity, 0.05), 1.0)
+        self.distance = distance
+        self.emits = emits
+    }
+}
+
+package enum InteractionSolver {
+    /// Fixed deterministic simulation rate (60 Hz).
+    package static let sampleRate: Double = 60.0
+
+    private struct ResolvedAction {
+        let spec: ActionSpec
+        let kind: InteractionActionKind
+        let start: Double
+        let peak: Double
+        let end: Double
+    }
+
+    private struct SimState {
+        var x: Double
+        var y: Double
+        var scaleX: Double
+        var scaleY: Double
+        var rotation: Double
+        var opacity: Double
+        var flipX: Bool
+        var emoji: String
+    }
+
+    /// Deterministically solves all multi-character `actions` at 60 Hz, returning baked `CharacterTrack`s
+    /// and the resolved `EventTable` (with exact contact timestamps and stage-fraction coordinates).
+    package static func solve(
+        tracks: [CharacterTrack],
+        actions: [ActionSpec]
+    ) -> (tracks: [CharacterTrack], events: [String: InteractionEvent]) {
+        guard !tracks.isEmpty, !actions.isEmpty else {
+            return (tracks, [:])
+        }
+
+        // 1. Resolve action timestamps iteratively in DAG order (max depth 8).
+        var events: [String: InteractionEvent] = [:]
+        var resolved: [Int: ResolvedAction] = [:]
+        for _ in 0..<9 {
+            var progressed = false
+            for (idx, spec) in actions.enumerated() where resolved[idx] == nil {
+                guard let kind = InteractionActionKind(rawValue: spec.kind),
+                      let startT = spec.start.resolve(events: events) else { continue }
+                let endT = min(startT + spec.duration, EffectLimits.maximumDuration)
+                let peakT = startT + (endT - startT) * 0.5
+                resolved[idx] = ResolvedAction(spec: spec, kind: kind, start: startT, peak: peakT, end: endT)
+                if let aid = spec.id {
+                    events["\(aid).start"] = InteractionEvent(id: "\(aid).start", time: startT, x: 0.5, y: 0.5)
+                    events["\(aid).peak"] = InteractionEvent(id: "\(aid).peak", time: peakT, x: 0.5, y: 0.5)
+                    events["\(aid).end"] = InteractionEvent(id: "\(aid).end", time: endT, x: 0.5, y: 0.5)
+                }
+                if let emit = spec.emits {
+                    events[emit] = InteractionEvent(id: emit, time: peakT, x: 0.5, y: 0.5)
+                }
+                progressed = true
+            }
+            if !progressed { break }
+        }
+
+        let orderedActions = (0..<actions.count).compactMap { resolved[$0] }
+        let maxEnd = min(
+            EffectLimits.maximumDuration,
+            max(tracks.map(\.end).max() ?? 0, orderedActions.map(\.end).max() ?? 0)
+        )
+        let dt = 1.0 / sampleRate
+        let steps = max(1, Int((maxEnd * sampleRate).rounded(.up)))
+
+        // 2. Sample base tracks and apply kinematic actions at each 60 Hz step.
+        var bakedFrames: [String: [CharacterKeyframe]] = [:]
+        var emittedCoords = Set<String>()
+        for track in tracks { bakedFrames[track.id] = [] }
+
+        for step in 0...steps {
+            let t = min(Double(step) * dt, maxEnd)
+            var state: [String: SimState] = [:]
+            for track in tracks {
+                let sampleT = min(max(t, track.start), track.end)
+                if let p = track.pose(at: sampleT) {
+                    state[track.id] = SimState(
+                        x: p.x, y: p.y, scaleX: p.scaleX, scaleY: p.scaleY,
+                        rotation: p.rotation, opacity: p.opacity, flipX: p.flipX, emoji: p.emoji
+                    )
+                }
+            }
+
+            // Apply active actions in deterministic declaration order.
+            for act in orderedActions {
+                let s = act.spec
+                let span = max(act.end - act.start, 1e-6)
+                let active = t >= act.start && t <= act.end
+                let u = min(max((t - act.start) / span, 0), 1)
+                let intensity = s.intensity
+
+                switch act.kind {
+                case .relationFaceEachOther:
+                    guard active, s.actors.count >= 2,
+                          var a = state[s.actors[0]], var b = state[s.actors[1]] else { continue }
+                    a.flipX = b.x < a.x
+                    b.flipX = a.x < b.x
+                    state[s.actors[0]] = a
+                    state[s.actors[1]] = b
+
+                case .moveApproach, .relationAttract, .actionHug:
+                    guard active else { continue }
+                    let ease = CharacterEase.easeInOut.evaluate(u)
+                    let pull = (s.distance ?? (act.kind == .actionHug ? 0.34 : 0.24)) * intensity
+                    if s.actors.count >= 2, var a = state[s.actors[0]], var b = state[s.actors[1]] {
+                        let mx = (a.x + b.x) * 0.5
+                        let my = (a.y + b.y) * 0.5
+                        let k = act.kind == .actionHug ? sin(u * .pi) * 0.72 : ease * pull
+                        a.x += (mx - a.x) * k
+                        a.y += (my - a.y) * k
+                        b.x += (mx - b.x) * k
+                        b.y += (my - b.y) * k
+                        if act.kind == .actionHug {
+                            let sq = 0.12 * sin(u * .pi) * intensity
+                            a.scaleX *= 1 + sq; a.scaleY *= 1 - sq * 0.5
+                            b.scaleX *= 1 + sq; b.scaleY *= 1 - sq * 0.5
+                        }
+                        state[s.actors[0]] = a
+                        state[s.actors[1]] = b
+                    } else if let aid = s.actor, var a = state[aid] {
+                        let tx = s.target.flatMap { state[$0]?.x } ?? s.to?.first ?? 0.5
+                        let ty = s.target.flatMap { state[$0]?.y } ?? (s.to?.count ?? 0 >= 2 ? s.to![1] : a.y)
+                        a.x += (tx - a.x) * ease * pull
+                        a.y += (ty - a.y) * ease * pull
+                        state[aid] = a
+                    }
+
+                case .moveRetreat, .relationRepel:
+                    guard active else { continue }
+                    let ease = CharacterEase.easeOut.evaluate(u)
+                    let push = (s.distance ?? 0.18) * intensity * ease
+                    if let aid = s.actor, var a = state[aid] {
+                        let fx = s.from.flatMap { state[$0]?.x } ?? 0.5
+                        let dir = a.x >= fx ? 1.0 : -1.0
+                        a.x = min(max(a.x + dir * push, 0.08), 0.92)
+                        state[aid] = a
+                    }
+
+                case .moveOrbit:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let cx = s.target.flatMap { state[$0]?.x } ?? s.to?.first ?? 0.5
+                    let cy = s.target.flatMap { state[$0]?.y } ?? (s.to?.count ?? 0 >= 2 ? s.to![1] : 0.5)
+                    let r = s.distance ?? 0.16
+                    let angle = u * .pi * 2 * intensity
+                    a.x = cx + cos(angle) * r
+                    a.y = cy + sin(angle) * r * 0.65
+                    state[aid] = a
+
+                case .moveJump, .actionCelebrate:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let hops = act.kind == .actionCelebrate ? 2.0 : 1.0
+                    let hop = abs(sin(u * .pi * hops))
+                    a.y -= hop * (s.distance ?? 0.10) * intensity
+                    a.scaleX *= 1 - (hop - 0.5) * 0.18 * intensity
+                    a.scaleY *= 1 + (hop - 0.5) * 0.22 * intensity
+                    if act.kind == .actionCelebrate {
+                        a.rotation += sin(u * .pi * 4) * 0.18 * intensity
+                    }
+                    state[aid] = a
+
+                case .moveFly:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let tx = s.target.flatMap { state[$0]?.x } ?? s.to?.first ?? 0.5
+                    let ty = s.target.flatMap { state[$0]?.y } ?? (s.to?.count ?? 0 >= 2 ? s.to![1] : a.y)
+                    let ease = CharacterEase.easeInOut.evaluate(u)
+                    a.x += (tx - a.x) * ease
+                    a.y += (ty - a.y) * ease - sin(u * .pi) * 0.12 * intensity
+                    state[aid] = a
+
+                case .relationGroup:
+                    guard active, s.actors.count >= 2 else { continue }
+                    let activeStates = s.actors.compactMap { state[$0] }
+                    guard !activeStates.isEmpty else { continue }
+                    let cx = activeStates.map(\.x).reduce(0, +) / Double(activeStates.count)
+                    let cy = activeStates.map(\.y).reduce(0, +) / Double(activeStates.count)
+                    let k = CharacterEase.easeInOut.evaluate(u) * 0.4 * intensity
+                    for cid in s.actors {
+                        if var c = state[cid] {
+                            c.x += (cx - c.x) * k
+                            c.y += (cy - c.y) * k
+                            state[cid] = c
+                        }
+                    }
+
+                case .actionAttack:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let tx = s.target.flatMap { state[$0]?.x } ?? 0.5
+                    let ty = s.target.flatMap { state[$0]?.y } ?? a.y
+                    let dir = tx >= a.x ? 1.0 : -1.0
+                    let reach = (s.distance ?? abs(tx - a.x) * 0.72) * intensity
+                    if u < 0.28 {
+                        // Windup pull-back.
+                        let w = CharacterEase.easeIn.evaluate(u / 0.28)
+                        a.x -= dir * 0.06 * w * intensity
+                        a.rotation -= dir * 0.18 * w * intensity
+                        a.scaleX *= 1 + 0.10 * w * intensity
+                        a.scaleY *= 1 - 0.08 * w * intensity
+                    } else if u < 0.55 {
+                        // Fast strike lunge.
+                        let w = CharacterEase.easeOut.evaluate((u - 0.28) / 0.27)
+                        a.x += dir * (-0.06 + (reach + 0.06) * w)
+                        a.y += (ty - a.y) * 0.25 * w
+                        a.rotation += dir * 0.26 * w * intensity
+                        a.scaleX *= 1 + 0.18 * w * intensity
+                        a.scaleY *= 1 - 0.12 * w * intensity
+                    } else {
+                        // Return to stance.
+                        let w = CharacterEase.easeInOut.evaluate((u - 0.55) / 0.45)
+                        a.x += dir * reach * (1 - w)
+                        a.rotation += dir * 0.26 * (1 - w) * intensity
+                    }
+                    state[aid] = a
+
+                case .actionDodge, .moveDodge:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let fx = s.from.flatMap { state[$0]?.x } ?? 0.5
+                    let dir = a.x >= fx ? 1.0 : -1.0
+                    let arc = sin(u * .pi)
+                    a.x = min(max(a.x + dir * (s.distance ?? 0.08) * arc * intensity, 0.08), 0.92)
+                    a.y += 0.065 * arc * intensity
+                    a.rotation += dir * 0.22 * arc * intensity
+                    a.scaleX *= 1 + 0.16 * arc * intensity
+                    a.scaleY *= 1 - 0.18 * arc * intensity
+                    state[aid] = a
+
+                case .actionBlock:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let hold = sin(u * .pi)
+                    a.scaleX *= 1 + 0.12 * hold * intensity
+                    a.scaleY *= 1 - 0.10 * hold * intensity
+                    state[aid] = a
+
+                case .actionHit:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let decay = exp(-u * 4.0)
+                    a.scaleX *= 1 - 0.18 * decay * intensity
+                    a.scaleY *= 1 + 0.18 * decay * intensity
+                    a.rotation -= 0.24 * decay * intensity
+                    state[aid] = a
+
+                case .actionRecoil:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let fx = s.from.flatMap { state[$0]?.x } ?? 0.5
+                    let dir = a.x >= fx ? 1.0 : -1.0
+                    let impulse = sin(min(u * 2.2, 1.0) * .pi * 0.5) * exp(-u * 1.8)
+                    let knock = (s.distance ?? 0.16) * intensity * impulse
+                    a.x = min(max(a.x + dir * knock, 0.08), 0.92)
+                    a.y -= 0.03 * impulse * intensity
+                    a.rotation += dir * 0.34 * impulse * intensity
+                    a.scaleX *= 1 - 0.14 * impulse * intensity
+                    a.scaleY *= 1 + 0.14 * impulse * intensity
+                    state[aid] = a
+
+                case .actionKiss:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let tx = s.target.flatMap { state[$0]?.x } ?? 0.5
+                    let dir = tx >= a.x ? 1.0 : -1.0
+                    let lean = sin(u * .pi)
+                    a.x += dir * 0.07 * lean * intensity
+                    a.rotation += dir * 0.14 * lean * intensity
+                    state[aid] = a
+
+                case .actionGive:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let tx = s.target.flatMap { state[$0]?.x } ?? 0.5
+                    let ty = s.target.flatMap { state[$0]?.y } ?? a.y
+                    let ease = CharacterEase.easeInOut.evaluate(u)
+                    let reach = s.distance ?? 0.65
+                    a.x += (tx - a.x) * ease * reach
+                    a.y += (ty - a.y) * ease * reach - sin(u * .pi) * 0.06
+                    state[aid] = a
+
+                case .actionReceive:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let hop = sin(u * .pi)
+                    a.y -= 0.04 * hop * intensity
+                    a.scaleX *= 1 + 0.12 * hop * intensity
+                    a.scaleY *= 1 + 0.12 * hop * intensity
+                    state[aid] = a
+                }
+
+                // Stamp exact event coordinates when passing start / peak / end.
+                func recordPosition(_ key: String, at targetT: Double) {
+                    guard !emittedCoords.contains(key), abs(t - targetT) <= dt * 0.6 else { return }
+                    emittedCoords.insert(key)
+                    let actors = [s.actor, s.target].compactMap { $0 } + s.actors
+                    let pts = actors.compactMap { state[$0] }
+                    let ex = pts.isEmpty ? 0.5 : pts.map(\.x).reduce(0, +) / Double(pts.count)
+                    let ey = pts.isEmpty ? 0.5 : pts.map(\.y).reduce(0, +) / Double(pts.count)
+                    events[key] = InteractionEvent(id: key, time: targetT, x: ex, y: ey, actors: actors)
+                }
+                if let aid = s.id {
+                    recordPosition("\(aid).start", at: act.start)
+                    recordPosition("\(aid).peak", at: act.peak)
+                    recordPosition("\(aid).end", at: act.end)
+                }
+                if let emit = s.emits {
+                    recordPosition(emit, at: act.peak)
+                }
+            }
+
+            // Record keyframes every 2 steps (30 fps linear interpolation is visually smooth and compact).
+            if step % 2 == 0 || step == steps {
+                for track in tracks {
+                    guard t >= track.start - dt, t <= track.end + dt, let st = state[track.id] else { continue }
+                    bakedFrames[track.id]?.append(CharacterKeyframe(
+                        time: min(max(t, track.start), track.end),
+                        x: st.x,
+                        y: st.y,
+                        scaleX: st.scaleX,
+                        scaleY: st.scaleY,
+                        rotation: st.rotation,
+                        opacity: st.opacity,
+                        flipX: st.flipX,
+                        emoji: st.emoji,
+                        ease: .linear
+                    ))
+                }
+            }
+        }
+
+        let updatedTracks = tracks.map { track -> CharacterTrack in
+            guard let frames = bakedFrames[track.id], !frames.isEmpty else { return track }
+            return CharacterTrack(
+                id: track.id,
+                role: track.role,
+                zIndex: track.zIndex,
+                anchorX: track.anchorX,
+                anchorY: track.anchorY,
+                start: track.start,
+                end: track.end,
+                enterStyle: track.enterStyle,
+                enterDuration: track.enterDuration,
+                exitStyle: track.exitStyle,
+                exitDuration: track.exitDuration,
+                keyframes: frames,
+                expressions: track.expressions
+            )
+        }
+
+        return (updatedTracks, events)
+    }
+}

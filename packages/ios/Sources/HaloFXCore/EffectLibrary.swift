@@ -47,4 +47,13 @@ public struct EffectLibrary: Sendable {
         index[id] = definitions.count
         definitions.append(.recipe(recipe, as: id))
     }
+
+    /// Adds a validated `EffectDefinition` (schema 1–5) under `id` (its own id when nil).
+    package mutating func register(_ definition: EffectDefinition, as id: String? = nil) throws(RegistrationError) {
+        let targetId = id ?? definition.id
+        if contains(targetId) { throw RegistrationError(id: targetId, problems: ["id \(targetId) is already in this library"]) }
+        let stored = targetId == definition.id ? definition : EffectDefinition(id: targetId, recipe: definition.recipe, compose: definition.compose)
+        index[targetId] = definitions.count
+        definitions.append(stored)
+    }
 }

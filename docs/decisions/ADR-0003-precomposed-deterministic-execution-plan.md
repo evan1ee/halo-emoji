@@ -25,7 +25,7 @@ Halo FX keeps this model and names it the **Execution Plan**:
 
 - Effects are bounded in time (5 s today) and size (budgets), because the plan is held in memory.
 - Long or endless effects (ambient loops) need a windowed plan. That is a deliberate future extension
-  ([RUNTIME_LIFECYCLE](../architecture/RUNTIME_LIFECYCLE.md#extension-points)).
+  (`RUNTIME_LIFECYCLE`).
 - Live GPU simulation (tier 2) is the one controlled exception. It is stateful per frame and only deterministic per
   platform.
 

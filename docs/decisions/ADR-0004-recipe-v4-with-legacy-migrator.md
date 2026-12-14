@@ -12,7 +12,7 @@ can be discovered, validated by a standard schema, and diffed.
 
 ## Decision
 
-1. Define **schema 4** ([RECIPE_SPECIFICATION](../recipes/RECIPE_SPECIFICATION.md), `spec/recipe/v4/recipe.schema.json`).
+1. Define **schema 4** (`RECIPE_SPECIFICATION`, `spec/recipe/v4/recipe.schema.json`).
    It is namespaced (`meta`, `stage`, `timeline`, `visual`, `audio`, `haptics`, `interaction`, `variation`, `quality`,
    `requires`), uses explicit emitter, velocity, motion and modifier objects, and names shape variants.
 2. Keep the vocabulary, the units and the **draw-order contract** unchanged, so a schema 4 recipe compiles with the

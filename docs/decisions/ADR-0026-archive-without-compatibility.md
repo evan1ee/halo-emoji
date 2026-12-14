@@ -18,7 +18,7 @@ the product.
 1. **Migrate all 183 effects for evaluation.** M1 still moves every effect, unchanged, with its plan pinned by the
    golden plans, so the audit and the redesigns start from what Halo shipped.
 2. **The release contains about 30 exceptional effects.** Low-quality, redundant and outdated effects are excluded
-   ([EFFECT_QUALITY_AUDIT](../audit/EFFECT_QUALITY_AUDIT.md), [EFFECT_ACCEPTANCE](../quality/EFFECT_ACCEPTANCE.md)).
+   ([EFFECT_QUALITY_AUDIT](../audit/EFFECT_QUALITY_AUDIT.md), `EFFECT_ACCEPTANCE`).
 3. **Archived effects have no guarantee.** Once the release library is split (R1), an archived effect is not built into
    any product, is not ported, is not tested, and its plan may change or its code may be removed. Its source stays in
    this repository's history (and in an `archive/` folder while it is useful as a redesign reference).

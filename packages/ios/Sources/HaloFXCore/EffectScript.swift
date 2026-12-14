@@ -154,6 +154,8 @@ package struct EffectScript: Sendable {
     package var haptics: [Haptic] = []
     package var lights: [LightCone] = []
     package var glyphs: [String] = []
+    /// Precomposed Halo Emoji character tracks (ADR-0030, Phase 2), sorted by `zIndex`.
+    package var characters: [CharacterTrack] = []
     /// A dark veil behind the show (a night sky, so light shows up in Light Mode too): its strongest opacity, 0 for none.
     package var backdrop: Double = 0
     package var backdropColor = EffectColor(red: 0.02, green: 0.03, blue: 0.1)
@@ -247,7 +249,8 @@ package struct EffectScript: Sendable {
             }
         }
         let textEnds = textParticles.map { $0.delay + $0.life }
-        let ends = (back + light + front).map { $0.delay + $0.life } + textEnds + flashes.map { $0.time + $0.life }
+        let characterEnds = characters.map(\.end)
+        let ends = (back + light + front).map { $0.delay + $0.life } + textEnds + characterEnds + flashes.map { $0.time + $0.life }
             + shakes.map { $0.time + $0.life } + vignettes.map { $0.time + $0.life }
             + cues.map { $0.time + 0.6 } + haptics.map { $0.time + $0.duration }
         let passEnds = passes.map { min($0.end, EffectLimits.maximumDuration) }

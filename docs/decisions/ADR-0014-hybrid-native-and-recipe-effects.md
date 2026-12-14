@@ -32,7 +32,7 @@ Halo FX is **hybrid**:
 
 - No visible change for Halo users from the hybrid model itself.
 - Cross-platform parity for native presets still relies on the hand ports on the web; drift is checked by plan
-  hashes where both platforms have the preset (level 2, [CROSS_PLATFORM_VALIDATION](../quality/CROSS_PLATFORM_VALIDATION.md)).
+  hashes where both platforms have the preset (level 2, `CROSS_PLATFORM_VALIDATION`).
 - The AI and the Studio work only with recipes; native presets are playable and can be composed by reference only as a
   fallback.
 

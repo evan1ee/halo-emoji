@@ -1075,6 +1075,316 @@
    "evidence": [
     "web/src/features/effects/effectRenderer.ts"
    ]
+  },
+  "emoji.character": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.keyframes": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.glyph-swap": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.overlay": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.happy.joy": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.happy.excited": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.happy.laughing": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.angry.angry": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.angry.furious": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.angry.frustrated": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.sad.sad": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.sad.crying": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.sad.disappointed": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.surprise.surprised": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.surprise.shocked": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.surprise.amazed": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.fear.scared": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.fear.nervous": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.love.loving": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.love.shy": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.love.affectionate": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.confusion.confused": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.confusion.dizzy": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.confidence.proud": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.confidence.cool": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.confidence.determined": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.pain.hurt": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.pain.stunned": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.mischief.playful": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "expression.mischief.teasing": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.impact.explosion": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.impact.shockwave": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.impact.sparks": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.impact.flash": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.impact.debris": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.fire.flames": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.fire.smoke": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.celebration.confetti": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.energy.lightning": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.light.glow": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.motion.trail": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "fx.magic.sparkles": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.move.approach": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.move.retreat": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.move.orbit": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.move.jump": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.move.dodge": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.move.fly": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.relation.face-each-other": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.relation.attract": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.relation.repel": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.relation.group": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.attack": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.dodge": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.block": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.hit": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.recoil": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.celebrate": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.hug": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.kiss": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.give": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.action.receive": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
   }
  }
 }

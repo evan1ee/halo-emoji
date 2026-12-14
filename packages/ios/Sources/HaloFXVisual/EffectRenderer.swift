@@ -92,6 +92,7 @@ package enum EffectRenderer {
     private static func drawAbove(_ script: EffectScript, at time: TimeInterval, scene: inout GraphicsContext, size: CGSize,
                                   screen: Path, env: FrameEnv, density: Double,
                                   organic: (EffectScript.Particle, Int) -> EffectScript.Particle) {
+        drawCharacters(script, at: time, in: scene, size: size)
         let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
         for (index, particle) in script.front.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
             drawFront(organic(particle, 20_000 + index), glyphs: glyphs, at: time, in: scene, env: env)

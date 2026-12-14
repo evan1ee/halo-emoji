@@ -5,7 +5,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { ROOT, checkShareable, loadSpec, readJSON, validateRecipe, validateRecipeText } from '../src/load.mjs';
 import { checkCatalogue } from '../src/catalogue.mjs';
-import { PORTABLE, checkPortableSource } from '../src/portability.mjs';
+import { PORTABLE, checkDeterministicSwift, checkMcpServerSource, checkPortableSource, checkSwiftTargetBoundaries } from '../src/portability.mjs';
+import { checkRegistrySwiftSync } from '../src/registry-sync.mjs';
 import { evaluateMetalGate } from '../src/metal-gate.mjs';
 import { checkWebCoreSource } from '../src/web-core.mjs';
 import { evaluateFrameMetrics } from '../src/visual-gates.mjs';
@@ -134,7 +135,8 @@ else {
   else ok(`emblems: ${variants.length} variants agree across registry, geometry and recipes`);
 }
 
-// 8. The portable Swift modules import no platform framework (ADR-0015; the Linux CI job builds and tests them).
+// 8. Portable Swift modules import no platform framework (ADR-0015), use only deterministic APIs (AGENTS.md #3),
+//    and all Swift targets obey engine isolation & no-AR/RealityKit boundaries (ADR-0007, ADR-0030).
 {
   const problems = [];
   let files = 0;
@@ -142,11 +144,46 @@ else {
     const dir = join(ROOT, 'packages/ios/Sources', module);
     for (const file of walk(dir).filter((f) => f.endsWith('.swift'))) {
       files++;
-      for (const p of checkPortableSource(module, readFileSync(file, 'utf8'))) problems.push(`${relative(ROOT, file)} ${p}`);
+      const text = readFileSync(file, 'utf8');
+      for (const p of checkPortableSource(module, text)) problems.push(`${relative(ROOT, file)} ${p}`);
+      for (const p of checkDeterministicSwift(text)) problems.push(`${relative(ROOT, file)} ${p}`);
     }
   }
-  if (problems.length) fail(`portable core (ADR-0015)\n${problems.map((p) => `       ${p}`).join('\n')}`);
-  else ok(`portable core: ${files} sources in ${Object.keys(PORTABLE).join(', ')} import no platform framework`);
+  const synthPath = join(ROOT, 'packages/ios/Sources/HaloFXAudio/EffectSynth.swift');
+  if (existsSync(synthPath)) {
+    files++;
+    const synthText = readFileSync(synthPath, 'utf8');
+    for (const p of checkPortableSource('HaloFXLibrary', synthText)) problems.push(`${relative(ROOT, synthPath)} ${p}`);
+    for (const p of checkDeterministicSwift(synthText)) problems.push(`${relative(ROOT, synthPath)} ${p}`);
+  }
+  const iosSourcesDir = join(ROOT, 'packages/ios/Sources');
+  for (const target of readdirSync(iosSourcesDir)) {
+    const tDir = join(iosSourcesDir, target);
+    if (!statSync(tDir).isDirectory()) continue;
+    for (const file of walk(tDir).filter((f) => f.endsWith('.swift'))) {
+      for (const p of checkSwiftTargetBoundaries(target, readFileSync(file, 'utf8'))) {
+        problems.push(`${relative(ROOT, file)} ${p}`);
+      }
+    }
+  }
+  if (problems.length) fail(`portable & deterministic core / module boundaries\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok(`portable & deterministic core: ${files} portable sources + all Swift target boundaries verified`);
+}
+
+// 8b. Registry <-> Swift vocabulary & revision parity (AGENTS.md #1, #8).
+{
+  const problems = checkRegistrySwiftSync(ROOT, spec.registry);
+  if (problems.length) fail(`registry-swift sync\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok('registry-swift sync: registryRevision and Schema 5 enums match spec/capabilities/registry.json');
+}
+
+// 8c. MCP server offline isolation (ADR-0029: zero network/model calls).
+{
+  const mcpDir = join(ROOT, 'tools/mcp-server/src');
+  const mcpFiles = existsSync(mcpDir) ? walk(mcpDir).filter((f) => f.endsWith('.mjs')) : [];
+  const problems = mcpFiles.flatMap((file) => checkMcpServerSource(readFileSync(file, 'utf8')).map((p) => `${relative(ROOT, file)} ${p}`));
+  if (problems.length) fail(`mcp-server isolation (ADR-0029)\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok(`mcp-server isolation: ${mcpFiles.length} source(s) make no network calls`);
 }
 
 // 9. Schema 4 in the runtime: the iOS core embeds the schema unchanged, and every shipped legacy recipe the Swift migrator
@@ -156,6 +193,14 @@ else {
   const embedded = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXCore/Resources/recipe.schema.json'), 'utf8');
   if (spec4 !== embedded) fail('packages/ios/Sources/HaloFXCore/Resources/recipe.schema.json differs from spec/recipe/v4/recipe.schema.json: copy it');
   else ok('embedded recipe schema matches spec/recipe/v4');
+  const spec5 = readFileSync(join(ROOT, 'spec/recipe/v5/recipe.schema.json'), 'utf8');
+  const embedded5 = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXCore/Resources/recipe.v5.schema.json'), 'utf8');
+  if (spec5 !== embedded5) fail('packages/ios/Sources/HaloFXCore/Resources/recipe.v5.schema.json differs from spec/recipe/v5/recipe.schema.json: copy it');
+  else ok('embedded recipe schema v5 matches spec/recipe/v5');
+  const pkgSwift = readFileSync(join(ROOT, 'Package.swift'), 'utf8');
+  if (!pkgSwift.includes('Resources/recipe.schema.json') || !pkgSwift.includes('Resources/recipe.v5.schema.json')) {
+    fail('Package.swift must bundle both Resources/recipe.schema.json and Resources/recipe.v5.schema.json');
+  } else ok('Package.swift bundles v4 and v5 recipe schemas');
   const golden = readJSON('spec/conformance/migration_v4.json');
   // Authoring defects already in shipped legacy recipes, which migration carries over faithfully. Fixing them would change
   // a release effect's plan (AGENTS.md rule 11), so they are pinned here exactly: a new finding fails, and so does a

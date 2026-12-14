@@ -27,7 +27,7 @@ Signatures make attribution shown by honest clients tamper-evident.
 - The schema already defines `signature` and lineage `signature` fields, and the manifest builders exist, so the format
   is stable before signing ships.
 - Verification depends on the directory; offline clients use a cache and show unknown keys as unverified.
-- Details: [RECIPE_INTEGRITY](../security/RECIPE_INTEGRITY.md#signatures-design-accepted-implementation-m5-or-later).
+- Details: `RECIPE_INTEGRITY`.
 
 ## Alternatives considered
 

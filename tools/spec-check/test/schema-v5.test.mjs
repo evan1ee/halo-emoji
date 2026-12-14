@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { loadSpec, readJSON, validateRecipe } from '../src/load.mjs';
+import { isSingleNativeEmoji } from '../src/semantic.mjs';
+
+const spec = loadSpec();
+const clone = (v) => structuredClone(v);
+
+test('schema v5: emoji-hello example validates cleanly', () => {
+  const recipe = readJSON('recipes/examples/emoji-hello.v5.json');
+  const res = validateRecipe(recipe, spec);
+  assert.equal(res.ok, true, JSON.stringify(res.problems));
+  assert.ok(res.capabilities.includes('emoji.character'));
+  assert.ok(res.capabilities.includes('emoji.keyframes'));
+  assert.ok(res.capabilities.includes('emoji.glyph-swap'));
+  assert.equal(res.playable.ios, true);
+  assert.equal(res.playable.web, false);
+});
+
+test('isSingleNativeEmoji handles ZWJ, VS16, flags, keycaps and rejects plain text or multiples', () => {
+  for (const ok of ['😀', '😡', '❤️', '👨‍👩‍👧', '🇯🇵', '1️⃣', '🥊', '🧧']) {
+    assert.equal(isSingleNativeEmoji(ok), true, `expected ${ok} to be valid`);
+  }
+  for (const bad of ['', 'hello', 'A', '😀😡', '123', '!?']) {
+    assert.equal(isSingleNativeEmoji(bad), false, `expected ${bad} to be rejected`);
+  }
+});
+
+test('S18: duplicate character id and non-emoji character are rejected', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.characters[1].id = 'hero';
+  recipe.characters[0].emoji = 'not-emoji';
+  const res = validateRecipe(recipe, spec);
+  assert.equal(res.ok, false);
+  assert.ok(res.problems.some((p) => p.rule === 'S18' && p.path === '/characters/1/id'));
+  assert.ok(res.problems.some((p) => p.rule === 'S18' && p.path === '/characters/0/emoji'));
+});
+
+test('S18: deprecated shape.emblem.* is forbidden in schema 5 recipes (ADR-0030)', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.visual = {
+    layers: [{
+      shape: 'emblem.bomb',
+      layer: 'front',
+      count: 1,
+      colors: ['#ff0000'],
+      emitter: { type: 'point', at: [0.5, 0.5] },
+      timing: { delay: 0, life: 1.0 },
+      size: 64,
+    }],
+  };
+  const res = validateRecipe(recipe, spec);
+  assert.equal(res.ok, false);
+  assert.ok(res.problems.some((p) => p.rule === 'S18' && p.message.includes('shape.emblem')));
+});
+
+test('S20: unknown event reference and cyclic action event dependencies are rejected', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.capabilities.push('interaction.action.attack', 'interaction.action.dodge');
+  recipe.actions = [
+    { id: 'a1', kind: 'interaction.action.attack', actor: 'hero', target: 'partner', start: { on: 'a2.end' }, duration: 0.4 },
+    { id: 'a2', kind: 'interaction.action.dodge', actor: 'partner', from: 'hero', start: { on: 'a1.peak' }, duration: 0.3 },
+  ];
+  const res = validateRecipe(recipe, spec);
+  assert.equal(res.ok, false);
+  assert.ok(res.problems.some((p) => p.rule === 'S20' && p.message.includes('cyclic')));
+});
+
+test('Phase 3 showcase recipes (angry-reaction & laughing-reaction) validate cleanly', () => {
+  for (const file of ['recipes/examples/angry-reaction.v5.json', 'recipes/examples/laughing-reaction.v5.json']) {
+    const recipe = readJSON(file);
+    const res = validateRecipe(recipe, spec);
+    assert.equal(res.ok, true, `${file}: ${JSON.stringify(res.problems)}`);
+    assert.equal(res.playable.ios, true);
+  }
+});
+
+test('S19: unknown expression capability and unknown character target are rejected', () => {
+  const recipe = clone(readJSON('recipes/examples/angry-reaction.v5.json'));
+  recipe.expressions[0].character = 'ghost';
+  recipe.expressions[0].expression = 'expression.angry.nonexistent';
+  const res = validateRecipe(recipe, spec);
+  assert.equal(res.ok, false);
+  assert.ok(res.problems.some((p) => p.rule === 'S19' && p.path === '/expressions/0/character'));
+  assert.ok(res.problems.some((p) => p.rule === 'S1' && p.path === '/expressions/0/expression'));
+});
+
+test('Phase 4 FX showcase recipes (bomb, celebration, firecracker, red-envelope, electric-power) validate cleanly', () => {
+  const files = [
+    'recipes/examples/bomb-explosion.v5.json',
+    'recipes/examples/celebration.v5.json',
+    'recipes/examples/firecracker.v5.json',
+    'recipes/examples/red-envelope-rain.v5.json',
+    'recipes/examples/electric-power.v5.json',
+  ];
+  for (const file of files) {
+    const recipe = readJSON(file);
+    const res = validateRecipe(recipe, spec);
+    assert.equal(res.ok, true, `${file}: ${JSON.stringify(res.problems)}`);
+    assert.equal(res.playable.ios, true);
+  }
+});
+
+test('S19: unknown FX preset and unknown character anchor are rejected', () => {
+  const recipe = clone(readJSON('recipes/examples/bomb-explosion.v5.json'));
+  recipe.fx[0].fx = 'fx.impact.nonexistent';
+  recipe.fx[0].at = { character: 'ghost' };
+  const res = validateRecipe(recipe, spec);
+  assert.equal(res.ok, false);
+  assert.ok(res.problems.some((p) => p.rule === 'S1' && p.path === '/fx/0/fx'));
+  assert.ok(res.problems.some((p) => p.rule === 'S19' && p.path === '/fx/0/at'));
+});
+
+test('Phase 5 interaction showcase recipes (emoji-fight, love, rose-presentation) validate cleanly', () => {
+  const files = [
+    'recipes/examples/emoji-fight.v5.json',
+    'recipes/examples/love.v5.json',
+    'recipes/examples/rose-presentation.v5.json',
+  ];
+  for (const file of files) {
+    const recipe = readJSON(file);
+    const res = validateRecipe(recipe, spec);
+    assert.equal(res.ok, true, `${file}: ${JSON.stringify(res.problems)}`);
+    assert.equal(res.playable.ios, true);
+  }
+});

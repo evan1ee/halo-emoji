@@ -24,7 +24,7 @@ WASM, would add a toolchain and a binary boundary to both platforms.
 ## Consequences
 
 - The execution plan (compiler output) is the cross-platform equality point, not the frame buffer
-  ([CROSS_PLATFORM_VALIDATION](../quality/CROSS_PLATFORM_VALIDATION.md)).
+  (`CROSS_PLATFORM_VALIDATION`).
 - Each platform implements the compiler. It is small: the interpreter is about 770 lines of Swift today. The spec and
   the vectors keep the implementations honest.
 - A platform may report a capability as `planned`, and recipes that need it fall back there ([ADR-0004](ADR-0004-recipe-v4-with-legacy-migrator.md)).

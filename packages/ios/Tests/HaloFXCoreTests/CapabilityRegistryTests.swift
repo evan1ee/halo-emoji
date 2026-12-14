@@ -53,13 +53,13 @@ struct CapabilityRegistryTests {
         let body: [String: Any] = [
             "$schema": "./capabilities.schema.json",
             "format": "halo-fx.capabilities",
-            "recipeSchema": 4,
+            "recipeSchema": 5,
             "status": "Generated (ADR-0005): the iOS side from the runtime's capability export "
                 + "(packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json "
                 + "until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. "
                 + "Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift).",
             "platformStatus": [
-                "recipe": "playable from a schema 4 recipe",
+                "recipe": "playable from a schema 4 or 5 recipe",
                 "engine": "implemented in the engine; not yet addressable from a recipe on this platform",
                 "degraded": "plays with reduced fidelity",
                 "planned": "designed, not implemented",

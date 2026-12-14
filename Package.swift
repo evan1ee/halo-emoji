@@ -19,8 +19,8 @@ let tests = "packages/ios/Tests"
 /// Plan and arithmetic: recipes, validation, compiler, execution plan, presets, sound synthesis (`EffectSynth`; the
 /// playback engine beside it is iOS only). Builds anywhere Swift and Foundation do.
 let portableTargets: [Target] = [
-    // `Resources/recipe.schema.json` is the embedded copy of spec/recipe/v4/recipe.schema.json (`npm run check` keeps them equal).
-    .target(name: "HaloFXCore", path: "\(sources)/HaloFXCore", resources: [.copy("Resources/recipe.schema.json")]),
+    // `Resources/recipe.schema.json` and `Resources/recipe.v5.schema.json` are embedded copies of spec/recipe/v4 & v5 (`npm run check` keeps them equal).
+    .target(name: "HaloFXCore", path: "\(sources)/HaloFXCore", resources: [.copy("Resources/recipe.schema.json"), .copy("Resources/recipe.v5.schema.json")]),
     .target(
         name: "HaloFXLibrary",
         dependencies: ["HaloFXCore"],

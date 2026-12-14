@@ -1,0 +1,401 @@
+import Foundation
+
+/// Schema 5 Halo Emoji recipe compiler (ADR-0030, Phases 2–5).
+/// Compiles `characters`, `actions` (60 Hz `InteractionSolver`), `expressions`, `fx`, and event-synced
+/// `audio`/`haptics` directly into `EffectScript` without passing through legacy v1–v3 lowering.
+package struct EffectRecipeV5: Sendable {
+    package struct Transition: Codable, Sendable, Equatable {
+        package var style: CharacterTransitionStyle?
+        package var duration: Double?
+    }
+
+    package struct Keyframe: Codable, Sendable, Equatable {
+        package var t: Double
+        package var at: [Double]?
+        package var scale: Double?
+        package var scaleX: Double?
+        package var scaleY: Double?
+        package var rotation: Double?
+        package var opacity: Double?
+        package var flipX: Bool?
+        package var emoji: String?
+        package var ease: CharacterEase?
+    }
+
+    package struct CharacterSpec: Codable, Sendable, Equatable {
+        package var id: String
+        package var role: String?
+        package var emoji: String
+        package var at: [Double]
+        package var scale: Double?
+        package var rotation: Double?
+        package var opacity: Double?
+        package var zIndex: Int?
+        package var facing: CharacterFacing?
+        package var anchor: [Double]?
+        package var start: Double?
+        package var duration: Double?
+        package var enter: Transition?
+        package var exit: Transition?
+        package var keyframes: [Keyframe]?
+    }
+
+    package struct ExpressionSpec: Sendable, Equatable {
+        package var id: String?
+        package var character: String
+        package var expression: String
+        package var start: RecipeTimeRef
+        package var duration: Double
+        package var intensity: Double?
+        package var blendIn: Double?
+        package var blendOut: Double?
+        package var glyphSwap: String?
+        package var overlayEmoji: String?
+
+        package init(
+            id: String? = nil,
+            character: String,
+            expression: String,
+            start: Double,
+            duration: Double,
+            intensity: Double? = nil,
+            blendIn: Double? = nil,
+            blendOut: Double? = nil,
+            glyphSwap: String? = nil,
+            overlayEmoji: String? = nil
+        ) {
+            self.init(id: id, character: character, expression: expression, start: .seconds(start), duration: duration,
+                      intensity: intensity, blendIn: blendIn, blendOut: blendOut, glyphSwap: glyphSwap, overlayEmoji: overlayEmoji)
+        }
+
+        package init(
+            id: String? = nil,
+            character: String,
+            expression: String,
+            start: RecipeTimeRef,
+            duration: Double,
+            intensity: Double? = nil,
+            blendIn: Double? = nil,
+            blendOut: Double? = nil,
+            glyphSwap: String? = nil,
+            overlayEmoji: String? = nil
+        ) {
+            self.id = id
+            self.character = character
+            self.expression = expression
+            self.start = start
+            self.duration = duration
+            self.intensity = intensity
+            self.blendIn = blendIn
+            self.blendOut = blendOut
+            self.glyphSwap = glyphSwap
+            self.overlayEmoji = overlayEmoji
+        }
+    }
+
+    package struct FXSpec: Sendable, Equatable {
+        package var id: String?
+        package var fx: String
+        package var at: FXAnchor
+        package var target: FXAnchor?
+        package var start: RecipeTimeRef
+        package var duration: Double
+        package var intensity: Double?
+        package var scale: Double?
+        package var direction: Double?
+        package var colors: [EffectColor]
+
+        package init(
+            id: String? = nil,
+            fx: String,
+            at: FXAnchor,
+            target: FXAnchor? = nil,
+            start: Double,
+            duration: Double,
+            intensity: Double? = nil,
+            scale: Double? = nil,
+            direction: Double? = nil,
+            colors: [EffectColor] = []
+        ) {
+            self.init(id: id, fx: fx, at: at, target: target, start: .seconds(start), duration: duration,
+                      intensity: intensity, scale: scale, direction: direction, colors: colors)
+        }
+
+        package init(
+            id: String? = nil,
+            fx: String,
+            at: FXAnchor,
+            target: FXAnchor? = nil,
+            start: RecipeTimeRef,
+            duration: Double,
+            intensity: Double? = nil,
+            scale: Double? = nil,
+            direction: Double? = nil,
+            colors: [EffectColor] = []
+        ) {
+            self.id = id
+            self.fx = fx
+            self.at = at
+            self.target = target
+            self.start = start
+            self.duration = duration
+            self.intensity = intensity
+            self.scale = scale
+            self.direction = direction
+            self.colors = colors
+        }
+    }
+
+    package struct AudioCueSpec: Sendable, Equatable {
+        package var t: RecipeTimeRef
+        package var kind: EffectScript.Cue.Kind
+        package var intensity: Double
+        package var x: Double?
+        package var pitch: Double
+
+        package init(t: RecipeTimeRef, kind: EffectScript.Cue.Kind, intensity: Double = 0.8, x: Double? = nil, pitch: Double = 1.0) {
+            self.t = t
+            self.kind = kind
+            self.intensity = intensity
+            self.x = x
+            self.pitch = pitch
+        }
+    }
+
+    package struct HapticCueSpec: Sendable, Equatable {
+        package var t: RecipeTimeRef
+        package var kind: EffectScript.Haptic.Kind
+        package var intensity: Double
+        package var sharpness: Double
+        package var duration: Double
+
+        package init(t: RecipeTimeRef, kind: EffectScript.Haptic.Kind, intensity: Double = 0.8, sharpness: Double = 0.6, duration: Double = 0.08) {
+            self.t = t
+            self.kind = kind
+            self.intensity = intensity
+            self.sharpness = sharpness
+            self.duration = duration
+        }
+    }
+
+    package var id: String
+    package var characters: [CharacterSpec]
+    package var expressions: [ExpressionSpec]
+    package var actions: [ActionSpec]
+    package var fx: [FXSpec]
+    package var audioCues: [AudioCueSpec]
+    package var hapticCues: [HapticCueSpec]
+
+    package init(
+        id: String,
+        characters: [CharacterSpec],
+        expressions: [ExpressionSpec] = [],
+        actions: [ActionSpec] = [],
+        fx: [FXSpec] = [],
+        audioCues: [AudioCueSpec] = [],
+        hapticCues: [HapticCueSpec] = []
+    ) {
+        self.id = id
+        self.characters = characters
+        self.expressions = expressions
+        self.actions = actions
+        self.fx = fx
+        self.audioCues = audioCues
+        self.hapticCues = hapticCues
+    }
+
+    /// Validates S18 (emoji identity), S19 (library capability & character refs), and S20 (known events).
+    package var problems: [String] {
+        var out: [String] = []
+        var seen = Set<String>()
+        for (i, ch) in characters.enumerated() {
+            if !seen.insert(ch.id).inserted {
+                out.append("/characters/\(i)/id: duplicate character id `\(ch.id)` (S18)")
+            }
+            if !EmojiLibrary.isSingleNativeEmoji(ch.emoji) {
+                out.append("/characters/\(i)/emoji: `\(ch.emoji)` is not a single native emoji grapheme cluster (S18)")
+            }
+            if ch.at.count != 2 {
+                out.append("/characters/\(i)/at: must have [x, y]")
+            }
+            for (ki, kf) in (ch.keyframes ?? []).enumerated() {
+                if let swap = kf.emoji, !EmojiLibrary.isSingleNativeEmoji(swap) {
+                    out.append("/characters/\(i)/keyframes/\(ki)/emoji: `\(swap)` is not a single native emoji (S18)")
+                }
+            }
+        }
+        var knownEvents = Set<String>()
+        for act in actions {
+            if let aid = act.id {
+                knownEvents.insert("\(aid).start")
+                knownEvents.insert("\(aid).peak")
+                knownEvents.insert("\(aid).end")
+            }
+            if let emit = act.emits { knownEvents.insert(emit) }
+        }
+        for (i, act) in actions.enumerated() {
+            if InteractionActionKind(rawValue: act.kind) == nil {
+                out.append("/actions/\(i)/kind: unknown interaction action `\(act.kind)` (S19)")
+            }
+            for cid in [act.actor, act.target, act.from].compactMap({ $0 }) + act.actors where !seen.contains(cid) {
+                out.append("/actions/\(i): unknown character `\(cid)` (S19)")
+            }
+            if case let .event(eid, _) = act.start, !knownEvents.contains(eid) {
+                out.append("/actions/\(i)/start: unknown event `\(eid)` (S20)")
+            }
+        }
+        for (i, ex) in expressions.enumerated() {
+            if !seen.contains(ex.character) {
+                out.append("/expressions/\(i)/character: unknown character `\(ex.character)` (S19)")
+            }
+            if ExpressionKind(rawValue: ex.expression) == nil {
+                out.append("/expressions/\(i)/expression: unknown expression `\(ex.expression)` (S19)")
+            }
+            if case let .event(eid, _) = ex.start, !knownEvents.contains(eid) {
+                out.append("/expressions/\(i)/start: unknown event `\(eid)` (S20)")
+            }
+            if let swap = ex.glyphSwap, !EmojiLibrary.isSingleNativeEmoji(swap) {
+                out.append("/expressions/\(i)/glyphSwap: `\(swap)` is not a single native emoji (S18)")
+            }
+            if let ov = ex.overlayEmoji, !EmojiLibrary.isSingleNativeEmoji(ov) {
+                out.append("/expressions/\(i)/overlayEmoji: `\(ov)` is not a single native emoji (S18)")
+            }
+        }
+        for (i, item) in fx.enumerated() {
+            if FXKind(rawValue: item.fx) == nil {
+                out.append("/fx/\(i)/fx: unknown FX preset `\(item.fx)` (S19)")
+            }
+            if case let .character(cid, _, _) = item.at, !seen.contains(cid) {
+                out.append("/fx/\(i)/at: unknown character `\(cid)` (S19)")
+            }
+            if case let .event(eid, _, _) = item.at, !knownEvents.contains(eid) {
+                out.append("/fx/\(i)/at: unknown event `\(eid)` (S20)")
+            }
+            if case let .character(cid, _, _) = item.target, !seen.contains(cid) {
+                out.append("/fx/\(i)/target: unknown character `\(cid)` (S19)")
+            }
+            if case let .event(eid, _, _) = item.target, !knownEvents.contains(eid) {
+                out.append("/fx/\(i)/target: unknown event `\(eid)` (S20)")
+            }
+            if case let .event(eid, _) = item.start, !knownEvents.contains(eid) {
+                out.append("/fx/\(i)/start: unknown event `\(eid)` (S20)")
+            }
+        }
+        return out
+    }
+
+    /// Compiles characters, 60 Hz interactions, expressions, FX, audio and haptics into `stage.script`.
+    @discardableResult
+    package func compile(into stage: inout EffectStage) -> [String: InteractionEvent] {
+        // 1. Build base character tracks.
+        var baseTracks: [CharacterTrack] = []
+        for ch in characters {
+            let start = max(0, ch.start ?? 0)
+            let baseScale = ch.scale ?? 1.0
+            let baseX = ch.at.count >= 2 ? ch.at[0] : 0.5
+            let baseY = ch.at.count >= 2 ? ch.at[1] : 0.5
+            let baseRot = ch.rotation ?? 0
+            let baseOpacity = ch.opacity ?? 1
+            let baseFlip = ch.facing == .left
+            let anchorX = (ch.anchor?.count ?? 0) >= 2 ? ch.anchor![0] : 0.5
+            let anchorY = (ch.anchor?.count ?? 0) >= 2 ? ch.anchor![1] : 0.5
+
+            var frames: [CharacterKeyframe] = [
+                CharacterKeyframe(
+                    time: start, x: baseX, y: baseY, scaleX: baseScale, scaleY: baseScale,
+                    rotation: baseRot, opacity: baseOpacity, flipX: baseFlip, emoji: ch.emoji, ease: .linear
+                )
+            ]
+
+            var curX = baseX, curY = baseY, curSX = baseScale, curSY = baseScale
+            var curRot = baseRot, curOpacity = baseOpacity, curFlip = baseFlip, curEmoji = ch.emoji
+
+            for kf in (ch.keyframes ?? []).sorted(by: { $0.t < $1.t }) {
+                if let at = kf.at, at.count >= 2 { curX = at[0]; curY = at[1] }
+                if let s = kf.scale { curSX = s; curSY = s }
+                if let sx = kf.scaleX { curSX = sx }
+                if let sy = kf.scaleY { curSY = sy }
+                if let r = kf.rotation { curRot = r }
+                if let o = kf.opacity { curOpacity = o }
+                if let f = kf.flipX { curFlip = f }
+                if let e = kf.emoji { curEmoji = e }
+                frames.append(CharacterKeyframe(
+                    time: max(start, kf.t), x: curX, y: curY, scaleX: curSX, scaleY: curSY,
+                    rotation: curRot, opacity: curOpacity, flipX: curFlip, emoji: curEmoji, ease: kf.ease ?? .easeInOut
+                ))
+            }
+
+            let lastKey = frames.map(\.time).max() ?? start
+            let end = min(
+                EffectLimits.maximumDuration,
+                ch.duration.map { start + $0 } ?? max(lastKey + 0.5, start + 2.5)
+            )
+
+            baseTracks.append(CharacterTrack(
+                id: ch.id, role: ch.role, zIndex: ch.zIndex ?? 0,
+                anchorX: anchorX, anchorY: anchorY, start: start, end: end,
+                enterStyle: ch.enter?.style ?? .pop, enterDuration: ch.enter?.duration ?? 0.25,
+                exitStyle: ch.exit?.style ?? .fade, exitDuration: ch.exit?.duration ?? 0.3,
+                keyframes: frames
+            ))
+        }
+
+        // 2. Run deterministic 60 Hz interaction solver to bake multi-character choreography & EventTable.
+        let solved = InteractionSolver.solve(tracks: baseTracks, actions: actions)
+        let events = solved.events
+        let eventCoords = events.mapValues { (t: $0.time, x: $0.x, y: $0.y) }
+
+        // 3. Attach event-resolved expressions to each solved character track.
+        var finalTracks: [CharacterTrack] = []
+        for var track in solved.tracks {
+            let charExpressions: [ExpressionLayer] = expressions.enumerated().compactMap { index, ex in
+                guard ex.character == track.id,
+                      let kind = ExpressionKind(rawValue: ex.expression),
+                      let startT = ex.start.resolve(events: events) else { return nil }
+                var stream = stage.stream(.expression, index)
+                return ExpressionLayer(
+                    id: ex.id, kind: kind, start: startT, duration: ex.duration,
+                    intensity: ex.intensity ?? 1.0, blendIn: ex.blendIn ?? 0.12, blendOut: ex.blendOut ?? 0.18,
+                    glyphSwap: ex.glyphSwap, overlayEmoji: ex.overlayEmoji, seed: stream.next()
+                )
+            }
+            track.expressions = charExpressions
+            finalTracks.append(track)
+        }
+        finalTracks.sort { $0.zIndex < $1.zIndex }
+        stage.script.characters.append(contentsOf: finalTracks)
+
+        // 4. Compile event-resolved FX cues.
+        for (index, item) in fx.enumerated() {
+            guard let kind = FXKind(rawValue: item.fx),
+                  let startT = item.start.resolve(events: events) else { continue }
+            var stream = stage.stream(.fx, index)
+            let cue = FXCue(
+                id: item.id, kind: kind, at: item.at, target: item.target,
+                start: startT, duration: item.duration, intensity: item.intensity ?? 1.0,
+                scale: item.scale ?? 1.0, direction: item.direction, colors: item.colors, seed: stream.next()
+            )
+            FXLibrary.compile(cue, into: &stage, characters: stage.script.characters, events: eventCoords)
+        }
+
+        // 5. Emit event-resolved audio & haptic cues.
+        for cue in audioCues {
+            guard let t = cue.t.resolve(events: events) else { continue }
+            let xPos: Double
+            if let explicit = cue.x {
+                xPos = explicit * stage.width
+            } else if case let .event(eid, _) = cue.t, let ev = events[eid] {
+                xPos = ev.x * stage.width
+            } else {
+                xPos = stage.width * 0.5
+            }
+            stage.cue(cue.kind, at: t, intensity: cue.intensity, x: xPos, pitch: cue.pitch)
+        }
+        for beat in hapticCues {
+            guard let t = beat.t.resolve(events: events) else { continue }
+            stage.haptic(beat.kind, at: t, intensity: beat.intensity, sharpness: beat.sharpness, duration: beat.duration)
+        }
+
+        return events
+    }
+}

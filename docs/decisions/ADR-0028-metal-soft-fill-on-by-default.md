@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-10
 - **Supersedes:** the M6 rule "the Metal soft-fill renderer on by default once device timing passes"
-  ([ROADMAP](../../ROADMAP.md) M6, [METAL_RENDERING](../rendering/METAL_RENDERING.md)), which made `.automatic` use Metal
+  (`ROADMAP` M6, `METAL_RENDERING`), which made `.automatic` use Metal
   only on a platform and GPU family whose recorded device run passed every measured effect.
 
 ## Context

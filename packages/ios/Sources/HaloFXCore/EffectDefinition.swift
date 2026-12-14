@@ -27,4 +27,9 @@ package struct EffectDefinition: Sendable {
     package static func recipe(_ recipe: EffectRecipe, as id: String) -> EffectDefinition {
         EffectDefinition(id: id, recipe: recipe) { $0.perform(recipe) }
     }
+
+    /// Halo Emoji schema 5 `recipe` played under `id` (ADR-0030).
+    package static func recipeV5(_ recipe: EffectRecipeV5, as id: String) -> EffectDefinition {
+        EffectDefinition(id: id) { recipe.compile(into: &$0) }
+    }
 }

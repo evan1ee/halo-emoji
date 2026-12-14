@@ -1,0 +1,206 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "showcase.emoji_fight",
+  "meta": {
+    "name": "Emoji Fight",
+    "summary": "Two emoji fighters face off, trade an attack and dodge, collide on a counterattack with impact FX and dual recoil, and finish with victory and stunned reactions.",
+    "category": "interaction",
+    "tags": ["emoji", "interaction", "fight", "multi-character", "showcase"],
+    "revision": 1,
+    "origin": "human"
+  },
+  "requires": {
+    "registry": 14,
+    "capabilities": [
+      "emoji.character",
+      "emoji.glyph-swap",
+      "emoji.overlay",
+      "expression.angry.furious",
+      "expression.pain.stunned",
+      "expression.confidence.proud",
+      "interaction.relation.face-each-other",
+      "interaction.action.attack",
+      "interaction.action.dodge",
+      "interaction.action.recoil",
+      "interaction.action.celebrate",
+      "fx.impact.flash",
+      "fx.impact.explosion",
+      "fx.impact.shockwave",
+      "fx.impact.sparks",
+      "fx.motion.trail",
+      "audio.tracks",
+      "audio.sound.swoosh",
+      "audio.sound.boom",
+      "audio.sound.fanfare",
+      "haptic.impact",
+      "haptic.style.heavy",
+      "haptic.style.light"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "fighter_a",
+      "role": "attacker",
+      "emoji": "😡",
+      "at": [0.24, 0.54],
+      "scale": 1.15,
+      "facing": "right",
+      "zIndex": 2,
+      "start": 0.0,
+      "duration": 3.0,
+      "enter": { "style": "pop", "duration": 0.2 },
+      "exit": { "style": "fade", "duration": 0.35 }
+    },
+    {
+      "id": "fighter_b",
+      "role": "defender",
+      "emoji": "😤",
+      "at": [0.76, 0.54],
+      "scale": 1.15,
+      "facing": "left",
+      "zIndex": 3,
+      "start": 0.0,
+      "duration": 3.0,
+      "enter": { "style": "pop", "duration": 0.2 },
+      "exit": { "style": "fade", "duration": 0.35 }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "rage_a",
+      "character": "fighter_a",
+      "expression": "expression.angry.furious",
+      "start": 0.1,
+      "duration": 1.15,
+      "intensity": 0.9,
+      "overlayEmoji": "💢"
+    },
+    {
+      "id": "rage_b",
+      "character": "fighter_b",
+      "expression": "expression.angry.furious",
+      "start": 0.1,
+      "duration": 1.2,
+      "intensity": 0.85
+    },
+    {
+      "id": "stunned_a",
+      "character": "fighter_a",
+      "expression": "expression.pain.stunned",
+      "start": { "on": "counter_hit" },
+      "duration": 1.35,
+      "intensity": 1.0,
+      "glyphSwap": "😵",
+      "overlayEmoji": "💫"
+    },
+    {
+      "id": "victory_b",
+      "character": "fighter_b",
+      "expression": "expression.confidence.proud",
+      "start": { "on": "counter_hit", "offset": 0.45 },
+      "duration": 1.0,
+      "intensity": 0.95,
+      "glyphSwap": "😎",
+      "overlayEmoji": "✨"
+    }
+  ],
+  "actions": [
+    {
+      "id": "face_off",
+      "kind": "interaction.relation.face-each-other",
+      "actors": ["fighter_a", "fighter_b"],
+      "start": 0.0,
+      "duration": 2.9
+    },
+    {
+      "id": "lunge_1",
+      "kind": "interaction.action.attack",
+      "actor": "fighter_a",
+      "target": "fighter_b",
+      "start": 0.40,
+      "duration": 0.50,
+      "intensity": 0.95
+    },
+    {
+      "id": "evade_1",
+      "kind": "interaction.action.dodge",
+      "actor": "fighter_b",
+      "from": "fighter_a",
+      "start": { "on": "lunge_1.peak", "offset": -0.08 },
+      "duration": 0.36,
+      "intensity": 0.95
+    },
+    {
+      "id": "counter",
+      "kind": "interaction.action.attack",
+      "actor": "fighter_b",
+      "target": "fighter_a",
+      "start": { "on": "evade_1.end", "offset": 0.04 },
+      "duration": 0.44,
+      "intensity": 1.0,
+      "emits": "counter_hit"
+    },
+    {
+      "id": "recoil_a",
+      "kind": "interaction.action.recoil",
+      "actor": "fighter_a",
+      "from": "fighter_b",
+      "start": { "on": "counter_hit" },
+      "duration": 0.65,
+      "intensity": 1.0
+    },
+    {
+      "id": "recoil_b",
+      "kind": "interaction.action.recoil",
+      "actor": "fighter_b",
+      "from": "fighter_a",
+      "start": { "on": "counter_hit" },
+      "duration": 0.35,
+      "intensity": 0.45
+    },
+    {
+      "id": "win_hop",
+      "kind": "interaction.action.celebrate",
+      "actor": "fighter_b",
+      "start": { "on": "counter_hit", "offset": 0.55 },
+      "duration": 0.85,
+      "intensity": 0.9
+    }
+  ],
+  "fx": [
+    { "fx": "fx.motion.trail", "at": { "character": "fighter_a" }, "start": { "on": "lunge_1.start" }, "duration": 0.35, "intensity": 0.7 },
+    { "fx": "fx.motion.trail", "at": { "character": "fighter_b" }, "start": { "on": "counter.start" }, "duration": 0.3, "intensity": 0.85 },
+    { "fx": "fx.impact.flash", "at": { "event": "counter_hit" }, "start": { "on": "counter_hit" }, "duration": 0.22, "intensity": 0.95 },
+    { "fx": "fx.impact.explosion", "at": { "event": "counter_hit" }, "start": { "on": "counter_hit" }, "duration": 0.85, "intensity": 0.9, "scale": 0.95 },
+    { "fx": "fx.impact.shockwave", "at": { "event": "counter_hit" }, "start": { "on": "counter_hit" }, "duration": 0.55, "intensity": 1.0 },
+    { "fx": "fx.impact.sparks", "at": { "event": "counter_hit" }, "start": { "on": "counter_hit" }, "duration": 0.75, "intensity": 1.0 }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          { "t": { "on": "lunge_1.start" }, "sound": "swoosh", "gain": 0.65 },
+          { "t": { "on": "evade_1.start" }, "sound": "swoosh", "gain": 0.55, "pitch": [1.15, 1.22] },
+          { "t": { "on": "counter_hit" }, "sound": "boom", "gain": 1.0 },
+          { "t": { "on": "win_hop.start" }, "sound": "fanfare", "gain": 0.75 }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          { "t": { "on": "lunge_1.peak" }, "kind": "impact", "style": "light", "intensity": 0.45 },
+          { "t": { "on": "counter_hit" }, "kind": "impact", "style": "heavy", "intensity": 1.0 }
+        ]
+      }
+    ]
+  }
+}

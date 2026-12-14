@@ -44,7 +44,16 @@ package struct EffectStage {
     package mutating func pick<T>(_ values: [T]) -> T { values[Int(random.next() % UInt64(values.count))] }
 
     /// Independent random streams per modality ([Procedural Variation](docs/effects/experience/HALO_PROCEDURAL_VARIATION_SPECIFICATION.md)).
-    package enum Stream: UInt64 { case audio = 0xA0D1, haptic = 0x4A71, interaction = 0x1A7E, depth = 0xDE97 }
+    package enum Stream: UInt64 {
+        case audio = 0xA0D1
+        case haptic = 0x4A71
+        case interaction = 0x1A7E
+        case depth = 0xDE97
+        case character = 0xC4A2
+        case expression = 0xE895
+        case fx = 0xF800
+        case interactionSim = 0x1A75
+    }
 
     package func stream(_ stream: Stream, _ index: Int = 0) -> SplitMix {
         SplitMix(seed: EffectNoise.derive(seed, stream.rawValue &+ UInt64(index)))

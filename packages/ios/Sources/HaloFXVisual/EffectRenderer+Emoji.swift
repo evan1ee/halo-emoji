@@ -1,0 +1,70 @@
+import SwiftUI
+import HaloFXCore
+
+/// Native emoji character renderer (ADR-0030, Phase 2).
+/// Composites `EffectScript.characters` between background FX (`back`/`light`) and foreground FX (`front`),
+/// with independent `scaleX`/`scaleY` squash & stretch, rotation, facing flip, opacity, and centered em-box framing.
+extension EffectRenderer {
+    /// Base design-point height of a `scale: 1.0` emoji character on a 390pt stage.
+    private static let emojiBaseDesignSize: Double = 96.0
+
+    static func drawCharacters(_ script: EffectScript, at time: TimeInterval, in context: GraphicsContext, size: CGSize) {
+        guard !script.characters.isEmpty else { return }
+        let stageScale = min(size.width, size.height) / EffectLimits.designWidth
+        let baseSide = emojiBaseDesignSize * stageScale
+
+        for track in script.characters {
+            guard let pose = track.pose(at: time), pose.opacity > 0.002 else { continue }
+            var local = context
+            local.opacity = pose.opacity
+            local.translateBy(x: pose.x * size.width, y: pose.y * size.height)
+            if pose.rotation != 0 {
+                local.rotate(by: .radians(pose.rotation))
+            }
+            let sx = pose.flipX ? -pose.scaleX : pose.scaleX
+            local.scaleBy(x: sx, y: pose.scaleY)
+
+            let rect = CGRect(
+                x: -baseSide * pose.anchorX,
+                y: -baseSide * pose.anchorY,
+                width: baseSide,
+                height: baseSide
+            )
+            #if canImport(CoreText) && canImport(CoreGraphics)
+            if let cgImage = EmojiGlyphCache.shared.image(for: pose.emoji) {
+                let image = Image(decorative: cgImage, scale: 1.0)
+                local.draw(image, in: rect)
+            } else {
+                let fallback = local.resolve(Text(pose.emoji).font(.system(size: baseSide * 0.82)))
+                local.draw(fallback, at: CGPoint(x: rect.midX, y: rect.midY))
+            }
+            #else
+            let fallback = local.resolve(Text(pose.emoji).font(.system(size: baseSide * 0.82)))
+            local.draw(fallback, at: CGPoint(x: rect.midX, y: rect.midY))
+            #endif
+
+            // Draw anchored emotional overlay cues (e.g. 💢, 💦, ❤️, 💫) in screen orientation around the character.
+            for overlay in pose.overlays where overlay.opacity > 0.002 {
+                var ovCtx = context
+                ovCtx.opacity = pose.opacity * overlay.opacity
+                let flipSign = pose.flipX ? -1.0 : 1.0
+                let ox = pose.x * size.width + overlay.offsetX * baseSide * pose.scaleX * flipSign
+                let oy = pose.y * size.height + overlay.offsetY * baseSide * pose.scaleY
+                ovCtx.translateBy(x: ox, y: oy)
+                if overlay.rotation != 0 {
+                    ovCtx.rotate(by: .radians(overlay.rotation))
+                }
+                let ovSide = baseSide * overlay.scale
+                let ovRect = CGRect(x: -ovSide * 0.5, y: -ovSide * 0.5, width: ovSide, height: ovSide)
+                #if canImport(CoreText) && canImport(CoreGraphics)
+                if let ovImg = EmojiGlyphCache.shared.image(for: overlay.emoji) {
+                    ovCtx.draw(Image(decorative: ovImg, scale: 1.0), in: ovRect)
+                    continue
+                }
+                #endif
+                let ovFallback = ovCtx.resolve(Text(overlay.emoji).font(.system(size: ovSide * 0.82)))
+                ovCtx.draw(ovFallback, at: .zero)
+            }
+        }
+    }
+}

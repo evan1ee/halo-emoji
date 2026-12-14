@@ -84,6 +84,11 @@ export const EffectStreams = {
   audio: 0xa0d1n,
   haptic: 0x4a71n,
   interaction: 0x1a7en,
+  depth: 0xde97n,
+  character: 0xc4a2n,
+  expression: 0xe895n,
+  fx: 0xf800n,
+  interactionSim: 0x1a75n,
 } as const;
 
 const streamRng = (seed: bigint, salt: bigint) => new SplitMix(derive(seed, salt));

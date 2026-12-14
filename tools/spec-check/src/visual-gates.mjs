@@ -7,8 +7,17 @@ export const GATES = {
   q1MinEnergy: 0.06,
   // Q2 arc: share of frames between 0.3 s and 75% of the show with under 1% of the stage lit. Reference maximum 0.14.
   q2MaxDead: 0.15,
-  // Q4 clip-art hero: glyph and emblem share of drawn area within 0.3 s of the peak frame. Reference maximum 0.18.
+  // Q4 clip-art hero (legacy Halo FX v1–v4): glyph and emblem share of drawn area within 0.3 s of the peak frame.
   q4MaxGlyph: 0.25,
+};
+
+/** Halo Emoji automated quality gates (ADR-0030, Phase 8): replaces legacy Q4 glyph penalty with Q4a/Q4b. */
+export const HALO_EMOJI_GATES = {
+  q1MinEnergy: 0.06,
+  q2MaxDead: 0.15,
+  // Q4b: minimum rendered emoji character pixel height on a 390pt stage, and safe-margin bounds.
+  q4bMinEmojiPixels: 48,
+  q4bSafeMargin: 0.04,
 };
 
 const median = (values) => {
@@ -41,4 +50,34 @@ export function evaluateFrameMetrics(file, gates = GATES) {
     release: results.filter((r) => r.release),
     reference: results.filter((r) => !r.release),
   };
+}
+
+/**
+ * Halo Emoji quality gate evaluator (ADR-0030, Phase 8):
+ * - Q1: stage energy
+ * - Q2: no dead air
+ * - Q4a: forbids deprecated `shape.emblem.*` clip-art and non-empty `assets`
+ * - Q4b: verifies native emoji character visibility, legibility (>=48px) and safe stage framing
+ */
+export function evaluateHaloEmojiEffect(effect, recipe = null, gates = HALO_EMOJI_GATES) {
+  const { frames, duration } = effect;
+  const energy = median(frames.filter((f) => f.t >= 0.2 * duration && f.t <= 0.7 * duration).map((f) => f.energy));
+  const body = frames.filter((f) => f.t >= 0.3 && f.t <= 0.75 * duration);
+  const dead = body.length ? body.filter((f) => f.lit < 0.01).length / body.length : 0;
+  const failed = [];
+  if (energy < gates.q1MinEnergy) failed.push('Q1');
+  if (dead > gates.q2MaxDead) failed.push('Q2');
+
+  // Q4a: no deprecated clip-art emblems or external assets in Halo Emoji recipes.
+  const hasEmblem = (recipe?.visual?.layers ?? []).some((l) => String(l.shape ?? '').startsWith('emblem'));
+  const hasAssets = (recipe?.assets ?? []).length > 0;
+  if (hasEmblem || hasAssets) failed.push('Q4a');
+
+  // Q4b: emoji character presence, legibility (>=48px on 390pt stage), and unclipped framing.
+  const emojiFrames = frames.filter((f) => (f.emojiHeightPx ?? 0) > 0);
+  const maxEmojiPx = emojiFrames.reduce((m, f) => Math.max(m, f.emojiHeightPx ?? 0), 0);
+  const clipped = emojiFrames.some((f) => f.emojiClipped === true);
+  if (!emojiFrames.length || maxEmojiPx < gates.q4bMinEmojiPixels || clipped) failed.push('Q4b');
+
+  return { energy, dead, maxEmojiPx, clipped, failed };
 }

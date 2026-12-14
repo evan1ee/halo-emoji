@@ -56,6 +56,80 @@ package enum EffectCapabilities {
         ("environment.sky", "Modules/EnvironmentModule.swift"),
     ]
     package static let timeline = ["acts", "beats", "remap", "curves"]
+    /// Halo Emoji Phase 2–3 capabilities (ADR-0030).
+    package static let emojiCapabilities: [(String, String)] = [
+        ("character", "Native emoji character with normalized em-box positioning, layering, facing, scale and rotation."),
+        ("keyframes", "Deterministic keyframed character animation including independent squash/stretch (`scaleX`, `scaleY`), rotation and opacity."),
+        ("glyph-swap", "Transitioning a character's native emoji glyph at a timeline keyframe."),
+        ("overlay", "Anchored secondary native emoji cues (e.g. anger vein, sweat drop, sparkles) layered around a character."),
+    ]
+    /// Reusable Expression Library capabilities across 10 emotion categories (ADR-0030, Phase 3).
+    package static let expressionCapabilities: [(String, String)] = [
+        ("happy.joy", "Uplifting rhythmic bounce with gentle squash and stretch."),
+        ("happy.excited", "Fast energetic hops with bright scale overshoot."),
+        ("happy.laughing", "Rhythmic belly-laugh bounce and rocking tilt."),
+        ("angry.angry", "Tense horizontal shake with forward lean."),
+        ("angry.furious", "High-frequency rage tremble with aggressive squash and anger-vein cue."),
+        ("angry.frustrated", "Tight jitter with exasperated side-to-side tilt."),
+        ("sad.sad", "Slow downward droop and subtle deflation."),
+        ("sad.crying", "Sobbing vertical tremor with tear-drop cue."),
+        ("sad.disappointed", "Gradual slump and downward head tilt."),
+        ("surprise.surprised", "Sharp upward pop with stretch overshoot."),
+        ("surprise.shocked", "Sudden recoil jolt with rapid micro-shiver."),
+        ("surprise.amazed", "Hovering swell with gentle awe sway."),
+        ("fear.scared", "Rapid anxious tremble with defensive shrink."),
+        ("fear.nervous", "Restless micro-jitter with sweat-drop cue."),
+        ("love.loving", "Warm heartbeat pulse with affectionate tilt and heart cue."),
+        ("love.shy", "Gentle side-tilt wiggle with bashful dip."),
+        ("love.affectionate", "Soft floating sway with warm pulse."),
+        ("confusion.confused", "Inquisitive head tilt with question cue."),
+        ("confusion.dizzy", "Wobbly orbital sway with dizzy-star cue."),
+        ("confidence.proud", "Upright chest-puff swell with steady poise."),
+        ("confidence.cool", "Relaxed rhythmic nod with subtle swagger."),
+        ("confidence.determined", "Grounded squash-brace lean forward."),
+        ("pain.hurt", "Sharp impact flinch with damped recovery wobble."),
+        ("pain.stunned", "Off-balance daze sway with star cue."),
+        ("mischief.playful", "Cheeky alternating hop and wink-tilt."),
+        ("mischief.teasing", "Playful taunt lean and springy bounce."),
+    ]
+    /// Reusable procedural FX Library capabilities (ADR-0030, Phase 4).
+    package static let fxCapabilities: [(String, String)] = [
+        ("impact.explosion", "Radial combustion burst with bright core flash, outward flames and cooling embers."),
+        ("impact.shockwave", "Expanding shockwave ring with radial distortion pulse."),
+        ("impact.sparks", "Directional or radial cooling sparks with luminous trails."),
+        ("impact.flash", "Brief full-screen impact light wash with optional damped camera shake."),
+        ("impact.debris", "Tumbling ballistic fragments ejected from an impact origin."),
+        ("fire.flames", "Layered procedural combustion flames rising from an anchor."),
+        ("fire.smoke", "Rolling billow smoke plume with buoyant drift."),
+        ("celebration.confetti", "Multi-variant tumbling paper and foil confetti burst or rain."),
+        ("energy.lightning", "Branching tapered lightning bolts and electric arcs between origin and target."),
+        ("light.glow", "Soft additive halo glow anchored to a point or moving character."),
+        ("motion.trail", "Luminous motion streak trail following a moving character or trajectory."),
+        ("magic.sparkles", "Twinkling star and dust aura shimmering around an anchor."),
+    ]
+    /// Reusable Interaction Library capabilities (ADR-0030, Phase 5).
+    package static let interactionCapabilities: [(String, String)] = [
+        ("move.approach", "Moves an actor smoothly toward a target character or stage point."),
+        ("move.retreat", "Moves an actor smoothly away from another character."),
+        ("move.orbit", "Orbits an actor around a target character or point."),
+        ("move.jump", "Vertical parabolic jump arc with squash anticipation and landing."),
+        ("move.dodge", "Quick evasive sidestep or duck away from an incoming threat."),
+        ("move.fly", "Elevated curving flight trajectory across the stage."),
+        ("relation.face-each-other", "Continuously orients two characters to face one another."),
+        ("relation.attract", "Draws two or more characters closer together."),
+        ("relation.repel", "Pushes two or more characters apart."),
+        ("relation.group", "Gathers multiple characters toward their shared centroid."),
+        ("action.attack", "Windup, lunge and strike arc toward a target, emitting a contact event at peak."),
+        ("action.dodge", "Reactive evasive sidestep timed to avoid an incoming attack."),
+        ("action.block", "Defensive brace posture absorbing an incoming strike."),
+        ("action.hit", "Impact flinch reaction at the moment of contact."),
+        ("action.recoil", "Knockback impulse away from an impact source with damped recovery."),
+        ("action.celebrate", "Victory hop and celebratory tilt sequence."),
+        ("action.hug", "Mutual approach and warm squeeze embrace between two characters."),
+        ("action.kiss", "Lean-in affection gesture toward a target character."),
+        ("action.give", "Presents or slides an item/character forward toward a recipient."),
+        ("action.receive", "Welcoming catch/react motion receiving a presented gift."),
+    ]
     /// Orders for vocabularies the runtime keeps in dictionaries (the export test checks they cover the runtime exactly).
     package static let gestureOrder = ["tap", "longPress", "drag"]
     package static let variationOrder = ["standard", "fire", "smoke", "cosmic", "weather", "celebration", "symbolic", "neutral"]
@@ -205,7 +279,7 @@ package enum EffectCapabilities {
         }
         add("shape.emblem", "shape", summary("shape.emblem"), EffectRecipe.kinds["emblem"] == nil ? "engine" : "recipe",
             [core + "EffectEmblem.swift", core + "EffectEmblem+Geometry.swift", visual + "EffectRenderer+Figures.swift"],
-            shapeExtra(.emblem, layers: layers) + [("notes", summary("shape.emblem.notes"))])
+            shapeExtra(.emblem, layers: layers) + [("deprecated", true), ("notes", summary("shape.emblem.notes"))])
         for (trail, emblem) in EffectEmblem.allCases.enumerated() {
             add("shape.emblem.\(emblem.rawValue)", "shape-variant", summary("shape.emblem.\(emblem.rawValue)"), "recipe",
                 [core + "EffectEmblem.swift", core + "EffectEmblem+Geometry.swift"], [("legacyTrail", trail)])
@@ -271,6 +345,18 @@ package enum EffectCapabilities {
         for tier in EffectTier.allCases {
             let name = "\(tier)"
             add("tier.\(name)", "quality-tier", summary("tier.\(name)"), "recipe", [core + "Modules/EffectQuality.swift"])
+        }
+        for (name, text) in emojiCapabilities {
+            add("emoji.\(name)", "emoji", text, "recipe", [core + "EmojiLibrary.swift", visual + "EffectRenderer+Emoji.swift"])
+        }
+        for (name, text) in expressionCapabilities {
+            add("expression.\(name)", "expression", text, "recipe", [core + "ExpressionLibrary.swift", visual + "EffectRenderer+Emoji.swift"])
+        }
+        for (name, text) in fxCapabilities {
+            add("fx.\(name)", "fx", text, "recipe", [core + "FXLibrary.swift", visual + "EffectRenderer.swift"])
+        }
+        for (name, text) in interactionCapabilities {
+            add("interaction.\(name)", "interaction-action", text, "recipe", [core + "InteractionLibrary.swift"])
         }
         add("render.metal.softfill", "renderer", summary("render.metal.softfill"), "engine", [visual + "EffectMetalRenderer.swift"])
         add("render.webgpu", "renderer", summary("render.webgpu"), "unsupported", [])

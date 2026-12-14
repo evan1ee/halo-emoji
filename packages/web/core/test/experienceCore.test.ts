@@ -70,4 +70,13 @@ describe('Experience Core behaviour', () => {
     const core = await import('../src/index.ts');
     assert.equal('profileFamily' in core, false);
   });
+
+  it('exports Halo Emoji stream salts matching iOS EffectStage.Stream', async () => {
+    const { EffectStreams } = await import('../src/index.ts');
+    assert.equal(EffectStreams.depth, 0xde97n);
+    assert.equal(EffectStreams.character, 0xc4a2n);
+    assert.equal(EffectStreams.expression, 0xe895n);
+    assert.equal(EffectStreams.fx, 0xf800n);
+    assert.equal(EffectStreams.interactionSim, 0x1a75n);
+  });
 });

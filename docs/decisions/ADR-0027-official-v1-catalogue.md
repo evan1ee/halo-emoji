@@ -18,7 +18,7 @@ and `tidal_wave` and `energy_shield` (recipes).
 
 ## Decision
 
-1. **The release catalogue is the official list** in [HALO_FX_V1_EFFECTS](../catalogue/HALO_FX_V1_EFFECTS.md) and
+1. **The release catalogue is the official list** in `HALO_FX_V1_EFFECTS` and
    `spec/catalogue/v1.json`. The audit's selection becomes input (evidence about the old designs), not the release.
 2. **The 30 are recipes** ([ADR-0014](ADR-0014-hybrid-native-and-recipe-effects.md): new effects are recipes), with
    their identity (emoji, name, category, meaning) in the catalogue file and their behaviour in a versioned recipe.
@@ -26,7 +26,7 @@ and `tidal_wave` and `energy_shield` (recipes).
    designs under the ids the product named. Their earlier designs leave the build; their golden plans are re-recorded
    in the same change, reviewed. This is the only exception to "ids are never reused"; any later change of a v1.0
    effect's behaviour gets a new id again.
-4. **Every v1.0 effect passes the acceptance tests** before it is called released ([EFFECT_ACCEPTANCE](../quality/EFFECT_ACCEPTANCE.md)).
+4. **Every v1.0 effect passes the acceptance tests** before it is called released (`EFFECT_ACCEPTANCE`).
    Implemented and passing automated gates is not the same as accepted: the blind human video review (gate D) and the
    on-device performance run remain.
 5. **Missing engine capabilities are recorded, not faked.** Fluid, mesh and 3D simulation do not exist; the plan says
@@ -49,7 +49,7 @@ and `tidal_wave` and `energy_shield` (recipes).
 
 The 30 v1.0 effects shipped in Halo FX 0.2.0 without passing the acceptance tests (point 4); none has an acceptance
 record. Their rendered evidence shows they fall short of the bar
-([EFFECT_QUALITY_PROCESS](../quality/EFFECT_QUALITY_PROCESS.md) §1), and they are being redesigned.
+(`EFFECT_QUALITY_PROCESS` §1), and they are being redesigned.
 
 **Decision (product, 2026-12-10):** the redesigns keep the 30 ids. An effect's behaviour is fixed by AGENTS.md rule 11
 from the moment it is **accepted**, not from the moment it is in the release library. Until a v1.0 effect has an

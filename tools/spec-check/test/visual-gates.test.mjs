@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { evaluateEffect, evaluateFrameMetrics } from '../src/visual-gates.mjs';
+import { evaluateEffect, evaluateFrameMetrics, evaluateHaloEmojiEffect } from '../src/visual-gates.mjs';
 
 const frame = (t, energy, lit, glyph = 0) => ({ t, energy, lit, glyph, boxW: 0, boxH: 0, flat: 0, motion: 0 });
 const show = (fn) => ({ duration: 4, frames: Array.from({ length: 41 }, (_, i) => fn(i / 10)) });
@@ -21,4 +21,19 @@ test('the calibration reference passes every gate on the committed evidence', ()
   const { reference } = evaluateFrameMetrics(file);
   assert.equal(reference.length, 8);
   for (const r of reference) assert.deepEqual(r.failed, [], r.id);
+});
+
+test('Halo Emoji gates Q4a/Q4b pass crisp native emoji heroes and reject clip-art emblems or clipped glyphs', () => {
+  const emojiShow = (emojiHeightPx, emojiClipped = false) => show((t) => ({
+    ...frame(t, 0.12, 0.35),
+    emojiHeightPx,
+    emojiClipped,
+  }));
+  assert.deepEqual(evaluateHaloEmojiEffect(emojiShow(96)).failed, []);
+  assert.deepEqual(evaluateHaloEmojiEffect(emojiShow(28)).failed, ['Q4b']);
+  assert.deepEqual(evaluateHaloEmojiEffect(emojiShow(96, true)).failed, ['Q4b']);
+  assert.deepEqual(
+    evaluateHaloEmojiEffect(emojiShow(96), { visual: { layers: [{ shape: 'emblem.bomb' }] } }).failed,
+    ['Q4a'],
+  );
 });

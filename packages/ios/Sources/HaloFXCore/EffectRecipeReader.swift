@@ -18,6 +18,52 @@ package enum EffectRecipeReader {
         package var description: String { problems.joined(separator: "; ") }
     }
 
+    /// Reads either a Halo FX (schema 1–4) or Halo Emoji (schema 5) recipe into a playable `EffectDefinition`.
+    package static func readAny(_ data: Data) -> Result<EffectDefinition, Refusal> {
+        guard data.count <= maximumBytes else {
+            return .failure(Refusal(problems: ["the recipe is \(data.count) bytes; the limit is \(maximumBytes)"], fallback: nil))
+        }
+        guard let object = try? JSONSerialization.jsonObject(with: data), let json = object as? [String: Any] else {
+            return .failure(Refusal(problems: ["not a JSON object"], fallback: nil))
+        }
+        return readAny(json: json)
+    }
+
+    package static func readAny(json: [String: Any]) -> Result<EffectDefinition, Refusal> {
+        let format = json["format"] as? String
+        let schema = (json["schema"] as? NSNumber)?.intValue
+        if format == "halo-emoji.recipe" || schema == 5 {
+            return readV5(json: json).map { EffectDefinition.recipeV5($0, as: $0.id) }
+        }
+        return read(json: json).map { EffectDefinition.recipe($0, as: $0.id) }
+    }
+
+    package static func readV5(json: [String: Any]) -> Result<EffectRecipeV5, Refusal> {
+        let fallback = (json["requires"] as? [String: Any])?["fallback"] as? String
+        func refuse(_ problems: [String]) -> Result<EffectRecipeV5, Refusal> { .failure(Refusal(problems: problems, fallback: fallback)) }
+
+        let structural = RecipeSchemaValidator.v5.problems(json)
+        if !structural.isEmpty { return refuse(structural.map(\.description)) }
+
+        if let requires = json["requires"] as? [String: Any] {
+            var unmet: [String] = []
+            if let runtime = requires["runtime"] as? String, !HaloFXVersion.satisfies(runtime) {
+                unmet.append("needs runtime \(runtime); this is \(HaloFXVersion.current)")
+            }
+            if let registry = (requires["registry"] as? NSNumber)?.intValue, registry > EffectCapabilities.registryRevision {
+                unmet.append("needs registry revision \(registry); this runtime has \(EffectCapabilities.registryRevision)")
+            }
+            for id in requires["capabilities"] as? [String] ?? [] where !EffectCapabilities.playable.contains(id) {
+                unmet.append("needs capability \(id), which this runtime cannot play from a recipe")
+            }
+            if !unmet.isEmpty { return refuse(unmet) }
+        }
+
+        let parsed = EffectRecipeV5.parse(json: json)
+        let problems = parsed.problems
+        return problems.isEmpty ? .success(parsed) : refuse(problems)
+    }
+
     package static func read(_ data: Data) -> Result<EffectRecipe, Refusal> {
         guard data.count <= maximumBytes else {
             return .failure(Refusal(problems: ["the recipe is \(data.count) bytes; the limit is \(maximumBytes)"], fallback: nil))
@@ -119,7 +165,7 @@ package enum HaloFXVersion {
 extension EffectCapabilities {
     /// The Capability Registry revision this runtime's export corresponds to (`registry` in the generated file; the
     /// registry test checks they agree).
-    package static let registryRevision = 10
+    package static let registryRevision = 14
 
     /// Capability ids a recipe may require here: those with iOS status `recipe` or `degraded`.
     package static let playable: Set<String> = Set(entries.filter { $0.ios == "recipe" || $0.ios == "degraded" }.map(\.id))

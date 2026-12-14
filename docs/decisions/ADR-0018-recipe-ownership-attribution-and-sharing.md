@@ -44,7 +44,7 @@ reshare them, so creators need durable credit and control over what recipients m
   block recipe hashes.
 - Author identity is a Matrix user id plus a display-name snapshot, already visible to the people in the room. How a
   user's identity is handled in recipes others saved is governed by Halo's privacy policy.
-- Details and flows: [RECIPE_SHARING](../studio/RECIPE_SHARING.md).
+- Details and flows: `RECIPE_SHARING`.
 
 ## Alternatives considered
 

@@ -14,12 +14,14 @@ export const readJSON = (path) => JSON.parse(readFileSync(resolve(ROOT, path), '
 export function loadSpec() {
   const ajv = new Ajv2020({ allErrors: true, strict: true, strictTuples: false, allowUnionTypes: true });
   const recipeSchema = readJSON('spec/recipe/v4/recipe.schema.json');
+  const recipeV5Schema = readJSON('spec/recipe/v5/recipe.schema.json');
   const capabilitySchema = readJSON('spec/capabilities/capabilities.schema.json');
   const registry = readJSON('spec/capabilities/registry.json');
   const blocklistSchema = readJSON('spec/moderation/blocklist.schema.json');
   return {
     registry,
     validateRecipeStructure: ajv.compile(recipeSchema),
+    validateRecipeV5Structure: ajv.compile(recipeV5Schema),
     validateRegistryStructure: ajv.compile(capabilitySchema),
     validateBlocklistStructure: ajv.compile(blocklistSchema),
     index: indexRegistry(registry),
@@ -28,10 +30,12 @@ export function loadSpec() {
 
 /** Structural then semantic validation; semantic runs only on structurally valid input. */
 export function validateRecipe(recipe, spec) {
-  if (!spec.validateRecipeStructure(recipe)) {
+  const isV5 = recipe && typeof recipe === 'object' && (recipe.schema === 5 || recipe.format === 'halo-emoji.recipe');
+  const validate = isV5 ? spec.validateRecipeV5Structure : spec.validateRecipeStructure;
+  if (!validate(recipe)) {
     return {
       ok: false,
-      problems: spec.validateRecipeStructure.errors.map((e) => ({ rule: 'schema', path: e.instancePath || '/', message: e.message })),
+      problems: validate.errors.map((e) => ({ rule: 'schema', path: e.instancePath || '/', message: e.message })),
     };
   }
   const result = validateSemantics(recipe, spec.index);

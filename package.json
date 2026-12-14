@@ -10,7 +10,8 @@
   "scripts": {
     "check": "npm run check --workspace tools/spec-check",
     "check:mermaid": "npm run mermaid --workspace tools/spec-check",
-    "test:web": "npm test --workspace packages/web/core"
+    "test:web": "npm test --workspace packages/web/core",
+    "test:mcp": "npm test --workspace tools/mcp-server"
   },
   "engines": {
     "node": ">=22"

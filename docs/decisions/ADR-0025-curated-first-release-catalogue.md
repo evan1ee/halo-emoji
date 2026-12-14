@@ -23,7 +23,7 @@ Quality takes priority over quantity. 30 exceptional effects are better than 128
 1. **Release catalogue.** The first release offers about 30 effects. They are chosen by the
    [Effect Quality Audit](../audit/EFFECT_QUALITY_AUDIT.md) on visual quality, originality, performance and technical
    potential, with diversity rules (no variants, family and category caps). Nothing is included only to keep a count.
-2. **Every release effect passes the acceptance tests** ([EFFECT_ACCEPTANCE](../quality/EFFECT_ACCEPTANCE.md)):
+2. **Every release effect passes the acceptance tests** (`EFFECT_ACCEPTANCE`):
    visual (including a blind human review on video in both themes), performance (on-screen on the iPhone 13 reference)
    and functional. A candidate that fails is redesigned or replaced, never shipped as is.
 3. **Archive.** Every other effect is archived, not deleted:
