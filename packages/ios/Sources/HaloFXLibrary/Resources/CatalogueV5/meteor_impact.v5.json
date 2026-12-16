@@ -43,7 +43,8 @@
       "audio.sound.crackle",
       "haptic.impact",
       "haptic.style.heavy",
-      "haptic.rumble"
+      "haptic.rumble",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -229,5 +230,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.25,
+      "delay": 0.74,
+      "shape": "ember",
+      "spawn": "burst",
+      "hold": "heatRise",
+      "disperse": "emberAscend",
+      "colors": [
+        "#ff6b00",
+        "#ffe066",
+        "#ff5500",
+        "#ffd166"
+      ],
+      "additive": true,
+      "minBackdrop": 0.32
+    }
   }
 }

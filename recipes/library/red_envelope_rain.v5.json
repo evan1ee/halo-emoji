@@ -36,7 +36,8 @@
       "audio.tracks",
       "audio.sound.chime",
       "audio.sound.clink",
-      "haptic.pattern"
+      "haptic.pattern",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -270,5 +271,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "center",
+      "anchorY": 0.44,
+      "delay": 0.35,
+      "shape": "coin",
+      "spawn": "top",
+      "hold": "shimmer",
+      "disperse": "gravity",
+      "colors": [
+        "#ffd54f",
+        "#e53935",
+        "#ffe066",
+        "#ff9e2c"
+      ],
+      "additive": true,
+      "minBackdrop": 0.3
+    }
   }
 }

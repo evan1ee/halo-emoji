@@ -37,7 +37,8 @@
       "audio.tracks",
       "audio.sound.chime",
       "audio.sound.shimmer",
-      "haptic.pattern"
+      "haptic.pattern",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -209,5 +210,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.26,
+      "delay": 0.45,
+      "shape": "heart",
+      "spawn": "swirl",
+      "hold": "heartbeat",
+      "disperse": "floatUp",
+      "colors": [
+        "#ff7aa2",
+        "#ffd166",
+        "#ffe066",
+        "#ffb3c9"
+      ],
+      "additive": true,
+      "minBackdrop": 0.22
+    }
   }
 }

@@ -43,7 +43,8 @@
       "audio.sound.chime",
       "haptic.impact",
       "haptic.style.light",
-      "haptic.style.medium"
+      "haptic.style.medium",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -291,5 +292,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.27,
+      "delay": 0.7,
+      "shape": "heart",
+      "spawn": "sidesMeet",
+      "hold": "heartbeat",
+      "disperse": "floatUp",
+      "colors": [
+        "#ff4d8d",
+        "#ff99c2",
+        "#ffd6e7",
+        "#ff6ea1"
+      ],
+      "additive": true,
+      "minBackdrop": 0.22
+    }
   }
 }

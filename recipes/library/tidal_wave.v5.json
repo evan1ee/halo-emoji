@@ -41,7 +41,8 @@
       "audio.sound.swoosh",
       "haptic.swell",
       "haptic.impact",
-      "haptic.style.medium"
+      "haptic.style.medium",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -247,5 +248,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.23,
+      "delay": 0.5,
+      "shape": "drop",
+      "spawn": "windLeft",
+      "hold": "wave",
+      "disperse": "waveWash",
+      "colors": [
+        "#00b4d8",
+        "#90e0ef",
+        "#caf0f8",
+        "#ffffff"
+      ],
+      "additive": false,
+      "minBackdrop": 0.25
+    }
   }
 }

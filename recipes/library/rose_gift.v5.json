@@ -43,7 +43,8 @@
       "audio.sound.harp",
       "audio.sound.chime",
       "haptic.impact",
-      "haptic.style.soft"
+      "haptic.style.soft",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -247,5 +248,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.26,
+      "delay": 0.55,
+      "shape": "petal",
+      "spawn": "swirl",
+      "hold": "gentleBob",
+      "disperse": "flutterDown",
+      "colors": [
+        "#ff5c7c",
+        "#ff6b8b",
+        "#ffd77a",
+        "#ffe28a"
+      ],
+      "additive": false,
+      "minBackdrop": 0.22
+    }
   }
 }

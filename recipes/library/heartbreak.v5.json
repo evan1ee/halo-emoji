@@ -41,7 +41,8 @@
       "audio.sound.snip",
       "audio.sound.bassDrop",
       "haptic.impact",
-      "haptic.style.heavy"
+      "haptic.style.heavy",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -223,5 +224,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.26,
+      "delay": 0.75,
+      "shape": "petal",
+      "spawn": "burst",
+      "hold": "gentleBob",
+      "disperse": "shatter",
+      "colors": [
+        "#ff3b5c",
+        "#d62839",
+        "#7a8bff",
+        "#ffb3c1"
+      ],
+      "additive": false,
+      "minBackdrop": 0.28
+    }
   }
 }

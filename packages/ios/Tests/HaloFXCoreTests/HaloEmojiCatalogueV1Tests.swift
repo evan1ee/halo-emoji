@@ -42,4 +42,19 @@ struct HaloEmojiCatalogueV1Tests {
         #expect(fp(a) == fp(b), "\(id) must be deterministic")
         #expect(fp(a) != fp(c), "\(id) must vary with seed")
     }
+
+    @Test("Every v1.0 Halo Emoji effect defines topic-matched visual.text message support",
+          arguments: HaloEmojiCatalogueBook.orderedIDs)
+    func definesTopicMatchedTextFormation(id: String) {
+        let script = EffectScript(effect: id, seed: 42, size: Self.phone, in: .haloEmoji)
+        let profile = script.customTextProfile
+        #expect(profile != nil, "\(id) must define visual.text")
+        if let profile {
+            #expect(!profile.colors.isEmpty, "\(id) text profile must define colors")
+            #expect(profile.anchorY >= 0.18 && profile.anchorY <= 0.82,
+                    "\(id) text anchorY \(profile.anchorY) out of bounds")
+            #expect(profile.startDelay >= 0 && profile.startDelay <= 2.5,
+                    "\(id) text startDelay \(profile.startDelay) out of bounds")
+        }
+    }
 }

@@ -38,7 +38,8 @@
       "audio.tracks",
       "audio.sound.swoosh",
       "audio.sound.vortex",
-      "haptic.rumble"
+      "haptic.rumble",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -260,5 +261,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.24,
+      "delay": 0.45,
+      "shape": "leaf",
+      "spawn": "vortexIn",
+      "hold": "vortexHum",
+      "disperse": "windRight",
+      "colors": [
+        "#8ecae6",
+        "#a8dadc",
+        "#adb5bd",
+        "#ffffff"
+      ],
+      "additive": false,
+      "minBackdrop": 0.26
+    }
   }
 }

@@ -40,7 +40,8 @@
       "audio.tracks",
       "audio.sound.chime",
       "audio.sound.padSwell",
-      "haptic.swell"
+      "haptic.swell",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -203,5 +204,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.27,
+      "delay": 0.65,
+      "shape": "heart",
+      "spawn": "sidesMeet",
+      "hold": "gentleBob",
+      "disperse": "floatUp",
+      "colors": [
+        "#ffb84d",
+        "#ff7aa2",
+        "#ffd8a8",
+        "#fff0c2"
+      ],
+      "additive": true,
+      "minBackdrop": 0.2
+    }
   }
 }

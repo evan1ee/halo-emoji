@@ -39,7 +39,8 @@
       "audio.sound.fanfare",
       "audio.sound.chime",
       "haptic.impact",
-      "haptic.style.medium"
+      "haptic.style.medium",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -192,5 +193,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "bottom",
+      "anchorY": 0.76,
+      "delay": 0.85,
+      "shape": "star",
+      "spawn": "top",
+      "hold": "shimmer",
+      "disperse": "floatUp",
+      "colors": [
+        "#ffd700",
+        "#fff099",
+        "#ffffff",
+        "#ffb300"
+      ],
+      "additive": true,
+      "minBackdrop": 0.26
+    }
   }
 }

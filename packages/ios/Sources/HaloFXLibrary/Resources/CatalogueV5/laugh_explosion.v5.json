@@ -36,7 +36,8 @@
       "audio.tracks",
       "audio.sound.laughChime",
       "audio.sound.boing",
-      "haptic.pattern"
+      "haptic.pattern",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -174,5 +175,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.27,
+      "delay": 0.35,
+      "shape": "star",
+      "spawn": "popIn",
+      "hold": "gentleBob",
+      "disperse": "popBurst",
+      "colors": [
+        "#ffd54f",
+        "#ff9e80",
+        "#80d8ff",
+        "#ff80ab"
+      ],
+      "additive": true,
+      "minBackdrop": 0.2
+    }
   }
 }

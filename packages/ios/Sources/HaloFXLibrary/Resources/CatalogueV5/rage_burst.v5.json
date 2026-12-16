@@ -41,7 +41,8 @@
       "audio.sound.roar",
       "haptic.impact",
       "haptic.style.heavy",
-      "haptic.rumble"
+      "haptic.rumble",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -143,6 +144,23 @@
           "life": 1.4
         }
       ]
+    },
+    "text": {
+      "position": "top",
+      "anchorY": 0.25,
+      "delay": 0.55,
+      "shape": "ember",
+      "spawn": "bottom",
+      "hold": "heatRise",
+      "disperse": "emberAscend",
+      "colors": [
+        "#ff3b1f",
+        "#ff8c1a",
+        "#ffd54f",
+        "#ff5722"
+      ],
+      "additive": true,
+      "minBackdrop": 0.3
     }
   },
   "audio": {

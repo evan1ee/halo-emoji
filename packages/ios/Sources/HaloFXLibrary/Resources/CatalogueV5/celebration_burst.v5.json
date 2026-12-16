@@ -38,7 +38,8 @@
       "audio.sound.fanfare",
       "haptic.impact",
       "haptic.style.medium",
-      "haptic.pattern"
+      "haptic.pattern",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -206,5 +207,25 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.28,
+      "delay": 0.45,
+      "shape": "confetti",
+      "spawn": "corners",
+      "hold": "gentleBob",
+      "disperse": "flutterDown",
+      "colors": [
+        "#ffd94a",
+        "#ff5c8a",
+        "#4cd4ff",
+        "#7cff8a",
+        "#ff9e44"
+      ],
+      "additive": false,
+      "minBackdrop": 0.22
+    }
   }
 }

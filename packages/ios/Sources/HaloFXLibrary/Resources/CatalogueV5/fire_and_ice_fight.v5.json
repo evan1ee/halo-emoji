@@ -51,7 +51,8 @@
       "audio.sound.steamHiss",
       "haptic.impact",
       "haptic.style.heavy",
-      "haptic.style.light"
+      "haptic.style.light",
+      "text.formation"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -435,5 +436,24 @@
         ]
       }
     ]
+  },
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.26,
+      "delay": 0.45,
+      "shape": "crystal",
+      "spawn": "sidesMeet",
+      "hold": "shimmer",
+      "disperse": "steamDissipate",
+      "colors": [
+        "#ff3d00",
+        "#ffab00",
+        "#00e5ff",
+        "#80d8ff"
+      ],
+      "additive": true,
+      "minBackdrop": 0.3
+    }
   }
 }
