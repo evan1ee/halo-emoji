@@ -9,7 +9,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 ### Changed — AI authoring: Claude Code, a Skill and MCP replace the planned AI service
 
 - ADR-0029: no AI service, model API integration or AI Studio frontend. Claude Code is the author, the
-  `halo-fx-author` Skill the knowledge, a local Halo FX MCP server the execution and inspection interface, the engine
+  `halo-emoji-author` Skill the knowledge, a local Halo FX MCP server the execution and inspection interface, the engine
   the renderer, `recipes/library/` the output. Supersedes ADR-0017 and the service parts of ADR-0008 and ADR-0011.
 - New (specified, not implemented): `docs/ai/AUTHORING_MIGRATION_PLAN.md`, `docs/ai/MCP_SERVER.md` (nine tools on
   the real validator and renderer), `docs/ai/AUTHORING_SKILL.md` (content and the ten-criterion quality standard),

@@ -29,7 +29,7 @@ Two facts changed the case for it:
    are added to Halo FX, and no standalone AI Studio frontend is built.
 2. **Claude Code is the AI author.** It receives a natural-language brief and carries it from design to a published
    recipe on the author's machine.
-3. **The `halo-fx-author` Skill is the creative and technical knowledge**: the recipe format, the capability
+3. **The `halo-emoji-author` Skill is the creative and technical knowledge**: the recipe format, the capability
    vocabulary, composition, choreography, lighting, determinism, budgets, the quality standard and worked examples.
    It is authoring guidance, kept apart from the normative specification (`spec/`, `docs/recipes/`), which it cites
    and never redefines (AGENTS.md rule 1). Specified in `AUTHORING_SKILL`.
