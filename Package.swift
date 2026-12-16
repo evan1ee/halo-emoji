@@ -46,7 +46,7 @@ let portableTargets: [Target] = [
 
 /// The platform engines and the app-facing modules (SwiftUI, Metal, AVFoundation, CoreHaptics, CoreText).
 let appleTargets: [Target] = [
-    .target(name: "HaloFXVisual", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXVisual"),
+    .target(name: "HaloFXVisual", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXVisual", resources: [.process("Shaders")]),
     .target(name: "HaloFXHaptics", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXHaptics"),
     .target(
         name: "HaloFXRuntime",
