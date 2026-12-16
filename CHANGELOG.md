@@ -6,6 +6,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
+### Fixed
+
+- `HaloFXVisual` declares `Shaders` as a resource, so the Metal library bundle exists on Swift 6.3 toolchains (Xcode 26.6). No behaviour change.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added — Milestone 2
