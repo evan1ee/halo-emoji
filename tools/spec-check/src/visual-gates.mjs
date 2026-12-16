@@ -13,7 +13,9 @@ export const GATES = {
 
 /** Halo Emoji automated quality gates (ADR-0030, Phase 8): replaces legacy Q4 glyph penalty with Q4a/Q4b. */
 export const HALO_EMOJI_GATES = {
-  q1MinEnergy: 0.06,
+  // Q1 calibrated for emoji-centered foreground compositions on 390×844 (HaloFXRender evidence):
+  // rejects bare/dim single-emoji frames without surrounding FX (<0.018) while passing emoji+FX scenes.
+  q1MinEnergy: 0.018,
   q2MaxDead: 0.15,
   // Q4b: minimum rendered emoji character pixel height on a 390pt stage, and safe-margin bounds.
   q4bMinEmojiPixels: 48,

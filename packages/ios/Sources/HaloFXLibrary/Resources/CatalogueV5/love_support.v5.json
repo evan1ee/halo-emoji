@@ -1,0 +1,213 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "love_support",
+  "meta": {
+    "name": "Love & Support",
+    "summary": "Heart hands pulse warmly at center stage while twin glowing hearts orbit in solidarity, shedding soft rose-gold sparkles.",
+    "category": "love",
+    "tags": [
+      "emoji",
+      "support",
+      "solidarity",
+      "love",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.love.loving",
+      "interaction.move.orbit",
+      "fx.light.glow",
+      "fx.magic.sparkles",
+      "fx.impact.sparks",
+      "audio.tracks",
+      "audio.sound.chime",
+      "audio.sound.shimmer",
+      "haptic.pattern"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "hands",
+      "role": "lead",
+      "emoji": "🫶",
+      "at": [
+        0.5,
+        0.52
+      ],
+      "scale": 1.32,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "bounce",
+        "duration": 0.28
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    },
+    {
+      "id": "heart_l",
+      "role": "companion",
+      "emoji": "💖",
+      "at": [
+        0.3,
+        0.52
+      ],
+      "scale": 0.76,
+      "zIndex": 2,
+      "start": 0.2,
+      "duration": 2.5,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    },
+    {
+      "id": "heart_r",
+      "role": "companion",
+      "emoji": "✨",
+      "at": [
+        0.7,
+        0.52
+      ],
+      "scale": 0.76,
+      "zIndex": 2,
+      "start": 0.2,
+      "duration": 2.5,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "heartbeat",
+      "character": "hands",
+      "expression": "expression.love.loving",
+      "start": 0.25,
+      "duration": 2.3,
+      "intensity": 0.9
+    }
+  ],
+  "actions": [
+    {
+      "id": "orbit_l",
+      "kind": "interaction.move.orbit",
+      "actor": "heart_l",
+      "target": "hands",
+      "start": 0.25,
+      "duration": 2.3,
+      "intensity": 0.75
+    },
+    {
+      "id": "orbit_r",
+      "kind": "interaction.move.orbit",
+      "actor": "heart_r",
+      "target": "hands",
+      "start": 0.25,
+      "duration": 2.3,
+      "intensity": 0.75
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "hands"
+      },
+      "start": 0.1,
+      "duration": 2.6,
+      "intensity": 0.95,
+      "scale": 1.5,
+      "colors": [
+        "#ff7aa2",
+        "#ffd166"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "hands"
+      },
+      "start": 0.25,
+      "duration": 2.4,
+      "intensity": 0.9
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "hands"
+      },
+      "start": 0.9,
+      "duration": 0.9,
+      "intensity": 0.75,
+      "colors": [
+        "#ff85a2",
+        "#ffe066"
+      ]
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.3,
+            "sound": "chime",
+            "gain": 0.85
+          },
+          {
+            "t": 1,
+            "sound": "shimmer",
+            "gain": 0.75
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.35,
+            "kind": "pattern",
+            "intensity": 0.55,
+            "every": 0.42,
+            "count": 4
+          }
+        ]
+      }
+    ]
+  }
+}

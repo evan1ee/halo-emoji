@@ -88,33 +88,48 @@ const auditRun = spawnSync(process.execPath, [resolve(ROOT, 'tools/spec-check/bi
 if (auditRun.status === 0) ok(auditRun.stdout.trim());
 else fail(`effect audit: ${(auditRun.stdout + auditRun.stderr).trim()}`);
 
-// 6. The official catalogue (ADR-0027) agrees with the recipes that carry its behaviour.
+// 6. The official catalogue (ADR-0027, ADR-0030) agrees with the recipes that carry its behaviour.
 const catalogue = readJSON('spec/catalogue/v1.json');
 const bundled = readJSON('packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json').recipes;
-const catalogueProblems = checkCatalogue(catalogue, bundled);
+const catalogueRecipes = catalogue.recipeSchema === 5
+  ? catalogue.effects.map((e) => (e.recipePath && existsSync(join(ROOT, e.recipePath)) ? readJSON(e.recipePath) : null)).filter(Boolean)
+  : bundled;
+const catalogueProblems = checkCatalogue(catalogue, catalogueRecipes);
 if (catalogueProblems.length) fail(`catalogue v${catalogue.version}\n${catalogueProblems.map((p) => `       ${p}`).join('\n')}`);
 else {
   const done = catalogue.effects.filter((e) => e.status === 'implemented').length;
-  ok(`catalogue v${catalogue.version}: ${catalogue.effects.length} effects, ${done} implemented`);
+  ok(`catalogue v${catalogue.version} (schema ${catalogue.recipeSchema ?? 3}): ${catalogue.effects.length} effects, ${done} implemented`);
 }
 
-// 6b. The R1 split: the release library is exactly the catalogue, in its order; the archive holds the rest, and its
-//     registry order names every recipe once.
+// 6b. The R1 split: legacy EffectRecipes.json + ArchivedRecipes.json remain disjoint and complete in registryOrder;
+//     when catalogue is Schema 5, HaloFXLibrary/Resources/CatalogueV5 holds every catalogue recipe in sync with recipes/library.
 {
   const archivedFile = readJSON('packages/ios/Sources/HaloFXArchive/Resources/ArchivedRecipes.json');
   const release = bundled.map((r) => r.id);
   const official = catalogue.effects.map((e) => e.id);
   const archivedIds = archivedFile.recipes.map((r) => r.id);
   const problems = [];
-  if (release.join() !== official.join()) problems.push('HaloFXLibrary/Resources/EffectRecipes.json must hold exactly the catalogue effects, in catalogue order');
-  for (const id of archivedIds) if (official.includes(id)) problems.push(`${id} is both released and archived`);
+  if (catalogue.recipeSchema === 5) {
+    const bundleV5Dir = join(ROOT, 'packages/ios/Sources/HaloFXLibrary/Resources/CatalogueV5');
+    for (const e of catalogue.effects) {
+      const libPath = join(ROOT, e.recipePath);
+      const bunPath = join(bundleV5Dir, `${e.id}.v5.json`);
+      if (!existsSync(bunPath)) problems.push(`HaloFXLibrary/Resources/CatalogueV5/${e.id}.v5.json is missing`);
+      else if (readFileSync(libPath, 'utf8') !== readFileSync(bunPath, 'utf8')) {
+        problems.push(`HaloFXLibrary/Resources/CatalogueV5/${e.id}.v5.json differs from ${e.recipePath}`);
+      }
+    }
+  } else if (release.join() !== official.join()) {
+    problems.push('HaloFXLibrary/Resources/EffectRecipes.json must hold exactly the catalogue effects, in catalogue order');
+  }
+  for (const id of archivedIds) if (release.includes(id)) problems.push(`${id} is both released and archived`);
   const order = archivedFile.registryOrder ?? [];
   const all = [...release, ...archivedIds];
   if (order.length !== new Set(order).size || order.length !== all.length || all.some((id) => !order.includes(id))) {
     problems.push('ArchivedRecipes.json registryOrder must name every release and archived recipe once');
   }
   if (problems.length) fail(`release/archive split\n${problems.map((p) => `       ${p}`).join('\n')}`);
-  else ok(`release/archive split: ${release.length} release recipes, ${archivedIds.length} archived`);
+  else ok(`release/archive split: ${official.length} v5 catalogue recipes, ${release.length} legacy release, ${archivedIds.length} archived`);
 }
 
 // 7. Emblem geometry (tools/emblems) and the registry name the same variants in the same `trail` order, and the generated

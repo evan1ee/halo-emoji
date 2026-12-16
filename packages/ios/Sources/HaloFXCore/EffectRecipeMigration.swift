@@ -393,6 +393,26 @@ package enum EffectRecipeMigration {
                 let frequency = motion["frequency"] as? [Any] ?? []
                 out["wave"] = amplitude + frequency
                 out["glide"] = motion["glide"]
+            case "homing":
+                var homing = motion
+                homing.removeValue(forKey: "type")
+                out["homing"] = homing
+            case "bounce":
+                var bounce = motion
+                bounce.removeValue(forKey: "type")
+                out["bounce"] = bounce
+            case "figureEight":
+                var fig = motion
+                fig.removeValue(forKey: "type")
+                out["figureEight"] = fig
+            case "bezier":
+                var bezier = motion
+                bezier.removeValue(forKey: "type")
+                out["bezier"] = bezier
+            case "gust":
+                var gust = motion
+                gust.removeValue(forKey: "type")
+                out["gust"] = gust
             default:
                 break  // ballistic
             }

@@ -9,6 +9,10 @@ extension EffectRecipeV5 {
         let expressions = (json["expressions"] as? [[String: Any]] ?? []).compactMap(parseExpression)
         let actions = (json["actions"] as? [[String: Any]] ?? []).compactMap(parseAction)
         let fx = (json["fx"] as? [[String: Any]] ?? []).compactMap(parseFX)
+        let visualDict = json["visual"] as? [String: Any]
+        let visualLayers = parseVisualLayers(visualDict)
+        let visualWashes = parseVisualWashes(visualDict?["washes"] as? [String: Any])
+        let visualText = parseVisualText(visualDict?["text"] as? [String: Any])
         let audioCues = parseAudio(json["audio"] as? [String: Any])
         let hapticCues = parseHaptics(json["haptics"] as? [String: Any])
         return EffectRecipeV5(
@@ -17,9 +21,67 @@ extension EffectRecipeV5 {
             expressions: expressions,
             actions: actions,
             fx: fx,
+            visualLayers: visualLayers,
+            visualWashes: visualWashes,
+            visualText: visualText,
             audioCues: audioCues,
             hapticCues: hapticCues
         )
+    }
+
+    private static func parseVisualWashes(_ d: [String: Any]?) -> WashesSpec? {
+        guard let d, !d.isEmpty else { return nil }
+        func parseWash(_ raw: [String: Any]) -> WashSpec? {
+            guard let t = num(raw["t"]),
+                  let color = parseColor(raw["color"]),
+                  let strength = num(raw["strength"]),
+                  let life = num(raw["life"]) else { return nil }
+            return WashSpec(t: t, color: color, strength: strength, life: life)
+        }
+        func parseShake(_ raw: [String: Any]) -> ShakeSpec? {
+            guard let t = num(raw["t"]),
+                  let amplitude = num(raw["amplitude"]),
+                  let life = num(raw["life"]) else { return nil }
+            return ShakeSpec(t: t, amplitude: amplitude, life: life)
+        }
+        let vignettes = (d["vignettes"] as? [[String: Any]] ?? []).compactMap(parseWash)
+        let flashes = (d["flashes"] as? [[String: Any]] ?? []).compactMap(parseWash)
+        let shakes = (d["shakes"] as? [[String: Any]] ?? []).compactMap(parseShake)
+        if vignettes.isEmpty && flashes.isEmpty && shakes.isEmpty { return nil }
+        return WashesSpec(vignettes: vignettes, flashes: flashes, shakes: shakes)
+    }
+
+    private static func parseVisualText(_ d: [String: Any]?) -> TextSpec? {
+        guard let d, !d.isEmpty else { return nil }
+        let colors = (d["colors"] as? [Any])?.compactMap(parseColor)
+        return TextSpec(
+            profile: d["profile"] as? String,
+            shape: (d["shape"] as? String).flatMap(EffectTextFormation.Shape.init(rawValue:)),
+            spawn: (d["spawn"] as? String).flatMap(EffectTextFormation.Spawn.init(rawValue:)),
+            hold: (d["hold"] as? String).flatMap(EffectTextFormation.Hold.init(rawValue:)),
+            disperse: (d["disperse"] as? String).flatMap(EffectTextFormation.Disperse.init(rawValue:)),
+            colors: (colors?.isEmpty == false) ? colors : nil,
+            additive: d["additive"] as? Bool,
+            minBackdrop: num(d["minBackdrop"]),
+            backdropColor: parseColor(d["backdropColor"]),
+            position: d["position"] as? String,
+            anchorY: num(d["anchorY"]),
+            delay: num(d["delay"])
+        )
+    }
+
+    private static func parseVisualLayers(_ visual: [String: Any]?) -> [EffectRecipe.Layer] {
+        guard let rawLayers = visual?["layers"] as? [[String: Any]], !rawLayers.isEmpty else { return [] }
+        let decoder = JSONDecoder()
+        var out: [EffectRecipe.Layer] = []
+        for (index, raw) in rawLayers.enumerated() {
+            guard let lowered = try? EffectRecipeMigration.lower(layer: raw, at: "/visual/layers/\(index)", timeline: [:]),
+                  let data = try? JSONSerialization.data(withJSONObject: lowered),
+                  let layer = try? decoder.decode(EffectRecipe.Layer.self, from: data)
+            else { continue }
+            out.append(layer)
+        }
+        return out
     }
 
     private static func num(_ any: Any?) -> Double? {

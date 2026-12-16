@@ -1,0 +1,207 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "warm_hug",
+  "meta": {
+    "name": "Warm Hug",
+    "summary": "Two characters approach and share a comforting embrace as a sad expression transforms into grateful joy inside a warm golden halo.",
+    "category": "love",
+    "tags": [
+      "emoji",
+      "hug",
+      "comfort",
+      "love",
+      "interaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "emoji.glyph-swap",
+      "expression.love.affectionate",
+      "expression.sad.sad",
+      "interaction.move.approach",
+      "interaction.action.hug",
+      "fx.light.glow",
+      "fx.magic.sparkles",
+      "audio.tracks",
+      "audio.sound.chime",
+      "audio.sound.padSwell",
+      "haptic.swell"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "hugger",
+      "role": "lead",
+      "emoji": "🤗",
+      "at": [
+        0.3,
+        0.54
+      ],
+      "scale": 1.22,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.45
+      }
+    },
+    {
+      "id": "friend",
+      "role": "partner",
+      "emoji": "🥺",
+      "at": [
+        0.7,
+        0.54
+      ],
+      "scale": 1.2,
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.45
+      },
+      "keyframes": [
+        {
+          "t": 1.15,
+          "emoji": "🥹",
+          "scale": 1.26,
+          "ease": "outBack"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "friend_sad",
+      "character": "friend",
+      "expression": "expression.sad.sad",
+      "start": 0.05,
+      "duration": 0.85,
+      "intensity": 0.7
+    },
+    {
+      "id": "warmth_a",
+      "character": "hugger",
+      "expression": "expression.love.affectionate",
+      "start": 1,
+      "duration": 1.6,
+      "intensity": 0.85
+    },
+    {
+      "id": "warmth_b",
+      "character": "friend",
+      "expression": "expression.love.affectionate",
+      "start": 1.15,
+      "duration": 1.5,
+      "intensity": 0.85
+    }
+  ],
+  "actions": [
+    {
+      "id": "step_in",
+      "kind": "interaction.move.approach",
+      "actor": "hugger",
+      "target": "friend",
+      "start": 0.25,
+      "duration": 0.75,
+      "intensity": 0.8
+    },
+    {
+      "id": "embrace",
+      "kind": "interaction.action.hug",
+      "actor": "hugger",
+      "target": "friend",
+      "start": 0.95,
+      "duration": 1.4,
+      "intensity": 0.9
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": [
+        0.5,
+        0.54
+      ],
+      "start": 0.2,
+      "duration": 2.5,
+      "intensity": 0.95,
+      "scale": 1.55,
+      "colors": [
+        "#ffb84d",
+        "#ff7aa2"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": [
+        0.5,
+        0.52
+      ],
+      "start": 0.9,
+      "duration": 1.8,
+      "intensity": 0.9
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.95,
+            "sound": "padSwell",
+            "gain": 0.75
+          },
+          {
+            "t": 1.15,
+            "sound": "chime",
+            "gain": 0.85
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.95,
+            "kind": "swell",
+            "intensity": 0.7,
+            "duration": 0.45
+          }
+        ]
+      }
+    ]
+  }
+}

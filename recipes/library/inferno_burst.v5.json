@@ -1,0 +1,210 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "inferno_burst",
+  "meta": {
+    "name": "Inferno Burst",
+    "summary": "A blazing fire emoji surges upward in a roaring pillar of layered combustion flames, rising embers, billowing smoke, and searing amber glow.",
+    "category": "power",
+    "tags": [
+      "emoji",
+      "fire",
+      "inferno",
+      "power",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.confidence.determined",
+      "fx.light.glow",
+      "fx.fire.flames",
+      "fx.fire.smoke",
+      "fx.impact.sparks",
+      "fx.impact.shockwave",
+      "audio.tracks",
+      "audio.sound.fire",
+      "audio.sound.boom",
+      "haptic.impact",
+      "haptic.style.heavy",
+      "haptic.rumble"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "flame",
+      "role": "lead",
+      "emoji": "🔥",
+      "at": [
+        0.5,
+        0.58
+      ],
+      "scale": 1.35,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "bounce",
+        "duration": 0.24
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.45
+      },
+      "keyframes": [
+        {
+          "t": 0.5,
+          "at": [
+            0.5,
+            0.5
+          ],
+          "scale": 1.48,
+          "ease": "outBack"
+        },
+        {
+          "t": 1.6,
+          "at": [
+            0.5,
+            0.52
+          ],
+          "scale": 1.36,
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "roar",
+      "character": "flame",
+      "expression": "expression.confidence.determined",
+      "start": 0.3,
+      "duration": 2.2,
+      "intensity": 0.9
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "flame"
+      },
+      "start": 0.05,
+      "duration": 2.6,
+      "intensity": 1,
+      "scale": 1.15,
+      "colors": [
+        "#ff5500",
+        "#ffaa00"
+      ]
+    },
+    {
+      "fx": "fx.fire.flames",
+      "at": {
+        "character": "flame",
+        "offset": [
+          0,
+          0.04
+        ]
+      },
+      "start": 0.15,
+      "duration": 2.4,
+      "intensity": 1,
+      "scale": 1.1
+    },
+    {
+      "fx": "fx.impact.shockwave",
+      "at": {
+        "character": "flame"
+      },
+      "start": 0.5,
+      "duration": 0.6,
+      "intensity": 0.8,
+      "colors": [
+        "#ff7700"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "flame"
+      },
+      "start": 0.45,
+      "duration": 1.8,
+      "intensity": 0.9,
+      "colors": [
+        "#ffdd55",
+        "#ff5500"
+      ]
+    },
+    {
+      "fx": "fx.fire.smoke",
+      "at": {
+        "character": "flame",
+        "offset": [
+          0,
+          -0.08
+        ]
+      },
+      "start": 0.85,
+      "duration": 1.8,
+      "intensity": 0.55,
+      "scale": 0.8
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.15,
+            "sound": "fire",
+            "gain": 0.9
+          },
+          {
+            "t": 0.5,
+            "sound": "boom",
+            "gain": 0.85
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.5,
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 0.9
+          },
+          {
+            "t": 0.7,
+            "kind": "rumble",
+            "intensity": 0.6,
+            "duration": 0.55
+          }
+        ]
+      }
+    ]
+  }
+}

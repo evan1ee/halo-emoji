@@ -1426,7 +1426,7 @@
       "id": "motion.homing",
       "kind": "motion",
       "platforms": {
-        "ios": "engine",
+        "ios": "recipe",
         "web": "engine"
       },
       "summary": "Eased arc to a target."
@@ -1438,7 +1438,7 @@
       "id": "motion.bounce",
       "kind": "motion",
       "platforms": {
-        "ios": "engine",
+        "ios": "recipe",
         "web": "engine"
       },
       "summary": "Bounces on a floor with restitution."
@@ -1450,7 +1450,7 @@
       "id": "motion.figureEight",
       "kind": "motion",
       "platforms": {
-        "ios": "engine",
+        "ios": "recipe",
         "web": "engine"
       },
       "summary": "Figure-eight loop."
@@ -1462,7 +1462,7 @@
       "id": "motion.bezier",
       "kind": "motion",
       "platforms": {
-        "ios": "engine",
+        "ios": "recipe",
         "web": "engine"
       },
       "summary": "Cubic Bezier path."
@@ -1474,7 +1474,7 @@
       "id": "motion.gust",
       "kind": "motion",
       "platforms": {
-        "ios": "engine",
+        "ios": "recipe",
         "web": "engine"
       },
       "summary": "Shared one-sided wind gust front."
@@ -4080,6 +4080,6 @@
     "unsupported": "not available and not planned"
   },
   "recipeSchema": 5,
-  "registry": 14,
+  "registry": 15,
   "status": "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

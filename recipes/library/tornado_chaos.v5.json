@@ -1,0 +1,264 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "tornado_chaos",
+  "meta": {
+    "name": "Tornado",
+    "summary": "A whirling tornado sweeps center stage, pulling fluttering leaves and dizzy stars into a frantic orbit amid swirling wind trails and dust clouds.",
+    "category": "elemental",
+    "tags": [
+      "emoji",
+      "tornado",
+      "wind",
+      "elemental",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.confusion.dizzy",
+      "interaction.move.orbit",
+      "fx.light.glow",
+      "fx.fire.smoke",
+      "fx.impact.sparks",
+      "fx.motion.trail",
+      "audio.tracks",
+      "audio.sound.swoosh",
+      "audio.sound.vortex",
+      "haptic.rumble"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "funnel",
+      "role": "lead",
+      "emoji": "🌪️",
+      "at": [
+        0.5,
+        0.52
+      ],
+      "scale": 1.38,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.24
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0.8,
+          "at": [
+            0.43,
+            0.5
+          ],
+          "scale": 1.44,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.7,
+          "at": [
+            0.57,
+            0.5
+          ],
+          "scale": 1.44,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.4,
+          "at": [
+            0.5,
+            0.52
+          ],
+          "scale": 1.32,
+          "ease": "easeOut"
+        }
+      ]
+    },
+    {
+      "id": "leaf",
+      "role": "companion",
+      "emoji": "🍃",
+      "at": [
+        0.28,
+        0.44
+      ],
+      "scale": 0.82,
+      "zIndex": 4,
+      "start": 0.15,
+      "duration": 2.6,
+      "enter": {
+        "style": "pop",
+        "duration": 0.18
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    },
+    {
+      "id": "star",
+      "role": "companion",
+      "emoji": "💫",
+      "at": [
+        0.72,
+        0.56
+      ],
+      "scale": 0.82,
+      "zIndex": 4,
+      "start": 0.25,
+      "duration": 2.5,
+      "enter": {
+        "style": "pop",
+        "duration": 0.18
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "whirl",
+      "character": "funnel",
+      "expression": "expression.confusion.dizzy",
+      "start": 0.2,
+      "duration": 2.3,
+      "intensity": 0.95
+    }
+  ],
+  "actions": [
+    {
+      "id": "orbit_leaf",
+      "kind": "interaction.move.orbit",
+      "actor": "leaf",
+      "target": "funnel",
+      "start": 0.2,
+      "duration": 2.4,
+      "intensity": 1
+    },
+    {
+      "id": "orbit_star",
+      "kind": "interaction.move.orbit",
+      "actor": "star",
+      "target": "funnel",
+      "start": 0.3,
+      "duration": 2.3,
+      "intensity": 1
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "funnel"
+      },
+      "start": 0.1,
+      "duration": 2.6,
+      "intensity": 0.85,
+      "scale": 1.15,
+      "colors": [
+        "#8ecae6",
+        "#adb5bd"
+      ]
+    },
+    {
+      "fx": "fx.motion.trail",
+      "at": {
+        "character": "leaf"
+      },
+      "start": 0.25,
+      "duration": 2.2,
+      "intensity": 0.85,
+      "colors": [
+        "#a8dadc",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.fire.smoke",
+      "at": {
+        "character": "funnel",
+        "offset": [
+          0,
+          0.08
+        ]
+      },
+      "start": 0.25,
+      "duration": 2.3,
+      "intensity": 0.58,
+      "colors": [
+        "#90a4ae",
+        "#cfd8dc"
+      ],
+      "scale": 0.82
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "funnel"
+      },
+      "start": 0.55,
+      "duration": 1.8,
+      "intensity": 0.8,
+      "colors": [
+        "#caf0f8",
+        "#90e0ef"
+      ]
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.15,
+            "sound": "vortex",
+            "gain": 0.88
+          },
+          {
+            "t": 1.15,
+            "sound": "swoosh",
+            "gain": 0.85
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.35,
+            "kind": "rumble",
+            "intensity": 0.7,
+            "duration": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}

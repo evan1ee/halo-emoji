@@ -8,7 +8,7 @@ import Foundation
 ///
 /// Only runs when `message` is non-empty; effects without a message stay 100% untouched.
 package enum EffectTextFormation {
-    package enum Shape: Sendable, CaseIterable {
+    package enum Shape: String, Sendable, CaseIterable {
         case spark
         case firefly
         case balloon
@@ -29,7 +29,7 @@ package enum EffectTextFormation {
         case wing
     }
 
-    package enum Spawn: Sendable, CaseIterable {
+    package enum Spawn: String, Sendable, CaseIterable {
         case burst
         case bottom
         case corners
@@ -46,7 +46,7 @@ package enum EffectTextFormation {
         case popIn
     }
 
-    package enum Hold: Sendable, CaseIterable {
+    package enum Hold: String, Sendable, CaseIterable {
         case gentleBob
         case heartbeat
         case shimmer
@@ -57,7 +57,7 @@ package enum EffectTextFormation {
         case vortexHum
     }
 
-    package enum Disperse: Sendable, CaseIterable {
+    package enum Disperse: String, Sendable, CaseIterable {
         case gravity
         case floatUp
         case windRight
@@ -82,6 +82,32 @@ package enum EffectTextFormation {
         package let colors: [EffectColor]
         package let minBackdrop: Double
         package let backdropColor: EffectColor
+        package let anchorY: Double
+        package let startDelay: Double
+
+        package init(
+            shape: Shape,
+            spawn: Spawn,
+            hold: Hold,
+            disperse: Disperse,
+            additive: Bool,
+            colors: [EffectColor],
+            minBackdrop: Double,
+            backdropColor: EffectColor,
+            anchorY: Double = 0.43,
+            startDelay: Double = 0
+        ) {
+            self.shape = shape
+            self.spawn = spawn
+            self.hold = hold
+            self.disperse = disperse
+            self.additive = additive
+            self.colors = colors
+            self.minBackdrop = minBackdrop
+            self.backdropColor = backdropColor
+            self.anchorY = anchorY
+            self.startDelay = startDelay
+        }
     }
 
     package struct Result: Sendable {
@@ -91,18 +117,18 @@ package enum EffectTextFormation {
         package let backdropColor: EffectColor
     }
 
-    /// Builds element-formed text particles for `message` using `effect`'s visual profile.
+    /// Builds element-formed text particles for `message` using `overrideProfile` when supplied, else `effect`'s visual profile.
     package static func build(message: String, effect: String, seed: UInt64, size: CGSize,
                       intensity: EffectIntensity, density: Double, glyphs: any GlyphRasterizer,
-                      library: EffectLibrary) -> Result {
-        let profile = self.profile(for: effect, in: library)
+                      library: EffectLibrary, overrideProfile: Profile? = nil) -> Result {
+        let profile = overrideProfile ?? self.profile(for: effect, in: library)
         guard size.width >= 60, size.height >= 60 else {
             return Result(particles: [], additive: profile.additive, minBackdrop: 0, backdropColor: profile.backdropColor)
         }
 
         let targetPoints = samplePoints(message: message, canvasSize: size, shape: profile.shape,
                                         seed: seed ^ 0x517C_C1B7_2722_0A95, intensity: intensity, density: density,
-                                        glyphs: glyphs)
+                                        glyphs: glyphs, anchorY: profile.anchorY)
         guard !targetPoints.isEmpty else {
             return Result(particles: [], additive: profile.additive, minBackdrop: 0, backdropColor: profile.backdropColor)
         }
@@ -276,6 +302,9 @@ package enum EffectTextFormation {
             }
 
             let jitteredTarget = CGPoint(x: Double(point.x) + range(-0.35, 0.35), y: Double(point.y) + range(-0.35, 0.35))
+            let effectiveDelay = min(EffectLimits.maximumDuration - 0.85, delay + profile.startDelay)
+            let effectiveHoldEnd = min(EffectLimits.maximumDuration - 0.45, holdEnd + profile.startDelay)
+            let effectiveLife = max(0.8, min(EffectLimits.maximumDuration - effectiveDelay, totalLife - delay))
             let particle = EffectScript.TextParticle(
                 shape: profile.shape,
                 spawn: profile.spawn,
@@ -285,10 +314,10 @@ package enum EffectTextFormation {
                 origin: origin,
                 target: jitteredTarget,
                 center: textCenter,
-                delay: delay,
+                delay: effectiveDelay,
                 assembleDuration: assembleDuration,
-                holdEnd: holdEnd,
-                life: max(0.8, totalLife - delay),
+                holdEnd: effectiveHoldEnd,
+                life: effectiveLife,
                 size: baseSize,
                 arcHeight: arcHeight,
                 phase: range(0, .pi * 2),

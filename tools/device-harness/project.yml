@@ -11,7 +11,14 @@ targets:
   HaloFXDeviceHarness:
     type: application
     platform: iOS
-    sources: [Sources]
+    sources:
+      - path: Sources
+      - path: ../../recipes/library
+        type: folder
+        buildPhase: resources
+      - path: ../../recipes/examples
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: HaloFX
         product: HaloFX

@@ -111,6 +111,7 @@ public struct EffectPlayer: View {
         Color.clear
             .overlay {
                 if let show = session.show, let visual = session.visual {
+                    let _ = EffectRenderer.prewarmCharacters(in: show.script)
                     // The governor's frame rate (ADR-0020): a lower rate drops frames without shifting time, sound or haptics.
                     TimelineView(AnimationTimelineSchedule(minimumInterval: settings.frameRate >= 120 ? nil : 1 / Double(settings.frameRate + 1),
                                                            paused: session.isPaused)) { _ in

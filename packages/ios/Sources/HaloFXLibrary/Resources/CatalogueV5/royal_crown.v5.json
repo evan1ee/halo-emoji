@@ -1,0 +1,196 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "royal_crown",
+  "meta": {
+    "name": "Royal Crown",
+    "summary": "A gleaming golden crown descends gently onto a cool emoji who swells with royal pride in a burst of golden sparkles and celebratory confetti.",
+    "category": "wealth",
+    "tags": [
+      "emoji",
+      "crown",
+      "royal",
+      "wealth",
+      "interaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.confidence.proud",
+      "fx.light.glow",
+      "fx.magic.sparkles",
+      "fx.celebration.confetti",
+      "fx.impact.sparks",
+      "audio.tracks",
+      "audio.sound.fanfare",
+      "audio.sound.chime",
+      "haptic.impact",
+      "haptic.style.medium"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "royalty",
+      "role": "lead",
+      "emoji": "😎",
+      "at": [
+        0.5,
+        0.58
+      ],
+      "scale": 1.26,
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    },
+    {
+      "id": "crown",
+      "role": "prop",
+      "emoji": "👑",
+      "at": [
+        0.5,
+        0.26
+      ],
+      "scale": 1.08,
+      "zIndex": 4,
+      "start": 0.15,
+      "duration": 2.7,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0.85,
+          "at": [
+            0.5,
+            0.44
+          ],
+          "scale": 1.16,
+          "ease": "outBack"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "proud_pose",
+      "character": "royalty",
+      "expression": "expression.confidence.proud",
+      "start": 0.88,
+      "duration": 1.8,
+      "intensity": 0.9
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "crown"
+      },
+      "start": 0.15,
+      "duration": 2.5,
+      "intensity": 0.95,
+      "scale": 1.45,
+      "colors": [
+        "#ffd700",
+        "#fff099"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": [
+        0.5,
+        0.44
+      ],
+      "start": 0.85,
+      "duration": 1.1,
+      "intensity": 0.9,
+      "colors": [
+        "#ffd700",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.celebration.confetti",
+      "at": [
+        0.5,
+        0.42
+      ],
+      "start": 0.88,
+      "duration": 1.9,
+      "intensity": 0.85,
+      "scale": 1.05
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "royalty"
+      },
+      "start": 0.6,
+      "duration": 2.1,
+      "intensity": 0.9
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.85,
+            "sound": "fanfare",
+            "gain": 0.9
+          },
+          {
+            "t": 1.15,
+            "sound": "chime",
+            "gain": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.85,
+            "kind": "impact",
+            "style": "medium",
+            "intensity": 0.85
+          }
+        ]
+      }
+    ]
+  }
+}

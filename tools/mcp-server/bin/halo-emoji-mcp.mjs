@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Minimal zero-dependency stdio JSON-RPC 2.0 MCP server for Halo Emoji AI authoring (ADR-0029, ADR-0030).
 import { createInterface } from 'node:readline';
-import { TOOL_DEFINITIONS, callTool } from '../src/tools.mjs';
+import { TOOL_DEFINITIONS, callTool, formatMcpContent } from '../src/tools.mjs';
 
 const send = (msg) => process.stdout.write(JSON.stringify(msg) + '\n');
 
@@ -37,7 +37,7 @@ rl.on('line', (line) => {
         jsonrpc: '2.0',
         id,
         result: {
-          content: [{ type: 'text', text: JSON.stringify(output, null, 2) }],
+          content: formatMcpContent(params?.name, output),
           isError: false,
         },
       });

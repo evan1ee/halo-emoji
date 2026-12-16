@@ -11,10 +11,24 @@ package final class EmojiGlyphCache: @unchecked Sendable {
 
     /// Pixel dimension of each cached square em-box bitmap (256 px supports crisp 3x display up to ~85 pt and smooth upscale).
     package static let rasterPixels = 256
+    private static let colorSpace = CGColorSpaceCreateDeviceRGB()
+    private nonisolated(unsafe) static let emojiFont: CTFont = CTFontCreateWithName("AppleColorEmoji" as CFString, CGFloat(rasterPixels) * 0.78, nil)
+
     private let lock = NSLock()
     private var cache: [String: CGImage] = [:]
 
     private init() {}
+
+    /// Pre-rasterizes all unique emoji strings ahead of frame 0 so mid-show glyph swaps and overlays never stall rendering.
+    package func prewarm(_ emojis: some Sequence<String>) {
+        var unique = Set<String>()
+        for emoji in emojis where !emoji.isEmpty {
+            unique.insert(emoji)
+        }
+        for emoji in unique {
+            _ = image(for: emoji)
+        }
+    }
 
     package func image(for emoji: String) -> CGImage? {
         lock.lock()
@@ -33,7 +47,6 @@ package final class EmojiGlyphCache: @unchecked Sendable {
 
     private static func rasterize(_ emoji: String) -> CGImage? {
         let side = rasterPixels
-        let colorSpace = CGColorSpaceCreateDeviceRGB()
         guard let ctx = CGContext(
             data: nil,
             width: side,
@@ -48,9 +61,7 @@ package final class EmojiGlyphCache: @unchecked Sendable {
         ctx.setAllowsAntialiasing(true)
         ctx.setShouldAntialias(true)
 
-        let fontSize = CGFloat(side) * 0.78
-        let font = CTFontCreateWithName("AppleColorEmoji" as CFString, fontSize, nil)
-        let attrs: [CFString: Any] = [kCTFontAttributeName: font]
+        let attrs: [CFString: Any] = [kCTFontAttributeName: emojiFont]
         guard let attrString = CFAttributedStringCreate(kCFAllocatorDefault, emoji as CFString, attrs as CFDictionary) else {
             return nil
         }
@@ -63,6 +74,23 @@ package final class EmojiGlyphCache: @unchecked Sendable {
         let ty = (CGFloat(side) - bounds.height) * 0.5 - bounds.origin.y
         ctx.textPosition = CGPoint(x: tx, y: ty)
         CTLineDraw(line, ctx)
+
+        // Strip the static lit spark from `🧨` so unlit firecrackers on a string do not show
+        // pre-ignited fire before the procedural fuse spark reaches them.
+        if emoji == "🧨" {
+            let s = CGFloat(side)
+            ctx.saveGState()
+            ctx.setBlendMode(.clear)
+            let sparkRect = CGRect(
+                x: s * 0.56,
+                y: s * 0.10,
+                width: s * 0.44,
+                height: s * 0.48
+            )
+            ctx.fillEllipse(in: sparkRect)
+            ctx.restoreGState()
+        }
+
         return ctx.makeImage()
     }
 }

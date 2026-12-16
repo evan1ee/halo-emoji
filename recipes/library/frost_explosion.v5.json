@@ -1,0 +1,229 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "frost_explosion",
+  "meta": {
+    "name": "Frost Explosion",
+    "summary": "A crystalline snowflake expands in a glacial shockwave, chilling a shivering companion with icy cyan sparkles and crystalline shimmer.",
+    "category": "elemental",
+    "tags": [
+      "emoji",
+      "frost",
+      "ice",
+      "snow",
+      "elemental",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.fear.scared",
+      "fx.light.glow",
+      "fx.impact.shockwave",
+      "fx.impact.sparks",
+      "fx.magic.sparkles",
+      "fx.impact.flash",
+      "audio.tracks",
+      "audio.sound.ice",
+      "audio.sound.clink",
+      "audio.sound.shimmer",
+      "haptic.impact",
+      "haptic.style.medium",
+      "haptic.pattern"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "snowflake",
+      "role": "lead",
+      "emoji": "❄️",
+      "at": [
+        0.5,
+        0.46
+      ],
+      "scale": 1.32,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.24
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.45
+      },
+      "keyframes": [
+        {
+          "t": 0.65,
+          "scale": 1.48,
+          "rotation": 0.52,
+          "ease": "outBack"
+        },
+        {
+          "t": 2.2,
+          "scale": 1.3,
+          "rotation": 1.04,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "chilled",
+      "role": "companion",
+      "emoji": "🥶",
+      "at": [
+        0.5,
+        0.66
+      ],
+      "scale": 0.92,
+      "zIndex": 2,
+      "start": 0.65,
+      "duration": 2.1,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "shiver",
+      "character": "chilled",
+      "expression": "expression.fear.scared",
+      "start": 0.72,
+      "duration": 1.8,
+      "intensity": 0.85
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "snowflake"
+      },
+      "start": 0.1,
+      "duration": 2.6,
+      "intensity": 0.95,
+      "scale": 1.55,
+      "colors": [
+        "#66e0ff",
+        "#b3f0ff"
+      ]
+    },
+    {
+      "fx": "fx.impact.shockwave",
+      "at": {
+        "character": "snowflake"
+      },
+      "start": 0.62,
+      "duration": 0.75,
+      "intensity": 0.9,
+      "scale": 1.2,
+      "colors": [
+        "#99ebff"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "snowflake"
+      },
+      "start": 0.64,
+      "duration": 1.4,
+      "intensity": 0.9,
+      "colors": [
+        "#80e5ff",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "snowflake"
+      },
+      "start": 0.4,
+      "duration": 2.3,
+      "intensity": 0.95,
+      "colors": [
+        "#ccf5ff",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.impact.flash",
+      "at": [
+        0.5,
+        0.5
+      ],
+      "start": 0.62,
+      "duration": 0.2,
+      "intensity": 0.45
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.62,
+            "sound": "ice",
+            "gain": 0.92
+          },
+          {
+            "t": 0.72,
+            "sound": "clink",
+            "gain": 0.75
+          },
+          {
+            "t": 1.2,
+            "sound": "shimmer",
+            "gain": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.62,
+            "kind": "impact",
+            "style": "medium",
+            "intensity": 0.88
+          },
+          {
+            "t": 0.9,
+            "kind": "pattern",
+            "intensity": 0.4,
+            "every": 0.22,
+            "count": 4
+          }
+        ]
+      }
+    ]
+  }
+}

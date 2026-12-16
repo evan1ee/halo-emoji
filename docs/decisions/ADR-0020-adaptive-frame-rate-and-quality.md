@@ -8,7 +8,7 @@
 
 ## Context
 
-ADR-0016 set 60 FPS primary, 30 FPS fallback and 120 FPS optional, with iPhone 13 as the low-tier reference. It did
+ADR-0016 set 60 FPS primary, 30 FPS fallback and 120 FPS optional, with iPhone 16 as the reference device. It did
 not say when to step down or back up. Halo already keeps rolling frame timings (`GPU/EffectFrameStats.swift`: a ring of
 samples, percentiles, over-budget streaks), recorded today only by the Metal surface, and nothing adapts yet.
 
@@ -60,7 +60,7 @@ Revisit either only if a device run shows a Canvas show overloading after L3's t
 
 - `EffectFrameStats` becomes the measurement source for both renderers (Canvas timing via the frame callback).
 - Tests: the governor is a pure state machine over (samples, thermal, time) and is unit-tested without a device;
-  thresholds are validated and tuned on the iPhone 13 reference and a ProMotion device in M2.
+  thresholds are validated and tuned on the iPhone 16 reference device in M2.
 - Telemetry (aggregate, non-identifying): level histograms and step counts, to tune thresholds.
 
 ## Alternatives considered

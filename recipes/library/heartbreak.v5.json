@@ -1,0 +1,227 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "heartbreak",
+  "meta": {
+    "name": "Heartbreak",
+    "summary": "A glowing red heart shudders, cracks into a broken heart with a sharp shockwave and tumbling shards, and droops in cool twilight mist.",
+    "category": "love",
+    "tags": [
+      "emoji",
+      "heartbreak",
+      "sad",
+      "love",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "emoji.glyph-swap",
+      "expression.pain.hurt",
+      "expression.sad.sad",
+      "fx.light.glow",
+      "fx.impact.shockwave",
+      "fx.impact.debris",
+      "fx.impact.sparks",
+      "fx.fire.smoke",
+      "audio.tracks",
+      "audio.sound.snip",
+      "audio.sound.bassDrop",
+      "haptic.impact",
+      "haptic.style.heavy"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "heart",
+      "role": "lead",
+      "emoji": "❤️",
+      "at": [
+        0.5,
+        0.48
+      ],
+      "scale": 1.32,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.5
+      },
+      "keyframes": [
+        {
+          "t": 0.75,
+          "emoji": "💔",
+          "at": [
+            0.5,
+            0.5
+          ],
+          "scale": 1.38,
+          "ease": "outBack"
+        },
+        {
+          "t": 2.2,
+          "at": [
+            0.5,
+            0.58
+          ],
+          "scale": 1.16,
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "crack_jolt",
+      "character": "heart",
+      "expression": "expression.pain.hurt",
+      "start": 0.75,
+      "duration": 0.5,
+      "intensity": 0.95
+    },
+    {
+      "id": "sad_droop",
+      "character": "heart",
+      "expression": "expression.sad.sad",
+      "start": 1.25,
+      "duration": 1.4,
+      "intensity": 0.85
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "heart"
+      },
+      "start": 0.05,
+      "duration": 0.7,
+      "intensity": 0.85,
+      "scale": 1.3,
+      "colors": [
+        "#ff3b5c",
+        "#ff8099"
+      ]
+    },
+    {
+      "fx": "fx.impact.shockwave",
+      "at": {
+        "character": "heart"
+      },
+      "start": 0.75,
+      "duration": 0.65,
+      "intensity": 0.85,
+      "colors": [
+        "#ff4d6d",
+        "#7a8bff"
+      ]
+    },
+    {
+      "fx": "fx.impact.debris",
+      "at": {
+        "character": "heart"
+      },
+      "start": 0.76,
+      "duration": 1.2,
+      "intensity": 0.9,
+      "colors": [
+        "#d62839",
+        "#6c757d"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "heart"
+      },
+      "start": 0.76,
+      "duration": 0.9,
+      "intensity": 0.8,
+      "colors": [
+        "#ff4d6d",
+        "#a2b2ff"
+      ]
+    },
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "heart"
+      },
+      "start": 0.85,
+      "duration": 1.9,
+      "intensity": 0.8,
+      "scale": 1.35,
+      "colors": [
+        "#5b6ee1",
+        "#3a4a8f"
+      ]
+    },
+    {
+      "fx": "fx.fire.smoke",
+      "at": {
+        "character": "heart"
+      },
+      "start": 0.9,
+      "duration": 1.6,
+      "intensity": 0.6,
+      "colors": [
+        "#6c7a96",
+        "#3d4659"
+      ]
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.75,
+            "sound": "snip",
+            "gain": 0.95
+          },
+          {
+            "t": 0.82,
+            "sound": "bassDrop",
+            "gain": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.75,
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 0.95
+          }
+        ]
+      }
+    ]
+  }
+}

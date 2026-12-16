@@ -12,11 +12,13 @@
     "origin": "human"
   },
   "requires": {
-    "registry": 11,
+    "registry": 14,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
       "emoji.glyph-swap",
+      "fx.light.glow",
+      "fx.magic.sparkles",
       "audio.sound.pop"
     ],
     "audio": "optional",
@@ -58,6 +60,28 @@
         { "t": 0.70, "rotation": -0.22, "scale": 1.12, "ease": "outBack" },
         { "t": 1.20, "rotation": 0.12, "scale": 1.0, "ease": "easeInOut" }
       ]
+    }
+  ],
+  "fx": [
+    {
+      "id": "hello_glow",
+      "fx": "fx.light.glow",
+      "at": { "character": "hero" },
+      "start": 0.2,
+      "duration": 1.9,
+      "intensity": 0.85,
+      "scale": 1.3,
+      "colors": ["#ffe082", "#80d8ff"]
+    },
+    {
+      "id": "hello_sparkles",
+      "fx": "fx.magic.sparkles",
+      "at": { "character": "partner" },
+      "start": 0.45,
+      "duration": 1.6,
+      "intensity": 0.85,
+      "scale": 1.15,
+      "colors": ["#ffd54f", "#ff80ab", "#80deea"]
     }
   ],
   "audio": {

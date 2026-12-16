@@ -1,0 +1,507 @@
+import Foundation
+import HaloFXCore
+import HaloFXLibrary
+import HaloFXVisual
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+#if canImport(ImageIO)
+import ImageIO
+#endif
+#if canImport(SwiftUI)
+import SwiftUI
+#endif
+#if canImport(UniformTypeIdentifiers)
+import UniformTypeIdentifiers
+#endif
+
+/// Thin local CLI host for the real Halo Emoji renderer and planner (ADR-0029, ADR-0030).
+/// Drives `EffectRecipeReader.readAny`, `EffectScript`, `EffectCost`, `EffectRenderer`, and `EffectPassLayer`
+/// without duplicating any compiler, validator, or renderer logic.
+@main
+@MainActor
+struct HaloFXRenderCLI {
+    static let metricWidth = 98
+    static let metricHeight = 211
+    static let emojiBaseDesignSize = 96.0
+
+    static func main() async {
+        let args = Array(CommandLine.arguments.dropFirst())
+        guard let command = args.first else {
+            emitError("Usage: HaloFXRender <inspect|render> <recipe.json> [options]")
+            exit(2)
+        }
+        let rest = Array(args.dropFirst())
+        switch command {
+        case "inspect":
+            runInspect(rest)
+        case "render":
+            runRender(rest)
+        default:
+            emitError("Unknown command '\(command)'. Expected 'inspect' or 'render'.")
+            exit(2)
+        }
+    }
+
+    // MARK: - CLI Argument Parsing
+
+    private struct Options {
+        var recipePath: String
+        var outDir: String?
+        var seed: UInt64 = 42
+        var width: Double = 390
+        var height: Double = 844
+        var scale: Double = 1
+        var lightMode: Bool = false
+        var intensity: EffectIntensity = .normal
+        var step: Double = 0.1
+        var keyframes: Int = 6
+        var times: [Double]?
+    }
+
+    private static func parseOptions(_ args: [String], requireOut: Bool) -> Options? {
+        guard let recipePath = args.first, !recipePath.hasPrefix("--") else {
+            emitError("Missing <recipe.json> path.")
+            return nil
+        }
+        var opts = Options(recipePath: recipePath)
+        var i = 1
+        while i < args.count {
+            let flag = args[i]
+            func nextValue() -> String? {
+                guard i + 1 < args.count else { return nil }
+                i += 1
+                return args[i]
+            }
+            switch flag {
+            case "--out":
+                opts.outDir = nextValue()
+            case "--seed":
+                if let raw = nextValue(), let v = UInt64(raw) { opts.seed = v }
+            case "--width":
+                if let raw = nextValue(), let v = Double(raw), v >= 64 { opts.width = v }
+            case "--height":
+                if let raw = nextValue(), let v = Double(raw), v >= 64 { opts.height = v }
+            case "--scale":
+                if let raw = nextValue(), let v = Double(raw), v > 0, v <= 3 { opts.scale = v }
+            case "--theme":
+                if let raw = nextValue() { opts.lightMode = (raw.lowercased() == "light") }
+            case "--intensity":
+                if let raw = nextValue() {
+                    switch raw.lowercased() {
+                    case "subtle": opts.intensity = .subtle
+                    case "epic": opts.intensity = .epic
+                    default: opts.intensity = .normal
+                    }
+                }
+            case "--step":
+                if let raw = nextValue(), let v = Double(raw), v >= 0.02, v <= 1.0 { opts.step = v }
+            case "--keyframes":
+                if let raw = nextValue(), let v = Int(raw), v >= 1, v <= 24 { opts.keyframes = v }
+            case "--times":
+                if let raw = nextValue() {
+                    let parsed = raw.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+                    if !parsed.isEmpty { opts.times = parsed }
+                }
+            default:
+                emitError("Unknown option '\(flag)'.")
+                return nil
+            }
+            i += 1
+        }
+        if requireOut, opts.outDir == nil {
+            emitError("Missing required --out <dir> option for render.")
+            return nil
+        }
+        return opts
+    }
+
+    // MARK: - Recipe Loading & Compilation
+
+    private enum LoadResult {
+        case success(EffectDefinition, EffectScript)
+        case refused([String], String?)
+        case ioError(String)
+    }
+
+    private static func loadAndCompile(_ opts: Options) -> LoadResult {
+        let url = URL(fileURLWithPath: opts.recipePath)
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            return .ioError("Could not read recipe at \(opts.recipePath): \(error.localizedDescription)")
+        }
+
+        switch EffectRecipeReader.readAny(data) {
+        case let .failure(refusal):
+            return .refused(refusal.problems, refusal.fallback)
+        case let .success(definition):
+            var library = EffectLibrary.empty
+            do {
+                try library.register(definition)
+            } catch {
+                return .refused(error.problems, nil)
+            }
+            let size = CGSize(width: opts.width, height: opts.height)
+            let script = EffectScript(effect: definition.id, seed: opts.seed, size: size, intensity: opts.intensity, in: library)
+            return .success(definition, script)
+        }
+    }
+
+    private static func budgetJSON(_ script: EffectScript, size: CGSize) -> [String: Any] {
+        let cost = EffectCost.measure(script, screen: size)
+        let budget = EffectBudget.standard
+        let violations = budget.violations(of: cost)
+        return [
+            "peakParticles": cost.peakParticles,
+            "peakSoftFill": round4(cost.peakSoftFill),
+            "trackSamples": cost.trackSamples,
+            "limits": [
+                "peakParticles": budget.peakParticles,
+                "peakSoftFill": budget.peakSoftFill,
+                "trackSamples": budget.trackSamples,
+            ],
+            "pass": violations.isEmpty,
+            "violations": violations.map(\.description),
+        ]
+    }
+
+    // MARK: - Inspect Subcommand
+
+    private static func runInspect(_ args: [String]) {
+        guard let opts = parseOptions(args, requireOut: false) else { exit(2) }
+        switch loadAndCompile(opts) {
+        case let .ioError(msg):
+            emitError(msg)
+            exit(1)
+        case let .refused(problems, fallback):
+            var out: [String: Any] = ["ok": false, "problems": problems]
+            if let fallback { out["fallback"] = fallback }
+            emitJSON(out)
+        case let .success(definition, script):
+            let size = CGSize(width: opts.width, height: opts.height)
+            let chars: [[String: Any]] = script.characters.map { track in
+                var entry: [String: Any] = [
+                    "id": track.id,
+                    "zIndex": track.zIndex,
+                    "start": round4(track.start),
+                    "end": round4(track.end),
+                    "keyframeCount": track.keyframes.count,
+                    "expressionCount": track.expressions.count,
+                ]
+                if let role = track.role { entry["role"] = role }
+                if let first = track.keyframes.first { entry["emoji"] = first.emoji }
+                return entry
+            }
+            let cues: [[String: Any]] = script.cues.map { cue in
+                ["t": round4(cue.time), "kind": "\(cue.kind)", "intensity": round4(cue.intensity)]
+            }
+            let haptics: [[String: Any]] = script.haptics.map { h in
+                ["t": round4(h.time), "kind": "\(h.kind)", "intensity": round4(h.intensity)]
+            }
+            let out: [String: Any] = [
+                "ok": true,
+                "id": definition.id,
+                "duration": round4(script.duration),
+                "seed": opts.seed,
+                "size": ["width": opts.width, "height": opts.height],
+                "budget": budgetJSON(script, size: size),
+                "counts": [
+                    "back": script.back.count,
+                    "light": script.light.count,
+                    "front": script.front.count,
+                    "totalParticles": script.particleCount,
+                    "characters": script.characters.count,
+                    "passes": script.passes.count,
+                    "audioCues": script.cues.count,
+                    "haptics": script.haptics.count,
+                ],
+                "characters": chars,
+                "audioCues": cues,
+                "haptics": haptics,
+            ]
+            emitJSON(out)
+        }
+    }
+
+    // MARK: - Render Subcommand
+
+    private static func runRender(_ args: [String]) {
+        guard let opts = parseOptions(args, requireOut: true), let outDirPath = opts.outDir else { exit(2) }
+        switch loadAndCompile(opts) {
+        case let .ioError(msg):
+            emitError(msg)
+            exit(1)
+        case let .refused(problems, fallback):
+            var out: [String: Any] = ["ok": false, "problems": problems]
+            if let fallback { out["fallback"] = fallback }
+            emitJSON(out)
+            return
+        case let .success(definition, script):
+            #if canImport(SwiftUI) && canImport(CoreGraphics) && canImport(ImageIO) && canImport(UniformTypeIdentifiers)
+            let outURL = URL(fileURLWithPath: outDirPath, isDirectory: true)
+            do {
+                try FileManager.default.createDirectory(at: outURL, withIntermediateDirectories: true)
+            } catch {
+                emitError("Could not create output directory \(outDirPath): \(error.localizedDescription)")
+                exit(1)
+            }
+
+            let size = CGSize(width: opts.width, height: opts.height)
+            var frameMetrics: [[String: Any]] = []
+            var previousLumas: [Double]?
+            var peakTime = 0.0
+            var peakScore = -1.0
+
+            // Sample full duration at `opts.step` for Q1/Q2/Q4a/Q4b frame metrics.
+            var t = 0.0
+            while t <= script.duration + 1e-9 {
+                guard let image = renderCGImage(script, at: t, size: size, scale: 1.0, lightMode: opts.lightMode),
+                      let px = downsampleRGBA(image, width: metricWidth, height: metricHeight) else {
+                    emitError("Failed to rasterize frame at t=\(t)")
+                    exit(1)
+                }
+                let (metrics, lumas) = measurePixels(px, previous: previousLumas, time: t)
+                previousLumas = lumas
+                let score = metrics.energy + metrics.lit
+                if score > peakScore {
+                    peakScore = score
+                    peakTime = t
+                }
+                let (emojiHeightPx, emojiClipped) = measureEmojiFraming(script, at: t, size: size)
+                frameMetrics.append([
+                    "t": round4(t),
+                    "lit": round4(metrics.lit),
+                    "energy": round4(metrics.energy),
+                    "boxW": round4(metrics.boxWidth),
+                    "boxH": round4(metrics.boxHeight),
+                    "flat": round4(metrics.flat),
+                    "motion": round4(metrics.motion),
+                    "glyph": round4(glyphShare(script, at: t)),
+                    "emojiHeightPx": round4(emojiHeightPx),
+                    "emojiClipped": emojiClipped,
+                ])
+                t += opts.step
+            }
+
+            // Determine keyframe timestamps to export as PNGs.
+            let keyTimes = selectKeyframeTimes(duration: script.duration, count: opts.keyframes, explicit: opts.times, peakTime: peakTime)
+            var exportedKeyframes: [[String: Any]] = []
+            for (idx, kt) in keyTimes.enumerated() {
+                guard let image = renderCGImage(script, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode) else {
+                    emitError("Failed to render keyframe \(idx) at t=\(kt)")
+                    exit(1)
+                }
+                let filename = String(format: "frame_%02d.png", idx)
+                let fileURL = outURL.appendingPathComponent(filename)
+                guard writePNG(image, to: fileURL) else {
+                    emitError("Failed to write PNG to \(fileURL.path)")
+                    exit(1)
+                }
+                exportedKeyframes.append([
+                    "index": idx,
+                    "t": round4(kt),
+                    "path": fileURL.path,
+                ])
+            }
+
+            let report: [String: Any] = [
+                "ok": true,
+                "id": definition.id,
+                "duration": round4(script.duration),
+                "seed": opts.seed,
+                "theme": opts.lightMode ? "light" : "dark",
+                "size": ["width": opts.width, "height": opts.height],
+                "scale": opts.scale,
+                "budget": budgetJSON(script, size: size),
+                "metrics": [
+                    "duration": round4(script.duration),
+                    "peakTime": round4(peakTime),
+                    "frames": frameMetrics,
+                ],
+                "keyframes": exportedKeyframes,
+            ]
+
+            let reportURL = outURL.appendingPathComponent("report.json")
+            if let data = try? JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
+                try? (data + Data("\n".utf8)).write(to: reportURL)
+            }
+            emitJSON(report)
+            #else
+            emitError("Rendering requires SwiftUI, CoreGraphics, and ImageIO (macOS).")
+            exit(1)
+            #endif
+        }
+    }
+
+    // MARK: - Real Engine Rendering
+
+    #if canImport(SwiftUI) && canImport(CoreGraphics) && canImport(ImageIO) && canImport(UniformTypeIdentifiers)
+    private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool) -> CGImage? {
+        let canvas = Canvas { context, canvasSize in
+            EffectRenderer.draw(script, at: time, in: &context, size: canvasSize, lightMode: lightMode)
+        }
+        let layered: AnyView
+        if !script.passes.isEmpty && EffectShaders.isAvailable {
+            layered = AnyView(
+                EffectPassLayer(passes: script.passes, time: time, size: size) {
+                    canvas
+                }
+            )
+        } else {
+            layered = AnyView(canvas)
+        }
+        let view = layered
+            .frame(width: size.width, height: size.height)
+            .background(lightMode ? Color.white : Color.black)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = scale
+        return renderer.cgImage
+    }
+
+    private static func downsampleRGBA(_ image: CGImage, width: Int, height: Int) -> [UInt8]? {
+        var out = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(
+            data: &out,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        context.interpolationQuality = .medium
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return out
+    }
+
+    private static func writePNG(_ image: CGImage, to url: URL) -> Bool {
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+            return false
+        }
+        CGImageDestinationAddImage(dest, image, nil)
+        return CGImageDestinationFinalize(dest)
+    }
+    #endif
+
+    // MARK: - Metrics (aligned with EffectFrameMetricsTests & visual-gates.mjs)
+
+    private struct PixelMetrics {
+        var lit: Double
+        var energy: Double
+        var boxWidth: Double
+        var boxHeight: Double
+        var flat: Double
+        var motion: Double
+    }
+
+    private static func luma(_ r: UInt8, _ g: UInt8, _ b: UInt8) -> Double {
+        0.2126 * Double(r) + 0.7152 * Double(g) + 0.0722 * Double(b)
+    }
+
+    private static func measurePixels(_ px: [UInt8], previous: [Double]?, time: Double) -> (PixelMetrics, [Double]) {
+        let width = metricWidth, height = metricHeight
+        let count = width * height
+        var lumas = [Double](repeating: 0, count: count)
+        var lit = 0, sum = 0.0, minX = width, maxX = -1, minY = height, maxY = -1
+        var colours: [Int: Int] = [:]
+        for i in 0..<count {
+            let r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2]
+            let y = luma(r, g, b)
+            lumas[i] = y
+            sum += y
+            guard y > 24 else { continue }
+            lit += 1
+            let x = i % width, row = i / width
+            minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, row); maxY = max(maxY, row)
+            colours[Int(r >> 4) << 8 | Int(g >> 4) << 4 | Int(b >> 4), default: 0] += 1
+        }
+        var motion = 0.0
+        if let previous {
+            for i in 0..<count { motion += abs(lumas[i] - previous[i]) }
+        }
+        let metrics = PixelMetrics(
+            lit: Double(lit) / Double(count),
+            energy: sum / Double(count) / 255.0,
+            boxWidth: maxX < 0 ? 0 : Double(maxX - minX + 1) / Double(width),
+            boxHeight: maxY < 0 ? 0 : Double(maxY - minY + 1) / Double(height),
+            flat: Double(colours.values.max() ?? 0) / Double(count),
+            motion: previous == nil ? 0 : motion / Double(count) / 255.0
+        )
+        return (metrics, lumas)
+    }
+
+    private static func glyphShare(_ script: EffectScript, at time: Double) -> Double {
+        var glyph = 0.0, all = 0.0
+        for particle in script.back + script.light + script.front where particle.delay <= time && time < particle.delay + particle.life {
+            let area = particle.size * particle.size
+            all += area
+            if particle.kind == .glyph || particle.kind == .emblem { glyph += area }
+        }
+        return all == 0 ? 0 : glyph / all
+    }
+
+    /// Computes Halo Emoji Q4b metrics at `time`: max visible native emoji pixel height and whether any visible
+    /// character's bounding box clips outside the stage bounds.
+    private static func measureEmojiFraming(_ script: EffectScript, at time: Double, size: CGSize) -> (Double, Bool) {
+        guard !script.characters.isEmpty else { return (0, false) }
+        let stageScale = min(size.width, size.height) / EffectLimits.designWidth
+        let baseSide = emojiBaseDesignSize * stageScale
+        var maxHeight = 0.0
+        var clipped = false
+        for track in script.characters {
+            guard let pose = track.pose(at: time), pose.opacity > 0.05 else { continue }
+            let w = baseSide * abs(pose.scaleX)
+            let h = baseSide * abs(pose.scaleY)
+            maxHeight = max(maxHeight, h)
+            let cx = pose.x * size.width
+            let cy = pose.y * size.height
+            let minX = cx - w * pose.anchorX
+            let maxX = minX + w
+            let minY = cy - h * pose.anchorY
+            let maxY = minY + h
+            if minX < -1 || maxX > size.width + 1 || minY < -1 || maxY > size.height + 1 {
+                clipped = true
+            }
+        }
+        return (maxHeight, clipped)
+    }
+
+    private static func selectKeyframeTimes(duration: Double, count: Int, explicit: [Double]?, peakTime: Double) -> [Double] {
+        if let explicit, !explicit.isEmpty {
+            return explicit.map { min(max($0, 0), duration) }
+        }
+        let n = max(1, count)
+        if n == 1 { return [peakTime] }
+        var times: [Double] = []
+        let start = duration * 0.1
+        let end = duration * 0.9
+        for i in 0..<n {
+            let frac = Double(i) / Double(n - 1)
+            times.append(start + (end - start) * frac)
+        }
+        // Replace the closest sample with peakTime so the peak moment is always captured.
+        if let closest = times.enumerated().min(by: { abs($0.element - peakTime) < abs($1.element - peakTime) })?.offset {
+            times[closest] = peakTime
+        }
+        return times.sorted()
+    }
+
+    // MARK: - Output Helpers
+
+    private static func round4(_ v: Double) -> Double { (v * 10_000).rounded() / 10_000 }
+
+    private static func emitJSON(_ obj: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys, .withoutEscapingSlashes]),
+              let text = String(data: data, encoding: .utf8) else {
+            fputs("{\"ok\":false,\"problems\":[\"Failed to serialize JSON output\"]}\n", stdout)
+            return
+        }
+        fputs(text + "\n", stdout)
+    }
+
+    private static func emitError(_ message: String) {
+        emitJSON(["ok": false, "problems": [message]])
+    }
+}

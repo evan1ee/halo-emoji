@@ -1,12 +1,17 @@
-# iOS Physical Device Harness
+# iOS Halo Emoji App & Device Harness
 
-SwiftPM test bundles cannot launch on a physical iPhone; this minimal XcodeGen host app runs `HaloFXProfiler` on device and writes JSON evidence to `docs/performance/evidence/`.
+Minimal XcodeGen iOS host app (`HaloFXDeviceHarness.xcodeproj`) that:
+- Launches an interactive **Halo Emoji Playground** by default, bundling all Schema 5 recipes from `recipes/library/` and `recipes/examples/` and playing them live via `HaloFXEngine` + `HaloFXSurfaceView`.
+- Runs `HaloFXProfiler` benchmarks on a physical iPhone when launched with benchmark flags (`-metal-timing`, `-probe-only`, `-release-sweep`, `-governor`, `-governor-effect <id>`, `-governor-canvas`).
 
 ```bash
 cd tools/device-harness
 xcodegen generate
-xcodebuild -project HaloFXHarness.xcodeproj -scheme HaloFXHarness -destination 'id=<UDID>' build
-xcrun devicectl device process launch --device <UDID> <bundle-id> -release-sweep
+open HaloFXDeviceHarness.xcodeproj
 ```
 
-Flags: `-probe-only`, `-release-sweep`, `-governor`, `-governor-effect <id>`, `-governor-canvas`.
+Or build from CLI:
+
+```bash
+xcodebuild -project HaloFXDeviceHarness.xcodeproj -scheme HaloFXDeviceHarness -destination 'generic/platform=iOS Simulator' build
+```

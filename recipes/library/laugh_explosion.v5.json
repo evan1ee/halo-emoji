@@ -1,0 +1,178 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "laugh_explosion",
+  "meta": {
+    "name": "Laugh Explosion",
+    "summary": "An emoji character bursts into joyful bouncing laughter with tears-of-joy cues and rhythmic audio/haptic giggles.",
+    "category": "reaction",
+    "tags": [
+      "emoji",
+      "laugh",
+      "reaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.glyph-swap",
+      "emoji.overlay",
+      "expression.happy.laughing",
+      "expression.happy.excited",
+      "fx.light.glow",
+      "fx.magic.sparkles",
+      "audio.tracks",
+      "audio.sound.laughChime",
+      "audio.sound.boing",
+      "haptic.pattern"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "laugher",
+      "role": "lead",
+      "emoji": "😀",
+      "at": [
+        0.5,
+        0.54
+      ],
+      "scale": 1.22,
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.6,
+      "enter": {
+        "style": "bounce",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "belly_laugh",
+      "character": "laugher",
+      "expression": "expression.happy.laughing",
+      "start": 0.25,
+      "duration": 1.35,
+      "intensity": 0.95,
+      "blendIn": 0.1,
+      "blendOut": 0.15,
+      "glyphSwap": "😂",
+      "overlayEmoji": "💦"
+    },
+    {
+      "id": "rofl_peak",
+      "character": "laugher",
+      "expression": "expression.happy.excited",
+      "start": 1.45,
+      "duration": 0.85,
+      "intensity": 0.9,
+      "blendIn": 0.12,
+      "blendOut": 0.22,
+      "glyphSwap": "🤣",
+      "overlayEmoji": "✨"
+    }
+  ],
+  "fx": [
+    {
+      "id": "joy_aura",
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "laugher"
+      },
+      "start": 0.2,
+      "duration": 2.05,
+      "intensity": 0.85,
+      "scale": 1.35,
+      "colors": [
+        "#ffd54f",
+        "#ff9e80"
+      ]
+    },
+    {
+      "id": "giggle_sparkles",
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "laugher"
+      },
+      "start": 0.3,
+      "duration": 1.9,
+      "intensity": 0.9,
+      "scale": 1.2,
+      "colors": [
+        "#fff176",
+        "#80d8ff",
+        "#ff80ab"
+      ]
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "detail",
+        "events": [
+          {
+            "t": 0.25,
+            "sound": "laughChime",
+            "gain": 0.8,
+            "pitch": [
+              0.98,
+              1.06
+            ]
+          },
+          {
+            "t": 0.85,
+            "sound": "laughChime",
+            "gain": 0.72,
+            "pitch": [
+              1.02,
+              1.1
+            ]
+          },
+          {
+            "t": 1.45,
+            "sound": "boing",
+            "gain": 0.65,
+            "pitch": [
+              1.05,
+              1.12
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.25,
+            "kind": "pattern",
+            "intensity": 0.55,
+            "every": 0.18,
+            "count": 5
+          }
+        ]
+      }
+    ]
+  }
+}

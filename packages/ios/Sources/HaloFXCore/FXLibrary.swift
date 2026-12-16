@@ -268,16 +268,37 @@ package enum FXLibrary {
             for i in 0..<count {
                 let emitTime = cue.start + Double(i) / Double(max(count, 1)) * cue.duration * 0.7
                 let pt = cue.at.resolve(at: emitTime, characters: characters, events: events, width: stage.width, height: stage.height)
-                stage.front(.init(
-                    kind: .flame, color: pick(&rng, palette),
-                    origin: CGPoint(x: pt.x + range(&rng, -18, 18) * s, y: pt.y + range(&rng, -8, 10) * s),
-                    velocity: EffectVector(dx: range(&rng, -24, 24) * s, dy: range(&rng, -135, -65) * s),
-                    gravity: -45 * s, drag: 1.1,
-                    delay: emitTime,
-                    life: range(&rng, 0.35, 0.75),
-                    size: range(&rng, 20, 42) * s,
-                    material: .combustion
-                ))
+                if let dir = cue.direction {
+                    let angle = dir + range(&rng, -0.22, 0.22)
+                    let speed = range(&rng, 85, 165) * s
+                    let ox = pt.x + range(&rng, -12, 12) * s
+                    let oy = pt.y + range(&rng, -6, 6) * s
+                    let vx = cos(angle) * speed
+                    let vy = sin(angle) * speed
+                    stage.front(.init(
+                        kind: .flame, color: pick(&rng, palette),
+                        origin: CGPoint(x: ox, y: oy),
+                        velocity: EffectVector(dx: vx, dy: vy),
+                        gravity: sin(dir) * 45 * s, drag: 1.1,
+                        delay: emitTime,
+                        life: range(&rng, 0.30, 0.65),
+                        size: range(&rng, 20, 42) * s,
+                        phase: .pi / 2,
+                        orientToPath: true,
+                        material: .combustion
+                    ))
+                } else {
+                    stage.front(.init(
+                        kind: .flame, color: pick(&rng, palette),
+                        origin: CGPoint(x: pt.x + range(&rng, -18, 18) * s, y: pt.y + range(&rng, -8, 10) * s),
+                        velocity: EffectVector(dx: range(&rng, -24, 24) * s, dy: range(&rng, -135, -65) * s),
+                        gravity: -45 * s, drag: 1.1,
+                        delay: emitTime,
+                        life: range(&rng, 0.35, 0.75),
+                        size: range(&rng, 20, 42) * s,
+                        material: .combustion
+                    ))
+                }
             }
 
         case .fireSmoke:
@@ -285,17 +306,33 @@ package enum FXLibrary {
             for i in 0..<count {
                 let emitTime = cue.start + Double(i) / Double(max(count, 1)) * cue.duration * 0.45
                 let pt = cue.at.resolve(at: emitTime, characters: characters, events: events, width: stage.width, height: stage.height)
-                stage.back(.init(
-                    kind: .smoke, color: pick(&rng, palette),
-                    origin: CGPoint(x: pt.x + range(&rng, -22, 22) * s, y: pt.y + range(&rng, -12, 12) * s),
-                    velocity: EffectVector(dx: range(&rng, -45, 45) * s, dy: range(&rng, -90, -35) * s),
-                    gravity: -18 * s, drag: 1.4,
-                    delay: emitTime,
-                    life: range(&rng, 0.7, min(cue.duration, 1.8)),
-                    size: range(&rng, 44, 88) * s,
-                    spin: range(&rng, -1.2, 1.2),
-                    material: .billow
-                ))
+                if let dir = cue.direction {
+                    let angle = dir + range(&rng, -0.65, 0.65)
+                    let speed = range(&rng, 40, 105) * s
+                    stage.back(.init(
+                        kind: .smoke, color: pick(&rng, palette),
+                        origin: CGPoint(x: pt.x + range(&rng, -22, 22) * s, y: pt.y + range(&rng, -10, 10) * s),
+                        velocity: EffectVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                        gravity: sin(dir) * 18 * s, drag: 1.4,
+                        delay: emitTime,
+                        life: range(&rng, 0.7, min(cue.duration, 1.8)),
+                        size: range(&rng, 44, 88) * s,
+                        spin: range(&rng, -1.2, 1.2),
+                        material: .billow
+                    ))
+                } else {
+                    stage.back(.init(
+                        kind: .smoke, color: pick(&rng, palette),
+                        origin: CGPoint(x: pt.x + range(&rng, -22, 22) * s, y: pt.y + range(&rng, -12, 12) * s),
+                        velocity: EffectVector(dx: range(&rng, -45, 45) * s, dy: range(&rng, -90, -35) * s),
+                        gravity: -18 * s, drag: 1.4,
+                        delay: emitTime,
+                        life: range(&rng, 0.7, min(cue.duration, 1.8)),
+                        size: range(&rng, 44, 88) * s,
+                        spin: range(&rng, -1.2, 1.2),
+                        material: .billow
+                    ))
+                }
             }
 
         case .celebrationConfetti:

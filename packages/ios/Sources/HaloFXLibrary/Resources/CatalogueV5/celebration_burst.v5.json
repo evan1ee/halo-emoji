@@ -1,0 +1,210 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "celebration_burst",
+  "meta": {
+    "name": "Celebration",
+    "summary": "A party popper emoji bounces and erupts with multi-variant confetti, shimmering sparkles, and celebratory firework sparks.",
+    "category": "celebration",
+    "tags": [
+      "emoji",
+      "celebration",
+      "confetti",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.happy.excited",
+      "fx.celebration.confetti",
+      "fx.magic.sparkles",
+      "fx.impact.sparks",
+      "fx.light.glow",
+      "audio.tracks",
+      "audio.sound.pop",
+      "audio.sound.fanfare",
+      "haptic.impact",
+      "haptic.style.medium",
+      "haptic.pattern"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "popper",
+      "role": "lead",
+      "emoji": "🎉",
+      "at": [
+        0.5,
+        0.58
+      ],
+      "scale": 1.22,
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "bounce",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0.3,
+          "scaleX": 1.25,
+          "scaleY": 0.82,
+          "rotation": -0.15,
+          "ease": "easeIn"
+        },
+        {
+          "t": 0.45,
+          "scaleX": 0.9,
+          "scaleY": 1.2,
+          "rotation": 0.12,
+          "ease": "outBack"
+        },
+        {
+          "t": 0.9,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0,
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "party_bounce",
+      "character": "popper",
+      "expression": "expression.happy.excited",
+      "start": 0.45,
+      "duration": 1.9,
+      "intensity": 0.85
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "popper"
+      },
+      "start": 0.35,
+      "duration": 2.05,
+      "intensity": 0.9,
+      "scale": 1.35,
+      "colors": [
+        "#ffd94a",
+        "#ff5c8a"
+      ]
+    },
+    {
+      "fx": "fx.celebration.confetti",
+      "at": {
+        "character": "popper",
+        "offset": [
+          0.02,
+          -0.05
+        ]
+      },
+      "start": 0.42,
+      "duration": 2.4,
+      "intensity": 1,
+      "scale": 1.15
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": [
+        0.28,
+        0.3
+      ],
+      "start": 0.85,
+      "duration": 0.85,
+      "intensity": 0.8,
+      "colors": [
+        "#ffdf5d",
+        "#ff6ea1"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": [
+        0.74,
+        0.28
+      ],
+      "start": 1.15,
+      "duration": 0.85,
+      "intensity": 0.8,
+      "colors": [
+        "#4cd4ff",
+        "#a9ff68"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "popper"
+      },
+      "start": 0.5,
+      "duration": 1.8,
+      "intensity": 0.85
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.42,
+            "sound": "pop",
+            "gain": 0.95
+          },
+          {
+            "t": 0.48,
+            "sound": "fanfare",
+            "gain": 0.85
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.42,
+            "kind": "impact",
+            "style": "medium",
+            "intensity": 0.9
+          },
+          {
+            "t": 0.85,
+            "kind": "pattern",
+            "intensity": 0.45,
+            "every": 0.22,
+            "count": 4
+          }
+        ]
+      }
+    ]
+  }
+}

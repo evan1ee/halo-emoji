@@ -1,0 +1,208 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "diamond_glory",
+  "meta": {
+    "name": "Diamond Glory",
+    "summary": "A dazzling faceted diamond hovers and gleams at center stage with orbiting starlight, prismatic spark bursts, and radiant cyan-violet aura.",
+    "category": "wealth",
+    "tags": [
+      "emoji",
+      "diamond",
+      "luxury",
+      "wealth",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.surprise.amazed",
+      "interaction.move.orbit",
+      "fx.light.glow",
+      "fx.magic.sparkles",
+      "fx.impact.sparks",
+      "fx.impact.flash",
+      "audio.tracks",
+      "audio.sound.chime",
+      "audio.sound.shimmer",
+      "haptic.impact",
+      "haptic.style.light"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "gem",
+      "role": "lead",
+      "emoji": "💎",
+      "at": [
+        0.5,
+        0.5
+      ],
+      "scale": 1.35,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.26
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0.8,
+          "scale": 1.48,
+          "ease": "outBack"
+        },
+        {
+          "t": 2.2,
+          "scale": 1.34,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "glint",
+      "role": "companion",
+      "emoji": "✨",
+      "at": [
+        0.3,
+        0.44
+      ],
+      "scale": 0.84,
+      "zIndex": 4,
+      "start": 0.2,
+      "duration": 2.5,
+      "enter": {
+        "style": "pop",
+        "duration": 0.2
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "hover",
+      "character": "gem",
+      "expression": "expression.surprise.amazed",
+      "start": 0.3,
+      "duration": 2.3,
+      "intensity": 0.85
+    }
+  ],
+  "actions": [
+    {
+      "id": "glint_orbit",
+      "kind": "interaction.move.orbit",
+      "actor": "glint",
+      "target": "gem",
+      "start": 0.25,
+      "duration": 2.3,
+      "intensity": 0.8
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "gem"
+      },
+      "start": 0.1,
+      "duration": 2.6,
+      "intensity": 1,
+      "scale": 1.55,
+      "colors": [
+        "#48cae4",
+        "#b56bff",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "gem"
+      },
+      "start": 0.78,
+      "duration": 1.3,
+      "intensity": 0.9,
+      "colors": [
+        "#80f0ff",
+        "#e0aaff",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "gem"
+      },
+      "start": 0.25,
+      "duration": 2.4,
+      "intensity": 0.95
+    },
+    {
+      "fx": "fx.impact.flash",
+      "at": [
+        0.5,
+        0.5
+      ],
+      "start": 0.8,
+      "duration": 0.2,
+      "intensity": 0.45
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.45,
+            "sound": "chime",
+            "gain": 0.85
+          },
+          {
+            "t": 0.8,
+            "sound": "shimmer",
+            "gain": 0.9
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.8,
+            "kind": "impact",
+            "style": "light",
+            "intensity": 0.75
+          }
+        ]
+      }
+    ]
+  }
+}

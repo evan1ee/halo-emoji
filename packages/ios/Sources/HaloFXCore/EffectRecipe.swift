@@ -178,6 +178,11 @@ package struct EffectRecipe: Decodable, Sendable {
         package var phase: Span?
         package var orbit: Bool?
         package var spring: Spring?
+        package var homing: Homing?
+        package var bounce: Bounce?
+        package var figureEight: FigureEight?
+        package var bezier: Bezier?
+        package var gust: Gust?
         /// Beams: their direction comes from `angle`, their reach in screen heights from `reach`, their spread from
         /// `trail`; `lit` also adds a light cone so `dust` particles show where the beam passes.
         package var reach: Double?
@@ -200,6 +205,35 @@ package struct EffectRecipe: Decodable, Sendable {
             package let to: [Double]
             package let stiffness: Double
             package let damping: Double
+        }
+
+        package struct Homing: Decodable, Sendable {
+            package let to: [Double]
+            package var arcHeight: Double?
+        }
+
+        package struct Bounce: Decodable, Sendable {
+            package let floor: Double
+            package let restitution: Double
+        }
+
+        package struct FigureEight: Decodable, Sendable {
+            package var center: [Double]?
+            package let radiusX: Double
+            package let radiusY: Double
+            package let rate: Double
+        }
+
+        package struct Bezier: Decodable, Sendable {
+            package let control1: [Double]
+            package let control2: [Double]
+            package let to: [Double]
+        }
+
+        package struct Gust: Decodable, Sendable {
+            package let strength: Double
+            package let rate: Double
+            package var lag: Double?
         }
     }
 
@@ -257,6 +291,31 @@ package struct EffectRecipe: Decodable, Sendable {
             if let wave = layer.wave, wave.count != 4 { found.append("\(name) wave needs 4 numbers") }  // l10n:exempt: recipe diagnostic for tests
             if let glide = layer.glide, !["leaf", "petal"].contains(glide.plate) { found.append("\(name) glide \(glide.plate)") }
             if layer.glide != nil, layer.wave == nil { found.append("\(name) glide needs wave") }  // l10n:exempt: recipe diagnostic for tests
+            if let homing = layer.homing {
+                if homing.to.count != 2 { found.append("\(name) homing needs 2-element `to`") }  // l10n:exempt: recipe diagnostic for tests
+                if let arc = homing.arcHeight, abs(arc) > 1000 { found.append("\(name) homing arcHeight out of range") }  // l10n:exempt: recipe diagnostic for tests
+            }
+            if let bounce = layer.bounce {
+                if bounce.floor < 0 || bounce.floor > 1.5 { found.append("\(name) bounce floor out of range") }  // l10n:exempt: recipe diagnostic for tests
+                if bounce.restitution < 0 || bounce.restitution > 0.92 { found.append("\(name) bounce restitution out of range") }  // l10n:exempt: recipe diagnostic for tests
+            }
+            if let fig = layer.figureEight {
+                if let center = fig.center, center.count != 2 { found.append("\(name) figureEight center needs 2 numbers") }  // l10n:exempt: recipe diagnostic for tests
+                if fig.radiusX <= 0 || fig.radiusX > 1000 || fig.radiusY <= 0 || fig.radiusY > 1000 {
+                    found.append("\(name) figureEight radii out of range")  // l10n:exempt: recipe diagnostic for tests
+                }
+                if abs(fig.rate) > 50 { found.append("\(name) figureEight rate out of range") }  // l10n:exempt: recipe diagnostic for tests
+            }
+            if let bezier = layer.bezier {
+                if bezier.control1.count != 2 || bezier.control2.count != 2 || bezier.to.count != 2 {
+                    found.append("\(name) bezier needs 2-element control1, control2 and to")  // l10n:exempt: recipe diagnostic for tests
+                }
+            }
+            if let gust = layer.gust {
+                if abs(gust.strength) > 2000 { found.append("\(name) gust strength out of range") }  // l10n:exempt: recipe diagnostic for tests
+                if gust.rate <= 0 || gust.rate > 50 { found.append("\(name) gust rate out of range") }  // l10n:exempt: recipe diagnostic for tests
+                if let lag = gust.lag, lag < 0 || lag > 1 { found.append("\(name) gust lag out of range") }  // l10n:exempt: recipe diagnostic for tests
+            }
             if layer.kind == "stroke", (layer.points?.count ?? 0) < 2 { found.append("\(name) stroke needs points") }  // l10n:exempt: recipe diagnostic for tests
             if layer.kind == "emblem", EffectEmblem(rawValue: layer.emblem ?? "") == nil {
                 found.append("\(name) emblem \(layer.emblem ?? "missing")")  // l10n:exempt: recipe diagnostic for tests
@@ -434,6 +493,29 @@ extension EffectStage {
             if let spring = layer.spring, spring.to.count == 2 {
                 particle.motion = .spring(target: CGPoint(x: width * spring.to[0], y: height * spring.to[1]),
                                           stiffness: spring.stiffness, damping: spring.damping)
+            }
+            if let homing = layer.homing, homing.to.count == 2 {
+                particle.motion = .homing(target: CGPoint(x: width * homing.to[0], y: height * homing.to[1]),
+                                          arcHeight: (homing.arcHeight ?? 0) * scale)
+            }
+            if let bounce = layer.bounce {
+                particle.motion = .bounce(floorY: height * bounce.floor, restitution: bounce.restitution)
+            }
+            if let fig = layer.figureEight {
+                let center = fig.center.flatMap { $0.count == 2 ? CGPoint(x: width * $0[0], y: height * $0[1]) : nil } ?? at
+                particle.origin = center
+                particle.velocity = .zero
+                particle.motion = .figureEight(center: center, radiusX: fig.radiusX * scale, radiusY: fig.radiusY * scale, rate: fig.rate)
+            }
+            if let bezier = layer.bezier, bezier.control1.count == 2, bezier.control2.count == 2, bezier.to.count == 2 {
+                particle.motion = .bezier(
+                    control1: CGPoint(x: width * bezier.control1[0], y: height * bezier.control1[1]),
+                    control2: CGPoint(x: width * bezier.control2[0], y: height * bezier.control2[1]),
+                    target: CGPoint(x: width * bezier.to[0], y: height * bezier.to[1])
+                )
+            }
+            if let gust = layer.gust {
+                particle.motion = .gust(strength: gust.strength * scale, rate: gust.rate, lag: (gust.lag ?? 0.006) / max(scale, 0.001))
             }
             if kind == .beam {
                 particle.velocity = .zero

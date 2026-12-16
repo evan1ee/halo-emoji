@@ -1,0 +1,215 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "victory_burst",
+  "meta": {
+    "name": "Victory",
+    "summary": "A golden trophy leaps onto center stage as a star orbits overhead, erupting in gold confetti, radiant glow, and fanfare sparks.",
+    "category": "celebration",
+    "tags": [
+      "emoji",
+      "trophy",
+      "victory",
+      "celebration",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.confidence.proud",
+      "interaction.move.jump",
+      "interaction.move.orbit",
+      "fx.light.glow",
+      "fx.celebration.confetti",
+      "fx.impact.sparks",
+      "fx.magic.sparkles",
+      "audio.tracks",
+      "audio.sound.fanfare",
+      "audio.sound.chime",
+      "haptic.impact",
+      "haptic.style.heavy",
+      "haptic.pattern"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "trophy",
+      "role": "lead",
+      "emoji": "🏆",
+      "at": [
+        0.5,
+        0.56
+      ],
+      "scale": 1.32,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "bounce",
+        "duration": 0.3
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    },
+    {
+      "id": "star",
+      "role": "companion",
+      "emoji": "🌟",
+      "at": [
+        0.32,
+        0.42
+      ],
+      "scale": 0.78,
+      "zIndex": 2,
+      "start": 0.25,
+      "duration": 2.5,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "proud_swell",
+      "character": "trophy",
+      "expression": "expression.confidence.proud",
+      "start": 0.45,
+      "duration": 2,
+      "intensity": 0.9
+    }
+  ],
+  "actions": [
+    {
+      "id": "victory_jump",
+      "kind": "interaction.move.jump",
+      "actor": "trophy",
+      "start": 0.25,
+      "duration": 0.55,
+      "intensity": 0.85
+    },
+    {
+      "id": "star_orbit",
+      "kind": "interaction.move.orbit",
+      "actor": "star",
+      "target": "trophy",
+      "start": 0.35,
+      "duration": 2.2,
+      "intensity": 0.8
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "trophy"
+      },
+      "start": 0.15,
+      "duration": 2.5,
+      "intensity": 0.95,
+      "scale": 1.45,
+      "colors": [
+        "#ffd700",
+        "#fff1a8"
+      ]
+    },
+    {
+      "fx": "fx.celebration.confetti",
+      "at": {
+        "character": "trophy",
+        "offset": [
+          0,
+          -0.08
+        ]
+      },
+      "start": 0.5,
+      "duration": 2.2,
+      "intensity": 0.95,
+      "scale": 1.15
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "trophy"
+      },
+      "start": 0.55,
+      "duration": 1,
+      "intensity": 0.85,
+      "colors": [
+        "#ffd700",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "trophy"
+      },
+      "start": 0.3,
+      "duration": 2.3,
+      "intensity": 0.9
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.35,
+            "sound": "fanfare",
+            "gain": 0.92
+          },
+          {
+            "t": 0.85,
+            "sound": "chime",
+            "gain": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.42,
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 0.88
+          },
+          {
+            "t": 0.9,
+            "kind": "pattern",
+            "intensity": 0.45,
+            "every": 0.22,
+            "count": 3
+          }
+        ]
+      }
+    ]
+  }
+}

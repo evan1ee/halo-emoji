@@ -60,6 +60,12 @@ let appleTargets: [Target] = [
     ),
     // What an app imports: re-exports Core, Library, Runtime and UI.
     .target(name: "HaloFX", dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXRuntime", "HaloFXUI"], path: "\(sources)/HaloFX"),
+    // Local macOS CLI render & inspection host for AI authoring / MCP server (ADR-0029, ADR-0030).
+    .executableTarget(
+        name: "HaloFXRender",
+        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXVisual"],
+        path: "\(sources)/HaloFXRender"
+    ),
     .testTarget(
         name: "HaloFXTests",
         dependencies: ["HaloFX", "HaloFXCore", "HaloFXLibrary", "HaloFXArchive", "HaloFXVisual", "HaloFXAudio", "HaloFXHaptics", "HaloFXRuntime",
@@ -83,6 +89,8 @@ let products: [Product] = [
     .library(name: "HaloFXCore", targets: ["HaloFXCore", "HaloFXLibrary"]),
     // Archived effects, opt-in (no compatibility guarantee).
     .library(name: "HaloFXArchive", targets: ["HaloFXArchive"]),
+    // Local macOS CLI render & inspection host (ADR-0029).
+    .executable(name: "HaloFXRender", targets: ["HaloFXRender"]),
 ]
 #endif
 

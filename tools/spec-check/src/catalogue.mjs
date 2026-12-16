@@ -40,13 +40,16 @@ export function checkCatalogue(catalogue, recipes) {
     if (e.status !== 'implemented') continue;
     const recipe = byId.get(e.id);
     if (!recipe) { problems.push(`${where}: implemented, but no recipe has this id`); continue; }
-    if (recipe.name !== e.name) problems.push(`${where}: recipe name "${recipe.name}" differs from "${e.name}"`);
-    if (recipe.category !== e.category) problems.push(`${where}: recipe category "${recipe.category}" differs from "${e.category}"`);
-    if (!Number.isInteger(recipe.version) || recipe.version !== e.recipeVersion) {
-      problems.push(`${where}: recipe version ${recipe.version} differs from recipeVersion ${e.recipeVersion}`);
+    const rName = recipe.schema === 5 ? recipe.meta?.name : recipe.name;
+    const rCat = recipe.schema === 5 ? recipe.meta?.category : recipe.category;
+    const rVer = recipe.schema === 5 ? (recipe.meta?.revision ?? 1) : recipe.version;
+    if (rName !== e.name) problems.push(`${where}: recipe name "${rName}" differs from "${e.name}"`);
+    if (rCat !== e.category) problems.push(`${where}: recipe category "${rCat}" differs from "${e.category}"`);
+    if (!Number.isInteger(rVer) || rVer !== e.recipeVersion) {
+      problems.push(`${where}: recipe version ${rVer} differs from recipeVersion ${e.recipeVersion}`);
     }
     const hasAudio = (recipe.audio?.tracks ?? []).some((t) => (t.events ?? []).length) || (recipe.cues ?? []).length > 0;
-    const hasHaptic = (recipe.haptic?.tracks ?? []).some((t) => (t.events ?? []).length) || (recipe.haptics ?? []).length > 0;
+    const hasHaptic = (recipe.haptics?.tracks ?? recipe.haptic?.tracks ?? []).some((t) => (t.events ?? []).length) || (recipe.haptics ?? []).length > 0;
     if (engines.includes('audio') !== hasAudio) problems.push(`${where}: engines say audio ${engines.includes('audio')}, recipe has audio ${hasAudio}`);
     if (engines.includes('haptic') !== hasHaptic) problems.push(`${where}: engines say haptic ${engines.includes('haptic')}, recipe has haptics ${hasHaptic}`);
   }

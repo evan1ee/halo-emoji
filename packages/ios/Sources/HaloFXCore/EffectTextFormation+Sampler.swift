@@ -5,7 +5,8 @@ extension EffectTextFormation {
 
     /// Rasterizes `message` with `glyphs` into a compact alpha bitmap and returns screen-space points along the glyph strokes.
     package static func samplePoints(message: String, canvasSize: CGSize, shape: Shape, seed: UInt64,
-                             intensity: EffectIntensity, density: Double, glyphs: any GlyphRasterizer) -> [CGPoint] {
+                             intensity: EffectIntensity, density: Double, glyphs: any GlyphRasterizer,
+                             anchorY: Double = 0.43) -> [CGPoint] {
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
 
@@ -46,7 +47,11 @@ extension EffectTextFormation {
         let scale = min(Double(canvasSize.width) * 0.92 / Double(bitmapWidth),
                         Double(canvasSize.height) * (isCompactPreview ? 0.74 : 0.46) / Double(bitmapHeight))
         let offsetX = (Double(canvasSize.width) - Double(bitmapWidth) * scale) * 0.5
-        let offsetY = Double(canvasSize.height) * (isCompactPreview ? 0.44 : 0.43) - Double(bitmapHeight) * scale * 0.5
+        let clampedAnchor = min(0.82, max(0.18, anchorY))
+        let effectiveAnchor = isCompactPreview ? (abs(anchorY - 0.43) < 0.001 ? 0.44 : clampedAnchor) : clampedAnchor
+        let rawOffsetY = Double(canvasSize.height) * effectiveAnchor - Double(bitmapHeight) * scale * 0.5
+        let maxOffsetY = max(0, Double(canvasSize.height) - Double(bitmapHeight) * scale)
+        let offsetY = min(maxOffsetY, max(0, rawOffsetY))
 
         var points: [CGPoint] = []
         points.reserveCapacity(min(litCount, cap * 2))

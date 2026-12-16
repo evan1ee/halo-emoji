@@ -147,6 +147,8 @@ package struct EffectScript: Sendable {
     package var front: [Particle] = []
     package var textParticles: [TextParticle] = []
     package var textAdditive = false
+    /// Optional recipe-supplied text formation profile (`visual.text` in Schema 5).
+    package var customTextProfile: EffectTextFormation.Profile?
     package var flashes: [Flash] = []
     package var shakes: [Shake] = []
     package var vignettes: [Vignette] = []
@@ -239,7 +241,8 @@ package struct EffectScript: Sendable {
                 intensity: intensity,
                 density: density,
                 glyphs: glyphs,
-                library: library
+                library: library,
+                overrideProfile: customTextProfile
             )
             textParticles = formation.particles
             textAdditive = formation.additive

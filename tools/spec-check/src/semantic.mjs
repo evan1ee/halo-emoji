@@ -136,8 +136,12 @@ export function validateSemantics(recipe, index) {
 
   if (recipe.stage?.space) need(`audio.space.${recipe.stage.space}`, '/stage/space', 'acoustic space');
   if (recipe.stage?.backdrop) used.add('wash.backdrop');
-  if (recipe.visual?.text) used.add('text.formation');
-  if (recipe.visual?.text?.profile === undefined && recipe.visual?.text) report('S1', '/visual/text', '`text` needs a `profile`');
+  if (recipe.visual?.text) {
+    used.add('text.formation');
+    if (!isV5 && recipe.visual.text.profile === undefined) {
+      report('S1', '/visual/text', '`text` needs a `profile`');
+    }
+  }
 
   // Halo Emoji Schema 5 blocks: characters (S18), expressions/actions/fx (S19), event DAG (S20).
   if (isV5) {

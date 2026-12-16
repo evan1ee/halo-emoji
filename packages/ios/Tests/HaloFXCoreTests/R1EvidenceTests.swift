@@ -7,7 +7,7 @@ import Testing
 /// R1 evidence for the effects the 2026-12-09 audit could not measure: the 30 release recipes (ADR-0027) and the 8
 /// showcase recipes (EFFECT_QUALITY_AUDIT §6). Script features at seed 42 on a 390×844 stage, in the audit's terms
 /// (`tools/spec-check/src/effect-audit.mjs`, `potentialScore`), plus the plan's peak particle and soft-fill budget. It is
-/// plan evidence only: no frame timing (the iPhone 13 on-screen run is the device gate) and no visual judgement (Gate D).
+/// plan evidence only: no frame timing (the iPhone 16 on-screen run is the device gate) and no visual judgement (Gate D).
 ///
 /// Pinned in `docs/audit/effects/evidence/r1_features.json`; `HALO_WRITE_R1=1` rewrites it.
 @Suite("R1 evidence: release and showcase features")

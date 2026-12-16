@@ -1,0 +1,251 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "rose_gift",
+  "meta": {
+    "name": "Rose Gift",
+    "summary": "One emoji gracefully presents a rose to another, triggering a delighted reaction and a trail of golden magical sparkles.",
+    "category": "wealth",
+    "tags": [
+      "emoji",
+      "rose",
+      "gift",
+      "romance",
+      "interaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.glyph-swap",
+      "emoji.overlay",
+      "expression.love.shy",
+      "expression.love.affectionate",
+      "interaction.relation.face-each-other",
+      "interaction.action.give",
+      "interaction.action.receive",
+      "fx.motion.trail",
+      "fx.magic.sparkles",
+      "fx.light.glow",
+      "audio.tracks",
+      "audio.sound.harp",
+      "audio.sound.chime",
+      "haptic.impact",
+      "haptic.style.soft"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "giver",
+      "role": "giver",
+      "emoji": "😊",
+      "at": [
+        0.22,
+        0.56
+      ],
+      "scale": 1.1,
+      "facing": "right",
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.8,
+      "enter": {
+        "style": "pop",
+        "duration": 0.2
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    },
+    {
+      "id": "rose",
+      "role": "gift",
+      "emoji": "🌹",
+      "at": [
+        0.3,
+        0.54
+      ],
+      "scale": 0.9,
+      "zIndex": 3,
+      "start": 0.2,
+      "duration": 2.5,
+      "enter": {
+        "style": "pop",
+        "duration": 0.2
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    },
+    {
+      "id": "recipient",
+      "role": "receiver",
+      "emoji": "🙂",
+      "at": [
+        0.76,
+        0.56
+      ],
+      "scale": 1.1,
+      "facing": "left",
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.8,
+      "enter": {
+        "style": "pop",
+        "duration": 0.2
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "character": "giver",
+      "expression": "expression.love.shy",
+      "start": 0.25,
+      "duration": 1.2,
+      "intensity": 0.85
+    },
+    {
+      "character": "recipient",
+      "expression": "expression.love.affectionate",
+      "start": {
+        "on": "gift_received"
+      },
+      "duration": 1.4,
+      "intensity": 1,
+      "glyphSwap": "🥰",
+      "overlayEmoji": "✨"
+    }
+  ],
+  "actions": [
+    {
+      "id": "face",
+      "kind": "interaction.relation.face-each-other",
+      "actors": [
+        "giver",
+        "recipient"
+      ],
+      "start": 0,
+      "duration": 2.7
+    },
+    {
+      "id": "present_rose",
+      "kind": "interaction.action.give",
+      "actor": "rose",
+      "target": "recipient",
+      "start": 0.45,
+      "duration": 0.85,
+      "intensity": 0.95,
+      "distance": 0.82,
+      "emits": "gift_received"
+    },
+    {
+      "id": "accept_rose",
+      "kind": "interaction.action.receive",
+      "actor": "recipient",
+      "from": "rose",
+      "start": {
+        "on": "gift_received"
+      },
+      "duration": 0.65,
+      "intensity": 0.95
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.motion.trail",
+      "at": {
+        "character": "rose"
+      },
+      "start": 0.45,
+      "duration": 0.85,
+      "intensity": 0.75,
+      "colors": [
+        "#ff6b8b",
+        "#ffd77a"
+      ]
+    },
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "event": "gift_received"
+      },
+      "start": {
+        "on": "gift_received"
+      },
+      "duration": 1.2,
+      "intensity": 0.85,
+      "colors": [
+        "#ff5c7c",
+        "#ffe28a"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "event": "gift_received"
+      },
+      "start": {
+        "on": "gift_received"
+      },
+      "duration": 1.3,
+      "intensity": 0.95
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "detail",
+        "events": [
+          {
+            "t": 0.45,
+            "sound": "harp",
+            "gain": 0.75
+          },
+          {
+            "t": {
+              "on": "gift_received"
+            },
+            "sound": "chime",
+            "gain": 0.85
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": {
+              "on": "gift_received"
+            },
+            "kind": "impact",
+            "style": "soft",
+            "intensity": 0.75
+          }
+        ]
+      }
+    ]
+  }
+}

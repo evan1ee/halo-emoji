@@ -25,8 +25,8 @@ package enum EffectCapabilities {
     static let audio = "packages/ios/Sources/HaloFXAudio/"
     static let haptics = "packages/ios/Sources/HaloFXHaptics/"
 
-    /// Motions a recipe can ask for (layer fields `wave`, `orbit`, `spring`, or none); the others only hand-written effects use.
-    package static let recipeMotions = ["ballistic", "wave", "orbit", "spring"]
+    /// Motions a recipe can ask for (layer `motion.type`: all 9 closed-form engine motions are recipe-addressable).
+    package static let recipeMotions = ["ballistic", "wave", "orbit", "spring", "homing", "bounce", "figureEight", "bezier", "gust"]
     /// Every motion, in registry order, with its summary.
     package static let motions: [(String, String)] = [
         ("ballistic", "Gravity plus exponential air drag, closed form."),

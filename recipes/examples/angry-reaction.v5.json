@@ -12,13 +12,15 @@
     "origin": "human"
   },
   "requires": {
-    "registry": 12,
+    "registry": 14,
     "capabilities": [
       "emoji.character",
       "emoji.glyph-swap",
       "emoji.overlay",
       "expression.angry.angry",
       "expression.angry.furious",
+      "fx.light.glow",
+      "fx.impact.sparks",
       "wash.shake",
       "wash.vignette",
       "audio.tracks",
@@ -68,6 +70,28 @@
       "blendOut": 0.25,
       "glyphSwap": "😡",
       "overlayEmoji": "💢"
+    }
+  ],
+  "fx": [
+    {
+      "id": "heat_aura",
+      "fx": "fx.light.glow",
+      "at": { "character": "reactor" },
+      "start": 0.25,
+      "duration": 1.85,
+      "intensity": 0.9,
+      "scale": 1.35,
+      "colors": ["#ff3b1f", "#ff8c1a"]
+    },
+    {
+      "id": "rage_sparks",
+      "fx": "fx.impact.sparks",
+      "at": { "character": "reactor" },
+      "start": 0.65,
+      "duration": 1.15,
+      "intensity": 0.85,
+      "scale": 1.1,
+      "colors": ["#ff5722", "#ffd54f"]
     }
   ],
   "visual": {

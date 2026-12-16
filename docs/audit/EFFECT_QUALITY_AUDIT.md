@@ -6,5 +6,5 @@ The audit formulas, weights, similarity thresholds, and candidate rankings live 
 
 ## Audit Limitations (Judgment)
 - Still-frame metrics cannot replace motion, timing, and blind recognizability evaluation (`HALO_EMOJI_ACCEPTANCE.md`).
-- Offscreen raster timings are directional; physical reference-device profiling (iPhone 13) remains authoritative (`ADR-0016`, `ADR-0028`).
+- Offscreen raster timings are directional; physical reference-device profiling (iPhone 16) remains authoritative (`ADR-0016`, `ADR-0028`).
 - Release catalogue selection is governed by `ADR-0027` and `ADR-0030` (never lower quality bars to fill a count; archive instead of deleting).

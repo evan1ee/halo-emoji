@@ -1,4 +1,5 @@
 import SwiftUI
+import Darwin
 import HaloFX
 @_spi(Profiling) import HaloFXUI
 import HaloFXArchive
@@ -35,47 +36,89 @@ struct HarnessApp: App {
     @State private var sweep: Int?
     @State private var sweepGovernor = HaloFXQualityGovernor()
     static let sweepEffects = EffectLibrary.standard.ids
+    @State private var haloEmojiSweep: Int?
+    @State private var haloEmojiGovernor = HaloFXQualityGovernor()
+    static let haloEmojiEffects: [String] = {
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "-halo-emoji-only"), i + 1 < args.count {
+            return args[i + 1].split(separator: ",").map(String.init)
+        }
+        return EffectLibrary.haloEmoji.ids
+    }()
+    @State private var haloEmojiWarmupDone = false
     @State private var results: [String] = []
+
+    private static let isBenchmarkMode: Bool = {
+        let flags: Set<String> = ["-probe-only", "-release-sweep", "-halo-emoji-sweep", "-governor", "-governor-canvas", "-metal-timing"]
+        return CommandLine.arguments.contains(where: flags.contains)
+    }()
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                Color.black.ignoresSafeArea()
-                if let index = probing, index < Self.probeEffects.count {
-                    HaloFXMetalFallbackProbe(effect: Self.probeEffects[index], library: .complete) { result in
-                        report(result)
-                        probing = index + 1
+            if Self.isBenchmarkMode {
+                ZStack {
+                    Color.black.ignoresSafeArea()
+                    if let index = probing, index < Self.probeEffects.count {
+                        HaloFXMetalFallbackProbe(effect: Self.probeEffects[index], library: .complete) { result in
+                            report(result)
+                            probing = index + 1
+                        }
+                        .id(index)
+                        .ignoresSafeArea()
                     }
-                    .id(index)
-                    .ignoresSafeArea()
-                }
-                if let show = governorShow, show < Self.governorShows {
-                    EffectPlayer(effect: Self.governorEffect, seed: UInt64(show + 1), preferences: EffectSensoryPreferences(sound: false, haptics: false),
-                                 library: .complete, configuration: HaloFXConfiguration(renderer: Self.governorRenderer), governor: governor) {
-                        reportGovernor(show)
-                        governorShow = show + 1
+                    if let show = governorShow, show < Self.governorShows {
+                        EffectPlayer(effect: Self.governorEffect, seed: UInt64(show + 1), preferences: EffectSensoryPreferences(sound: false, haptics: false),
+                                     library: .complete, configuration: HaloFXConfiguration(renderer: Self.governorRenderer), governor: governor) {
+                            reportGovernor(show)
+                            governorShow = show + 1
+                        }
+                        .id(show)
+                        .ignoresSafeArea()
                     }
-                    .id(show)
-                    .ignoresSafeArea()
-                }
-                if let index = sweep, index < Self.sweepEffects.count {
-                    EffectPlayer(effect: Self.sweepEffects[index], seed: 42, preferences: EffectSensoryPreferences(sound: false, haptics: false),
-                                 governor: sweepGovernor) {
-                        reportSweep(index)
-                        sweepGovernor = HaloFXQualityGovernor()
-                        sweep = index + 1
+                    if let index = sweep, index < Self.sweepEffects.count {
+                        EffectPlayer(effect: Self.sweepEffects[index], seed: 42, preferences: EffectSensoryPreferences(sound: false, haptics: false),
+                                     governor: sweepGovernor) {
+                            reportSweep(index)
+                            sweepGovernor = HaloFXQualityGovernor()
+                            sweep = index + 1
+                        }
+                        .id("sweep-\(index)")
+                        .ignoresSafeArea()
                     }
-                    .id("sweep-\(index)")
-                    .ignoresSafeArea()
+                    if let index = haloEmojiSweep, index < Self.haloEmojiEffects.count {
+                        let effectID = haloEmojiWarmupDone ? Self.haloEmojiEffects[index] : Self.haloEmojiEffects[0]
+                        EffectPlayer(effect: effectID, seed: 42, preferences: EffectSensoryPreferences(sound: false, haptics: false),
+                                     library: .haloEmoji, governor: haloEmojiGovernor) {
+                            if !haloEmojiWarmupDone {
+                                let state = haloEmojiGovernor.state
+                                print("HALO_EMOJI_WARMUP {\"effect\":\"\(effectID)\",\"frames\":\(state.framesRecorded),\"peakP95\":\((state.peakP95 * 100).rounded() / 100)}")
+                                haloEmojiWarmupDone = true
+                                haloEmojiGovernor = HaloFXQualityGovernor()
+                            } else {
+                                reportHaloEmojiSweep(index)
+                                haloEmojiGovernor = HaloFXQualityGovernor()
+                                haloEmojiSweep = index + 1
+                            }
+                        }
+                        .id(haloEmojiWarmupDone ? "he-sweep-\(index)" : "he-warmup")
+                        .ignoresSafeArea()
+                    }
+                    Text(status).foregroundStyle(.white).padding()
                 }
-                Text(status).foregroundStyle(.white).padding()
+                .task { await run() }
+            } else {
+                HaloEmojiPlaygroundView()
             }
-            .task { await run() }
         }
     }
 
     private func run() async {
         try? await Task.sleep(for: .seconds(2))  // let launch work settle before timing
+        if CommandLine.arguments.contains("-halo-emoji-sweep") {
+            status = "Halo Emoji v1.0 sweep…"
+            haloEmojiSweep = 0
+            return
+        }
         if CommandLine.arguments.contains("-release-sweep") {
             status = "Release sweep…"
             sweep = 0
@@ -141,5 +184,38 @@ struct HarnessApp: App {
             status = "Done."
             print("HALO_SWEEP_DONE")
         }
+    }
+
+    private func reportHaloEmojiSweep(_ index: Int) {
+        let id = Self.haloEmojiEffects[index]
+        let state = haloEmojiGovernor.state
+        let memMB = Self.residentMemoryMB()
+        let line: [String: Any] = [
+            "effect": id,
+            "frames": state.framesRecorded,
+            "peakP95": (state.peakP95 * 100).rounded() / 100,
+            "rung": "\(state.rung)",
+            "stepsDown": state.stepsDown,
+            "thermal": state.thermal,
+            "memoryMB": (memMB * 10).rounded() / 10,
+        ]
+        let json = (try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        print("HALO_EMOJI_SWEEP " + json)
+        if index + 1 == Self.haloEmojiEffects.count {
+            status = "Done."
+            print("HALO_EMOJI_SWEEP_DONE")
+        }
+    }
+
+    private static func residentMemoryMB() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size) / 4
+        let kerr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        guard kerr == KERN_SUCCESS else { return 0 }
+        return Double(info.phys_footprint) / (1024 * 1024)
     }
 }

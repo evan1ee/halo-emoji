@@ -8,6 +8,27 @@ extension EffectRenderer {
     /// Base design-point height of a `scale: 1.0` emoji character on a 390pt stage.
     private static let emojiBaseDesignSize: Double = 96.0
 
+    /// Pre-rasterizes every native emoji used by `script` (initial glyphs, mid-show glyph swaps, and expression overlays)
+    /// so live frames never stall on CoreText Apple Color Emoji rasterization.
+    package static func prewarmCharacters(in script: EffectScript) {
+        #if canImport(CoreText) && canImport(CoreGraphics)
+        guard !script.characters.isEmpty else { return }
+        var emojis: [String] = []
+        emojis.reserveCapacity(script.characters.count * 3)
+        for track in script.characters {
+            for kf in track.keyframes {
+                emojis.append(kf.emoji)
+            }
+            for exp in track.expressions {
+                if let ov = exp.overlayEmoji ?? ExpressionLibrary.preset(for: exp.kind).defaultOverlay {
+                    emojis.append(ov)
+                }
+            }
+        }
+        EmojiGlyphCache.shared.prewarm(emojis)
+        #endif
+    }
+
     static func drawCharacters(_ script: EffectScript, at time: TimeInterval, in context: GraphicsContext, size: CGSize) {
         guard !script.characters.isEmpty else { return }
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth

@@ -1,0 +1,242 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "crying_rain",
+  "meta": {
+    "name": "Crying Rain",
+    "summary": "A weeping emoji escalates into full sobbing tremor as twin streams of teardrop emojis cascade downward through cool blue mist and splash sparks.",
+    "category": "reaction",
+    "tags": [
+      "emoji",
+      "crying",
+      "tears",
+      "reaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "emoji.glyph-swap",
+      "expression.sad.crying",
+      "fx.light.glow",
+      "fx.impact.sparks",
+      "fx.magic.sparkles",
+      "audio.tracks",
+      "audio.sound.splash",
+      "audio.sound.chime",
+      "haptic.pattern"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "crier",
+      "role": "lead",
+      "emoji": "😢",
+      "at": [
+        0.5,
+        0.45
+      ],
+      "scale": 1.3,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0.55,
+          "emoji": "😭",
+          "scale": 1.38,
+          "ease": "outBack"
+        }
+      ]
+    },
+    {
+      "id": "tear_l",
+      "role": "prop",
+      "emoji": "💧",
+      "at": [
+        0.36,
+        0.48
+      ],
+      "scale": 0.72,
+      "zIndex": 2,
+      "start": 0.55,
+      "duration": 1.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.12
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.25
+      },
+      "keyframes": [
+        {
+          "t": 1.55,
+          "at": [
+            0.31,
+            0.76
+          ],
+          "scale": 0.78,
+          "ease": "easeIn"
+        }
+      ]
+    },
+    {
+      "id": "tear_r",
+      "role": "prop",
+      "emoji": "💧",
+      "at": [
+        0.64,
+        0.48
+      ],
+      "scale": 0.72,
+      "zIndex": 2,
+      "start": 0.75,
+      "duration": 1.9,
+      "enter": {
+        "style": "pop",
+        "duration": 0.12
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.25
+      },
+      "keyframes": [
+        {
+          "t": 1.75,
+          "at": [
+            0.69,
+            0.76
+          ],
+          "scale": 0.78,
+          "ease": "easeIn"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "sob",
+      "character": "crier",
+      "expression": "expression.sad.crying",
+      "start": 0.45,
+      "duration": 2.1,
+      "intensity": 0.95
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "crier"
+      },
+      "start": 0.1,
+      "duration": 2.6,
+      "intensity": 0.9,
+      "scale": 1.45,
+      "colors": [
+        "#4da6ff",
+        "#80d4ff"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": [
+        0.32,
+        0.74
+      ],
+      "start": 1.15,
+      "duration": 1,
+      "intensity": 0.8,
+      "colors": [
+        "#66ccff",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": [
+        0.68,
+        0.74
+      ],
+      "start": 1.35,
+      "duration": 1,
+      "intensity": 0.8,
+      "colors": [
+        "#66ccff",
+        "#ffffff"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "crier"
+      },
+      "start": 0.5,
+      "duration": 2.1,
+      "intensity": 0.85,
+      "colors": [
+        "#66ccff",
+        "#b3e6ff"
+      ]
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.6,
+            "sound": "splash",
+            "gain": 0.75
+          },
+          {
+            "t": 1.25,
+            "sound": "splash",
+            "gain": 0.8
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.6,
+            "kind": "pattern",
+            "intensity": 0.45,
+            "every": 0.32,
+            "count": 4
+          }
+        ]
+      }
+    ]
+  }
+}

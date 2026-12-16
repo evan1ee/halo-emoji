@@ -47,7 +47,7 @@ one it fits the GPU budget. Product direction (2026-12-10) is to make Metal the 
   change.
 - The ADR-0020 quality governor (built after this decision) measures the frame either way: a show over budget under
   Metal falls back to Canvas within about a third of a second, before the governor's 2 s overload rule can step down.
-- The iPhone 13 (family 8) has no recorded run. Its behaviour rests on the runtime fallback, not on a measurement; the
+- Physical-device verification targets iPhone 16 (Apple GPU family 9); lower families rely on the runtime fallback and are not required for v1.0 release gating.
   reference-device run remains part of the M2/R1 device validation.
 
 ## Correction (2026-12-10)

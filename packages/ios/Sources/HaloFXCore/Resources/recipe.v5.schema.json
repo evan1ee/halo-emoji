@@ -651,10 +651,119 @@
         "text": {
           "type": "object",
           "additionalProperties": false,
-          "description": "How an optional message is formed from particles. `profile` names a built-in effect whose formation profile is borrowed.",
+          "minProperties": 1,
+          "description": "How an optional message is formed from particles. May borrow a built-in `profile`, declare custom inline parameters, or combine both (inline fields override the profile).",
           "properties": {
             "profile": {
               "type": "string"
+            },
+            "shape": {
+              "enum": [
+                "spark",
+                "firefly",
+                "balloon",
+                "confetti",
+                "heart",
+                "petal",
+                "leaf",
+                "flake",
+                "star",
+                "bubble",
+                "butterfly",
+                "drop",
+                "crystal",
+                "pixel",
+                "ember",
+                "wisp",
+                "coin",
+                "wing"
+              ]
+            },
+            "spawn": {
+              "enum": [
+                "burst",
+                "bottom",
+                "corners",
+                "swirl",
+                "windLeft",
+                "top",
+                "random",
+                "fountain",
+                "sidesMeet",
+                "vortexIn",
+                "beamDown",
+                "matrixDrop",
+                "edgeFreeze",
+                "popIn"
+              ]
+            },
+            "hold": {
+              "enum": [
+                "gentleBob",
+                "heartbeat",
+                "shimmer",
+                "wave",
+                "heatRise",
+                "freezeLock",
+                "glitchJitter",
+                "vortexHum"
+              ]
+            },
+            "disperse": {
+              "enum": [
+                "gravity",
+                "floatUp",
+                "windRight",
+                "flutterDown",
+                "crackle",
+                "wander",
+                "implode",
+                "shatter",
+                "steamDissipate",
+                "waveWash",
+                "glitchOut",
+                "popBurst",
+                "emberAscend"
+              ]
+            },
+            "colors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/color"
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "additive": {
+              "type": "boolean"
+            },
+            "minBackdrop": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.9
+            },
+            "backdropColor": {
+              "$ref": "#/$defs/color"
+            },
+            "position": {
+              "enum": [
+                "top",
+                "center",
+                "bottom"
+              ],
+              "description": "Vertical placement preset so the message sits clear of the main emoji action (top ≈ 0.26, center ≈ 0.43, bottom ≈ 0.70)."
+            },
+            "anchorY": {
+              "type": "number",
+              "minimum": 0.18,
+              "maximum": 0.82,
+              "description": "Exact normalized vertical center for the message (overrides `position`)."
+            },
+            "delay": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2.5,
+              "description": "Start delay in seconds before the message begins assembling, to sync with the effect's reveal beat."
             }
           }
         },
@@ -1031,6 +1140,137 @@
                 "damping": {
                   "type": "number",
                   "minimum": 0
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "to"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "homing"
+                },
+                "to": {
+                  "$ref": "#/$defs/point"
+                },
+                "arcHeight": {
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "floor",
+                "restitution"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "bounce"
+                },
+                "floor": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.5
+                },
+                "restitution": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.92
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "radiusX",
+                "radiusY",
+                "rate"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "figureEight"
+                },
+                "center": {
+                  "$ref": "#/$defs/point"
+                },
+                "radiusX": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000
+                },
+                "radiusY": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000
+                },
+                "rate": {
+                  "type": "number",
+                  "minimum": -50,
+                  "maximum": 50
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "control1",
+                "control2",
+                "to"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "bezier"
+                },
+                "control1": {
+                  "$ref": "#/$defs/point"
+                },
+                "control2": {
+                  "$ref": "#/$defs/point"
+                },
+                "to": {
+                  "$ref": "#/$defs/point"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "strength",
+                "rate"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "gust"
+                },
+                "strength": {
+                  "type": "number",
+                  "minimum": -2000,
+                  "maximum": 2000
+                },
+                "rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 50
+                },
+                "lag": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
                 }
               }
             }

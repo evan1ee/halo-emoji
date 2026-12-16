@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "halo-emoji": {
+      "command": "node",
+      "args": ["tools/mcp-server/bin/halo-emoji-mcp.mjs"]
+    }
+  }
+}

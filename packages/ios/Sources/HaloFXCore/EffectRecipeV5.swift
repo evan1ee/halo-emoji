@@ -178,11 +178,99 @@ package struct EffectRecipeV5: Sendable {
         }
     }
 
+    package struct TextSpec: Sendable, Equatable {
+        package var profile: String?
+        package var shape: EffectTextFormation.Shape?
+        package var spawn: EffectTextFormation.Spawn?
+        package var hold: EffectTextFormation.Hold?
+        package var disperse: EffectTextFormation.Disperse?
+        package var colors: [EffectColor]?
+        package var additive: Bool?
+        package var minBackdrop: Double?
+        package var backdropColor: EffectColor?
+        package var position: String?
+        package var anchorY: Double?
+        package var delay: Double?
+
+        package init(
+            profile: String? = nil,
+            shape: EffectTextFormation.Shape? = nil,
+            spawn: EffectTextFormation.Spawn? = nil,
+            hold: EffectTextFormation.Hold? = nil,
+            disperse: EffectTextFormation.Disperse? = nil,
+            colors: [EffectColor]? = nil,
+            additive: Bool? = nil,
+            minBackdrop: Double? = nil,
+            backdropColor: EffectColor? = nil,
+            position: String? = nil,
+            anchorY: Double? = nil,
+            delay: Double? = nil
+        ) {
+            self.profile = profile
+            self.shape = shape
+            self.spawn = spawn
+            self.hold = hold
+            self.disperse = disperse
+            self.colors = colors
+            self.additive = additive
+            self.minBackdrop = minBackdrop
+            self.backdropColor = backdropColor
+            self.position = position
+            self.anchorY = anchorY
+            self.delay = delay
+        }
+
+        package func resolved(defaultEffectID: String) -> EffectTextFormation.Profile {
+            let base = EffectTextFormation.profile(for: profile ?? defaultEffectID, in: .empty)
+            let resolvedColors = (colors?.isEmpty == false) ? colors! : base.colors
+            let presetAnchor: Double? = switch position {
+            case "top": 0.26
+            case "center": 0.43
+            case "bottom": 0.70
+            default: nil
+            }
+            return EffectTextFormation.Profile(
+                shape: shape ?? base.shape,
+                spawn: spawn ?? base.spawn,
+                hold: hold ?? base.hold,
+                disperse: disperse ?? base.disperse,
+                additive: additive ?? base.additive,
+                colors: resolvedColors,
+                minBackdrop: minBackdrop ?? base.minBackdrop,
+                backdropColor: backdropColor ?? base.backdropColor,
+                anchorY: anchorY ?? presetAnchor ?? base.anchorY,
+                startDelay: max(0, min(2.5, delay ?? base.startDelay))
+            )
+        }
+    }
+
+    package struct WashSpec: Sendable, Equatable {
+        package var t: Double
+        package var color: EffectColor
+        package var strength: Double
+        package var life: Double
+    }
+
+    package struct ShakeSpec: Sendable, Equatable {
+        package var t: Double
+        package var amplitude: Double
+        package var life: Double
+    }
+
+    package struct WashesSpec: Sendable, Equatable {
+        package var vignettes: [WashSpec] = []
+        package var flashes: [WashSpec] = []
+        package var shakes: [ShakeSpec] = []
+    }
+
     package var id: String
     package var characters: [CharacterSpec]
     package var expressions: [ExpressionSpec]
     package var actions: [ActionSpec]
     package var fx: [FXSpec]
+    package var visualLayers: [EffectRecipe.Layer]
+    package var visualWashes: WashesSpec?
+    package var visualText: TextSpec?
     package var audioCues: [AudioCueSpec]
     package var hapticCues: [HapticCueSpec]
 
@@ -192,6 +280,9 @@ package struct EffectRecipeV5: Sendable {
         expressions: [ExpressionSpec] = [],
         actions: [ActionSpec] = [],
         fx: [FXSpec] = [],
+        visualLayers: [EffectRecipe.Layer] = [],
+        visualWashes: WashesSpec? = nil,
+        visualText: TextSpec? = nil,
         audioCues: [AudioCueSpec] = [],
         hapticCues: [HapticCueSpec] = []
     ) {
@@ -200,6 +291,9 @@ package struct EffectRecipeV5: Sendable {
         self.expressions = expressions
         self.actions = actions
         self.fx = fx
+        self.visualLayers = visualLayers
+        self.visualWashes = visualWashes
+        self.visualText = visualText
         self.audioCues = audioCues
         self.hapticCues = hapticCues
     }
@@ -376,6 +470,25 @@ package struct EffectRecipeV5: Sendable {
                 scale: item.scale ?? 1.0, direction: item.direction, colors: item.colors, seed: stream.next()
             )
             FXLibrary.compile(cue, into: &stage, characters: stage.script.characters, events: eventCoords)
+        }
+
+        // 4b. Compile optional Schema 4/5 procedural particle layers (`visual.layers`), washes (`visual.washes`), and custom text profile (`visual.text`).
+        if let washes = visualWashes {
+            for wash in washes.vignettes {
+                stage.vignette(at: wash.t, color: wash.color, strength: wash.strength, life: wash.life)
+            }
+            for wash in washes.flashes {
+                stage.flash(at: wash.t, color: wash.color, strength: wash.strength, life: wash.life)
+            }
+            for shake in washes.shakes {
+                stage.shake(at: shake.t, amplitude: shake.amplitude, life: shake.life)
+            }
+        }
+        for layer in visualLayers {
+            stage.perform(layer: layer)
+        }
+        if let visualText {
+            stage.script.customTextProfile = visualText.resolved(defaultEffectID: id)
         }
 
         // 5. Emit event-resolved audio & haptic cues.

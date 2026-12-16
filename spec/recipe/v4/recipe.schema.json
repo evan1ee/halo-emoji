@@ -351,6 +351,50 @@
                 "type": { "const": "spring" }, "to": { "$ref": "#/$defs/point" },
                 "stiffness": { "type": "number", "minimum": 0 }, "damping": { "type": "number", "minimum": 0 }
               }
+            },
+            {
+              "type": "object", "required": ["type", "to"], "additionalProperties": false,
+              "properties": {
+                "type": { "const": "homing" },
+                "to": { "$ref": "#/$defs/point" },
+                "arcHeight": { "type": "number", "minimum": -1000, "maximum": 1000 }
+              }
+            },
+            {
+              "type": "object", "required": ["type", "floor", "restitution"], "additionalProperties": false,
+              "properties": {
+                "type": { "const": "bounce" },
+                "floor": { "type": "number", "minimum": 0, "maximum": 1.5 },
+                "restitution": { "type": "number", "minimum": 0, "maximum": 0.92 }
+              }
+            },
+            {
+              "type": "object", "required": ["type", "radiusX", "radiusY", "rate"], "additionalProperties": false,
+              "properties": {
+                "type": { "const": "figureEight" },
+                "center": { "$ref": "#/$defs/point" },
+                "radiusX": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+                "radiusY": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+                "rate": { "type": "number", "minimum": -50, "maximum": 50 }
+              }
+            },
+            {
+              "type": "object", "required": ["type", "control1", "control2", "to"], "additionalProperties": false,
+              "properties": {
+                "type": { "const": "bezier" },
+                "control1": { "$ref": "#/$defs/point" },
+                "control2": { "$ref": "#/$defs/point" },
+                "to": { "$ref": "#/$defs/point" }
+              }
+            },
+            {
+              "type": "object", "required": ["type", "strength", "rate"], "additionalProperties": false,
+              "properties": {
+                "type": { "const": "gust" },
+                "strength": { "type": "number", "minimum": -2000, "maximum": 2000 },
+                "rate": { "type": "number", "exclusiveMinimum": 0, "maximum": 50 },
+                "lag": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
             }
           ]
         },

@@ -30,6 +30,7 @@ test('Halo Emoji gates Q4a/Q4b pass crisp native emoji heroes and reject clip-ar
     emojiClipped,
   }));
   assert.deepEqual(evaluateHaloEmojiEffect(emojiShow(96)).failed, []);
+  assert.deepEqual(evaluateHaloEmojiEffect(show((t) => ({ ...frame(t, 0.01, 0.35), emojiHeightPx: 96, emojiClipped: false }))).failed, ['Q1']);
   assert.deepEqual(evaluateHaloEmojiEffect(emojiShow(28)).failed, ['Q4b']);
   assert.deepEqual(evaluateHaloEmojiEffect(emojiShow(96, true)).failed, ['Q4b']);
   assert.deepEqual(

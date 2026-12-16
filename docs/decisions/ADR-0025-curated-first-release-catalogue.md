@@ -24,7 +24,7 @@ Quality takes priority over quantity. 30 exceptional effects are better than 128
    [Effect Quality Audit](../audit/EFFECT_QUALITY_AUDIT.md) on visual quality, originality, performance and technical
    potential, with diversity rules (no variants, family and category caps). Nothing is included only to keep a count.
 2. **Every release effect passes the acceptance tests** (`EFFECT_ACCEPTANCE`):
-   visual (including a blind human review on video in both themes), performance (on-screen on the iPhone 13 reference)
+   visual (including a blind human review on video in both themes), performance (on-screen on the iPhone 16 reference)
    and functional. A candidate that fails is redesigned or replaced, never shipped as is.
 3. **Archive.** Every other effect is archived, not deleted:
    - It keeps its id and its identical plan ([AGENTS](../../AGENTS.md) rules 3 and 11), so messages already sent still

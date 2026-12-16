@@ -1,0 +1,439 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "fire_and_ice_fight",
+  "meta": {
+    "name": "Fire vs Ice",
+    "summary": "Fire and Ice face off with glowing elemental auras, trade a blazing flame lunge and frost-lightning counterattack, and collide mid-stage in a burst of fire, ice sparks, and billowing steam.",
+    "category": "elemental",
+    "tags": [
+      "emoji",
+      "fire",
+      "ice",
+      "fight",
+      "elemental",
+      "interaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "ai",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "expression.confidence.determined",
+      "interaction.relation.face-each-other",
+      "interaction.action.attack",
+      "interaction.action.dodge",
+      "interaction.action.recoil",
+      "fx.light.glow",
+      "fx.fire.flames",
+      "fx.fire.smoke",
+      "fx.energy.lightning",
+      "fx.impact.flash",
+      "fx.impact.sparks",
+      "fx.motion.trail",
+      "fx.magic.sparkles",
+      "audio.tracks",
+      "audio.sound.fire",
+      "audio.sound.swoosh",
+      "audio.sound.ice",
+      "audio.sound.boom",
+      "audio.sound.steamHiss",
+      "haptic.impact",
+      "haptic.style.heavy",
+      "haptic.style.light"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "fire",
+      "role": "attacker",
+      "emoji": "🔥",
+      "at": [
+        0.28,
+        0.54
+      ],
+      "scale": 1.2,
+      "facing": "right",
+      "zIndex": 2,
+      "start": 0,
+      "duration": 3,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    },
+    {
+      "id": "ice",
+      "role": "defender",
+      "emoji": "❄️",
+      "at": [
+        0.72,
+        0.54
+      ],
+      "scale": 1.2,
+      "facing": "left",
+      "zIndex": 3,
+      "start": 0,
+      "duration": 3,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "fire_stance",
+      "character": "fire",
+      "expression": "expression.confidence.determined",
+      "start": 0.1,
+      "duration": 1.1,
+      "intensity": 0.85
+    },
+    {
+      "id": "ice_stance",
+      "character": "ice",
+      "expression": "expression.confidence.determined",
+      "start": 0.1,
+      "duration": 1.1,
+      "intensity": 0.85
+    }
+  ],
+  "actions": [
+    {
+      "id": "face_off",
+      "kind": "interaction.relation.face-each-other",
+      "actors": [
+        "fire",
+        "ice"
+      ],
+      "start": 0,
+      "duration": 2.9
+    },
+    {
+      "id": "fire_lunge",
+      "kind": "interaction.action.attack",
+      "actor": "fire",
+      "target": "ice",
+      "start": 0.38,
+      "duration": 0.46,
+      "intensity": 0.95
+    },
+    {
+      "id": "ice_dodge",
+      "kind": "interaction.action.dodge",
+      "actor": "ice",
+      "from": "fire",
+      "start": {
+        "on": "fire_lunge.peak",
+        "offset": -0.06
+      },
+      "duration": 0.34,
+      "intensity": 0.85
+    },
+    {
+      "id": "ice_counter",
+      "kind": "interaction.action.attack",
+      "actor": "ice",
+      "target": "fire",
+      "start": {
+        "on": "ice_dodge.end",
+        "offset": 0.04
+      },
+      "duration": 0.44,
+      "intensity": 1,
+      "emits": "elemental_clash"
+    },
+    {
+      "id": "recoil_fire",
+      "kind": "interaction.action.recoil",
+      "actor": "fire",
+      "from": "ice",
+      "start": {
+        "on": "elemental_clash"
+      },
+      "duration": 0.65,
+      "intensity": 0.9
+    },
+    {
+      "id": "recoil_ice",
+      "kind": "interaction.action.recoil",
+      "actor": "ice",
+      "from": "fire",
+      "start": {
+        "on": "elemental_clash"
+      },
+      "duration": 0.65,
+      "intensity": 0.9
+    }
+  ],
+  "fx": [
+    {
+      "id": "fire_aura",
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "fire"
+      },
+      "start": 0.08,
+      "duration": 2.7,
+      "intensity": 0.9,
+      "scale": 1.35,
+      "colors": [
+        "#ff3d00",
+        "#ffab00"
+      ]
+    },
+    {
+      "id": "ice_aura",
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "ice"
+      },
+      "start": 0.08,
+      "duration": 2.7,
+      "intensity": 0.9,
+      "scale": 1.35,
+      "colors": [
+        "#00e5ff",
+        "#80d8ff"
+      ]
+    },
+    {
+      "id": "fire_blast",
+      "fx": "fx.fire.flames",
+      "at": {
+        "character": "fire",
+        "offset": [
+          0.06,
+          0
+        ]
+      },
+      "start": 0.4,
+      "duration": 0.65,
+      "intensity": 0.95,
+      "scale": 1.05,
+      "direction": 0,
+      "colors": [
+        "#ff3d00",
+        "#ff9100",
+        "#ffd54f"
+      ]
+    },
+    {
+      "id": "fire_trail",
+      "fx": "fx.motion.trail",
+      "at": {
+        "character": "fire"
+      },
+      "start": 0.38,
+      "duration": 0.45,
+      "intensity": 0.7,
+      "scale": 0.85,
+      "colors": [
+        "#ff6d00",
+        "#ffd54f"
+      ]
+    },
+    {
+      "id": "frost_sparkles",
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "ice"
+      },
+      "start": 0.35,
+      "duration": 2.2,
+      "intensity": 0.85,
+      "scale": 1.25,
+      "colors": [
+        "#e0f7fa",
+        "#00e5ff",
+        "#ffffff"
+      ]
+    },
+    {
+      "id": "ice_strike_bolt",
+      "fx": "fx.energy.lightning",
+      "at": {
+        "character": "ice"
+      },
+      "target": {
+        "character": "fire"
+      },
+      "start": {
+        "on": "ice_counter.start",
+        "offset": 0.05
+      },
+      "duration": 0.45,
+      "intensity": 0.9,
+      "scale": 1,
+      "colors": [
+        "#00e5ff",
+        "#e0f7fa",
+        "#ffffff"
+      ]
+    },
+    {
+      "id": "clash_flash",
+      "fx": "fx.impact.flash",
+      "at": {
+        "event": "elemental_clash"
+      },
+      "start": {
+        "on": "elemental_clash"
+      },
+      "duration": 0.25,
+      "intensity": 0.75,
+      "colors": [
+        "#ffffff"
+      ]
+    },
+    {
+      "id": "clash_sparks_fire",
+      "fx": "fx.impact.sparks",
+      "at": {
+        "event": "elemental_clash"
+      },
+      "start": {
+        "on": "elemental_clash"
+      },
+      "duration": 0.95,
+      "intensity": 0.95,
+      "scale": 1.2,
+      "direction": 3.1416,
+      "colors": [
+        "#ff3d00",
+        "#ff9100",
+        "#ffd54f"
+      ]
+    },
+    {
+      "id": "clash_sparks_ice",
+      "fx": "fx.impact.sparks",
+      "at": {
+        "event": "elemental_clash"
+      },
+      "start": {
+        "on": "elemental_clash"
+      },
+      "duration": 0.95,
+      "intensity": 0.95,
+      "scale": 1.2,
+      "direction": 0,
+      "colors": [
+        "#00e5ff",
+        "#80d8ff",
+        "#ffffff"
+      ]
+    },
+    {
+      "id": "clash_steam",
+      "fx": "fx.fire.smoke",
+      "at": {
+        "event": "elemental_clash"
+      },
+      "start": {
+        "on": "elemental_clash",
+        "offset": 0.04
+      },
+      "duration": 1.35,
+      "intensity": 0.85,
+      "scale": 1.25,
+      "colors": [
+        "#eceff1",
+        "#cfd8dc"
+      ]
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "buildup",
+        "events": [
+          {
+            "t": 0.38,
+            "sound": "fire",
+            "gain": 0.75
+          },
+          {
+            "t": 0.56,
+            "sound": "swoosh",
+            "gain": 0.55
+          },
+          {
+            "t": {
+              "on": "ice_counter.start"
+            },
+            "sound": "ice",
+            "gain": 0.8
+          }
+        ]
+      },
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": {
+              "on": "elemental_clash"
+            },
+            "sound": "boom",
+            "gain": 0.95
+          },
+          {
+            "t": {
+              "on": "elemental_clash",
+              "offset": 0.06
+            },
+            "sound": "steamHiss",
+            "gain": 0.7
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": {
+              "on": "fire_lunge.peak"
+            },
+            "kind": "impact",
+            "style": "light",
+            "intensity": 0.5
+          },
+          {
+            "t": {
+              "on": "elemental_clash"
+            },
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 1
+          }
+        ]
+      }
+    ]
+  }
+}

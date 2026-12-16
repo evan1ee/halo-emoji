@@ -1,0 +1,200 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "rage_burst",
+  "meta": {
+    "name": "Rage Burst",
+    "summary": "An emoji character builds tension and erupts into a furious shaking reaction with anger-vein cues and impact haptics.",
+    "category": "reaction",
+    "tags": [
+      "emoji",
+      "angry",
+      "rage",
+      "reaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.glyph-swap",
+      "emoji.overlay",
+      "expression.angry.angry",
+      "expression.angry.furious",
+      "fx.light.glow",
+      "fx.impact.sparks",
+      "wash.shake",
+      "wash.vignette",
+      "audio.tracks",
+      "audio.sound.steamHiss",
+      "audio.sound.roar",
+      "haptic.impact",
+      "haptic.style.heavy",
+      "haptic.rumble"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "reactor",
+      "role": "lead",
+      "emoji": "😠",
+      "at": [
+        0.5,
+        0.52
+      ],
+      "scale": 1.25,
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.4,
+      "enter": {
+        "style": "pop",
+        "duration": 0.2
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "id": "simmer",
+      "character": "reactor",
+      "expression": "expression.angry.angry",
+      "start": 0.15,
+      "duration": 0.55,
+      "intensity": 0.75,
+      "blendIn": 0.12,
+      "blendOut": 0.08
+    },
+    {
+      "id": "eruption",
+      "character": "reactor",
+      "expression": "expression.angry.furious",
+      "start": 0.65,
+      "duration": 1.45,
+      "intensity": 1,
+      "blendIn": 0.08,
+      "blendOut": 0.25,
+      "glyphSwap": "😡",
+      "overlayEmoji": "💢"
+    }
+  ],
+  "fx": [
+    {
+      "id": "heat_aura",
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "reactor"
+      },
+      "start": 0.25,
+      "duration": 1.85,
+      "intensity": 0.9,
+      "scale": 1.35,
+      "colors": [
+        "#ff3b1f",
+        "#ff8c1a"
+      ]
+    },
+    {
+      "id": "rage_sparks",
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "reactor"
+      },
+      "start": 0.65,
+      "duration": 1.15,
+      "intensity": 0.85,
+      "scale": 1.1,
+      "colors": [
+        "#ff5722",
+        "#ffd54f"
+      ]
+    }
+  ],
+  "visual": {
+    "washes": {
+      "shakes": [
+        {
+          "t": 0.65,
+          "amplitude": 10,
+          "life": 0.45
+        }
+      ],
+      "vignettes": [
+        {
+          "t": 0.6,
+          "color": "#d92b1e",
+          "strength": 0.42,
+          "life": 1.4
+        }
+      ]
+    }
+  },
+  "audio": {
+    "tracks": [
+      {
+        "role": "buildup",
+        "events": [
+          {
+            "t": 0.18,
+            "sound": "steamHiss",
+            "gain": 0.55,
+            "pitch": [
+              0.95,
+              1.05
+            ]
+          }
+        ]
+      },
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.65,
+            "sound": "roar",
+            "gain": 0.85,
+            "pitch": [
+              0.92,
+              1.02
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.65,
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 0.95
+          },
+          {
+            "t": 0.72,
+            "kind": "rumble",
+            "intensity": 0.65,
+            "duration": 0.45
+          }
+        ]
+      }
+    ]
+  }
+}

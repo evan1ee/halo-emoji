@@ -1,0 +1,245 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "energy_shield",
+  "meta": {
+    "name": "Energy Shield",
+    "summary": "A glowing shield activates a radiant cyan barrier and intercepts an incoming lightning bolt, deflecting it in a shower of electric ricochet sparks.",
+    "category": "elemental",
+    "tags": [
+      "emoji",
+      "shield",
+      "defense",
+      "interaction",
+      "elemental",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "expression.confidence.determined",
+      "fx.light.glow",
+      "fx.impact.shockwave",
+      "fx.energy.lightning",
+      "fx.impact.sparks",
+      "fx.magic.sparkles",
+      "audio.tracks",
+      "audio.sound.padSwell",
+      "audio.sound.zap",
+      "audio.sound.chime",
+      "haptic.impact",
+      "haptic.style.heavy",
+      "haptic.swell"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "shield",
+      "role": "lead",
+      "emoji": "🛡️",
+      "at": [
+        0.5,
+        0.54
+      ],
+      "scale": 1.34,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 2.9,
+      "enter": {
+        "style": "bounce",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0.92,
+          "scale": 1.46,
+          "ease": "outBack"
+        },
+        {
+          "t": 1.45,
+          "scale": 1.34,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "bolt_in",
+      "role": "prop",
+      "emoji": "⚡",
+      "at": [
+        0.8,
+        0.3
+      ],
+      "scale": 0.92,
+      "zIndex": 2,
+      "start": 0.35,
+      "duration": 0.75,
+      "enter": {
+        "style": "pop",
+        "duration": 0.12
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.18
+      },
+      "keyframes": [
+        {
+          "t": 0.9,
+          "at": [
+            0.58,
+            0.48
+          ],
+          "scale": 1.05,
+          "ease": "easeIn"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "brace",
+      "character": "shield",
+      "expression": "expression.confidence.determined",
+      "start": 0.25,
+      "duration": 2.2,
+      "intensity": 0.85
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "shield"
+      },
+      "start": 0.1,
+      "duration": 2.6,
+      "intensity": 0.95,
+      "scale": 1.55,
+      "colors": [
+        "#00d2ff",
+        "#3a7bd5"
+      ]
+    },
+    {
+      "fx": "fx.energy.lightning",
+      "at": [
+        0.8,
+        0.3
+      ],
+      "target": {
+        "character": "shield"
+      },
+      "start": 0.55,
+      "duration": 0.42,
+      "intensity": 0.9,
+      "colors": [
+        "#ffe066",
+        "#66e0ff"
+      ]
+    },
+    {
+      "fx": "fx.impact.shockwave",
+      "at": {
+        "character": "shield"
+      },
+      "start": 0.9,
+      "duration": 0.75,
+      "intensity": 0.95,
+      "scale": 1.2,
+      "colors": [
+        "#00e5ff"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": [
+        0.58,
+        0.48
+      ],
+      "start": 0.9,
+      "duration": 1.1,
+      "intensity": 0.95,
+      "colors": [
+        "#00e5ff",
+        "#ffe066"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "shield"
+      },
+      "start": 0.95,
+      "duration": 1.7,
+      "intensity": 0.85,
+      "colors": [
+        "#80f0ff",
+        "#ffffff"
+      ]
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.2,
+            "sound": "padSwell",
+            "gain": 0.75
+          },
+          {
+            "t": 0.88,
+            "sound": "zap",
+            "gain": 0.9
+          },
+          {
+            "t": 0.95,
+            "sound": "chime",
+            "gain": 0.85
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.25,
+            "kind": "swell",
+            "intensity": 0.55,
+            "duration": 0.4
+          },
+          {
+            "t": 0.9,
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 0.95
+          }
+        ]
+      }
+    ]
+  }
+}

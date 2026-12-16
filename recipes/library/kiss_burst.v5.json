@@ -1,0 +1,295 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "kiss_burst",
+  "meta": {
+    "name": "Kiss",
+    "summary": "A blowing-kiss emoji leans in and sends a glowing kiss mark sailing across the stage to a smiling partner who blushes in pink sparkles.",
+    "category": "love",
+    "tags": [
+      "emoji",
+      "kiss",
+      "love",
+      "interaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.keyframes",
+      "emoji.glyph-swap",
+      "expression.love.loving",
+      "expression.love.shy",
+      "interaction.relation.face-each-other",
+      "interaction.move.fly",
+      "fx.light.glow",
+      "fx.motion.trail",
+      "fx.magic.sparkles",
+      "fx.impact.sparks",
+      "audio.tracks",
+      "audio.sound.kissPop",
+      "audio.sound.chime",
+      "haptic.impact",
+      "haptic.style.light",
+      "haptic.style.medium"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "sender",
+      "role": "lead",
+      "emoji": "😘",
+      "at": [
+        0.27,
+        0.54
+      ],
+      "scale": 1.18,
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.8,
+      "enter": {
+        "style": "pop",
+        "duration": 0.24
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0.45,
+          "at": [
+            0.31,
+            0.53
+          ],
+          "scale": 1.26,
+          "ease": "outBack"
+        },
+        {
+          "t": 0.9,
+          "at": [
+            0.28,
+            0.54
+          ],
+          "scale": 1.18,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "receiver",
+      "role": "partner",
+      "emoji": "😊",
+      "at": [
+        0.73,
+        0.54
+      ],
+      "scale": 1.18,
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.8,
+      "enter": {
+        "style": "pop",
+        "duration": 0.24
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 1.18,
+          "emoji": "🥰",
+          "scale": 1.3,
+          "ease": "outBack"
+        },
+        {
+          "t": 1.7,
+          "scale": 1.2,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "kiss_mark",
+      "role": "prop",
+      "emoji": "💋",
+      "at": [
+        0.36,
+        0.52
+      ],
+      "scale": 0.85,
+      "zIndex": 4,
+      "start": 0.48,
+      "duration": 0.82,
+      "enter": {
+        "style": "pop",
+        "duration": 0.14
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.18
+      },
+      "keyframes": [
+        {
+          "t": 1.16,
+          "at": [
+            0.69,
+            0.52
+          ],
+          "scale": 1.05,
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "id": "send_love",
+      "character": "sender",
+      "expression": "expression.love.loving",
+      "start": 0.2,
+      "duration": 2.1,
+      "intensity": 0.8
+    },
+    {
+      "id": "receive_blush",
+      "character": "receiver",
+      "expression": "expression.love.shy",
+      "start": 1.18,
+      "duration": 1.3,
+      "intensity": 0.9
+    }
+  ],
+  "actions": [
+    {
+      "id": "face",
+      "kind": "interaction.relation.face-each-other",
+      "actors": [
+        "sender",
+        "receiver"
+      ],
+      "start": 0,
+      "duration": 2.6
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "sender"
+      },
+      "start": 0.1,
+      "duration": 2.4,
+      "intensity": 0.85,
+      "scale": 1.25,
+      "colors": [
+        "#ff6ea1",
+        "#ffb3d1"
+      ]
+    },
+    {
+      "fx": "fx.motion.trail",
+      "at": {
+        "character": "kiss_mark"
+      },
+      "start": 0.5,
+      "duration": 0.7,
+      "intensity": 0.9,
+      "colors": [
+        "#ff4d8d",
+        "#ff99c2"
+      ]
+    },
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "character": "receiver"
+      },
+      "start": 1.12,
+      "duration": 1.5,
+      "intensity": 0.95,
+      "scale": 1.35,
+      "colors": [
+        "#ff6ea1",
+        "#ffd6e7"
+      ]
+    },
+    {
+      "fx": "fx.impact.sparks",
+      "at": {
+        "character": "receiver"
+      },
+      "start": 1.16,
+      "duration": 0.9,
+      "intensity": 0.85,
+      "colors": [
+        "#ff5c93",
+        "#ffd966"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "character": "receiver"
+      },
+      "start": 1.15,
+      "duration": 1.4,
+      "intensity": 0.9
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 0.48,
+            "sound": "kissPop",
+            "gain": 0.85
+          },
+          {
+            "t": 1.16,
+            "sound": "chime",
+            "gain": 0.9
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.48,
+            "kind": "impact",
+            "style": "light",
+            "intensity": 0.65
+          },
+          {
+            "t": 1.16,
+            "kind": "impact",
+            "style": "medium",
+            "intensity": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}

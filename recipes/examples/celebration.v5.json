@@ -62,7 +62,7 @@
     }
   ],
   "fx": [
-    { "fx": "fx.light.glow", "at": { "character": "popper" }, "start": 0.35, "duration": 1.4, "intensity": 0.75, "colors": ["#ffd94a", "#ff5c8a"] },
+    { "fx": "fx.light.glow", "at": { "character": "popper" }, "start": 0.35, "duration": 2.05, "intensity": 0.9, "scale": 1.35, "colors": ["#ffd94a", "#ff5c8a"] },
     { "fx": "fx.celebration.confetti", "at": { "character": "popper", "offset": [0.02, -0.05] }, "start": 0.42, "duration": 2.4, "intensity": 1.0, "scale": 1.15 },
     { "fx": "fx.impact.sparks", "at": [0.28, 0.30], "start": 0.85, "duration": 0.85, "intensity": 0.8, "colors": ["#ffdf5d", "#ff6ea1"] },
     { "fx": "fx.impact.sparks", "at": [0.74, 0.28], "start": 1.15, "duration": 0.85, "intensity": 0.8, "colors": ["#4cd4ff", "#a9ff68"] },

@@ -1,0 +1,208 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "heart_explosion",
+  "meta": {
+    "name": "Heart Explosion",
+    "summary": "Two affectionate emoji characters gravitate together into a warm hug, releasing glowing heart cues and shimmering magical sparkles.",
+    "category": "love",
+    "tags": [
+      "emoji",
+      "love",
+      "heart",
+      "interaction",
+      "catalogue-v1"
+    ],
+    "revision": 1,
+    "origin": "human",
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
+  },
+  "requires": {
+    "registry": 15,
+    "capabilities": [
+      "emoji.character",
+      "emoji.overlay",
+      "expression.love.loving",
+      "expression.love.affectionate",
+      "interaction.relation.face-each-other",
+      "interaction.action.hug",
+      "fx.light.glow",
+      "fx.magic.sparkles",
+      "audio.tracks",
+      "audio.sound.heartbeat",
+      "audio.sound.shimmer",
+      "haptic.pulse"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "characters": [
+    {
+      "id": "left_heart",
+      "role": "partner",
+      "emoji": "🥰",
+      "at": [
+        0.28,
+        0.54
+      ],
+      "scale": 1.15,
+      "facing": "right",
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.7,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    },
+    {
+      "id": "right_heart",
+      "role": "partner",
+      "emoji": "😍",
+      "at": [
+        0.72,
+        0.54
+      ],
+      "scale": 1.15,
+      "facing": "left",
+      "zIndex": 2,
+      "start": 0,
+      "duration": 2.7,
+      "enter": {
+        "style": "pop",
+        "duration": 0.22
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      }
+    }
+  ],
+  "expressions": [
+    {
+      "character": "left_heart",
+      "expression": "expression.love.loving",
+      "start": 0.2,
+      "duration": 2.1,
+      "intensity": 0.9,
+      "overlayEmoji": "❤️"
+    },
+    {
+      "character": "right_heart",
+      "expression": "expression.love.affectionate",
+      "start": 0.2,
+      "duration": 2.1,
+      "intensity": 0.9,
+      "overlayEmoji": "💕"
+    }
+  ],
+  "actions": [
+    {
+      "id": "face",
+      "kind": "interaction.relation.face-each-other",
+      "actors": [
+        "left_heart",
+        "right_heart"
+      ],
+      "start": 0,
+      "duration": 2.6
+    },
+    {
+      "id": "embrace_action",
+      "kind": "interaction.action.hug",
+      "actors": [
+        "left_heart",
+        "right_heart"
+      ],
+      "start": 0.45,
+      "duration": 1.5,
+      "intensity": 0.95,
+      "emits": "embrace"
+    }
+  ],
+  "fx": [
+    {
+      "fx": "fx.light.glow",
+      "at": {
+        "event": "embrace"
+      },
+      "start": {
+        "on": "embrace"
+      },
+      "duration": 1.4,
+      "intensity": 0.9,
+      "colors": [
+        "#ff5e8a",
+        "#ffb3c9"
+      ]
+    },
+    {
+      "fx": "fx.magic.sparkles",
+      "at": {
+        "event": "embrace"
+      },
+      "start": {
+        "on": "embrace"
+      },
+      "duration": 1.4,
+      "intensity": 0.95,
+      "colors": [
+        "#ff6b9d",
+        "#ffd1e0",
+        "#fff0a6"
+      ]
+    }
+  ],
+  "audio": {
+    "tracks": [
+      {
+        "role": "detail",
+        "events": [
+          {
+            "t": {
+              "on": "embrace"
+            },
+            "sound": "heartbeat",
+            "gain": 0.8
+          },
+          {
+            "t": {
+              "on": "embrace",
+              "offset": 0.1
+            },
+            "sound": "shimmer",
+            "gain": 0.7
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": {
+              "on": "embrace"
+            },
+            "kind": "pulse",
+            "intensity": 0.65,
+            "duration": 0.35
+          }
+        ]
+      }
+    ]
+  }
+}

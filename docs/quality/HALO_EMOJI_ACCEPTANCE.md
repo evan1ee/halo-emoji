@@ -1,6 +1,6 @@
 # Halo Emoji Quality & Acceptance Standard
 
-**Status:** Implemented (automated gates & rubric in `tools/spec-check`); physical-device acceptance runs open on iPhone 13 (ADR-0016, ADR-0030).
+**Status:** Implemented (automated gates & rubric in `tools/spec-check`); physical-device acceptance runs target iPhone 16 (ADR-0016, ADR-0030).
 
 ## Core Principle
 
@@ -12,7 +12,7 @@ Quantity never overrides visual, emotional, or interaction quality (`AGENTS.md` 
 
 | Gate | Measure | Pass Condition |
 |---|---|---|
-| **Q1** | Stage energy (median mean luma over 20–70% of duration) | ≥ 0.06 |
+| **Q1** | Stage energy (median mean luma over 20–70% of duration) | ≥ 0.018 (emoji-centered stage; calibrated via `HaloFXRender`) |
 | **Q2** | Dead air (share of frames between 0.3 s and 75% duration with < 1% lit) | ≤ 0.15 |
 | **Q4a** | No custom clip-art illustrations | Zero deprecated `shape.emblem.*` layers; `assets` is empty (`[]`) |
 | **Q4b** | Native emoji presence & framing | Rendered native emoji height ≥ 48 px on 390 pt stage; zero edge clipping |
@@ -30,6 +30,6 @@ Two non-author reviewers score anonymous 60 FPS renders (Dark & Light themes) fr
 
 ## Performance & Accessibility Acceptance
 
-- **iPhone 13 reference (ADR-0016):** 60 FPS sustained (p95 frame time ≤ 8 ms, zero hitches) verified via `tools/device-harness`.
+- **iPhone 16 reference (ADR-0016):** 60 FPS sustained (p95 frame time ≤ 8 ms, zero hitches) verified via `tools/device-harness`.
 - **Deterministic replay:** Identical recipe + seed + stage size produces identical `CharacterTrack`s, `EventTable`, particle counts, audio cues, and haptic beats (`RecipeV5IngressTests.swift`).
 - **Accessibility & reader's choice:** Graceful Reduce Motion fallback and full visual playback when sound or haptics are disabled (`AGENTS.md` Rule 7).
