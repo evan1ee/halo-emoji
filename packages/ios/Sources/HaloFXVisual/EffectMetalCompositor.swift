@@ -180,7 +180,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var extra: SIMD4<Float> // (hdrGain, flipShade, unused, unused)
     }
 
-    /// GPU uniform struct for full-screen emoji sprite quad.
+    /// GPU uniform struct for emoji sprite / UV-clipped shatter fragment quad.
     package struct SpriteUniforms {
         package var viewport: SIMD2<Float>
         package var center: SIMD2<Float>
@@ -190,6 +190,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var rotation: Float
         package var opacity: Float
         package var tint: SIMD4<Float>
+        package var uvRect: SIMD4<Float> // (uMin, vMin, uMax, vMax)
     }
 
     /// GPU uniform struct for generator / distortion / color passes.
@@ -208,14 +209,35 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var colorB: SIMD4<Float>
     }
 
-    /// GPU uniform struct for bloom & tone mapping.
+    /// GPU uniform struct for bloom, 2D camera rig (`zoom`, `pan`, `roll`, `chromaticAberration`), and tone mapping.
     package struct PostUniforms {
         package var texelSize: SIMD2<Float>
         package var offset: Float
         package var threshold: Float
         package var bloomStrength: Float
         package var exposure: Float
-        package var pad: SIMD2<Float>
+        package var camZoom: Float
+        package var camRoll: Float
+        package var camPan: SIMD2<Float>
+        package var chromaAberration: Float
+        package var pad1: Float
+
+        package init(
+            texelSize: SIMD2<Float>, offset: Float = 0, threshold: Float = 0,
+            bloomStrength: Float = 0, exposure: Float = 1,
+            camZoom: Float = 1, camRoll: Float = 0, camPan: SIMD2<Float> = .zero, chromaAberration: Float = 0
+        ) {
+            self.texelSize = texelSize
+            self.offset = offset
+            self.threshold = threshold
+            self.bloomStrength = bloomStrength
+            self.exposure = exposure
+            self.camZoom = camZoom
+            self.camRoll = camRoll
+            self.camPan = camPan
+            self.chromaAberration = chromaAberration
+            self.pad1 = 0
+        }
     }
 
     package init?(gpu: EffectGPU) {
@@ -488,22 +510,22 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                     // B1: Bright extract (threshold > 1.0 soft knee) into halfA
                     encodePost(pipeline: bloomExtractPipeline, src: currentHDR, dst: halfA,
                                uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(width), 1.0 / Float(height)),
-                                                      offset: 1.0, threshold: 0.92, bloomStrength: 1.0, exposure: 1.0, pad: .zero),
+                                                      offset: 1.0, threshold: 0.92, bloomStrength: 1.0, exposure: 1.0),
                                commandBuffer: commandBuffer)
                     // B2: Kawase downsample halfA -> qtrA
                     encodePost(pipeline: kawaseDownPipeline, src: halfA, dst: qtrA,
                                uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(halfW), 1.0 / Float(halfH)),
-                                                      offset: spread, threshold: 0, bloomStrength: 1, exposure: 1, pad: .zero),
+                                                      offset: spread, threshold: 0, bloomStrength: 1, exposure: 1),
                                commandBuffer: commandBuffer)
                     // B3: Kawase blur qtrA -> qtrB
                     encodePost(pipeline: kawaseDownPipeline, src: qtrA, dst: qtrB,
                                uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
-                                                      offset: spread * 1.5, threshold: 0, bloomStrength: 1, exposure: 1, pad: .zero),
+                                                      offset: spread * 1.5, threshold: 0, bloomStrength: 1, exposure: 1),
                                commandBuffer: commandBuffer)
                     // B4: Kawase upsample qtrB -> halfA
                     encodePost(pipeline: kawaseUpPipeline, src: qtrB, dst: halfA,
                                uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
-                                                      offset: spread, threshold: 0, bloomStrength: 1, exposure: 1, pad: .zero),
+                                                      offset: spread, threshold: 0, bloomStrength: 1, exposure: 1),
                                commandBuffer: commandBuffer)
                     bloomTexture = halfA
                     bloomStrength = strength
@@ -511,20 +533,28 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             }
         }
 
-        // 4. Final composite + highlight-preserving filmic tone map to `bgra8Unorm`.
+        // 4. Final composite + 2D camera rig + chromatic aberration + filmic tone map to `bgra8Unorm`.
         let finalPass = MTLRenderPassDescriptor()
         finalPass.colorAttachments[0].texture = target
         finalPass.colorAttachments[0].loadAction = .clear
         finalPass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         finalPass.colorAttachments[0].storeAction = .store
         if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: finalPass) {
+            let camZoom = max(0.25, Float(script.camera?.zoom.value(at: time) ?? 1.0))
+            let camPanX = Float(script.camera?.panX.value(at: time) ?? 0.0)
+            let camPanY = Float(script.camera?.panY.value(at: time) ?? 0.0)
+            let camRoll = Float(script.camera?.roll.value(at: time) ?? 0.0)
+            let chroma = max(0.0, Float(script.camera?.chromaticAberration.value(at: time) ?? 0.0))
             var u = PostUniforms(
                 texelSize: SIMD2(1.0 / Float(width), 1.0 / Float(height)),
                 offset: 0,
                 threshold: 0,
                 bloomStrength: bloomStrength,
                 exposure: 1.0,
-                pad: .zero
+                camZoom: camZoom,
+                camRoll: camRoll,
+                camPan: SIMD2(camPanX, camPanY),
+                chromaAberration: chroma
             )
             enc.setRenderPipelineState(toneMapPipeline)
             enc.setFragmentTexture(currentHDR, index: 0)
@@ -711,7 +741,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         lights: inout LightUniforms,
         encoder: any MTLRenderCommandEncoder
     ) {
-        guard !script.characters.isEmpty, let pipeline = spritePipelines[.normal] else { return }
+        guard (!script.characters.isEmpty || !script.emojiFragments.isEmpty), let pipeline = spritePipelines[.normal] else { return }
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
         let baseSide = Float(96.0 * stageScale * scale)
         encoder.setRenderPipelineState(pipeline)
@@ -728,7 +758,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                     scale: SIMD2(Float(pose.flipX ? -pose.scaleX : pose.scaleX), Float(pose.scaleY)),
                     rotation: Float(pose.rotation),
                     opacity: Float(pose.opacity),
-                    tint: SIMD4(1, 1, 1, 1)
+                    tint: SIMD4(1, 1, 1, 1),
+                    uvRect: SIMD4(0, 0, 1, 1)
                 )
                 encoder.setVertexBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
                 encoder.setFragmentBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
@@ -749,13 +780,40 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                     scale: SIMD2(1, 1),
                     rotation: Float(overlay.rotation),
                     opacity: Float(pose.opacity * overlay.opacity),
-                    tint: SIMD4(1, 1, 1, 1)
+                    tint: SIMD4(1, 1, 1, 1),
+                    uvRect: SIMD4(0, 0, 1, 1)
                 )
                 encoder.setVertexBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
                 encoder.setFragmentBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
                 encoder.setFragmentTexture(ovTex, index: 0)
                 encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
             }
+        }
+
+        // Draw deterministic UV-clipped emoji fragments (`interaction.fx.shatter`).
+        for frag in script.emojiFragments {
+            let age = time - frag.delay
+            guard age >= 0, age <= frag.life else { continue }
+            guard let tex = emojiTextures.texture(for: frag.emoji, device: gpu.device) else { continue }
+            let progress = age / frag.life
+            let alpha = Float(1.0 - pow(progress, 2.0))
+            let pos = frag.position(at: age)
+            let side = Float(frag.size * scale)
+            var u = SpriteUniforms(
+                viewport: viewport,
+                center: SIMD2(Float((pos.x + offset.dx) * scale), Float((pos.y + offset.dy) * scale)),
+                size: SIMD2(side, side),
+                anchor: SIMD2(0.5, 0.5),
+                scale: SIMD2(1, 1),
+                rotation: Float(frag.rotation + frag.spin * age),
+                opacity: alpha,
+                tint: SIMD4(1, 1, 1, 1),
+                uvRect: SIMD4(frag.uvMin.x, frag.uvMin.y, frag.uvMax.x, frag.uvMax.y)
+            )
+            encoder.setVertexBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
+            encoder.setFragmentBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
+            encoder.setFragmentTexture(tex, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         }
     }
 
@@ -989,6 +1047,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         float rotation;
         float opacity;
         float4 tint;
+        float4 uvRect;
     };
 
     struct PointLightGPU {
@@ -1037,7 +1096,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         float threshold;
         float bloomStrength;
         float exposure;
-        float2 pad;
+        float camZoom;
+        float camRoll;
+        float2 camPan;
+        float chromaAberration;
+        float pad1;
     };
 
     // MARK: Noise (matches EffectPasses.metal)
@@ -1347,14 +1410,14 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
     // MARK: Native Emoji Textured Quads with Dynamic Rim & Bounce Lighting
     vertex SpriteVarying haloCompSpriteVertex(uint vid [[vertex_id]], constant SpriteUniforms &u [[buffer(0)]]) {
-        float2 uv = float2(vid & 1 ? 1.0 : 0.0, vid & 2 ? 1.0 : 0.0);
-        float2 local = (uv - u.anchor) * u.size * u.scale;
+        float2 quad = float2(vid & 1 ? 1.0 : 0.0, vid & 2 ? 1.0 : 0.0);
+        float2 local = (quad - u.anchor) * u.size * u.scale;
         float cr = cos(u.rotation), sr = sin(u.rotation);
         float2 rotated = float2(local.x * cr - local.y * sr, local.x * sr + local.y * cr);
         float2 pixel = u.center + rotated;
         SpriteVarying out;
         out.position = float4(pixel / u.viewport * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
-        out.uv = uv;
+        out.uv = mix(u.uvRect.xy, u.uvRect.zw, quad);
         out.pixel = pixel;
         return out;
     }
@@ -1535,9 +1598,22 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                                             constant PostUniforms &u [[buffer(0)]],
                                             texture2d<float> sceneTex [[texture(0)]],
                                             texture2d<float> bloomTex [[texture(1)]]) {
-        constexpr sampler linear(filter::linear, address::clamp_to_edge);
-        float4 scene = sceneTex.sample(linear, in.uv);
-        float3 bloom = u.bloomStrength > 0.001 ? bloomTex.sample(linear, in.uv).rgb * u.bloomStrength : float3(0.0);
+        constexpr sampler linear(filter::linear, address::clamp_to_zero);
+        // Apply deterministic 2D camera rig (zoom, pan, roll) around stage center.
+        float2 centered = in.uv - 0.5;
+        float cr = cos(-u.camRoll), sr = sin(-u.camRoll);
+        float2 camUV = float2(centered.x * cr - centered.y * sr, centered.x * sr + centered.y * cr) / max(u.camZoom, 0.25) + 0.5 + u.camPan;
+        float4 scene;
+        if (u.chromaAberration > 0.0005) {
+            float2 dir = (camUV - 0.5) * u.chromaAberration * 0.025;
+            float r = sceneTex.sample(linear, camUV + dir).r;
+            float4 g = sceneTex.sample(linear, camUV);
+            float b = sceneTex.sample(linear, camUV - dir).b;
+            scene = float4(r, g.g, b, g.a);
+        } else {
+            scene = sceneTex.sample(linear, camUV);
+        }
+        float3 bloom = u.bloomStrength > 0.001 ? bloomTex.sample(linear, camUV).rgb * u.bloomStrength : float3(0.0);
         float3 hdr = scene.rgb * u.exposure + bloom;
         float3 mapped = filmicHighlightRoll(hdr);
         float bloomAlpha = saturate(max(bloom.r, max(bloom.g, bloom.b)) * 0.65);

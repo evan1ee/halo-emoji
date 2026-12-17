@@ -72,6 +72,22 @@
         "$ref": "#/$defs/fxCue"
       }
     },
+    "templates": {
+      "type": "object",
+      "description": "Compile-time reusable recipe-local sub-compositions instantiated by `instances`.",
+      "maxProperties": 16,
+      "additionalProperties": {
+        "$ref": "#/$defs/recipeTemplate"
+      }
+    },
+    "instances": {
+      "type": "array",
+      "maxItems": 48,
+      "description": "Compile-time instantiations of `templates` at specified timestamps, positions, scales, and palettes.",
+      "items": {
+        "$ref": "#/$defs/templateInstance"
+      }
+    },
     "visual": {
       "$ref": "#/$defs/visual"
     },
@@ -572,6 +588,9 @@
               "minimum": 0
             }
           }
+        },
+        "camera": {
+          "$ref": "#/$defs/cameraRig"
         }
       }
     },
@@ -2440,7 +2459,7 @@
         },
         "kind": {
           "type": "string",
-          "pattern": "^interaction\\.(move|relation|action)\\.[a-z0-9-]+$"
+          "pattern": "^interaction\\.(move|relation|action|fx|force)\\.[a-z0-9-]+$"
         },
         "actor": {
           "$ref": "#/$defs/label"
@@ -2481,6 +2500,17 @@
         },
         "emits": {
           "$ref": "#/$defs/eventLabel"
+        },
+        "emitsAt": {
+          "$ref": "#/$defs/unit",
+          "description": "Normalized phase (0...1, default 0.5) at which `emits` fires."
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
+        },
+        "persist": {
+          "type": "boolean",
+          "description": "Whether movement actions persist their end transform after completion (default true)."
         },
         "params": {
           "type": "object",
@@ -2820,6 +2850,138 @@
           "type": "number",
           "minimum": 0,
           "maximum": 8
+        }
+      }
+    },
+    "cameraRig": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Deterministic 2D camera rig evaluated in the Metal compositor.",
+      "properties": {
+        "zoom": {
+          "$ref": "#/$defs/param"
+        },
+        "panX": {
+          "$ref": "#/$defs/param"
+        },
+        "panY": {
+          "$ref": "#/$defs/param"
+        },
+        "roll": {
+          "$ref": "#/$defs/param"
+        },
+        "chromaticAberration": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "recipeTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fx": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/fxCue"
+          }
+        },
+        "layers": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        },
+        "lights": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/pointLight"
+          }
+        },
+        "washes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vignettes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/wash" }
+            },
+            "flashes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/wash" }
+            },
+            "shakes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["t", "amplitude", "life"],
+                "additionalProperties": false,
+                "properties": {
+                  "t": { "$ref": "#/$defs/timeRef" },
+                  "amplitude": { "type": "number", "minimum": 0 },
+                  "life": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "audio": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": ["t", "sound"],
+            "additionalProperties": true,
+            "properties": {
+              "t": { "$ref": "#/$defs/timeRef" },
+              "sound": { "type": "string" }
+            }
+          }
+        },
+        "haptics": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": ["t", "kind"],
+            "additionalProperties": true,
+            "properties": {
+              "t": { "$ref": "#/$defs/timeRef" },
+              "kind": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "templateInstance": {
+      "type": "object",
+      "required": [
+        "template",
+        "start"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "template": {
+          "$ref": "#/$defs/label"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        },
+        "intensity": {
+          "$ref": "#/$defs/unit"
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
         }
       }
     }

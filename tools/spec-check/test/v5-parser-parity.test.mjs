@@ -24,8 +24,9 @@ const OPTIONAL_VISUAL_KEYS = new Set(['glyphs']);
 test('EffectRecipeV5+JSON.swift parses every runtime top-level and visual.* key declared in Schema 5', () => {
   const schemaPath = path.join(root, 'spec/recipe/v5/recipe.schema.json');
   const parserPath = path.join(root, 'packages/ios/Sources/HaloFXCore/EffectRecipeV5+JSON.swift');
+  const templatesPath = path.join(root, 'packages/ios/Sources/HaloFXCore/EffectRecipeV5+Templates.swift');
   const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
-  const parserSrc = fs.readFileSync(parserPath, 'utf8');
+  const parserSrc = fs.readFileSync(parserPath, 'utf8') + '\n' + fs.readFileSync(templatesPath, 'utf8');
 
   for (const key of Object.keys(schema.properties)) {
     if (NON_RUNTIME_TOP_KEYS.has(key)) continue;

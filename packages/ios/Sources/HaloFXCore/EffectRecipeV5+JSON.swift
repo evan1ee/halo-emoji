@@ -5,11 +5,13 @@ import Foundation
 /// `visual` (`layers` + `depth`, `fields`, `shapes`, `environment`, `passes`, `washes`, `text`), `audio`, `haptics`,
 /// `variation`, `interaction`, and `quality.poster` into `EffectRecipeV5`.
 extension EffectRecipeV5 {
-    package static func parse(json: [String: Any]) -> EffectRecipeV5 {
+    package static func parse(json rawJSON: [String: Any]) -> EffectRecipeV5 {
+        let json = expandTemplates(in: rawJSON)
         let id = json["id"] as? String ?? "untitled"
         let stageDict = json["stage"] as? [String: Any]
         let stageSpace = stageDict?["space"] as? String
         let stageBackdrop = parseBackdrop(stageDict?["backdrop"])
+        let stageCamera = parseCamera(stageDict?["camera"])
         let timelineDict = json["timeline"] as? [String: Any] ?? [:]
         let timeline: EffectTimelineSpec? = decodeJSON(json["timeline"])
         let characters = (json["characters"] as? [[String: Any]] ?? []).compactMap(parseCharacter)
@@ -34,6 +36,7 @@ extension EffectRecipeV5 {
             id: id,
             stageSpace: stageSpace,
             stageBackdrop: stageBackdrop,
+            stageCamera: stageCamera,
             timeline: timeline,
             characters: characters,
             expressions: expressions,
@@ -70,6 +73,20 @@ extension EffectRecipeV5 {
     private static func parseBackdrop(_ raw: Any?) -> EffectRecipe.Backdrop? {
         guard let raw else { return nil }
         return decodeJSON(EffectRecipeMigration.colors(raw))
+    }
+
+    private static func parseCamera(_ raw: Any?) -> CameraSpec? {
+        guard let d = raw as? [String: Any], !d.isEmpty else { return nil }
+        func param(_ key: String) -> EffectParam? {
+            decodeJSON(d[key]) ?? num(d[key]).map { .number($0) }
+        }
+        return CameraSpec(
+            zoom: param("zoom"),
+            panX: param("panX"),
+            panY: param("panY"),
+            roll: param("roll"),
+            chromaticAberration: param("chromaticAberration")
+        )
     }
 
     private static func parseVisualWashes(_ d: [String: Any]?) -> WashesSpec? {
@@ -423,7 +440,11 @@ extension EffectRecipeV5 {
             duration: duration,
             intensity: num(d["intensity"]) ?? 1.0,
             distance: num(d["distance"]),
-            emits: d["emits"] as? String
+            emits: d["emits"] as? String,
+            emitsAt: num(d["emitsAt"]),
+            ease: (d["ease"] as? String).flatMap(CharacterEase.init(rawValue:)),
+            persist: d["persist"] as? Bool,
+            params: parseFXParams(d["params"])
         )
     }
 

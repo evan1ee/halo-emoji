@@ -359,6 +359,7 @@ package struct EffectRecipeV5: Sendable {
     package var id: String
     package var stageSpace: String?
     package var stageBackdrop: EffectRecipe.Backdrop?
+    package var stageCamera: CameraSpec?
     package var timeline: EffectTimelineSpec?
     package var characters: [CharacterSpec]
     package var expressions: [ExpressionSpec]
@@ -387,6 +388,7 @@ package struct EffectRecipeV5: Sendable {
         id: String,
         stageSpace: String? = nil,
         stageBackdrop: EffectRecipe.Backdrop? = nil,
+        stageCamera: CameraSpec? = nil,
         timeline: EffectTimelineSpec? = nil,
         characters: [CharacterSpec],
         expressions: [ExpressionSpec] = [],
@@ -413,6 +415,7 @@ package struct EffectRecipeV5: Sendable {
         self.id = id
         self.stageSpace = stageSpace
         self.stageBackdrop = stageBackdrop
+        self.stageCamera = stageCamera
         self.timeline = timeline
         self.characters = characters
         self.expressions = expressions
@@ -558,6 +561,7 @@ package struct EffectRecipeV5: Sendable {
         if let timeline {
             stage.script.timeline = timeline.timeline
         }
+        compileCamera(into: &stage, timeline: stage.script.timeline)
 
         // 1. Build base character tracks.
         var baseTracks: [CharacterTrack] = []
@@ -638,6 +642,9 @@ package struct EffectRecipeV5: Sendable {
         }
         finalTracks.sort { $0.zIndex < $1.zIndex }
         stage.script.characters.append(contentsOf: finalTracks)
+
+        // 3b. Synthesize physical/elemental action FX (shatter, dissolve, ignite, freeze).
+        compilePhysicalActionFX(into: &stage, events: events, timeline: timeline)
 
         // 4. Compile event-resolved FX cues.
         for (index, item) in fx.enumerated() {

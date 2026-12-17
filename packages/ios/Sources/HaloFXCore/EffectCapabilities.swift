@@ -129,6 +129,12 @@ package enum EffectCapabilities {
         ("action.kiss", "Lean-in affection gesture toward a target character."),
         ("action.give", "Presents or slides an item/character forward toward a recipient."),
         ("action.receive", "Welcoming catch/react motion receiving a presented gift."),
+        ("fx.shatter", "Fragments a native emoji character into deterministic Voronoi UV-clipped pieces carried by ballistic velocity and gravity."),
+        ("fx.dissolve", "Progressive noise-threshold dissolve of a character with glowing ember or frost rim particles."),
+        ("fx.ignite", "Progressive elemental ignition on a character with volumetric fire, sparks, and dynamic warm point light."),
+        ("fx.freeze", "Progressive crystalline freeze-over on a character with frost crystals, cold mist, and cyan point light."),
+        ("force.impulse", "Radial blast or implosion impulse pushing or pulling characters from an epicenter with persistent end state."),
+        ("move.launch", "Accelerating ballistic/thrust launch with squash-stretch and velocity-aligned rotation."),
     ]
     /// Orders for vocabularies the runtime keeps in dictionaries (the export test checks they cover the runtime exactly).
     package static let gestureOrder = ["tap", "longPress", "drag"]
@@ -203,6 +209,8 @@ package enum EffectCapabilities {
         "visual.lights": "Declarative 2D dynamic point lights (max 8 active/frame) illuminating normal-mapped smoke, debris, and emojis.",
         "visual.forceFields": "Shared scene-level force fields with time-varying strength curves and anchor-following vortices/attractors.",
         "visual.subEmitters": "Compile-time deterministic sub-emitters (`onDeath`, `onBounce`, `onInterval`, `pathHead`) baked with derived seeds.",
+        "stage.camera": "Deterministic 2D camera rig (`zoom`, `panX`, `panY`, `roll`, `chromaticAberration`) evaluated in the Metal compositor.",
+        "recipe.templates": "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact (<32 KB).",
         "motion.ballistic": "Gravity plus exponential air drag, closed form.",
         "motion.wave": "Sideways sine along the path; optional `glide` falling plate.",
         "motion.orbit": "Orbit a point with radial drift; inward spirals tighten analytically.",
@@ -372,6 +380,8 @@ package enum EffectCapabilities {
         add("visual.lights", "cinematic", summary("visual.lights"), "recipe", [core + "EffectRecipeV5.swift", visual + "EffectMetalCompositor.swift"])
         add("visual.forceFields", "cinematic", summary("visual.forceFields"), "recipe", [core + "EffectRecipeV5.swift", core + "Modules/FlowFieldModule.swift"])
         add("visual.subEmitters", "cinematic", summary("visual.subEmitters"), "recipe", [core + "EffectRecipeV5.swift"])
+        add("stage.camera", "cinematic", summary("stage.camera"), "recipe", [core + "EffectScript.swift", visual + "EffectMetalCompositor.swift"])
+        add("recipe.templates", "cinematic", summary("recipe.templates"), "recipe", [core + "EffectRecipeV5+Templates.swift"])
         add("render.webgpu", "renderer", summary("render.webgpu"), "unsupported", [])
         add("simulation.gpu-live", "simulation", summary("simulation.gpu-live"), "planned", [])
         add("render.3d", "renderer", summary("render.3d"), "planned", [])

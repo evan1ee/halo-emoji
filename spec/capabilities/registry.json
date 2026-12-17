@@ -4021,6 +4021,84 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.fx.shatter",
+      "kind" : "interaction-action",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Fragments a native emoji character into deterministic Voronoi UV-clipped pieces carried by ballistic velocity and gravity."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.fx.dissolve",
+      "kind" : "interaction-action",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Progressive noise-threshold dissolve of a character with glowing ember or frost rim particles."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.fx.ignite",
+      "kind" : "interaction-action",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Progressive elemental ignition on a character with volumetric fire, sparks, and dynamic warm point light."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.fx.freeze",
+      "kind" : "interaction-action",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Progressive crystalline freeze-over on a character with frost crystals, cold mist, and cyan point light."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.force.impulse",
+      "kind" : "interaction-action",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Radial blast or implosion impulse pushing or pulling characters from an epicenter with persistent end state."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.move.launch",
+      "kind" : "interaction-action",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Accelerating ballistic/thrust launch with squash-stretch and velocity-aligned rotation."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXVisual/EffectMetalRenderer.swift"
       ],
       "id" : "render.metal.softfill",
@@ -4080,6 +4158,31 @@
         "web" : "planned"
       },
       "summary" : "Compile-time deterministic sub-emitters (`onDeath`, `onBounce`, `onInterval`, `pathHead`) baked with derived seeds."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectScript.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectMetalCompositor.swift"
+      ],
+      "id" : "stage.camera",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Deterministic 2D camera rig (`zoom`, `panX`, `panY`, `roll`, `chromaticAberration`) evaluated in the Metal compositor."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Templates.swift"
+      ],
+      "id" : "recipe.templates",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact (<32 KB)."
     },
     {
       "evidence" : [
@@ -4196,6 +4299,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 17,
+  "registry" : 18,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }
