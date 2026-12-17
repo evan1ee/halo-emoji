@@ -46,21 +46,11 @@ struct V1CatalogueTests {
 
     static var ids: [String] { catalogue.effects.map(\.id) }
 
-    /// Flash comfort: no flash brighter than 0.2. KNOWN ISSUE (CONFORMANCE_BASELINE_15A5AB9 §5): these recipes shipped
-    /// above it, and each one is held at its recorded peak so it cannot get brighter. Remove an entry when its recipe
-    /// comes down to 0.2; the `knownFlashes` test fails while an entry is stale.
+    /// Flash comfort: no flash brighter than 0.2. Every recipe meets it (the nine that shipped above it were brought down
+    /// in CONFORMANCE_BASELINE_15A5AB9 §5). A recipe that ever needs an exception is listed here at its recorded peak, so it
+    /// cannot get brighter; the `knownFlashes` test fails while an entry is stale.
     static let flashCeiling = 0.2
-    static let knownBrightFlashes: [String: Double] = [
-        "bomb_explosion": 0.65,
-        "emoji_fight": 0.6175,
-        "lightning_strike": 0.5525,
-        "fire_and_ice_fight": 0.4875,
-        "meteor_impact": 0.39,
-        "mind_blown": 0.3575,
-        "rocket_launch": 0.3575,
-        "diamond_glory": 0.2925,
-        "frost_explosion": 0.2925,
-    ]
+    static let knownBrightFlashes: [String: Double] = [:]
 
     @Test("the catalogue lists the 30 Schema 5 effects in library order")
     func count() {

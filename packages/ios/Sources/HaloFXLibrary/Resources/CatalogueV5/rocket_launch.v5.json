@@ -15,7 +15,7 @@
       "ambition",
       "catalogue-v1"
     ],
-    "revision": 1,
+    "revision": 2,
     "origin": "ai",
     "author": {
       "kind": "creator",
@@ -268,7 +268,7 @@
       ],
       "start": 0.6,
       "duration": 0.28,
-      "intensity": 0.55,
+      "intensity": 0.3,
       "colors": [
         "#ffd54f"
       ]
@@ -353,6 +353,11 @@
           "t": 0.6,
           "amplitude": 8,
           "life": 0.55
+        },
+        {
+          "t": 0.6,
+          "amplitude": 6.05,
+          "life": 0.43
         }
       ]
     },

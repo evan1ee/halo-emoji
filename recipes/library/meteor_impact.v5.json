@@ -14,7 +14,7 @@
       "elemental",
       "catalogue-v1"
     ],
-    "revision": 1,
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -37,6 +37,7 @@
       "fx.impact.shockwave",
       "fx.impact.debris",
       "fx.impact.flash",
+      "wash.shake",
       "audio.tracks",
       "audio.sound.swoosh",
       "audio.sound.boom",
@@ -184,7 +185,7 @@
       ],
       "start": 0.74,
       "duration": 0.25,
-      "intensity": 0.6
+      "intensity": 0.3
     }
   ],
   "audio": {
@@ -232,6 +233,15 @@
     ]
   },
   "visual": {
+    "washes": {
+      "shakes": [
+        {
+          "t": 0.74,
+          "amplitude": 6.6,
+          "life": 0.4
+        }
+      ]
+    },
     "text": {
       "position": "top",
       "anchorY": 0.25,

@@ -14,7 +14,7 @@
       "power",
       "catalogue-v1"
     ],
-    "revision": 1,
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -35,6 +35,7 @@
       "fx.impact.sparks",
       "fx.impact.shockwave",
       "fx.impact.flash",
+      "wash.shake",
       "audio.tracks",
       "audio.sound.zap",
       "audio.sound.thunder",
@@ -119,7 +120,7 @@
       ],
       "start": 0.35,
       "duration": 0.2,
-      "intensity": 0.85,
+      "intensity": 0.3,
       "colors": [
         "#d6f7ff"
       ]
@@ -242,6 +243,15 @@
     ]
   },
   "visual": {
+    "washes": {
+      "shakes": [
+        {
+          "t": 0.35,
+          "amplitude": 9.35,
+          "life": 0.35
+        }
+      ]
+    },
     "text": {
       "position": "bottom",
       "anchorY": 0.74,

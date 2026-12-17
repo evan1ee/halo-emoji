@@ -11,7 +11,7 @@ Statuses follow AGENTS.md: **implemented** (with path), **specified**, **planned
 | `GoldenPlanTests` (iOS, 15 configs) | 3,135 plans changed | Hash artefact: six new `nil` optional fields | 0, committed file unchanged |
 | `PortableGoldenPlanTests` (14 configs) | 2,926 plans changed | Same | 0, committed file unchanged |
 | `PlanVectorTests` | 3,984 vectors changed | Same, in `CanonicalPlan` | 0, committed file unchanged |
-| `V1CatalogueTests` | 4 tests, 36 issues | The test reads the legacy Schema 3 book; `spec/catalogue/v1.json` now describes Schema 5 | Retargeted to Schema 5 (§5); 9 bright-flash recipes are a named known issue |
+| `V1CatalogueTests` | 4 tests, 36 issues | The test reads the legacy Schema 3 book; `spec/catalogue/v1.json` now describes Schema 5 | Retargeted to Schema 5 (§5); the 9 bright-flash recipes were then brought to ≤ 0.2 |
 
 **No golden plan or plan vector needs regenerating.** `15a5ab9` changed no plan of any effect in
 `EffectLibrary.complete` or in the recipe books, in any configuration. The earlier report's "266 real plan changes"
@@ -104,7 +104,32 @@ changes, a documented and higher ceiling, or a known-issue list for that check.
 **Implemented:** `packages/ios/Tests/HaloFXTests/V1CatalogueTests.swift` now checks each entry against its v5 recipe
 and runs the behavioural checks on `.haloEmoji`. `knownBrightFlashes` holds each of the nine recipes at its recorded
 peak, so it cannot get brighter, and `knownFlashes` fails when an entry no longer exceeds 0.2, so the list only
-shrinks. Bringing the nine recipes down is recipe work (planned).
+shrinks.
+
+**Implemented (follow-up): all nine recipes are now at or below 0.2, and `knownBrightFlashes` is empty.** Every one of
+the nine peaks came from a single `fx.impact.flash` cue. That cue draws a flash of `0.65 × intensity` and, when
+`intensity ≥ 0.5`, a shake of `11 × intensity × scale` (`FXLibrary.swift`, `.impactFlash`). That engine code is shared,
+so it was not changed. Each recipe instead sets its flash cue to `intensity: 0.3` (peak 0.195). Where the old cue also
+shook the screen, the recipe now declares that same shake (time, amplitude, life) under `visual.washes.shakes` and
+requires `wash.shake`. The impact keeps its weight in motion, not in brightness. Each recipe's `meta.revision` and
+catalogue `recipeVersion` went from 1 to 2:
+
+| Recipe | Flash before → after | Shake kept as a wash (t s, amplitude, life s) |
+|---|---|---|
+| `bomb_explosion` | 0.65 → 0.195 | 0.88, 11, 0.4 |
+| `emoji_fight` | 0.62 → 0.195 | 1.19 (`counter_hit`), 10.45, 0.37 |
+| `lightning_strike` | 0.55 → 0.195 | 0.35, 9.35, 0.35 |
+| `fire_and_ice_fight` | 0.49 → 0.195 | 1.15 (`elemental_clash`), 8.25, 0.4 |
+| `meteor_impact` | 0.39 → 0.195 | 0.74, 6.6, 0.4 |
+| `mind_blown` | 0.36 → 0.195 | 0.78, 6.05, 0.4 |
+| `rocket_launch` | 0.36 → 0.195 | 0.6, 6.05, 0.43 (beside its existing 8-point shake) |
+| `diamond_glory` | 0.29 → 0.195 | none (the old cue was below the shake threshold) |
+| `frost_explosion` | 0.29 → 0.195 | none (the old cue was below the shake threshold) |
+
+Washes take a time in seconds, not an event. The two fights therefore state their event's resolved time. That time does
+not depend on the seed: it was the same at seeds 1, 7 and 99. If those action timings change, the shake has to move
+with them. The flash strengths and event times above were measured at seed 7, 390x844, default tier and intensity. The
+recipes are still awaiting blind human review (planned).
 
 **Option B (rejected): fix the catalogue claims.** Put `emblem` back and restore the legacy `frost_explosion` name. This would
 contradict ADR-0030 and the v5 recipes, and it cannot fix `emoji_fight` / `fire_and_ice_fight`, which have no Schema 3
