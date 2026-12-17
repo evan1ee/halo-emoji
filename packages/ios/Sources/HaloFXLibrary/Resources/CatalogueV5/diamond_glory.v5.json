@@ -14,7 +14,7 @@
       "wealth",
       "catalogue-v1"
     ],
-    "revision": 1,
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -171,7 +171,7 @@
       ],
       "start": 0.8,
       "duration": 0.2,
-      "intensity": 0.45
+      "intensity": 0.3
     }
   ],
   "audio": {

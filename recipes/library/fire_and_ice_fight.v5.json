@@ -16,7 +16,7 @@
       "interaction",
       "catalogue-v1"
     ],
-    "revision": 1,
+    "revision": 2,
     "origin": "ai",
     "author": {
       "kind": "creator",
@@ -43,6 +43,7 @@
       "fx.impact.sparks",
       "fx.motion.trail",
       "fx.magic.sparkles",
+      "wash.shake",
       "audio.tracks",
       "audio.sound.fire",
       "audio.sound.swoosh",
@@ -305,7 +306,7 @@
         "on": "elemental_clash"
       },
       "duration": 0.25,
-      "intensity": 0.75,
+      "intensity": 0.3,
       "colors": [
         "#ffffff"
       ]
@@ -438,6 +439,15 @@
     ]
   },
   "visual": {
+    "washes": {
+      "shakes": [
+        {
+          "t": 1.15,
+          "amplitude": 8.25,
+          "life": 0.4
+        }
+      ]
+    },
     "text": {
       "position": "top",
       "anchorY": 0.26,

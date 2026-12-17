@@ -38,6 +38,17 @@ struct PlanVectorTests {
         #expect(CanonicalPlan.text(Sample()) == #"{"a":"18446744073709551615","b":6144,"c":null,"d":[0,2731]}"#)
     }
 
+    @Test("an optional in PlanHash.omittedWhenNil is left out while empty, by both hashers")
+    func omittedWhenNil() {
+        struct Before { var a = 1.0 }
+        struct After { var a = 1.0; var gust: Double? = nil }
+        #expect(CanonicalPlan.text(After()) == CanonicalPlan.text(Before()))
+        #expect(PlanHash.hash(After()) == PlanHash.hash(Before()))
+        var set = After(); set.gust = 2
+        #expect(CanonicalPlan.text(set) == #"{"a":4096,"gust":8192}"#)
+        #expect(PlanHash.hash(set) != PlanHash.hash(Before()))
+    }
+
     @Test("every shipped recipe's plan matches the committed vectors")
     func vectors() throws {
         let (hashes, samples) = Self.computed()

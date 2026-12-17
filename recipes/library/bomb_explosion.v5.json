@@ -14,7 +14,7 @@
       "power",
       "catalogue-v1"
     ],
-    "revision": 1,
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -37,6 +37,7 @@
       "fx.fire.flames",
       "fx.fire.smoke",
       "fx.impact.debris",
+      "wash.shake",
       "audio.tracks",
       "audio.sound.fizz",
       "audio.sound.boom",
@@ -124,7 +125,7 @@
       ],
       "start": 0.88,
       "duration": 0.25,
-      "intensity": 1
+      "intensity": 0.3
     },
     {
       "id": "blast",
@@ -243,6 +244,15 @@
     ]
   },
   "visual": {
+    "washes": {
+      "shakes": [
+        {
+          "t": 0.88,
+          "amplitude": 11,
+          "life": 0.4
+        }
+      ]
+    },
     "text": {
       "position": "top",
       "anchorY": 0.26,

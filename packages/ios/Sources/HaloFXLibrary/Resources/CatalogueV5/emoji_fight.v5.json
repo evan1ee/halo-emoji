@@ -15,7 +15,7 @@
       "power",
       "catalogue-v1"
     ],
-    "revision": 1,
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -44,6 +44,7 @@
       "fx.impact.shockwave",
       "fx.impact.sparks",
       "fx.motion.trail",
+      "wash.shake",
       "audio.tracks",
       "haptic.impact",
       "haptic.style.heavy",
@@ -259,7 +260,7 @@
         "on": "counter_hit"
       },
       "duration": 0.22,
-      "intensity": 0.95
+      "intensity": 0.3
     },
     {
       "fx": "fx.impact.explosion",
@@ -385,6 +386,15 @@
     ]
   },
   "visual": {
+    "washes": {
+      "shakes": [
+        {
+          "t": 1.19,
+          "amplitude": 10.45,
+          "life": 0.37
+        }
+      ]
+    },
     "text": {
       "position": "top",
       "anchorY": 0.26,

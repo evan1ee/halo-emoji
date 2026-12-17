@@ -14,7 +14,7 @@
       "reaction",
       "catalogue-v1"
     ],
-    "revision": 1,
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -39,6 +39,7 @@
       "fx.impact.sparks",
       "fx.impact.debris",
       "fx.impact.flash",
+      "wash.shake",
       "audio.tracks",
       "haptic.impact",
       "haptic.style.heavy",
@@ -221,7 +222,7 @@
       ],
       "start": 0.78,
       "duration": 0.25,
-      "intensity": 0.55
+      "intensity": 0.3
     }
   ],
   "audio": {
@@ -275,6 +276,15 @@
     ]
   },
   "visual": {
+    "washes": {
+      "shakes": [
+        {
+          "t": 0.78,
+          "amplitude": 6.05,
+          "life": 0.4
+        }
+      ]
+    },
     "text": {
       "position": "bottom",
       "anchorY": 0.74,

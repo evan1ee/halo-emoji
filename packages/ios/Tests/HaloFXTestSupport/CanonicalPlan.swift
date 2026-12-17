@@ -14,7 +14,8 @@ import CoreGraphics
 /// - Floats (`Double`, `Float`, `CGFloat`): `round(v × 4096)`, half away from zero, as a JSON integer.
 /// - `Int` family: JSON integers. `UInt64` and `UInt`: decimal strings (JavaScript numbers can't hold them).
 /// - Enums: a case without payload is its name as a string; a case with payload is `{"<case>": payload}`.
-/// - Optionals: `null` when empty. Tuples: arrays. Dictionaries: objects keyed by the key's description. Sets: sorted.
+/// - Optionals: `null` when empty, except the fields named in `PlanHash.omittedWhenNil`, which are left out when empty.
+///   Tuples: arrays. Dictionaries: objects keyed by the key's description. Sets: sorted.
 package enum CanonicalPlan {
     package static let quantum = 4096.0
 
@@ -85,7 +86,10 @@ package enum CanonicalPlan {
                 return ("\(pair[0].value)", encode(pair[1].value, depth: depth + 1))
             })
         default:
-            return object(mirror.children.enumerated().map { ($1.label ?? "_\($0)", encode($1.value, depth: depth + 1)) })
+            // An optional added after the baseline and left empty is not written (`PlanHash.omittedWhenNil`).
+            return object(mirror.children.enumerated()
+                .filter { !PlanHash.isOmitted(label: $1.label, value: $1.value) }
+                .map { ($1.label ?? "_\($0)", encode($1.value, depth: depth + 1)) })
         }
     }
 }
@@ -109,7 +113,7 @@ package enum PlanVectors {
         return release + archived
     }
 
-    package static func configurations(_ effect: String) -> [(String, () -> EffectScript)] {
+    package static func configurations(_ effect: String, in library: EffectLibrary = .complete) -> [(String, () -> EffectScript)] {
         var out: [(String, () -> EffectScript)] = []
         for seed in seeds {
             for intensity in EffectIntensity.allCases {
@@ -117,7 +121,7 @@ package enum PlanVectors {
                     for tier in tiers {
                         out.append(("seed\(seed)-\(intensity)-\(stageName)-\(tier)", {
                             EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, tier: tier,
-                                         in: EffectLibrary.complete)
+                                         in: library)
                         }))
                     }
                 }
@@ -135,6 +139,25 @@ package enum PlanVectors {
 
     package static var samplesURL: URL {
         GoldenPlans.url.deletingLastPathComponent().appendingPathComponent("plan_samples_v1.json")
+    }
+}
+
+// MARK: The Halo Emoji v1.0 catalogue (Schema 5)
+
+/// The 30 shipped Schema 5 recipes (`EffectLibrary.haloEmoji`, `spec/catalogue/v1.json`), compiled for the same seed set
+/// and configuration names as `PlanVectors`, in `spec/conformance/plan_vectors_halo_emoji_v1.json`. A separate file, so
+/// the `plan_vectors_v1.json` contract (the Schema 3 books) is unchanged. A v5 plan sets `customTextProfile` from
+/// `visual.text`, so that field is in every canonical plan here (`PlanHash.omittedWhenNil` drops it only while `nil`).
+package enum HaloEmojiPlanVectors {
+    /// Catalogue order (`HaloEmojiCatalogueBook.orderedIDs`).
+    package static var recipeIDs: [String] { HaloEmojiCatalogueBook.orderedIDs }
+
+    package static func configurations(_ effect: String) -> [(String, () -> EffectScript)] {
+        PlanVectors.configurations(effect, in: .haloEmoji)
+    }
+
+    package static var url: URL {
+        GoldenPlans.url.deletingLastPathComponent().appendingPathComponent("plan_vectors_halo_emoji_v1.json")
     }
 }
 
