@@ -310,7 +310,7 @@
           {
             "t": {
               "on": "lunge_1.peak",
-              "offset": -0.04
+              "offset": -0.11
             },
             "sound": "swoosh",
             "gain": 0.72,
@@ -321,7 +321,8 @@
           },
           {
             "t": {
-              "on": "evade_1.start"
+              "on": "evade_1.peak",
+              "offset": -0.11
             },
             "sound": "swoosh",
             "gain": 0.62,
