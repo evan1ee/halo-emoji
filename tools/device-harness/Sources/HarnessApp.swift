@@ -48,8 +48,38 @@ struct HarnessApp: App {
     @State private var haloEmojiWarmupDone = false
     @State private var results: [String] = []
 
+    // Phase 5 stress modes: -audio-haptics, -120fps, -concurrent, -endurance <seconds>
+    static let enableAudioHaptics = CommandLine.arguments.contains("-audio-haptics")
+    static let enable120FPS = CommandLine.arguments.contains("-120fps")
+    static let sweepPreferences = EffectSensoryPreferences(sound: enableAudioHaptics, haptics: enableAudioHaptics)
+    static let sweepConfig = HaloFXConfiguration(renderer: .automatic, highFrameRate: enable120FPS)
+
+    static let concurrentPairs: [(String, String)] = [
+        ("firecracker_burst", "fire_and_ice_fight"),
+        ("inferno_burst", "meteor_impact"),
+        ("bomb_explosion", "lightning_strike"),
+    ]
+    @State private var concurrentIndex: Int?
+    @State private var concurrentGovA = HaloFXQualityGovernor()
+    @State private var concurrentGovB = HaloFXQualityGovernor()
+    @State private var concurrentDoneA = false
+    @State private var concurrentDoneB = false
+
+    static let enduranceEffects = [
+        "firecracker_burst", "inferno_burst", "fire_and_ice_fight", "bomb_explosion",
+        "lightning_strike", "tidal_wave", "rocket_launch", "meteor_impact",
+    ]
+    static let enduranceSeconds: Double = {
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "-endurance"), i + 1 < args.count, let v = Double(args[i + 1]) { return v }
+        return 300
+    }()
+    @State private var enduranceIndex: Int?
+    @State private var enduranceStart: Date?
+    @State private var enduranceGovernor = HaloFXQualityGovernor()
+
     private static let isBenchmarkMode: Bool = {
-        let flags: Set<String> = ["-probe-only", "-release-sweep", "-halo-emoji-sweep", "-governor", "-governor-canvas", "-metal-timing"]
+        let flags: Set<String> = ["-probe-only", "-release-sweep", "-halo-emoji-sweep", "-concurrent", "-endurance", "-governor", "-governor-canvas", "-metal-timing"]
         return CommandLine.arguments.contains(where: flags.contains)
     }()
 
@@ -87,8 +117,8 @@ struct HarnessApp: App {
                     }
                     if let index = haloEmojiSweep, index < Self.haloEmojiEffects.count {
                         let effectID = haloEmojiWarmupDone ? Self.haloEmojiEffects[index] : Self.haloEmojiEffects[0]
-                        EffectPlayer(effect: effectID, seed: 42, preferences: EffectSensoryPreferences(sound: false, haptics: false),
-                                     library: .haloEmoji, governor: haloEmojiGovernor) {
+                        EffectPlayer(effect: effectID, seed: 42, preferences: Self.sweepPreferences,
+                                     library: .haloEmoji, configuration: Self.sweepConfig, governor: haloEmojiGovernor) {
                             if !haloEmojiWarmupDone {
                                 let state = haloEmojiGovernor.state
                                 print("HALO_EMOJI_WARMUP {\"effect\":\"\(effectID)\",\"frames\":\(state.framesRecorded),\"peakP95\":\((state.peakP95 * 100).rounded() / 100),\"worstFrameMs\":\((state.worstFrame * 100).rounded() / 100),\"hitches\":\(state.hitches)}")
@@ -101,6 +131,42 @@ struct HarnessApp: App {
                             }
                         }
                         .id(haloEmojiWarmupDone ? "he-sweep-\(index)" : "he-warmup")
+                        .ignoresSafeArea()
+                    }
+                    if let pairIdx = concurrentIndex, pairIdx < Self.concurrentPairs.count {
+                        let pair = Self.concurrentPairs[pairIdx]
+                        ZStack {
+                            EffectPlayer(effect: pair.0, seed: 42, preferences: Self.sweepPreferences,
+                                         library: .haloEmoji, configuration: Self.sweepConfig, governor: concurrentGovA) {
+                                concurrentDoneA = true
+                                finishConcurrentPairIfReady(pairIdx)
+                            }
+                            .id("conc-a-\(pairIdx)")
+                            EffectPlayer(effect: pair.1, seed: 99, preferences: Self.sweepPreferences,
+                                         library: .haloEmoji, configuration: Self.sweepConfig, governor: concurrentGovB) {
+                                concurrentDoneB = true
+                                finishConcurrentPairIfReady(pairIdx)
+                            }
+                            .id("conc-b-\(pairIdx)")
+                        }
+                        .ignoresSafeArea()
+                    }
+                    if let eIdx = enduranceIndex {
+                        let effectID = Self.enduranceEffects[eIdx % Self.enduranceEffects.count]
+                        EffectPlayer(effect: effectID, seed: UInt64(42 + eIdx), preferences: Self.sweepPreferences,
+                                     library: .haloEmoji, configuration: Self.sweepConfig, governor: enduranceGovernor) {
+                            reportEndurance(eIdx, effectID: effectID)
+                            enduranceGovernor = HaloFXQualityGovernor()
+                            let elapsed = enduranceStart.map { Date().timeIntervalSince($0) } ?? 0
+                            if elapsed >= Self.enduranceSeconds {
+                                enduranceIndex = nil
+                                status = "Done."
+                                print("HALO_ENDURANCE_DONE")
+                            } else {
+                                enduranceIndex = eIdx + 1
+                            }
+                        }
+                        .id("endurance-\(eIdx)")
                         .ignoresSafeArea()
                     }
                     Text(status).foregroundStyle(.white).padding()
@@ -117,6 +183,17 @@ struct HarnessApp: App {
         if CommandLine.arguments.contains("-halo-emoji-sweep") {
             status = "Halo Emoji v1.0 sweep…"
             haloEmojiSweep = 0
+            return
+        }
+        if CommandLine.arguments.contains("-concurrent") {
+            status = "2x concurrent stress…"
+            concurrentIndex = 0
+            return
+        }
+        if CommandLine.arguments.contains("-endurance") {
+            status = "Thermal endurance (\(Int(Self.enduranceSeconds))s)…"
+            enduranceStart = Date()
+            enduranceIndex = 0
             return
         }
         if CommandLine.arguments.contains("-release-sweep") {
@@ -207,6 +284,58 @@ struct HarnessApp: App {
             status = "Done."
             print("HALO_EMOJI_SWEEP_DONE")
         }
+    }
+
+    private func finishConcurrentPairIfReady(_ pairIdx: Int) {
+        guard concurrentDoneA, concurrentDoneB else { return }
+        let pair = Self.concurrentPairs[pairIdx]
+        let a = concurrentGovA.state, b = concurrentGovB.state
+        let memMB = Self.residentMemoryMB()
+        let line: [String: Any] = [
+            "pair": "\(pair.0)+\(pair.1)",
+            "audioHaptics": Self.enableAudioHaptics,
+            "peakP95A": (a.peakP95 * 100).rounded() / 100,
+            "peakP95B": (b.peakP95 * 100).rounded() / 100,
+            "worstFrameMs": (max(a.worstFrame, b.worstFrame) * 100).rounded() / 100,
+            "hitches": a.hitches + b.hitches,
+            "rungA": "\(a.rung)", "rungB": "\(b.rung)",
+            "thermal": max(a.thermal, b.thermal),
+            "memoryMB": (memMB * 10).rounded() / 10,
+        ]
+        let json = (try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        print("HALO_CONCURRENT " + json)
+        concurrentDoneA = false
+        concurrentDoneB = false
+        concurrentGovA = HaloFXQualityGovernor()
+        concurrentGovB = HaloFXQualityGovernor()
+        if pairIdx + 1 == Self.concurrentPairs.count {
+            concurrentIndex = nil
+            status = "Done."
+            print("HALO_CONCURRENT_DONE")
+        } else {
+            concurrentIndex = pairIdx + 1
+        }
+    }
+
+    private func reportEndurance(_ index: Int, effectID: String) {
+        let state = enduranceGovernor.state
+        let elapsed = enduranceStart.map { Date().timeIntervalSince($0) } ?? 0
+        let memMB = Self.residentMemoryMB()
+        let line: [String: Any] = [
+            "run": index + 1,
+            "elapsedSec": (elapsed * 10).rounded() / 10,
+            "effect": effectID,
+            "audioHaptics": Self.enableAudioHaptics,
+            "frames": state.framesRecorded,
+            "peakP95": (state.peakP95 * 100).rounded() / 100,
+            "worstFrameMs": (state.worstFrame * 100).rounded() / 100,
+            "hitches": state.hitches,
+            "rung": "\(state.rung)",
+            "thermal": state.thermal,
+            "memoryMB": (memMB * 10).rounded() / 10,
+        ]
+        let json = (try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        print("HALO_ENDURANCE " + json)
     }
 
     private static func residentMemoryMB() -> Double {

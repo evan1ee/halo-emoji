@@ -131,6 +131,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     package let emojiTextures = EmojiTextureCache()
 
     private let shapePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
+    private let elementalPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     private let spritePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     private let generateNormal: any MTLRenderPipelineState
     private let generateAdditive: any MTLRenderPipelineState
@@ -144,6 +145,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     private let puffs: any MTLTexture
     private let puffNormals: any MTLTexture
     private let flames: (any MTLTexture)?
+    private let noiseTexture: any MTLTexture
 
     /// GPU representation of one 2D dynamic point light (48 bytes, 16-byte aligned).
     package struct PointLightGPU {
@@ -209,6 +211,22 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var colorB: SIMD4<Float>
     }
 
+    /// Batched distortion uniforms: runs up to 8 consecutive distortion passes in one fullscreen pass.
+    package struct DistortBatchUniforms {
+        package var count: UInt32 = 0
+        package var pad0: UInt32 = 0
+        package var pad1: UInt32 = 0
+        package var pad2: UInt32 = 0
+        package var p0 = PassUniforms(viewport: .zero, center: .zero, kind: 0, radius: 0, strength: 0, width: 0, time: 0, seed: 0, scale: 1, pad0: 0, colorA: .zero, colorB: .zero)
+        package var p1 = PassUniforms(viewport: .zero, center: .zero, kind: 0, radius: 0, strength: 0, width: 0, time: 0, seed: 0, scale: 1, pad0: 0, colorA: .zero, colorB: .zero)
+        package var p2 = PassUniforms(viewport: .zero, center: .zero, kind: 0, radius: 0, strength: 0, width: 0, time: 0, seed: 0, scale: 1, pad0: 0, colorA: .zero, colorB: .zero)
+        package var p3 = PassUniforms(viewport: .zero, center: .zero, kind: 0, radius: 0, strength: 0, width: 0, time: 0, seed: 0, scale: 1, pad0: 0, colorA: .zero, colorB: .zero)
+        package var p4 = PassUniforms(viewport: .zero, center: .zero, kind: 0, radius: 0, strength: 0, width: 0, time: 0, seed: 0, scale: 1, pad0: 0, colorA: .zero, colorB: .zero)
+        package var p5 = PassUniforms(viewport: .zero, center: .zero, kind: 0, radius: 0, strength: 0, width: 0, time: 0, seed: 0, scale: 1, pad0: 0, colorA: .zero, colorB: .zero)
+        package var p6 = PassUniforms(viewport: .zero, center: .zero, kind: 0, radius: 0, strength: 0, width: 0, time: 0, seed: 0, scale: 1, pad0: 0, colorA: .zero, colorB: .zero)
+        package var p7 = PassUniforms(viewport: .zero, center: .zero, kind: 0, radius: 0, strength: 0, width: 0, time: 0, seed: 0, scale: 1, pad0: 0, colorA: .zero, colorB: .zero)
+    }
+
     /// GPU uniform struct for bloom, 2D camera rig (`zoom`, `pan`, `roll`, `chromaticAberration`), and tone mapping.
     package struct PostUniforms {
         package var texelSize: SIMD2<Float>
@@ -245,6 +263,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         guard let library = try? gpu.device.makeLibrary(source: Self.shaderSource, options: nil),
               let shapeV = library.makeFunction(name: "haloCompShapeVertex"),
               let shapeF = library.makeFunction(name: "haloCompShapeFragment"),
+              let elemF = library.makeFunction(name: "haloCompElementalFragment"),
               let spriteV = library.makeFunction(name: "haloCompSpriteVertex"),
               let spriteF = library.makeFunction(name: "haloCompSpriteFragment"),
               let fullV = library.makeFunction(name: "haloCompFullscreenVertex"),
@@ -267,12 +286,15 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         }
 
         var sPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
+        var elPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         var ePipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         for mode in EffectCompositorBlendMode.allCases {
             guard let sp = makePipeline(vertex: shapeV, fragment: shapeF, format: Self.hdrFormat, blend: mode),
+                  let elp = makePipeline(vertex: shapeV, fragment: elemF, format: Self.hdrFormat, blend: mode),
                   let ep = makePipeline(vertex: spriteV, fragment: spriteF, format: Self.hdrFormat, blend: mode)
             else { return nil }
             sPipes[mode] = sp
+            elPipes[mode] = elp
             ePipes[mode] = ep
         }
 
@@ -324,9 +346,12 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             }
         }
 
-        // Upload flame sprite array (64x128 x 8 frames)
+        // Upload flame sprite array (64x128 x 8 frames) & 64x64 deterministic tileable noise texture
+        guard let noiseTex = Self.buildNoiseTexture(device: gpu.device) else { return nil }
         self.flames = Self.buildFlameTextureArray(device: gpu.device)
+        self.noiseTexture = noiseTex
         self.shapePipelines = sPipes
+        self.elementalPipelines = elPipes
         self.spritePipelines = ePipes
         self.generateNormal = genN
         self.generateAdditive = genA
@@ -338,6 +363,43 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         self.toneMapPipeline = toneP
         self.puffs = puffs
         self.puffNormals = puffNormals
+    }
+
+    private static func buildNoiseTexture(device: any MTLDevice) -> (any MTLTexture)? {
+        let side = 64
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: side, height: side, mipmapped: false)
+        desc.usage = .shaderRead
+        guard let tex = device.makeTexture(descriptor: desc) else { return nil }
+        var r = [UInt8](repeating: 0, count: side * side)
+        var state: UInt64 = 0x9e37_79b9_7f4a_7c15
+        for i in 0..<r.count {
+            state &+= 0x9e37_79b9_7f4a_7c15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xbf58_476d_1ce4_e5b9
+            z = (z ^ (z >> 27)) &* 0x94d0_49bb_1331_11eb
+            z = z ^ (z >> 31)
+            r[i] = UInt8(truncatingIfNeeded: z >> 24)
+        }
+        var rgba = [UInt8](repeating: 0, count: side * side * 4)
+        for y in 0..<side {
+            for x in 0..<side {
+                let idx = y * side + x
+                // Offset channels by coprime shifts so a single hardware bilinear sample interpolates Z slices.
+                let idxG = ((y + 17) & 63) * side + ((x + 37) & 63)
+                let idxB = ((y + 41) & 63) * side + ((x + 13) & 63)
+                let idxA = ((y + 53) & 63) * side + ((x + 29) & 63)
+                rgba[idx * 4 + 0] = r[idx]
+                rgba[idx * 4 + 1] = r[idxG]
+                rgba[idx * 4 + 2] = r[idxB]
+                rgba[idx * 4 + 3] = r[idxA]
+            }
+        }
+        rgba.withUnsafeBytes { raw in
+            if let base = raw.baseAddress {
+                tex.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0, withBytes: base, bytesPerRow: side * 4)
+            }
+        }
+        return tex
     }
 
     private static func buildFlameTextureArray(device: any MTLDevice) -> (any MTLTexture)? {
@@ -468,66 +530,91 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             enc.endEncoding()
         }
 
-        // 2. Ping-pong distortion & color pass graph.
+        // 2. Ping-pong distortion & color pass graph (batching up to 8 consecutive distortions into 1 fullscreen pass).
         var currentHDR: any MTLTexture = hdrA
         if !postPasses.isEmpty,
            let hdrB = gpu.texture(width: width, height: height, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
             res.textures.append(hdrB)
             var nextHDR: any MTLTexture = hdrB
             let viewport = SIMD2<Float>(Float(width), Float(height))
-            for pass in postPasses {
+            var idx = 0
+            while idx < postPasses.count {
+                let pass = postPasses[idx]
                 let pDesc = MTLRenderPassDescriptor()
                 pDesc.colorAttachments[0].texture = nextHDR
-                pDesc.colorAttachments[0].loadAction = .clear
-                pDesc.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+                pDesc.colorAttachments[0].loadAction = .dontCare
                 pDesc.colorAttachments[0].storeAction = .store
-                if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: pDesc) {
-                    var u = passUniforms(pass, at: time, viewport: viewport, scale: Float(scale))
-                    enc.setRenderPipelineState(pass.kind.stage == .distort ? distortPipeline : colorPipeline)
-                    enc.setFragmentTexture(currentHDR, index: 0)
-                    enc.setFragmentBytes(&u, length: MemoryLayout<PassUniforms>.stride, index: 0)
-                    enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
-                    enc.endEncoding()
+                if pass.kind.stage == .distort {
+                    var batch = DistortBatchUniforms()
+                    var n = 0
+                    while idx < postPasses.count, postPasses[idx].kind.stage == .distort, n < 8 {
+                        let u = passUniforms(postPasses[idx], at: time, viewport: viewport, scale: Float(scale))
+                        switch n {
+                        case 0: batch.p0 = u
+                        case 1: batch.p1 = u
+                        case 2: batch.p2 = u
+                        case 3: batch.p3 = u
+                        case 4: batch.p4 = u
+                        case 5: batch.p5 = u
+                        case 6: batch.p6 = u
+                        default: batch.p7 = u
+                        }
+                        n += 1
+                        idx += 1
+                    }
+                    batch.count = UInt32(n)
+                    if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: pDesc) {
+                        enc.setRenderPipelineState(distortPipeline)
+                        enc.setFragmentTexture(currentHDR, index: 0)
+                        enc.setFragmentTexture(noiseTexture, index: 1)
+                        enc.setFragmentBytes(&batch, length: MemoryLayout<DistortBatchUniforms>.stride, index: 0)
+                        enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+                        enc.endEncoding()
+                    }
+                } else {
+                    if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: pDesc) {
+                        var u = passUniforms(pass, at: time, viewport: viewport, scale: Float(scale))
+                        enc.setRenderPipelineState(colorPipeline)
+                        enc.setFragmentTexture(currentHDR, index: 0)
+                        enc.setFragmentTexture(noiseTexture, index: 1)
+                        enc.setFragmentBytes(&u, length: MemoryLayout<PassUniforms>.stride, index: 0)
+                        enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+                        enc.endEncoding()
+                    }
+                    idx += 1
                 }
                 swap(&currentHDR, &nextHDR)
             }
         }
 
-        // 3. Half/quarter-res separable Kawase HDR bloom pass (when bloom pass is active).
+        // 3. Quarter-res separable Kawase HDR bloom pass (when bloom pass is active).
         var bloomTexture: (any MTLTexture)?
         var bloomStrength: Float = 0
         if let bloom = activeBloom {
             let strength = Float(bloom.strength.value(at: time))
             let radius = Float(bloom.radius.value(at: time))
             if strength > 0.001, radius > 0.5 {
-                let halfW = max(1, width / 2), halfH = max(1, height / 2)
                 let qtrW = max(1, width / 4), qtrH = max(1, height / 4)
-                if let halfA = gpu.texture(width: halfW, height: halfH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]),
-                   let qtrA = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]),
+                if let qtrA = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]),
                    let qtrB = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
-                    res.textures.append(contentsOf: [halfA, qtrA, qtrB])
+                    res.textures.append(contentsOf: [qtrA, qtrB])
                     let spread = max(1.0, min(4.0, radius / 12.0))
-                    // B1: Bright extract (threshold > 1.0 soft knee) into halfA
-                    encodePost(pipeline: bloomExtractPipeline, src: currentHDR, dst: halfA,
+                    // B1: Bright extract (threshold > 1.0 soft knee) directly into qtrA
+                    encodePost(pipeline: bloomExtractPipeline, src: currentHDR, dst: qtrA,
                                uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(width), 1.0 / Float(height)),
                                                       offset: 1.0, threshold: 0.92, bloomStrength: 1.0, exposure: 1.0),
                                commandBuffer: commandBuffer)
-                    // B2: Kawase downsample halfA -> qtrA
-                    encodePost(pipeline: kawaseDownPipeline, src: halfA, dst: qtrA,
-                               uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(halfW), 1.0 / Float(halfH)),
-                                                      offset: spread, threshold: 0, bloomStrength: 1, exposure: 1),
-                               commandBuffer: commandBuffer)
-                    // B3: Kawase blur qtrA -> qtrB
+                    // B2: Kawase blur qtrA -> qtrB
                     encodePost(pipeline: kawaseDownPipeline, src: qtrA, dst: qtrB,
                                uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
-                                                      offset: spread * 1.5, threshold: 0, bloomStrength: 1, exposure: 1),
+                                                      offset: spread * 1.25, threshold: 0, bloomStrength: 1, exposure: 1),
                                commandBuffer: commandBuffer)
-                    // B4: Kawase upsample qtrB -> halfA
-                    encodePost(pipeline: kawaseUpPipeline, src: qtrB, dst: halfA,
+                    // B3: Kawase upsample qtrB -> qtrA
+                    encodePost(pipeline: kawaseUpPipeline, src: qtrB, dst: qtrA,
                                uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
                                                       offset: spread, threshold: 0, bloomStrength: 1, exposure: 1),
                                commandBuffer: commandBuffer)
-                    bloomTexture = halfA
+                    bloomTexture = qtrA
                     bloomStrength = strength
                 }
             }
@@ -536,8 +623,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         // 4. Final composite + 2D camera rig + chromatic aberration + filmic tone map to `bgra8Unorm`.
         let finalPass = MTLRenderPassDescriptor()
         finalPass.colorAttachments[0].texture = target
-        finalPass.colorAttachments[0].loadAction = .clear
-        finalPass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        finalPass.colorAttachments[0].loadAction = .dontCare
         finalPass.colorAttachments[0].storeAction = .store
         if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: finalPass) {
             let camZoom = max(0.25, Float(script.camera?.zoom.value(at: time) ?? 1.0))
@@ -614,8 +700,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     ) {
         let desc = MTLRenderPassDescriptor()
         desc.colorAttachments[0].texture = dst
-        desc.colorAttachments[0].loadAction = .clear
-        desc.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        desc.colorAttachments[0].loadAction = .dontCare
         desc.colorAttachments[0].storeAction = .store
         guard let enc = commandBuffer.makeRenderCommandEncoder(descriptor: desc) else { return }
         var u = uniforms
@@ -653,6 +738,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     ) {
         var u = passUniforms(pass, at: time, viewport: viewport, scale: scale)
         encoder.setRenderPipelineState(additive ? generateAdditive : generateNormal)
+        encoder.setFragmentTexture(noiseTexture, index: 0)
         encoder.setFragmentBytes(&u, length: MemoryLayout<PassUniforms>.stride, index: 0)
         encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
     }
@@ -694,14 +780,13 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         encoder: any MTLRenderCommandEncoder,
         resources: inout FrameResources
     ) {
-        guard !items.isEmpty, let pipeline = shapePipelines[mode] else { return }
+        guard !items.isEmpty, let shapePipe = shapePipelines[mode], let elemPipe = elementalPipelines[mode] else { return }
         let length = items.count * MemoryLayout<ShapeInstance>.stride
         guard let buf = gpu.buffer(length: length) else { return }
         items.withUnsafeBytes { raw in
             if let base = raw.baseAddress { buf.contents().copyMemory(from: base, byteCount: length) }
         }
         resources.buffers.append(buf)
-        encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(buf, offset: 0, index: 0)
         encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.stride, index: 1)
         encoder.setFragmentBuffer(buf, offset: 0, index: 0)
@@ -715,7 +800,19 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         encoder.setFragmentTexture(puffs, index: 0)
         encoder.setFragmentTexture(flames ?? puffs, index: 1)
         encoder.setFragmentTexture(puffNormals, index: 2)
-        encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: items.count)
+        encoder.setFragmentTexture(noiseTexture, index: 3)
+
+        // Dispatch contiguous runs of standard shapes vs. elemental shaders to keep standard shape register pressure low.
+        var runStart = 0
+        while runStart < items.count {
+            let isElem = items[runStart].kind > 9.5
+            var runEnd = runStart + 1
+            while runEnd < items.count && (items[runEnd].kind > 9.5) == isElem { runEnd += 1 }
+            encoder.setRenderPipelineState(isElem ? elemPipe : shapePipe)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4,
+                                   instanceCount: runEnd - runStart, baseInstance: runStart)
+            runStart = runEnd
+        }
     }
 
     private func drawCharacters(
@@ -814,11 +911,42 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         lit: Bool = false,
         points: inout [SIMD2<Float>]
     ) -> [ShapeInstance] {
-        let base = EffectMetalRenderer.instances(shapes, offset: offset, scale: scale, points: &points)
-        return base.map { item in
-            ShapeInstance(from: item.from, to: item.to, radius: item.radius, kind: item.radial,
-                          pad: item.pad, inner: item.inner, mid: item.mid, extra: SIMD4(hdrGain, 1, lit ? 1 : 0, 0))
+        func pt(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float((p.x + offset.dx) * scale), Float((p.y + offset.dy) * scale)) }
+        var out: [ShapeInstance] = []
+        out.reserveCapacity(shapes.count)
+        var passthrough: [EffectSoftShape] = []
+        passthrough.reserveCapacity(shapes.count)
+        for shape in shapes {
+            // Chunk long open polylines (lightning, fuses, trails) into 3-segment quads so the GPU never shades a giant screen-spanning AABB.
+            if !shape.closed, shape.points.count > 4, case let .solid(stop) = shape.fill {
+                let mapped = shape.points.map(pt)
+                let c = EffectMetalRenderer.components(stop)
+                let rad = Float(shape.radius * scale)
+                var i = 0
+                while i + 1 < mapped.count {
+                    let end = min(i + 4, mapped.count)
+                    let slice = mapped[i..<end]
+                    let lo = slice.reduce(slice.first!) { pointwiseMin($0, $1) }
+                    let hi = slice.reduce(slice.first!) { pointwiseMax($0, $1) }
+                    let firstIdx = Float(points.count)
+                    points.append(contentsOf: slice)
+                    out.append(ShapeInstance(from: lo, to: hi, radius: rad, kind: 0,
+                                             pad: SIMD2(firstIdx, Float(slice.count)), inner: c, mid: c,
+                                             extra: SIMD4(hdrGain, 1, lit ? 1 : 0, 0)))
+                    i = end - 1
+                }
+            } else {
+                passthrough.append(shape)
+            }
         }
+        if !passthrough.isEmpty {
+            let base = EffectMetalRenderer.instances(passthrough, offset: offset, scale: scale, points: &points)
+            for item in base {
+                out.append(ShapeInstance(from: item.from, to: item.to, radius: item.radius, kind: item.radial,
+                                         pad: item.pad, inner: item.inner, mid: item.mid, extra: SIMD4(hdrGain, 1, lit ? 1 : 0, 0)))
+            }
+        }
+        return out
     }
 
     private func rgba(_ c: EffectColor, alpha: Double = 1.0) -> SIMD4<Float> {
@@ -923,19 +1051,25 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                 let flicker = 0.55 + 0.45 * abs(sin(time * 42 + p.phase))
                 let alpha = (1 - progress) * flicker
                 let mapped = p.points.map(pt)
-                let lo = mapped.reduce(mapped[0]) { pointwiseMin($0, $1) }
-                let hi = mapped.reduce(mapped[0]) { pointwiseMax($0, $1) }
-                let firstIdx = Float(points.count)
-                points += mapped
-                // Outer colored halo + inner hot white HDR core
+                // Outer colored halo + inner hot white HDR core, chunked into 3-segment quads for tight GPU AABBs.
                 let haloC = rgba(p.color, alpha: alpha * 0.65)
                 let coreC = SIMD4<Float>(1, 1, 1, Float(alpha))
-                out.append(ShapeInstance(from: lo, to: hi, radius: Float(p.size * 2.2 * scale), kind: 0,
-                                         pad: SIMD2(firstIdx, Float(mapped.count)), inner: haloC, mid: haloC,
-                                         extra: SIMD4(2.0, 1, 0, 0)))
-                out.append(ShapeInstance(from: lo, to: hi, radius: Float(p.size * 0.75 * scale), kind: 0,
-                                         pad: SIMD2(firstIdx, Float(mapped.count)), inner: coreC, mid: coreC,
-                                         extra: SIMD4(2.8, 1, 0, 0)))
+                var i = 0
+                while i + 1 < mapped.count {
+                    let end = min(i + 4, mapped.count)
+                    let slice = mapped[i..<end]
+                    let lo = slice.reduce(slice.first!) { pointwiseMin($0, $1) }
+                    let hi = slice.reduce(slice.first!) { pointwiseMax($0, $1) }
+                    let firstIdx = Float(points.count)
+                    points.append(contentsOf: slice)
+                    out.append(ShapeInstance(from: lo, to: hi, radius: Float(p.size * 2.2 * scale), kind: 0,
+                                             pad: SIMD2(firstIdx, Float(slice.count)), inner: haloC, mid: haloC,
+                                             extra: SIMD4(2.0, 1, 0, 0)))
+                    out.append(ShapeInstance(from: lo, to: hi, radius: Float(p.size * 0.75 * scale), kind: 0,
+                                             pad: SIMD2(firstIdx, Float(slice.count)), inner: coreC, mid: coreC,
+                                             extra: SIMD4(2.8, 1, 0, 0)))
+                    i = end - 1
+                }
             case .flame:
                 let alpha = sin(min(1, progress) * .pi)
                 let r = Float(p.size * (0.65 + 0.65 * sin(progress * .pi)) * scale)
@@ -1067,6 +1201,38 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         float pad1;
     };
 
+    struct DistortBatchUniforms {
+        uint count;
+        uint pad0;
+        uint pad1;
+        uint pad2;
+        PassUniforms passes[8];
+    };
+
+    // MARK: Fast Texture-Backed 3D Smooth Value Noise (1 hardware bilinear sample per octave)
+    static float haloTexNoise3D(float3 p, float seed, texture2d<float> noiseTex) {
+        constexpr sampler wrapLinear(filter::linear, address::repeat);
+        float3 q = p + float3(seed * 0.37, seed * 0.71, seed * 0.19);
+        float3 i = floor(q);
+        float3 f = q - i;
+        f = f * f * (3.0 - 2.0 * f);
+        float2 uv = (i.xy + float2(37.0, 17.0) * i.z + f.xy + 0.5) / 64.0;
+        float2 rg = noiseTex.sample(wrapLinear, uv).rg;
+        return mix(rg.x, rg.y, f.z) * 2.0 - 1.0;
+    }
+
+    static float haloTexFbm(float3 p, float seed, texture2d<float> noiseTex) {
+        float sum = 0.5714286 * haloTexNoise3D(p, seed, noiseTex);
+        sum += 0.2857143 * haloTexNoise3D(p * 2.03 + 11.3, seed + 1.0, noiseTex);
+        sum += 0.1428571 * haloTexNoise3D(p * 4.07 + 23.7, seed + 2.0, noiseTex);
+        return sum;
+    }
+
+    static float haloTexFbm2(float3 p, float seed, texture2d<float> noiseTex) {
+        return 0.6666667 * haloTexNoise3D(p, seed, noiseTex)
+             + 0.3333333 * haloTexNoise3D(p * 2.03 + 11.3, seed + 1.0, noiseTex);
+    }
+
     // MARK: Noise (matches EffectPasses.metal)
     static float haloHash(float3 p, float seed) {
         int3 i = int3(floor(p));
@@ -1137,14 +1303,10 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         return accum;
     }
 
-    fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
-                                          const device Shape *shapes [[buffer(0)]],
-                                          const device float2 *points [[buffer(1)]],
-                                          constant LightUniforms &lights [[buffer(2)]],
-                                          texture2d_array<float> puffs [[texture(0)]],
-                                          texture2d_array<float> flames [[texture(1)]],
-                                          texture2d_array<float> puffNormals [[texture(2)]]) {
-        constexpr sampler linear(filter::linear, address::clamp_to_zero);
+    fragment float4 haloCompElementalFragment(ShapeVarying in [[stage_in]],
+                                              const device Shape *shapes [[buffer(0)]],
+                                              constant LightUniforms &lights [[buffer(2)]],
+                                              texture2d<float> noiseTex [[texture(3)]]) {
         Shape s = shapes[in.shape];
         float gain = max(s.extra.x, 0.0);
 
@@ -1158,10 +1320,10 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             float t = s.pad.y;
             float seed = s.mid.y;
             float2 warp = float2(
-                haloFbm(float3(p * 2.4 + float2(0.0, t * 2.6), t * 0.8), seed),
-                haloFbm(float3(p * 2.4 + float2(5.2, t * 2.9), t * 0.8), seed + 7.0)
+                haloTexFbm2(float3(p * 2.4 + float2(0.0, t * 2.6), t * 0.8), seed, noiseTex),
+                haloTexFbm2(float3(p * 2.4 + float2(5.2, t * 2.9), t * 0.8), seed + 7.0, noiseTex)
             );
-            float f = haloFbm(float3((p + warp * 0.42) * 3.0 + float2(0.0, t * 3.4), t * 1.1), seed + 13.0) * 0.5 + 0.5;
+            float f = haloTexFbm(float3((p + warp * 0.42) * 3.0 + float2(0.0, t * 3.4), t * 1.1), seed + 13.0, noiseTex) * 0.5 + 0.5;
             float mask = smoothstep(1.0, 0.18, r + (f - 0.5) * 0.45);
             float temp = saturate(mask * (0.65 + 0.75 * f) * (1.15 - s.mid.x * 0.55));
             // Black-body ramp: deep red -> orange -> gold -> incandescent white HDR core
@@ -1183,7 +1345,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             float angle = atan2(p.y, p.x);
             float t = s.pad.y;
             float seed = s.mid.y;
-            float swirl = haloFbm(float3(cos(angle * 2.0 + t * 2.4) * 1.8, sin(angle * 2.0 + t * 2.4) * 1.8, r * 4.5 - t * 1.8), seed) * 0.5 + 0.5;
+            float swirl = haloTexFbm(float3(cos(angle * 2.0 + t * 2.4) * 1.8, sin(angle * 2.0 + t * 2.4) * 1.8, r * 4.5 - t * 1.8), seed, noiseTex) * 0.5 + 0.5;
             float ringDist = abs(r - 0.62);
             float photonRing = exp(-ringDist * 16.0);
             float disk = exp(-ringDist * 4.8) * (0.45 + 0.85 * swirl);
@@ -1203,8 +1365,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             float r = length(p);
             if (r > 1.0) { return float4(0.0); }
             float t = s.pad.y, seed = s.mid.y;
-            float n1 = haloFbm(float3(p * 3.8 + float2(t * 1.2, -t * 0.9), t * 0.7), seed);
-            float n2 = haloFbm(float3(p * 4.6 - float2(t * 1.1, t * 1.4), t * 0.7), seed + 9.0);
+            float n1 = haloTexFbm(float3(p * 3.8 + float2(t * 1.2, -t * 0.9), t * 0.7), seed, noiseTex);
+            float n2 = haloTexFbm(float3(p * 4.6 - float2(t * 1.1, t * 1.4), t * 0.7), seed + 9.0, noiseTex);
             float caustic = pow(saturate(1.0 - abs(n1 + n2) * 1.7), 3.0);
             float fresnel = pow(saturate(r), 2.2) * 0.55;
             float edge = smoothstep(1.0, 0.55, r + n1 * 0.18);
@@ -1223,7 +1385,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             if (r > 1.0) { return float4(0.0); }
             float angle = atan2(p.y, p.x);
             float hex = abs(cos(angle * 3.0)) * 0.16;
-            float facet = haloValueNoise(float3(floor(p * 5.0), 0.0), s.mid.y) * 0.5 + 0.5;
+            float facet = haloTexNoise3D(float3(floor(p * 5.0), 0.0), s.mid.y, noiseTex) * 0.5 + 0.5;
             float edge = smoothstep(1.0, 0.68, r + hex);
             float rim = smoothstep(0.55, 0.92, r + hex) * edge;
             float spec = pow(saturate(facet), 2.5) * 0.85;
@@ -1241,11 +1403,24 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             if (abs(p.x) > 1.0 || abs(p.y) > 1.0) { return float4(0.0); }
             float axial = saturate(1.0 - abs(p.y));
             float widthFade = exp(-abs(p.x) * (3.2 - axial * 1.4));
-            float rays = 0.55 + 0.45 * haloFbm(float3(p.x * 7.5, p.y * 1.2 - s.pad.y * 0.4, s.pad.y * 0.25), s.mid.y);
+            float rays = 0.55 + 0.45 * haloTexFbm(float3(p.x * 7.5, p.y * 1.2 - s.pad.y * 0.4, s.pad.y * 0.25), s.mid.y, noiseTex);
             float a = saturate(axial * widthFade * rays * s.inner.a);
             float3 col = mix(s.inner.rgb, float3(1.0), saturate(widthFade * 0.45)) * gain;
             return float4(col * a, a);
         }
+        return float4(0.0);
+    }
+
+    fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
+                                          const device Shape *shapes [[buffer(0)]],
+                                          const device float2 *points [[buffer(1)]],
+                                          constant LightUniforms &lights [[buffer(2)]],
+                                          texture2d_array<float> puffs [[texture(0)]],
+                                          texture2d_array<float> flames [[texture(1)]],
+                                          texture2d_array<float> puffNormals [[texture(2)]]) {
+        constexpr sampler linear(filter::linear, address::clamp_to_zero);
+        Shape s = shapes[in.shape];
+        float gain = max(s.extra.x, 0.0);
 
         // Kind 5: Puff sprite with tangent-space normal + dynamic 2D point lighting
         if (s.kind > 4.5 && s.kind < 5.5) {
@@ -1253,11 +1428,16 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             float cr = cos(s.mid.y), sr = sin(s.mid.y);
             float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
             float2 uv = local / max(2.0 * s.radius, 1e-4) + 0.5;
+            if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return float4(0.0); }
             float4 t = puffs.sample(linear, uv, uint(s.mid.x));
-            float4 nSample = puffNormals.sample(linear, uv, uint(s.mid.x));
-            float3 nLocal = nSample.rgb * 2.0 - 1.0;
-            float3 nWorld = normalize(float3(nLocal.x * cr - nLocal.y * sr, nLocal.x * sr + nLocal.y * cr, max(nLocal.z, 0.2)));
-            float3 dyn = evalDynamicLights(in.pixel, nWorld, nSample.a, lights);
+            if (t.a < 0.002) { return float4(0.0); }
+            float3 dyn = float3(0.0);
+            if (lights.count > 0u) {
+                float4 nSample = puffNormals.sample(linear, uv, uint(s.mid.x));
+                float3 nLocal = nSample.rgb * 2.0 - 1.0;
+                float3 nWorld = normalize(float3(nLocal.x * cr - nLocal.y * sr, nLocal.x * sr + nLocal.y * cr, max(nLocal.z, 0.2)));
+                dyn = evalDynamicLights(in.pixel, nWorld, nSample.a, lights);
+            }
             float3 litRgb = (t.rgb * s.inner.rgb + dyn * t.a * 0.85) * s.inner.a * gain;
             return float4(litRgb, t.a * s.inner.a);
         }
@@ -1297,18 +1477,12 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                                local.y / max(s.radius * 2.1, 1e-4) + 0.5);
             if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return float4(0.0); }
             float4 t = flames.sample(linear, uv, uint(s.pad.y) & 7u);
+            if (t.a < 0.002) { return float4(0.0); }
             float a = t.a * s.inner.a;
             return float4(t.rgb * mix(float3(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, a);
         }
 
         // Kinds 0..4: Standard soft-fill SDFs (solid, radial, profile, night, polygon, polyline)
-        // A drawn figure (`extra.z`) catches the dynamic lights.
-        float3 lit = s.inner.rgb;
-        if (s.extra.z > 0.5 && s.kind != 2.0) {
-            float2 q = in.pixel - (s.from + s.to) * 0.5;
-            float reach = max(length(s.to - s.from) * 0.5 + s.radius, 1.0);
-            lit += evalDynamicLights(in.pixel, normalize(float3(q / reach, 0.75)), 0.6, lights) * 0.7;
-        }
         float d;
         uint count = uint(s.pad.y);
         if (count > 0 && s.kind > 3.5) {
@@ -1336,14 +1510,29 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
         if (s.kind > 3.5) {
             float cov = clamp(0.5 - d, 0.0, 1.0);
+            if (cov <= 0.0) { return float4(0.0); }
+            float3 lit = s.inner.rgb;
+            if (s.extra.z > 0.5 && lights.count > 0u) {
+                float2 q = in.pixel - (s.from + s.to) * 0.5;
+                float reach = max(length(s.to - s.from) * 0.5 + s.radius, 1.0);
+                lit += evalDynamicLights(in.pixel, normalize(float3(q / reach, 0.75)), 0.6, lights) * 0.7;
+            }
             float a = s.inner.a * cov;
             return float4(lit * gain * a, a);
         }
         if (s.kind < 0.5) {
             float cov = clamp(s.radius - d + 0.5, 0.0, 1.0);
+            if (cov <= 0.0) { return float4(0.0); }
+            float3 lit = s.inner.rgb;
+            if (s.extra.z > 0.5 && lights.count > 0u) {
+                float2 q = in.pixel - (s.from + s.to) * 0.5;
+                float reach = max(length(s.to - s.from) * 0.5 + s.radius, 1.0);
+                lit += evalDynamicLights(in.pixel, normalize(float3(q / reach, 0.75)), 0.6, lights) * 0.7;
+            }
             float a = s.inner.a * cov;
             return float4(lit * gain * a, a);
         }
+        if (d >= s.radius) { return float4(0.0); }
         float t = clamp(d / max(s.radius, 1e-4), 0.0, 1.0);
         if (s.kind > 2.5) {
             float s0 = s.mid.w;
@@ -1409,12 +1598,14 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     }
 
     // MARK: Generator Passes (0 fog, 1 ring, 2 sky)
-    fragment float4 haloCompGenerateFragment(FullVarying in [[stage_in]], constant PassUniforms &u [[buffer(0)]]) {
+    fragment float4 haloCompGenerateFragment(FullVarying in [[stage_in]],
+                                             constant PassUniforms &u [[buffer(0)]],
+                                             texture2d<float> noiseTex [[texture(0)]]) {
         float2 pos = in.uv * u.viewport;
         if (u.kind < 0.5) {
             float cell = max(u.width, 1.0);
-            float n = haloFbm(float3(pos / cell, u.time * 0.25), u.seed) * 0.5 + 0.5;
-            n += 0.35 * haloFbm(float3(pos / (cell * 0.45) + 31.0, u.time * 0.4), u.seed);
+            float n = haloTexFbm(float3(pos / cell, u.time * 0.25), u.seed, noiseTex) * 0.5 + 0.5;
+            n += 0.35 * haloTexFbm(float3(pos / (cell * 0.45) + 31.0, u.time * 0.4), u.seed, noiseTex);
             float edge = u.radius > 0.0 ? smoothstep(u.radius, u.radius * 0.35, length(pos - u.center)) : 1.0;
             float alpha = saturate((n - 0.35) * 1.6) * u.strength * edge * u.colorA.a;
             return float4(u.colorA.rgb * alpha, alpha);
@@ -1423,7 +1614,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             float core = 1.0 - smoothstep(-1.0, 1.0, d);
             float glow = exp(-max(d, 0.0) / max(u.width * 1.5, 1.0)) * 0.6;
             float angle = atan2(pos.y - u.center.y, pos.x - u.center.x);
-            float flicker = 0.75 + 0.25 * haloValueNoise(float3(angle * 3.0, u.time * 3.0, 0.0), u.seed);
+            float flicker = 0.75 + 0.25 * haloTexNoise3D(float3(angle * 3.0, u.time * 3.0, 0.0), u.seed, noiseTex);
             float alpha = saturate((core + glow) * u.strength * flicker) * u.colorA.a;
             float3 rgb = mix(u.colorA.rgb, float3(1.0), core * 0.6) * (1.0 + core * 1.4);
             return float4(rgb * alpha, alpha);
@@ -1435,48 +1626,55 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         }
     }
 
-    // MARK: Distortion Passes (0 swirl, 1 lens, 2 shockwave, 3 ripple, 4 shimmer)
+    // MARK: Batched Distortion Passes (0 swirl, 1 lens, 2 shockwave, 3 ripple, 4 shimmer)
     fragment float4 haloCompDistortFragment(FullVarying in [[stage_in]],
-                                            constant PassUniforms &u [[buffer(0)]],
-                                            texture2d<float> src [[texture(0)]]) {
+                                            constant DistortBatchUniforms &batch [[buffer(0)]],
+                                            texture2d<float> src [[texture(0)]],
+                                            texture2d<float> noiseTex [[texture(1)]]) {
         constexpr sampler linear(filter::linear, address::clamp_to_edge);
-        float2 pos = in.uv * u.viewport;
-        float2 d = pos - u.center;
-        float dist = length(d);
-        float2 dir = dist > 1e-3 ? d / dist : float2(0.0);
-        float2 samplePos = pos;
-        if (u.kind < 0.5) {
-            if (dist < u.radius && u.radius > 0.0) {
-                float k = 1.0 - dist / u.radius;
-                float a = u.strength * 3.14159265 * k * k;
-                float c = cos(a), s = sin(a);
-                samplePos = u.center + float2(d.x * c - d.y * s, d.x * s + d.y * c);
+        uint n = min(batch.count, 8u);
+        float2 viewport = batch.passes[0].viewport;
+        float2 samplePos = in.uv * viewport;
+        for (uint i = 0u; i < n; i++) {
+            PassUniforms u = batch.passes[i];
+            float2 d = samplePos - u.center;
+            float dist = length(d);
+            float2 dir = dist > 1e-3 ? d / dist : float2(0.0);
+            if (u.kind < 0.5) {
+                if (dist < u.radius && u.radius > 0.0) {
+                    float k = 1.0 - dist / u.radius;
+                    float a = u.strength * 3.14159265 * k * k;
+                    float c = cos(a), s = sin(a);
+                    samplePos = u.center + float2(d.x * c - d.y * s, d.x * s + d.y * c);
+                }
+            } else if (u.kind < 1.5) {
+                float einstein = u.radius * sqrt(max(u.strength, 0.0));
+                float source = dist - einstein * einstein / max(dist, 1.0);
+                samplePos = u.center + dir * source;
+            } else if (u.kind < 2.5) {
+                float x = (dist - u.radius) / max(u.width, 1.0);
+                float push = exp(-x * x) * x;
+                samplePos = samplePos - dir * push * u.strength * u.width;
+            } else if (u.kind < 3.5) {
+                float phase = (dist - u.time * u.width * 2.0) / max(u.width, 1.0) * 6.2831853;
+                float amp = u.strength * u.scale * exp(-dist / max(u.radius, 1.0));
+                samplePos = samplePos + dir * sin(phase) * amp;
+            } else {
+                float mask = u.radius > 0.0 ? smoothstep(u.radius, u.radius * 0.5, dist) : 1.0;
+                float2 q = samplePos / max(u.width, 1.0);
+                float2 nv = float2(haloTexFbm(float3(q, u.time * 2.0), u.seed, noiseTex),
+                                   haloTexFbm(float3(q + 17.0, u.time * 2.0), u.seed, noiseTex));
+                samplePos = samplePos + nv * u.strength * u.scale * mask;
             }
-        } else if (u.kind < 1.5) {
-            float einstein = u.radius * sqrt(max(u.strength, 0.0));
-            float source = dist - einstein * einstein / max(dist, 1.0);
-            samplePos = u.center + dir * source;
-        } else if (u.kind < 2.5) {
-            float x = (dist - u.radius) / max(u.width, 1.0);
-            float push = exp(-x * x) * x;
-            samplePos = pos - dir * push * u.strength * u.width;
-        } else if (u.kind < 3.5) {
-            float phase = (dist - u.time * u.width * 2.0) / max(u.width, 1.0) * 6.2831853;
-            float amp = u.strength * u.scale * exp(-dist / max(u.radius, 1.0));
-            samplePos = pos + dir * sin(phase) * amp;
-        } else {
-            float mask = u.radius > 0.0 ? smoothstep(u.radius, u.radius * 0.5, dist) : 1.0;
-            float2 q = pos / max(u.width, 1.0);
-            float2 n = float2(haloFbm(float3(q, u.time * 2.0), u.seed), haloFbm(float3(q + 17.0, u.time * 2.0), u.seed));
-            samplePos = pos + n * u.strength * u.scale * mask;
         }
-        return src.sample(linear, samplePos / u.viewport);
+        return src.sample(linear, samplePos / viewport);
     }
 
     // MARK: Color Passes (0 tint, 1 dissolve, 2 grade)
     fragment float4 haloCompColorFragment(FullVarying in [[stage_in]],
                                           constant PassUniforms &u [[buffer(0)]],
-                                          texture2d<float> src [[texture(0)]]) {
+                                          texture2d<float> src [[texture(0)]],
+                                          texture2d<float> noiseTex [[texture(1)]]) {
         constexpr sampler linear(filter::linear, address::clamp_to_edge);
         float4 col = src.sample(linear, in.uv);
         if (u.kind < 0.5) {
@@ -1491,7 +1689,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             return float4(rgb, col.a);
         }
         float2 pos = in.uv * u.viewport;
-        float n = haloFbm(float3(pos / max(u.width, 1.0), 0.0), u.seed) * 0.5 + 0.5;
+        float n = haloTexFbm(float3(pos / max(u.width, 1.0), 0.0), u.seed, noiseTex) * 0.5 + 0.5;
         float edge = n - u.strength;
         if (edge < 0.0) { return float4(0.0); }
         float rim = 1.0 - smoothstep(0.0, 0.06, edge);
@@ -1756,7 +1954,8 @@ package final class EffectCompositorPresenter {
     }
 
     private func applySize() {
-        let scale = screenScale * min(max(renderScale, 0.25), 1)
+        // Cap base HDR offscreen scale at 2× (780×1688 on iPhone 16) to cut rgba16Float fill-rate & VRAM by 2.25×.
+        let scale = min(screenScale, 2.0) * min(max(renderScale, 0.25), 1)
         metalLayer?.contentsScale = scale
         metalLayer?.drawableSize = CGSize(width: size.width * scale, height: size.height * scale)
     }

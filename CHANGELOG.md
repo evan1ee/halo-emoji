@@ -10,7 +10,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 - `EffectMetalCompositor`: the whole frame on the GPU, with HDR bloom, dynamic lights and a 2D camera. `EffectBackend`
   chooses it only when it has a shape for every particle; otherwise the show plays on Canvas, which draws the same
-  features (ADR-0028, amendment). Device timing is not yet measured.
+  features (ADR-0028, amendment). Optimized with a 64×64 tileable noise texture for 3D fBM, batched distortion passes
+  (up to 8-in-1), chunked open polylines, a split elemental fragment pipeline, quarter-res 3-pass Kawase bloom, and a 2×
+  base HDR scale cap. Measured on physical iPhone 16 (`iPhone17,3`, audio + haptics on): 30/30 Halo Emoji catalogue
+  effects on `compositor`, 30/30 at `l0`, 0 hitches, 29/30 ≤ 8.0 ms p95 (`fire_and_ice_fight` 9.54 ms), memory
+  86.1–133.6 MB; 3/3 2× concurrent heavy pairs 0 hitches at `l0`; 5-minute thermal endurance (93 shows, 302.5 s) 0
+  hitches, thermal nominal, 97.9–108.2 MB flat (`docs/performance/evidence/release_sweep.json`).
 - Schema 5: `visual.lights`, `visual.forceFields`, layer `forceField`, `curves`, `stretch` and `subEmitters`,
   `stage.camera`, `templates` and `instances`. Force field `strength` scales the field at each moment, and an anchored
   field follows its character.

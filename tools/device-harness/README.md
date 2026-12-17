@@ -18,6 +18,10 @@ xcodebuild -project HaloFXDeviceHarness.xcodeproj -scheme HaloFXDeviceHarness -d
 
 ## Halo Emoji sweep
 
-`-halo-emoji-sweep` plays the Schema 5 catalogue (`EffectLibrary.haloEmoji`) through `EffectPlayer`, seed 42, sound and haptics off. `-halo-emoji-only <id,id,…>` restricts it to those IDs. The first ID is played once as a warm-up (`HALO_EMOJI_WARMUP`), then every ID prints `HALO_EMOJI_SWEEP {json}`: `frames`, `peakP95` (highest rolling p95 of frame work), `worstFrameMs` (slowest single frame), `hitches` (frames over 16.7 ms), `rung`, `thermal`, `memoryMB`. Frame work is Canvas CPU plus Metal GPU time; SwiftUI layout and compositing are not in it.
+`-halo-emoji-sweep` plays the Schema 5 catalogue (`EffectLibrary.haloEmoji`) through `EffectPlayer`, seed 42 (sound and haptics off by default; add `-audio-haptics` to enable both, `-120fps` to opt in to ProMotion). `-halo-emoji-only <id,id,…>` restricts it to those IDs. The first ID is played once as a warm-up (`HALO_EMOJI_WARMUP`), then every ID prints `HALO_EMOJI_SWEEP {json}`: `frames`, `peakP95` (highest rolling p95 of frame work), `worstFrameMs` (slowest single frame), `hitches` (frames over 16.7 ms), `rung`, `thermal`, `memoryMB`. Frame work is Canvas CPU plus Metal GPU time; SwiftUI layout and compositing are not in it.
+
+Additional Phase 5 stress modes:
+- `-concurrent` (optionally with `-audio-haptics`): plays 3 pairs of heavy effects simultaneously (`HALO_CONCURRENT {json}`, `HALO_CONCURRENT_DONE`).
+- `-endurance <seconds>` (default `300`, optionally with `-audio-haptics`): loops heavy cinematic effects continuously for `<seconds>` seconds (`HALO_ENDURANCE {json}`, `HALO_ENDURANCE_DONE`).
 
 A cold first play is the warm-up of a fresh process: `-halo-emoji-sweep -halo-emoji-only <id>` and read `HALO_EMOJI_WARMUP`.

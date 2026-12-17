@@ -1473,7 +1473,7 @@
    "hitchMs": 16.7,
    "sweep": "-halo-emoji-sweep",
    "library": "haloEmoji (Schema 5 v1.0 catalogue, recipes/library)",
-   "note": "Partial re-run after ca0310e (firecracker_burst detonation glow, firework_burst 🤩 lead) and the A/V sync fix (emoji_fight swooshes re-anchored, firecracker_burst 0.34 s sputter as a haptic pattern; no visual change). Only these three recipes; the other 27 are unchanged since the previous run. Release build, seed 42, sound and haptics off. One fresh process per recipe: coldFirstPlay is the HALO_EMOJI_WARMUP line, effects the HALO_EMOJI_SWEEP line (second play in the same process). fps = frames / show length.",
+   "note": "Partial re-run after ca0310e (firecracker_burst detonation glow, firework_burst \ud83e\udd29 lead) and the A/V sync fix (emoji_fight swooshes re-anchored, firecracker_burst 0.34 s sputter as a haptic pattern; no visual change). Only these three recipes; the other 27 are unchanged since the previous run. Release build, seed 42, sound and haptics off. One fresh process per recipe: coldFirstPlay is the HALO_EMOJI_WARMUP line, effects the HALO_EMOJI_SWEEP line (second play in the same process). fps = frames / show length.",
    "coldFirstPlay": {
     "args": "-halo-emoji-sweep -halo-emoji-only <id>, one fresh process per recipe",
     "summary": {
@@ -1555,6 +1555,454 @@
      "fps": 60.7
     }
    ]
+  },
+  {
+   "date": "2026-12-17",
+   "sweep": "-halo-emoji-sweep -audio-haptics",
+   "device": "iPhone 16",
+   "hardware": "iPhone17,3",
+   "chip": "Apple A18",
+   "platform": "ios",
+   "simulator": false,
+   "audioHaptics": true,
+   "budgetMs": 8,
+   "notes": "Post-PR#1 EffectMetalCompositor (64x64 tileable noise texture, batched distortion passes, split elemental shader, quarter-res Kawase bloom, 2x base HDR scale cap). Includes 2x concurrent heavy pairs and 5-minute thermal endurance.",
+   "warmup": {
+    "effect": "firework_burst",
+    "frames": 203,
+    "peakP95": 2.61,
+    "worstFrameMs": 2.69,
+    "hitches": 0
+   },
+   "summary": {
+    "effects": 30,
+    "compositor": 30,
+    "canvas": 0,
+    "underBudget8ms": 29,
+    "allAtL0": true,
+    "maxPeakP95": 9.54,
+    "maxWorstFrameMs": 9.7,
+    "hitches": 0,
+    "maxThermal": 0,
+    "memoryMBRange": [
+     86.1,
+     133.6
+    ]
+   },
+   "effects": [
+    {
+     "effect": "firework_burst",
+     "renderer": "compositor",
+     "frames": 206,
+     "peakP95": 1.94,
+     "worstFrameMs": 1.98,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 86.1
+    },
+    {
+     "effect": "celebration_burst",
+     "renderer": "compositor",
+     "frames": 182,
+     "peakP95": 2.02,
+     "worstFrameMs": 2.04,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 86.5
+    },
+    {
+     "effect": "firecracker_burst",
+     "renderer": "compositor",
+     "frames": 244,
+     "peakP95": 7.85,
+     "worstFrameMs": 7.87,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 99.0
+    },
+    {
+     "effect": "red_envelope_rain",
+     "renderer": "compositor",
+     "frames": 170,
+     "peakP95": 1.72,
+     "worstFrameMs": 1.72,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 99.3
+    },
+    {
+     "effect": "victory_burst",
+     "renderer": "compositor",
+     "frames": 174,
+     "peakP95": 2.26,
+     "worstFrameMs": 2.26,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 100.7
+    },
+    {
+     "effect": "heart_explosion",
+     "renderer": "compositor",
+     "frames": 174,
+     "peakP95": 1.9,
+     "worstFrameMs": 1.9,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 103.2
+    },
+    {
+     "effect": "kiss_burst",
+     "renderer": "compositor",
+     "frames": 175,
+     "peakP95": 2.38,
+     "worstFrameMs": 2.38,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 105.2
+    },
+    {
+     "effect": "warm_hug",
+     "renderer": "compositor",
+     "frames": 177,
+     "peakP95": 1.56,
+     "worstFrameMs": 1.56,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 107.1
+    },
+    {
+     "effect": "heartbreak",
+     "renderer": "compositor",
+     "frames": 180,
+     "peakP95": 3.68,
+     "worstFrameMs": 3.72,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 108.5
+    },
+    {
+     "effect": "love_support",
+     "renderer": "compositor",
+     "frames": 177,
+     "peakP95": 2.25,
+     "worstFrameMs": 2.26,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 109.8
+    },
+    {
+     "effect": "laugh_explosion",
+     "renderer": "compositor",
+     "frames": 155,
+     "peakP95": 2.07,
+     "worstFrameMs": 2.08,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 112.2
+    },
+    {
+     "effect": "crying_rain",
+     "renderer": "compositor",
+     "frames": 179,
+     "peakP95": 1.41,
+     "worstFrameMs": 1.41,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 114.3
+    },
+    {
+     "effect": "rage_burst",
+     "renderer": "compositor",
+     "frames": 142,
+     "peakP95": 2.96,
+     "worstFrameMs": 2.97,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 116.0
+    },
+    {
+     "effect": "mind_blown",
+     "renderer": "compositor",
+     "frames": 174,
+     "peakP95": 4.18,
+     "worstFrameMs": 4.2,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 118.8
+    },
+    {
+     "effect": "gratitude_burst",
+     "renderer": "compositor",
+     "frames": 178,
+     "peakP95": 2.25,
+     "worstFrameMs": 2.25,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 119.5
+    },
+    {
+     "effect": "bomb_explosion",
+     "renderer": "compositor",
+     "frames": 206,
+     "peakP95": 6.59,
+     "worstFrameMs": 6.82,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 120.3
+    },
+    {
+     "effect": "emoji_fight",
+     "renderer": "compositor",
+     "frames": 181,
+     "peakP95": 2.71,
+     "worstFrameMs": 2.71,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 122.1
+    },
+    {
+     "effect": "lightning_strike",
+     "renderer": "compositor",
+     "frames": 139,
+     "peakP95": 3.75,
+     "worstFrameMs": 3.75,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 121.8
+    },
+    {
+     "effect": "inferno_burst",
+     "renderer": "compositor",
+     "frames": 177,
+     "peakP95": 4.24,
+     "worstFrameMs": 4.3,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 122.6
+    },
+    {
+     "effect": "tidal_wave",
+     "renderer": "compositor",
+     "frames": 178,
+     "peakP95": 3.3,
+     "worstFrameMs": 3.3,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 123.9
+    },
+    {
+     "effect": "fire_and_ice_fight",
+     "renderer": "compositor",
+     "frames": 183,
+     "peakP95": 9.54,
+     "worstFrameMs": 9.7,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 124.6
+    },
+    {
+     "effect": "tornado_chaos",
+     "renderer": "compositor",
+     "frames": 179,
+     "peakP95": 4.11,
+     "worstFrameMs": 4.13,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 125.8
+    },
+    {
+     "effect": "meteor_impact",
+     "renderer": "compositor",
+     "frames": 176,
+     "peakP95": 5.02,
+     "worstFrameMs": 5.02,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 126.5
+    },
+    {
+     "effect": "energy_shield",
+     "renderer": "compositor",
+     "frames": 178,
+     "peakP95": 3.47,
+     "worstFrameMs": 3.5,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 127.2
+    },
+    {
+     "effect": "frost_explosion",
+     "renderer": "compositor",
+     "frames": 178,
+     "peakP95": 2.54,
+     "worstFrameMs": 2.57,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 127.8
+    },
+    {
+     "effect": "rocket_launch",
+     "renderer": "compositor",
+     "frames": 198,
+     "peakP95": 4.75,
+     "worstFrameMs": 4.89,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 129.2
+    },
+    {
+     "effect": "royal_crown",
+     "renderer": "compositor",
+     "frames": 175,
+     "peakP95": 2.27,
+     "worstFrameMs": 2.27,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 129.7
+    },
+    {
+     "effect": "money_rain",
+     "renderer": "compositor",
+     "frames": 178,
+     "peakP95": 2.19,
+     "worstFrameMs": 2.23,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 131.7
+    },
+    {
+     "effect": "diamond_glory",
+     "renderer": "compositor",
+     "frames": 178,
+     "peakP95": 2.67,
+     "worstFrameMs": 2.68,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 132.3
+    },
+    {
+     "effect": "rose_gift",
+     "renderer": "compositor",
+     "frames": 167,
+     "peakP95": 1.16,
+     "worstFrameMs": 1.17,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 133.6
+    }
+   ],
+   "concurrentStress": [
+    {
+     "pair": "firecracker_burst+fire_and_ice_fight",
+     "audioHaptics": true,
+     "peakP95A": 9.7,
+     "peakP95B": 7.38,
+     "worstFrameMs": 9.99,
+     "hitches": 0,
+     "rungA": "l0",
+     "rungB": "l0",
+     "thermal": 0,
+     "memoryMB": 131.1
+    },
+    {
+     "pair": "inferno_burst+meteor_impact",
+     "audioHaptics": true,
+     "peakP95A": 6.14,
+     "peakP95B": 3.69,
+     "worstFrameMs": 7.56,
+     "hitches": 0,
+     "rungA": "l0",
+     "rungB": "l0",
+     "thermal": 0,
+     "memoryMB": 141.3
+    },
+    {
+     "pair": "bomb_explosion+lightning_strike",
+     "audioHaptics": true,
+     "peakP95A": 6.19,
+     "peakP95B": 7.39,
+     "worstFrameMs": 7.77,
+     "hitches": 0,
+     "rungA": "l0",
+     "rungB": "l0",
+     "thermal": 0,
+     "memoryMB": 144.3
+    }
+   ],
+   "thermalEndurance": {
+    "durationSec": 302.5,
+    "shows": 93,
+    "audioHaptics": true,
+    "allAtL0": true,
+    "maxPeakP95": 10.82,
+    "maxWorstFrameMs": 11.09,
+    "totalHitches": 0,
+    "maxThermal": 0,
+    "memoryMBRange": [
+     97.9,
+     108.2
+    ]
+   }
   }
  ]
 }
