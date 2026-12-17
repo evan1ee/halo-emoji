@@ -5,7 +5,7 @@
   "id": "firecracker_burst",
   "meta": {
     "name": "Firecrackers",
-    "summary": "A braided string of red firecrackers ignites with a sizzling fuse tip, rips upward in an accelerating barrage of HDR flashes, hot sparks, crimson paper shreds, shockwaves, and lit gunpowder smoke, peaks in a climax burst, and settles naturally.",
+    "summary": "A tightly braided traditional string of red firecrackers ignites with sizzling fuse sparks, rips upward in an irregular accelerating barrage of HDR flashes, hot sparks, crimson paper shreds, shockwaves, and lit gunpowder smoke, peaks in a rapid climax, and settles naturally.",
     "category": "celebration",
     "tags": [
       "emoji",
@@ -39,14 +39,14 @@
       "pass.bloom",
       "wash.flash",
       "wash.shake",
+      "wash.backdrop",
+      "audio.space.outdoor",
+      "timeline.curves",
       "visual.lights",
       "visual.forceFields",
       "visual.subEmitters",
       "stage.camera",
       "recipe.templates",
-      "audio.space.outdoor",
-      "wash.backdrop",
-      "timeline.curves",
       "text.formation",
       "audio.tracks",
       "haptic.impact",
@@ -68,24 +68,24 @@
     "backdrop": {
       "opacity": 0.34,
       "color": "#14080a",
-      "holdEnd": 2.4
+      "holdEnd": 2.6
     },
     "camera": {
       "zoom": {
         "curve": [
           [0.0, 1.0],
           [0.58, 1.02, "easeInOut"],
-          [0.64, 1.07, "easeOut"],
-          [1.65, 1.12, "easeOut"],
-          [2.5, 1.0, "easeInOut"]
+          [0.64, 1.06, "easeOut"],
+          [2.10, 1.12, "easeOut"],
+          [3.1, 1.0, "easeInOut"]
         ]
       },
       "chromaticAberration": {
         "curve": [
           [0.0, 0.0],
-          [1.58, 0.0],
-          [1.64, 0.75, "easeOut"],
-          [1.92, 0.0, "easeOut"]
+          [2.05, 0.0],
+          [2.12, 0.72, "easeOut"],
+          [2.45, 0.0, "easeOut"]
         ]
       }
     }
@@ -94,44 +94,92 @@
     "poster": 0.95
   },
   "characters": [
-    { "id": "cracker_1", "role": "lead", "emoji": "🧨", "at": [0.45, 0.72], "scale": 0.68, "rotation": 0.68, "zIndex": 2, "start": 0.0, "duration": 0.64, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.04 } },
-    { "id": "cracker_2", "emoji": "🧨", "at": [0.55, 0.65], "scale": 0.68, "rotation": -0.68, "zIndex": 2, "start": 0.0, "duration": 0.85, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.04 } },
-    { "id": "cracker_3", "emoji": "🧨", "at": [0.45, 0.58], "scale": 0.72, "rotation": 0.64, "zIndex": 3, "start": 0.0, "duration": 1.05, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.04 } },
-    { "id": "cracker_4", "emoji": "🧨", "at": [0.55, 0.51], "scale": 0.72, "rotation": -0.64, "zIndex": 3, "start": 0.0, "duration": 1.24, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.04 } },
-    { "id": "cracker_5", "emoji": "🧨", "at": [0.45, 0.44], "scale": 0.76, "rotation": 0.60, "zIndex": 4, "start": 0.0, "duration": 1.42, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.04 } },
-    { "id": "cracker_6", "emoji": "🧨", "at": [0.55, 0.37], "scale": 0.80, "rotation": -0.60, "zIndex": 4, "start": 0.0, "duration": 1.56, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.04 } },
-    { "id": "cracker_7", "emoji": "🧨", "at": [0.50, 0.30], "scale": 0.92, "rotation": 0.08, "zIndex": 5, "start": 0.0, "duration": 1.66, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.05 } }
+    { "id": "cracker_1", "role": "lead", "emoji": "🧨", "at": [0.45, 0.72], "scale": 0.64, "rotation": 0.70, "zIndex": 2, "start": 0.0, "duration": 0.62, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_2", "emoji": "🧨", "at": [0.55, 0.68], "scale": 0.64, "rotation": -0.70, "zIndex": 2, "start": 0.0, "duration": 0.84, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_3", "emoji": "🧨", "at": [0.45, 0.64], "scale": 0.66, "rotation": 0.68, "zIndex": 2, "start": 0.0, "duration": 1.04, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_4", "emoji": "🧨", "at": [0.55, 0.60], "scale": 0.66, "rotation": -0.68, "zIndex": 3, "start": 0.0, "duration": 1.22, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_5", "emoji": "🧨", "at": [0.45, 0.56], "scale": 0.68, "rotation": 0.66, "zIndex": 3, "start": 0.0, "duration": 1.38, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_6", "emoji": "🧨", "at": [0.55, 0.52], "scale": 0.68, "rotation": -0.66, "zIndex": 3, "start": 0.0, "duration": 1.52, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_7", "emoji": "🧨", "at": [0.45, 0.48], "scale": 0.70, "rotation": 0.64, "zIndex": 4, "start": 0.0, "duration": 1.65, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_8", "emoji": "🧨", "at": [0.55, 0.44], "scale": 0.70, "rotation": -0.64, "zIndex": 4, "start": 0.0, "duration": 1.76, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_9", "emoji": "🧨", "at": [0.45, 0.40], "scale": 0.72, "rotation": 0.60, "zIndex": 4, "start": 0.0, "duration": 1.86, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_10", "emoji": "🧨", "at": [0.55, 0.36], "scale": 0.74, "rotation": -0.60, "zIndex": 5, "start": 0.0, "duration": 1.95, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_11", "emoji": "🧨", "at": [0.46, 0.32], "scale": 0.78, "rotation": 0.48, "zIndex": 5, "start": 0.0, "duration": 2.04, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.03 } },
+    { "id": "cracker_12", "emoji": "🧨", "at": [0.50, 0.28], "scale": 0.88, "rotation": 0.08, "zIndex": 6, "start": 0.0, "duration": 2.12, "enter": { "style": "pop", "duration": 0.1 }, "exit": { "style": "pop", "duration": 0.04 } }
   ],
   "templates": {
-    "cracker_pop": {
+    "pop_core": {
+      "fx": [
+        {
+          "fx": "fx.impact.explosion",
+          "at": [0.5, 0.5],
+          "start": 0.0,
+          "duration": 0.60,
+          "intensity": 0.82,
+          "scale": 0.85,
+          "colors": ["#fff7cc", "#ffd166", "#ff5a26", "#e6192e"],
+          "params": { "flameCount": 3, "sparkCount": 8, "paperCount": 5, "smokeCount": 1, "shockwave": true }
+        }
+      ],
+      "audio": [
+        { "t": 0.0, "sound": "pop", "gain": 0.80, "pitch": [0.92, 1.08] }
+      ],
+      "haptics": [
+        { "t": 0.0, "kind": "impact", "style": "rigid", "intensity": 0.75 }
+      ]
+    },
+    "pop_flash": {
       "fx": [
         {
           "fx": "fx.impact.explosion",
           "at": [0.5, 0.5],
           "start": 0.0,
           "duration": 0.65,
-          "intensity": 0.85,
-          "scale": 0.9,
+          "intensity": 0.88,
+          "scale": 0.95,
           "colors": ["#fff7cc", "#ffd166", "#ff5a26", "#e6192e"],
-          "params": { "flameCount": 5, "sparkCount": 12, "paperCount": 7, "smokeCount": 2, "shockwave": true }
+          "params": { "flameCount": 4, "sparkCount": 10, "paperCount": 6, "smokeCount": 1, "shockwave": true }
         },
         {
           "fx": "fx.light.glow",
           "at": [0.5, 0.5],
           "start": 0.0,
-          "duration": 0.42,
-          "intensity": 0.75,
+          "duration": 0.45,
+          "intensity": 0.72,
           "scale": 1.05,
           "colors": ["#ffd166", "#ff6b35"]
         }
       ],
       "washes": {
-        "flashes": [{ "t": 0.0, "color": "#fff4cc", "strength": 0.24, "life": 0.08 }],
-        "shakes": [{ "t": 0.0, "amplitude": 5.5, "life": 0.13 }]
+        "flashes": [{ "t": 0.0, "color": "#fff4cc", "strength": 0.16, "life": 0.08 }],
+        "shakes": [{ "t": 0.0, "amplitude": 5.2, "life": 0.12 }]
       },
       "audio": [
-        { "t": 0.0, "sound": "pop", "gain": 0.82, "pitch": [0.92, 1.08] },
+        { "t": 0.0, "sound": "pop", "gain": 0.86, "pitch": [0.92, 1.08] },
         { "t": 0.02, "sound": "crackle", "gain": 0.52, "pitch": [0.95, 1.12] }
+      ],
+      "haptics": [
+        { "t": 0.0, "kind": "impact", "style": "rigid", "intensity": 0.82 }
+      ]
+    },
+    "pop_flash_only": {
+      "fx": [
+        {
+          "fx": "fx.impact.explosion",
+          "at": [0.5, 0.5],
+          "start": 0.0,
+          "duration": 0.62,
+          "intensity": 0.86,
+          "scale": 0.92,
+          "colors": ["#fff7cc", "#ffd166", "#ff5a26", "#e6192e"],
+          "params": { "flameCount": 3, "sparkCount": 9, "paperCount": 5, "smokeCount": 1, "shockwave": true }
+        }
+      ],
+      "washes": {
+        "flashes": [{ "t": 0.0, "color": "#fff4cc", "strength": 0.15, "life": 0.08 }]
+      },
+      "audio": [
+        { "t": 0.0, "sound": "pop", "gain": 0.82, "pitch": [0.92, 1.08] }
       ],
       "haptics": [
         { "t": 0.0, "kind": "impact", "style": "rigid", "intensity": 0.78 }
@@ -139,13 +187,18 @@
     }
   },
   "instances": [
-    { "template": "cracker_pop", "start": 0.62, "at": [0.45, 0.72], "scale": 0.85, "intensity": 0.82 },
-    { "template": "cracker_pop", "start": 0.84, "at": [0.55, 0.65], "scale": 0.88, "intensity": 0.85 },
-    { "template": "cracker_pop", "start": 1.04, "at": [0.45, 0.58], "scale": 0.92, "intensity": 0.88 },
-    { "template": "cracker_pop", "start": 1.22, "at": [0.55, 0.51], "scale": 0.95, "intensity": 0.90 },
-    { "template": "cracker_pop", "start": 1.40, "at": [0.45, 0.44], "scale": 1.00, "intensity": 0.94 },
-    { "template": "cracker_pop", "start": 1.54, "at": [0.55, 0.37], "scale": 1.08, "intensity": 0.98 },
-    { "template": "cracker_pop", "start": 1.64, "at": [0.50, 0.30], "scale": 1.32, "intensity": 1.00 }
+    { "template": "pop_flash", "start": 0.62, "at": [0.45, 0.72], "scale": 0.84, "intensity": 0.84 },
+    { "template": "pop_core", "start": 0.84, "at": [0.55, 0.68], "scale": 0.85, "intensity": 0.82 },
+    { "template": "pop_flash", "start": 1.04, "at": [0.45, 0.64], "scale": 0.88, "intensity": 0.86 },
+    { "template": "pop_core", "start": 1.22, "at": [0.55, 0.60], "scale": 0.88, "intensity": 0.84 },
+    { "template": "pop_flash", "start": 1.38, "at": [0.45, 0.56], "scale": 0.92, "intensity": 0.88 },
+    { "template": "pop_core", "start": 1.52, "at": [0.55, 0.52], "scale": 0.92, "intensity": 0.86 },
+    { "template": "pop_flash_only", "start": 1.65, "at": [0.45, 0.48], "scale": 0.94, "intensity": 0.88 },
+    { "template": "pop_core", "start": 1.76, "at": [0.55, 0.44], "scale": 0.95, "intensity": 0.90 },
+    { "template": "pop_flash", "start": 1.86, "at": [0.45, 0.40], "scale": 0.98, "intensity": 0.92 },
+    { "template": "pop_core", "start": 1.95, "at": [0.55, 0.36], "scale": 1.00, "intensity": 0.94 },
+    { "template": "pop_core", "start": 2.04, "at": [0.46, 0.32], "scale": 1.06, "intensity": 0.96 },
+    { "template": "pop_flash", "start": 2.12, "at": [0.50, 0.28], "scale": 1.28, "intensity": 1.00 }
   ],
   "visual": {
     "forceFields": [
@@ -164,13 +217,13 @@
           "curve": [
             [0.0, 0.35],
             [0.62, 1.4, "easeOut"],
-            [1.64, 2.6, "easeOut"],
-            [2.45, 0.0, "easeOut"]
+            [2.12, 2.5, "easeOut"],
+            [3.2, 0.0, "easeOut"]
           ]
         },
         "radius": 320,
         "start": 0.0,
-        "end": 2.6,
+        "end": 3.4,
         "falloff": 1.5,
         "rim": 0.85
       }
@@ -192,7 +245,7 @@
         "subEmitters": [
           {
             "trigger": "pathHead",
-            "count": 18,
+            "count": 16,
             "shape": "spark",
             "layer": "light",
             "colors": ["#ffffff", "#fff2a6", "#ff8822"],
@@ -209,13 +262,13 @@
       {
         "shape": "smoke",
         "layer": "back",
-        "count": 14,
+        "count": 16,
         "fixedCount": true,
         "colors": ["#706a66", "#4f4a48"],
         "material": "billow",
-        "emitter": { "type": "area", "x": [0.38, 0.62], "y": [0.30, 0.72] },
+        "emitter": { "type": "area", "x": [0.38, 0.62], "y": [0.28, 0.72] },
         "velocity": { "x": [-18, 18], "y": [-55, -20] },
-        "timing": { "delay": [0.70, 1.80], "life": [1.2, 2.0] },
+        "timing": { "delay": [0.75, 2.35], "life": [1.3, 1.75] },
         "size": [48, 86],
         "forceField": "gunpowderDrift"
       }
@@ -224,12 +277,12 @@
       {
         "kind": "shockwave",
         "target": "effect",
-        "at": [0.5, 0.30],
-        "radius": { "curve": [[1.64, 0], [2.15, 220, "easeOut"]] },
+        "at": [0.5, 0.28],
+        "radius": { "curve": [[2.12, 0], [2.65, 220, "easeOut"]] },
         "strength": 16,
         "width": 26,
-        "start": 1.64,
-        "end": 2.20
+        "start": 2.12,
+        "end": 2.70
       },
       {
         "kind": "bloom",
@@ -237,7 +290,7 @@
         "radius": 20,
         "strength": 0.95,
         "start": 0.0,
-        "end": 2.80
+        "end": 3.40
       }
     ],
     "text": {
@@ -264,7 +317,8 @@
       {
         "role": "impact",
         "events": [
-          { "t": 1.64, "sound": "bang", "gain": 0.96, "pitch": [0.92, 1.0] }
+          { "t": 2.12, "sound": "bang", "gain": 0.96, "pitch": [0.92, 1.0] },
+          { "t": 2.16, "sound": "bang", "gain": 0.78, "pitch": [1.02, 1.08] }
         ]
       }
     ]
@@ -275,7 +329,9 @@
         "events": [
           { "t": 0.06, "kind": "impact", "style": "light", "intensity": 0.35 },
           { "t": 0.34, "kind": "pattern", "intensity": 0.42, "duration": 0.24, "every": 0.08, "count": 3 },
-          { "t": 1.64, "kind": "impact", "style": "heavy", "intensity": 1.0 }
+          { "t": 2.12, "kind": "impact", "style": "heavy", "intensity": 1.0 },
+          { "t": 2.14, "kind": "impact", "style": "rigid", "intensity": 0.85 },
+          { "t": 2.16, "kind": "impact", "style": "light", "intensity": 0.65 }
         ]
       }
     ]
