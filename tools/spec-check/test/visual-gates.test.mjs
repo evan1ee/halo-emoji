@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { evaluateEffect, evaluateFrameMetrics, evaluateHaloEmojiEffect, evaluateHaloEmojiFrameMetrics } from '../src/visual-gates.mjs';
+import { evaluateEffect, evaluateFrameMetrics, evaluateHaloEmojiEffect, evaluateHaloEmojiFrameMetrics, staleEvidence } from '../src/visual-gates.mjs';
 
 const frame = (t, energy, lit, glyph = 0) => ({ t, energy, lit, glyph, boxW: 0, boxH: 0, flat: 0, motion: 0 });
 const show = (fn) => ({ duration: 4, frames: Array.from({ length: 41 }, (_, i) => fn(i / 10)) });
@@ -53,4 +53,15 @@ test('the committed Halo Emoji evidence covers the 30-recipe library and fails n
   const results = evaluateHaloEmojiFrameMetrics(file, recipe);
   assert.equal(results.length, 30);
   assert.ok(results.every((r) => !r.failed.some((g) => g.startsWith('Q4'))), 'no clip-art, unreadable or clipped emoji');
+});
+
+test('the committed evidence was rendered from the recipes as they are, by the backend that plays them', () => {
+  const file = JSON.parse(readFileSync(new URL('../../../docs/quality/evidence/halo_emoji_v1_frame_metrics.json', import.meta.url)));
+  const recipe = (id) => JSON.parse(readFileSync(new URL(`../../../recipes/library/${id}.v5.json`, import.meta.url)));
+  assert.deepEqual(staleEvidence(file, recipe), []);
+  const edited = (id) => (id === 'rose_gift' ? { ...recipe(id), revision: 999 } : recipe(id));
+  assert.deepEqual(staleEvidence(file, edited), ['rose_gift']);
+  for (const [id, themes] of Object.entries(file.effects)) {
+    for (const [theme, effect] of Object.entries(themes)) assert.equal(effect.renderer, 'compositor', `${id} ${theme}`);
+  }
 });

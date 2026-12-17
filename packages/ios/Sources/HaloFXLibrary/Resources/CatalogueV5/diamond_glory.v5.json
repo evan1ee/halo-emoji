@@ -25,7 +25,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -41,7 +41,12 @@
       "text.formation",
       "audio.sound.crystalChoir",
       "audio.sound.sparklePing",
-      "audio.sound.shimmer"
+      "audio.sound.shimmer",
+      "visual.lights",
+      "pass.bloom",
+      "shape.glow",
+      "material.lightShaft",
+      "timeline.curves"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -250,6 +255,93 @@
       ],
       "additive": true,
       "minBackdrop": 0.3
-    }
+    },
+    "lights": [
+      {
+        "id": "heroKeyLight",
+        "at": [
+          0.5,
+          0.48
+        ],
+        "color": "#b8eeff",
+        "intensity": {
+          "curve": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.55,
+              1.55,
+              "easeOut"
+            ],
+            [
+              2.2,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 320,
+        "start": 0,
+        "end": 2.3,
+        "falloff": 1.5,
+        "rim": 0.8
+      }
+    ],
+    "passes": [
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 18,
+        "strength": 0.85,
+        "start": 0,
+        "end": 2.4
+      }
+    ],
+    "layers": [
+      {
+        "shape": "glow",
+        "layer": "back",
+        "count": 3,
+        "fixedCount": true,
+        "colors": [
+          "#b8eeff",
+          "#ffffff"
+        ],
+        "material": "lightShaft",
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.35
+          ]
+        },
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ],
+          "angle": [
+            0,
+            0
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.1,
+            0.35
+          ],
+          "life": [
+            1.4,
+            1.8
+          ]
+        },
+        "size": [
+          120,
+          160
+        ]
+      }
+    ]
   }
 }

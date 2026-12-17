@@ -57,6 +57,8 @@ struct HaloFXRenderCLI {
         var step: Double = 0.1
         var keyframes: Int = 6
         var times: [Double]?
+        /// `--renderer canvas` draws the Canvas fallback; nil draws with the player's own choice.
+        var backend: EffectBackend?
     }
 
     private static func parseOptions(_ args: [String], requireOut: Bool) -> Options? {
@@ -103,6 +105,12 @@ struct HaloFXRenderCLI {
                     let parsed = raw.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
                     if !parsed.isEmpty { opts.times = parsed }
                 }
+            case "--renderer":
+                guard let raw = nextValue(), raw == "player" || raw == "canvas" else {
+                    emitError("--renderer takes 'player' or 'canvas'.")
+                    return nil
+                }
+                opts.backend = raw == "canvas" ? .canvas : nil
             default:
                 emitError("Unknown option '\(flag)'.")
                 return nil
@@ -249,6 +257,8 @@ struct HaloFXRenderCLI {
             }
 
             let size = CGSize(width: opts.width, height: opts.height)
+            // The player's own backend, so previews and recorded evidence show what plays.
+            let backend = opts.backend ?? EffectFrameImage.playerBackend(script)
             var frameMetrics: [[String: Any]] = []
             var previousLumas: [Double]?
             var peakTime = 0.0
@@ -257,7 +267,7 @@ struct HaloFXRenderCLI {
             // Sample full duration at `opts.step` for Q1/Q2/Q4a/Q4b frame metrics.
             var t = 0.0
             while t <= script.duration + 1e-9 {
-                guard let image = renderCGImage(script, at: t, size: size, scale: 1.0, lightMode: opts.lightMode),
+                guard let image = renderCGImage(script, at: t, size: size, scale: 1.0, lightMode: opts.lightMode, backend: backend),
                       let px = downsampleRGBA(image, width: metricWidth, height: metricHeight) else {
                     emitError("Failed to rasterize frame at t=\(t)")
                     exit(1)
@@ -289,7 +299,7 @@ struct HaloFXRenderCLI {
             let keyTimes = selectKeyframeTimes(duration: script.duration, count: opts.keyframes, explicit: opts.times, peakTime: peakTime)
             var exportedKeyframes: [[String: Any]] = []
             for (idx, kt) in keyTimes.enumerated() {
-                guard let image = renderCGImage(script, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode) else {
+                guard let image = renderCGImage(script, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode, backend: backend) else {
                     emitError("Failed to render keyframe \(idx) at t=\(kt)")
                     exit(1)
                 }
@@ -314,6 +324,7 @@ struct HaloFXRenderCLI {
                 "theme": opts.lightMode ? "light" : "dark",
                 "size": ["width": opts.width, "height": opts.height],
                 "scale": opts.scale,
+                "renderer": backend.rawValue,
                 "budget": budgetJSON(script, size: size),
                 "metrics": [
                     "duration": round4(script.duration),
@@ -338,26 +349,9 @@ struct HaloFXRenderCLI {
     // MARK: - Real Engine Rendering
 
     #if canImport(SwiftUI) && canImport(CoreGraphics) && canImport(ImageIO) && canImport(UniformTypeIdentifiers)
-    private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool) -> CGImage? {
-        let canvas = Canvas { context, canvasSize in
-            EffectRenderer.draw(script, at: time, in: &context, size: canvasSize, lightMode: lightMode)
-        }
-        let layered: AnyView
-        if !script.passes.isEmpty && EffectShaders.isAvailable {
-            layered = AnyView(
-                EffectPassLayer(passes: script.passes, time: time, size: size) {
-                    canvas
-                }
-            )
-        } else {
-            layered = AnyView(canvas)
-        }
-        let view = layered
-            .frame(width: size.width, height: size.height)
-            .background(lightMode ? Color.white : Color.black)
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = scale
-        return renderer.cgImage
+    private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
+                                      backend: EffectBackend) -> CGImage? {
+        EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend)
     }
 
     private static func downsampleRGBA(_ image: CGImage, width: Int, height: Int) -> [UInt8]? {
@@ -448,21 +442,19 @@ struct HaloFXRenderCLI {
         guard !script.characters.isEmpty else { return (0, false) }
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
         let baseSide = emojiBaseDesignSize * stageScale
+        let camera = EffectCameraPose(script.camera, at: time, size: size)
         var maxHeight = 0.0
         var clipped = false
         for track in script.characters {
             guard let pose = track.pose(at: time), pose.opacity > 0.05 else { continue }
             let w = baseSide * abs(pose.scaleX)
             let h = baseSide * abs(pose.scaleY)
-            maxHeight = max(maxHeight, h)
-            let cx = pose.x * size.width
-            let cy = pose.y * size.height
-            let minX = cx - w * pose.anchorX
-            let maxX = minX + w
-            let minY = cy - h * pose.anchorY
-            let maxY = minY + h
-            if minX < -1 || maxX > size.width + 1 || minY < -1 || maxY > size.height + 1 {
-                clipped = true
+            maxHeight = max(maxHeight, h * camera.zoom)
+            let minX = pose.x * size.width - w * pose.anchorX, minY = pose.y * size.height - h * pose.anchorY
+            // The frame the reader sees is the camera's, so the corners are measured after it.
+            for corner in [(minX, minY), (minX + w, minY), (minX, minY + h), (minX + w, minY + h)] {
+                let seen = camera.project(CGPoint(x: corner.0, y: corner.1), size: size)
+                if seen.x < -1 || seen.x > size.width + 1 || seen.y < -1 || seen.y > size.height + 1 { clipped = true }
             }
         }
         return (maxHeight, clipped)

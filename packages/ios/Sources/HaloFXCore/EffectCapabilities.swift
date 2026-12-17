@@ -129,6 +129,12 @@ package enum EffectCapabilities {
         ("action.kiss", "Lean-in affection gesture toward a target character."),
         ("action.give", "Presents or slides an item/character forward toward a recipient."),
         ("action.receive", "Welcoming catch/react motion receiving a presented gift."),
+        ("fx.shatter", "Fragments a native emoji character into a deterministic square grid of UV-clipped pieces carried by ballistic velocity and gravity."),
+        ("fx.dissolve", "Progressive fade of a character while glowing ember particles lift off it from bottom to top."),
+        ("fx.ignite", "Progressive elemental ignition on a character with volumetric fire, sparks, and dynamic warm point light."),
+        ("fx.freeze", "Progressive crystalline freeze-over on a character with frost crystals, cold mist, and cyan point light."),
+        ("force.impulse", "Radial blast or implosion impulse pushing or pulling characters from an epicenter with persistent end state."),
+        ("move.launch", "Accelerating ballistic/thrust launch with squash-stretch and velocity-aligned rotation."),
     ]
     /// Orders for vocabularies the runtime keeps in dictionaries (the export test checks they cover the runtime exactly).
     package static let gestureOrder = ["tap", "longPress", "drag"]
@@ -195,6 +201,16 @@ package enum EffectCapabilities {
         "material.foil": "Flip shading with specular glint.",
         "material.dust": "Lit only inside the recipe's light cones (`beam.lit`).",
         "material.defocus": "Near-lens blurred snowflake.",
+        "material.volumetricFire": "Stateless GPU domain-warped volumetric fire/fireball shader with black-body HDR ramp.",
+        "material.plasmaRing": "Stateless GPU swirling accretion/plasma ring shader with Doppler color shift and HDR core.",
+        "material.causticWater": "Stateless GPU caustic/refractive water shader with specular sheen.",
+        "material.iceCrystal": "Stateless GPU crystalline ice/frost refraction shader with specular facets.",
+        "material.lightShaft": "Stateless GPU volumetric light shaft/god-ray shader with animated fBm occlusion.",
+        "visual.lights": "Declarative 2D dynamic point lights (max 8) that light particles and emoji.",
+        "visual.forceFields": "Shared scene-level force fields with time-varying strength curves and anchor-following vortices/attractors.",
+        "visual.subEmitters": "Compile-time deterministic sub-emitters (`onDeath`, `onBounce`, `onInterval`, `pathHead`) baked with derived seeds.",
+        "stage.camera": "Deterministic 2D camera rig (`zoom`, `panX`, `panY`, `roll`, `chromaticAberration`) applied to the whole picture.",
+        "recipe.templates": "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact (<32 KB).",
         "motion.ballistic": "Gravity plus exponential air drag, closed form.",
         "motion.wave": "Sideways sine along the path; optional `glide` falling plate.",
         "motion.orbit": "Orbit a point with radial drift; inward spirals tighten analytically.",
@@ -247,6 +263,7 @@ package enum EffectCapabilities {
         "tier.high": "Tier 2: two passes, host hook, budget x1.0.",
         "tier.experimental": "Tier 3: three passes, budget x1.4.",
         "render.metal.softfill": "Instanced SDF Metal rasteriser for soft fills; off by default until device timing passes (`HaloFXConfiguration.renderer = .metal`).",
+        "render.metal.compositor": "Unified HDR (`rgba16Float`) offscreen Metal compositor with emoji textures, blend modes, ping-pong distortion/color passes, separable Kawase bloom, and filmic tone mapping.",
         "render.webgpu": "WebGPU backend.",
         "simulation.gpu-live": "Live GPU simulation (fluids, physics) - not in any runtime.",
         "render.3d": "3D scenes - not in any runtime.",
@@ -359,6 +376,12 @@ package enum EffectCapabilities {
             add("interaction.\(name)", "interaction-action", text, "recipe", [core + "InteractionLibrary.swift"])
         }
         add("render.metal.softfill", "renderer", summary("render.metal.softfill"), "engine", [visual + "EffectMetalRenderer.swift"])
+        add("render.metal.compositor", "renderer", summary("render.metal.compositor"), "engine", [visual + "EffectMetalCompositor.swift"])
+        add("visual.lights", "cinematic", summary("visual.lights"), "recipe", [core + "EffectRecipeV5.swift", visual + "EffectMetalCompositor.swift"])
+        add("visual.forceFields", "cinematic", summary("visual.forceFields"), "recipe", [core + "EffectRecipeV5.swift", core + "Modules/FlowFieldModule.swift"])
+        add("visual.subEmitters", "cinematic", summary("visual.subEmitters"), "recipe", [core + "EffectRecipeV5.swift"])
+        add("stage.camera", "cinematic", summary("stage.camera"), "recipe", [core + "EffectScript.swift", visual + "EffectMetalCompositor.swift"])
+        add("recipe.templates", "cinematic", summary("recipe.templates"), "recipe", [core + "EffectRecipeV5+Templates.swift"])
         add("render.webgpu", "renderer", summary("render.webgpu"), "unsupported", [])
         add("simulation.gpu-live", "simulation", summary("simulation.gpu-live"), "planned", [])
         add("render.3d", "renderer", summary("render.3d"), "planned", [])

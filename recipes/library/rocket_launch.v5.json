@@ -26,7 +26,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -49,7 +49,15 @@
       "audio.sound.roar",
       "audio.sound.launch",
       "audio.sound.crackle",
-      "audio.sound.sparklePing"
+      "audio.sound.sparklePing",
+      "audio.space.outdoor",
+      "timeline.curves",
+      "visual.lights",
+      "stage.camera",
+      "shape.flame",
+      "material.volumetricFire",
+      "pass.shimmer",
+      "pass.bloom"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -377,7 +385,107 @@
       ],
       "additive": true,
       "minBackdrop": 0.32
-    }
+    },
+    "lights": [
+      {
+        "id": "thrusterLight",
+        "at": [
+          0.5,
+          0.68
+        ],
+        "color": "#ff9933",
+        "intensity": {
+          "curve": [
+            [
+              0.1,
+              0.5
+            ],
+            [
+              0.75,
+              2.4,
+              "easeOut"
+            ],
+            [
+              2.1,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 320,
+        "start": 0.1,
+        "end": 2.2,
+        "falloff": 1.5,
+        "rim": 0.85
+      }
+    ],
+    "layers": [
+      {
+        "shape": "flame",
+        "layer": "light",
+        "count": 6,
+        "fixedCount": true,
+        "colors": [
+          "#ffdd66",
+          "#ff5511"
+        ],
+        "material": "volumetricFire",
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.72
+          ]
+        },
+        "velocity": {
+          "speed": [
+            35,
+            95
+          ],
+          "angle": [
+            1.2,
+            1.9
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.2,
+            0.9
+          ],
+          "life": [
+            0.45,
+            0.8
+          ]
+        },
+        "size": [
+          46,
+          78
+        ]
+      }
+    ],
+    "passes": [
+      {
+        "kind": "shimmer",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.72
+        ],
+        "radius": 180,
+        "strength": 6,
+        "width": 22,
+        "start": 0.25,
+        "end": 1.8
+      },
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 20,
+        "strength": 0.95,
+        "start": 0.15,
+        "end": 2.2
+      }
+    ]
   },
   "audio": {
     "tracks": [
@@ -468,5 +576,28 @@
         ]
       }
     ]
+  },
+  "stage": {
+    "space": "outdoor",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [
+            0,
+            1
+          ],
+          [
+            0.7,
+            1.09,
+            "easeInOut"
+          ],
+          [
+            2.1,
+            1,
+            "easeOut"
+          ]
+        ]
+      }
+    }
   }
 }

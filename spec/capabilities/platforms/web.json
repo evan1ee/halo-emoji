@@ -1385,6 +1385,69 @@
    "status": "planned",
    "evidence": [],
    "notes": "Scheduled for M3 Web runtime."
+  },
+  "render.metal.compositor": {
+   "status": "unsupported"
+  },
+  "material.volumetricFire": {
+   "status": "planned"
+  },
+  "material.plasmaRing": {
+   "status": "planned"
+  },
+  "material.causticWater": {
+   "status": "planned"
+  },
+  "material.iceCrystal": {
+   "status": "planned"
+  },
+  "material.lightShaft": {
+   "status": "planned"
+  },
+  "visual.lights": {
+   "status": "planned"
+  },
+  "visual.forceFields": {
+   "status": "planned"
+  },
+  "visual.subEmitters": {
+   "status": "planned"
+  },
+  "interaction.fx.shatter": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.fx.dissolve": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.fx.ignite": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.fx.freeze": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.force.impulse": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "interaction.move.launch": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "stage.camera": {
+   "status": "planned"
+  },
+  "recipe.templates": {
+   "status": "planned"
   }
  }
 }

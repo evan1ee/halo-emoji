@@ -25,7 +25,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -38,7 +38,10 @@
       "text.formation",
       "audio.sound.gong",
       "audio.sound.flutter",
-      "audio.sound.clink"
+      "audio.sound.clink",
+      "visual.lights",
+      "pass.bloom",
+      "timeline.curves"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -299,6 +302,49 @@
       ],
       "additive": true,
       "minBackdrop": 0.3
-    }
+    },
+    "lights": [
+      {
+        "id": "heroKeyLight",
+        "at": [
+          0.5,
+          0.48
+        ],
+        "color": "#ffaa33",
+        "intensity": {
+          "curve": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.55,
+              1.55,
+              "easeOut"
+            ],
+            [
+              2.2,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 320,
+        "start": 0,
+        "end": 2.3,
+        "falloff": 1.5,
+        "rim": 0.8
+      }
+    ],
+    "passes": [
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 18,
+        "strength": 0.85,
+        "start": 0,
+        "end": 2.4
+      }
+    ]
   }
 }

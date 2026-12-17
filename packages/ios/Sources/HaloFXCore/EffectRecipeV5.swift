@@ -104,6 +104,8 @@ package struct EffectRecipeV5: Sendable {
         package var scale: Double?
         package var direction: Double?
         package var colors: [EffectColor]
+        package var layer: FXLayerOverride?
+        package var params: [String: FXParamValue]
 
         package init(
             id: String? = nil,
@@ -115,10 +117,12 @@ package struct EffectRecipeV5: Sendable {
             intensity: Double? = nil,
             scale: Double? = nil,
             direction: Double? = nil,
-            colors: [EffectColor] = []
+            colors: [EffectColor] = [],
+            layer: FXLayerOverride? = nil,
+            params: [String: FXParamValue] = [:]
         ) {
             self.init(id: id, fx: fx, at: at, target: target, start: .seconds(start), duration: duration,
-                      intensity: intensity, scale: scale, direction: direction, colors: colors)
+                      intensity: intensity, scale: scale, direction: direction, colors: colors, layer: layer, params: params)
         }
 
         package init(
@@ -131,7 +135,9 @@ package struct EffectRecipeV5: Sendable {
             intensity: Double? = nil,
             scale: Double? = nil,
             direction: Double? = nil,
-            colors: [EffectColor] = []
+            colors: [EffectColor] = [],
+            layer: FXLayerOverride? = nil,
+            params: [String: FXParamValue] = [:]
         ) {
             self.id = id
             self.fx = fx
@@ -143,6 +149,8 @@ package struct EffectRecipeV5: Sendable {
             self.scale = scale
             self.direction = direction
             self.colors = colors
+            self.layer = layer
+            self.params = params
         }
     }
 
@@ -309,16 +317,37 @@ package struct EffectRecipeV5: Sendable {
     }
 
     package struct WashSpec: Sendable, Equatable {
-        package var t: Double
+        package var t: RecipeTimeRef
         package var color: EffectColor
         package var strength: Double
         package var life: Double
+
+        package init(t: RecipeTimeRef, color: EffectColor, strength: Double, life: Double) {
+            self.t = t
+            self.color = color
+            self.strength = strength
+            self.life = life
+        }
+
+        package init(t: Double, color: EffectColor, strength: Double, life: Double) {
+            self.init(t: .seconds(t), color: color, strength: strength, life: life)
+        }
     }
 
     package struct ShakeSpec: Sendable, Equatable {
-        package var t: Double
+        package var t: RecipeTimeRef
         package var amplitude: Double
         package var life: Double
+
+        package init(t: RecipeTimeRef, amplitude: Double, life: Double) {
+            self.t = t
+            self.amplitude = amplitude
+            self.life = life
+        }
+
+        package init(t: Double, amplitude: Double, life: Double) {
+            self.init(t: .seconds(t), amplitude: amplitude, life: life)
+        }
     }
 
     package struct WashesSpec: Sendable, Equatable {
@@ -328,47 +357,94 @@ package struct EffectRecipeV5: Sendable {
     }
 
     package var id: String
+    package var stageSpace: String?
+    package var stageBackdrop: EffectRecipe.Backdrop?
+    package var stageCamera: CameraSpec?
+    package var timeline: EffectTimelineSpec?
     package var characters: [CharacterSpec]
     package var expressions: [ExpressionSpec]
     package var actions: [ActionSpec]
     package var fx: [FXSpec]
     package var visualLayers: [EffectRecipe.Layer]
+    package var visualLayerDepths: [EffectRecipe.Span?]?
+    package var visualLayerEventStarts: [RecipeTimeRef?]
+    package var visualLayerExtras: [LayerExtrasSpec]
+    package var visualFields: [FlowFieldModule.Block]
+    package var visualForceFields: [SceneForceFieldSpec]
+    package var visualShapes: [ShapeGrowthModule.Block]
+    package var visualEnvironment: [EnvironmentModule.Block]
+    package var visualPasses: [EffectPassSpec]
+    package var visualLights: [PointLightSpec]
     package var visualWashes: WashesSpec?
     package var visualText: TextSpec?
     package var audioCues: [AudioCueSpec]
     package var hapticCues: [HapticCueSpec]
+    package var variation: EffectRecipe.VariationSpec?
+    package var interaction: [EffectRecipe.InteractionSpec]
     /// `quality.poster`: the Reduce Motion still's time.
     package var poster: RecipeTimeRef?
+    /// What parsing could not turn into part of the show (S21 and unreadable blocks); reported by `problems`.
+    package var parseProblems: [String] = []
 
     package init(
         id: String,
+        stageSpace: String? = nil,
+        stageBackdrop: EffectRecipe.Backdrop? = nil,
+        stageCamera: CameraSpec? = nil,
+        timeline: EffectTimelineSpec? = nil,
         characters: [CharacterSpec],
         expressions: [ExpressionSpec] = [],
         actions: [ActionSpec] = [],
         fx: [FXSpec] = [],
         visualLayers: [EffectRecipe.Layer] = [],
+        visualLayerDepths: [EffectRecipe.Span?]? = nil,
+        visualLayerEventStarts: [RecipeTimeRef?] = [],
+        visualLayerExtras: [LayerExtrasSpec] = [],
+        visualFields: [FlowFieldModule.Block] = [],
+        visualForceFields: [SceneForceFieldSpec] = [],
+        visualShapes: [ShapeGrowthModule.Block] = [],
+        visualEnvironment: [EnvironmentModule.Block] = [],
+        visualPasses: [EffectPassSpec] = [],
+        visualLights: [PointLightSpec] = [],
         visualWashes: WashesSpec? = nil,
         visualText: TextSpec? = nil,
         audioCues: [AudioCueSpec] = [],
         hapticCues: [HapticCueSpec] = [],
+        variation: EffectRecipe.VariationSpec? = nil,
+        interaction: [EffectRecipe.InteractionSpec] = [],
         poster: RecipeTimeRef? = nil
     ) {
-        self.poster = poster
         self.id = id
+        self.stageSpace = stageSpace
+        self.stageBackdrop = stageBackdrop
+        self.stageCamera = stageCamera
+        self.timeline = timeline
         self.characters = characters
         self.expressions = expressions
         self.actions = actions
         self.fx = fx
         self.visualLayers = visualLayers
+        self.visualLayerDepths = visualLayerDepths
+        self.visualLayerEventStarts = visualLayerEventStarts
+        self.visualLayerExtras = visualLayerExtras
+        self.visualFields = visualFields
+        self.visualForceFields = visualForceFields
+        self.visualShapes = visualShapes
+        self.visualEnvironment = visualEnvironment
+        self.visualPasses = visualPasses
+        self.visualLights = visualLights
         self.visualWashes = visualWashes
         self.visualText = visualText
         self.audioCues = audioCues
         self.hapticCues = hapticCues
+        self.variation = variation
+        self.interaction = interaction
+        self.poster = poster
     }
 
     /// Validates S18 (emoji identity), S19 (library capability & character refs), and S20 (known events).
     package var problems: [String] {
-        var out: [String] = []
+        var out = parseProblems
         var seen = Set<String>()
         for (i, ch) in characters.enumerated() {
             if !seen.insert(ch.id).inserted {
@@ -395,6 +471,30 @@ package struct EffectRecipeV5: Sendable {
             }
             if let emit = act.emits { knownEvents.insert(emit) }
         }
+        let line = timeline?.timeline ?? EffectTimeline()
+        if let timeline {
+            let actIDs = Set((timeline.acts ?? []).map(\.id))
+            for beat in timeline.beats ?? [] where actIDs.contains(beat.id) {
+                out.append("/timeline/beats/\(beat.id): beat and act share the label `\(beat.id)` (S4)")
+            }
+            if !line.remap.isEmpty, (!audioCues.isEmpty || !hapticCues.isEmpty) {
+                out.append("/timeline/remap: audio and haptics cannot be combined with a time remap (S10)")
+            }
+        }
+        if let space = stageSpace, EffectRecipe.spaces[space] == nil {
+            out.append("/stage/space: unknown acoustic space `\(space)`")
+        }
+        func checkTimeRef(_ ref: RecipeTimeRef, at path: String) {
+            switch ref {
+            case .seconds: break
+            case let .event(eid, _):
+                if !knownEvents.contains(eid) { out.append("\(path): unknown event `\(eid)` (S20)") }
+            case let .beat(bid, _):
+                if line.beats[bid] == nil && line.act(bid) == nil { out.append("\(path): unknown beat `\(bid)` (S3)") }
+            case let .act(aid, _):
+                if line.act(aid) == nil { out.append("\(path): unknown act `\(aid)` (S3)") }
+            }
+        }
         for (i, act) in actions.enumerated() {
             if InteractionActionKind(rawValue: act.kind) == nil {
                 out.append("/actions/\(i)/kind: unknown interaction action `\(act.kind)` (S19)")
@@ -402,9 +502,7 @@ package struct EffectRecipeV5: Sendable {
             for cid in [act.actor, act.target, act.from].compactMap({ $0 }) + act.actors where !seen.contains(cid) {
                 out.append("/actions/\(i): unknown character `\(cid)` (S19)")
             }
-            if case let .event(eid, _) = act.start, !knownEvents.contains(eid) {
-                out.append("/actions/\(i)/start: unknown event `\(eid)` (S20)")
-            }
+            checkTimeRef(act.start, at: "/actions/\(i)/start")
         }
         for (i, ex) in expressions.enumerated() {
             if !seen.contains(ex.character) {
@@ -413,9 +511,7 @@ package struct EffectRecipeV5: Sendable {
             if ExpressionKind(rawValue: ex.expression) == nil {
                 out.append("/expressions/\(i)/expression: unknown expression `\(ex.expression)` (S19)")
             }
-            if case let .event(eid, _) = ex.start, !knownEvents.contains(eid) {
-                out.append("/expressions/\(i)/start: unknown event `\(eid)` (S20)")
-            }
+            checkTimeRef(ex.start, at: "/expressions/\(i)/start")
             if let swap = ex.glyphSwap, !EmojiLibrary.isSingleNativeEmoji(swap) {
                 out.append("/expressions/\(i)/glyphSwap: `\(swap)` is not a single native emoji (S18)")
             }
@@ -439,16 +535,79 @@ package struct EffectRecipeV5: Sendable {
             if case let .event(eid, _, _) = item.target, !knownEvents.contains(eid) {
                 out.append("/fx/\(i)/target: unknown event `\(eid)` (S20)")
             }
-            if case let .event(eid, _) = item.start, !knownEvents.contains(eid) {
-                out.append("/fx/\(i)/start: unknown event `\(eid)` (S20)")
+            checkTimeRef(item.start, at: "/fx/\(i)/start")
+        }
+        if let washes = visualWashes {
+            for (i, w) in washes.vignettes.enumerated() { checkTimeRef(w.t, at: "/visual/washes/vignettes/\(i)/t") }
+            for (i, w) in washes.flashes.enumerated() { checkTimeRef(w.t, at: "/visual/washes/flashes/\(i)/t") }
+            for (i, s) in washes.shakes.enumerated() { checkTimeRef(s.t, at: "/visual/washes/shakes/\(i)/t") }
+        }
+        for (i, ref) in visualLayerEventStarts.enumerated() {
+            if let ref { checkTimeRef(ref, at: "/visual/layers/\(i)/timing/start") }
+        }
+        func checkAnchor(_ anchor: FXAnchor, at path: String) {
+            switch anchor {
+            case .point: break
+            case let .character(cid, _, _): if !seen.contains(cid) { out.append("\(path): unknown character `\(cid)` (S19)") }
+            case let .event(eid, _, _): if !knownEvents.contains(eid) { out.append("\(path): unknown event `\(eid)` (S20)") }
             }
         }
+        for (i, light) in visualLights.enumerated() {
+            checkAnchor(light.at, at: "/visual/lights/\(i)/at")
+            checkTimeRef(light.start, at: "/visual/lights/\(i)/start")
+            if let end = light.end { checkTimeRef(end, at: "/visual/lights/\(i)/end") }
+        }
+        var forceFields = Set<String>()
+        for (i, field) in visualForceFields.enumerated() {
+            if !forceFields.insert(field.id).inserted { out.append("/visual/forceFields/\(i)/id: duplicate force field `\(field.id)` (S3)") }
+            if let anchor = field.anchor { checkAnchor(anchor, at: "/visual/forceFields/\(i)/anchor") }
+        }
+        for (i, extras) in visualLayerExtras.enumerated() {
+            let path = "/visual/layers/\(i)"
+            if let id = extras.forceField, !forceFields.contains(id) { out.append("\(path)/forceField: unknown force field `\(id)` (S3)") }
+            for (si, sub) in extras.subEmitters.enumerated() {
+                let sp = "\(path)/subEmitters/\(si)"
+                if EffectRecipe.kinds[sub.shape] == nil { out.append("\(sp)/shape: unknown shape `\(sub.shape)` (S1)") }
+                else if EffectRecipe.drawable[sub.layer ?? visualLayers[i].layer]?.contains(sub.shape) != true {
+                    out.append("\(sp)/layer: `\(sub.shape)` is not drawn on this layer (S2)")
+                }
+                if let material = sub.material, EffectRecipe.materials[material] == nil {
+                    out.append("\(sp)/material: unknown material `\(material)` (S1)")
+                }
+                if sub.trigger == .onBounce, visualLayers[i].bounce == nil || extras.forceField != nil {
+                    out.append("\(sp)/trigger: `onBounce` needs a layer that bounces and is not carried by a force field (S5)")
+                }
+                if sub.trigger == .pathHead, visualLayers[i].kind != "stroke" {
+                    out.append("\(sp)/trigger: `pathHead` needs a `stroke` layer (S5)")
+                }
+            }
+        }
+        for (i, cue) in audioCues.enumerated() {
+            checkTimeRef(cue.t, at: "/audio/\(i)/t")
+            if let until = cue.loopUntil { checkTimeRef(until, at: "/audio/\(i)/loop/until") }
+        }
+        for (i, beat) in hapticCues.enumerated() { checkTimeRef(beat.t, at: "/haptics/\(i)/t") }
+        if let poster { checkTimeRef(poster, at: "/quality/poster") }
         return out
     }
 
-    /// Compiles characters, 60 Hz interactions, expressions, FX, audio and haptics into `stage.script`.
+    /// Compiles stage, timeline, characters, 60 Hz interactions, expressions, FX, v4 visual modules, audio and haptics into `stage.script`.
     @discardableResult
     package func compile(into stage: inout EffectStage) -> [String: InteractionEvent] {
+        // 0. Stage & timeline setup.
+        if let stageSpace, let space = EffectRecipe.spaces[stageSpace] {
+            stage.script.acousticSpace = space
+        }
+        if let backdrop = stageBackdrop {
+            stage.script.backdrop = backdrop.opacity
+            stage.script.backdropColor = backdrop.color.color
+            stage.script.backdropHoldEnd = backdrop.holdEnd
+        }
+        if let timeline {
+            stage.script.timeline = timeline.timeline
+        }
+        compileCamera(into: &stage, timeline: stage.script.timeline)
+
         // 1. Build base character tracks.
         var baseTracks: [CharacterTrack] = []
         for ch in characters {
@@ -503,9 +662,11 @@ package struct EffectRecipeV5: Sendable {
         }
 
         // 2. Run deterministic 60 Hz interaction solver to bake multi-character choreography & EventTable.
-        let solved = InteractionSolver.solve(tracks: baseTracks, actions: actions)
+        let solved = InteractionSolver.solve(tracks: baseTracks, actions: actions, timeline: stage.script.timeline)
         let events = solved.events
         let eventCoords = events.mapValues { (t: $0.time, x: $0.x, y: $0.y) }
+        stage.script.timeline.events = events.mapValues(\.time)
+        let timeline = stage.script.timeline
 
         // 3. Attach event-resolved expressions to each solved character track.
         var finalTracks: [CharacterTrack] = []
@@ -513,7 +674,7 @@ package struct EffectRecipeV5: Sendable {
             let charExpressions: [ExpressionLayer] = expressions.enumerated().compactMap { index, ex in
                 guard ex.character == track.id,
                       let kind = ExpressionKind(rawValue: ex.expression),
-                      let startT = ex.start.resolve(events: events) else { return nil }
+                      let startT = ex.start.resolve(events: events, timeline: timeline) else { return nil }
                 var stream = stage.stream(.expression, index)
                 return ExpressionLayer(
                     id: ex.id, kind: kind, start: startT, duration: ex.duration,
@@ -527,33 +688,74 @@ package struct EffectRecipeV5: Sendable {
         finalTracks.sort { $0.zIndex < $1.zIndex }
         stage.script.characters.append(contentsOf: finalTracks)
 
+        // 3b. Synthesize physical/elemental action FX (shatter, dissolve, ignite, freeze).
+        compilePhysicalActionFX(into: &stage, events: events, timeline: timeline)
+
         // 4. Compile event-resolved FX cues.
         for (index, item) in fx.enumerated() {
             guard let kind = FXKind(rawValue: item.fx),
-                  let startT = item.start.resolve(events: events) else { continue }
+                  let startT = item.start.resolve(events: events, timeline: timeline) else { continue }
             var stream = stage.stream(.fx, index)
             let cue = FXCue(
                 id: item.id, kind: kind, at: item.at, target: item.target,
                 start: startT, duration: item.duration, intensity: item.intensity ?? 1.0,
-                scale: item.scale ?? 1.0, direction: item.direction, colors: item.colors, seed: stream.next()
+                scale: item.scale ?? 1.0, direction: item.direction, colors: item.colors,
+                layer: item.layer, params: item.params, seed: stream.next()
             )
             FXLibrary.compile(cue, into: &stage, characters: stage.script.characters, events: eventCoords)
         }
 
-        // 4b. Compile optional Schema 4/5 procedural particle layers (`visual.layers`), washes (`visual.washes`), and custom text profile (`visual.text`).
+        // 4b. Compile Schema 4/5 procedural particle layers (`visual.layers`), washes (`visual.washes`),
+        //     capability modules (`fields`, `shapes`, `environment`, `passes`), `interaction`, and custom text profile (`visual.text`).
         if let washes = visualWashes {
             for wash in washes.vignettes {
-                stage.vignette(at: wash.t, color: wash.color, strength: wash.strength, life: wash.life)
+                guard let t = wash.t.resolve(events: events, timeline: timeline) else { continue }
+                stage.vignette(at: t, color: wash.color, strength: wash.strength, life: wash.life)
             }
             for wash in washes.flashes {
-                stage.flash(at: wash.t, color: wash.color, strength: wash.strength, life: wash.life)
+                guard let t = wash.t.resolve(events: events, timeline: timeline) else { continue }
+                stage.flash(at: t, color: wash.color, strength: wash.strength, life: wash.life)
             }
             for shake in washes.shakes {
-                stage.shake(at: shake.t, amplitude: shake.amplitude, life: shake.life)
+                guard let t = shake.t.resolve(events: events, timeline: timeline) else { continue }
+                stage.shake(at: t, amplitude: shake.amplitude, life: shake.life)
             }
         }
-        for layer in visualLayers {
-            stage.perform(layer: layer)
+        let depths = visualLayerDepths ?? []
+        for (index, rawLayer) in visualLayers.enumerated() {
+            var layer = rawLayer
+            if index < visualLayerEventStarts.count,
+               let startRef = visualLayerEventStarts[index],
+               let offset = startRef.resolve(events: events, timeline: timeline) {
+                layer = EffectRecipe.Layer(shifting: layer, by: offset)
+            }
+            let startIdx: Int
+            switch layer.layer {
+            case "back": startIdx = stage.script.back.count
+            case "light": startIdx = stage.script.light.count
+            default: startIdx = stage.script.front.count
+            }
+            let depth = index < depths.count ? depths[index] : nil
+            stage.perform(layer: layer, depth: depth)
+            if index < visualLayerExtras.count {
+                let extras = visualLayerExtras[index]
+                if extras.curves != nil || extras.stretch > 0 || extras.forceField != nil || !extras.subEmitters.isEmpty {
+                    applyLayerExtras(extras, layerIndex: index, layerName: layer.layer,
+                                     startParticleIndex: startIdx, into: &stage,
+                                     events: events, eventCoords: eventCoords, timeline: timeline)
+                }
+            }
+        }
+        // Capability modules run after plain layers, in fixed order, matching Schema 4 (`EffectStage.perform(_:)`).
+        for block in visualFields { stage.compose(FlowFieldModule.self, block) }
+        for block in visualShapes { stage.compose(ShapeGrowthModule.self, block) }
+        for block in visualEnvironment { stage.compose(EnvironmentModule.self, block) }
+        for (index, spec) in visualPasses.enumerated() { stage.pass(spec, index: index) }
+        if !visualLights.isEmpty {
+            compilePointLights(into: &stage, events: events, eventCoords: eventCoords, timeline: timeline)
+        }
+        if !interaction.isEmpty {
+            stage.script.interactions = interaction.compactMap(EffectInteraction.init)
         }
         if let visualText {
             stage.script.customTextProfile = visualText.resolved(defaultEffectID: id)
@@ -564,7 +766,7 @@ package struct EffectRecipeV5: Sendable {
         var sound = stage.stream(.audio)
         for cue in audioCues {
             // Draw before anything can skip the event, so the draws of the events after it never shift.
-            let resolved = cue.t.resolve(events: events)
+            let resolved = cue.t.resolve(events: events, timeline: timeline)
             let played = cue.realize(at: resolved ?? 0, &sound)
             guard resolved != nil else { continue }
             let xPos: Double
@@ -579,13 +781,13 @@ package struct EffectRecipeV5: Sendable {
             if cue.envelope != nil || cue.loopUntil != nil {
                 stage.script.cues[stage.script.cues.count - 1].shape = .init(
                     attack: cue.envelope?.attack ?? 0, release: cue.envelope?.release ?? 0,
-                    loopUntil: cue.loopUntil.flatMap { $0.resolve(events: events) }, crossfade: cue.crossfade)
+                    loopUntil: cue.loopUntil.flatMap { $0.resolve(events: events, timeline: timeline) }, crossfade: cue.crossfade)
             }
         }
         // The Reduce Motion still (`quality.poster`): the recipe's own identity moment.
-        if let poster, let time = poster.resolve(events: events) { stage.script.posterTime = time }
+        if let poster, let time = poster.resolve(events: events, timeline: timeline) { stage.script.posterTime = time }
         for beat in hapticCues {
-            guard let t = beat.t.resolve(events: events) else { continue }
+            guard let t = beat.t.resolve(events: events, timeline: timeline) else { continue }
             stage.haptic(beat.kind, at: t, intensity: beat.intensity, sharpness: beat.sharpness, duration: beat.duration)
         }
 

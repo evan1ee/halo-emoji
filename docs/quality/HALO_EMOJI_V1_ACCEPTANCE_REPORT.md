@@ -3,7 +3,8 @@
 **Date:** 2026-12-17 · **Base:** `b96fa9b` (main); final engineering pass on `a0ae3e9` (§12) · **Scope:** the 30 Schema 5
 recipes in `recipes/library/` (`EffectLibrary.haloEmoji`), iOS only. **Decision: NOT RELEASE-READY** — every automated
 gate passes (§4, §12), 0 recipes FAIL; all 30 are BLOCKED on the blind human review, and on-device audio and
-accessibility are NOT TESTED (§10).
+accessibility are NOT TESTED (§10). The cinematic architecture merged since changes every recipe and the renderer, so its
+iPhone 16 performance is also NOT TESTED (§13).
 
 Statuses: **PASS** · **FAIL** · **BLOCKED** (cannot be run without something outside this session) · **NOT TESTED**.
 
@@ -76,43 +77,47 @@ without re-recording any golden plan. Root cause: `docs/quality/CONFORMANCE_BASE
 
 ## 5. Recipe-by-recipe acceptance
 
+**Update, cinematic architecture:** the visual column is re-recorded from the recipes of that change through
+`EffectMetalCompositor`, the backend the player now uses for all 30. The iPhone 16 column was measured on the earlier
+Canvas and soft-fill renderer and says nothing about the compositor: **device timing is NOT TESTED** until the sweep is run again.
+
 Visual = HaloFXRender, seed 42, 390×844, Dark (Light passes all 30; Q1 was calibrated on Dark, so Light adds little).
 Audio = saturation ≤ 1 % and bit-exact replay. Sync as in §3. Reduce Motion = a native emoji on stage in the still,
 flashes and shakes removed. iPhone 16 = p95 frame work ≤ 8 ms at L0 and ≥ 59.5 fps. "Overall" is FAIL if any measured
 column fails, otherwise BLOCKED until the blind review is scored.
 
-| Recipe | Changed | Visual Q1/Q2/Q4a/Q4b (Dark E · dead) | Audio headroom | A/V sync (≤ 60 ms) | Reduce Motion still | iPhone 16 p95 · fps | Blind review | Overall |
+| Recipe | Changed | Visual Q1/Q2/Q4a/Q4b (Dark E · dead) | Audio headroom | A/V sync (≤ 60 ms) | Reduce Motion still | iPhone 16 p95 · fps (before the compositor) | Blind review | Overall |
 |---|---|---|---|---|---|---|---|---|
-| `firework_burst` | yes | PASS (0.040 · 0.04) | PASS | PASS | PASS (🤩 lead, ✨) | PASS 3.03 ms · 61.0 (re-run after rework) | BLOCKED | **BLOCKED** |
-| `celebration_burst` | yes | PASS (0.031 · 0.00) | PASS | PASS | PASS (🎉) | PASS 3.31 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `firecracker_burst` | yes | PASS (0.026 · 0.00; was FAIL Q1(dark) 0.014) | PASS | PASS (fixed, §12) | PASS (🧨🧨🧨) | PASS 5.93 ms · 60.6 (re-run after rework) | BLOCKED | **BLOCKED** |
-| `red_envelope_rain` | yes | PASS (0.024 · 0.00) | PASS | PASS | PASS (🧧🧧🧧) | PASS 2.62 ms · 61.1 | BLOCKED | **BLOCKED** |
-| `victory_burst` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (🌟🏆) | PASS 3.56 ms · 60.7 | BLOCKED | **BLOCKED** |
-| `heart_explosion` |  | PASS (0.022 · 0.00) | PASS | PASS | PASS (🥰😍) | PASS 2.19 ms · 60.6 | BLOCKED | **BLOCKED** |
-| `kiss_burst` | yes | PASS (0.045 · 0.00) | PASS | PASS | PASS (😘🥰) | PASS 2.85 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `firework_burst` | yes | PASS (0.068 · 0.00) | PASS | PASS | PASS (🤩 lead, ✨) | PASS 3.03 ms · 61.0 (re-run after rework) | BLOCKED | **BLOCKED** |
+| `celebration_burst` | yes | PASS (0.032 · 0.00) | PASS | PASS | PASS (🎉) | PASS 3.31 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `firecracker_burst` | yes | PASS (0.131 · 0.00) | PASS | PASS (fixed, §12) | PASS (🧨🧨🧨) | PASS 5.93 ms · 60.6 (re-run after rework) | BLOCKED | **BLOCKED** |
+| `red_envelope_rain` | yes | PASS (0.028 · 0.00) | PASS | PASS | PASS (🧧🧧🧧) | PASS 2.62 ms · 61.1 | BLOCKED | **BLOCKED** |
+| `victory_burst` | yes | PASS (0.133 · 0.00) | PASS | PASS | PASS (🌟🏆) | PASS 3.56 ms · 60.7 | BLOCKED | **BLOCKED** |
+| `heart_explosion` |  | PASS (0.027 · 0.00) | PASS | PASS | PASS (🥰😍) | PASS 2.19 ms · 60.6 | BLOCKED | **BLOCKED** |
+| `kiss_burst` | yes | PASS (0.046 · 0.00) | PASS | PASS | PASS (😘🥰) | PASS 2.85 ms · 60.5 | BLOCKED | **BLOCKED** |
 | `warm_hug` | yes | PASS (0.054 · 0.00) | PASS | PASS | PASS (🥹🤗) | PASS 2.76 ms · 60.7 | BLOCKED | **BLOCKED** |
-| `heartbreak` |  | PASS (0.021 · 0.00) | PASS | PASS | PASS (💔) | PASS 4.38 ms · 61.0 | BLOCKED | **BLOCKED** |
-| `love_support` | yes | PASS (0.041 · 0.00) | PASS | PASS | PASS (💖✨🫶) | PASS 2.73 ms · 60.5 | BLOCKED | **BLOCKED** |
-| `laugh_explosion` |  | PASS (0.031 · 0.00) | PASS | PASS | PASS (😂) | PASS 4.62 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `crying_rain` | yes | PASS (0.041 · 0.00) | PASS | PASS | PASS (💧💧😭) | PASS 2.57 ms · 60.5 | BLOCKED | **BLOCKED** |
-| `rage_burst` |  | PASS (0.038 · 0.00) | PASS | PASS | PASS (😡) | PASS 2.51 ms · 61.3 | BLOCKED | **BLOCKED** |
-| `mind_blown` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (🤯💫) | PASS 1.00 ms · 60.0 | BLOCKED | **BLOCKED** |
-| `gratitude_burst` | yes | PASS (0.051 · 0.00) | PASS | PASS | PASS (✨🌟🙏) | PASS 2.73 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `bomb_explosion` | yes | PASS (0.028 · 0.00) | PASS | PASS | PASS (💣) | PASS 1.36 ms · 60.6 | BLOCKED | **BLOCKED** |
-| `emoji_fight` | yes | PASS (0.026 · 0.00) | PASS | PASS (fixed, §12) | PASS (😵😤) | PASS 0.86 ms · 60.7 (re-run; cold 3.56 ms) | BLOCKED | **BLOCKED** |
-| `lightning_strike` |  | PASS (0.048 · 0.00) | PASS | PASS | PASS (⚡) | PASS 0.51 ms · 60.9 | BLOCKED | **BLOCKED** |
-| `inferno_burst` |  | PASS (0.030 · 0.00) | PASS | PASS | PASS (🔥) | PASS 3.80 ms · 60.9 | BLOCKED | **BLOCKED** |
-| `tidal_wave` |  | PASS (0.053 · 0.00) | PASS | PASS | PASS (🌊🏄) | PASS 2.71 ms · 60.5 | BLOCKED | **BLOCKED** |
-| `fire_and_ice_fight` |  | PASS (0.084 · 0.00) | PASS | PASS | PASS (🔥❄️) | PASS 1.03 ms · 61.0 | BLOCKED | **BLOCKED** |
-| `tornado_chaos` |  | PASS (0.032 · 0.00) | PASS | PASS | PASS (🌪️🍃💫) | PASS 4.16 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `meteor_impact` |  | PASS (0.046 · 0.00) | PASS | PASS | PASS (💥) | PASS 1.04 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `energy_shield` | yes | PASS (0.042 · 0.00) | PASS | PASS | PASS (🛡️) | PASS 0.38 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `frost_explosion` |  | PASS (0.062 · 0.00) | PASS | PASS | PASS (🥶❄️) | PASS 3.20 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `rocket_launch` | yes | PASS (0.037 · 0.00) | PASS | PASS | PASS (🌙🚀) | PASS 4.87 ms · 60.9 (cold first play 4.78 ms after the prewarm fix; was 44.6 ms) | BLOCKED | **BLOCKED** |
-| `royal_crown` | yes | PASS (0.058 · 0.00) | PASS | PASS | PASS (😎👑) | PASS 3.50 ms · 61.0 | BLOCKED | **BLOCKED** |
-| `money_rain` | yes | PASS (0.052 · 0.00) | PASS | PASS | PASS (💸💰🤑) | PASS 3.64 ms · 60.5 | BLOCKED | **BLOCKED** |
-| `diamond_glory` | yes | PASS (0.043 · 0.00) | PASS | PASS | PASS (💎✨) | PASS 3.26 ms · 61.1 | BLOCKED | **BLOCKED** |
-| `rose_gift` | yes | PASS (0.030 · 0.00) | PASS | PASS | PASS (😊🥰🌹) | PASS 2.21 ms · 60.7 | BLOCKED | **BLOCKED** |
+| `heartbreak` |  | PASS (0.022 · 0.00) | PASS | PASS | PASS (💔) | PASS 4.38 ms · 61.0 | BLOCKED | **BLOCKED** |
+| `love_support` | yes | PASS (0.042 · 0.00) | PASS | PASS | PASS (💖✨🫶) | PASS 2.73 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `laugh_explosion` |  | PASS (0.032 · 0.00) | PASS | PASS | PASS (😂) | PASS 4.62 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `crying_rain` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (💧💧😭) | PASS 2.57 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `rage_burst` |  | PASS (0.068 · 0.00) | PASS | PASS | PASS (😡) | PASS 2.51 ms · 61.3 | BLOCKED | **BLOCKED** |
+| `mind_blown` | yes | PASS (0.175 · 0.00) | PASS | PASS | PASS (🤯💫) | PASS 1.00 ms · 60.0 | BLOCKED | **BLOCKED** |
+| `gratitude_burst` | yes | PASS (0.137 · 0.00) | PASS | PASS | PASS (✨🌟🙏) | PASS 2.73 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `bomb_explosion` | yes | PASS (0.045 · 0.00) | PASS | PASS | PASS (💣) | PASS 1.36 ms · 60.6 | BLOCKED | **BLOCKED** |
+| `emoji_fight` | yes | PASS (0.033 · 0.00) | PASS | PASS (fixed, §12) | PASS (😵😤) | PASS 0.86 ms · 60.7 (re-run; cold 3.56 ms) | BLOCKED | **BLOCKED** |
+| `lightning_strike` |  | PASS (0.081 · 0.00) | PASS | PASS | PASS (⚡) | PASS 0.51 ms · 60.9 | BLOCKED | **BLOCKED** |
+| `inferno_burst` |  | PASS (0.071 · 0.00) | PASS | PASS | PASS (🔥) | PASS 3.80 ms · 60.9 | BLOCKED | **BLOCKED** |
+| `tidal_wave` |  | PASS (0.133 · 0.00) | PASS | PASS | PASS (🌊🏄) | PASS 2.71 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `fire_and_ice_fight` |  | PASS (0.145 · 0.00) | PASS | PASS | PASS (🔥❄️) | PASS 1.03 ms · 61.0 | BLOCKED | **BLOCKED** |
+| `tornado_chaos` |  | PASS (0.048 · 0.00) | PASS | PASS | PASS (🌪️🍃💫) | PASS 4.16 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `meteor_impact` |  | PASS (0.109 · 0.00) | PASS | PASS | PASS (💥) | PASS 1.04 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `energy_shield` | yes | PASS (0.214 · 0.00) | PASS | PASS | PASS (🛡️) | PASS 0.38 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `frost_explosion` |  | PASS (0.093 · 0.00) | PASS | PASS | PASS (🥶❄️) | PASS 3.20 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `rocket_launch` | yes | PASS (0.052 · 0.00) | PASS | PASS | PASS (🌙🚀) | PASS 4.87 ms · 60.9 (cold first play 4.78 ms after the prewarm fix; was 44.6 ms) | BLOCKED | **BLOCKED** |
+| `royal_crown` | yes | PASS (0.134 · 0.00) | PASS | PASS | PASS (😎👑) | PASS 3.50 ms · 61.0 | BLOCKED | **BLOCKED** |
+| `money_rain` | yes | PASS (0.053 · 0.00) | PASS | PASS | PASS (💸💰🤑) | PASS 3.64 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `diamond_glory` | yes | PASS (0.133 · 0.00) | PASS | PASS | PASS (💎✨) | PASS 3.26 ms · 61.1 | BLOCKED | **BLOCKED** |
+| `rose_gift` | yes | PASS (0.034 · 0.00) | PASS | PASS | PASS (😊🥰🌹) | PASS 2.21 ms · 60.7 | BLOCKED | **BLOCKED** |
 
 ### The 18 audio rewrites, individually
 
@@ -144,14 +149,15 @@ These verdicts cover mix, sync and headroom. Whether each sound reads as its the
 Evidence: `docs/quality/evidence/halo_emoji_v1_frame_metrics.json`, evaluated by `evaluateHaloEmojiFrameMetrics`
 (`npm run check`, step 13).
 
-- **Q1 stage energy:** 30/30 PASS in Dark after the rework below. `firecracker_burst` was FAIL at report time — 0.0135
-  against 0.018; a single thin string of 🧨 on a dark stage. Its detonations now cast warm `fx.light.glow` light that
-  climbs the chain and lingers in the finale smoke: 0.0255. Lowest passes: `heartbreak` 0.021,
-  `heart_explosion` 0.022, `red_envelope_rain` 0.024.
-- **Q2 dead air:** 30/30 PASS; `firework_burst` was closest (0.13 against 0.15) and is 0.04 after its rework.
+- **Recording:** `node tools/spec-check/bin/record-frame-metrics.mjs` renders each recipe with the player's backend and
+  stores its content hash; `npm run check` fails when a recipe has changed since.
+- **Q1 stage energy:** 30/30 PASS in Dark (threshold 0.018). Lowest: `heartbreak` 0.022, `heart_explosion` 0.027, `red_envelope_rain` 0.028.
+  Energy rose in most recipes because the compositor's bloom and lights are now measured; that is light, not proof of
+  better composition, and the threshold was calibrated on Canvas renders.
+- **Q2 dead air:** 30/30 PASS; the highest share is 0.00.
 - **Q4a no clip-art:** 30/30 PASS — no `shape.emblem.*` layers, `assets` empty.
-- **Q4b native emoji:** 30/30 PASS, no clipping. `firework_burst` was smallest (60 px ✨ for ~0.5 s); its 🤩 lead is now
-  on stage 0.1–2.8 s at up to 83 px.
+- **Q4b native emoji:** 30/30 PASS, no clipping, now measured through the camera. That first showed `emoji_fight` and
+  `fire_and_ice_fight` pushing the dodging fighter off the screen edge; their zoom now waits for the counter-hit.
 - **Deterministic rendering:** PASS — repeat renders give identical metrics, budgets and PNG bytes (5 recipes checked).
 - Before this work `npm run check` reported only the legacy "5 of 30" line, measured on Schema 3 renders from Dec 10;
   no Q4b evidence existed for the v1.0 catalogue.
@@ -222,6 +228,7 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
    its swoosh) and `firecracker_burst` impact at 0.34 s (no sound). Fixed in the recipes, exemptions removed (§12).
 7. **On-device audio and accessibility by a person** (glitches, drift, sync as felt, Reduce Motion, muted) — NOT
    TESTED. The harness now reports hitches (§7) but still plays muted.
+8. **iPhone 16 performance of the compositor** — NOT TESTED. The sweeps in §7 and §12 measured the earlier renderer (§13).
 
 ## Implemented · verified · release-ready
 
@@ -230,7 +237,7 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
 | Physical-model synthesis (`EffectSynth`) | yes | headroom, determinism, sync (automated) | no — on-device audio and blind review pending |
 | v5 audio `envelope` / `loop`, `quality.poster` | yes (this work) | unit-tested; the catalogue uses them | yes, on the v5 path |
 | v5 audio `variants`, pitch ranges, `gainJitter`, `timingJitter` | yes | unit-tested; catalogue determinism, drift, headroom | yes, on the v5 path |
-| 30-recipe Schema 5 catalogue | yes | Schema, capabilities, Q1/Q2/Q4a/Q4b (30/30), A/V sync (30/30), Reduce Motion, iPhone 16 perf (30/30) | no — §10 items 1 and 7 |
+| 30-recipe Schema 5 catalogue | yes | Schema, capabilities, Q1/Q2/Q4a/Q4b (30/30), A/V sync (30/30), Reduce Motion, iPhone 16 perf (30/30 before the compositor, not since) | no — §10 items 1, 7 and 8 |
 | Halo Emoji visual gates in `npm run check` | yes (record only) | unit-tested on committed evidence | the thresholds are still "proposed" |
 | Swift conformance (golden plans, plan vectors) | yes | green since `52f3c17`; Halo Emoji vectors re-recorded in §12 | yes |
 
@@ -300,3 +307,16 @@ score or device listening result is recorded here.
 **Recommendation: NO-GO for v1.0 iOS acceptance.** Engineering is complete: every automated gate is green and there
 are no known recipe defects. Acceptance still requires the blind review (§10 item 1) and a person's on-device audio and
 accessibility check (§10 item 7).
+
+## 13. Cinematic architecture (after §12)
+
+The 30 recipes now use lights, bloom and, for some, a camera, and the player draws them with `EffectMetalCompositor`
+(ADR-0028, amendment). What this changes in the sections above:
+
+- **Visual gates (§5, §6):** re-recorded through the compositor; 30/30 PASS. They supersede the frame metrics of §12.
+- **A/V sync:** 30/30 PASS (`HaloEmojiCatalogueV1Tests.avSync`, no exemptions). `emoji_fight` keeps the swoosh times of §12;
+  `firecracker_burst` keeps its fuse `pattern` haptic, while its detonation sounds and haptics now come from templates, so the
+  cue list in §12 describes the earlier recipe.
+- **Plan vectors:** re-recorded for the merged recipes.
+- **iPhone 16 performance (§7, §12):** NOT TESTED for the compositor. Run the `tools/device-harness` sweep again.
+- **Blind review (§8):** the round 2 clips show the earlier recipes and renderer and must be rendered again.

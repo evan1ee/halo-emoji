@@ -47,8 +47,10 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
 
     private func resolve(_ schema: [String: Any]) -> [String: Any] {
         guard let ref = schema["$ref"] as? String, ref.hasPrefix("#/$defs/") else { return schema }
-        let name = String(ref.dropFirst("#/$defs/".count))
-        var resolved = resolve(defs[name] as? [String: Any] ?? [:])
+        // A JSON Pointer into `$defs`, which may go deeper than a definition's name. One that leads nowhere refuses the value.
+        let target = ref.dropFirst("#/$defs/".count).split(separator: "/").reduce(defs as Any?) { ($0 as? [String: Any])?[String($1)] }
+        guard let found = target as? [String: Any] else { return ["not": [:] as [String: Any]] }
+        var resolved = resolve(found)
         for (key, value) in schema where key != "$ref" { resolved[key] = value }
         return resolved
     }

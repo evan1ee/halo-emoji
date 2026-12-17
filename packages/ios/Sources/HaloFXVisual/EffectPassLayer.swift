@@ -50,13 +50,16 @@ package struct EffectPassLayer<Content: View>: View {
     package let passes: [EffectPass]
     package let time: Double
     package let size: CGSize
+    /// The show's camera rig, over everything including the passes; nil leaves the view tree as it was.
+    package let camera: EffectScript.Camera?
     @ViewBuilder package let content: Content
 
     /// The memberwise initializer, at `package` access (a synthesized one is never more than `internal`).
-    package init(passes: [EffectPass], time: Double, size: CGSize, @ViewBuilder content: () -> Content) {
+    package init(passes: [EffectPass], time: Double, size: CGSize, camera: EffectScript.Camera? = nil, @ViewBuilder content: () -> Content) {
         self.passes = passes
         self.time = time
         self.size = size
+        self.camera = camera
         self.content = content()
     }
 
@@ -67,6 +70,15 @@ package struct EffectPassLayer<Content: View>: View {
     }
 
     package var body: some View {
+        if let camera {
+            passed.modifier(EffectCameraSlot(camera: camera, time: time, size: size))
+        } else {
+            passed
+        }
+    }
+
+    @ViewBuilder
+    private var passed: some View {
         if Self.wrapsContent(passes) {
             stack.modifier(ColorSlot(pass: colors.first, time: time))
                 .modifier(DistortSlot(pass: distorts.first, time: time))

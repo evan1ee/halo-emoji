@@ -161,8 +161,20 @@ package enum FlowFieldModule: EffectCapabilityModule {
             return a
         }
 
+        /// The same field with every vortex and attractor centred on `center`.
+        package func centered(on center: CGPoint) -> Field {
+            var field = self
+            for i in field.vortices.indices { field.vortices[i].center = center }
+            for i in field.attractors.indices { field.attractors[i].center = center }
+            return field
+        }
+
         /// Fixed-step semi-implicit Euler over the particle's life; positions sampled every `step` from its birth.
-        package func bake(_ particle: EffectScript.Particle, step: Double) -> EffectScript.Particle {
+        ///
+        /// `strength` scales the field itself at each moment: at 0 the particle flies on its own velocity, gravity and drag, and
+        /// at 1 it feels the field as written. `center`, when given, is where the vortices and attractors are at each moment.
+        package func bake(_ particle: EffectScript.Particle, step: Double, strength: EffectCurve? = nil,
+                          center: ((Double) -> CGPoint)? = nil) -> EffectScript.Particle {
             var p = particle.origin, v = particle.velocity
             let samples = Int((particle.life / step).rounded(.up)) + 1
             var points: [CGPoint] = []
@@ -170,10 +182,13 @@ package enum FlowFieldModule: EffectCapabilityModule {
             points.append(p)
             for k in 1..<max(2, samples) {
                 let t = particle.delay + Double(k - 1) * step
-                let f = velocity(at: p, time: t), a = acceleration(at: p)
-                let relax = 1 - exp(-coupling * step)
-                v.dx += (f.dx - v.dx) * relax + a.dx * step
-                v.dy += (f.dy - v.dy) * relax + (a.dy + particle.gravity) * step
+                let field = center.map { centered(on: $0(t)) } ?? self
+                let k = strength?.value(at: t) ?? 1
+                let f = field.velocity(at: p, time: t), a = field.acceleration(at: p)
+                // A weak field also holds on less, so the particle is free at 0; a strong one blows harder, not stickier.
+                let relax = 1 - exp(-coupling * min(1, abs(k)) * step)
+                v.dx += (f.dx * k - v.dx) * relax + a.dx * k * step
+                v.dy += (f.dy * k - v.dy) * relax + (a.dy * k + particle.gravity) * step
                 if particle.drag > 0 {
                     let keep = exp(-particle.drag * step)
                     v.dx *= keep

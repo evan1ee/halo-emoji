@@ -27,7 +27,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "expression.confidence.determined",
@@ -53,7 +53,17 @@
       "haptic.impact",
       "haptic.style.heavy",
       "haptic.style.light",
-      "text.formation"
+      "text.formation",
+      "audio.space.outdoor",
+      "timeline.curves",
+      "visual.lights",
+      "stage.camera",
+      "shape.flame",
+      "shape.shard",
+      "material.volumetricFire",
+      "material.iceCrystal",
+      "pass.shockwave",
+      "pass.bloom"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -464,6 +474,202 @@
       ],
       "additive": true,
       "minBackdrop": 0.3
+    },
+    "lights": [
+      {
+        "id": "fireSide",
+        "at": [
+          0.3,
+          0.5
+        ],
+        "color": "#ff6a1a",
+        "intensity": 1.8,
+        "radius": 260,
+        "start": 0.1,
+        "end": 2.4,
+        "falloff": 1.5,
+        "rim": 0.85
+      },
+      {
+        "id": "iceSide",
+        "at": [
+          0.7,
+          0.5
+        ],
+        "color": "#55ddff",
+        "intensity": 1.8,
+        "radius": 260,
+        "start": 0.1,
+        "end": 2.4,
+        "falloff": 1.5,
+        "rim": 0.85
+      }
+    ],
+    "layers": [
+      {
+        "shape": "flame",
+        "layer": "light",
+        "count": 4,
+        "fixedCount": true,
+        "colors": [
+          "#ff8822",
+          "#ff3300"
+        ],
+        "material": "volumetricFire",
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.36,
+            0.5
+          ]
+        },
+        "velocity": {
+          "speed": [
+            30,
+            80
+          ],
+          "angle": [
+            -0.4,
+            0.4
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.4,
+            0.9
+          ],
+          "life": [
+            0.5,
+            0.9
+          ]
+        },
+        "size": [
+          48,
+          72
+        ]
+      },
+      {
+        "shape": "shard",
+        "layer": "front",
+        "count": 6,
+        "fixedCount": true,
+        "colors": [
+          "#88eeff",
+          "#44bbff"
+        ],
+        "material": "iceCrystal",
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.64,
+            0.5
+          ]
+        },
+        "velocity": {
+          "speed": [
+            30,
+            90
+          ],
+          "angle": [
+            2.7,
+            3.5
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.4,
+            0.9
+          ],
+          "life": [
+            0.5,
+            0.9
+          ]
+        },
+        "size": [
+          20,
+          34
+        ]
+      }
+    ],
+    "passes": [
+      {
+        "kind": "shockwave",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.5
+        ],
+        "radius": {
+          "curve": [
+            [
+              0.9,
+              0
+            ],
+            [
+              1.45,
+              220,
+              "easeOut"
+            ]
+          ]
+        },
+        "strength": 16,
+        "width": 22,
+        "start": 0.9,
+        "end": 1.5
+      },
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 20,
+        "strength": 0.95,
+        "start": 0.2,
+        "end": 2.4
+      }
+    ]
+  },
+  "stage": {
+    "space": "outdoor",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [
+            0,
+            1
+          ],
+          [
+            0.85,
+            1
+          ],
+          [
+            1.15,
+            1.1,
+            "easeOut"
+          ],
+          [
+            2.2,
+            1,
+            "easeInOut"
+          ]
+        ]
+      },
+      "chromaticAberration": {
+        "curve": [
+          [
+            0.85,
+            0
+          ],
+          [
+            0.95,
+            0.75,
+            "easeOut"
+          ],
+          [
+            1.3,
+            0,
+            "easeOut"
+          ]
+        ]
+      }
     }
   }
 }

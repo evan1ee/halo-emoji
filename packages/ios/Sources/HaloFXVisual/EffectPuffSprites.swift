@@ -33,6 +33,36 @@ package enum EffectPuffSprites {
         return px
     }()
 
+    /// Tangent-space normal + thickness maps (`count` × `side`² RGBA8: RGB = encoded normal `(n * 0.5 + 0.5)`, A = thickness).
+    /// Computed deterministically from the puff density gradient so dynamic 2D point lights illuminate smoke plumes from any angle.
+    package static let normalBytes: [UInt8] = {
+        var out = [UInt8](repeating: 0, count: count * side * side * 4)
+        for sprite in 0..<count {
+            let base = sprite * side * side * 4
+            func alpha(_ x: Int, _ y: Int) -> Double {
+                let cx = min(max(x, 0), side - 1), cy = min(max(y, 0), side - 1)
+                return Double(bytes[base + (cy * side + cx) * 4 + 3]) / 255.0
+            }
+            for y in 0..<side {
+                for x in 0..<side {
+                    let gx = (alpha(x + 1, y) - alpha(x - 1, y)) * 2.4
+                    let gy = (alpha(x, y + 1) - alpha(x, y - 1)) * 2.4
+                    let thickness = alpha(x, y)
+                    let nx = -gx
+                    let ny = -gy
+                    let nz = max(0.25, 1.0 - min(0.75, hypot(nx, ny)))
+                    let invLen = 1.0 / max(sqrt(nx * nx + ny * ny + nz * nz), 1e-6)
+                    let i = base + (y * side + x) * 4
+                    out[i] = UInt8(max(0, min(255, ((nx * invLen * 0.5 + 0.5) * 255).rounded())))
+                    out[i + 1] = UInt8(max(0, min(255, ((ny * invLen * 0.5 + 0.5) * 255).rounded())))
+                    out[i + 2] = UInt8(max(0, min(255, ((nz * invLen * 0.5 + 0.5) * 255).rounded())))
+                    out[i + 3] = UInt8(max(0, min(255, (thickness * 255).rounded())))
+                }
+            }
+        }
+        return out
+    }()
+
     /// Sprite `index` wrapped into 0..<count (any integer, negative included).
     package static func layer(_ index: Int) -> Int { ((index % count) + count) % count }
 

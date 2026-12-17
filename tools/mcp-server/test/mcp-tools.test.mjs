@@ -47,7 +47,7 @@ test('list_capabilities dynamically queries registry rev 14 and excludes depreca
   assert.equal(fx.count, 12);
 
   const actions = listCapabilities({ kind: 'interaction-action', platform: 'ios' });
-  assert.equal(actions.count, 20);
+  assert.equal(actions.count, 26);
 });
 
 test('get_recipe_schema returns Schema 5 by default', () => {

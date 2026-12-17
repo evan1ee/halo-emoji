@@ -46,6 +46,7 @@ extension EffectScript {
         /// defocus: a near-lens snowflake drawn as a soft blur.
         package enum Material: Sendable, Equatable, CaseIterable {
             case combustion, ember, billow, paper, foil, dust, defocus
+            case volumetricFire, plasmaRing, causticWater, iceCrystal, lightShaft
         }
         package var kind: Kind
         package var color: EffectColor
@@ -75,8 +76,70 @@ extension EffectScript {
         package var morphTarget: [CGPoint] = []
         /// When true, rotates the drawn shape to face its instantaneous direction of travel (+ `phase` angle offset).
         package var orientToPath = false
+        /// A scalar over-life curve keyframe (`t` in 0...1, `value` multiplier).
+        package struct CurveKey: Sendable, Equatable {
+            package var t: Double
+            package var value: Double
+            package init(t: Double, value: Double) { (self.t, self.value) = (t, value) }
+        }
+
+        /// A color over-life curve keyframe (`t` in 0...1, `color`).
+        package struct ColorKey: Sendable, Equatable {
+            package var t: Double
+            package var color: EffectColor
+            package init(t: Double, color: EffectColor) { (self.t, self.color) = (t, color) }
+        }
+
         package var motion: Motion = .ballistic
         package var material: Material?
+        /// Velocity-aligned stretch factor (0 = none; >0 elongates fast sparks/debris along instantaneous velocity).
+        package var stretch: Double = 0
+        /// Optional analytical over-life curves (`[CurveKey]`), evaluated in O(1).
+        package var sizeCurve: [CurveKey] = []
+        package var opacityCurve: [CurveKey] = []
+        package var colorCurve: [ColorKey] = []
+
+        package func sizeMultiplier(at progress: Double) -> Double {
+            Self.evalCurve(sizeCurve, at: progress, default: 1.0)
+        }
+
+        package func opacityMultiplier(at progress: Double) -> Double {
+            Self.evalCurve(opacityCurve, at: progress, default: 1.0)
+        }
+
+        package func resolvedColor(at progress: Double) -> EffectColor {
+            guard !colorCurve.isEmpty else { return color }
+            let u = min(max(progress, 0), 1)
+            if u <= colorCurve[0].t { return colorCurve[0].color }
+            for i in 0..<(colorCurve.count - 1) {
+                let a = colorCurve[i], b = colorCurve[i + 1]
+                if u <= b.t {
+                    let span = max(b.t - a.t, 1e-6)
+                    let f = (u - a.t) / span
+                    return EffectColor(
+                        red: a.color.red + (b.color.red - a.color.red) * f,
+                        green: a.color.green + (b.color.green - a.color.green) * f,
+                        blue: a.color.blue + (b.color.blue - a.color.blue) * f,
+                        opacity: a.color.opacity + (b.color.opacity - a.color.opacity) * f
+                    )
+                }
+            }
+            return colorCurve[colorCurve.count - 1].color
+        }
+
+        private static func evalCurve(_ keys: [CurveKey], at progress: Double, default fallback: Double) -> Double {
+            guard !keys.isEmpty else { return fallback }
+            let u = min(max(progress, 0), 1)
+            if u <= keys[0].t { return keys[0].value }
+            for i in 0..<(keys.count - 1) {
+                let a = keys[i], b = keys[i + 1]
+                if u <= b.t {
+                    let span = max(b.t - a.t, 1e-6)
+                    return a.value + (b.value - a.value) * ((u - a.t) / span)
+                }
+            }
+            return keys[keys.count - 1].value
+        }
 
         package func position(at age: Double) -> CGPoint {
             var x: Double, y: Double

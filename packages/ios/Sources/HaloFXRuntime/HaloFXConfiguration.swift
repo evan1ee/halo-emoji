@@ -8,7 +8,7 @@ import HaloFXVisual
 /// How an engine instance draws, set by the app in code (D5): no launch arguments, environment variables or defaults are
 /// read. Passed to `EffectPlayer`; the public engine API carries it too.
 public struct HaloFXConfiguration: Sendable, Equatable {
-    /// Which backend draws the soft fills (glows, sparks, comets, flashes, smoke, bokeh, strokes, stars).
+    /// Whether shows may draw on Metal: the whole-frame compositor, or the soft-fill layer for shows it does not cover.
     public enum Renderer: Sendable, Equatable {
         /// The default: Metal wherever it is available and draws every soft layer of the show, on iOS and macOS; a show
         /// whose Metal frames keep running over the GPU budget is handed to Canvas for the rest of the show (ADR-0028).
@@ -37,8 +37,11 @@ public struct HaloFXConfiguration: Sendable, Equatable {
     /// works and covers the show. Otherwise the whole frame is Canvas, so a show is never drawn half on a backend that
     /// cannot draw it.
     package func usesMetal(metalAvailable: Bool, coversShow: Bool) -> Bool {
-        metalAvailable && coversShow && renderer != .canvas
+        metalAvailable && coversShow && allowsMetal
     }
+
+    /// Whether this configuration lets a show use Metal at all; `EffectBackend` picks which path draws it.
+    package var allowsMetal: Bool { renderer != .canvas }
 
     /// Whether a Metal show over the GPU budget falls back to Canvas (`EffectMetalHealth`, ADR-0028).
     package var metalFallsBackOverBudget: Bool { renderer == .automatic }

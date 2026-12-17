@@ -41,40 +41,41 @@ extension EffectRenderer {
         prewarmCharacters(in: script)
     }
 
-    static func drawCharacters(_ script: EffectScript, at time: TimeInterval, in context: GraphicsContext, size: CGSize) {
+    static func drawCharacters(_ script: EffectScript, at time: TimeInterval, in context: GraphicsContext, size: CGSize,
+                               lights: [ActiveLight] = []) {
         guard !script.characters.isEmpty else { return }
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
         let baseSide = emojiBaseDesignSize * stageScale
 
         for track in script.characters {
             guard let pose = track.pose(at: time), pose.opacity > 0.002 else { continue }
-            var local = context
-            local.opacity = pose.opacity
-            local.translateBy(x: pose.x * size.width, y: pose.y * size.height)
-            if pose.rotation != 0 {
-                local.rotate(by: .radians(pose.rotation))
-            }
+            var character = context
+            character.opacity = pose.opacity
             let sx = pose.flipX ? -pose.scaleX : pose.scaleX
-            local.scaleBy(x: sx, y: pose.scaleY)
-
             let rect = CGRect(
                 x: -baseSide * pose.anchorX,
                 y: -baseSide * pose.anchorY,
                 width: baseSide,
                 height: baseSide
             )
-            #if canImport(CoreText) && canImport(CoreGraphics)
-            if let cgImage = EmojiGlyphCache.shared.image(for: pose.emoji) {
-                let image = Image(decorative: cgImage, scale: 1.0)
-                local.draw(image, in: rect)
-            } else {
+            // The glyph's middle on stage (the pose places its anchor), where the lights are measured.
+            let midX = rect.midX * sx, midY = rect.midY * pose.scaleY
+            let center = CGPoint(x: pose.x * size.width + midX * cos(pose.rotation) - midY * sin(pose.rotation),
+                                 y: pose.y * size.height + midX * sin(pose.rotation) + midY * cos(pose.rotation))
+            drawLit(lights, center: center, side: baseSide * max(abs(pose.scaleX), abs(pose.scaleY)), in: character) { target in
+                var local = target
+                local.translateBy(x: pose.x * size.width, y: pose.y * size.height)
+                if pose.rotation != 0 { local.rotate(by: .radians(pose.rotation)) }
+                local.scaleBy(x: sx, y: pose.scaleY)
+                #if canImport(CoreText) && canImport(CoreGraphics)
+                if let cgImage = EmojiGlyphCache.shared.image(for: pose.emoji) {
+                    local.draw(Image(decorative: cgImage, scale: 1.0), in: rect)
+                    return
+                }
+                #endif
                 let fallback = local.resolve(Text(pose.emoji).font(.system(size: baseSide * 0.82)))
                 local.draw(fallback, at: CGPoint(x: rect.midX, y: rect.midY))
             }
-            #else
-            let fallback = local.resolve(Text(pose.emoji).font(.system(size: baseSide * 0.82)))
-            local.draw(fallback, at: CGPoint(x: rect.midX, y: rect.midY))
-            #endif
 
             // Draw anchored emotional overlay cues (e.g. 💢, 💦, ❤️, 💫) in screen orientation around the character.
             for overlay in pose.overlays where overlay.opacity > 0.002 {

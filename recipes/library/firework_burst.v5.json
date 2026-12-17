@@ -24,7 +24,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -45,7 +45,12 @@
       "audio.sound.launch",
       "audio.sound.boom",
       "audio.sound.crackle",
-      "audio.sound.whistle"
+      "audio.sound.whistle",
+      "audio.space.outdoor",
+      "timeline.curves",
+      "visual.lights",
+      "pass.bloom",
+      "stage.camera"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -721,6 +726,49 @@
           "twinkle": true
         }
       }
+    ],
+    "lights": [
+      {
+        "id": "heroKeyLight",
+        "at": [
+          0.5,
+          0.48
+        ],
+        "color": "#ffb84d",
+        "intensity": {
+          "curve": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.55,
+              1.55,
+              "easeOut"
+            ],
+            [
+              2.2,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 320,
+        "start": 0,
+        "end": 2.3,
+        "falloff": 1.5,
+        "rim": 0.8
+      }
+    ],
+    "passes": [
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 18,
+        "strength": 0.85,
+        "start": 0,
+        "end": 2.4
+      }
     ]
   },
   "audio": {
@@ -863,5 +911,46 @@
   },
   "quality": {
     "poster": 0.62
+  },
+  "stage": {
+    "space": "outdoor",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [
+            0,
+            1
+          ],
+          [
+            0.65,
+            1.09,
+            "easeOut"
+          ],
+          [
+            1.9,
+            1,
+            "easeInOut"
+          ]
+        ]
+      },
+      "chromaticAberration": {
+        "curve": [
+          [
+            0.58,
+            0
+          ],
+          [
+            0.66,
+            0.6,
+            "easeOut"
+          ],
+          [
+            1,
+            0,
+            "easeOut"
+          ]
+        ]
+      }
+    }
   }
 }

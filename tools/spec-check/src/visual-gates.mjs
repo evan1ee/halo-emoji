@@ -1,6 +1,9 @@
 // Automated visual gates (docs/quality/EFFECT_QUALITY_PROCESS.md, stage 3) over the frame metrics written by
+// tools/spec-check/bin/record-frame-metrics.mjs (Halo Emoji) and, for the legacy catalogue,
 // packages/ios/Tests/HaloFXTests/EffectFrameMetricsTests.swift. Thresholds were calibrated on 2026-12-10 against the
 // audit's eight effects rated exceptional (all pass); they are proposed until the human review confirms them.
+
+import { contentHash } from './integrity.mjs';
 
 export const GATES = {
   // Q1 stage use: median mean luma over 20–70% of the show. Reference minimum 0.064.
@@ -96,4 +99,9 @@ export function evaluateHaloEmojiFrameMetrics(file, recipeFor, gates = HALO_EMOJ
     const failed = Object.entries(byTheme).flatMap(([theme, r]) => r.failed.map((gate) => `${gate}(${theme})`));
     return { id, themes: byTheme, failed };
   });
+}
+
+/** The recipes whose content is no longer what the evidence rendered (`recipes` holds the content hash of each). */
+export function staleEvidence(file, recipeFor) {
+  return Object.keys(file.effects).filter((id) => file.recipes?.[id] !== contentHash(recipeFor(id)));
 }

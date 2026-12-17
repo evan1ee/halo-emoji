@@ -26,7 +26,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -43,7 +43,15 @@
       "haptic.impact",
       "haptic.style.medium",
       "haptic.pattern",
-      "text.formation"
+      "text.formation",
+      "audio.space.outdoor",
+      "timeline.curves",
+      "visual.lights",
+      "stage.camera",
+      "shape.shard",
+      "material.iceCrystal",
+      "pass.shockwave",
+      "pass.bloom"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -244,6 +252,141 @@
       ],
       "additive": true,
       "minBackdrop": 0.28
+    },
+    "lights": [
+      {
+        "id": "cryoFlash",
+        "at": [
+          0.5,
+          0.5
+        ],
+        "color": "#88eeff",
+        "intensity": {
+          "curve": [
+            [
+              0.2,
+              0.4
+            ],
+            [
+              0.5,
+              2.2,
+              "easeOut"
+            ],
+            [
+              2.1,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 340,
+        "start": 0.2,
+        "end": 2.2,
+        "falloff": 1.4,
+        "rim": 0.95
+      }
+    ],
+    "layers": [
+      {
+        "shape": "shard",
+        "layer": "front",
+        "count": 10,
+        "fixedCount": true,
+        "colors": [
+          "#a8f2ff",
+          "#55ccff"
+        ],
+        "material": "iceCrystal",
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.5
+          ]
+        },
+        "velocity": {
+          "speed": [
+            60,
+            180
+          ],
+          "angle": [
+            0,
+            6.28
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.35,
+            0.55
+          ],
+          "life": [
+            0.7,
+            1.3
+          ]
+        },
+        "size": [
+          22,
+          42
+        ]
+      }
+    ],
+    "passes": [
+      {
+        "kind": "shockwave",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.5
+        ],
+        "radius": {
+          "curve": [
+            [
+              0.4,
+              0
+            ],
+            [
+              1,
+              220,
+              "easeOut"
+            ]
+          ]
+        },
+        "strength": 14,
+        "width": 24,
+        "start": 0.4,
+        "end": 1.05
+      },
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 20,
+        "strength": 0.9,
+        "start": 0.25,
+        "end": 2.2
+      }
+    ]
+  },
+  "stage": {
+    "space": "outdoor",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [
+            0,
+            1
+          ],
+          [
+            0.45,
+            1.1,
+            "easeOut"
+          ],
+          [
+            1.9,
+            1,
+            "easeInOut"
+          ]
+        ]
+      }
     }
   }
 }

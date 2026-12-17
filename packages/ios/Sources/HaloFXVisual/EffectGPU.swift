@@ -38,7 +38,8 @@ package final class EffectGPU: @unchecked Sendable {
     }
 
     #if canImport(Metal)
-    private init?() {
+    /// `shared` is the one to use; a test that counts outstanding resources makes its own, so nothing else is counted.
+    package init?() {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else { return nil }
         queue.label = "halo.effects"
         self.device = device
@@ -79,7 +80,7 @@ package final class EffectGPU: @unchecked Sendable {
         textures.purge()
     }
     #else
-    private init?() { nil }
+    package init?() { nil }
     #endif
 }
 

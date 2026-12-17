@@ -25,16 +25,31 @@ package enum InteractionActionKind: String, CaseIterable, Codable, Sendable, Equ
     case actionKiss = "interaction.action.kiss"
     case actionGive = "interaction.action.give"
     case actionReceive = "interaction.action.receive"
+    case fxShatter = "interaction.fx.shatter"
+    case fxDissolve = "interaction.fx.dissolve"
+    case fxIgnite = "interaction.fx.ignite"
+    case fxFreeze = "interaction.fx.freeze"
+    case forceImpulse = "interaction.force.impulse"
+    case moveLaunch = "interaction.move.launch"
 }
 
-/// Time reference supporting absolute seconds or event-triggered offsets (`{ "on": eventId, "offset": s }`).
+/// Unified time reference supporting absolute seconds, timeline beats (`{ "at": id, "offset": s }`),
+/// timeline acts (`{ "act": id, "u": 0...1 }`), and interaction events (`{ "on": eventId, "offset": s }`).
 package enum RecipeTimeRef: Sendable, Equatable {
     case seconds(Double)
+    case beat(id: String, offset: Double = 0)
+    case act(id: String, u: Double = 0)
     case event(id: String, offset: Double = 0)
 
-    package func resolve(events: [String: InteractionEvent]) -> Double? {
+    package func resolve(events: [String: InteractionEvent], timeline: EffectTimeline = EffectTimeline()) -> Double? {
         switch self {
         case let .seconds(t): return max(0, t)
+        case let .beat(id, offset):
+            guard let base = timeline.beats[id] ?? timeline.act(id)?.start else { return nil }
+            return max(0, base + offset)
+        case let .act(id, u):
+            guard let act = timeline.act(id) else { return nil }
+            return max(0, act.start + (act.end - act.start) * u)
         case let .event(id, offset):
             guard let ev = events[id] else { return nil }
             return max(0, ev.time + offset)
@@ -72,6 +87,10 @@ package struct ActionSpec: Sendable, Equatable {
     package var intensity: Double
     package var distance: Double?
     package var emits: String?
+    package var emitsAt: Double?
+    package var ease: CharacterEase?
+    package var persist: Bool?
+    package var params: [String: FXParamValue]
 
     package init(
         id: String? = nil,
@@ -85,7 +104,11 @@ package struct ActionSpec: Sendable, Equatable {
         duration: Double,
         intensity: Double = 1.0,
         distance: Double? = nil,
-        emits: String? = nil
+        emits: String? = nil,
+        emitsAt: Double? = nil,
+        ease: CharacterEase? = nil,
+        persist: Bool? = nil,
+        params: [String: FXParamValue] = [:]
     ) {
         self.id = id
         self.kind = kind
@@ -99,6 +122,10 @@ package struct ActionSpec: Sendable, Equatable {
         self.intensity = min(max(intensity, 0.05), 1.0)
         self.distance = distance
         self.emits = emits
+        self.emitsAt = emitsAt
+        self.ease = ease
+        self.persist = persist
+        self.params = params
     }
 }
 
@@ -129,7 +156,8 @@ package enum InteractionSolver {
     /// and the resolved `EventTable` (with exact contact timestamps and stage-fraction coordinates).
     package static func solve(
         tracks: [CharacterTrack],
-        actions: [ActionSpec]
+        actions: [ActionSpec],
+        timeline: EffectTimeline = EffectTimeline()
     ) -> (tracks: [CharacterTrack], events: [String: InteractionEvent]) {
         guard !tracks.isEmpty, !actions.isEmpty else {
             return (tracks, [:])
@@ -142,9 +170,10 @@ package enum InteractionSolver {
             var progressed = false
             for (idx, spec) in actions.enumerated() where resolved[idx] == nil {
                 guard let kind = InteractionActionKind(rawValue: spec.kind),
-                      let startT = spec.start.resolve(events: events) else { continue }
+                      let startT = spec.start.resolve(events: events, timeline: timeline) else { continue }
                 let endT = min(startT + spec.duration, EffectLimits.maximumDuration)
-                let peakT = startT + (endT - startT) * 0.5
+                let phase = min(max(spec.emitsAt ?? 0.5, 0.0), 1.0)
+                let peakT = startT + (endT - startT) * phase
                 resolved[idx] = ResolvedAction(spec: spec, kind: kind, start: startT, peak: peakT, end: endT)
                 if let aid = spec.id {
                     events["\(aid).start"] = InteractionEvent(id: "\(aid).start", time: startT, x: 0.5, y: 0.5)
@@ -190,6 +219,8 @@ package enum InteractionSolver {
                 let s = act.spec
                 let span = max(act.end - act.start, 1e-6)
                 let active = t >= act.start && t <= act.end
+                let afterEnd = t > act.end
+                let shouldPersist = s.persist ?? true
                 let u = min(max((t - act.start) / span, 0), 1)
                 let intensity = s.intensity
 
@@ -203,8 +234,9 @@ package enum InteractionSolver {
                     state[s.actors[1]] = b
 
                 case .moveApproach, .relationAttract, .actionHug:
-                    guard active else { continue }
-                    let ease = CharacterEase.easeInOut.evaluate(u)
+                    let applies = active || (afterEnd && shouldPersist && act.kind != .actionHug)
+                    guard applies else { continue }
+                    let ease = (s.ease ?? .easeInOut).evaluate(active ? u : 1.0)
                     let pull = (s.distance ?? (act.kind == .actionHug ? 0.34 : 0.24)) * intensity
                     if s.actors.count >= 2, var a = state[s.actors[0]], var b = state[s.actors[1]] {
                         let mx = (a.x + b.x) * 0.5
@@ -230,8 +262,9 @@ package enum InteractionSolver {
                     }
 
                 case .moveRetreat, .relationRepel:
-                    guard active else { continue }
-                    let ease = CharacterEase.easeOut.evaluate(u)
+                    let applies = active || (afterEnd && shouldPersist)
+                    guard applies else { continue }
+                    let ease = (s.ease ?? .easeOut).evaluate(active ? u : 1.0)
                     let push = (s.distance ?? 0.18) * intensity * ease
                     if let aid = s.actor, var a = state[aid] {
                         let fx = s.from.flatMap { state[$0]?.x } ?? 0.5
@@ -263,12 +296,92 @@ package enum InteractionSolver {
                     state[aid] = a
 
                 case .moveFly:
-                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let applies = active || (afterEnd && shouldPersist)
+                    guard applies, let aid = s.actor, var a = state[aid] else { continue }
                     let tx = s.target.flatMap { state[$0]?.x } ?? s.to?.first ?? 0.5
                     let ty = s.target.flatMap { state[$0]?.y } ?? (s.to?.count ?? 0 >= 2 ? s.to![1] : a.y)
-                    let ease = CharacterEase.easeInOut.evaluate(u)
+                    let evalU = active ? u : 1.0
+                    let ease = (s.ease ?? .easeInOut).evaluate(evalU)
                     a.x += (tx - a.x) * ease
-                    a.y += (ty - a.y) * ease - sin(u * .pi) * 0.12 * intensity
+                    a.y += (ty - a.y) * ease - sin(evalU * .pi) * 0.12 * intensity
+                    state[aid] = a
+
+                case .moveLaunch:
+                    let applies = active || (afterEnd && shouldPersist)
+                    guard applies, let aid = s.actor, var a = state[aid] else { continue }
+                    let tx = s.target.flatMap { state[$0]?.x } ?? s.to?.first ?? a.x
+                    let ty = s.target.flatMap { state[$0]?.y } ?? (s.to?.count ?? 0 >= 2 ? s.to![1] : -0.15)
+                    let evalU = active ? u : 1.0
+                    let thrust = pow(evalU, s.params["exponent"]?.doubleValue ?? 2.2)
+                    let dx = tx - a.x, dy = ty - a.y
+                    a.x += dx * thrust
+                    a.y += dy * thrust
+                    if active {
+                        let stretchAmt = sin(min(1, evalU * 1.4) * .pi * 0.5) * 0.28 * intensity
+                        a.scaleX *= 1 - stretchAmt * 0.55
+                        a.scaleY *= 1 + stretchAmt
+                        if hypot(dx, dy) > 0.01 {
+                            a.rotation += atan2(dy, dx) + .pi * 0.5
+                        }
+                    }
+                    state[aid] = a
+
+                case .forceImpulse:
+                    let applies = active || (afterEnd && shouldPersist)
+                    guard applies else { continue }
+                    let evalU = active ? u : 1.0
+                    let ease = (s.ease ?? .easeOut).evaluate(evalU)
+                    let ex = s.to?.first ?? s.from.flatMap { state[$0]?.x } ?? 0.5
+                    let ey = (s.to?.count ?? 0 >= 2 ? s.to![1] : nil) ?? s.from.flatMap { state[$0]?.y } ?? 0.5
+                    let signedStrength = (s.params["strength"]?.doubleValue ?? (s.distance ?? 0.25)) * intensity
+                    let ids = !s.actors.isEmpty ? s.actors : (s.actor.map { [$0] } ?? [])
+                    for cid in ids {
+                        guard var c = state[cid] else { continue }
+                        let dx = c.x - ex, dy = c.y - ey
+                        let dist = max(hypot(dx, dy), 0.02)
+                        let nx = dx / dist, ny = dy / dist
+                        c.x = min(max(c.x + nx * signedStrength * ease, 0.04), 0.96)
+                        c.y = min(max(c.y + ny * signedStrength * ease, 0.04), 0.96)
+                        if active {
+                            c.rotation += (nx >= 0 ? 1.0 : -1.0) * sin(evalU * .pi) * 0.35 * intensity
+                        }
+                        state[cid] = c
+                    }
+
+                case .fxShatter:
+                    guard (active || afterEnd), let aid = s.actor, var a = state[aid] else { continue }
+                    if active && u < 0.18 {
+                        let swell = u / 0.18
+                        a.scaleX *= 1 + 0.14 * swell * intensity
+                        a.scaleY *= 1 + 0.14 * swell * intensity
+                    } else {
+                        a.opacity = 0
+                    }
+                    state[aid] = a
+
+                case .fxDissolve:
+                    guard (active || afterEnd), let aid = s.actor, var a = state[aid] else { continue }
+                    let fade = active ? (1 - CharacterEase.easeIn.evaluate(u)) : 0
+                    a.opacity *= fade
+                    if active {
+                        a.y -= 0.03 * u * intensity
+                    }
+                    state[aid] = a
+
+                case .fxIgnite:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let heat = sin(u * .pi) * intensity
+                    a.scaleX *= 1 + 0.08 * sin(u * .pi * 8) * heat
+                    a.scaleY *= 1 + 0.10 * cos(u * .pi * 8) * heat
+                    a.rotation += sin(u * .pi * 10) * 0.09 * heat
+                    state[aid] = a
+
+                case .fxFreeze:
+                    guard active, let aid = s.actor, var a = state[aid] else { continue }
+                    let chill = sin(min(1, u * 3) * .pi) * intensity
+                    a.x += sin(u * .pi * 14) * 0.008 * chill
+                    a.scaleX *= 1 + 0.04 * min(1, u * 2) * intensity
+                    a.scaleY *= 1 + 0.04 * min(1, u * 2) * intensity
                     state[aid] = a
 
                 case .relationGroup:

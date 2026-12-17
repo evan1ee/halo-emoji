@@ -24,13 +24,19 @@ import UIKit
 public enum HaloFXProfiler {
     public static let stage = CGSize(width: 390, height: 844)
 
-    /// Whether `EffectPlayer` draws `effect`'s soft layers on Metal under `configuration` (where Metal is available): the
-    /// layers must be ones Metal draws, and the show must have no colour or distortion pass (ADR-0028 correction).
+    /// Which backend `EffectPlayer` starts `effect` on under `configuration`, where Metal is available: `compositor`,
+    /// `softFill` or `canvas` (`EffectBackend`, the player's own choice).
+    public static func backend(_ effect: String, library: EffectLibrary = .standard,
+                               configuration: HaloFXConfiguration = .default) -> String {
+        let script = EffectScript(effect: effect, seed: 42, size: stage, in: library)
+        return EffectBackend.pick(script, passes: script.passes, allowsMetal: configuration.allowsMetal, compositorAvailable: true,
+                                  softFillAvailable: true).rawValue
+    }
+
+    /// Whether `EffectPlayer` draws any of `effect` on Metal under `configuration`, where Metal is available.
     public static func drawsOnMetal(_ effect: String, library: EffectLibrary = .standard,
                                     configuration: HaloFXConfiguration = .default) -> Bool {
-        let script = EffectScript(effect: effect, seed: 42, size: stage, in: library)
-        return configuration.usesMetal(metalAvailable: true, coversShow: EffectFramePlan.coversSoftLayers(of: script))
-            && !EffectPassLayer<EmptyView>.wrapsContent(script.passes)
+        backend(effect, library: library, configuration: configuration) != EffectBackend.canvas.rawValue
     }
 
     /// The length of `effect`'s show at the profiling stage, in seconds.
@@ -38,7 +44,8 @@ public enum HaloFXProfiler {
         EffectScript(effect: effect, seed: 42, size: stage, in: library).duration
     }
 
-    /// The run as JSON (`docs/performance/evidence/metal_timing.json` holds a list of these), nil without Metal.
+    /// The run as JSON (`docs/performance/evidence/metal_timing.json` holds a list of these), nil without Metal. It times the
+    /// soft-fill split only; a show the compositor draws is timed live, by the governor's sweep.
     @MainActor
     public static func metalTiming(library: EffectLibrary, release: EffectLibrary, effectCount: Int = 20, samples: Int = 30) -> Data? {
         #if canImport(Metal)
@@ -174,9 +181,16 @@ public struct HaloFXMetalFallbackProbe: View {
             let t = start.map { timeline.date.timeIntervalSince($0) } ?? 0
             GeometryReader { proxy in
                 if declined == nil, t < script.duration {
-                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size), fallsBackOverBudget: true,
-                                       onStats: { stats in probe.stats = stats; probe.frames += 1 }) { reason in
-                        declined = (reason.rawValue, t)
+                    if EffectBackend.coversWholeFrame(script, passes: script.passes) {
+                        EffectCompositorSurface(script: script, time: t, fallsBackOverBudget: true,
+                                                onStats: { stats in probe.stats = stats; probe.frames += 1 }) { reason in
+                            declined = (reason.rawValue, t)
+                        }
+                    } else {
+                        EffectMetalSurface(plan: .build(script, at: t, size: proxy.size), fallsBackOverBudget: true,
+                                           onStats: { stats in probe.stats = stats; probe.frames += 1 }) { reason in
+                            declined = (reason.rawValue, t)
+                        }
                     }
                 } else {
                     Color.clear.onAppear { finish() }

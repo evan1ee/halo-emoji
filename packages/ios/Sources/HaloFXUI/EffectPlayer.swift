@@ -121,15 +121,27 @@ public struct EffectPlayer: View {
                         case .full:
                             // Script time: the show's clock through its timeline's remap (identity unless remapped).
                             let t = show.script.timeline.scriptTime(at: showTime)
-                            EffectPassLayer(passes: passes(show.script, settings), time: t,
-                                            size: show.size) {
-                                picture(show.script, at: t, showTime: showTime, settings: settings)
+                            let passes = passes(show.script, settings)
+                            let backend = backend(for: show.script, passes: passes)
+                            #if canImport(Metal)
+                            if backend == .compositor {
+                                compositorPicture(show.script, at: t, showTime: showTime, settings: settings)
+                            } else {
+                                EffectPassLayer(passes: passes, time: t, size: show.size, camera: show.script.camera) {
+                                    picture(show.script, at: t, showTime: showTime, settings: settings, backend: backend)
+                                }
                             }
+                            #else
+                            EffectPassLayer(passes: passes, time: t, size: show.size, camera: show.script.camera) {
+                                picture(show.script, at: t, showTime: showTime, settings: settings, backend: backend)
+                            }
+                            #endif
                         case .reduced:
                             Canvas(rendersAsynchronously: true) { context, size in
                                 EffectRenderer.draw(show.poster, at: show.posterTime, in: &context, size: size,
                                                     lightMode: colorScheme == .light)
                             }
+                            .modifier(EffectCameraSlot(camera: show.poster.camera, time: show.posterTime, size: show.size))
                             .opacity(ExperienceSession.stillOpacity(at: showTime, duration: show.script.duration))
                         }
                     }
@@ -177,24 +189,68 @@ public struct EffectPlayer: View {
             .accessibilityHidden(true)
     }
 
-    /// The full picture at script time `t`: one Canvas, or, when the configuration asks for Metal and it draws every glow and light
-    /// particle of this script, the Metal layer (backdrop, screen flashes, back and light layers) under a Canvas with the
-    /// rest (same back-to-front order).
     /// The Light & Surface passes drawn at this quality level (identity passes always).
     private func passes(_ script: EffectScript, _ settings: EffectQualitySettings) -> [EffectPass] {
         script.passes.filter { $0.identity || settings.optionalPasses }
     }
 
+    /// What draws this show now: Canvas for the rest of the show once a Metal surface has declined it.
+    private func backend(for script: EffectScript, passes: [EffectPass]) -> EffectBackend {
+        #if canImport(Metal)
+        .pick(script, passes: passes, allowsMetal: configuration.allowsMetal && !metalDeclined,
+              compositorAvailable: EffectMetalCompositor.shared != nil, softFillAvailable: EffectMetalRenderer.shared != nil)
+        #else
+        .canvas
+        #endif
+    }
+
+    /// Unified Metal offscreen HDR compositor path (Phase 2): all layers, emoji characters, distortion and colour passes
+    /// and bloom in one `CAMetalLayer`, for shows it has every shape for (`EffectBackend`).
+    #if canImport(Metal)
     @ViewBuilder
-    private func picture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings) -> some View {
+    private func compositorPicture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings) -> some View {
+        let light = colorScheme == .light
+        let responses = session.responses
+        let density = settings.density, meter = meter
+        ZStack {
+            EffectCompositorSurface(
+                script: script,
+                time: t,
+                lightMode: light,
+                density: density,
+                optionalPasses: settings.optionalPasses,
+                fallsBackOverBudget: configuration.metalFallsBackOverBudget,
+                renderScale: settings.renderScale,
+                onStats: { stats in stats.latest.map(meter.gpu) }
+            ) { _ in
+                metalDeclined = true
+            }
+            if !script.textParticles.isEmpty || !responses.isEmpty {
+                Canvas(rendersAsynchronously: true) { context, size in
+                    if !script.textParticles.isEmpty {
+                        var message = context
+                        EffectRenderer.drawMessage(script, at: t, in: &message, size: size)
+                    }
+                    for response in responses {
+                        EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size,
+                                            lightMode: light, density: density)
+                    }
+                }
+            }
+        }
+    }
+    #endif
+
+    /// The picture inside the pass layer: one Canvas or, for `.softFill`, the Metal layer (backdrop, screen flashes, back
+    /// and light layers) under a Canvas with the rest (same back-to-front order).
+    @ViewBuilder
+    private func picture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings,
+                         backend: EffectBackend) -> some View {
         let light = colorScheme == .light
         let responses = session.responses
         let density = settings.density, meter = meter
         #if canImport(Metal)
-        if !metalDeclined,
-           configuration.usesMetal(metalAvailable: EffectMetalRenderer.shared != nil,
-                                   coversShow: EffectFramePlan.coversSoftLayers(of: script)
-                                       && !EffectPassLayer<EmptyView>.wrapsContent(passes(script, settings))) {
+        if backend == .softFill {
             ZStack {
                 GeometryReader { proxy in
                     EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light, density: density),

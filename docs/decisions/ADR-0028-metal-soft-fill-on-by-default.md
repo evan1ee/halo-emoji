@@ -66,6 +66,23 @@ surface that is never laid out now stalls and declines to Canvas instead of draw
 by GPU timings reaching the governor from the player (`waterfall`: p95 16.4 ms); no screenshot comparison was made.
 Verified on iOS only; macOS uses the same routing.
 
+## Amendment: the whole-frame compositor (implemented)
+
+`EffectMetalCompositor` draws a whole frame on the GPU: particles, emoji, passes, bloom, dynamic lights and the camera.
+One decision, `EffectBackend.pick` (`packages/ios/Sources/HaloFXVisual/EffectBackend.swift`), now chooses the backend for
+`EffectPlayer`, `HaloFXProfiler` and the `HaloFXRender` CLI, in this order:
+
+1. **Compositor**, when the configuration allows Metal and the compositor has its own shape for every particle in the show.
+   A kind it has no shape for (orb, ray, ribbon, beam, arc, butterfly, balloon, note, glyph, emblem, a tilted ring, a
+   defocused flake) sends the whole show elsewhere; it is never drawn as a different shape.
+2. **Soft fill** (this ADR's decision), when the show uses none of the cinematic features.
+3. **Canvas**, which draws every show, including the camera, dynamic lights, emoji fragments, life curves, stretch and the
+   elemental materials. It approximates the elemental shaders with gradients, and chromatic aberration needs the compiled
+   shader library.
+
+All 30 Halo Emoji release recipes take the compositor. The runtime fallback above applies to it too. Its GPU time has
+**not** been measured on a physical device.
+
 ## Alternatives considered
 
 - **Keep the static gate until every effect passes.** Rejected: it keeps Metal off for 19 effects because of one, and its

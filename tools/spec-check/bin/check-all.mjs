@@ -9,7 +9,7 @@ import { PORTABLE, checkDeterministicSwift, checkMcpServerSource, checkPortableS
 import { checkRegistrySwiftSync } from '../src/registry-sync.mjs';
 import { evaluateMetalGate } from '../src/metal-gate.mjs';
 import { checkWebCoreSource } from '../src/web-core.mjs';
-import { evaluateFrameMetrics, evaluateHaloEmojiFrameMetrics } from '../src/visual-gates.mjs';
+import { evaluateFrameMetrics, evaluateHaloEmojiFrameMetrics, staleEvidence } from '../src/visual-gates.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -276,8 +276,11 @@ else {
   const library = readdirSync(join(ROOT, 'recipes/library')).filter((f) => f.endsWith('.v5.json')).map((f) => f.slice(0, -8)).sort();
   const results = evaluateHaloEmojiFrameMetrics(file, (id) => readJSON(`recipes/library/${id}.v5.json`));
   const covered = results.map((r) => r.id).sort();
+  const stale = staleEvidence(file, (id) => readJSON(`recipes/library/${id}.v5.json`));
   if (JSON.stringify(covered) !== JSON.stringify(library)) {
     fail(`Halo Emoji visual gates: evidence covers ${covered.length} recipes, the library has ${library.length}; re-render it`);
+  } else if (stale.length) {
+    fail(`Halo Emoji visual gates: recipes changed since their evidence was rendered (tools/spec-check/bin/record-frame-metrics.mjs): ${stale.join(', ')}`);
   } else {
     const failing = results.filter((r) => r.failed.length);
     ok(`Halo Emoji visual gates (record only): ${results.length - failing.length} of ${results.length} recipes pass Q1, Q2, Q4a, Q4b in Dark and Light`

@@ -72,6 +72,22 @@
         "$ref": "#/$defs/fxCue"
       }
     },
+    "templates": {
+      "type": "object",
+      "description": "Compile-time reusable recipe-local sub-compositions instantiated by `instances`.",
+      "maxProperties": 16,
+      "additionalProperties": {
+        "$ref": "#/$defs/recipeTemplate"
+      }
+    },
+    "instances": {
+      "type": "array",
+      "maxItems": 48,
+      "description": "Compile-time instantiations of `templates` at specified timestamps, positions, scales, and palettes.",
+      "items": {
+        "$ref": "#/$defs/templateInstance"
+      }
+    },
     "visual": {
       "$ref": "#/$defs/visual"
     },
@@ -572,6 +588,9 @@
               "minimum": 0
             }
           }
+        },
+        "camera": {
+          "$ref": "#/$defs/cameraRig"
         }
       }
     },
@@ -802,6 +821,22 @@
             "$ref": "#/$defs/pass"
           }
         },
+        "lights": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Declarative 2D dynamic point/spot lights evaluated in Metal fragment shaders (max 8 active per frame).",
+          "items": {
+            "$ref": "#/$defs/pointLight"
+          }
+        },
+        "forceFields": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Named scene-level force fields shared across particle layers, with optional strength curves and anchor tracking.",
+          "items": {
+            "$ref": "#/$defs/sceneForceField"
+          }
+        },
         "washes": {
           "type": "object",
           "additionalProperties": false,
@@ -833,8 +868,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "t": {
-                    "type": "number",
-                    "minimum": 0
+                    "$ref": "#/$defs/timeRef"
                   },
                   "amplitude": {
                     "type": "number",
@@ -862,8 +896,7 @@
       "additionalProperties": false,
       "properties": {
         "t": {
-          "type": "number",
-          "minimum": 0
+          "$ref": "#/$defs/timeRef"
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -1380,6 +1413,27 @@
               "type": "boolean"
             }
           }
+        },
+        "curves": {
+          "$ref": "#/$defs/layerCurves"
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Velocity-aligned motion-blur stretch factor."
+        },
+        "forceField": {
+          "$ref": "#/$defs/label",
+          "description": "References a named `visual.forceFields` entry to bake deterministically onto this layer."
+        },
+        "subEmitters": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "Compile-time deterministic sub-emitters spawned from parent particles using derived seeds.",
+          "items": {
+            "$ref": "#/$defs/subEmitter"
+          }
         }
       }
     },
@@ -1756,8 +1810,7 @@
             "additionalProperties": false,
             "properties": {
               "t": {
-                "type": "number",
-                "minimum": 0
+                "$ref": "#/$defs/timeRef"
               },
               "sound": {
                 "type": "string"
@@ -1946,8 +1999,7 @@
             "additionalProperties": false,
             "properties": {
               "t": {
-                "type": "number",
-                "minimum": 0
+                "$ref": "#/$defs/timeRef"
               },
               "kind": {
                 "type": "string"
@@ -2407,7 +2459,7 @@
         },
         "kind": {
           "type": "string",
-          "pattern": "^interaction\\.(move|relation|action)\\.[a-z0-9-]+$"
+          "pattern": "^interaction\\.(move|relation|action|fx|force)\\.[a-z0-9-]+$"
         },
         "actor": {
           "$ref": "#/$defs/label"
@@ -2448,6 +2500,17 @@
         },
         "emits": {
           "$ref": "#/$defs/eventLabel"
+        },
+        "emitsAt": {
+          "$ref": "#/$defs/unit",
+          "description": "Normalized phase (0...1, default 0.5) at which `emits` fires."
+        },
+        "ease": {
+          "$ref": "#/$defs/ease"
+        },
+        "persist": {
+          "type": "boolean",
+          "description": "Whether movement actions persist their end transform after completion (default true)."
         },
         "params": {
           "type": "object",
@@ -2523,6 +2586,353 @@
               "boolean"
             ]
           }
+        }
+      }
+    },
+    "pointLight": {
+      "type": "object",
+      "required": [
+        "at",
+        "color",
+        "intensity",
+        "radius",
+        "start"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "at": {
+          "$ref": "#/$defs/anchorPoint"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "intensity": {
+          "$ref": "#/$defs/param"
+        },
+        "radius": {
+          "$ref": "#/$defs/param"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "end": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "falloff": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 6
+        },
+        "rim": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      }
+    },
+    "sceneForceField": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchorPoint"
+        },
+        "strength": {
+          "$ref": "#/$defs/param"
+        },
+        "curl": {
+          "$ref": "#/$defs/forces/properties/curl"
+        },
+        "vortices": {
+          "$ref": "#/$defs/forces/properties/vortices"
+        },
+        "attractors": {
+          "$ref": "#/$defs/forces/properties/attractors"
+        },
+        "wind": {
+          "$ref": "#/$defs/vector"
+        },
+        "coupling": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "layerCurves": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sizeOverLife": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "opacityOverLife": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "colorOverLife": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/unit"
+              },
+              {
+                "$ref": "#/$defs/color"
+              }
+            ]
+          }
+        },
+        "emissionRate": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "subEmitter": {
+      "type": "object",
+      "required": [
+        "trigger",
+        "count",
+        "shape"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "trigger": {
+          "enum": [
+            "onDeath",
+            "onBounce",
+            "onInterval",
+            "pathHead"
+          ]
+        },
+        "interval": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "shape": {
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "back",
+            "light",
+            "front"
+          ]
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        },
+        "speed": {
+          "$ref": "#/$defs/span"
+        },
+        "angle": {
+          "$ref": "#/$defs/span"
+        },
+        "life": {
+          "$ref": "#/$defs/span"
+        },
+        "size": {
+          "$ref": "#/$defs/span"
+        },
+        "gravity": {
+          "type": "number"
+        },
+        "drag": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trail": {
+          "$ref": "#/$defs/span"
+        },
+        "material": {
+          "type": "string"
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
+        }
+      }
+    },
+    "cameraRig": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Deterministic 2D camera rig evaluated in the Metal compositor.",
+      "properties": {
+        "zoom": {
+          "$ref": "#/$defs/param"
+        },
+        "panX": {
+          "$ref": "#/$defs/param"
+        },
+        "panY": {
+          "$ref": "#/$defs/param"
+        },
+        "roll": {
+          "$ref": "#/$defs/param"
+        },
+        "chromaticAberration": {
+          "$ref": "#/$defs/param"
+        }
+      }
+    },
+    "recipeTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fx": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/fxCue"
+          }
+        },
+        "layers": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        },
+        "lights": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/pointLight"
+          }
+        },
+        "washes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vignettes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/wash"
+              },
+              "maxItems": 16
+            },
+            "flashes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/wash"
+              },
+              "maxItems": 16
+            },
+            "shakes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "t",
+                  "amplitude",
+                  "life"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "t": {
+                    "$ref": "#/$defs/timeRef"
+                  },
+                  "amplitude": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "life": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "maxItems": 8
+            }
+          }
+        },
+        "audio": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/audioEvent"
+          }
+        },
+        "haptics": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/hapticEvent"
+          }
+        }
+      }
+    },
+    "templateInstance": {
+      "type": "object",
+      "required": [
+        "template",
+        "start"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "template": {
+          "$ref": "#/$defs/label"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        },
+        "intensity": {
+          "$ref": "#/$defs/unit"
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
         }
       }
     }
