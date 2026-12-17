@@ -76,14 +76,28 @@ extension EffectScript {
         package var morphTarget: [CGPoint] = []
         /// When true, rotates the drawn shape to face its instantaneous direction of travel (+ `phase` angle offset).
         package var orientToPath = false
+        /// A scalar over-life curve keyframe (`t` in 0...1, `value` multiplier).
+        package struct CurveKey: Sendable, Equatable {
+            package var t: Double
+            package var value: Double
+            package init(t: Double, value: Double) { (self.t, self.value) = (t, value) }
+        }
+
+        /// A color over-life curve keyframe (`t` in 0...1, `color`).
+        package struct ColorKey: Sendable, Equatable {
+            package var t: Double
+            package var color: EffectColor
+            package init(t: Double, color: EffectColor) { (self.t, self.color) = (t, color) }
+        }
+
         package var motion: Motion = .ballistic
         package var material: Material?
         /// Velocity-aligned stretch factor (0 = none; >0 elongates fast sparks/debris along instantaneous velocity).
         package var stretch: Double = 0
-        /// Optional analytical over-life curves (`[(progress 0...1, value)]`), evaluated in O(1).
-        package var sizeCurve: [SIMD2<Double>] = []
-        package var opacityCurve: [SIMD2<Double>] = []
-        package var colorCurve: [(t: Double, color: EffectColor)] = []
+        /// Optional analytical over-life curves (`[CurveKey]`), evaluated in O(1).
+        package var sizeCurve: [CurveKey] = []
+        package var opacityCurve: [CurveKey] = []
+        package var colorCurve: [ColorKey] = []
 
         package func sizeMultiplier(at progress: Double) -> Double {
             Self.evalCurve(sizeCurve, at: progress, default: 1.0)
@@ -113,18 +127,18 @@ extension EffectScript {
             return colorCurve[colorCurve.count - 1].color
         }
 
-        private static func evalCurve(_ keys: [SIMD2<Double>], at progress: Double, default fallback: Double) -> Double {
+        private static func evalCurve(_ keys: [CurveKey], at progress: Double, default fallback: Double) -> Double {
             guard !keys.isEmpty else { return fallback }
             let u = min(max(progress, 0), 1)
-            if u <= keys[0].x { return keys[0].y }
+            if u <= keys[0].t { return keys[0].value }
             for i in 0..<(keys.count - 1) {
                 let a = keys[i], b = keys[i + 1]
-                if u <= b.x {
-                    let span = max(b.x - a.x, 1e-6)
-                    return a.y + (b.y - a.y) * ((u - a.x) / span)
+                if u <= b.t {
+                    let span = max(b.t - a.t, 1e-6)
+                    return a.value + (b.value - a.value) * ((u - a.t) / span)
                 }
             }
-            return keys[keys.count - 1].y
+            return keys[keys.count - 1].value
         }
 
         package func position(at age: Double) -> CGPoint {

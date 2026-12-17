@@ -25,10 +25,10 @@ extension EffectRecipeV5 {
     }
 
     package struct LayerCurvesSpec: Sendable {
-        package var sizeOverLife: [SIMD2<Double>] = []
-        package var opacityOverLife: [SIMD2<Double>] = []
-        package var colorOverLife: [(t: Double, color: EffectColor)] = []
-        package var emissionRate: [SIMD2<Double>] = []
+        package var sizeOverLife: [EffectScript.Particle.CurveKey] = []
+        package var opacityOverLife: [EffectScript.Particle.CurveKey] = []
+        package var colorOverLife: [EffectScript.Particle.ColorKey] = []
+        package var emissionRate: [EffectScript.Particle.CurveKey] = []
     }
 
     package struct SubEmitterSpec: Sendable {
@@ -141,13 +141,13 @@ extension EffectRecipeV5 {
         // Compute emissionRate CDF if provided.
         let emissionCDF: [(u: Double, cdf: Double)] = {
             guard let rateKeys = extras.curves?.emissionRate, rateKeys.count >= 2 else { return [] }
-            let sorted = rateKeys.sorted { $0.x < $1.x }
-            var acc: [(Double, Double)] = [(sorted[0].x, 0)]
+            let sorted = rateKeys.sorted { $0.t < $1.t }
+            var acc: [(Double, Double)] = [(sorted[0].t, 0)]
             var total = 0.0
             for i in 1..<sorted.count {
-                let dt = max(0, sorted[i].x - sorted[i - 1].x)
-                total += 0.5 * max(0, sorted[i - 1].y + sorted[i].y) * dt
-                acc.append((sorted[i].x, total))
+                let dt = max(0, sorted[i].t - sorted[i - 1].t)
+                total += 0.5 * max(0, sorted[i - 1].value + sorted[i].value) * dt
+                acc.append((sorted[i].t, total))
             }
             guard total > 1e-6 else { return [] }
             return acc.map { ($0.0, $0.1 / total) }

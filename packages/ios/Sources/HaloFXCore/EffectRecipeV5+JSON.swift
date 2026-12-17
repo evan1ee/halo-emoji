@@ -188,18 +188,18 @@ extension EffectRecipeV5 {
         extra.forceField = raw["forceField"] as? String
         if let cDict = raw["curves"] as? [String: Any] {
             var curves = LayerCurvesSpec()
-            func parseNumCurve(_ key: String) -> [SIMD2<Double>] {
+            func parseNumCurve(_ key: String) -> [EffectScript.Particle.CurveKey] {
                 (cDict[key] as? [[Any]] ?? []).compactMap { pair in
                     guard pair.count == 2, let x = num(pair[0]), let y = num(pair[1]) else { return nil }
-                    return SIMD2(x, y)
-                }.sorted { $0.x < $1.x }
+                    return EffectScript.Particle.CurveKey(t: x, value: y)
+                }.sorted { $0.t < $1.t }
             }
             curves.sizeOverLife = parseNumCurve("sizeOverLife")
             curves.opacityOverLife = parseNumCurve("opacityOverLife")
             curves.emissionRate = parseNumCurve("emissionRate")
             curves.colorOverLife = (cDict["colorOverLife"] as? [[Any]] ?? []).compactMap { pair in
                 guard pair.count == 2, let t = num(pair[0]), let col = parseColor(pair[1]) else { return nil }
-                return (t: t, color: col)
+                return EffectScript.Particle.ColorKey(t: t, color: col)
             }.sorted { $0.t < $1.t }
             extra.curves = curves
         }

@@ -42,7 +42,10 @@ package enum PlanHash {
     /// - `homing`, `bounce`, `figureEight`, `bezier`, `gust` (`EffectRecipe.Layer`, held by `interactions[].layer`):
     ///   recipe-addressable motions; `nil` means the layer keeps the motion it had before they existed.
     /// Walked as `nil`, they changed every golden plan and plan vector without any particle, time, colour or cue changing.
-    package static let omittedWhenNil: Set<String> = ["customTextProfile", "homing", "bounce", "figureEight", "bezier", "gust"]
+    package static let omittedWhenNil: Set<String> = [
+        "customTextProfile", "homing", "bounce", "figureEight", "bezier", "gust",
+        "camera", "events", "pointLights", "emojiFragments", "stretch", "sizeCurve", "opacityCurve", "colorCurve",
+    ]
 
     /// Extra leaf types a caller can teach the hasher (the RGBA colour type after D1 registers itself here).
     nonisolated(unsafe) package static var customLeaf: (Any) -> String? = { _ in nil }
@@ -79,11 +82,17 @@ package enum PlanHash {
     }
     #endif
 
-    /// True for an `omittedWhenNil` field holding `nil`.
+    /// True for an `omittedWhenNil` field holding `nil`, an empty collection/dictionary, or default `0.0` (`stretch`).
     package static func isOmitted(label: String?, value: Any) -> Bool {
         guard let label, omittedWhenNil.contains(label) else { return false }
+        if label == "stretch", let d = value as? Double { return d == 0 }
         let mirror = Mirror(reflecting: value)
-        return mirror.displayStyle == .optional && mirror.children.isEmpty
+        switch mirror.displayStyle {
+        case .optional, .collection, .dictionary, .set:
+            return mirror.children.isEmpty
+        default:
+            return false
+        }
     }
 
     private static func walk(_ value: Any, label: String, into fnv: inout FNV, depth: Int) {

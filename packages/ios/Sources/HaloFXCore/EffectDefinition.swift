@@ -3,9 +3,15 @@ import Foundation
 /// One effect the engine can play: its wire ID (`EffectID` in HaloDomain) and the choreography that composes its show,
 /// plus the recipe when the effect plays one (its variation block and text profile come from it).
 package struct EffectDefinition: Sendable {
+    private final class V5Box: Sendable {
+        let value: EffectRecipeV5
+        init(_ value: EffectRecipeV5) { self.value = value }
+    }
+
     package let id: String
     package let recipe: EffectRecipe?
-    package let recipeV5: EffectRecipeV5?
+    private let v5Box: V5Box?
+    package var recipeV5: EffectRecipeV5? { v5Box?.value }
     package let compose: @Sendable (inout EffectStage) -> Void
     /// The variation family this effect varies by when its recipe names none (D6). Shipped effects take theirs from their
     /// module's frozen table; anything else is `standard`.
@@ -14,7 +20,7 @@ package struct EffectDefinition: Sendable {
     package init(id: String, recipe: EffectRecipe? = nil, recipeV5: EffectRecipeV5? = nil, compose: @escaping @Sendable (inout EffectStage) -> Void) {
         self.id = id
         self.recipe = recipe
-        self.recipeV5 = recipeV5
+        self.v5Box = recipeV5.map(V5Box.init)
         self.compose = compose
     }
 
