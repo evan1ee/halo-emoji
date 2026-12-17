@@ -1,8 +1,9 @@
 # Halo Emoji v1.0 — Catalogue Acceptance Report
 
-**Date:** 2026-12-17 · **Base:** `b96fa9b` (main) · **Scope:** the 30 Schema 5 recipes in `recipes/library/`
-(`EffectLibrary.haloEmoji`), iOS only. **Decision: NOT RELEASE-READY** — 28 recipes BLOCKED on the blind human review,
-2 FAIL; the Swift suite is red from defects committed before this work (§4, §10).
+**Date:** 2026-12-17 · **Base:** `b96fa9b` (main); final engineering pass on `a0ae3e9` (§12) · **Scope:** the 30 Schema 5
+recipes in `recipes/library/` (`EffectLibrary.haloEmoji`), iOS only. **Decision: NOT RELEASE-READY** — every automated
+gate passes (§4, §12), 0 recipes FAIL; all 30 are BLOCKED on the blind human review, and on-device audio and
+accessibility are NOT TESTED (§10).
 
 Statuses: **PASS** · **FAIL** · **BLOCKED** (cannot be run without something outside this session) · **NOT TESTED**.
 
@@ -40,7 +41,7 @@ Measured with a temporary probe over every voice and every catalogue show (relea
 | Deterministic replay (bit-exact, same seed) | — | 30/30 shows, all voices | **PASS** |
 | Firecracker audio vs flash/haptic | 10 detonations 10 ms *ahead* of flash and haptic | on the beat (0 ms); finale anchored to 2.20 / 2.38 / 2.51 | **PASS** (fixed) |
 | Firework whistle | 0.78 s voice kept shrieking 300 ms past its shell break | `loop.until` 1.06 + 50 ms release | **PASS** (fixed; needed the v5 runtime fix) |
-| Other sync: transient beats ≤ 60 ms from an onset; continuous haptics inside a sounding voice | `diamond_glory` flash+impact 80 ms, `victory_burst` impact 120 ms | 0 ms at report time; the later automated check (`HaloEmojiCatalogueV1Tests.avSync`) finds `emoji_fight` 79 ms and `firecracker_burst` 279 ms | **FAIL** 28/30 (§10 item 6) |
+| Other sync: transient beats ≤ 60 ms from an onset; continuous haptics inside a sounding voice | `diamond_glory` flash+impact 80 ms, `victory_burst` impact 120 ms | 0 ms at report time; the later automated check (`HaloEmojiCatalogueV1Tests.avSync`) found `emoji_fight` 79 ms and `firecracker_burst` 279 ms; both fixed in the recipes (§12). 30/30, seeds 1/42/99, no known-issue exemptions | **PASS** (fixed) |
 | CPU / memory | — | whole-show render 5–37 ms (Mac, release, off-main); ≈ 1.7 MB per 5 s stereo buffer | **PASS** (Mac); iPhone cost NOT TESTED |
 | Audio on device (glitches, drift) | — | the device sweep plays muted | **NOT TESTED** |
 
@@ -59,26 +60,19 @@ Code notes (not changed): several comments over-claim ("zero sine", "NO sine LFO
 sine LFOs/oscillators; the `fire` voice is now a rocket-exhaust roar, which also plays in `inferno_burst` and
 `fire_and_ice_fight` — a recognisability risk for the blind review.
 
-## 4. Test results (final tree; Node 22.17.0)
+## 4. Test results (final tree `a0ae3e9` + §12; Node 22.17.0)
 
 | Gate | Result | Status |
 |---|---|---|
-| `npm run check` | all checks passed; Halo Emoji gates 29/30 (`firecracker_burst Q1(dark)`) recorded at report time, 30/30 after the §9 rework | **PASS** |
+| `npm run check` | all checks passed; Halo Emoji visual gates 30/30 in Dark and Light | **PASS** |
 | `npm test --workspace tools/spec-check` | 96/96 | **PASS** |
 | `npm run test:mcp` | 8/8 | **PASS** |
 | `npm run test:web` | 9/9 (fails to start on Node 20.10, the shell default: `--experimental-strip-types`; `engines` requires ≥ 22) | **PASS** |
-| `swift test` | 166 + 57 tests; 37 + 3 issues — **identical to HEAD `b96fa9b`**; every test added here passes | **FAIL** (pre-existing) |
+| `swift test` | 172 tests / 24 suites + 63 tests / 16 suites, 0 issues, 0 known issues, no skips | **PASS** |
 
-The Swift failures exist at HEAD and are not touched by this change:
-- `V1CatalogueTests` (4 tests, 37 issues) checks the *legacy Schema 3* `EffectRecipes` book against `spec/catalogue/v1.json`:
-  18 `emblem` engine claims disagree with the legacy recipes, `emoji_fight` / `fire_and_ice_fight` have no Schema 3
-  recipe, `frost_explosion` name/category differ. The Schema 5 suite (`HaloEmojiCatalogueV1Tests`) passes.
-- `GoldenPlanTests`, `PortableGoldenPlanTests` (3,135 / 2,926 plans changed) and `PlanVectorTests` (3,984): introduced
-  by `15a5ab9`. Proven by experiment: skipping the new `EffectScript.customTextProfile` label in `PlanHash` brings the
-  portable drift from 2,926 to 266 — the rest is a reflection-hash artefact, not a plan change. The remaining 266
-  (19 effects × 14 configurations, incl. `rift`, `grand_finale`, `impact_explosion`) are real plan changes from that
-  commit's engine edits (directional flames/smoke in `FXLibrary`, recipe compile changes), never reviewed or recorded.
-  Golden hashes were **not** regenerated here (§10).
+The Swift failures this report first recorded at `b96fa9b` (legacy `V1CatalogueTests`; golden plans, portable golden
+plans and plan vectors red since `15a5ab9`) were a reflection-hash artefact and a stale test target, fixed in `52f3c17`
+without re-recording any golden plan. Root cause: `docs/quality/CONFORMANCE_BASELINE_15A5AB9.md`.
 
 ## 5. Recipe-by-recipe acceptance
 
@@ -89,9 +83,9 @@ column fails, otherwise BLOCKED until the blind review is scored.
 
 | Recipe | Changed | Visual Q1/Q2/Q4a/Q4b (Dark E · dead) | Audio headroom | A/V sync (≤ 60 ms) | Reduce Motion still | iPhone 16 p95 · fps | Blind review | Overall |
 |---|---|---|---|---|---|---|---|---|
-| `firework_burst` | yes | PASS (0.040 · 0.04) | PASS | PASS | PASS (🤩 lead, ✨) | NOT TESTED since rework (was 3.09 ms · 60.7) | BLOCKED | **BLOCKED** |
+| `firework_burst` | yes | PASS (0.040 · 0.04) | PASS | PASS | PASS (🤩 lead, ✨) | PASS 3.03 ms · 61.0 (re-run after rework) | BLOCKED | **BLOCKED** |
 | `celebration_burst` | yes | PASS (0.031 · 0.00) | PASS | PASS | PASS (🎉) | PASS 3.31 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `firecracker_burst` | yes | PASS (0.026 · 0.00; was FAIL Q1(dark) 0.014) | PASS | PASS | PASS (🧨🧨🧨) | NOT TESTED since rework (was 5.48 ms · 60.6) | BLOCKED | **BLOCKED** |
+| `firecracker_burst` | yes | PASS (0.026 · 0.00; was FAIL Q1(dark) 0.014) | PASS | PASS (fixed, §12) | PASS (🧨🧨🧨) | PASS 5.93 ms · 60.6 (re-run after rework) | BLOCKED | **BLOCKED** |
 | `red_envelope_rain` | yes | PASS (0.024 · 0.00) | PASS | PASS | PASS (🧧🧧🧧) | PASS 2.62 ms · 61.1 | BLOCKED | **BLOCKED** |
 | `victory_burst` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (🌟🏆) | PASS 3.56 ms · 60.7 | BLOCKED | **BLOCKED** |
 | `heart_explosion` |  | PASS (0.022 · 0.00) | PASS | PASS | PASS (🥰😍) | PASS 2.19 ms · 60.6 | BLOCKED | **BLOCKED** |
@@ -105,7 +99,7 @@ column fails, otherwise BLOCKED until the blind review is scored.
 | `mind_blown` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (🤯💫) | PASS 1.00 ms · 60.0 | BLOCKED | **BLOCKED** |
 | `gratitude_burst` | yes | PASS (0.051 · 0.00) | PASS | PASS | PASS (✨🌟🙏) | PASS 2.73 ms · 60.8 | BLOCKED | **BLOCKED** |
 | `bomb_explosion` | yes | PASS (0.028 · 0.00) | PASS | PASS | PASS (💣) | PASS 1.36 ms · 60.6 | BLOCKED | **BLOCKED** |
-| `emoji_fight` | yes | PASS (0.026 · 0.00) | PASS | PASS | PASS (😵😤) | PASS 4.32 ms · 60.7 | BLOCKED | **BLOCKED** |
+| `emoji_fight` | yes | PASS (0.026 · 0.00) | PASS | PASS (fixed, §12) | PASS (😵😤) | PASS 0.86 ms · 60.7 (re-run; cold 3.56 ms) | BLOCKED | **BLOCKED** |
 | `lightning_strike` |  | PASS (0.048 · 0.00) | PASS | PASS | PASS (⚡) | PASS 0.51 ms · 60.9 | BLOCKED | **BLOCKED** |
 | `inferno_burst` |  | PASS (0.030 · 0.00) | PASS | PASS | PASS (🔥) | PASS 3.80 ms · 60.9 | BLOCKED | **BLOCKED** |
 | `tidal_wave` |  | PASS (0.053 · 0.00) | PASS | PASS | PASS (🌊🏄) | PASS 2.71 ms · 60.5 | BLOCKED | **BLOCKED** |
@@ -114,7 +108,7 @@ column fails, otherwise BLOCKED until the blind review is scored.
 | `meteor_impact` |  | PASS (0.046 · 0.00) | PASS | PASS | PASS (💥) | PASS 1.04 ms · 60.8 | BLOCKED | **BLOCKED** |
 | `energy_shield` | yes | PASS (0.042 · 0.00) | PASS | PASS | PASS (🛡️) | PASS 0.38 ms · 60.8 | BLOCKED | **BLOCKED** |
 | `frost_explosion` |  | PASS (0.062 · 0.00) | PASS | PASS | PASS (🥶❄️) | PASS 3.20 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `rocket_launch` | yes | PASS (0.037 · 0.00) | PASS | PASS | PASS (🌙🚀) | FAIL 4.80 ms · 60.9 (44.6 ms on cold first play) | BLOCKED | **FAIL** |
+| `rocket_launch` | yes | PASS (0.037 · 0.00) | PASS | PASS | PASS (🌙🚀) | PASS 4.87 ms · 60.9 (cold first play 4.78 ms after the prewarm fix; was 44.6 ms) | BLOCKED | **BLOCKED** |
 | `royal_crown` | yes | PASS (0.058 · 0.00) | PASS | PASS | PASS (😎👑) | PASS 3.50 ms · 61.0 | BLOCKED | **BLOCKED** |
 | `money_rain` | yes | PASS (0.052 · 0.00) | PASS | PASS | PASS (💸💰🤑) | PASS 3.64 ms · 60.5 | BLOCKED | **BLOCKED** |
 | `diamond_glory` | yes | PASS (0.043 · 0.00) | PASS | PASS | PASS (💎✨) | PASS 3.26 ms · 61.1 | BLOCKED | **BLOCKED** |
@@ -127,7 +121,7 @@ column fails, otherwise BLOCKED until the blind review is scored.
 | `celebration_burst` | pop, fanfare → corkPop, cannon, applause | PASS — party-popper reading is clearer |
 | `crying_rain` | splash ×2 → rain bed, bubblePop ×2, splash | PASS — ambient role fits weeping |
 | `diamond_glory` | chime, shimmer → crystalChoir, sparklePing ×2, shimmer | PASS after fix (shimmer back on the 0.80 flash) |
-| `emoji_fight` | swoosh ×2, boom, fanfare → swoosh ×2, clap+bang on the hit, bell | PASS — event-relative cues resolve on the beats |
+| `emoji_fight` | swoosh ×2, boom, fanfare → swoosh ×2, clap+bang on the hit, bell | PASS after fix (§12: swooshes crest on the strike and the dodge) |
 | `energy_shield` | padSwell, zap, chime → lockClick, vortex, zap, crystalChoir | PASS |
 | `firecracker_burst` | 18 cues → 19 (one more finale pop), retimed, lower pitch | PASS after fix (cues back on the flashes) |
 | `firework_burst` | launch/boom/crackle ×3 → + whistle | PASS after fix (whistle ends at the shell break) |
@@ -172,8 +166,9 @@ Release build of `tools/device-harness`, `-halo-emoji-sweep`, sound and haptics 
 | p95 frame work ≤ 8 ms | max 5.48 ms (`firecracker_burst`); all 30 at rung L0, 0 step-downs, thermal nominal | **PASS** |
 | Sustained 60 FPS | 60.0–61.3 fps (frames recorded ÷ show length) | **PASS** |
 | No memory growth on repeated play | `firecracker_burst` ×10: 125–132 MB flat; `rocket_launch` ×10: 103–121 MB, no trend | **PASS** |
-| Zero hitches | **`rocket_launch` first play in a process: p95 44.6 ms** (repeats 4.7–4.9 ms). A lazily created resource that `firecracker_burst` does not use; it is hidden in the full sweep because 25 effects ran first. The harness has no per-frame hitch counter, so other first-use stalls cannot be ruled out. | **FAIL** |
+| Zero hitches | **`rocket_launch` first play in a process: p95 44.6 ms** (repeats 4.7–4.9 ms). A lazily created resource that `firecracker_burst` does not use; it is hidden in the full sweep because 25 effects ran first. The harness has no per-frame hitch counter, so other first-use stalls cannot be ruled out. | **FAIL** (superseded by the next row) |
 | Zero hitches (re-run 2026-12-17, after fix) | Cause: the C4 flame sprites (`EffectFlameSprites.images`) were generated lazily in the first flame frame (42.3 ms on the main thread). `ExperienceSession` now builds them off the main thread before the clock starts (`EffectRenderer.prewarm`, implemented in `packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift`). Cold first play of all 30 recipes, one fresh process each: max p95 5.66 ms, max worst frame 5.66 ms, 0 frames over 16.7 ms; `rocket_launch` after a `firecracker_burst` warm-up: 4.80 ms, worst 4.82 ms (was 44.1 ms). Harness now reports `worstFrameMs` and `hitches`. Evidence: `docs/performance/evidence/release_sweep.json`, last run. | **PASS** |
+| Re-run after `ca0310e` and §12 (2026-12-17) | `firecracker_burst`, `firework_burst`, `emoji_fight`, one fresh process each: cold p95 4.94 / 2.28 / 3.56 ms, second play 5.93 / 3.03 / 0.86 ms, worst frame ≤ 6.03 ms, 0 hitches, L0, 60.6–61.0 fps. Evidence: `release_sweep.json`, last run. | **PASS** |
 | No flashing / blank frames on device | not instrumented on device (offline renders show none: Q2) | **NOT TESTED** |
 | Audio glitches / drift on device | sweep plays muted | **NOT TESTED** |
 
@@ -213,21 +208,20 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
 ## 10. Remaining blockers
 
 1. **Blind human review** of `review/round-2` by two non-author reviewers — BLOCKED.
-2. **`rocket_launch` cold first-play hitch** (44.6 ms p95) — FAIL; needs a prewarm of whatever it first uses.
+2. ~~**`rocket_launch` cold first-play hitch**~~ — fixed by prewarming the flame sprites (§7); cold p95 4.78 ms.
 3. ~~**`firecracker_burst` Q1**~~ — fixed by a composition change (detonation glow), not a threshold change; Q1 0.0255.
-   Its and `firework_burst`'s iPhone 16 timing has not been re-measured since the rework.
-4. **Swift golden / plan-vector gates red since `15a5ab9`** — FAIL (pre-existing): a hash artefact plus 19 effects of
-   unreviewed plan changes. Needs that commit's author to confirm the changes, then a recorded regeneration
-   (`HALO_GOLDEN_MERGE` or `HALO_WRITE_GOLDEN_PLANS`) with that explanation.
-5. **`V1CatalogueTests` (legacy Schema 3 contract) red** — FAIL (pre-existing): decide whether `spec/catalogue/v1.json`
-   now describes the Schema 5 catalogue (retarget the test) or the legacy book (fix the claims).
+   Both re-measured on iPhone 16 after the rework: PASS (§7).
+4. ~~**Swift golden / plan-vector gates red since `15a5ab9`**~~ — fixed in `52f3c17`: entirely a hash artefact (nil
+   optional fields hashed by label); no plan changed, nothing re-recorded.
+5. ~~**`V1CatalogueTests` (legacy Schema 3 contract) red**~~ — fixed in `52f3c17`: retargeted to the Schema 5 catalogue.
 6. ~~**v5 audio fields still ignored**~~ — **implemented**: `gainJitter`, `timingJitter`, `variants` weights and pitch
    ranges now play on the v5 path, drawn per seed from the stage's audio stream (`AudioCueSpec.realize` in
    `packages/ios/Sources/HaloFXCore/EffectRecipeV5.swift`), jitter capped at the Schema 3/4 bounds (30 ms, ±25 %).
    Tested in `HaloEmojiReduceMotionTests` and `HaloEmojiCatalogueV1Tests`. The new catalogue A/V sync test finds two
    recipe beats with no onset within 60 ms, independent of seed: `emoji_fight` impact on `lunge_1.peak` (79 ms after
-   its swoosh) and `firecracker_burst` impact at 0.34 s (no sound). Recorded as known issues; recipe fix pending.
-7. On-device audio and hitch instrumentation: the harness measures neither.
+   its swoosh) and `firecracker_burst` impact at 0.34 s (no sound). Fixed in the recipes, exemptions removed (§12).
+7. **On-device audio and accessibility by a person** (glitches, drift, sync as felt, Reduce Motion, muted) — NOT
+   TESTED. The harness now reports hitches (§7) but still plays muted.
 
 ## Implemented · verified · release-ready
 
@@ -236,17 +230,73 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
 | Physical-model synthesis (`EffectSynth`) | yes | headroom, determinism, sync (automated) | no — on-device audio and blind review pending |
 | v5 audio `envelope` / `loop`, `quality.poster` | yes (this work) | unit-tested; the catalogue uses them | yes, on the v5 path |
 | v5 audio `variants`, pitch ranges, `gainJitter`, `timingJitter` | yes | unit-tested; catalogue determinism, drift, headroom | yes, on the v5 path |
-| 30-recipe Schema 5 catalogue | yes | Schema, capabilities, Q1/Q2/Q4a/Q4b (30/30), Reduce Motion, iPhone 16 perf (29/30) | no — §10 items 1–3 |
+| 30-recipe Schema 5 catalogue | yes | Schema, capabilities, Q1/Q2/Q4a/Q4b (30/30), A/V sync (30/30), Reduce Motion, iPhone 16 perf (30/30) | no — §10 items 1 and 7 |
 | Halo Emoji visual gates in `npm run check` | yes (record only) | unit-tested on committed evidence | the thresholds are still "proposed" |
-| Swift conformance (golden plans, plan vectors) | yes | **red at HEAD** | no — item 4 |
+| Swift conformance (golden plans, plan vectors) | yes | green since `52f3c17`; Halo Emoji vectors re-recorded in §12 | yes |
 
 ## 11. Next milestone
 
-**Not ready for Web M3.** The iOS catalogue has not passed acceptance, the Swift conformance gates that Web M3 would be
-measured against are red, and `audio.tracks` is `web: planned` in the registry. Recommended order:
-1. Restore the conformance baseline: review and record the `15a5ab9` plan changes; resolve `V1CatalogueTests`.
-2. Fix the `rocket_launch` first-use stall, and add per-frame hitch and worst-frame reporting to the harness sweep.
-3. ~~Rework `firecracker_burst` (Q1) and give `firework_burst` a hero emoji.~~ Done; re-run both on iPhone 16.
-4. Run blind review round 2; rework recipes scoring below 3 on any criterion or below 4 on mean.
-5. ~~Close the v5 audio field gap (item 6).~~ Done; fix the two unsynced recipe beats it found.
-6. Then Web M3, against a green, recorded iOS baseline.
+**Not ready for Web M3.** The automated iOS baseline is green and recorded, but the catalogue has not passed human
+acceptance, and `audio.tracks` is `web: planned` in the registry. Items 1–3 and 5 of the earlier order are done
+(`52f3c17`, §7, `ca0310e`, §12). Remaining order:
+1. Run blind review round 2; rework recipes scoring below 3 on any criterion or below 4 on mean.
+2. On-device audio and accessibility check on iPhone 16 by a person (§10 item 7).
+3. Then Web M3, against the green, recorded iOS baseline.
+
+## 12. Final engineering pass (2026-12-17)
+
+Scope: the two A/V sync failures (§10 item 6), conformance evidence, and a full gate run. No Web M3 work, no new recipes,
+no threshold or gate changes.
+
+**Working tree.** Clean at start (`ca0310e`); the `firecracker_burst` / `firework_burst` rework and frame metrics were
+already committed. `a0ae3e9` (docs-only audit, not part of this pass) landed during the pass. Changed here: the two
+recipes (both mirrors, byte-identical), `HaloEmojiCatalogueV1Tests.swift`, `plan_vectors_halo_emoji_v1.json`,
+`release_sweep.json` and this report. Neither recipe's `meta.revision` was bumped, as with the earlier same-day reworks.
+
+**`emoji_fight` — root cause.** The haptic on `lunge_1.peak` (0.65 s) is on the right frame: the solved tracks put the
+fighters closest at 0.65–0.67 s, attacker at full extension while the defender dodges. The sound was wrong. The lunge
+swoosh was anchored to `lunge_1.start` (0.40 s), the start of the windup, so it crested (`swoosh` swells for 0.11 s) at
+0.51 s while the fist was still pulling back. The only nearby onset was the dodge swoosh at 0.57 s (80 ms early).
+**Fix:** each swoosh now starts 0.11 s before the extreme of its own motion, so it crests on it. Lunge:
+`lunge_1.peak − 0.11` = 0.54 s, the exact strike launch (attack phase u = 0.28), cresting at full extension. Dodge:
+`evade_1.peak − 0.11` = 0.64 s, cresting at the dodge's widest point (0.75 s), 10 ms from the haptic. No other cue,
+haptic, motion or visual changed.
+
+**`firecracker_burst` — root cause.** The 0.34 s light `impact` haptic had no visual event: between ignition and the
+first bang (0.62 s) the only visuals are the burning fuse's continuous sparks and glints. It is a fuse sputter written as
+a discrete impact, so no audio transient could match it. The `fizz` voice is at full level from 0.03 to 0.62 s.
+**Fix:** that beat is now a light `pattern` (`haptic.pattern`, already required): taps at 0.34 / 0.42 / 0.50 s, ending
+before the first bang. It is checked as a continuous haptic inside the sounding fizz. Ignition (0.06 s) and all 16
+detonation beats are unchanged.
+
+**Test.** The `unsyncedBeats` / `withKnownIssue` exemption in `HaloEmojiCatalogueV1Tests.avSync` is deleted. Every
+recipe is held to the unchanged 60 ms rule. No `withKnownIssue`, `XCTExpectFailure` or skip remains in the Swift tests.
+
+**Conformance evidence.**
+- Plan vectors were re-recorded with `HALO_WRITE_HALO_EMOJI_PLAN_VECTORS=1`. Exactly 96 hashes changed
+  (`emoji_fight` 48, `firecracker_burst` 48); the other 28 recipes are unchanged.
+- Two independent re-records gave byte-identical files (same SHA-256).
+- Golden plans, portable golden plans and `plan_vectors_v1.json` are untouched and pass.
+- Frame metrics are unchanged. Re-rendering both recipes at HEAD and after the fix (HaloFXRender, seed 42, 390×844,
+  0.1 s, Dark and Light) gives identical metrics and budgets, and they match the committed evidence field for field.
+
+**Commands** (exit codes; npm under Node 22.17.0):
+
+| Command | Exit | Result |
+|---|---|---|
+| `npm run check` | 0 | all checks passed; visual gates 30/30 Dark and Light |
+| `npm test --workspace tools/spec-check` | 0 | 96/96 |
+| `npm run test:mcp` | 0 | 8/8 |
+| `npm run test:web` | 0 | 9/9 (exit 1 on the shell default Node 20.10: unsupported flag) |
+| `swift test` | 0 | 172 + 63 tests, 0 issues. Includes A/V sync (30), golden plans, portable golden plans, plan vectors (both), catalogue v1 (Schema 5 and `V1CatalogueTests`), flash comfort (ceiling 0.2, no exemptions), Reduce Motion |
+| `xcodebuild … -destination 'generic/platform=iOS Simulator' build` (`tools/device-harness`) | 0 | BUILD SUCCEEDED |
+| `xcodebuild … -configuration Release -destination id=<iPhone 16> build` | 0 | BUILD SUCCEEDED (team passed on the command line; project unchanged) |
+| `devicectl … -- -halo-emoji-sweep -halo-emoji-only <id>` ×3 | — | §7 re-run row; console detached by `timeout` after `HALO_EMOJI_SWEEP_DONE` |
+
+**Physical iPhone 16.** Automated, muted performance: PASS for all 30 (§7). On-device audio (glitches, drift, sync as
+felt), Reduce Motion and muted playback by a person: **NOT TESTED**. Blind review: **BLOCKED** (§8). No human-review
+score or device listening result is recorded here.
+
+**Recommendation: NO-GO for v1.0 iOS acceptance.** Engineering is complete: every automated gate is green and there
+are no known recipe defects. Acceptance still requires the blind review (§10 item 1) and a person's on-device audio and
+accessibility check (§10 item 7).

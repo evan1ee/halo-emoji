@@ -89,11 +89,6 @@ struct HaloEmojiCatalogueV1Tests {
         return (cue.time, cue.time + Double(last) / EffectSynth.sampleRate)
     }
 
-    /// Beats that miss the rule in the recipes themselves, independent of seed (found when this test was added): the
-    /// `emoji_fight` impact on `lunge_1.peak` is 79 ms after its swoosh onset; the `firecracker_burst` impact at 0.34 s has
-    /// no sound of its own. Listed so the rest of the catalogue is held to it; remove an entry when its recipe is fixed.
-    static let unsyncedBeats: [String: [Double]] = ["emoji_fight": [0.65], "firecracker_burst": [0.34]]
-
     @Test("Every v1.0 Halo Emoji effect keeps touch on its sound: beats within 60 ms of an onset, continuous haptics inside a sounding voice",
           arguments: HaloEmojiCatalogueBook.orderedIDs)
     func avSync(id: String) {
@@ -104,10 +99,7 @@ struct HaloEmojiCatalogueV1Tests {
                 switch beat.kind {
                 case .tap, .thud:
                     let nearest = script.cues.map { abs($0.time - beat.time) }.min() ?? .infinity
-                    let known = Self.unsyncedBeats[id]?.contains { abs($0 - beat.time) < 1e-6 } == true
-                    withKnownIssue("\(id): a recipe beat with no onset near it (pre-existing; recipe fix pending)") {
-                        #expect(nearest <= 0.06, "\(id) seed \(seed): \(beat.kind) at \(beat.time)s is \(Int(nearest * 1000)) ms from a sound")
-                    } when: { known }
+                    #expect(nearest <= 0.06, "\(id) seed \(seed): \(beat.kind) at \(beat.time)s is \(Int(nearest * 1000)) ms from a sound")
                 case .swell, .pulse, .flutter:
                     let inside = script.cues.indices.contains { index in
                         guard script.cues[index].time <= beat.time + 0.06 else { return false }

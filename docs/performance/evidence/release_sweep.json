@@ -1462,6 +1462,99 @@
      "memoryMB": 139.2
     }
    ]
+  },
+  {
+   "date": "2026-12-17",
+   "device": "iPhone 16",
+   "chip": "Apple A18",
+   "platform": "ios",
+   "simulator": false,
+   "budgetMs": 8,
+   "hitchMs": 16.7,
+   "sweep": "-halo-emoji-sweep",
+   "library": "haloEmoji (Schema 5 v1.0 catalogue, recipes/library)",
+   "note": "Partial re-run after ca0310e (firecracker_burst detonation glow, firework_burst 🤩 lead) and the A/V sync fix (emoji_fight swooshes re-anchored, firecracker_burst 0.34 s sputter as a haptic pattern; no visual change). Only these three recipes; the other 27 are unchanged since the previous run. Release build, seed 42, sound and haptics off. One fresh process per recipe: coldFirstPlay is the HALO_EMOJI_WARMUP line, effects the HALO_EMOJI_SWEEP line (second play in the same process). fps = frames / show length.",
+   "coldFirstPlay": {
+    "args": "-halo-emoji-sweep -halo-emoji-only <id>, one fresh process per recipe",
+    "summary": {
+     "effects": 3,
+     "maxPeakP95": 4.94,
+     "maxWorstFrameMs": 5.07,
+     "hitches": 0
+    },
+    "effects": [
+     {
+      "effect": "firecracker_burst",
+      "frames": 260,
+      "peakP95": 4.94,
+      "worstFrameMs": 5.07,
+      "hitches": 0
+     },
+     {
+      "effect": "firework_burst",
+      "frames": 208,
+      "peakP95": 2.28,
+      "worstFrameMs": 2.33,
+      "hitches": 0
+     },
+     {
+      "effect": "emoji_fight",
+      "frames": 183,
+      "peakP95": 3.56,
+      "worstFrameMs": 3.79,
+      "hitches": 0
+     }
+    ]
+   },
+   "summary": {
+    "effects": 3,
+    "allAtL0": true,
+    "maxPeakP95": 5.93,
+    "maxWorstFrameMs": 6.03,
+    "hitches": 0,
+    "memoryMBRange": [
+     82.4,
+     131.6
+    ]
+   },
+   "effects": [
+    {
+     "effect": "firecracker_burst",
+     "frames": 260,
+     "peakP95": 5.93,
+     "worstFrameMs": 6.03,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 131.6,
+     "fps": 60.6
+    },
+    {
+     "effect": "firework_burst",
+     "frames": 209,
+     "peakP95": 3.03,
+     "worstFrameMs": 3.32,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 96.0,
+     "fps": 61.0
+    },
+    {
+     "effect": "emoji_fight",
+     "frames": 182,
+     "peakP95": 0.86,
+     "worstFrameMs": 0.9,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 82.4,
+     "fps": 60.7
+    }
+   ]
   }
  ]
 }
