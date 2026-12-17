@@ -252,7 +252,8 @@ package struct EffectRecipe: Decodable, Sendable {
 
     package static let materials: [String: EffectScript.Particle.Material] = [
         "combustion": .combustion, "ember": .ember, "billow": .billow, "paper": .paper, "foil": .foil, "dust": .dust,
-        "defocus": .defocus,
+        "defocus": .defocus, "volumetricFire": .volumetricFire, "plasmaRing": .plasmaRing,
+        "causticWater": .causticWater, "iceCrystal": .iceCrystal, "lightShaft": .lightShaft,
     ]
 
     package static let spaces: [String: EffectScript.AcousticSpace] = [

@@ -19,6 +19,52 @@ package struct EffectScript: Sendable {
         return Double((UInt64(index) &* 0x9E37_79B9_7F4A_7C15) >> 54) / 1024 < density
     }
 
+    /// Declarative 2D dynamic point/spot light evaluated in Metal fragment shaders (Phase 3, max 8 active per frame).
+    package struct PointLight: Sendable, Equatable {
+        package var position: CGPoint
+        /// Optional character ID to track dynamically at frame evaluation time.
+        package var anchorCharacter: String?
+        package var offsetX: Double
+        package var offsetY: Double
+        package var color: EffectColor
+        package var intensity: EffectCurve
+        package var radius: EffectCurve
+        package var start: Double
+        package var end: Double
+        package var falloff: Double
+        package var rim: Double
+
+        package init(
+            position: CGPoint,
+            anchorCharacter: String? = nil,
+            offsetX: Double = 0,
+            offsetY: Double = 0,
+            color: EffectColor,
+            intensity: EffectCurve,
+            radius: EffectCurve,
+            start: Double,
+            end: Double,
+            falloff: Double = 1.6,
+            rim: Double = 0.65
+        ) {
+            self.position = position
+            self.anchorCharacter = anchorCharacter
+            self.offsetX = offsetX
+            self.offsetY = offsetY
+            self.color = color
+            self.intensity = intensity
+            self.radius = radius
+            self.start = start
+            self.end = end
+            self.falloff = falloff
+            self.rim = rim
+        }
+
+        package func isActive(at time: Double) -> Bool {
+            time >= start && time <= end
+        }
+    }
+
     /// A volumetric light cone dust can be lit by (`material: .dust`). Angles are radians, screen space; `spin` matches
     /// the beam particle's sweep so the lit region follows a moving beam.
     package struct LightCone: Sendable, Equatable {
@@ -155,6 +201,8 @@ package struct EffectScript: Sendable {
     package var cues: [Cue] = []
     package var haptics: [Haptic] = []
     package var lights: [LightCone] = []
+    /// Declarative 2D dynamic point lights evaluated in the Metal compositor (Phase 3, max 8 active per frame).
+    package var pointLights: [PointLight] = []
     package var glyphs: [String] = []
     /// Precomposed Halo Emoji character tracks (ADR-0030, Phase 2), sorted by `zIndex`.
     package var characters: [CharacterTrack] = []

@@ -1388,6 +1388,30 @@
   },
   "render.metal.compositor": {
    "status": "unsupported"
+  },
+  "material.volumetricFire": {
+   "status": "planned"
+  },
+  "material.plasmaRing": {
+   "status": "planned"
+  },
+  "material.causticWater": {
+   "status": "planned"
+  },
+  "material.iceCrystal": {
+   "status": "planned"
+  },
+  "material.lightShaft": {
+   "status": "planned"
+  },
+  "visual.lights": {
+   "status": "planned"
+  },
+  "visual.forceFields": {
+   "status": "planned"
+  },
+  "visual.subEmitters": {
+   "status": "planned"
   }
  }
 }

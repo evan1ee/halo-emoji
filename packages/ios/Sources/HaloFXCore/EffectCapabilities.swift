@@ -195,6 +195,14 @@ package enum EffectCapabilities {
         "material.foil": "Flip shading with specular glint.",
         "material.dust": "Lit only inside the recipe's light cones (`beam.lit`).",
         "material.defocus": "Near-lens blurred snowflake.",
+        "material.volumetricFire": "Stateless GPU domain-warped volumetric fire/fireball shader with black-body HDR ramp.",
+        "material.plasmaRing": "Stateless GPU swirling accretion/plasma ring shader with Doppler color shift and HDR core.",
+        "material.causticWater": "Stateless GPU caustic/refractive water shader with specular sheen.",
+        "material.iceCrystal": "Stateless GPU crystalline ice/frost refraction shader with specular facets.",
+        "material.lightShaft": "Stateless GPU volumetric light shaft/god-ray shader with animated fBm occlusion.",
+        "visual.lights": "Declarative 2D dynamic point lights (max 8 active/frame) illuminating normal-mapped smoke, debris, and emojis.",
+        "visual.forceFields": "Shared scene-level force fields with time-varying strength curves and anchor-following vortices/attractors.",
+        "visual.subEmitters": "Compile-time deterministic sub-emitters (`onDeath`, `onBounce`, `onInterval`, `pathHead`) baked with derived seeds.",
         "motion.ballistic": "Gravity plus exponential air drag, closed form.",
         "motion.wave": "Sideways sine along the path; optional `glide` falling plate.",
         "motion.orbit": "Orbit a point with radial drift; inward spirals tighten analytically.",
@@ -361,6 +369,9 @@ package enum EffectCapabilities {
         }
         add("render.metal.softfill", "renderer", summary("render.metal.softfill"), "engine", [visual + "EffectMetalRenderer.swift"])
         add("render.metal.compositor", "renderer", summary("render.metal.compositor"), "engine", [visual + "EffectMetalCompositor.swift"])
+        add("visual.lights", "cinematic", summary("visual.lights"), "recipe", [core + "EffectRecipeV5.swift", visual + "EffectMetalCompositor.swift"])
+        add("visual.forceFields", "cinematic", summary("visual.forceFields"), "recipe", [core + "EffectRecipeV5.swift", core + "Modules/FlowFieldModule.swift"])
+        add("visual.subEmitters", "cinematic", summary("visual.subEmitters"), "recipe", [core + "EffectRecipeV5.swift"])
         add("render.webgpu", "renderer", summary("render.webgpu"), "unsupported", [])
         add("simulation.gpu-live", "simulation", summary("simulation.gpu-live"), "planned", [])
         add("render.3d", "renderer", summary("render.3d"), "planned", [])

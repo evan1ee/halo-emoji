@@ -1373,6 +1373,66 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
+      ],
+      "id" : "material.volumetricFire",
+      "kind" : "material",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Stateless GPU domain-warped volumetric fire/fireball shader with black-body HDR ramp."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
+      ],
+      "id" : "material.plasmaRing",
+      "kind" : "material",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Stateless GPU swirling accretion/plasma ring shader with Doppler color shift and HDR core."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
+      ],
+      "id" : "material.causticWater",
+      "kind" : "material",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Stateless GPU caustic/refractive water shader with specular sheen."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
+      ],
+      "id" : "material.iceCrystal",
+      "kind" : "material",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Stateless GPU crystalline ice/frost refraction shader with specular facets."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
+      ],
+      "id" : "material.lightShaft",
+      "kind" : "material",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Stateless GPU volumetric light shaft/god-ray shader with animated fBm occlusion."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "motion.ballistic",
@@ -3985,6 +4045,44 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectMetalCompositor.swift"
+      ],
+      "id" : "visual.lights",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Declarative 2D dynamic point lights (max 8 active/frame) illuminating normal-mapped smoke, debris, and emojis."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5.swift",
+        "packages/ios/Sources/HaloFXCore/Modules/FlowFieldModule.swift"
+      ],
+      "id" : "visual.forceFields",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Shared scene-level force fields with time-varying strength curves and anchor-following vortices/attractors."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5.swift"
+      ],
+      "id" : "visual.subEmitters",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Compile-time deterministic sub-emitters (`onDeath`, `onBounce`, `onInterval`, `pathHead`) baked with derived seeds."
+    },
+    {
+      "evidence" : [
 
       ],
       "id" : "render.webgpu",
@@ -4098,6 +4196,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 16,
+  "registry" : 17,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

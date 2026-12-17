@@ -367,10 +367,13 @@ package struct EffectRecipeV5: Sendable {
     package var visualLayers: [EffectRecipe.Layer]
     package var visualLayerDepths: [EffectRecipe.Span?]?
     package var visualLayerEventStarts: [RecipeTimeRef?]
+    package var visualLayerExtras: [LayerExtrasSpec]
     package var visualFields: [FlowFieldModule.Block]
+    package var visualForceFields: [SceneForceFieldSpec]
     package var visualShapes: [ShapeGrowthModule.Block]
     package var visualEnvironment: [EnvironmentModule.Block]
     package var visualPasses: [EffectPassSpec]
+    package var visualLights: [PointLightSpec]
     package var visualWashes: WashesSpec?
     package var visualText: TextSpec?
     package var audioCues: [AudioCueSpec]
@@ -392,10 +395,13 @@ package struct EffectRecipeV5: Sendable {
         visualLayers: [EffectRecipe.Layer] = [],
         visualLayerDepths: [EffectRecipe.Span?]? = nil,
         visualLayerEventStarts: [RecipeTimeRef?] = [],
+        visualLayerExtras: [LayerExtrasSpec] = [],
         visualFields: [FlowFieldModule.Block] = [],
+        visualForceFields: [SceneForceFieldSpec] = [],
         visualShapes: [ShapeGrowthModule.Block] = [],
         visualEnvironment: [EnvironmentModule.Block] = [],
         visualPasses: [EffectPassSpec] = [],
+        visualLights: [PointLightSpec] = [],
         visualWashes: WashesSpec? = nil,
         visualText: TextSpec? = nil,
         audioCues: [AudioCueSpec] = [],
@@ -415,10 +421,13 @@ package struct EffectRecipeV5: Sendable {
         self.visualLayers = visualLayers
         self.visualLayerDepths = visualLayerDepths
         self.visualLayerEventStarts = visualLayerEventStarts
+        self.visualLayerExtras = visualLayerExtras
         self.visualFields = visualFields
+        self.visualForceFields = visualForceFields
         self.visualShapes = visualShapes
         self.visualEnvironment = visualEnvironment
         self.visualPasses = visualPasses
+        self.visualLights = visualLights
         self.visualWashes = visualWashes
         self.visualText = visualText
         self.audioCues = audioCues
@@ -668,14 +677,31 @@ package struct EffectRecipeV5: Sendable {
                let offset = startRef.resolve(events: events, timeline: timeline) {
                 layer = EffectRecipe.Layer(shifting: layer, by: offset)
             }
+            let startIdx: Int
+            switch layer.layer {
+            case "back": startIdx = stage.script.back.count
+            case "light": startIdx = stage.script.light.count
+            default: startIdx = stage.script.front.count
+            }
             let depth = index < depths.count ? depths[index] : nil
             stage.perform(layer: layer, depth: depth)
+            if index < visualLayerExtras.count {
+                let extras = visualLayerExtras[index]
+                if extras.curves != nil || extras.stretch > 0 || extras.forceField != nil || !extras.subEmitters.isEmpty {
+                    applyLayerExtras(extras, layerIndex: index, layerName: layer.layer,
+                                     startParticleIndex: startIdx, into: &stage,
+                                     events: events, eventCoords: eventCoords, timeline: timeline)
+                }
+            }
         }
         // Capability modules run after plain layers, in fixed order, matching Schema 4 (`EffectStage.perform(_:)`).
         for block in visualFields { stage.compose(FlowFieldModule.self, block) }
         for block in visualShapes { stage.compose(ShapeGrowthModule.self, block) }
         for block in visualEnvironment { stage.compose(EnvironmentModule.self, block) }
         for (index, spec) in visualPasses.enumerated() { stage.pass(spec, index: index) }
+        if !visualLights.isEmpty {
+            compilePointLights(into: &stage, events: events, eventCoords: eventCoords, timeline: timeline)
+        }
         if !interaction.isEmpty {
             stage.script.interactions = interaction.compactMap(EffectInteraction.init)
         }

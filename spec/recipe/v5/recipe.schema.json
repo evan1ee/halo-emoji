@@ -802,6 +802,22 @@
             "$ref": "#/$defs/pass"
           }
         },
+        "lights": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Declarative 2D dynamic point/spot lights evaluated in Metal fragment shaders (max 8 active per frame).",
+          "items": {
+            "$ref": "#/$defs/pointLight"
+          }
+        },
+        "forceFields": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Named scene-level force fields shared across particle layers, with optional strength curves and anchor tracking.",
+          "items": {
+            "$ref": "#/$defs/sceneForceField"
+          }
+        },
         "washes": {
           "type": "object",
           "additionalProperties": false,
@@ -1377,6 +1393,27 @@
             "solid": {
               "type": "boolean"
             }
+          }
+        },
+        "curves": {
+          "$ref": "#/$defs/layerCurves"
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Velocity-aligned motion-blur stretch factor."
+        },
+        "forceField": {
+          "$ref": "#/$defs/label",
+          "description": "References a named `visual.forceFields` entry to bake deterministically onto this layer."
+        },
+        "subEmitters": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "Compile-time deterministic sub-emitters spawned from parent particles using derived seeds.",
+          "items": {
+            "$ref": "#/$defs/subEmitter"
           }
         }
       }
@@ -2519,6 +2556,270 @@
               "boolean"
             ]
           }
+        }
+      }
+    },
+    "pointLight": {
+      "type": "object",
+      "required": [
+        "at",
+        "color",
+        "intensity",
+        "radius",
+        "start"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "at": {
+          "$ref": "#/$defs/anchorPoint"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "intensity": {
+          "$ref": "#/$defs/param"
+        },
+        "radius": {
+          "$ref": "#/$defs/param"
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "end": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "falloff": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 6
+        },
+        "rim": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      }
+    },
+    "sceneForceField": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchorPoint"
+        },
+        "strength": {
+          "$ref": "#/$defs/param"
+        },
+        "curl": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "strength": {
+              "type": "number"
+            },
+            "rate": {
+              "type": "number"
+            }
+          }
+        },
+        "vortices": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "strength",
+              "radius"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/point"
+              },
+              "strength": {
+                "type": "number"
+              },
+              "radius": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "attractors": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "strength"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/point"
+              },
+              "strength": {
+                "type": "number"
+              },
+              "radius": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "wind": {
+          "$ref": "#/$defs/vector"
+        },
+        "coupling": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "layerCurves": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sizeOverLife": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "opacityOverLife": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "colorOverLife": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/unit"
+              },
+              {
+                "$ref": "#/$defs/color"
+              }
+            ]
+          }
+        },
+        "emissionRate": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "subEmitter": {
+      "type": "object",
+      "required": [
+        "trigger",
+        "count",
+        "shape"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "trigger": {
+          "enum": [
+            "onDeath",
+            "onBounce",
+            "onInterval",
+            "pathHead"
+          ]
+        },
+        "interval": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "shape": {
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "back",
+            "light",
+            "front"
+          ]
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        },
+        "speed": {
+          "$ref": "#/$defs/span"
+        },
+        "angle": {
+          "$ref": "#/$defs/span"
+        },
+        "life": {
+          "$ref": "#/$defs/span"
+        },
+        "size": {
+          "$ref": "#/$defs/span"
+        },
+        "gravity": {
+          "type": "number"
+        },
+        "drag": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trail": {
+          "$ref": "#/$defs/span"
+        },
+        "material": {
+          "type": "string"
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
         }
       }
     }

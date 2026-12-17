@@ -142,7 +142,31 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     private let toneMapPipeline: any MTLRenderPipelineState
 
     private let puffs: any MTLTexture
+    private let puffNormals: any MTLTexture
     private let flames: (any MTLTexture)?
+
+    /// GPU representation of one 2D dynamic point light (48 bytes, 16-byte aligned).
+    package struct PointLightGPU {
+        package var posRadius: SIMD4<Float>      // (x, y, radius, falloff)
+        package var colorIntensity: SIMD4<Float> // (r, g, b, intensity)
+        package var rimPad: SIMD4<Float>         // (rim, 0, 0, 0)
+    }
+
+    /// Fixed-size uniform block for up to 8 active 2D point lights per frame.
+    package struct LightUniforms {
+        package var count: UInt32 = 0
+        package var pad0: UInt32 = 0
+        package var pad1: UInt32 = 0
+        package var pad2: UInt32 = 0
+        package var l0 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
+        package var l1 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
+        package var l2 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
+        package var l3 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
+        package var l4 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
+        package var l5 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
+        package var l6 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
+        package var l7 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
+    }
 
     /// GPU instance struct for shapes/particles (80 bytes, 16-byte aligned).
     package struct ShapeInstance {
@@ -240,7 +264,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
               let toneP = makePipeline(vertex: fullV, fragment: toneMapF, format: Self.outputFormat, blend: nil)
         else { return nil }
 
-        // Upload puff sprite array
+        // Upload puff sprite array + tangent-space normal/thickness array
         let puffSide = EffectPuffSprites.side
         let puffDesc = MTLTextureDescriptor()
         puffDesc.textureType = .type2DArray
@@ -249,11 +273,25 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         puffDesc.height = puffSide
         puffDesc.arrayLength = EffectPuffSprites.count
         puffDesc.usage = .shaderRead
-        guard let puffs = gpu.device.makeTexture(descriptor: puffDesc) else { return nil }
+        guard let puffs = gpu.device.makeTexture(descriptor: puffDesc),
+              let puffNormals = gpu.device.makeTexture(descriptor: puffDesc) else { return nil }
         EffectPuffSprites.bytes.withUnsafeBytes { raw in
             guard let base = raw.baseAddress else { return }
             for slice in 0..<EffectPuffSprites.count {
                 puffs.replace(
+                    region: MTLRegionMake2D(0, 0, puffSide, puffSide),
+                    mipmapLevel: 0,
+                    slice: slice,
+                    withBytes: base + slice * puffSide * puffSide * 4,
+                    bytesPerRow: puffSide * 4,
+                    bytesPerImage: puffSide * puffSide * 4
+                )
+            }
+        }
+        EffectPuffSprites.normalBytes.withUnsafeBytes { raw in
+            guard let base = raw.baseAddress else { return }
+            for slice in 0..<EffectPuffSprites.count {
+                puffNormals.replace(
                     region: MTLRegionMake2D(0, 0, puffSide, puffSide),
                     mipmapLevel: 0,
                     slice: slice,
@@ -277,6 +315,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         self.kawaseUpPipeline = kUpP
         self.toneMapPipeline = toneP
         self.puffs = puffs
+        self.puffNormals = puffNormals
     }
 
     private static func buildFlameTextureArray(device: any MTLDevice) -> (any MTLTexture)? {
@@ -344,6 +383,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
         // Build scene instances for all layers in one deterministic pass.
         let shake = EffectRenderer.shakeOffset(script, at: time)
+        var lightUniforms = buildLightUniforms(script, at: time, size: size, offset: shake, scale: scale)
         let belowShapes = EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode)
         var points: [SIMD2<Float>] = []
         let belowItems = convertSoftShapes(belowShapes, offset: .zero, scale: scale, hdrGain: 1.0, points: &points)
@@ -381,19 +421,19 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             }
 
             // 1b. Below (backdrop, screen flashes — unshaken)
-            drawShapes(belowItems, mode: .normal, viewport: &viewport, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(belowItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1c. Back FX
-            drawShapes(backItems, mode: .normal, viewport: &viewport, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(backItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1d. Light FX (additive HDR)
-            drawShapes(lightItems, mode: .plusLighter, viewport: &viewport, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(lightItems, mode: .plusLighter, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
-            // 1e. Native Emoji Characters + Expression Overlays (sorted by zIndex)
-            drawCharacters(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport, encoder: enc)
+            // 1e. Native Emoji Characters + Expression Overlays (sorted by zIndex, dynamically lit)
+            drawCharacters(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport, lights: &lightUniforms, encoder: enc)
 
             // 1f. Front FX
-            drawShapes(frontItems, mode: .normal, viewport: &viewport, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(frontItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1g. Generator passes in front (`ring` plasma SDF — additive HDR)
             for pass in frontGens {
@@ -401,7 +441,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             }
 
             // 1h. Vignettes
-            drawShapes(vignetteItems, mode: .normal, viewport: &viewport, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(vignetteItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             enc.endEncoding()
         }
@@ -587,10 +627,52 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
     }
 
+    private func buildLightUniforms(
+        _ script: EffectScript,
+        at time: TimeInterval,
+        size: CGSize,
+        offset: CGVector,
+        scale: Double
+    ) -> LightUniforms {
+        var u = LightUniforms()
+        var active: [PointLightGPU] = []
+        active.reserveCapacity(8)
+        for light in script.pointLights where light.isActive(at: time) {
+            let intensity = Float(light.intensity.value(at: time))
+            let radius = Float(light.radius.value(at: time) * scale)
+            guard intensity > 0.002, radius > 1.0 else { continue }
+            var pos = light.position
+            if let cid = light.anchorCharacter,
+               let track = script.characters.first(where: { $0.id == cid }),
+               let pose = track.pose(at: min(max(time, track.start), track.end)) {
+                pos = CGPoint(x: (pose.x + light.offsetX) * size.width, y: (pose.y + light.offsetY) * size.height)
+            }
+            let px = Float((pos.x + offset.dx) * scale)
+            let py = Float((pos.y + offset.dy) * scale)
+            active.append(PointLightGPU(
+                posRadius: SIMD4(px, py, radius, Float(light.falloff)),
+                colorIntensity: SIMD4(Float(light.color.red), Float(light.color.green), Float(light.color.blue), intensity),
+                rimPad: SIMD4(Float(light.rim), 0, 0, 0)
+            ))
+            if active.count >= 8 { break }
+        }
+        u.count = UInt32(active.count)
+        if active.count > 0 { u.l0 = active[0] }
+        if active.count > 1 { u.l1 = active[1] }
+        if active.count > 2 { u.l2 = active[2] }
+        if active.count > 3 { u.l3 = active[3] }
+        if active.count > 4 { u.l4 = active[4] }
+        if active.count > 5 { u.l5 = active[5] }
+        if active.count > 6 { u.l6 = active[6] }
+        if active.count > 7 { u.l7 = active[7] }
+        return u
+    }
+
     private func drawShapes(
         _ items: [ShapeInstance],
         mode: EffectCompositorBlendMode,
         viewport: inout SIMD2<Float>,
+        lights: inout LightUniforms,
         pointBuffer: (any MTLBuffer)?,
         encoder: any MTLRenderCommandEncoder,
         resources: inout FrameResources
@@ -612,8 +694,10 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             var zero = SIMD2<Float>.zero
             encoder.setFragmentBytes(&zero, length: MemoryLayout<SIMD2<Float>>.stride, index: 1)
         }
+        encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 2)
         encoder.setFragmentTexture(puffs, index: 0)
         encoder.setFragmentTexture(flames ?? puffs, index: 1)
+        encoder.setFragmentTexture(puffNormals, index: 2)
         encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: items.count)
     }
 
@@ -624,12 +708,14 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         offset: CGVector,
         scale: Double,
         viewport: SIMD2<Float>,
+        lights: inout LightUniforms,
         encoder: any MTLRenderCommandEncoder
     ) {
         guard !script.characters.isEmpty, let pipeline = spritePipelines[.normal] else { return }
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
         let baseSide = Float(96.0 * stageScale * scale)
         encoder.setRenderPipelineState(pipeline)
+        encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 1)
 
         for track in script.characters {
             guard let pose = track.pose(at: time), pose.opacity > 0.002 else { continue }
@@ -711,11 +797,66 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         let hdrBoost: Float = isLight ? 1.85 : 1.0
 
         for (index, raw) in particles.enumerated() where EffectScript.keeps(raw.kind, index: index, density: density) {
-            let p = EffectRenderer.organic(raw, index: baseIndex + index, at: time, variation: script.variation)
+            var p = EffectRenderer.organic(raw, index: baseIndex + index, at: time, variation: script.variation)
             let age = time - p.delay
             guard age >= 0, age <= p.life else { continue }
             let progress = age / p.life
             let center = p.position(at: age)
+
+            // Apply analytical Phase 3 life curves (`sizeOverLife`, `opacityOverLife`, `colorOverLife`).
+            let sizeMult = p.sizeMultiplier(at: progress)
+            let opacityMult = p.opacityMultiplier(at: progress)
+            if sizeMult != 1.0 { p.size *= sizeMult }
+            if !p.colorCurve.isEmpty || opacityMult != 1.0 {
+                var c = p.resolvedColor(at: progress)
+                c.opacity *= opacityMult
+                p.color = c
+            }
+
+            // Velocity-aligned stretch (`stretch > 0`) for fast sparks, embers, rain, and debris.
+            if p.stretch > 0.01 && (p.kind == .spark || p.kind == .comet || p.kind == .shard || p.kind == .drop) {
+                let prev = p.position(at: max(0, age - 0.016))
+                let next = p.position(at: min(p.life, age + 0.016))
+                let vx = (next.x - prev.x) / 0.032, vy = (next.y - prev.y) / 0.032
+                let speed = hypot(vx, vy)
+                if speed > 8 {
+                    let stretchLen = min(p.size * 12, p.size * (1.0 + p.stretch * speed * 0.012))
+                    let ux = vx / speed, uy = vy / speed
+                    let tail = CGPoint(x: center.x - ux * stretchLen, y: center.y - uy * stretchLen)
+                    let alpha = sin(min(1, progress) * .pi)
+                    let col = rgba(p.color, alpha: alpha)
+                    out.append(ShapeInstance(from: pt(tail), to: pt(center), radius: Float(max(1.2, p.size * 0.65) * scale),
+                                             kind: 0, pad: .zero, inner: col, mid: col,
+                                             extra: SIMD4(isLight ? 2.2 : 1.15, 1, 0, 0)))
+                    continue
+                }
+            }
+
+            // Phase 3 stateless GPU elemental shaders (pure function of uv, t, seed).
+            if let mat = p.material {
+                let shaderKind: Float? = switch mat {
+                case .volumetricFire: 10
+                case .plasmaRing: 11
+                case .causticWater: 12
+                case .iceCrystal: 13
+                case .lightShaft: 14
+                default: nil
+                }
+                if let sk = shaderKind {
+                    let alpha = sin(min(1, progress) * .pi)
+                    let r = Float(max(4.0, p.size) * scale)
+                    let rot = Float(p.spin * age + p.phase + (p.orientToPath ? EffectRenderer.heading(p, age: age) : 0))
+                    let pos = pt(center)
+                    let seedF = Float((baseIndex + index) & 0xFFFF) * 0.73 + Float(p.phase)
+                    let gain: Float = (sk == 10 || sk == 11 || sk == 14) ? 2.2 : 1.35
+                    out.append(ShapeInstance(from: pos, to: pos, radius: r, kind: sk,
+                                             pad: SIMD2(rot, Float(time)),
+                                             inner: rgba(p.color, alpha: alpha),
+                                             mid: SIMD4(Float(progress), seedF, Float(p.trail), 0),
+                                             extra: SIMD4(gain, 1, 0, 0)))
+                    continue
+                }
+            }
 
             switch p.kind {
             case .glow:
@@ -850,9 +991,24 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         float4 tint;
     };
 
+    struct PointLightGPU {
+        float4 posRadius;      // (x, y, radius, falloff)
+        float4 colorIntensity; // (r, g, b, intensity)
+        float4 rimPad;         // (rim, 0, 0, 0)
+    };
+
+    struct LightUniforms {
+        uint count;
+        uint pad0;
+        uint pad1;
+        uint pad2;
+        PointLightGPU lights[8];
+    };
+
     struct SpriteVarying {
         float4 position [[position]];
         float2 uv;
+        float2 pixel;
     };
 
     struct FullVarying {
@@ -934,23 +1090,149 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         return out;
     }
 
+    // MARK: 2D Dynamic Lighting Helper (up to 8 active point lights)
+    static float3 evalDynamicLights(float2 pixel, float3 normal, float thickness, constant LightUniforms &lu) {
+        if (lu.count == 0u) { return float3(0.0); }
+        float3 accum = float3(0.0);
+        uint n = min(lu.count, 8u);
+        for (uint i = 0u; i < n; i++) {
+            PointLightGPU l = lu.lights[i];
+            float2 delta = l.posRadius.xy - pixel;
+            float dist = length(delta);
+            float radius = max(l.posRadius.z, 1.0);
+            if (dist >= radius) { continue; }
+            float atten = pow(saturate(1.0 - dist / radius), max(l.posRadius.w, 0.25));
+            float3 ldir = normalize(float3(delta, radius * 0.35));
+            float ndotl = saturate(dot(normal, ldir) * 0.65 + 0.35);
+            float scatter = (1.0 - thickness * 0.45) * 0.55;
+            accum += l.colorIntensity.rgb * (l.colorIntensity.w * atten * (ndotl + scatter));
+        }
+        return accum;
+    }
+
     fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
                                           const device Shape *shapes [[buffer(0)]],
                                           const device float2 *points [[buffer(1)]],
+                                          constant LightUniforms &lights [[buffer(2)]],
                                           texture2d_array<float> puffs [[texture(0)]],
-                                          texture2d_array<float> flames [[texture(1)]]) {
+                                          texture2d_array<float> flames [[texture(1)]],
+                                          texture2d_array<float> puffNormals [[texture(2)]]) {
         constexpr sampler linear(filter::linear, address::clamp_to_zero);
         Shape s = shapes[in.shape];
         float gain = max(s.extra.x, 0.0);
 
-        // Kind 5: Puff sprite
+        // Kind 10: Stateless Volumetric Domain-Warped Fire / Fireball (material.volumetricFire)
+        if (s.kind > 9.5 && s.kind < 10.5) {
+            float2 q = in.pixel - s.from;
+            float cr = cos(s.pad.x), sr = sin(s.pad.x);
+            float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+            float r = length(p);
+            if (r > 1.0) { return float4(0.0); }
+            float t = s.pad.y;
+            float seed = s.mid.y;
+            float2 warp = float2(
+                haloFbm(float3(p * 2.4 + float2(0.0, t * 2.6), t * 0.8), seed),
+                haloFbm(float3(p * 2.4 + float2(5.2, t * 2.9), t * 0.8), seed + 7.0)
+            );
+            float f = haloFbm(float3((p + warp * 0.42) * 3.0 + float2(0.0, t * 3.4), t * 1.1), seed + 13.0) * 0.5 + 0.5;
+            float mask = smoothstep(1.0, 0.18, r + (f - 0.5) * 0.45);
+            float temp = saturate(mask * (0.65 + 0.75 * f) * (1.15 - s.mid.x * 0.55));
+            // Black-body ramp: deep red -> orange -> gold -> incandescent white HDR core
+            float3 col = mix(float3(0.45, 0.05, 0.01), float3(1.0, 0.36, 0.04), smoothstep(0.08, 0.45, temp));
+            col = mix(col, float3(1.0, 0.86, 0.35), smoothstep(0.45, 0.78, temp));
+            col = mix(col, float3(1.8, 1.75, 1.55), smoothstep(0.78, 1.0, temp));
+            col = mix(col, col * s.inner.rgb * 1.6, 0.25);
+            float a = saturate(mask * smoothstep(0.08, 0.32, temp) * s.inner.a);
+            return float4(col * gain * a, a);
+        }
+
+        // Kind 11: Stateless Accretion / Plasma Ring (material.plasmaRing)
+        if (s.kind > 10.5 && s.kind < 11.5) {
+            float2 q = in.pixel - s.from;
+            float cr = cos(s.pad.x), sr = sin(s.pad.x);
+            float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+            float r = length(p);
+            if (r > 1.0) { return float4(0.0); }
+            float angle = atan2(p.y, p.x);
+            float t = s.pad.y;
+            float seed = s.mid.y;
+            float swirl = haloFbm(float3(cos(angle * 2.0 + t * 2.4) * 1.8, sin(angle * 2.0 + t * 2.4) * 1.8, r * 4.5 - t * 1.8), seed) * 0.5 + 0.5;
+            float ringDist = abs(r - 0.62);
+            float photonRing = exp(-ringDist * 16.0);
+            float disk = exp(-ringDist * 4.8) * (0.45 + 0.85 * swirl);
+            float doppler = 0.72 + 0.45 * cos(angle - 0.6);
+            float3 warm = s.inner.rgb * float3(1.15, 0.85, 0.55);
+            float3 hot = mix(s.inner.rgb, float3(1.5, 1.6, 1.9), 0.7);
+            float3 col = mix(warm, hot, saturate(photonRing * 1.2 + doppler * 0.35)) * doppler;
+            float a = saturate((disk + photonRing * 1.1) * s.inner.a);
+            return float4(col * gain * a, a);
+        }
+
+        // Kind 12: Stateless Caustic / Refractive Water (material.causticWater)
+        if (s.kind > 11.5 && s.kind < 12.5) {
+            float2 q = in.pixel - s.from;
+            float cr = cos(s.pad.x), sr = sin(s.pad.x);
+            float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+            float r = length(p);
+            if (r > 1.0) { return float4(0.0); }
+            float t = s.pad.y, seed = s.mid.y;
+            float n1 = haloFbm(float3(p * 3.8 + float2(t * 1.2, -t * 0.9), t * 0.7), seed);
+            float n2 = haloFbm(float3(p * 4.6 - float2(t * 1.1, t * 1.4), t * 0.7), seed + 9.0);
+            float caustic = pow(saturate(1.0 - abs(n1 + n2) * 1.7), 3.0);
+            float fresnel = pow(saturate(r), 2.2) * 0.55;
+            float edge = smoothstep(1.0, 0.55, r + n1 * 0.18);
+            float3 col = mix(s.inner.rgb, float3(0.82, 0.98, 1.0), saturate(caustic * 0.85 + fresnel));
+            col += evalDynamicLights(in.pixel, normalize(float3(n1, n2, 0.8)), 0.4, lights) * 0.65;
+            float a = saturate(edge * (0.45 + 0.55 * caustic + fresnel * 0.4) * s.inner.a);
+            return float4(col * gain * a, a);
+        }
+
+        // Kind 13: Stateless Crystalline Ice / Frost Refraction (material.iceCrystal)
+        if (s.kind > 12.5 && s.kind < 13.5) {
+            float2 q = in.pixel - s.from;
+            float cr = cos(s.pad.x), sr = sin(s.pad.x);
+            float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+            float r = length(p);
+            if (r > 1.0) { return float4(0.0); }
+            float angle = atan2(p.y, p.x);
+            float hex = abs(cos(angle * 3.0)) * 0.16;
+            float facet = haloValueNoise(float3(floor(p * 5.0), 0.0), s.mid.y) * 0.5 + 0.5;
+            float edge = smoothstep(1.0, 0.68, r + hex);
+            float rim = smoothstep(0.55, 0.92, r + hex) * edge;
+            float spec = pow(saturate(facet), 2.5) * 0.85;
+            float3 col = mix(s.inner.rgb, float3(0.92, 0.98, 1.0), saturate(spec + rim * 0.8));
+            col += evalDynamicLights(in.pixel, normalize(float3(p.x, p.y, 0.6)), 0.3, lights) * 0.8;
+            float a = saturate(edge * (0.55 + 0.45 * facet + rim * 0.5) * s.inner.a);
+            return float4(col * gain * a, a);
+        }
+
+        // Kind 14: Stateless Volumetric Light Shafts (material.lightShaft)
+        if (s.kind > 13.5) {
+            float2 q = in.pixel - s.from;
+            float cr = cos(s.pad.x), sr = sin(s.pad.x);
+            float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+            if (abs(p.x) > 1.0 || abs(p.y) > 1.0) { return float4(0.0); }
+            float axial = saturate(1.0 - abs(p.y));
+            float widthFade = exp(-abs(p.x) * (3.2 - axial * 1.4));
+            float rays = 0.55 + 0.45 * haloFbm(float3(p.x * 7.5, p.y * 1.2 - s.pad.y * 0.4, s.pad.y * 0.25), s.mid.y);
+            float a = saturate(axial * widthFade * rays * s.inner.a);
+            float3 col = mix(s.inner.rgb, float3(1.0), saturate(widthFade * 0.45)) * gain;
+            return float4(col * a, a);
+        }
+
+        // Kind 5: Puff sprite with tangent-space normal + dynamic 2D point lighting
         if (s.kind > 4.5 && s.kind < 5.5) {
             float2 q = in.pixel - s.from;
             float cr = cos(s.mid.y), sr = sin(s.mid.y);
             float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
             float2 uv = local / max(2.0 * s.radius, 1e-4) + 0.5;
             float4 t = puffs.sample(linear, uv, uint(s.mid.x));
-            return float4(t.rgb * s.inner.rgb * s.inner.a * gain, t.a * s.inner.a);
+            float4 nSample = puffNormals.sample(linear, uv, uint(s.mid.x));
+            float3 nLocal = nSample.rgb * 2.0 - 1.0;
+            float3 nWorld = normalize(float3(nLocal.x * cr - nLocal.y * sr, nLocal.x * sr + nLocal.y * cr, max(nLocal.z, 0.2)));
+            float3 dyn = evalDynamicLights(in.pixel, nWorld, nSample.a, lights);
+            float3 litRgb = (t.rgb * s.inner.rgb + dyn * t.a * 0.85) * s.inner.a * gain;
+            return float4(litRgb, t.a * s.inner.a);
         }
 
         // Kind 6: Expanding Ring SDF
@@ -992,7 +1274,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             return float4(t.rgb * mix(float3(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, a);
         }
 
-        // Kind 9: Oriented quad (confetti / shard / drop)
+        // Kind 9: Oriented quad (confetti / shard / drop) with dynamic 2D point lighting
         if (s.kind > 8.5) {
             float2 q = in.pixel - s.from;
             float cr = cos(s.pad.x), sr = sin(s.pad.x);
@@ -1002,7 +1284,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             float sdf = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
             float cov = 1.0 - smoothstep(-0.75, 0.75, sdf);
             float a = s.inner.a * cov;
-            return float4(s.inner.rgb * s.extra.y * gain * a, a);
+            float3 n = normalize(float3(q / max(s.radius, 1.0), 0.75));
+            float3 dyn = evalDynamicLights(in.pixel, n, 0.6, lights);
+            return float4((s.inner.rgb * s.extra.y + dyn * 0.7) * gain * a, a);
         }
 
         // Kinds 0..4: Standard soft-fill SDFs (solid, radial, profile, night, polygon, polyline)
@@ -1061,7 +1345,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         return float4(c.rgb * gain * c.a, c.a);
     }
 
-    // MARK: Native Emoji Textured Quads
+    // MARK: Native Emoji Textured Quads with Dynamic Rim & Bounce Lighting
     vertex SpriteVarying haloCompSpriteVertex(uint vid [[vertex_id]], constant SpriteUniforms &u [[buffer(0)]]) {
         float2 uv = float2(vid & 1 ? 1.0 : 0.0, vid & 2 ? 1.0 : 0.0);
         float2 local = (uv - u.anchor) * u.size * u.scale;
@@ -1071,15 +1355,29 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         SpriteVarying out;
         out.position = float4(pixel / u.viewport * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
         out.uv = uv;
+        out.pixel = pixel;
         return out;
     }
 
     fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
                                            constant SpriteUniforms &u [[buffer(0)]],
+                                           constant LightUniforms &lights [[buffer(1)]],
                                            texture2d<float> spriteTex [[texture(0)]]) {
         constexpr sampler linear(filter::linear, address::clamp_to_zero);
         float4 tex = spriteTex.sample(linear, in.uv);
-        return float4(tex.rgb * u.tint.rgb * u.opacity, tex.a * u.opacity);
+        if (tex.a < 0.002) { return float4(0.0); }
+        float3 rgb = tex.rgb * u.tint.rgb;
+        if (lights.count > 0u) {
+            // Estimate soft 2D surface normal from glyph alpha gradient for directional rim & bounce lighting.
+            float step = 0.015;
+            float ax = spriteTex.sample(linear, in.uv + float2(step, 0.0)).a - spriteTex.sample(linear, in.uv - float2(step, 0.0)).a;
+            float ay = spriteTex.sample(linear, in.uv + float2(0.0, step)).a - spriteTex.sample(linear, in.uv - float2(0.0, step)).a;
+            float3 n = normalize(float3(-ax * 2.5, -ay * 2.5, 0.65));
+            float edge = saturate(length(float2(ax, ay)) * 2.2);
+            float3 dyn = evalDynamicLights(in.pixel, n, 0.7, lights);
+            rgb += dyn * (0.22 + edge * 0.75) * tex.a;
+        }
+        return float4(rgb * u.opacity, tex.a * u.opacity);
     }
 
     // MARK: Fullscreen Triangle-Strip Quad
