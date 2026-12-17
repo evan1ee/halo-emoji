@@ -150,9 +150,14 @@ package struct EffectRecipe: Decodable, Sendable {
         package var vy: Span?
         package var speed: Span?
         package var angle: Span?
-        package let delay: Span
+        package var delay: Span
         package let life: Span
         package let size: Span
+
+        package init(shifting base: EffectRecipe.Layer, by offset: Double) {
+            self = base
+            self.delay = EffectRecipe.Span(base.delay.low + offset, base.delay.high + offset)
+        }
         package var trail: Span?
         package var spin: Span?
         package var flip: Span?

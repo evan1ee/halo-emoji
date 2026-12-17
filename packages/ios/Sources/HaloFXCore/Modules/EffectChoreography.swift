@@ -12,11 +12,13 @@ package struct EffectTimeline: Sendable, Equatable {
 
     package var acts: [Act] = []
     package var beats: [String: Double] = [:]
+    /// Resolved Schema 5 interaction events (`id -> seconds`), populated during compilation.
+    package var events: [String: Double] = [:]
     /// Piecewise-linear `show time → script time` pairs, sorted by show time; empty is the identity.
     package var remap: [(show: Double, script: Double)] = []
 
     package static func == (a: Self, b: Self) -> Bool {
-        a.acts == b.acts && a.beats == b.beats && a.remap.map(\.show) == b.remap.map(\.show)
+        a.acts == b.acts && a.beats == b.beats && a.events == b.events && a.remap.map(\.show) == b.remap.map(\.show)
             && a.remap.map(\.script) == b.remap.map(\.script)
     }
 
@@ -28,6 +30,7 @@ package struct EffectTimeline: Sendable, Equatable {
         case let .seconds(t): t
         case let .beat(id, offset): (beats[id] ?? act(id)?.start ?? 0) + offset
         case let .act(id, u): act(id).map { $0.start + ($0.end - $0.start) * u } ?? 0
+        case let .event(id, offset): max(0, (events[id] ?? 0) + offset)
         }
     }
 
@@ -37,6 +40,7 @@ package struct EffectTimeline: Sendable, Equatable {
         case .seconds: []
         case let .beat(id, _): beats[id] == nil && act(id) == nil ? [id] : []
         case let .act(id, _): act(id) == nil ? [id] : []
+        case let .event(id, _): events[id] == nil ? [id] : []
         }
     }
 
@@ -55,21 +59,25 @@ package struct EffectTimeline: Sendable, Equatable {
     package var remappedDuration: Double? { remap.last?.show }
 }
 
-/// A time: seconds, or a position relative to a labelled beat or act.
+/// A time: seconds, a position relative to a labelled beat or act, or a Schema 5 interaction event.
 package enum EffectTimeRef: Sendable, Equatable, Decodable {
     case seconds(Double)
     /// A beat's time (or an act's start) plus `offset` seconds.
     case beat(String, offset: Double)
     /// A fraction `u` (0…1) of the way through an act.
     case act(String, u: Double)
+    /// A Schema 5 interaction event (`{"on": eventId, "offset": s}`).
+    case event(String, offset: Double)
 
-    private enum Keys: String, CodingKey { case at, offset, act, u }
+    private enum Keys: String, CodingKey { case at, offset, act, u, on }
 
     package init(from decoder: any Decoder) throws {
         if let seconds = try? decoder.singleValueContainer().decode(Double.self) { self = .seconds(seconds); return }
         let c = try decoder.container(keyedBy: Keys.self)
         if let beat = try c.decodeIfPresent(String.self, forKey: .at) {
             self = .beat(beat, offset: try c.decodeIfPresent(Double.self, forKey: .offset) ?? 0)
+        } else if let event = try c.decodeIfPresent(String.self, forKey: .on) {
+            self = .event(event, offset: try c.decodeIfPresent(Double.self, forKey: .offset) ?? 0)
         } else {
             self = .act(try c.decode(String.self, forKey: .act), u: try c.decodeIfPresent(Double.self, forKey: .u) ?? 0)
         }

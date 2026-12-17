@@ -102,7 +102,8 @@ package struct EffectVariationProfile: Sendable, Equatable, Codable {
     package static func profile(for effect: String, in library: EffectLibrary) -> Self {
         let definition = library.definition(effect)
         let family = (definition?.family ?? .standard).profile
-        return definition?.recipe?.variation.map { $0.profile(default: family) } ?? family
+        let spec = definition?.recipe?.variation ?? definition?.recipeV5?.variation
+        return spec.map { $0.profile(default: family) } ?? family
     }
 }
 

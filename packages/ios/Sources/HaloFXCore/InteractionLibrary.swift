@@ -27,14 +27,23 @@ package enum InteractionActionKind: String, CaseIterable, Codable, Sendable, Equ
     case actionReceive = "interaction.action.receive"
 }
 
-/// Time reference supporting absolute seconds or event-triggered offsets (`{ "on": eventId, "offset": s }`).
+/// Unified time reference supporting absolute seconds, timeline beats (`{ "at": id, "offset": s }`),
+/// timeline acts (`{ "act": id, "u": 0...1 }`), and interaction events (`{ "on": eventId, "offset": s }`).
 package enum RecipeTimeRef: Sendable, Equatable {
     case seconds(Double)
+    case beat(id: String, offset: Double = 0)
+    case act(id: String, u: Double = 0)
     case event(id: String, offset: Double = 0)
 
-    package func resolve(events: [String: InteractionEvent]) -> Double? {
+    package func resolve(events: [String: InteractionEvent], timeline: EffectTimeline = EffectTimeline()) -> Double? {
         switch self {
         case let .seconds(t): return max(0, t)
+        case let .beat(id, offset):
+            guard let base = timeline.beats[id] ?? timeline.act(id)?.start else { return nil }
+            return max(0, base + offset)
+        case let .act(id, u):
+            guard let act = timeline.act(id) else { return nil }
+            return max(0, act.start + (act.end - act.start) * u)
         case let .event(id, offset):
             guard let ev = events[id] else { return nil }
             return max(0, ev.time + offset)
@@ -129,7 +138,8 @@ package enum InteractionSolver {
     /// and the resolved `EventTable` (with exact contact timestamps and stage-fraction coordinates).
     package static func solve(
         tracks: [CharacterTrack],
-        actions: [ActionSpec]
+        actions: [ActionSpec],
+        timeline: EffectTimeline = EffectTimeline()
     ) -> (tracks: [CharacterTrack], events: [String: InteractionEvent]) {
         guard !tracks.isEmpty, !actions.isEmpty else {
             return (tracks, [:])
@@ -142,7 +152,7 @@ package enum InteractionSolver {
             var progressed = false
             for (idx, spec) in actions.enumerated() where resolved[idx] == nil {
                 guard let kind = InteractionActionKind(rawValue: spec.kind),
-                      let startT = spec.start.resolve(events: events) else { continue }
+                      let startT = spec.start.resolve(events: events, timeline: timeline) else { continue }
                 let endT = min(startT + spec.duration, EffectLimits.maximumDuration)
                 let peakT = startT + (endT - startT) * 0.5
                 resolved[idx] = ResolvedAction(spec: spec, kind: kind, start: startT, peak: peakT, end: endT)

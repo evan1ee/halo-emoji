@@ -833,8 +833,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "t": {
-                    "type": "number",
-                    "minimum": 0
+                    "$ref": "#/$defs/timeRef"
                   },
                   "amplitude": {
                     "type": "number",
@@ -862,8 +861,7 @@
       "additionalProperties": false,
       "properties": {
         "t": {
-          "type": "number",
-          "minimum": 0
+          "$ref": "#/$defs/timeRef"
         },
         "color": {
           "$ref": "#/$defs/color"
@@ -1756,8 +1754,7 @@
             "additionalProperties": false,
             "properties": {
               "t": {
-                "type": "number",
-                "minimum": 0
+                "$ref": "#/$defs/timeRef"
               },
               "sound": {
                 "type": "string"
@@ -1946,8 +1943,7 @@
             "additionalProperties": false,
             "properties": {
               "t": {
-                "type": "number",
-                "minimum": 0
+                "$ref": "#/$defs/timeRef"
               },
               "kind": {
                 "type": "string"

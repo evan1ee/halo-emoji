@@ -5,14 +5,16 @@ import Foundation
 package struct EffectDefinition: Sendable {
     package let id: String
     package let recipe: EffectRecipe?
+    package let recipeV5: EffectRecipeV5?
     package let compose: @Sendable (inout EffectStage) -> Void
     /// The variation family this effect varies by when its recipe names none (D6). Shipped effects take theirs from their
     /// module's frozen table; anything else is `standard`.
     package private(set) var family: EffectVariationProfile.Family = .standard
 
-    package init(id: String, recipe: EffectRecipe? = nil, compose: @escaping @Sendable (inout EffectStage) -> Void) {
+    package init(id: String, recipe: EffectRecipe? = nil, recipeV5: EffectRecipeV5? = nil, compose: @escaping @Sendable (inout EffectStage) -> Void) {
         self.id = id
         self.recipe = recipe
+        self.recipeV5 = recipeV5
         self.compose = compose
     }
 
@@ -30,6 +32,6 @@ package struct EffectDefinition: Sendable {
 
     /// Halo Emoji schema 5 `recipe` played under `id` (ADR-0030).
     package static func recipeV5(_ recipe: EffectRecipeV5, as id: String) -> EffectDefinition {
-        EffectDefinition(id: id) { recipe.compile(into: &$0) }
+        EffectDefinition(id: id, recipeV5: recipe) { recipe.compile(into: &$0) }
     }
 }

@@ -1,49 +1,86 @@
 import Foundation
 
 /// Foundation-only JSON parser for Schema 5 (`halo-emoji.recipe`) documents (ADR-0030, Phase 6).
-/// Parses `characters`, `expressions`, `actions`, `fx`, `visual.washes`, `audio`, and `haptics` into `EffectRecipeV5`.
+/// Parses the full Schema 5 surface including `stage`, `timeline`, `characters`, `expressions`, `actions`, `fx`,
+/// `visual` (`layers` + `depth`, `fields`, `shapes`, `environment`, `passes`, `washes`, `text`), `audio`, `haptics`,
+/// `variation`, `interaction`, and `quality.poster` into `EffectRecipeV5`.
 extension EffectRecipeV5 {
     package static func parse(json: [String: Any]) -> EffectRecipeV5 {
         let id = json["id"] as? String ?? "untitled"
+        let stageDict = json["stage"] as? [String: Any]
+        let stageSpace = stageDict?["space"] as? String
+        let stageBackdrop = parseBackdrop(stageDict?["backdrop"])
+        let timelineDict = json["timeline"] as? [String: Any] ?? [:]
+        let timeline: EffectTimelineSpec? = decodeJSON(json["timeline"])
         let characters = (json["characters"] as? [[String: Any]] ?? []).compactMap(parseCharacter)
         let expressions = (json["expressions"] as? [[String: Any]] ?? []).compactMap(parseExpression)
         let actions = (json["actions"] as? [[String: Any]] ?? []).compactMap(parseAction)
         let fx = (json["fx"] as? [[String: Any]] ?? []).compactMap(parseFX)
         let visualDict = json["visual"] as? [String: Any]
-        let visualLayers = parseVisualLayers(visualDict)
+        let parsedLayers = parseVisualLayers(visualDict, timeline: timelineDict)
+        let visualFields = parseVisualFields(visualDict, timeline: timelineDict)
+        let visualShapes = parseVisualShapes(visualDict)
+        let visualEnvironment = parseVisualEnvironment(visualDict, timeline: timelineDict)
+        let visualPasses = parseVisualPasses(visualDict)
         let visualWashes = parseVisualWashes(visualDict?["washes"] as? [String: Any])
         let visualText = parseVisualText(visualDict?["text"] as? [String: Any])
         let audioCues = parseAudio(json["audio"] as? [String: Any])
         let hapticCues = parseHaptics(json["haptics"] as? [String: Any])
+        let variation: EffectRecipe.VariationSpec? = decodeJSON(json["variation"])
+        let interaction = parseInteraction(json["interaction"], timeline: timelineDict)
         return EffectRecipeV5(
             id: id,
+            stageSpace: stageSpace,
+            stageBackdrop: stageBackdrop,
+            timeline: timeline,
             characters: characters,
             expressions: expressions,
             actions: actions,
             fx: fx,
-            visualLayers: visualLayers,
+            visualLayers: parsedLayers.layers,
+            visualLayerDepths: parsedLayers.depths,
+            visualLayerEventStarts: parsedLayers.eventStarts,
+            visualFields: visualFields,
+            visualShapes: visualShapes,
+            visualEnvironment: visualEnvironment,
+            visualPasses: visualPasses,
             visualWashes: visualWashes,
             visualText: visualText,
             audioCues: audioCues,
             hapticCues: hapticCues,
+            variation: variation,
+            interaction: interaction,
             poster: ((json["quality"] as? [String: Any])?["poster"]).map(timeRef)
         )
+    }
+
+    private static func decodeJSON<T: Decodable>(_ raw: Any?) -> T? {
+        guard let raw,
+              JSONSerialization.isValidJSONObject(raw),
+              let data = try? JSONSerialization.data(withJSONObject: raw)
+        else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+
+    private static func parseBackdrop(_ raw: Any?) -> EffectRecipe.Backdrop? {
+        guard let raw else { return nil }
+        return decodeJSON(EffectRecipeMigration.colors(raw))
     }
 
     private static func parseVisualWashes(_ d: [String: Any]?) -> WashesSpec? {
         guard let d, !d.isEmpty else { return nil }
         func parseWash(_ raw: [String: Any]) -> WashSpec? {
-            guard let t = num(raw["t"]),
+            guard raw["t"] != nil,
                   let color = parseColor(raw["color"]),
                   let strength = num(raw["strength"]),
                   let life = num(raw["life"]) else { return nil }
-            return WashSpec(t: t, color: color, strength: strength, life: life)
+            return WashSpec(t: timeRef(raw["t"]), color: color, strength: strength, life: life)
         }
         func parseShake(_ raw: [String: Any]) -> ShakeSpec? {
-            guard let t = num(raw["t"]),
+            guard raw["t"] != nil,
                   let amplitude = num(raw["amplitude"]),
                   let life = num(raw["life"]) else { return nil }
-            return ShakeSpec(t: t, amplitude: amplitude, life: life)
+            return ShakeSpec(t: timeRef(raw["t"]), amplitude: amplitude, life: life)
         }
         let vignettes = (d["vignettes"] as? [[String: Any]] ?? []).compactMap(parseWash)
         let flashes = (d["flashes"] as? [[String: Any]] ?? []).compactMap(parseWash)
@@ -71,18 +108,83 @@ extension EffectRecipeV5 {
         )
     }
 
-    private static func parseVisualLayers(_ visual: [String: Any]?) -> [EffectRecipe.Layer] {
-        guard let rawLayers = visual?["layers"] as? [[String: Any]], !rawLayers.isEmpty else { return [] }
+    private static func parseVisualLayers(
+        _ visual: [String: Any]?,
+        timeline: [String: Any]
+    ) -> (layers: [EffectRecipe.Layer], depths: [EffectRecipe.Span?]?, eventStarts: [RecipeTimeRef?]) {
+        guard let rawLayers = visual?["layers"] as? [[String: Any]], !rawLayers.isEmpty else { return ([], nil, []) }
         let decoder = JSONDecoder()
         var out: [EffectRecipe.Layer] = []
-        for (index, raw) in rawLayers.enumerated() {
-            guard let lowered = try? EffectRecipeMigration.lower(layer: raw, at: "/visual/layers/\(index)", timeline: [:]),
+        var depths: [EffectRecipe.Span?] = []
+        var hasDepth = false
+        var eventStarts: [RecipeTimeRef?] = []
+        for (index, rawOrig) in rawLayers.enumerated() {
+            var raw = rawOrig
+            var eventStart: RecipeTimeRef?
+            if var timing = raw["timing"] as? [String: Any],
+               let startDict = timing["start"] as? [String: Any],
+               startDict["on"] is String {
+                eventStart = timeRef(startDict)
+                timing.removeValue(forKey: "start")
+                raw["timing"] = timing
+            }
+            guard let lowered = try? EffectRecipeMigration.lower(layer: raw, at: "/visual/layers/\(index)", timeline: timeline),
                   let data = try? JSONSerialization.data(withJSONObject: lowered),
                   let layer = try? decoder.decode(EffectRecipe.Layer.self, from: data)
             else { continue }
+            var depthSpan: EffectRecipe.Span?
+            if let rawDepth = lowered["depth"],
+               let depthData = try? JSONSerialization.data(withJSONObject: rawDepth, options: .fragmentsAllowed) {
+                depthSpan = try? decoder.decode(EffectRecipe.Span.self, from: depthData)
+                if depthSpan != nil { hasDepth = true }
+            }
             out.append(layer)
+            depths.append(depthSpan)
+            eventStarts.append(eventStart)
         }
-        return out
+        return (out, hasDepth ? depths : nil, eventStarts)
+    }
+
+    private static func parseVisualFields(_ visual: [String: Any]?, timeline: [String: Any]) -> [FlowFieldModule.Block] {
+        guard let rawFields = visual?["fields"] as? [[String: Any]], !rawFields.isEmpty else { return [] }
+        return rawFields.enumerated().compactMap { index, block in
+            guard let lowered = try? EffectRecipeMigration.lower(nested: block, at: "/visual/fields/\(index)", timeline: timeline) else { return nil }
+            return decodeJSON(lowered)
+        }
+    }
+
+    private static func parseVisualShapes(_ visual: [String: Any]?) -> [ShapeGrowthModule.Block] {
+        guard let rawShapes = visual?["shapes"] as? [[String: Any]], !rawShapes.isEmpty else { return [] }
+        return rawShapes.compactMap { decodeJSON(EffectRecipeMigration.colors($0)) }
+    }
+
+    private static func parseVisualEnvironment(_ visual: [String: Any]?, timeline: [String: Any]) -> [EnvironmentModule.Block] {
+        guard let rawEnv = visual?["environment"] as? [[String: Any]], !rawEnv.isEmpty else { return [] }
+        return rawEnv.enumerated().compactMap { index, block in
+            guard let lowered = try? EffectRecipeMigration.lower(nested: block, at: "/visual/environment/\(index)", timeline: timeline) else { return nil }
+            return decodeJSON(lowered)
+        }
+    }
+
+    private static func parseVisualPasses(_ visual: [String: Any]?) -> [EffectPassSpec] {
+        guard let rawPasses = visual?["passes"] as? [[String: Any]], !rawPasses.isEmpty else { return [] }
+        return rawPasses.compactMap { raw in
+            var obj = EffectRecipeMigration.colors(raw) as? [String: Any] ?? raw
+            if let kind = obj.removeValue(forKey: "kind") { obj["pass"] = kind }
+            return decodeJSON(obj)
+        }
+    }
+
+    private static func parseInteraction(_ raw: Any?, timeline: [String: Any]) -> [EffectRecipe.InteractionSpec] {
+        guard let rawRules = raw as? [[String: Any]], !rawRules.isEmpty else { return [] }
+        return rawRules.enumerated().compactMap { index, ruleOrig in
+            var rule = ruleOrig
+            if let layer = rule["layer"] as? [String: Any] {
+                guard let lowered = try? EffectRecipeMigration.lower(layer: layer, at: "/interaction/\(index)/layer", timeline: timeline) else { return nil }
+                rule["layer"] = lowered
+            }
+            return decodeJSON(rule)
+        }
     }
 
     private static func num(_ any: Any?) -> Double? {
@@ -98,8 +200,16 @@ extension EffectRecipeV5 {
 
     private static func timeRef(_ any: Any?) -> RecipeTimeRef {
         if let t = num(any) { return .seconds(t) }
-        if let dict = any as? [String: Any], let on = dict["on"] as? String {
-            return .event(id: on, offset: num(dict["offset"]) ?? 0)
+        if let dict = any as? [String: Any] {
+            if let on = dict["on"] as? String {
+                return .event(id: on, offset: num(dict["offset"]) ?? 0)
+            }
+            if let at = dict["at"] as? String {
+                return .beat(id: at, offset: num(dict["offset"]) ?? 0)
+            }
+            if let act = dict["act"] as? String {
+                return .act(id: act, u: num(dict["u"]) ?? 0)
+            }
         }
         return .seconds(0)
     }
@@ -217,11 +327,28 @@ extension EffectRecipeV5 {
         )
     }
 
+    private static func parseFXParams(_ raw: Any?) -> [String: FXParamValue] {
+        guard let dict = raw as? [String: Any], !dict.isEmpty else { return [:] }
+        let boolType = type(of: NSNumber(value: true))
+        var out: [String: FXParamValue] = [:]
+        for (k, v) in dict {
+            if let s = v as? String {
+                out[k] = .string(s)
+            } else if type(of: v) == boolType, let b = v as? Bool {
+                out[k] = .bool(b)
+            } else if let d = num(v) {
+                out[k] = .number(d)
+            }
+        }
+        return out
+    }
+
     private static func parseFX(_ d: [String: Any]) -> FXSpec? {
         guard let fx = d["fx"] as? String,
               let at = anchor(d["at"]),
               let duration = num(d["duration"]) else { return nil }
         let colors = (d["colors"] as? [Any] ?? []).compactMap(parseColor)
+        let layer = (d["layer"] as? String).flatMap(FXLayerOverride.init(rawValue:))
         return FXSpec(
             id: d["id"] as? String,
             fx: fx,
@@ -232,7 +359,9 @@ extension EffectRecipeV5 {
             intensity: num(d["intensity"]),
             scale: num(d["scale"]),
             direction: num(d["direction"]),
-            colors: colors
+            colors: colors,
+            layer: layer,
+            params: parseFXParams(d["params"])
         )
     }
 
