@@ -33,7 +33,7 @@ struct Phase5CatalogueCinematicTests {
     #if canImport(Metal)
     @Test("All 30 upgraded catalogue recipes render deterministically through EffectMetalCompositor with zero GPU leaks")
     func all30RenderOnUnifiedMetalCompositor() throws {
-        let compositor = try #require(EffectMetalCompositor.shared)
+        let compositor = try #require(EffectGPU().flatMap { EffectMetalCompositor(gpu: $0) }, "Metal compositor unavailable on this host")
         let buffersBefore = compositor.gpu.buffers.outstanding
         let texturesBefore = compositor.gpu.textures.outstanding
 

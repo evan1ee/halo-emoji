@@ -174,8 +174,7 @@ struct HarnessApp: App {
     private func reportSweep(_ index: Int) {
         let id = Self.sweepEffects[index]
         let state = sweepGovernor.state
-        let metal = HaloFXProfiler.drawsOnMetal(id)
-        let line: [String: Any] = ["effect": id, "renderer": metal ? "metal" : "canvas", "frames": state.framesRecorded,
+        let line: [String: Any] = ["effect": id, "renderer": HaloFXProfiler.backend(id), "frames": state.framesRecorded,
                                    "peakP95": (state.peakP95 * 100).rounded() / 100, "rung": "\(state.rung)",
                                    "stepsDown": state.stepsDown, "duration": (HaloFXProfiler.duration(id) * 100).rounded() / 100]
         let json = (try? JSONSerialization.data(withJSONObject: line, options: [.sortedKeys])).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
@@ -192,6 +191,7 @@ struct HarnessApp: App {
         let memMB = Self.residentMemoryMB()
         let line: [String: Any] = [
             "effect": id,
+            "renderer": HaloFXProfiler.backend(id, library: .haloEmoji),
             "frames": state.framesRecorded,
             "peakP95": (state.peakP95 * 100).rounded() / 100,
             "worstFrameMs": (state.worstFrame * 100).rounded() / 100,

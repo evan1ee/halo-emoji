@@ -36,28 +36,7 @@ extension EffectRecipeV5 {
         var haptics = json["haptics"] as? [String: Any] ?? [:]
         var hapticTracks = haptics["tracks"] as? [[String: Any]] ?? []
 
-        func asDouble(_ any: Any?) -> Double? {
-            if let d = any as? Double { return d }
-            if let n = any as? NSNumber { return n.doubleValue }
-            return nil
-        }
-
-        func offsetTimeRef(_ ref: Any?, by startRef: Any) -> Any {
-            if let base = asDouble(startRef) {
-                if let t = asDouble(ref) { return base + t }
-                if var d = ref as? [String: Any] {
-                    d["offset"] = (asDouble(d["offset"]) ?? 0) + base
-                    return d
-                }
-                return base
-            }
-            if var startDict = startRef as? [String: Any] {
-                let extra = asDouble(ref) ?? 0
-                startDict["offset"] = (asDouble(startDict["offset"]) ?? 0) + extra
-                return startDict
-            }
-            return ref ?? 0
-        }
+        let offsetTimeRef = TemplateClock(rawJSON["timeline"]).sum
 
         var expandedAudioEvents: [[String: Any]] = []
         var expandedHapticEvents: [[String: Any]] = []
@@ -72,7 +51,7 @@ extension EffectRecipeV5 {
             let colorsOverride = inst["colors"] as? [Any]
 
             for var item in tpl["fx"] as? [[String: Any]] ?? [] {
-                item["start"] = offsetTimeRef(item["start"], by: startRef)
+                item["start"] = offsetTimeRef(item["start"], startRef)
                 if let atPt { item["at"] = atPt }
                 if scaleMult != 1.0 { item["scale"] = (asDouble(item["scale"]) ?? 1.0) * scaleMult }
                 if intMult != 1.0 { item["intensity"] = min(1.0, (asDouble(item["intensity"]) ?? 1.0) * intMult) }
@@ -86,7 +65,7 @@ extension EffectRecipeV5 {
                     layer["emitter"] = emitter
                 }
                 if var timing = layer["timing"] as? [String: Any] {
-                    timing["start"] = offsetTimeRef(timing["start"], by: startRef)
+                    timing["start"] = offsetTimeRef(timing["start"], startRef)
                     layer["timing"] = timing
                 }
                 if scaleMult != 1.0 {
@@ -101,8 +80,12 @@ extension EffectRecipeV5 {
             }
 
             for var light in tpl["lights"] as? [[String: Any]] ?? [] {
-                light["start"] = offsetTimeRef(light["start"], by: startRef)
-                if light["end"] != nil { light["end"] = offsetTimeRef(light["end"], by: startRef) }
+                light["start"] = offsetTimeRef(light["start"], startRef)
+                if light["end"] != nil { light["end"] = offsetTimeRef(light["end"], startRef) }
+                for key in ["intensity", "radius"] {
+                    guard let rows = (light[key] as? [String: Any])?["curve"] as? [[Any]] else { continue }
+                    light[key] = ["curve": rows.map { row in row.isEmpty ? row : [offsetTimeRef(row[0], startRef)] + row.dropFirst() }]
+                }
                 if let atPt { light["at"] = atPt }
                 if let colorsOverride, let first = colorsOverride.first { light["color"] = first }
                 lights.append(light)
@@ -110,30 +93,34 @@ extension EffectRecipeV5 {
 
             if let tplWashes = tpl["washes"] as? [String: Any] {
                 for var v in tplWashes["vignettes"] as? [[String: Any]] ?? [] {
-                    v["t"] = offsetTimeRef(v["t"], by: startRef)
+                    v["t"] = offsetTimeRef(v["t"], startRef)
                     vignettes.append(v)
                 }
                 for var f in tplWashes["flashes"] as? [[String: Any]] ?? [] {
-                    f["t"] = offsetTimeRef(f["t"], by: startRef)
+                    f["t"] = offsetTimeRef(f["t"], startRef)
                     if intMult != 1.0, let s = asDouble(f["strength"]) { f["strength"] = min(1.0, s * intMult) }
                     flashes.append(f)
                 }
                 for var sh in tplWashes["shakes"] as? [[String: Any]] ?? [] {
-                    sh["t"] = offsetTimeRef(sh["t"], by: startRef)
+                    sh["t"] = offsetTimeRef(sh["t"], startRef)
                     if intMult != 1.0, let a = asDouble(sh["amplitude"]) { sh["amplitude"] = a * intMult }
                     shakes.append(sh)
                 }
             }
 
             for var ev in tpl["audio"] as? [[String: Any]] ?? [] {
-                ev["t"] = offsetTimeRef(ev["t"], by: startRef)
+                ev["t"] = offsetTimeRef(ev["t"], startRef)
+                if var loop = ev["loop"] as? [String: Any] {
+                    loop["until"] = offsetTimeRef(loop["until"], startRef)
+                    ev["loop"] = loop
+                }
                 if let atPt, ev["x"] == nil, let px = asDouble(atPt.first) { ev["x"] = px }
                 if intMult != 1.0, let g = asDouble(ev["gain"]) { ev["gain"] = min(1.0, g * intMult) }
                 expandedAudioEvents.append(ev)
             }
 
             for var ev in tpl["haptics"] as? [[String: Any]] ?? [] {
-                ev["t"] = offsetTimeRef(ev["t"], by: startRef)
+                ev["t"] = offsetTimeRef(ev["t"], startRef)
                 if intMult != 1.0, let g = asDouble(ev["intensity"]) { ev["intensity"] = min(1.0, g * intMult) }
                 expandedHapticEvents.append(ev)
             }
@@ -158,6 +145,98 @@ extension EffectRecipeV5 {
             json["haptics"] = haptics
         }
         return json
+    }
+
+    /// Adds a template item's time to its instance's start.
+    ///
+    /// Beats and acts are fixed in the recipe, so they become seconds here. Events are only known once the characters have been
+    /// simulated, so a sum keeps its one event and carries the rest as the offset. Two events have no sum: `templateProblems`
+    /// reports that. A name that does not exist is passed through for validation to report.
+    private struct TemplateClock {
+        private let timeline: EffectTimeline
+
+        init(_ raw: Any?) {
+            let spec: EffectTimelineSpec? = EffectRecipeV5.decodeJSON(raw)
+            timeline = spec?.timeline ?? EffectTimeline()
+        }
+
+        enum Term { case seconds(Double), event(id: String, offset: Double), unknown }
+
+        func term(_ ref: Any?) -> Term {
+            guard let ref else { return .seconds(0) }
+            if let t = asDouble(ref) { return .seconds(t) }
+            guard let d = ref as? [String: Any] else { return .unknown }
+            let offset = asDouble(d["offset"]) ?? 0
+            if let on = d["on"] as? String { return .event(id: on, offset: offset) }
+            if let at = d["at"] as? String {
+                return (timeline.beats[at] ?? timeline.act(at)?.start).map { .seconds($0 + offset) } ?? .unknown
+            }
+            if let id = d["act"] as? String {
+                return timeline.act(id).map { .seconds($0.start + ($0.end - $0.start) * (asDouble(d["u"]) ?? 0)) } ?? .unknown
+            }
+            return .unknown
+        }
+
+        func sum(_ item: Any?, _ start: Any) -> Any {
+            switch (term(item), term(start)) {
+            case let (.seconds(a), .seconds(b)): return max(0, a + b)
+            case let (.seconds(a), .event(id, b)), let (.event(id, a), .seconds(b)): return ["on": id, "offset": a + b] as [String: Any]
+            case (.unknown, _): return item ?? 0
+            case (_, .unknown), (.event, .event): return start
+            }
+        }
+    }
+
+    private static func asDouble(_ any: Any?) -> Double? {
+        if let d = any as? Double { return d }
+        if let n = any as? NSNumber { return n.doubleValue }
+        return nil
+    }
+
+    /// What the schema allows in each list. Templates add to the recipe's own lists, so the total is checked after expansion.
+    static let expandedLimits = [
+        "fx": 32, "visual.layers": 48, "visual.lights": 8, "visual.washes.vignettes": 16, "visual.washes.flashes": 16,
+        "visual.washes.shakes": 8, "audio.tracks": 8, "haptics.tracks": 4,
+    ]
+
+    /// Instances that cannot be expanded as written, and lists that grow past the schema's limits once they are.
+    static func templateProblems(in raw: [String: Any], expanded: [String: Any]) -> [String] {
+        guard let instances = raw["instances"] as? [[String: Any]], !instances.isEmpty else { return [] }
+        let templates = raw["templates"] as? [String: [String: Any]] ?? [:]
+        let clock = TemplateClock(raw["timeline"])
+        var out: [String] = []
+        func isEvent(_ ref: Any?) -> Bool {
+            if case .event = clock.term(ref) { return true }
+            return false
+        }
+        func times(_ any: Any?) -> [Any] {
+            if let list = any as? [Any] { return list.flatMap(times) }
+            guard let d = any as? [String: Any] else { return [] }
+            return d.flatMap { key, value in
+                if key == "curve" { return (value as? [[Any]] ?? []).compactMap(\.first) }
+                return ["start", "end", "t", "until"].contains(key) ? [value] : times(value)
+            }
+        }
+        for (i, instance) in instances.enumerated() {
+            let name = instance["template"] as? String ?? ""
+            guard let template = templates[name] else {
+                out.append("/instances/\(i)/template: unknown template `\(name)` (S21)")
+                continue
+            }
+            if isEvent(instance["start"]), times(template).contains(where: isEvent) {
+                out.append("/instances/\(i)/start: starts on an event, but `\(name)` also times an item by an event (S21)")
+            }
+        }
+        for (path, limit) in expandedLimits.sorted(by: { $0.key < $1.key }) {
+            let list = path.split(separator: ".").reduce(expanded as Any?) { ($0 as? [String: Any])?[String($1)] } as? [Any] ?? []
+            if list.count > limit { out.append("/instances: expand `\(path)` to \(list.count) entries, above the limit of \(limit) (S21)") }
+        }
+        for (path, list) in [("audio", "audio"), ("haptics", "haptics")].map({ ($0.0, (expanded[$0.1] as? [String: Any])?["tracks"] as? [[String: Any]] ?? []) }) {
+            for count in list.map({ ($0["events"] as? [Any])?.count ?? 0 }) where count > 64 {
+                out.append("/instances: expand `\(path)` to a track of \(count) events, above the limit of 64 (S21)")
+            }
+        }
+        return out
     }
 
     /// Compiles `stage.camera` into `stage.script.camera`.

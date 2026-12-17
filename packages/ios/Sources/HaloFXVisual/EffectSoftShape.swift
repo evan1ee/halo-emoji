@@ -407,6 +407,8 @@ package struct EffectFramePlan: Sendable {
         guard !(script.back.isEmpty && script.light.isEmpty) else { return false }  // nothing for the GPU to draw
         // The GPU layer does not draw bloom yet: a show with bloom stays on Canvas rather than lose it (rule 4).
         guard !script.passes.contains(where: { $0.kind == .bloom }) else { return false }
+        // Nor the cinematic features (camera, dynamic lights, fragments, life curves, stretch, elemental materials).
+        guard !script.isCinematic else { return false }
         return script.back.allSatisfy { backKinds.contains($0.kind) } && script.light.allSatisfy { lightKinds.contains($0.kind) }
     }
 

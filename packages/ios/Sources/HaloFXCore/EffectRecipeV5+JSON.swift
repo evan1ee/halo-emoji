@@ -32,7 +32,7 @@ extension EffectRecipeV5 {
         let hapticCues = parseHaptics(json["haptics"] as? [String: Any])
         let variation: EffectRecipe.VariationSpec? = decodeJSON(json["variation"])
         let interaction = parseInteraction(json["interaction"], timeline: timelineDict)
-        return EffectRecipeV5(
+        var recipe = EffectRecipeV5(
             id: id,
             stageSpace: stageSpace,
             stageBackdrop: stageBackdrop,
@@ -60,9 +60,27 @@ extension EffectRecipeV5 {
             interaction: interaction,
             poster: ((json["quality"] as? [String: Any])?["poster"]).map(timeRef)
         )
+        recipe.parseProblems = templateProblems(in: rawJSON, expanded: json)
+        // Every visual block must survive parsing: one that cannot be read would leave part of the show missing.
+        func expect(_ path: String, _ parsed: Int) {
+            let raw = path.split(separator: "/").reduce(json as Any?) { ($0 as? [String: Any])?[String($1)] } as? [Any] ?? []
+            if raw.count != parsed { recipe.parseProblems.append("\(path): \(raw.count - parsed) of \(raw.count) entries cannot be read") }
+        }
+        expect("/fx", fx.count)
+        expect("/visual/layers", parsedLayers.layers.count)
+        expect("/visual/fields", visualFields.count)
+        expect("/visual/forceFields", visualForceFields.count)
+        expect("/visual/shapes", visualShapes.count)
+        expect("/visual/environment", visualEnvironment.count)
+        expect("/visual/passes", visualPasses.count)
+        expect("/visual/lights", visualLights.count)
+        expect("/visual/washes/vignettes", visualWashes?.vignettes.count ?? 0)
+        expect("/visual/washes/flashes", visualWashes?.flashes.count ?? 0)
+        expect("/visual/washes/shakes", visualWashes?.shakes.count ?? 0)
+        return recipe
     }
 
-    private static func decodeJSON<T: Decodable>(_ raw: Any?) -> T? {
+    static func decodeJSON<T: Decodable>(_ raw: Any?) -> T? {
         guard let raw,
               JSONSerialization.isValidJSONObject(raw),
               let data = try? JSONSerialization.data(withJSONObject: raw)
@@ -256,7 +274,8 @@ extension EffectRecipeV5 {
         guard let rawFields = visual?["forceFields"] as? [[String: Any]], !rawFields.isEmpty else { return [] }
         return rawFields.compactMap { d in
             guard let id = d["id"] as? String else { return nil }
-            let forces: FlowFieldModule.Forces = decodeJSON(d) ?? FlowFieldModule.Forces()
+            // A field that cannot be read is left out, and `problems` then refuses the recipe: never an empty field in its place.
+            guard let forces: FlowFieldModule.Forces = decodeJSON(d) else { return nil }
             let strength: EffectParam? = decodeJSON(d["strength"]) ?? num(d["strength"]).map({ .number($0) })
             return SceneForceFieldSpec(id: id, anchor: anchor(d["anchor"]), strength: strength, forces: forces)
         }

@@ -41,7 +41,8 @@
       "audio.sound.windChime",
       "audio.sound.sparklePing",
       "visual.lights",
-      "pass.bloom"
+      "pass.bloom",
+      "timeline.curves"
     ],
     "audio": "preferred",
     "haptics": "preferred",

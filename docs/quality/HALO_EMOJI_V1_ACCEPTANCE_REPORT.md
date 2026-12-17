@@ -82,43 +82,47 @@ The Swift failures exist at HEAD and are not touched by this change:
 
 ## 5. Recipe-by-recipe acceptance
 
+**Update, cinematic architecture:** the visual column is re-recorded from the recipes of that change through
+`EffectMetalCompositor`, the backend the player now uses for all 30. The iPhone 16 column was measured on the earlier
+Canvas and soft-fill renderer and says nothing about the compositor: **device timing is NOT TESTED** until the sweep is run again.
+
 Visual = HaloFXRender, seed 42, 390×844, Dark (Light passes all 30; Q1 was calibrated on Dark, so Light adds little).
 Audio = saturation ≤ 1 % and bit-exact replay. Sync as in §3. Reduce Motion = a native emoji on stage in the still,
 flashes and shakes removed. iPhone 16 = p95 frame work ≤ 8 ms at L0 and ≥ 59.5 fps. "Overall" is FAIL if any measured
 column fails, otherwise BLOCKED until the blind review is scored.
 
-| Recipe | Changed | Visual Q1/Q2/Q4a/Q4b (Dark E · dead) | Audio headroom | A/V sync (≤ 60 ms) | Reduce Motion still | iPhone 16 p95 · fps | Blind review | Overall |
+| Recipe | Changed | Visual Q1/Q2/Q4a/Q4b (Dark E · dead) | Audio headroom | A/V sync (≤ 60 ms) | Reduce Motion still | iPhone 16 p95 · fps (before the compositor) | Blind review | Overall |
 |---|---|---|---|---|---|---|---|---|
-| `firework_burst` | yes | PASS (0.040 · 0.04) | PASS | PASS | PASS (🤩 lead, ✨) | NOT TESTED since rework (was 3.09 ms · 60.7) | BLOCKED | **BLOCKED** |
-| `celebration_burst` | yes | PASS (0.031 · 0.00) | PASS | PASS | PASS (🎉) | PASS 3.31 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `firecracker_burst` | yes | PASS (0.026 · 0.00; was FAIL Q1(dark) 0.014) | PASS | PASS | PASS (🧨🧨🧨) | NOT TESTED since rework (was 5.48 ms · 60.6) | BLOCKED | **BLOCKED** |
-| `red_envelope_rain` | yes | PASS (0.024 · 0.00) | PASS | PASS | PASS (🧧🧧🧧) | PASS 2.62 ms · 61.1 | BLOCKED | **BLOCKED** |
-| `victory_burst` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (🌟🏆) | PASS 3.56 ms · 60.7 | BLOCKED | **BLOCKED** |
-| `heart_explosion` |  | PASS (0.022 · 0.00) | PASS | PASS | PASS (🥰😍) | PASS 2.19 ms · 60.6 | BLOCKED | **BLOCKED** |
-| `kiss_burst` | yes | PASS (0.045 · 0.00) | PASS | PASS | PASS (😘🥰) | PASS 2.85 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `firework_burst` | yes | PASS (0.068 · 0.00) | PASS | PASS | PASS (🤩 lead, ✨) | NOT TESTED since rework (was 3.09 ms · 60.7) | BLOCKED | **BLOCKED** |
+| `celebration_burst` | yes | PASS (0.032 · 0.00) | PASS | PASS | PASS (🎉) | PASS 3.31 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `firecracker_burst` | yes | PASS (0.131 · 0.00) | PASS | PASS | PASS (🧨🧨🧨) | NOT TESTED since rework (was 5.48 ms · 60.6) | BLOCKED | **BLOCKED** |
+| `red_envelope_rain` | yes | PASS (0.028 · 0.00) | PASS | PASS | PASS (🧧🧧🧧) | PASS 2.62 ms · 61.1 | BLOCKED | **BLOCKED** |
+| `victory_burst` | yes | PASS (0.133 · 0.00) | PASS | PASS | PASS (🌟🏆) | PASS 3.56 ms · 60.7 | BLOCKED | **BLOCKED** |
+| `heart_explosion` |  | PASS (0.027 · 0.00) | PASS | PASS | PASS (🥰😍) | PASS 2.19 ms · 60.6 | BLOCKED | **BLOCKED** |
+| `kiss_burst` | yes | PASS (0.046 · 0.00) | PASS | PASS | PASS (😘🥰) | PASS 2.85 ms · 60.5 | BLOCKED | **BLOCKED** |
 | `warm_hug` | yes | PASS (0.054 · 0.00) | PASS | PASS | PASS (🥹🤗) | PASS 2.76 ms · 60.7 | BLOCKED | **BLOCKED** |
-| `heartbreak` |  | PASS (0.021 · 0.00) | PASS | PASS | PASS (💔) | PASS 4.38 ms · 61.0 | BLOCKED | **BLOCKED** |
-| `love_support` | yes | PASS (0.041 · 0.00) | PASS | PASS | PASS (💖✨🫶) | PASS 2.73 ms · 60.5 | BLOCKED | **BLOCKED** |
-| `laugh_explosion` |  | PASS (0.031 · 0.00) | PASS | PASS | PASS (😂) | PASS 4.62 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `crying_rain` | yes | PASS (0.041 · 0.00) | PASS | PASS | PASS (💧💧😭) | PASS 2.57 ms · 60.5 | BLOCKED | **BLOCKED** |
-| `rage_burst` |  | PASS (0.038 · 0.00) | PASS | PASS | PASS (😡) | PASS 2.51 ms · 61.3 | BLOCKED | **BLOCKED** |
-| `mind_blown` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (🤯💫) | PASS 1.00 ms · 60.0 | BLOCKED | **BLOCKED** |
-| `gratitude_burst` | yes | PASS (0.051 · 0.00) | PASS | PASS | PASS (✨🌟🙏) | PASS 2.73 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `bomb_explosion` | yes | PASS (0.028 · 0.00) | PASS | PASS | PASS (💣) | PASS 1.36 ms · 60.6 | BLOCKED | **BLOCKED** |
-| `emoji_fight` | yes | PASS (0.026 · 0.00) | PASS | PASS | PASS (😵😤) | PASS 4.32 ms · 60.7 | BLOCKED | **BLOCKED** |
-| `lightning_strike` |  | PASS (0.048 · 0.00) | PASS | PASS | PASS (⚡) | PASS 0.51 ms · 60.9 | BLOCKED | **BLOCKED** |
-| `inferno_burst` |  | PASS (0.030 · 0.00) | PASS | PASS | PASS (🔥) | PASS 3.80 ms · 60.9 | BLOCKED | **BLOCKED** |
-| `tidal_wave` |  | PASS (0.053 · 0.00) | PASS | PASS | PASS (🌊🏄) | PASS 2.71 ms · 60.5 | BLOCKED | **BLOCKED** |
-| `fire_and_ice_fight` |  | PASS (0.084 · 0.00) | PASS | PASS | PASS (🔥❄️) | PASS 1.03 ms · 61.0 | BLOCKED | **BLOCKED** |
-| `tornado_chaos` |  | PASS (0.032 · 0.00) | PASS | PASS | PASS (🌪️🍃💫) | PASS 4.16 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `meteor_impact` |  | PASS (0.046 · 0.00) | PASS | PASS | PASS (💥) | PASS 1.04 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `energy_shield` | yes | PASS (0.042 · 0.00) | PASS | PASS | PASS (🛡️) | PASS 0.38 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `frost_explosion` |  | PASS (0.062 · 0.00) | PASS | PASS | PASS (🥶❄️) | PASS 3.20 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `rocket_launch` | yes | PASS (0.037 · 0.00) | PASS | PASS | PASS (🌙🚀) | FAIL 4.80 ms · 60.9 (44.6 ms on cold first play) | BLOCKED | **FAIL** |
-| `royal_crown` | yes | PASS (0.058 · 0.00) | PASS | PASS | PASS (😎👑) | PASS 3.50 ms · 61.0 | BLOCKED | **BLOCKED** |
-| `money_rain` | yes | PASS (0.052 · 0.00) | PASS | PASS | PASS (💸💰🤑) | PASS 3.64 ms · 60.5 | BLOCKED | **BLOCKED** |
-| `diamond_glory` | yes | PASS (0.043 · 0.00) | PASS | PASS | PASS (💎✨) | PASS 3.26 ms · 61.1 | BLOCKED | **BLOCKED** |
-| `rose_gift` | yes | PASS (0.030 · 0.00) | PASS | PASS | PASS (😊🥰🌹) | PASS 2.21 ms · 60.7 | BLOCKED | **BLOCKED** |
+| `heartbreak` |  | PASS (0.022 · 0.00) | PASS | PASS | PASS (💔) | PASS 4.38 ms · 61.0 | BLOCKED | **BLOCKED** |
+| `love_support` | yes | PASS (0.042 · 0.00) | PASS | PASS | PASS (💖✨🫶) | PASS 2.73 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `laugh_explosion` |  | PASS (0.032 · 0.00) | PASS | PASS | PASS (😂) | PASS 4.62 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `crying_rain` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (💧💧😭) | PASS 2.57 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `rage_burst` |  | PASS (0.068 · 0.00) | PASS | PASS | PASS (😡) | PASS 2.51 ms · 61.3 | BLOCKED | **BLOCKED** |
+| `mind_blown` | yes | PASS (0.175 · 0.00) | PASS | PASS | PASS (🤯💫) | PASS 1.00 ms · 60.0 | BLOCKED | **BLOCKED** |
+| `gratitude_burst` | yes | PASS (0.137 · 0.00) | PASS | PASS | PASS (✨🌟🙏) | PASS 2.73 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `bomb_explosion` | yes | PASS (0.045 · 0.00) | PASS | PASS | PASS (💣) | PASS 1.36 ms · 60.6 | BLOCKED | **BLOCKED** |
+| `emoji_fight` | yes | PASS (0.033 · 0.00) | PASS | PASS | PASS (😵😤) | PASS 4.32 ms · 60.7 | BLOCKED | **BLOCKED** |
+| `lightning_strike` |  | PASS (0.081 · 0.00) | PASS | PASS | PASS (⚡) | PASS 0.51 ms · 60.9 | BLOCKED | **BLOCKED** |
+| `inferno_burst` |  | PASS (0.071 · 0.00) | PASS | PASS | PASS (🔥) | PASS 3.80 ms · 60.9 | BLOCKED | **BLOCKED** |
+| `tidal_wave` |  | PASS (0.133 · 0.00) | PASS | PASS | PASS (🌊🏄) | PASS 2.71 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `fire_and_ice_fight` |  | PASS (0.145 · 0.00) | PASS | PASS | PASS (🔥❄️) | PASS 1.03 ms · 61.0 | BLOCKED | **BLOCKED** |
+| `tornado_chaos` |  | PASS (0.048 · 0.00) | PASS | PASS | PASS (🌪️🍃💫) | PASS 4.16 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `meteor_impact` |  | PASS (0.109 · 0.00) | PASS | PASS | PASS (💥) | PASS 1.04 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `energy_shield` | yes | PASS (0.214 · 0.00) | PASS | PASS | PASS (🛡️) | PASS 0.38 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `frost_explosion` |  | PASS (0.093 · 0.00) | PASS | PASS | PASS (🥶❄️) | PASS 3.20 ms · 60.8 | BLOCKED | **BLOCKED** |
+| `rocket_launch` | yes | PASS (0.052 · 0.00) | PASS | PASS | PASS (🌙🚀) | FAIL 4.80 ms · 60.9 (44.6 ms on cold first play) | BLOCKED | **FAIL** |
+| `royal_crown` | yes | PASS (0.134 · 0.00) | PASS | PASS | PASS (😎👑) | PASS 3.50 ms · 61.0 | BLOCKED | **BLOCKED** |
+| `money_rain` | yes | PASS (0.053 · 0.00) | PASS | PASS | PASS (💸💰🤑) | PASS 3.64 ms · 60.5 | BLOCKED | **BLOCKED** |
+| `diamond_glory` | yes | PASS (0.133 · 0.00) | PASS | PASS | PASS (💎✨) | PASS 3.26 ms · 61.1 | BLOCKED | **BLOCKED** |
+| `rose_gift` | yes | PASS (0.034 · 0.00) | PASS | PASS | PASS (😊🥰🌹) | PASS 2.21 ms · 60.7 | BLOCKED | **BLOCKED** |
 
 ### The 18 audio rewrites, individually
 
@@ -150,14 +154,15 @@ These verdicts cover mix, sync and headroom. Whether each sound reads as its the
 Evidence: `docs/quality/evidence/halo_emoji_v1_frame_metrics.json`, evaluated by `evaluateHaloEmojiFrameMetrics`
 (`npm run check`, step 13).
 
-- **Q1 stage energy:** 30/30 PASS in Dark after the rework below. `firecracker_burst` was FAIL at report time — 0.0135
-  against 0.018; a single thin string of 🧨 on a dark stage. Its detonations now cast warm `fx.light.glow` light that
-  climbs the chain and lingers in the finale smoke: 0.0255. Lowest passes: `heartbreak` 0.021,
-  `heart_explosion` 0.022, `red_envelope_rain` 0.024.
-- **Q2 dead air:** 30/30 PASS; `firework_burst` was closest (0.13 against 0.15) and is 0.04 after its rework.
+- **Recording:** `node tools/spec-check/bin/record-frame-metrics.mjs` renders each recipe with the player's backend and
+  stores its content hash; `npm run check` fails when a recipe has changed since.
+- **Q1 stage energy:** 30/30 PASS in Dark (threshold 0.018). Lowest: `heartbreak` 0.022, `heart_explosion` 0.027, `red_envelope_rain` 0.028.
+  Energy rose in most recipes because the compositor's bloom and lights are now measured; that is light, not proof of
+  better composition, and the threshold was calibrated on Canvas renders.
+- **Q2 dead air:** 30/30 PASS; the highest share is 0.00.
 - **Q4a no clip-art:** 30/30 PASS — no `shape.emblem.*` layers, `assets` empty.
-- **Q4b native emoji:** 30/30 PASS, no clipping. `firework_burst` was smallest (60 px ✨ for ~0.5 s); its 🤩 lead is now
-  on stage 0.1–2.8 s at up to 83 px.
+- **Q4b native emoji:** 30/30 PASS, no clipping, now measured through the camera. That first showed `emoji_fight` and
+  `fire_and_ice_fight` pushing the dodging fighter off the screen edge; their zoom now waits for the counter-hit.
 - **Deterministic rendering:** PASS — repeat renders give identical metrics, budgets and PNG bytes (5 recipes checked).
 - Before this work `npm run check` reported only the legacy "5 of 30" line, measured on Schema 3 renders from Dec 10;
   no Q4b evidence existed for the v1.0 catalogue.

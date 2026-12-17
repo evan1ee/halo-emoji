@@ -120,22 +120,13 @@ extension EffectRecipeV5 {
         // 1. Apply curves, emissionRate, stretch, and optional shared forceField.
         let fieldSpec = extras.forceField.flatMap { fid in visualForceFields.first { $0.id == fid } }
         let strengthCurve = fieldSpec?.strength?.resolve(timeline, named: stage.namedCurves, unit: 1.0)
-        let baseField: FlowFieldModule.Field? = fieldSpec.map { spec in
-            var forces = spec.forces
-            if let anchor = spec.anchor {
-                let pt = anchor.resolve(at: 0, characters: stage.script.characters, events: eventCoords,
-                                        width: stage.width, height: stage.height)
-                let fx = pt.x / max(stage.width, 1), fy = pt.y / max(stage.height, 1)
-                if var vs = forces.vortices {
-                    for i in vs.indices { vs[i] = .init(at: [fx, fy], strength: vs[i].strength, radius: vs[i].radius) }
-                    forces.vortices = vs
-                }
-                if var attrs = forces.attractors {
-                    for i in attrs.indices { attrs[i] = .init(at: [fx, fy], strength: attrs[i].strength, radius: attrs[i].radius) }
-                    forces.attractors = attrs
-                }
-            }
-            return FlowFieldModule.Field(forces, stage: stage, seed: EffectNoise.derive(stage.seed, UInt64(0xF00D + layerIndex)))
+        let baseField = fieldSpec.map {
+            FlowFieldModule.Field($0.forces, stage: stage, seed: EffectNoise.derive(stage.seed, UInt64(0xF00D + layerIndex)))
+        }
+        // An anchored field is centred on its anchor at every moment, so it follows a character that moves.
+        let width = stage.width, height = stage.height, characters = stage.script.characters
+        let fieldCenter: ((Double) -> CGPoint)? = fieldSpec?.anchor.map { anchor in
+            { t in anchor.resolve(at: t, characters: characters, events: eventCoords, width: width, height: height) }
         }
 
         // Compute emissionRate CDF if provided.
@@ -178,22 +169,7 @@ extension EffectRecipeV5 {
             }
             if extras.stretch > 0 { p.stretch = extras.stretch }
             if let field = baseField {
-                if let curve = strengthCurve {
-                    let scale = curve.value(at: p.delay)
-                    if abs(scale) > 1e-4 {
-                        var baked = field.bake(p, step: 1.0 / 30)
-                        if abs(scale - 1.0) > 1e-3, case var .track(track) = baked.motion {
-                            // Blend displacement relative to ballistic origin by time-varying strength
-                            let ox = Float(p.origin.x), oy = Float(p.origin.y), sc = Float(scale)
-                            track.xs = track.xs.map { ox + ($0 - ox) * sc }
-                            track.ys = track.ys.map { oy + ($0 - oy) * sc }
-                            baked.motion = .track(track)
-                        }
-                        p = baked
-                    }
-                } else {
-                    p = field.bake(p, step: 1.0 / 30)
-                }
+                p = field.bake(p, step: 1.0 / 30, strength: strengthCurve, center: fieldCenter)
             }
         }
 

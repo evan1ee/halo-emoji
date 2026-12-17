@@ -2650,69 +2650,13 @@
           "$ref": "#/$defs/param"
         },
         "curl": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "scale": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "strength": {
-              "type": "number"
-            },
-            "rate": {
-              "type": "number"
-            }
-          }
+          "$ref": "#/$defs/forces/properties/curl"
         },
         "vortices": {
-          "type": "array",
-          "maxItems": 4,
-          "items": {
-            "type": "object",
-            "required": [
-              "at",
-              "strength",
-              "radius"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "at": {
-                "$ref": "#/$defs/point"
-              },
-              "strength": {
-                "type": "number"
-              },
-              "radius": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              }
-            }
-          }
+          "$ref": "#/$defs/forces/properties/vortices"
         },
         "attractors": {
-          "type": "array",
-          "maxItems": 4,
-          "items": {
-            "type": "object",
-            "required": [
-              "at",
-              "strength"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "at": {
-                "$ref": "#/$defs/point"
-              },
-              "strength": {
-                "type": "number"
-              },
-              "radius": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              }
-            }
-          }
+          "$ref": "#/$defs/forces/properties/attractors"
         },
         "wind": {
           "$ref": "#/$defs/vector"
@@ -2906,24 +2850,43 @@
           "properties": {
             "vignettes": {
               "type": "array",
-              "items": { "$ref": "#/$defs/wash" }
+              "items": {
+                "$ref": "#/$defs/wash"
+              },
+              "maxItems": 16
             },
             "flashes": {
               "type": "array",
-              "items": { "$ref": "#/$defs/wash" }
+              "items": {
+                "$ref": "#/$defs/wash"
+              },
+              "maxItems": 16
             },
             "shakes": {
               "type": "array",
               "items": {
                 "type": "object",
-                "required": ["t", "amplitude", "life"],
+                "required": [
+                  "t",
+                  "amplitude",
+                  "life"
+                ],
                 "additionalProperties": false,
                 "properties": {
-                  "t": { "$ref": "#/$defs/timeRef" },
-                  "amplitude": { "type": "number", "minimum": 0 },
-                  "life": { "type": "number", "exclusiveMinimum": 0 }
+                  "t": {
+                    "$ref": "#/$defs/timeRef"
+                  },
+                  "amplitude": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "life": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
                 }
-              }
+              },
+              "maxItems": 8
             }
           }
         },
@@ -2931,26 +2894,14 @@
           "type": "array",
           "maxItems": 16,
           "items": {
-            "type": "object",
-            "required": ["t", "sound"],
-            "additionalProperties": true,
-            "properties": {
-              "t": { "$ref": "#/$defs/timeRef" },
-              "sound": { "type": "string" }
-            }
+            "$ref": "#/$defs/audioEvent"
           }
         },
         "haptics": {
           "type": "array",
           "maxItems": 16,
           "items": {
-            "type": "object",
-            "required": ["t", "kind"],
-            "additionalProperties": true,
-            "properties": {
-              "t": { "$ref": "#/$defs/timeRef" },
-              "kind": { "type": "string" }
-            }
+            "$ref": "#/$defs/hapticEvent"
           }
         }
       }

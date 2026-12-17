@@ -49,7 +49,7 @@ struct EffectMetalCompositorTests {
 
     @Test("Unified Metal compositor renders emoji + FX + shockwave + HDR bloom deterministically with zero GPU leaks")
     func rendersDeterministicallyWithZeroLeaks() throws {
-        let compositor = try #require(EffectMetalCompositor.shared, "Metal compositor unavailable on this host")
+        let compositor = try #require(EffectGPU().flatMap { EffectMetalCompositor(gpu: $0) }, "Metal compositor unavailable on this host")
         let script = try sampleCinematicScript(includeBloom: true, includeShockwave: true)
         let buffersBefore = compositor.gpu.buffers.outstanding
         let texturesBefore = compositor.gpu.textures.outstanding

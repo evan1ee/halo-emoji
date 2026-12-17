@@ -50,7 +50,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'validate_recipe',
-    description: 'Validate a Halo Emoji recipe JSON object against Schema 5, the Capability Registry, semantic rules S1-S20 (including emoji grapheme checks, emblem ban Q4a, event DAG acyclicity), and optional wire sharing rules. Also checks that Schema 5 recipes include topic-matched `visual.text` message support (position/anchorY, delay, shape, spawn, hold, disperse, colors) and returns advisory warnings if omitted.',
+    description: 'Validate a Halo Emoji recipe JSON object against Schema 5, the Capability Registry, semantic rules S1-S21 (including emoji grapheme checks, emblem ban Q4a, event DAG acyclicity), and optional wire sharing rules. Also checks that Schema 5 recipes include topic-matched `visual.text` message support (position/anchorY, delay, shape, spawn, hold, disperse, colors) and returns advisory warnings if omitted.',
     inputSchema: {
       type: 'object',
       required: ['recipe'],

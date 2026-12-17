@@ -43,7 +43,8 @@
       "visual.lights",
       "pass.bloom",
       "shape.drop",
-      "material.causticWater"
+      "material.causticWater",
+      "timeline.curves"
     ],
     "audio": "preferred",
     "haptics": "preferred",

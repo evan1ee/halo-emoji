@@ -39,15 +39,20 @@ package enum EffectRenderer {
         func organic(_ particle: EffectScript.Particle, _ index: Int) -> EffectScript.Particle {
             Self.organic(particle, index: index, at: time, variation: script.variation)
         }
+        let lights = activeLights(script, at: time, size: size)
         if part == .all {
             for (index, particle) in script.back.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-                drawBack(organic(particle, index), at: time, in: scene, width: size.width, env: env)
+                drawCinematic(organic(particle, index), index: index, at: time, lights: lights, in: scene) {
+                    drawBack($0, at: time, in: $1, width: size.width, env: env)
+                }
             }
             var light = scene
             light.blendMode = .plusLighter
             func lightLayer(_ target: GraphicsContext) {
                 for (index, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-                    drawLight(organic(particle, 10_000 + index), index: index, at: time, in: target, width: size.width, env: env)
+                    drawCinematic(organic(particle, 10_000 + index), index: 10_000 + index, at: time, lights: lights, in: target) {
+                        drawLight($0, index: index, at: time, in: $1, width: size.width, env: env)
+                    }
                 }
             }
             lightLayer(light)
@@ -55,7 +60,8 @@ package enum EffectRenderer {
                 drawBloom(bloom, at: time, in: light, layer: lightLayer)
             }
         }
-        drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, density: density, organic: organic)
+        drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, density: density, lights: lights,
+                  organic: organic)
     }
 
     /// Bloom: the light layer again, blurred, brightened and added, so bright light spreads into a halo. A display can't
@@ -90,12 +96,15 @@ package enum EffectRenderer {
 
     /// The front layer, vignettes and the message, shaken with the scene.
     private static func drawAbove(_ script: EffectScript, at time: TimeInterval, scene: inout GraphicsContext, size: CGSize,
-                                  screen: Path, env: FrameEnv, density: Double,
+                                  screen: Path, env: FrameEnv, density: Double, lights: [ActiveLight],
                                   organic: (EffectScript.Particle, Int) -> EffectScript.Particle) {
-        drawCharacters(script, at: time, in: scene, size: size)
+        drawCharacters(script, at: time, in: scene, size: size, lights: lights)
+        drawFragments(script, at: time, lights: lights, in: scene)
         let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
         for (index, particle) in script.front.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-            drawFront(organic(particle, 20_000 + index), glyphs: glyphs, at: time, in: scene, env: env)
+            drawCinematic(organic(particle, 20_000 + index), index: 20_000 + index, at: time, lights: lights, in: scene) {
+                drawFront($0, glyphs: glyphs, at: time, in: $1, env: env)
+            }
         }
         for vignette in script.vignettes {
             let age = time - vignette.time

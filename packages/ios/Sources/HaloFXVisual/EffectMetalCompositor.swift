@@ -173,11 +173,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var from: SIMD2<Float>
         package var to: SIMD2<Float>
         package var radius: Float
-        package var kind: Float       // 0 solid, 1 radial, 2 profile, 3 night, 4 polygon, 5 puff, 6 ring, 7 star, 8 flame, 9 quad/shard
+        package var kind: Float       // 0 solid, 1 radial, 2 profile, 3 night, 4 polygon, 5 puff, 6 ring, 7 star, 8 flame, 10–14 elemental materials
         package var pad: SIMD2<Float> // polyline (start, count) OR (rotation, aspect/frame)
         package var inner: SIMD4<Float>
         package var mid: SIMD4<Float>
-        package var extra: SIMD4<Float> // (hdrGain, flipShade, unused, unused)
+        package var extra: SIMD4<Float> // (hdrGain, unused, lit, unused)
     }
 
     /// GPU uniform struct for emoji sprite / UV-clipped shatter fragment quad.
@@ -665,26 +665,13 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         scale: Double
     ) -> LightUniforms {
         var u = LightUniforms()
-        var active: [PointLightGPU] = []
-        active.reserveCapacity(8)
-        for light in script.pointLights where light.isActive(at: time) {
-            let intensity = Float(light.intensity.value(at: time))
-            let radius = Float(light.radius.value(at: time) * scale)
-            guard intensity > 0.002, radius > 1.0 else { continue }
-            var pos = light.position
-            if let cid = light.anchorCharacter,
-               let track = script.characters.first(where: { $0.id == cid }),
-               let pose = track.pose(at: min(max(time, track.start), track.end)) {
-                pos = CGPoint(x: (pose.x + light.offsetX) * size.width, y: (pose.y + light.offsetY) * size.height)
-            }
-            let px = Float((pos.x + offset.dx) * scale)
-            let py = Float((pos.y + offset.dy) * scale)
-            active.append(PointLightGPU(
-                posRadius: SIMD4(px, py, radius, Float(light.falloff)),
-                colorIntensity: SIMD4(Float(light.color.red), Float(light.color.green), Float(light.color.blue), intensity),
+        let active = EffectRenderer.activeLights(script, at: time, size: size).map { light in
+            PointLightGPU(
+                posRadius: SIMD4(Float((light.center.x + offset.dx) * scale), Float((light.center.y + offset.dy) * scale),
+                                 Float(light.radius * scale), Float(light.falloff)),
+                colorIntensity: SIMD4(Float(light.color.red), Float(light.color.green), Float(light.color.blue), Float(light.intensity)),
                 rimPad: SIMD4(Float(light.rim), 0, 0, 0)
-            ))
-            if active.count >= 8 { break }
+            )
         }
         u.count = UInt32(active.count)
         if active.count > 0 { u.l0 = active[0] }
@@ -824,12 +811,13 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         offset: CGVector,
         scale: Double,
         hdrGain: Float,
+        lit: Bool = false,
         points: inout [SIMD2<Float>]
     ) -> [ShapeInstance] {
         let base = EffectMetalRenderer.instances(shapes, offset: offset, scale: scale, points: &points)
         return base.map { item in
             ShapeInstance(from: item.from, to: item.to, radius: item.radius, kind: item.radial,
-                          pad: item.pad, inner: item.inner, mid: item.mid, extra: SIMD4(hdrGain, 1, 0, 0))
+                          pad: item.pad, inner: item.inner, mid: item.mid, extra: SIMD4(hdrGain, 1, lit ? 1 : 0, 0))
         }
     }
 
@@ -861,33 +849,15 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             let progress = age / p.life
             let center = p.position(at: age)
 
-            // Apply analytical Phase 3 life curves (`sizeOverLife`, `opacityOverLife`, `colorOverLife`).
-            let sizeMult = p.sizeMultiplier(at: progress)
-            let opacityMult = p.opacityMultiplier(at: progress)
-            if sizeMult != 1.0 { p.size *= sizeMult }
-            if !p.colorCurve.isEmpty || opacityMult != 1.0 {
-                var c = p.resolvedColor(at: progress)
-                c.opacity *= opacityMult
-                p.color = c
-            }
+            // Life curves: size and colour on the particle, opacity on the colour (SDF kinds) or the shapes below.
+            let (grown, opacityMult) = EffectRenderer.matured(p, at: progress)
+            p = grown
+            if opacityMult != 1 { p.color.opacity *= opacityMult }
 
-            // Velocity-aligned stretch (`stretch > 0`) for fast sparks, embers, rain, and debris.
-            if p.stretch > 0.01 && (p.kind == .spark || p.kind == .comet || p.kind == .shard || p.kind == .drop) {
-                let prev = p.position(at: max(0, age - 0.016))
-                let next = p.position(at: min(p.life, age + 0.016))
-                let vx = (next.x - prev.x) / 0.032, vy = (next.y - prev.y) / 0.032
-                let speed = hypot(vx, vy)
-                if speed > 8 {
-                    let stretchLen = min(p.size * 12, p.size * (1.0 + p.stretch * speed * 0.012))
-                    let ux = vx / speed, uy = vy / speed
-                    let tail = CGPoint(x: center.x - ux * stretchLen, y: center.y - uy * stretchLen)
-                    let alpha = sin(min(1, progress) * .pi)
-                    let col = rgba(p.color, alpha: alpha)
-                    out.append(ShapeInstance(from: pt(tail), to: pt(center), radius: Float(max(1.2, p.size * 0.65) * scale),
-                                             kind: 0, pad: .zero, inner: col, mid: col,
-                                             extra: SIMD4(isLight ? 2.2 : 1.15, 1, 0, 0)))
-                    continue
-                }
+            // Velocity-aligned stretch for fast sparks, embers, rain, and debris.
+            if let capsule = EffectRenderer.stretched(p, age: age, progress: progress, head: center) {
+                out += convertSoftShapes([capsule], offset: offset, scale: scale, hdrGain: isLight ? 2.2 : 1.15, points: &points)
+                continue
             }
 
             // Phase 3 stateless GPU elemental shaders (pure function of uv, t, seed).
@@ -976,18 +946,12 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                                          pad: SIMD2(rot, frame),
                                          inner: rgba(p.color, alpha: alpha), mid: SIMD4(Float(progress), 0, 0, 0),
                                          extra: SIMD4(1.9, 1, 0, 0)))
-            case .confetti, .shard, .drop, .pixel, .hex, .bubble, .heart, .flake, .burst, .orb, .ray, .ribbon, .beam, .arc, .butterfly, .balloon, .note, .glyph, .emblem:
-                let alpha = min(1, progress * 6) * (1 - pow(progress, 2.2))
-                let rot = Float(p.spin * age + p.phase + (p.orientToPath ? EffectRenderer.heading(p, age: age) : 0))
-                let flipScale = p.flip > 0 ? Float(max(0.2, abs(cos(age * p.flip + p.phase)))) : 1.0
-                let shade: Float = p.material == .foil ? (0.75 + 0.45 * flipScale) : (0.85 + 0.15 * flipScale)
-                let aspect: Float = (p.kind == .drop || p.kind == .confetti) ? 0.55 : 0.78
-                let r = Float(p.size * scale)
-                let pos = pt(center)
-                out.append(ShapeInstance(from: pos, to: pos, radius: r, kind: 9,
-                                         pad: SIMD2(rot, aspect * flipScale),
-                                         inner: rgba(p.color, alpha: alpha), mid: SIMD4(1, 1, 1, Float(alpha)),
-                                         extra: SIMD4(isLight ? 1.5 : 1.0, shade, 0, 0)))
+            case .confetti, .shard, .drop, .heart, .flake, .burst, .pixel, .hex, .bubble:
+                let shapes = EffectSoftShape.figure(p, age: age, progress: progress, center: center, turn: EffectRenderer.heading(p, age: age))
+                out += convertSoftShapes(shapes, offset: offset, scale: scale, hdrGain: isLight ? 1.5 : 1.0, lit: true, points: &points)
+            case .orb, .ray, .ribbon, .beam, .arc, .butterfly, .balloon, .note, .glyph, .emblem:
+                // No shape here: `EffectBackend.coversWholeFrame` sends a show with one of these to Canvas.
+                continue
             }
         }
         return out
@@ -1337,22 +1301,14 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             return float4(t.rgb * mix(float3(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, a);
         }
 
-        // Kind 9: Oriented quad (confetti / shard / drop) with dynamic 2D point lighting
-        if (s.kind > 8.5) {
-            float2 q = in.pixel - s.from;
-            float cr = cos(s.pad.x), sr = sin(s.pad.x);
-            float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
-            float2 halfExt = float2(s.radius, max(1.0, s.radius * s.pad.y));
-            float2 d = abs(local) - halfExt;
-            float sdf = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
-            float cov = 1.0 - smoothstep(-0.75, 0.75, sdf);
-            float a = s.inner.a * cov;
-            float3 n = normalize(float3(q / max(s.radius, 1.0), 0.75));
-            float3 dyn = evalDynamicLights(in.pixel, n, 0.6, lights);
-            return float4((s.inner.rgb * s.extra.y + dyn * 0.7) * gain * a, a);
-        }
-
         // Kinds 0..4: Standard soft-fill SDFs (solid, radial, profile, night, polygon, polyline)
+        // A drawn figure (`extra.z`) catches the dynamic lights.
+        float3 lit = s.inner.rgb;
+        if (s.extra.z > 0.5 && s.kind != 2.0) {
+            float2 q = in.pixel - (s.from + s.to) * 0.5;
+            float reach = max(length(s.to - s.from) * 0.5 + s.radius, 1.0);
+            lit += evalDynamicLights(in.pixel, normalize(float3(q / reach, 0.75)), 0.6, lights) * 0.7;
+        }
         float d;
         uint count = uint(s.pad.y);
         if (count > 0 && s.kind > 3.5) {
@@ -1381,12 +1337,12 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         if (s.kind > 3.5) {
             float cov = clamp(0.5 - d, 0.0, 1.0);
             float a = s.inner.a * cov;
-            return float4(s.inner.rgb * gain * a, a);
+            return float4(lit * gain * a, a);
         }
         if (s.kind < 0.5) {
             float cov = clamp(s.radius - d + 0.5, 0.0, 1.0);
             float a = s.inner.a * cov;
-            return float4(s.inner.rgb * gain * a, a);
+            return float4(lit * gain * a, a);
         }
         float t = clamp(d / max(s.radius, 1e-4), 0.0, 1.0);
         if (s.kind > 2.5) {
@@ -1590,7 +1546,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         // Linear below 0.85 to keep SDR emoji & UI colors faithful; smooth highlight shoulder above 0.85.
         float3 linearPart = min(x, float3(0.85));
         float3 over = max(x - float3(0.85), float3(0.0));
-        float3 shoulder = 0.15 * tanh(over / 0.25);
+        // Fast-math tanh overflows to NaN for large arguments, which turned the hottest channels black; it is 1 by 8.
+        float3 shoulder = 0.15 * tanh(min(over / 0.25, float3(8.0)));
         return clamp(linearPart + shoulder, 0.0, 1.0);
     }
 
@@ -1602,7 +1559,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         // Apply deterministic 2D camera rig (zoom, pan, roll) around stage center.
         float2 centered = in.uv - 0.5;
         float cr = cos(-u.camRoll), sr = sin(-u.camRoll);
-        float2 camUV = float2(centered.x * cr - centered.y * sr, centered.x * sr + centered.y * cr) / max(u.camZoom, 0.25) + 0.5 + u.camPan;
+        // Roll in pixels, not in UV, so a tall stage turns instead of shearing.
+        float2 px = centered / u.texelSize;
+        float2 camUV = float2(px.x * cr - px.y * sr, px.x * sr + px.y * cr) * u.texelSize / max(u.camZoom, 0.25) + 0.5 + u.camPan;
         float4 scene;
         if (u.chromaAberration > 0.0005) {
             float2 dir = (camUV - 0.5) * u.chromaAberration * 0.025;

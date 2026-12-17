@@ -98,6 +98,13 @@ static float haloFbm(float3 p, float seed) {
     }
 }
 
+// The camera's chromatic aberration: red samples outward and blue inward by `spread` of the distance from the centre.
+[[ stitchable ]] half4 haloChroma(float2 position, SwiftUI::Layer layer, float2 size, float spread) {
+    float2 shift = (position - size * 0.5) * spread;
+    half4 here = layer.sample(position);
+    return half4(layer.sample(position + shift).r, here.g, layer.sample(position - shift).b, here.a);
+}
+
 // Colour passes on the effect layer: 0 tint toward `tint` by strength, 1 dissolve (noise threshold `strength` with a
 // glowing rim in `tint`), 2 grade (keep each pixel's luminance, move its hue toward `tint`'s by strength).
 [[ stitchable ]] half4 haloColor(float2 position, half4 color, float kind, float strength, float width, float seed, half4 tint) {

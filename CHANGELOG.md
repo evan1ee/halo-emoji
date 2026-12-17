@@ -6,6 +6,24 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — cinematic architecture (registry revision 18)
+
+- `EffectMetalCompositor`: the whole frame on the GPU, with HDR bloom, dynamic lights and a 2D camera. `EffectBackend`
+  chooses it only when it has a shape for every particle; otherwise the show plays on Canvas, which draws the same
+  features (ADR-0028, amendment). Device timing is not yet measured.
+- Schema 5: `visual.lights`, `visual.forceFields`, layer `forceField`, `curves`, `stretch` and `subEmitters`,
+  `stage.camera`, `templates` and `instances`. Force field `strength` scales the field at each moment, and an anchored
+  field follows its character.
+- Validation rule S21 (templates) and S1–S20 over template contents, washes, lights, force fields, sub-emitters and the
+  camera, in `tools/spec-check` and the iOS reader. The iOS reader refuses a recipe with any visual entry it cannot read.
+- `tools/spec-check/bin/record-frame-metrics.mjs` records the visual evidence with the player's backend; `npm run check`
+  refuses evidence older than its recipe.
+
+### Fixed
+
+- The iOS schema validator accepted anything behind a nested `$ref` (such as the `curl` of `visual.fields`).
+- 14 release recipes used `timeline.curves` without declaring it.
+
 ### Changed — AI authoring: Claude Code, a Skill and MCP replace the planned AI service
 
 - ADR-0029: no AI service, model API integration or AI Studio frontend. Claude Code is the author, the

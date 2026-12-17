@@ -2,7 +2,9 @@
 //
 // The JSON Schema checks structure; this checks meaning: every name resolves to a registered capability, references
 // resolve, and the comfort/variation bounds hold. It is the reference implementation of docs/recipes/RECIPE_VALIDATION.md
-// (rules S1-S17) that the Swift and TypeScript runtimes and the AI Authoring Service must agree with. Pure: no I/O.
+// (rules S1-S21) that the Swift and TypeScript runtimes and the AI Authoring Service must agree with. Pure: no I/O.
+
+import { expandTemplates } from './templates.mjs';
 
 /** @typedef {{ rule: string, path: string, message: string }} Problem */
 
@@ -26,10 +28,11 @@ export function indexRegistry(registry) {
 /**
  * @returns {{ problems: Problem[], capabilities: string[], playable: Record<string, boolean>, estimatedEnd: number }}
  */
-export function validateSemantics(recipe, index) {
+export function validateSemantics(source, index) {
   const { byId, limits } = index;
-  /** @type {Problem[]} */
-  const problems = [];
+  // The rules below read the show as it will play: templates expanded, each expanded item reported at its place in its template.
+  const { recipe, origin, problems } = expandTemplates(source);
+  const at = (item, path) => origin.get(item) ?? path;
   const used = new Set();
   const report = (rule, path, message) => problems.push({ rule, path, message });
   const need = (id, path, what) => {
@@ -100,6 +103,14 @@ export function validateSemantics(recipe, index) {
     }
   }
 
+  const forceFields = new Set((recipe.visual?.forceFields ?? []).map((f) => f.id));
+  const characterIDs = new Set((recipe.characters ?? []).map((c) => c.id));
+  const checkAnchor = (anchor, path) => {
+    if (!anchor || Array.isArray(anchor)) return;
+    if ('character' in anchor && !characterIDs.has(anchor.character)) report('S19', path, `unknown character \`${anchor.character}\``);
+    if ('event' in anchor && !knownEvents.has(anchor.event)) report('S20', path, `unknown event \`${anchor.event}\``);
+  };
+
   let estimatedEnd = 0;
   const end = (t) => { if (Number.isFinite(t)) estimatedEnd = Math.max(estimatedEnd, t); };
 
@@ -131,7 +142,28 @@ export function validateSemantics(recipe, index) {
     for (const m of Object.keys(layer.modifiers ?? {})) used.add(`modifier.${m}`);
     if (interaction && layer.modifiers?.depth !== undefined) report('S5', `${path}/modifiers/depth`, '`depth` is for stage layers, not interaction layers');
     if (layer.timing.start !== undefined) checkRef(layer.timing.start, `${path}/timing/start`);
-    if (!interaction) end(resolve(layer.timing.start ?? 0) + hi(layer.timing.delay) + hi(layer.timing.life));
+    const layerEnd = resolve(layer.timing.start ?? 0) + hi(layer.timing.delay) + hi(layer.timing.life);
+    if (!interaction) end(layerEnd);
+    if (layer.forceField !== undefined) {
+      if (!forceFields.has(layer.forceField)) report('S3', `${path}/forceField`, `names unknown force field \`${layer.forceField}\``);
+      if (interaction) report('S5', `${path}/forceField`, 'interaction layers are not carried by force fields');
+    }
+    (layer.subEmitters ?? []).forEach((sub, i) => {
+      const p = `${path}/subEmitters/${i}`;
+      used.add('visual.subEmitters');
+      need(`shape.${sub.shape}`, `${p}/shape`, 'shape');
+      const target = sub.layer ?? layer.layer;
+      const child = byId.get(`shape.${sub.shape}`);
+      if (child && !child.layers?.includes(target)) report('S2', `${p}/layer`, `\`${sub.shape}\` is not drawn on the \`${target}\` layer`);
+      if (sub.shape.includes('.')) report('S5', `${p}/shape`, 'sub-emitters take a plain shape, not a variant');
+      if (sub.material) need(`material.${sub.material}`, `${p}/material`, 'material');
+      if (sub.trigger === 'onBounce' && (layer.motion?.type !== 'bounce' || layer.forceField !== undefined)) {
+        report('S5', `${p}/trigger`, '`onBounce` needs a layer that bounces and is not carried by a force field');
+      }
+      if (sub.trigger === 'pathHead' && kind !== 'stroke') report('S5', `${p}/trigger`, '`pathHead` needs a `stroke` layer');
+      if (interaction) report('S5', p, 'sub-emitters are for stage layers, not interaction layers');
+      else end(layerEnd + hi(sub.life ?? 0.55));
+    });
   };
 
   if (recipe.stage?.space) need(`audio.space.${recipe.stage.space}`, '/stage/space', 'acoustic space');
@@ -179,8 +211,9 @@ export function validateSemantics(recipe, index) {
         const ref = act.start;
         if (ref && typeof ref === 'object' && 'on' in ref && !eventTimes.has(ref.on)) continue;
         const tStart = resolve(ref);
-        const tPeak = tStart + act.duration * 0.5;
-        const tEnd = tStart + act.duration;
+        const tEnd = Math.min(tStart + act.duration, limits.maxDurationSeconds);
+        // `emits` and `.peak` fire at the same phase (InteractionSolver.solve).
+        const tPeak = tStart + (tEnd - tStart) * (act.emitsAt ?? 0.5);
         const setIf = (k, v) => { if (eventTimes.get(k) !== v) { eventTimes.set(k, v); changed = true; } };
         if (act.id) {
           setIf(`${act.id}.start`, tStart);
@@ -257,13 +290,8 @@ export function validateSemantics(recipe, index) {
     }
 
     // FX presets (S19).
-    const checkAnchor = (anchor, path) => {
-      if (!anchor || Array.isArray(anchor)) return;
-      if ('character' in anchor && !characters.has(anchor.character)) report('S19', path, `unknown character \`${anchor.character}\``);
-      if ('event' in anchor && !knownEvents.has(anchor.event)) report('S20', path, `unknown event \`${anchor.event}\``);
-    };
     (recipe.fx ?? []).forEach((fx, i) => {
-      const p = `/fx/${i}`;
+      const p = at(fx, `/fx/${i}`);
       need(fx.fx, `${p}/fx`, 'FX preset');
       checkAnchor(fx.at, `${p}/at`);
       if (fx.target) checkAnchor(fx.target, `${p}/target`);
@@ -272,7 +300,7 @@ export function validateSemantics(recipe, index) {
     });
   }
 
-  (recipe.visual?.layers ?? []).forEach((l, i) => checkLayer(l, `/visual/layers/${i}`));
+  (recipe.visual?.layers ?? []).forEach((l, i) => checkLayer(l, at(l, `/visual/layers/${i}`)));
   (recipe.visual?.fields ?? []).forEach((f, i) => {
     used.add('module.field');
     checkLayer(f.layer, `/visual/fields/${i}/layer`);
@@ -308,19 +336,61 @@ export function validateSemantics(recipe, index) {
   });
   const washes = recipe.visual?.washes ?? {};
   for (const [key, cap] of [['vignettes', 'wash.vignette'], ['flashes', 'wash.flash'], ['shakes', 'wash.shake']]) {
-    for (const w of washes[key] ?? []) { used.add(cap); end(w.t + w.life); }
+    (washes[key] ?? []).forEach((w, i) => {
+      used.add(cap);
+      checkRef(w.t, `${at(w, `/visual/washes/${key}/${i}`)}/t`);
+      end(resolve(w.t) + w.life);
+    });
+  }
+
+  // Lights, force fields and camera (schema 5).
+  (recipe.visual?.lights ?? []).forEach((light, i) => {
+    const p = at(light, `/visual/lights/${i}`);
+    used.add('visual.lights');
+    checkAnchor(light.at, `${p}/at`);
+    checkRef(light.start, `${p}/start`);
+    checkRef(light.end, `${p}/end`);
+    checkParam(light.intensity, `${p}/intensity`);
+    checkParam(light.radius, `${p}/radius`);
+    if (light.end !== undefined) end(resolve(light.end));
+  });
+  (recipe.visual?.forceFields ?? []).forEach((field, i, all) => {
+    const p = `/visual/forceFields/${i}`;
+    used.add('visual.forceFields');
+    if (all.findIndex((f) => f.id === field.id) !== i) report('S3', `${p}/id`, `duplicate force field \`${field.id}\``);
+    checkAnchor(field.anchor, `${p}/anchor`);
+    checkParam(field.strength, `${p}/strength`);
+  });
+  for (const [key, param] of Object.entries(recipe.stage?.camera ?? {})) {
+    used.add('stage.camera');
+    checkParam(param, `/stage/camera/${key}`);
+  }
+
+  // Templates (S21): every instance expands, and a template nobody plays must still be sound.
+  if (source.templates && Object.keys(source.templates).length) {
+    used.add('recipe.templates');
+    const played = new Set((source.instances ?? []).map((i) => i.template));
+    for (const name of Object.keys(source.templates)) {
+      if (played.has(name)) continue;
+      const alone = { ...source, templates: { [name]: source.templates[name] }, instances: [{ template: name, start: 0 }] };
+      problems.push(...validateSemantics(alone, index).problems.filter((p) => p.path.startsWith(`/templates/${name}/`)));
+    }
   }
 
   // Audio.
   const audio = recipe.audio ?? {};
   const remapped = (recipe.timeline?.remap ?? []).length > 0;
-  (audio.cues ?? []).forEach((c, i) => { need(`audio.sound.${c.sound}`, `/audio/cues/${i}/sound`, 'sound'); end(c.t + 0.6); });
+  (audio.cues ?? []).forEach((c, i) => {
+    need(`audio.sound.${c.sound}`, `/audio/cues/${i}/sound`, 'sound');
+    checkRef(c.t, `/audio/cues/${i}/t`);
+    end(resolve(c.t) + 0.6);
+  });
   (audio.motifs ?? []).forEach((m, i) => need(`audio.sound.${m.sound}`, `/audio/motifs/${i}/sound`, 'sound'));
   const lim = limits.audio;
   (audio.tracks ?? []).forEach((track, ti) => {
     used.add('audio.tracks');
     track.events.forEach((ev, ei) => {
-      const p = `/audio/tracks/${ti}/events/${ei}`;
+      const p = at(ev, `/audio/tracks/${ti}/events/${ei}`);
       checkRef(ev.t, `${p}/t`);
       if (ev.loop) checkRef(ev.loop.until, `${p}/loop/until`);
       const sounds = [ev.sound, ...(ev.variants ?? []).map((v) => v.sound)].filter(Boolean);
@@ -335,10 +405,13 @@ export function validateSemantics(recipe, index) {
 
   // Haptics.
   const haptics = recipe.haptics ?? {};
-  (haptics.beats ?? []).forEach((h, i) => need(`haptic.${h.kind}`, `/haptics/beats/${i}/kind`, 'haptic kind'));
+  (haptics.beats ?? []).forEach((h, i) => {
+    need(`haptic.${h.kind}`, `/haptics/beats/${i}/kind`, 'haptic kind');
+    checkRef(h.t, `/haptics/beats/${i}/t`);
+  });
   let energy = 0;
   (haptics.tracks ?? []).forEach((track, ti) => track.events.forEach((ev, ei) => {
-    const p = `/haptics/tracks/${ti}/events/${ei}`;
+    const p = at(ev, `/haptics/tracks/${ti}/events/${ei}`);
     checkRef(ev.t, `${p}/t`);
     need(`haptic.${ev.kind}`, `${p}/kind`, 'haptic kind');
     if (ev.kind === 'impact' && ev.style) need(`haptic.style.${ev.style}`, `${p}/style`, 'impact style');
@@ -386,15 +459,17 @@ export function validateSemantics(recipe, index) {
   }
   if (recipe.requires?.registry && recipe.requires.registry > index.registry.registry) report('S14', '/requires/registry', `needs registry ${recipe.requires.registry}, have ${index.registry.registry}`);
 
-  checkDataOnlyAndPii(recipe, report);
-  checkOwnership(recipe, report);
+  checkDataOnlyAndPii(source, report);
+  checkOwnership(source, report);
 
+  // A template played several times would repeat its own mistakes once per instance.
+  const distinct = [...new Map(problems.map((p) => [`${p.rule} ${p.path} ${p.message}`, p])).values()];
   const capabilities = [...used].sort();
   const playable = {};
   for (const platform of ['ios', 'web']) {
     playable[platform] = capabilities.every((id) => ['recipe', 'degraded'].includes(byId.get(id)?.platforms[platform]));
   }
-  return { problems, capabilities, playable, estimatedEnd };
+  return { problems: distinct, capabilities, playable, estimatedEnd };
 }
 
 const CREATOR_ID = /^cr_[0-9a-z]{26}$/;

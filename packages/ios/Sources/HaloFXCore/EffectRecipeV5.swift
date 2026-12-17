@@ -383,6 +383,8 @@ package struct EffectRecipeV5: Sendable {
     package var interaction: [EffectRecipe.InteractionSpec]
     /// `quality.poster`: the Reduce Motion still's time.
     package var poster: RecipeTimeRef?
+    /// What parsing could not turn into part of the show (S21 and unreadable blocks); reported by `problems`.
+    package var parseProblems: [String] = []
 
     package init(
         id: String,
@@ -442,7 +444,7 @@ package struct EffectRecipeV5: Sendable {
 
     /// Validates S18 (emoji identity), S19 (library capability & character refs), and S20 (known events).
     package var problems: [String] {
-        var out: [String] = []
+        var out = parseProblems
         var seen = Set<String>()
         for (i, ch) in characters.enumerated() {
             if !seen.insert(ch.id).inserted {
@@ -543,6 +545,49 @@ package struct EffectRecipeV5: Sendable {
         for (i, ref) in visualLayerEventStarts.enumerated() {
             if let ref { checkTimeRef(ref, at: "/visual/layers/\(i)/timing/start") }
         }
+        func checkAnchor(_ anchor: FXAnchor, at path: String) {
+            switch anchor {
+            case .point: break
+            case let .character(cid, _, _): if !seen.contains(cid) { out.append("\(path): unknown character `\(cid)` (S19)") }
+            case let .event(eid, _, _): if !knownEvents.contains(eid) { out.append("\(path): unknown event `\(eid)` (S20)") }
+            }
+        }
+        for (i, light) in visualLights.enumerated() {
+            checkAnchor(light.at, at: "/visual/lights/\(i)/at")
+            checkTimeRef(light.start, at: "/visual/lights/\(i)/start")
+            if let end = light.end { checkTimeRef(end, at: "/visual/lights/\(i)/end") }
+        }
+        var forceFields = Set<String>()
+        for (i, field) in visualForceFields.enumerated() {
+            if !forceFields.insert(field.id).inserted { out.append("/visual/forceFields/\(i)/id: duplicate force field `\(field.id)` (S3)") }
+            if let anchor = field.anchor { checkAnchor(anchor, at: "/visual/forceFields/\(i)/anchor") }
+        }
+        for (i, extras) in visualLayerExtras.enumerated() {
+            let path = "/visual/layers/\(i)"
+            if let id = extras.forceField, !forceFields.contains(id) { out.append("\(path)/forceField: unknown force field `\(id)` (S3)") }
+            for (si, sub) in extras.subEmitters.enumerated() {
+                let sp = "\(path)/subEmitters/\(si)"
+                if EffectRecipe.kinds[sub.shape] == nil { out.append("\(sp)/shape: unknown shape `\(sub.shape)` (S1)") }
+                else if EffectRecipe.drawable[sub.layer ?? visualLayers[i].layer]?.contains(sub.shape) != true {
+                    out.append("\(sp)/layer: `\(sub.shape)` is not drawn on this layer (S2)")
+                }
+                if let material = sub.material, EffectRecipe.materials[material] == nil {
+                    out.append("\(sp)/material: unknown material `\(material)` (S1)")
+                }
+                if sub.trigger == .onBounce, visualLayers[i].bounce == nil || extras.forceField != nil {
+                    out.append("\(sp)/trigger: `onBounce` needs a layer that bounces and is not carried by a force field (S5)")
+                }
+                if sub.trigger == .pathHead, visualLayers[i].kind != "stroke" {
+                    out.append("\(sp)/trigger: `pathHead` needs a `stroke` layer (S5)")
+                }
+            }
+        }
+        for (i, cue) in audioCues.enumerated() {
+            checkTimeRef(cue.t, at: "/audio/\(i)/t")
+            if let until = cue.loopUntil { checkTimeRef(until, at: "/audio/\(i)/loop/until") }
+        }
+        for (i, beat) in hapticCues.enumerated() { checkTimeRef(beat.t, at: "/haptics/\(i)/t") }
+        if let poster { checkTimeRef(poster, at: "/quality/poster") }
         return out
     }
 

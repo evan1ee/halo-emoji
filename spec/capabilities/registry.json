@@ -4030,7 +4030,7 @@
         "ios" : "recipe",
         "web" : "planned"
       },
-      "summary" : "Fragments a native emoji character into deterministic Voronoi UV-clipped pieces carried by ballistic velocity and gravity."
+      "summary" : "Fragments a native emoji character into a deterministic square grid of UV-clipped pieces carried by ballistic velocity and gravity."
     },
     {
       "evidence" : [
@@ -4043,7 +4043,7 @@
         "ios" : "recipe",
         "web" : "planned"
       },
-      "summary" : "Progressive noise-threshold dissolve of a character with glowing ember or frost rim particles."
+      "summary" : "Progressive fade of a character while glowing ember particles lift off it from bottom to top."
     },
     {
       "evidence" : [
@@ -4132,7 +4132,7 @@
         "ios" : "recipe",
         "web" : "planned"
       },
-      "summary" : "Declarative 2D dynamic point lights (max 8 active/frame) illuminating normal-mapped smoke, debris, and emojis."
+      "summary" : "Declarative 2D dynamic point lights (max 8) that light particles and emoji."
     },
     {
       "evidence" : [
@@ -4170,7 +4170,7 @@
         "ios" : "recipe",
         "web" : "planned"
       },
-      "summary" : "Deterministic 2D camera rig (`zoom`, `panX`, `panY`, `roll`, `chromaticAberration`) evaluated in the Metal compositor."
+      "summary" : "Deterministic 2D camera rig (`zoom`, `panX`, `panY`, `roll`, `chromaticAberration`) applied to the whole picture."
     },
     {
       "evidence" : [

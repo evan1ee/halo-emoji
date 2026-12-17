@@ -42,7 +42,8 @@
       "visual.lights",
       "pass.bloom",
       "shape.glow",
-      "material.lightShaft"
+      "material.lightShaft",
+      "timeline.curves"
     ],
     "audio": "preferred",
     "haptics": "preferred",
