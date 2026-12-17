@@ -121,10 +121,22 @@ public struct EffectPlayer: View {
                         case .full:
                             // Script time: the show's clock through its timeline's remap (identity unless remapped).
                             let t = show.script.timeline.scriptTime(at: showTime)
+                            #if canImport(Metal)
+                            if !metalDeclined,
+                               configuration.usesMetal(metalAvailable: EffectMetalCompositor.shared != nil, coversShow: true) {
+                                compositorPicture(show.script, at: t, showTime: showTime, settings: settings)
+                            } else {
+                                EffectPassLayer(passes: passes(show.script, settings), time: t,
+                                                size: show.size) {
+                                    picture(show.script, at: t, showTime: showTime, settings: settings)
+                                }
+                            }
+                            #else
                             EffectPassLayer(passes: passes(show.script, settings), time: t,
                                             size: show.size) {
                                 picture(show.script, at: t, showTime: showTime, settings: settings)
                             }
+                            #endif
                         case .reduced:
                             Canvas(rendersAsynchronously: true) { context, size in
                                 EffectRenderer.draw(show.poster, at: show.posterTime, in: &context, size: size,
@@ -184,6 +196,46 @@ public struct EffectPlayer: View {
     private func passes(_ script: EffectScript, _ settings: EffectQualitySettings) -> [EffectPass] {
         script.passes.filter { $0.identity || settings.optionalPasses }
     }
+
+    /// Unified Metal offscreen HDR compositor path (Phase 2): draws all layers, emoji characters, distortion/color
+    /// passes, and separable Kawase HDR bloom in one `CAMetalLayer` without Canvas fallback.
+    #if canImport(Metal)
+    @ViewBuilder
+    private func compositorPicture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings) -> some View {
+        let light = colorScheme == .light
+        let responses = session.responses
+        let density = settings.density, meter = meter
+        ZStack {
+            EffectCompositorSurface(
+                script: script,
+                time: t,
+                lightMode: light,
+                density: density,
+                optionalPasses: settings.optionalPasses,
+                fallsBackOverBudget: configuration.metalFallsBackOverBudget,
+                renderScale: settings.renderScale,
+                onStats: { stats in stats.latest.map(meter.gpu) }
+            ) { _ in
+                metalDeclined = true
+            }
+            if !script.textParticles.isEmpty || !responses.isEmpty {
+                Canvas(rendersAsynchronously: true) { context, size in
+                    if !script.textParticles.isEmpty {
+                        var textContext = context
+                        if script.textAdditive { textContext.blendMode = .plusLighter }
+                        for particle in script.textParticles {
+                            EffectRenderer.drawTextParticle(particle, at: t, in: textContext)
+                        }
+                    }
+                    for response in responses {
+                        EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size,
+                                            lightMode: light, density: density)
+                    }
+                }
+            }
+        }
+    }
+    #endif
 
     @ViewBuilder
     private func picture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings) -> some View {

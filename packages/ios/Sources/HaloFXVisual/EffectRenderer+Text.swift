@@ -3,7 +3,7 @@ import HaloFXCore
 
 /// Element-formed text (style A): the particles that assemble a message.
 extension EffectRenderer {
-    static func drawTextParticle(_ particle: EffectScript.TextParticle, at time: TimeInterval, in context: GraphicsContext) {
+    package static func drawTextParticle(_ particle: EffectScript.TextParticle, at time: TimeInterval, in context: GraphicsContext) {
         guard let current = particle.state(at: time), current.alpha > 0.01 else { return }
         let pos = current.position
         let prev = current.previous

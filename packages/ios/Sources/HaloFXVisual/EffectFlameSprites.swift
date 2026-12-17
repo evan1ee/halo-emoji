@@ -25,8 +25,8 @@ package enum EffectFlameSprites {
         return Image(decorative: image, scale: 1)
     }
 
-    /// `(envelope, core)` for each frame. The tongue's root sits at the bottom centre, its tip at the top.
-    package static let images: [(envelope: Image, core: Image)] = (0..<frames).map { frame in
+    /// Raw premultiplied RGBA8 `(envelope, core)` byte buffers for each frame (shared by Canvas and Metal compositor).
+    package static let rawFrames: [(envelope: [UInt8], core: [UInt8])] = (0..<frames).map { frame in
         // The loop: the turbulence rises through the frames and the last frame's field continues into the first's.
         let z = Double(frame) / Double(frames)
         var envelope = [UInt8](repeating: 0, count: width * height * 4), core = envelope
@@ -57,6 +57,9 @@ package enum EffectFlameSprites {
                 core[i + 2] = UInt8((ca * b * 255).rounded()); core[i + 3] = UInt8((ca * 255).rounded())
             }
         }
-        return (image(envelope), image(core))
+        return (envelope, core)
     }
+
+    /// `(envelope, core)` for each frame. The tongue's root sits at the bottom centre, its tip at the top.
+    package static let images: [(envelope: Image, core: Image)] = rawFrames.map { (image($0.envelope), image($0.core)) }
 }

@@ -247,6 +247,7 @@ package enum EffectCapabilities {
         "tier.high": "Tier 2: two passes, host hook, budget x1.0.",
         "tier.experimental": "Tier 3: three passes, budget x1.4.",
         "render.metal.softfill": "Instanced SDF Metal rasteriser for soft fills; off by default until device timing passes (`HaloFXConfiguration.renderer = .metal`).",
+        "render.metal.compositor": "Unified HDR (`rgba16Float`) offscreen Metal compositor with emoji textures, blend modes, ping-pong distortion/color passes, separable Kawase bloom, and filmic tone mapping.",
         "render.webgpu": "WebGPU backend.",
         "simulation.gpu-live": "Live GPU simulation (fluids, physics) - not in any runtime.",
         "render.3d": "3D scenes - not in any runtime.",
@@ -359,6 +360,7 @@ package enum EffectCapabilities {
             add("interaction.\(name)", "interaction-action", text, "recipe", [core + "InteractionLibrary.swift"])
         }
         add("render.metal.softfill", "renderer", summary("render.metal.softfill"), "engine", [visual + "EffectMetalRenderer.swift"])
+        add("render.metal.compositor", "renderer", summary("render.metal.compositor"), "engine", [visual + "EffectMetalCompositor.swift"])
         add("render.webgpu", "renderer", summary("render.webgpu"), "unsupported", [])
         add("simulation.gpu-live", "simulation", summary("simulation.gpu-live"), "planned", [])
         add("render.3d", "renderer", summary("render.3d"), "planned", [])
