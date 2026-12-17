@@ -29,6 +29,18 @@ extension EffectRenderer {
         #endif
     }
 
+    /// Builds, ahead of the show's clock, every lazily generated resource `script` draws with, so the first frame that
+    /// needs one does not generate it: the C4 flame sprites (8 frames of 3D fbm; ~42 ms on an iPhone 16, measured as one
+    /// 44 ms frame on a cold `rocket_launch`) and the native emoji glyph rasters. Safe off the main thread: the sprites are
+    /// a `static let` (initialised once, thread-safe) and the glyph cache is locked.
+    package static func prewarm(_ script: EffectScript) {
+        let usesSpriteFlames = [script.back, script.light, script.front].contains { layer in
+            layer.contains { $0.kind == .flame && $0.material == .combustion }
+        }
+        if usesSpriteFlames { _ = EffectFlameSprites.images }
+        prewarmCharacters(in: script)
+    }
+
     static func drawCharacters(_ script: EffectScript, at time: TimeInterval, in context: GraphicsContext, size: CGSize) {
         guard !script.characters.isEmpty else { return }
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
