@@ -1,5 +1,5 @@
 {
- "$comment": "Release sweep (tools/device-harness, -release-sweep): each of the 30 release effects played once through EffectPlayer under the default configuration, seed 42, sound and haptics off, with a fresh ADR-0020 governor. peakP95 is the highest rolling p95 (30 frames) of frame work in ms: Canvas recording CPU time plus Metal GPU time. It does not include SwiftUI layout or the render server's compositing. fps is frames recorded over the show's duration.",
+ "$comment": "Release sweep (tools/device-harness, -release-sweep): each of the 30 release effects played once through EffectPlayer under the default configuration, seed 42, sound and haptics off, with a fresh ADR-0020 governor. peakP95 is the highest rolling p95 (30 frames) of frame work in ms: Canvas recording CPU time plus Metal GPU time. It does not include SwiftUI layout or the render server's compositing. fps is frames recorded over the show's duration. Runs with sweep \"-halo-emoji-sweep\" play the Schema 5 Halo Emoji catalogue (EffectLibrary.haloEmoji) instead of the legacy release library.",
  "format": "halo-fx.release-sweep",
  "runs": [
   {
@@ -185,7 +185,7 @@
      "renderer": "canvas",
      "rung": "l0",
      "stepsDown": 0,
-     "fps": 61.0
+     "fps": 61
     },
     {
      "duration": 4.58,
@@ -318,6 +318,525 @@
      "fps": 60.6
     }
    ]
+  },
+  {
+   "date": "2026-12-17",
+   "device": "iPhone 16",
+   "chip": "Apple A18",
+   "platform": "ios",
+   "simulator": false,
+   "budgetMs": 8,
+   "sweep": "-halo-emoji-sweep",
+   "library": "haloEmoji (Schema 5 v1.0 catalogue, recipes/library)",
+   "note": "Sound and haptics off. Release build. First effect (firework_burst) played once as an unrecorded warm-up. memoryMB is the app phys_footprint after each show. No per-frame hitch count or worst-frame time is recorded by the harness.",
+   "summary": {
+    "effects": 30,
+    "allAtL0": true,
+    "maxPeakP95": 5.48,
+    "minFps": 60,
+    "memoryMBRange": [
+     91.8,
+     165.2
+    ]
+   },
+   "effects": [
+    {
+     "duration": 3.43,
+     "effect": "firework_burst",
+     "frames": 208,
+     "peakP95": 3.09,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 91.8,
+     "fps": 60.67
+    },
+    {
+     "duration": 3.01,
+     "effect": "celebration_burst",
+     "frames": 183,
+     "peakP95": 3.31,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 136.5,
+     "fps": 60.76
+    },
+    {
+     "duration": 4.29,
+     "effect": "firecracker_burst",
+     "frames": 260,
+     "peakP95": 5.48,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 131.9,
+     "fps": 60.59
+    },
+    {
+     "duration": 2.8,
+     "effect": "red_envelope_rain",
+     "frames": 171,
+     "peakP95": 2.62,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 132.8,
+     "fps": 61.07
+    },
+    {
+     "duration": 2.9,
+     "effect": "victory_burst",
+     "frames": 176,
+     "peakP95": 3.56,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 137,
+     "fps": 60.69
+    },
+    {
+     "duration": 2.92,
+     "effect": "heart_explosion",
+     "frames": 177,
+     "peakP95": 2.19,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 116.3,
+     "fps": 60.64
+    },
+    {
+     "duration": 2.89,
+     "effect": "kiss_burst",
+     "frames": 175,
+     "peakP95": 2.85,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 113.3,
+     "fps": 60.48
+    },
+    {
+     "duration": 2.95,
+     "effect": "warm_hug",
+     "frames": 179,
+     "peakP95": 2.76,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 120.5,
+     "fps": 60.68
+    },
+    {
+     "duration": 3,
+     "effect": "heartbreak",
+     "frames": 183,
+     "peakP95": 4.38,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 106.8,
+     "fps": 60.96
+    },
+    {
+     "duration": 2.96,
+     "effect": "love_support",
+     "frames": 179,
+     "peakP95": 2.73,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 115.8,
+     "fps": 60.47
+    },
+    {
+     "duration": 2.6,
+     "effect": "laugh_explosion",
+     "frames": 158,
+     "peakP95": 4.62,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 115.5,
+     "fps": 60.77
+    },
+    {
+     "duration": 2.96,
+     "effect": "crying_rain",
+     "frames": 179,
+     "peakP95": 2.57,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 122.1,
+     "fps": 60.47
+    },
+    {
+     "duration": 2.4,
+     "effect": "rage_burst",
+     "frames": 147,
+     "peakP95": 2.51,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 149.1,
+     "fps": 61.25
+    },
+    {
+     "duration": 2.9,
+     "effect": "mind_blown",
+     "frames": 174,
+     "peakP95": 1,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 126.1,
+     "fps": 60
+    },
+    {
+     "duration": 2.96,
+     "effect": "gratitude_burst",
+     "frames": 180,
+     "peakP95": 2.73,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 124.2,
+     "fps": 60.81
+    },
+    {
+     "duration": 3.45,
+     "effect": "bomb_explosion",
+     "frames": 209,
+     "peakP95": 1.36,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 110.9,
+     "fps": 60.63
+    },
+    {
+     "duration": 3,
+     "effect": "emoji_fight",
+     "frames": 182,
+     "peakP95": 4.32,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 99.5,
+     "fps": 60.67
+    },
+    {
+     "duration": 2.3,
+     "effect": "lightning_strike",
+     "frames": 140,
+     "peakP95": 0.51,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 116,
+     "fps": 60.87
+    },
+    {
+     "duration": 2.94,
+     "effect": "inferno_burst",
+     "frames": 179,
+     "peakP95": 3.8,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 122.7,
+     "fps": 60.9
+    },
+    {
+     "duration": 2.96,
+     "effect": "tidal_wave",
+     "frames": 179,
+     "peakP95": 2.71,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 128.9,
+     "fps": 60.47
+    },
+    {
+     "duration": 3.05,
+     "effect": "fire_and_ice_fight",
+     "frames": 186,
+     "peakP95": 1.03,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 165.2,
+     "fps": 60.98
+    },
+    {
+     "duration": 2.96,
+     "effect": "tornado_chaos",
+     "frames": 180,
+     "peakP95": 4.16,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 132.2,
+     "fps": 60.81
+    },
+    {
+     "duration": 2.91,
+     "effect": "meteor_impact",
+     "frames": 177,
+     "peakP95": 1.04,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 132.1,
+     "fps": 60.82
+    },
+    {
+     "duration": 2.96,
+     "effect": "energy_shield",
+     "frames": 180,
+     "peakP95": 0.38,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 133.9,
+     "fps": 60.81
+    },
+    {
+     "duration": 2.96,
+     "effect": "frost_explosion",
+     "frames": 180,
+     "peakP95": 3.2,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 134.6,
+     "fps": 60.81
+    },
+    {
+     "duration": 3.32,
+     "effect": "rocket_launch",
+     "frames": 202,
+     "peakP95": 4.8,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 121.1,
+     "fps": 60.92
+    },
+    {
+     "duration": 2.9,
+     "effect": "royal_crown",
+     "frames": 177,
+     "peakP95": 3.5,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 144.2,
+     "fps": 61.03
+    },
+    {
+     "duration": 2.96,
+     "effect": "money_rain",
+     "frames": 179,
+     "peakP95": 3.64,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 136.2,
+     "fps": 60.47
+    },
+    {
+     "duration": 2.96,
+     "effect": "diamond_glory",
+     "frames": 181,
+     "peakP95": 3.26,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 134.9,
+     "fps": 61.15
+    },
+    {
+     "duration": 2.8,
+     "effect": "rose_gift",
+     "frames": 170,
+     "peakP95": 2.21,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 138.4,
+     "fps": 60.71
+    }
+   ],
+   "repeatedPlayback": {
+    "args": "-halo-emoji-sweep -halo-emoji-only firecracker_burst x10, rocket_launch x10",
+    "note": "Warm-up used firecracker_burst; the first rocket_launch play in the process (play 11) is a cold first use.",
+    "plays": [
+     {
+      "play": 1,
+      "effect": "firecracker_burst",
+      "peakP95": 5.26,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 132
+     },
+     {
+      "play": 2,
+      "effect": "firecracker_burst",
+      "peakP95": 5.25,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 131.3
+     },
+     {
+      "play": 3,
+      "effect": "firecracker_burst",
+      "peakP95": 5.28,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 131.1
+     },
+     {
+      "play": 4,
+      "effect": "firecracker_burst",
+      "peakP95": 5.39,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 128.1
+     },
+     {
+      "play": 5,
+      "effect": "firecracker_burst",
+      "peakP95": 5.43,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 131.1
+     },
+     {
+      "play": 6,
+      "effect": "firecracker_burst",
+      "peakP95": 5.36,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 131.1
+     },
+     {
+      "play": 7,
+      "effect": "firecracker_burst",
+      "peakP95": 5.28,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 131.1
+     },
+     {
+      "play": 8,
+      "effect": "firecracker_burst",
+      "peakP95": 5.4,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 131.1
+     },
+     {
+      "play": 9,
+      "effect": "firecracker_burst",
+      "peakP95": 5.41,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 125
+     },
+     {
+      "play": 10,
+      "effect": "firecracker_burst",
+      "peakP95": 5.37,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 131.1
+     },
+     {
+      "play": 11,
+      "effect": "rocket_launch",
+      "peakP95": 44.59,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 103.1
+     },
+     {
+      "play": 12,
+      "effect": "rocket_launch",
+      "peakP95": 4.67,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 117.5
+     },
+     {
+      "play": 13,
+      "effect": "rocket_launch",
+      "peakP95": 4.78,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 103.4
+     },
+     {
+      "play": 14,
+      "effect": "rocket_launch",
+      "peakP95": 4.77,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 117.5
+     },
+     {
+      "play": 15,
+      "effect": "rocket_launch",
+      "peakP95": 4.78,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 103.4
+     },
+     {
+      "play": 16,
+      "effect": "rocket_launch",
+      "peakP95": 4.89,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 117.5
+     },
+     {
+      "play": 17,
+      "effect": "rocket_launch",
+      "peakP95": 4.8,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 103.4
+     },
+     {
+      "play": 18,
+      "effect": "rocket_launch",
+      "peakP95": 4.72,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 120.6
+     },
+     {
+      "play": 19,
+      "effect": "rocket_launch",
+      "peakP95": 4.87,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 120.6
+     },
+     {
+      "play": 20,
+      "effect": "rocket_launch",
+      "peakP95": 4.76,
+      "rung": "l0",
+      "thermal": 0,
+      "memoryMB": 103.3
+     }
+    ]
+   }
   }
  ]
 }

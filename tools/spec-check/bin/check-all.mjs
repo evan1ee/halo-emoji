@@ -9,7 +9,7 @@ import { PORTABLE, checkDeterministicSwift, checkMcpServerSource, checkPortableS
 import { checkRegistrySwiftSync } from '../src/registry-sync.mjs';
 import { evaluateMetalGate } from '../src/metal-gate.mjs';
 import { checkWebCoreSource } from '../src/web-core.mjs';
-import { evaluateFrameMetrics } from '../src/visual-gates.mjs';
+import { evaluateFrameMetrics, evaluateHaloEmojiFrameMetrics } from '../src/visual-gates.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -263,8 +263,25 @@ else {
   if (badReference.length) fail(`visual gates: reference effects fail their own calibration: ${badReference.map((r) => r.id).join(', ')}`);
   else {
     const failing = release.filter((r) => r.failed.length);
-    ok(`visual gates (record only): ${release.length - failing.length} of ${release.length} release effects pass Q1, Q2, Q4; `
+    ok(`legacy Halo FX visual gates (record only, schema 3 frame metrics): ${release.length - failing.length} of ${release.length} effects pass Q1, Q2, Q4; `
       + `failing: ${failing.map((r) => `${r.id} ${r.failed.join('+')}`).join(', ')}`);
+  }
+}
+
+// 13. Halo Emoji v1.0 visual gates (HALO_EMOJI_ACCEPTANCE Q1/Q2/Q4a/Q4b) over the Schema 5 catalogue's committed frame
+//     metrics (HaloFXRender, Dark and Light). Thresholds are still proposed, so a record; but every recipe that fails is
+//     named, so a catalogue-wide pass never hides one. The evidence must cover exactly the 30 library recipes.
+{
+  const file = readJSON('docs/quality/evidence/halo_emoji_v1_frame_metrics.json');
+  const library = readdirSync(join(ROOT, 'recipes/library')).filter((f) => f.endsWith('.v5.json')).map((f) => f.slice(0, -8)).sort();
+  const results = evaluateHaloEmojiFrameMetrics(file, (id) => readJSON(`recipes/library/${id}.v5.json`));
+  const covered = results.map((r) => r.id).sort();
+  if (JSON.stringify(covered) !== JSON.stringify(library)) {
+    fail(`Halo Emoji visual gates: evidence covers ${covered.length} recipes, the library has ${library.length}; re-render it`);
+  } else {
+    const failing = results.filter((r) => r.failed.length);
+    ok(`Halo Emoji visual gates (record only): ${results.length - failing.length} of ${results.length} recipes pass Q1, Q2, Q4a, Q4b in Dark and Light`
+      + (failing.length ? `; failing: ${failing.map((r) => `${r.id} ${r.failed.join('+')}`).join(', ')}` : ''));
   }
 }
 

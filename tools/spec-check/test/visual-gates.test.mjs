@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { evaluateEffect, evaluateFrameMetrics, evaluateHaloEmojiEffect } from '../src/visual-gates.mjs';
+import { evaluateEffect, evaluateFrameMetrics, evaluateHaloEmojiEffect, evaluateHaloEmojiFrameMetrics } from '../src/visual-gates.mjs';
 
 const frame = (t, energy, lit, glyph = 0) => ({ t, energy, lit, glyph, boxW: 0, boxH: 0, flat: 0, motion: 0 });
 const show = (fn) => ({ duration: 4, frames: Array.from({ length: 41 }, (_, i) => fn(i / 10)) });
@@ -37,4 +37,20 @@ test('Halo Emoji gates Q4a/Q4b pass crisp native emoji heroes and reject clip-ar
     evaluateHaloEmojiEffect(emojiShow(96), { visual: { layers: [{ shape: 'emblem.bomb' }] } }).failed,
     ['Q4a'],
   );
+});
+
+test('Halo Emoji frame metrics name each recipe and theme that fails, so a catalogue pass hides none', () => {
+  const lit = (energy) => show((t) => ({ ...frame(t, energy, 0.35), emojiHeightPx: 96, emojiClipped: false }));
+  const file = { format: 'halo-emoji.frame-metrics', effects: { bright: { dark: lit(0.05), light: lit(0.3) }, dim: { dark: lit(0.01), light: lit(0.3) } } };
+  const results = evaluateHaloEmojiFrameMetrics(file, () => ({ visual: { layers: [] }, assets: [] }));
+  assert.deepEqual(results.map((r) => [r.id, r.failed]), [['bright', []], ['dim', ['Q1(dark)']]]);
+  assert.throws(() => evaluateHaloEmojiFrameMetrics({ format: 'halo-fx.frame-metrics', effects: {} }, () => null));
+});
+
+test('the committed Halo Emoji evidence covers the 30-recipe library and fails no gate except those it records', () => {
+  const file = JSON.parse(readFileSync(new URL('../../../docs/quality/evidence/halo_emoji_v1_frame_metrics.json', import.meta.url)));
+  const recipe = (id) => JSON.parse(readFileSync(new URL(`../../../recipes/library/${id}.v5.json`, import.meta.url)));
+  const results = evaluateHaloEmojiFrameMetrics(file, recipe);
+  assert.equal(results.length, 30);
+  assert.ok(results.every((r) => !r.failed.some((g) => g.startsWith('Q4'))), 'no clip-art, unreadable or clipped emoji');
 });

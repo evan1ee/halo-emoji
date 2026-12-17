@@ -83,3 +83,17 @@ export function evaluateHaloEmojiEffect(effect, recipe = null, gates = HALO_EMOJ
 
   return { energy, dead, maxEmojiPx, clipped, failed };
 }
+
+/**
+ * Every recipe in a Halo Emoji frame-metrics file (`halo-emoji.frame-metrics`, one entry per theme), each theme evaluated
+ * on its own: a gate failed in either theme is reported as `Q1(dark)` and the like, so no recipe's failure is averaged away.
+ */
+export function evaluateHaloEmojiFrameMetrics(file, recipeFor, gates = HALO_EMOJI_GATES) {
+  if (file.format !== 'halo-emoji.frame-metrics') throw new Error('Halo Emoji frame metrics: unexpected format');
+  return Object.entries(file.effects).map(([id, themes]) => {
+    const recipe = recipeFor(id);
+    const byTheme = Object.fromEntries(Object.entries(themes).map(([theme, effect]) => [theme, evaluateHaloEmojiEffect(effect, recipe, gates)]));
+    const failed = Object.entries(byTheme).flatMap(([theme, r]) => r.failed.map((gate) => `${gate}(${theme})`));
+    return { id, themes: byTheme, failed };
+  });
+}
