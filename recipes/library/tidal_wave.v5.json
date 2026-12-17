@@ -26,7 +26,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -42,7 +42,15 @@
       "haptic.swell",
       "haptic.impact",
       "haptic.style.medium",
-      "text.formation"
+      "text.formation",
+      "audio.space.outdoor",
+      "timeline.curves",
+      "visual.lights",
+      "stage.camera",
+      "shape.glow",
+      "material.causticWater",
+      "pass.ripple",
+      "pass.bloom"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -266,6 +274,133 @@
       ],
       "additive": false,
       "minBackdrop": 0.25
+    },
+    "lights": [
+      {
+        "id": "aquaShimmer",
+        "at": [
+          0.5,
+          0.55
+        ],
+        "color": "#38d9ff",
+        "intensity": {
+          "curve": [
+            [
+              0.1,
+              0.5
+            ],
+            [
+              0.85,
+              1.8,
+              "easeOut"
+            ],
+            [
+              2.3,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 340,
+        "start": 0.1,
+        "end": 2.4,
+        "falloff": 1.5,
+        "rim": 0.85
+      }
+    ],
+    "layers": [
+      {
+        "shape": "glow",
+        "layer": "front",
+        "count": 6,
+        "fixedCount": true,
+        "colors": [
+          "#22b8ff",
+          "#88f4ff"
+        ],
+        "material": "causticWater",
+        "emitter": {
+          "type": "area",
+          "x": [
+            0.2,
+            0.8
+          ],
+          "y": [
+            0.45,
+            0.68
+          ]
+        },
+        "velocity": {
+          "x": [
+            45,
+            120
+          ],
+          "y": [
+            -35,
+            15
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.2,
+            0.9
+          ],
+          "life": [
+            0.8,
+            1.3
+          ]
+        },
+        "size": [
+          55,
+          90
+        ]
+      }
+    ],
+    "passes": [
+      {
+        "kind": "ripple",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.58
+        ],
+        "radius": 220,
+        "strength": 9,
+        "width": 26,
+        "start": 0.25,
+        "end": 2.1
+      },
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 16,
+        "strength": 0.7,
+        "start": 0.2,
+        "end": 2.2
+      }
+    ]
+  },
+  "stage": {
+    "space": "outdoor",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [
+            0,
+            1
+          ],
+          [
+            0.8,
+            1.07,
+            "easeInOut"
+          ],
+          [
+            2.2,
+            1,
+            "easeInOut"
+          ]
+        ]
+      }
     }
   }
 }

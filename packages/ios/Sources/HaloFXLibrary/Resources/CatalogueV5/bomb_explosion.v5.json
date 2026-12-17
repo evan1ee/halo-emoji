@@ -25,7 +25,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -46,7 +46,16 @@
       "haptic.impact",
       "haptic.style.heavy",
       "haptic.rumble",
-      "text.formation"
+      "text.formation",
+      "audio.space.outdoor",
+      "timeline.curves",
+      "visual.lights",
+      "stage.camera",
+      "shape.flame",
+      "material.volumetricFire",
+      "pass.shockwave",
+      "pass.shimmer",
+      "pass.bloom"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -269,9 +278,179 @@
       ],
       "additive": true,
       "minBackdrop": 0.32
-    }
+    },
+    "lights": [
+      {
+        "id": "detonationLight",
+        "at": [
+          0.5,
+          0.5
+        ],
+        "color": "#ff8a2a",
+        "intensity": {
+          "curve": [
+            [
+              0.78,
+              0
+            ],
+            [
+              0.86,
+              2.8,
+              "easeOut"
+            ],
+            [
+              1.9,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 360,
+        "start": 0.78,
+        "end": 2,
+        "falloff": 1.4,
+        "rim": 0.9
+      }
+    ],
+    "layers": [
+      {
+        "shape": "flame",
+        "layer": "light",
+        "count": 5,
+        "fixedCount": true,
+        "colors": [
+          "#ffaa33",
+          "#ff4411"
+        ],
+        "material": "volumetricFire",
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.5
+          ]
+        },
+        "velocity": {
+          "speed": [
+            20,
+            75
+          ],
+          "angle": [
+            0,
+            6.28
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.84,
+            0.96
+          ],
+          "life": [
+            0.55,
+            0.9
+          ]
+        },
+        "size": [
+          65,
+          105
+        ]
+      }
+    ],
+    "passes": [
+      {
+        "kind": "shockwave",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.5
+        ],
+        "radius": {
+          "curve": [
+            [
+              0.84,
+              0
+            ],
+            [
+              1.45,
+              260,
+              "easeOut"
+            ]
+          ]
+        },
+        "strength": 20,
+        "width": 28,
+        "start": 0.84,
+        "end": 1.5
+      },
+      {
+        "kind": "shimmer",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.5
+        ],
+        "radius": 180,
+        "strength": 6,
+        "width": 24,
+        "start": 0.88,
+        "end": 2
+      },
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 22,
+        "strength": 1.05,
+        "start": 0.75,
+        "end": 2.4
+      }
+    ]
   },
   "quality": {
     "poster": 0.7
+  },
+  "stage": {
+    "space": "outdoor",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [
+            0,
+            1
+          ],
+          [
+            0.75,
+            1.04
+          ],
+          [
+            0.88,
+            1.15,
+            "easeOut"
+          ],
+          [
+            1.8,
+            1,
+            "easeInOut"
+          ]
+        ]
+      },
+      "chromaticAberration": {
+        "curve": [
+          [
+            0.8,
+            0
+          ],
+          [
+            0.88,
+            0.9,
+            "easeOut"
+          ],
+          [
+            1.25,
+            0,
+            "easeOut"
+          ]
+        ]
+      }
+    }
   }
 }

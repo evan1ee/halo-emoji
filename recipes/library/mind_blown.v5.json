@@ -25,7 +25,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -46,7 +46,15 @@
       "text.formation",
       "audio.sound.bassDrop",
       "audio.sound.glitch",
-      "audio.sound.sparklePing"
+      "audio.sound.sparklePing",
+      "audio.space.outdoor",
+      "timeline.curves",
+      "visual.lights",
+      "stage.camera",
+      "shape.ring",
+      "material.plasmaRing",
+      "pass.lens",
+      "pass.bloom"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -301,6 +309,166 @@
       ],
       "additive": true,
       "minBackdrop": 0.28
+    },
+    "lights": [
+      {
+        "id": "novaCore",
+        "at": [
+          0.5,
+          0.46
+        ],
+        "color": "#cc66ff",
+        "intensity": {
+          "curve": [
+            [
+              0.5,
+              0
+            ],
+            [
+              0.72,
+              2.4,
+              "easeOut"
+            ],
+            [
+              2.1,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 340,
+        "start": 0.5,
+        "end": 2.2,
+        "falloff": 1.4,
+        "rim": 0.95
+      }
+    ],
+    "layers": [
+      {
+        "shape": "ring",
+        "layer": "light",
+        "count": 2,
+        "fixedCount": true,
+        "colors": [
+          "#ff66dd",
+          "#66ccff"
+        ],
+        "material": "plasmaRing",
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.46
+          ]
+        },
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ],
+          "angle": [
+            0,
+            0
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.65,
+            0.75
+          ],
+          "life": [
+            0.9,
+            1.1
+          ]
+        },
+        "size": [
+          110,
+          145
+        ]
+      }
+    ],
+    "passes": [
+      {
+        "kind": "lens",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.46
+        ],
+        "radius": {
+          "curve": [
+            [
+              0.6,
+              20
+            ],
+            [
+              0.85,
+              120,
+              "easeOut"
+            ],
+            [
+              1.6,
+              40
+            ]
+          ]
+        },
+        "strength": 0.55,
+        "start": 0.6,
+        "end": 1.65
+      },
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 22,
+        "strength": 1.05,
+        "start": 0.5,
+        "end": 2.2
+      }
+    ]
+  },
+  "stage": {
+    "space": "outdoor",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [
+            0,
+            1
+          ],
+          [
+            0.55,
+            1.05
+          ],
+          [
+            0.7,
+            1.14,
+            "easeOut"
+          ],
+          [
+            1.9,
+            1,
+            "easeInOut"
+          ]
+        ]
+      },
+      "chromaticAberration": {
+        "curve": [
+          [
+            0.62,
+            0
+          ],
+          [
+            0.72,
+            0.9,
+            "easeOut"
+          ],
+          [
+            1.2,
+            0,
+            "easeOut"
+          ]
+        ]
+      }
     }
   }
 }

@@ -25,7 +25,7 @@
     }
   },
   "requires": {
-    "registry": 15,
+    "registry": 18,
     "capabilities": [
       "emoji.character",
       "emoji.keyframes",
@@ -39,7 +39,11 @@
       "text.formation",
       "audio.sound.rain",
       "audio.sound.bubblePop",
-      "audio.sound.splash"
+      "audio.sound.splash",
+      "visual.lights",
+      "pass.bloom",
+      "shape.drop",
+      "material.causticWater"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -284,6 +288,98 @@
       ],
       "additive": false,
       "minBackdrop": 0.26
-    }
+    },
+    "lights": [
+      {
+        "id": "heroKeyLight",
+        "at": [
+          0.5,
+          0.48
+        ],
+        "color": "#66bbff",
+        "intensity": {
+          "curve": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.55,
+              1.55,
+              "easeOut"
+            ],
+            [
+              2.2,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "radius": 320,
+        "start": 0,
+        "end": 2.3,
+        "falloff": 1.5,
+        "rim": 0.8
+      }
+    ],
+    "passes": [
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 18,
+        "strength": 0.85,
+        "start": 0,
+        "end": 2.4
+      }
+    ],
+    "layers": [
+      {
+        "shape": "drop",
+        "layer": "front",
+        "count": 16,
+        "fixedCount": true,
+        "colors": [
+          "#88ccff",
+          "#55aaee"
+        ],
+        "material": "causticWater",
+        "emitter": {
+          "type": "area",
+          "x": [
+            0.1,
+            0.9
+          ],
+          "y": [
+            0.05,
+            0.25
+          ]
+        },
+        "velocity": {
+          "x": [
+            -8,
+            8
+          ],
+          "y": [
+            220,
+            340
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.1,
+            1.4
+          ],
+          "life": [
+            0.6,
+            1
+          ]
+        },
+        "size": [
+          5,
+          8
+        ],
+        "stretch": 2.6
+      }
+    ]
   }
 }
