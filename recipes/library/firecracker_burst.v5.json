@@ -3110,9 +3110,11 @@
           },
           {
             "t": 0.34,
-            "kind": "impact",
-            "style": "light",
-            "intensity": 0.42
+            "kind": "pattern",
+            "intensity": 0.42,
+            "duration": 0.24,
+            "every": 0.08,
+            "count": 3
           },
           {
             "t": 0.62,

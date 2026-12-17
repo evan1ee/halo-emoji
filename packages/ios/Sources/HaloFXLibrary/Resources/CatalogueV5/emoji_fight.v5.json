@@ -304,7 +304,8 @@
         "events": [
           {
             "t": {
-              "on": "lunge_1.start"
+              "on": "lunge_1.peak",
+              "offset": -0.04
             },
             "sound": "swoosh",
             "gain": 0.72,
