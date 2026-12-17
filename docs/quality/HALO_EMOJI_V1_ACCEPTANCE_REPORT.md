@@ -63,7 +63,7 @@ sine LFOs/oscillators; the `fire` voice is now a rocket-exhaust roar, which also
 
 | Gate | Result | Status |
 |---|---|---|
-| `npm run check` | all checks passed; Halo Emoji gates 29/30 (`firecracker_burst Q1(dark)`) recorded | **PASS** |
+| `npm run check` | all checks passed; Halo Emoji gates 29/30 (`firecracker_burst Q1(dark)`) recorded at report time, 30/30 after the §9 rework | **PASS** |
 | `npm test --workspace tools/spec-check` | 96/96 | **PASS** |
 | `npm run test:mcp` | 8/8 | **PASS** |
 | `npm run test:web` | 9/9 (fails to start on Node 20.10, the shell default: `--experimental-strip-types`; `engines` requires ≥ 22) | **PASS** |
@@ -89,9 +89,9 @@ column fails, otherwise BLOCKED until the blind review is scored.
 
 | Recipe | Changed | Visual Q1/Q2/Q4a/Q4b (Dark E · dead) | Audio headroom | A/V sync (≤ 60 ms) | Reduce Motion still | iPhone 16 p95 · fps | Blind review | Overall |
 |---|---|---|---|---|---|---|---|---|
-| `firework_burst` | yes | PASS (0.036 · 0.13) | PASS | PASS | PASS (✨) | PASS 3.09 ms · 60.7 | BLOCKED | **BLOCKED** |
+| `firework_burst` | yes | PASS (0.040 · 0.04) | PASS | PASS | PASS (🤩 lead, ✨) | NOT TESTED since rework (was 3.09 ms · 60.7) | BLOCKED | **BLOCKED** |
 | `celebration_burst` | yes | PASS (0.031 · 0.00) | PASS | PASS | PASS (🎉) | PASS 3.31 ms · 60.8 | BLOCKED | **BLOCKED** |
-| `firecracker_burst` | yes | FAIL Q1(dark) (0.014 · 0.00) | PASS | PASS | PASS (🧨🧨🧨) | PASS 5.48 ms · 60.6 | BLOCKED | **FAIL** |
+| `firecracker_burst` | yes | PASS (0.026 · 0.00; was FAIL Q1(dark) 0.014) | PASS | PASS | PASS (🧨🧨🧨) | NOT TESTED since rework (was 5.48 ms · 60.6) | BLOCKED | **BLOCKED** |
 | `red_envelope_rain` | yes | PASS (0.024 · 0.00) | PASS | PASS | PASS (🧧🧧🧧) | PASS 2.62 ms · 61.1 | BLOCKED | **BLOCKED** |
 | `victory_burst` | yes | PASS (0.050 · 0.00) | PASS | PASS | PASS (🌟🏆) | PASS 3.56 ms · 60.7 | BLOCKED | **BLOCKED** |
 | `heart_explosion` |  | PASS (0.022 · 0.00) | PASS | PASS | PASS (🥰😍) | PASS 2.19 ms · 60.6 | BLOCKED | **BLOCKED** |
@@ -150,12 +150,14 @@ These verdicts cover mix, sync and headroom. Whether each sound reads as its the
 Evidence: `docs/quality/evidence/halo_emoji_v1_frame_metrics.json`, evaluated by `evaluateHaloEmojiFrameMetrics`
 (`npm run check`, step 13).
 
-- **Q1 stage energy:** 29/30 PASS in Dark. **`firecracker_burst` FAIL** — 0.0135 against 0.018; a single thin string of
-  🧨 on a dark stage. Pre-existing (its visuals are unchanged from HEAD). Lowest passes: `heartbreak` 0.021,
+- **Q1 stage energy:** 30/30 PASS in Dark after the rework below. `firecracker_burst` was FAIL at report time — 0.0135
+  against 0.018; a single thin string of 🧨 on a dark stage. Its detonations now cast warm `fx.light.glow` light that
+  climbs the chain and lingers in the finale smoke: 0.0255. Lowest passes: `heartbreak` 0.021,
   `heart_explosion` 0.022, `red_envelope_rain` 0.024.
-- **Q2 dead air:** 30/30 PASS; `firework_burst` is closest (0.13 against 0.15).
+- **Q2 dead air:** 30/30 PASS; `firework_burst` was closest (0.13 against 0.15) and is 0.04 after its rework.
 - **Q4a no clip-art:** 30/30 PASS — no `shape.emblem.*` layers, `assets` empty.
-- **Q4b native emoji:** 30/30 PASS — smallest maximum 60 px (`firework_burst`), no clipping.
+- **Q4b native emoji:** 30/30 PASS, no clipping. `firework_burst` was smallest (60 px ✨ for ~0.5 s); its 🤩 lead is now
+  on stage 0.1–2.8 s at up to 83 px.
 - **Deterministic rendering:** PASS — repeat renders give identical metrics, budgets and PNG bytes (5 recipes checked).
 - Before this work `npm run check` reported only the legacy "5 of 30" line, measured on Schema 3 renders from Dec 10;
   no Q4b evidence existed for the v1.0 catalogue.
@@ -187,9 +189,11 @@ from the *legacy* library and does not cover this catalogue.
 
 Engineering pre-review (not blind — the author knew each recipe; it does not count):
 - `firework_burst` — reads as fireworks, but its only native emoji is a ✨ accent visible for ~0.5 s; it barely meets
-  "emoji-first". Proposal: a hero 🎆 or 🎇 that launches, holds through the bursts and reacts.
+  "emoji-first". Proposal: a hero 🎆 or 🎇 that launches, holds through the bursts and reacts. Done differently: 🎆/🎇
+  render as framed night-sky tiles that read as clip-art over the real bursts, so a 🤩 spectator now leads from below
+  and reacts to each shell break; ✨ accents the third burst.
 - `firecracker_burst` — Q1 FAIL. Proposal: a warm ground glow and smoke bed under the string, and a wider spark spray
-  per detonation; keep the native 🧨 string.
+  per detonation; keep the native 🧨 string. Done: warm detonation glows only (no extra particles); Q1 0.0255.
 - `heartbreak`, `heart_explosion` — low stage energy (0.021–0.022): one emoji in a small halo. Proposal: wider shard
   scatter and a slower falling tail.
 - `inferno_burst`, `fire_and_ice_fight` — the new `fire` voice is rocket exhaust, not a hearth or blaze; check it in review.
@@ -210,7 +214,8 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
 
 1. **Blind human review** of `review/round-2` by two non-author reviewers — BLOCKED.
 2. **`rocket_launch` cold first-play hitch** (44.6 ms p95) — FAIL; needs a prewarm of whatever it first uses.
-3. **`firecracker_burst` Q1** — FAIL; needs a composition change, not a threshold change.
+3. ~~**`firecracker_burst` Q1**~~ — fixed by a composition change (detonation glow), not a threshold change; Q1 0.0255.
+   Its and `firework_burst`'s iPhone 16 timing has not been re-measured since the rework.
 4. **Swift golden / plan-vector gates red since `15a5ab9`** — FAIL (pre-existing): a hash artefact plus 19 effects of
    unreviewed plan changes. Needs that commit's author to confirm the changes, then a recorded regeneration
    (`HALO_GOLDEN_MERGE` or `HALO_WRITE_GOLDEN_PLANS`) with that explanation.
@@ -231,7 +236,7 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
 | Physical-model synthesis (`EffectSynth`) | yes | headroom, determinism, sync (automated) | no — on-device audio and blind review pending |
 | v5 audio `envelope` / `loop`, `quality.poster` | yes (this work) | unit-tested; the catalogue uses them | yes, on the v5 path |
 | v5 audio `variants`, pitch ranges, `gainJitter`, `timingJitter` | yes | unit-tested; catalogue determinism, drift, headroom | yes, on the v5 path |
-| 30-recipe Schema 5 catalogue | yes | Schema, capabilities, Q1/Q2/Q4a/Q4b (29/30), Reduce Motion, iPhone 16 perf (29/30) | no — §10 items 1–3 |
+| 30-recipe Schema 5 catalogue | yes | Schema, capabilities, Q1/Q2/Q4a/Q4b (30/30), Reduce Motion, iPhone 16 perf (29/30) | no — §10 items 1–3 |
 | Halo Emoji visual gates in `npm run check` | yes (record only) | unit-tested on committed evidence | the thresholds are still "proposed" |
 | Swift conformance (golden plans, plan vectors) | yes | **red at HEAD** | no — item 4 |
 
@@ -241,7 +246,7 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
 measured against are red, and `audio.tracks` is `web: planned` in the registry. Recommended order:
 1. Restore the conformance baseline: review and record the `15a5ab9` plan changes; resolve `V1CatalogueTests`.
 2. Fix the `rocket_launch` first-use stall, and add per-frame hitch and worst-frame reporting to the harness sweep.
-3. Rework `firecracker_burst` (Q1) and give `firework_burst` a hero emoji.
+3. ~~Rework `firecracker_burst` (Q1) and give `firework_burst` a hero emoji.~~ Done; re-run both on iPhone 16.
 4. Run blind review round 2; rework recipes scoring below 3 on any criterion or below 4 on mean.
 5. ~~Close the v5 audio field gap (item 6).~~ Done; fix the two unsynced recipe beats it found.
 6. Then Web M3, against a green, recorded iOS baseline.
