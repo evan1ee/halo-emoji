@@ -251,15 +251,18 @@ extension EffectRecipeV5 {
         }
         for track in audio["tracks"] as? [[String: Any]] ?? [] {
             for ev in track["events"] as? [[String: Any]] ?? [] {
-                let soundName = (ev["sound"] as? String) ?? ((ev["variants"] as? [[String: Any]])?.first?["sound"] as? String)
-                guard let name = soundName, let kind = EffectRecipe.cueKinds[name] else { continue }
-                let pitchVal: Double
+                // `variants` wins over `sound`, as in Schema 3/4; voices this runtime does not know are left out of the pick.
+                let variants: [AudioCueSpec.Variant] = (ev["variants"] as? [[String: Any]] ?? []).compactMap { v in
+                    guard let name = v["sound"] as? String, let kind = EffectRecipe.cueKinds[name] else { return nil }
+                    return .init(kind: kind, weight: num(v["weight"]) ?? 1)
+                }
+                guard let kind = variants.first?.kind ?? (ev["sound"] as? String).flatMap({ EffectRecipe.cueKinds[$0] }) else { continue }
+                // `pitch` is a multiplier or a `[low, high]` range drawn per seed.
+                var pitch = 1.0, pitchHigh: Double?
                 if let p = num(ev["pitch"]) {
-                    pitchVal = p
+                    pitch = p
                 } else if let arr = ev["pitch"] as? [Any], arr.count == 2, let lo = num(arr[0]), let hi = num(arr[1]) {
-                    pitchVal = (lo + hi) * 0.5
-                } else {
-                    pitchVal = 1.0
+                    (pitch, pitchHigh) = (lo, hi)
                 }
                 let envelope = (ev["envelope"] as? [String: Any]).map { (attack: num($0["attack"]) ?? 0, release: num($0["release"]) ?? 0) }
                 let loop = ev["loop"] as? [String: Any]
@@ -268,7 +271,12 @@ extension EffectRecipeV5 {
                     kind: kind,
                     intensity: num(ev["gain"]) ?? 0.8,
                     x: num(ev["x"]),
-                    pitch: pitchVal,
+                    pitch: pitch,
+                    pitchHigh: pitchHigh,
+                    variants: variants,
+                    gainJitter: num(ev["gainJitter"]) ?? 0,
+                    timingJitter: num(ev["timingJitter"]) ?? 0,
+                    varies: true,
                     envelope: envelope,
                     loopUntil: loop.map { timeRef($0["until"]) },
                     crossfade: loop.flatMap { num($0["crossfade"]) } ?? 0.02

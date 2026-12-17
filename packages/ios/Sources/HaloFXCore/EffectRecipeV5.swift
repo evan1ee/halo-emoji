@@ -147,23 +147,47 @@ package struct EffectRecipeV5: Sendable {
     }
 
     package struct AudioCueSpec: Sendable, Equatable {
+        /// One Schema 5 `variants` entry: a voice and its relative weight (default 1).
+        package struct Variant: Sendable, Equatable {
+            package var kind: EffectScript.Cue.Kind
+            package var weight: Double
+            package init(kind: EffectScript.Cue.Kind, weight: Double = 1) { (self.kind, self.weight) = (kind, weight) }
+        }
+
         package var t: RecipeTimeRef
         package var kind: EffectScript.Cue.Kind
         package var intensity: Double
         package var x: Double?
+        /// The pitch multiplier; with `pitchHigh`, the low end of a `[low, high]` range drawn per seed.
         package var pitch: Double
+        package var pitchHigh: Double?
+        /// Schema 5 `variants`: when present, one is picked per seed by weight instead of `kind`.
+        package var variants: [Variant]
+        /// Schema 5 `gainJitter` (± fraction of the gain) and `timingJitter` (± seconds), drawn per seed.
+        package var gainJitter: Double
+        package var timingJitter: Double
+        /// Track events draw their variation from the stage's audio stream, a fixed four draws each, whatever they use;
+        /// flat `audio.cues` have no variation fields and draw nothing.
+        package var varies: Bool
         /// Schema 5 `envelope` (attack/release, seconds) and `loop` (`until`, `crossfade`): the cue's `Shape`.
         package var envelope: (attack: Double, release: Double)?
         package var loopUntil: RecipeTimeRef?
         package var crossfade: Double
 
         package init(t: RecipeTimeRef, kind: EffectScript.Cue.Kind, intensity: Double = 0.8, x: Double? = nil, pitch: Double = 1.0,
-                     envelope: (attack: Double, release: Double)? = nil, loopUntil: RecipeTimeRef? = nil, crossfade: Double = 0.02) {
+                     pitchHigh: Double? = nil, variants: [Variant] = [], gainJitter: Double = 0, timingJitter: Double = 0,
+                     varies: Bool = false, envelope: (attack: Double, release: Double)? = nil, loopUntil: RecipeTimeRef? = nil,
+                     crossfade: Double = 0.02) {
             self.t = t
             self.kind = kind
             self.intensity = intensity
             self.x = x
             self.pitch = pitch
+            self.pitchHigh = pitchHigh
+            self.variants = variants
+            self.gainJitter = gainJitter
+            self.timingJitter = timingJitter
+            self.varies = varies
             self.envelope = envelope
             self.loopUntil = loopUntil
             self.crossfade = crossfade
@@ -171,8 +195,34 @@ package struct EffectRecipeV5: Sendable {
 
         package static func == (a: Self, b: Self) -> Bool {
             a.t == b.t && a.kind == b.kind && a.intensity == b.intensity && a.x == b.x && a.pitch == b.pitch
+                && a.pitchHigh == b.pitchHigh && a.variants == b.variants && a.gainJitter == b.gainJitter
+                && a.timingJitter == b.timingJitter && a.varies == b.varies
                 && a.envelope?.attack == b.envelope?.attack && a.envelope?.release == b.envelope?.release
                 && a.loopUntil == b.loopUntil && a.crossfade == b.crossfade
+        }
+
+        /// What one seed plays: the voice, start, gain and pitch after the event's variation, drawn from `rng` (the stage's
+        /// audio stream) in a fixed order of four draws (variant, pitch, gain, timing), so editing one event never shifts the
+        /// next. Jitter is held to the Schema 3/4 bounds (`EffectRecipe.maxTimingJitter`, `maxGainJitter`) even when a recipe
+        /// asks for more, so a cue never strays more than 30 ms from its beat.
+        package func realize(at time: Double, _ rng: inout SplitMix) -> (kind: EffectScript.Cue.Kind, time: Double, intensity: Double, pitch: Double) {
+            guard varies else { return (kind, time, intensity, pitch) }
+            let pick = EffectStreams.unit(&rng), pitchDraw = EffectStreams.unit(&rng)
+            let gainDraw = EffectStreams.unit(&rng) * 2 - 1, timeDraw = EffectStreams.unit(&rng) * 2 - 1
+            var voice = kind
+            if let last = variants.last {
+                let total = variants.reduce(0) { $0 + max($1.weight, 0) }
+                var target = pick * total
+                voice = last.kind
+                for variant in variants {
+                    target -= max(variant.weight, 0)
+                    if target < 0 { voice = variant.kind; break }
+                }
+            }
+            let gain = intensity * (1 + gainDraw * min(max(gainJitter, 0), EffectRecipe.maxGainJitter))
+            let start = max(0, time + timeDraw * min(max(timingJitter, 0), EffectRecipe.maxTimingJitter))
+            let tone = pitchHigh.map { pitch + ($0 - pitch) * pitchDraw } ?? pitch
+            return (voice, start, gain, tone)
         }
     }
 
@@ -510,8 +560,13 @@ package struct EffectRecipeV5: Sendable {
         }
 
         // 5. Emit event-resolved audio & haptic cues.
+        // Sound variation (pitch ranges, variants, jitter) draws from its own stream, so it never moves a particle.
+        var sound = stage.stream(.audio)
         for cue in audioCues {
-            guard let t = cue.t.resolve(events: events) else { continue }
+            // Draw before anything can skip the event, so the draws of the events after it never shift.
+            let resolved = cue.t.resolve(events: events)
+            let played = cue.realize(at: resolved ?? 0, &sound)
+            guard resolved != nil else { continue }
             let xPos: Double
             if let explicit = cue.x {
                 xPos = explicit * stage.width
@@ -520,7 +575,7 @@ package struct EffectRecipeV5: Sendable {
             } else {
                 xPos = stage.width * 0.5
             }
-            stage.cue(cue.kind, at: t, intensity: cue.intensity, x: xPos, pitch: cue.pitch)
+            stage.cue(played.kind, at: played.time, intensity: played.intensity, x: xPos, pitch: played.pitch)
             if cue.envelope != nil || cue.loopUntil != nil {
                 stage.script.cues[stage.script.cues.count - 1].shape = .init(
                     attack: cue.envelope?.attack ?? 0, release: cue.envelope?.release ?? 0,

@@ -40,7 +40,7 @@ Measured with a temporary probe over every voice and every catalogue show (relea
 | Deterministic replay (bit-exact, same seed) | — | 30/30 shows, all voices | **PASS** |
 | Firecracker audio vs flash/haptic | 10 detonations 10 ms *ahead* of flash and haptic | on the beat (0 ms); finale anchored to 2.20 / 2.38 / 2.51 | **PASS** (fixed) |
 | Firework whistle | 0.78 s voice kept shrieking 300 ms past its shell break | `loop.until` 1.06 + 50 ms release | **PASS** (fixed; needed the v5 runtime fix) |
-| Other sync: transient beats ≤ 60 ms from an onset; continuous haptics inside a sounding voice | `diamond_glory` flash+impact 80 ms, `victory_burst` impact 120 ms | 0 ms | **PASS** 30/30 (fixed) |
+| Other sync: transient beats ≤ 60 ms from an onset; continuous haptics inside a sounding voice | `diamond_glory` flash+impact 80 ms, `victory_burst` impact 120 ms | 0 ms at report time; the later automated check (`HaloEmojiCatalogueV1Tests.avSync`) finds `emoji_fight` 79 ms and `firecracker_burst` 279 ms | **FAIL** 28/30 (§10 item 6) |
 | CPU / memory | — | whole-show render 5–37 ms (Mac, release, off-main); ≈ 1.7 MB per 5 s stereo buffer | **PASS** (Mac); iPhone cost NOT TESTED |
 | Audio on device (glitches, drift) | — | the device sweep plays muted | **NOT TESTED** |
 
@@ -215,8 +215,12 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
    (`HALO_GOLDEN_MERGE` or `HALO_WRITE_GOLDEN_PLANS`) with that explanation.
 5. **`V1CatalogueTests` (legacy Schema 3 contract) red** — FAIL (pre-existing): decide whether `spec/catalogue/v1.json`
    now describes the Schema 5 catalogue (retarget the test) or the legacy book (fix the claims).
-6. **v5 audio fields still ignored:** `gainJitter`, `timingJitter`, variant weights, and pitch ranges (midpoint only).
-   Schema-valid but not played on the v5 path; either implement them or have the v5 reader refuse them.
+6. ~~**v5 audio fields still ignored**~~ — **implemented**: `gainJitter`, `timingJitter`, `variants` weights and pitch
+   ranges now play on the v5 path, drawn per seed from the stage's audio stream (`AudioCueSpec.realize` in
+   `packages/ios/Sources/HaloFXCore/EffectRecipeV5.swift`), jitter capped at the Schema 3/4 bounds (30 ms, ±25 %).
+   Tested in `HaloEmojiReduceMotionTests` and `HaloEmojiCatalogueV1Tests`. The new catalogue A/V sync test finds two
+   recipe beats with no onset within 60 ms, independent of seed: `emoji_fight` impact on `lunge_1.peak` (79 ms after
+   its swoosh) and `firecracker_burst` impact at 0.34 s (no sound). Recorded as known issues; recipe fix pending.
 7. On-device audio and hitch instrumentation: the harness measures neither.
 
 ## Implemented · verified · release-ready
@@ -225,6 +229,7 @@ Engineering pre-review (not blind — the author knew each recipe; it does not c
 |---|---|---|---|
 | Physical-model synthesis (`EffectSynth`) | yes | headroom, determinism, sync (automated) | no — on-device audio and blind review pending |
 | v5 audio `envelope` / `loop`, `quality.poster` | yes (this work) | unit-tested; the catalogue uses them | yes, on the v5 path |
+| v5 audio `variants`, pitch ranges, `gainJitter`, `timingJitter` | yes | unit-tested; catalogue determinism, drift, headroom | yes, on the v5 path |
 | 30-recipe Schema 5 catalogue | yes | Schema, capabilities, Q1/Q2/Q4a/Q4b (29/30), Reduce Motion, iPhone 16 perf (29/30) | no — §10 items 1–3 |
 | Halo Emoji visual gates in `npm run check` | yes (record only) | unit-tested on committed evidence | the thresholds are still "proposed" |
 | Swift conformance (golden plans, plan vectors) | yes | **red at HEAD** | no — item 4 |
@@ -237,5 +242,5 @@ measured against are red, and `audio.tracks` is `web: planned` in the registry. 
 2. Fix the `rocket_launch` first-use stall, and add per-frame hitch and worst-frame reporting to the harness sweep.
 3. Rework `firecracker_burst` (Q1) and give `firework_burst` a hero emoji.
 4. Run blind review round 2; rework recipes scoring below 3 on any criterion or below 4 on mean.
-5. Close the v5 audio field gap (item 6).
+5. ~~Close the v5 audio field gap (item 6).~~ Done; fix the two unsynced recipe beats it found.
 6. Then Web M3, against a green, recorded iOS baseline.
