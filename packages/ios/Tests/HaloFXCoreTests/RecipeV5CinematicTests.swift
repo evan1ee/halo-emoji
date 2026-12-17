@@ -92,9 +92,9 @@ struct RecipeV5CinematicTests {
         let off = try smoke(strength: "0", speed: 100), on = try smoke(strength: nil, speed: 100)
         let half = try smoke(strength: "0.5", speed: 100), double = try smoke(strength: "2", speed: 100)
         let origin = off.position(at: 0)
-        func travel(_ p: EffectScript.Particle) -> CGVector {
+        func travel(_ p: EffectScript.Particle) -> EffectVector {
             let end = p.position(at: 1)
-            return CGVector(dx: end.x - origin.x, dy: end.y - origin.y)
+            return EffectVector(dx: end.x - origin.x, dy: end.y - origin.y)
         }
         #expect(abs(travel(off).dx) < 0.5)
         #expect(travel(off).dy > 60, "with the field off the particle still falls at its own speed")
