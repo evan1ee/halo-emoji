@@ -110,8 +110,18 @@ shrinks. Bringing the nine recipes down is recipe work (planned).
 contradict ADR-0030 and the v5 recipes, and it cannot fix `emoji_fight` / `fire_and_ice_fight`, which have no Schema 3
 recipe. Not recommended.
 
-## 6. Coverage gap (planned follow-up)
+## 6. Coverage gap (closed)
 
-Neither golden file covers `EffectLibrary.haloEmoji`, the 30 shipped Schema 5 recipes. Golden plans cover
+At `3145fef`, neither golden file covered `EffectLibrary.haloEmoji`, the 30 shipped Schema 5 recipes. Golden plans cover
 `EffectLibrary.complete`, and plan vectors cover the Schema 3 release and archive books. Plan changes to the actual
-v1.0 catalogue are therefore not gated today.
+v1.0 catalogue were therefore not gated.
+
+**Implemented:** `spec/conformance/plan_vectors_halo_emoji_v1.json`, checked by
+`packages/ios/Tests/HaloFXCoreTests/HaloEmojiPlanVectorTests.swift` (macOS and Linux). It is a new file, not a section,
+so the `plan_vectors_v1.json` and `golden_plans_v2.json` contracts (ids, configuration names) are unchanged. It uses the
+canonical SHA-256 form, the cross-platform contract `@halo-fx/core` (planned) will check, with the 48 `PlanVectors`
+configurations compiled `in: .haloEmoji` (`HaloEmojiPlanVectors` in `CanonicalPlan.swift`). Every v5 plan sets
+`customTextProfile` from `visual.text`, and `PlanHash.omittedWhenNil` drops it only while `nil`, so it is hashed here.
+Recorded once from the plans at `52f3c17`; an edit to only `visual.text.anchorY` (`rocket_launch`) or to one `fx`
+cue's `duration` (`bomb_explosion`) fails all 48 vectors of that recipe. The `seed7-message` text formation (CoreText)
+is not covered.

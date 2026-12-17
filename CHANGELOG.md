@@ -44,6 +44,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   `strength`, so a scene can drain to grey or turn cold over time. Pass summaries in the registry now come from the
   capability table instead of a generic line.
 - M3 plan vectors: `spec/conformance/plan_vectors_v1.json` (quantised canonical plans, SHA-256; pass on macOS and Linux).
+- Halo Emoji plan vectors: `spec/conformance/plan_vectors_halo_emoji_v1.json` gates the 30 shipped Schema 5 recipes
+  (`EffectLibrary.haloEmoji`) in the same canonical form and configurations as `plan_vectors_v1.json`, which is unchanged
+  (`HaloEmojiPlanVectorTests`; record with `HALO_WRITE_HALO_EMOJI_PLAN_VECTORS=1`).
 
 ### Added — M3 started: `@halo-fx/core`
 
