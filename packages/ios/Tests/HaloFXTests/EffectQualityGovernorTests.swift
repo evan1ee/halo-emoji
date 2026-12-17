@@ -52,6 +52,19 @@ struct EffectQualityGovernorTests {
         #expect(g.rung == .l2 && g.stepsDown == 2)
     }
 
+    @Test("one stall is counted as a hitch and kept as the worst frame; one refresh is not a hitch")
+    func hitches() {
+        var g = EffectQualityGovernor()
+        var t = 0.0
+        for frame in 0..<120 {
+            g.record(frameMilliseconds: frame == 5 ? 44 : (frame == 60 ? 16.6 : 4), at: t)  // within one refresh: not a hitch
+            t += 1 / 60
+        }
+        #expect(g.worstFrame == 44)
+        #expect(g.hitches == 1)
+        #expect(g.rung == .l0)
+    }
+
     @Test("a 120 FPS show that overloads drops to 60 before 30")
     func highRate() {
         var g = EffectQualityGovernor(highFrameRate: true)

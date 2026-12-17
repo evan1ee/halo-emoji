@@ -171,6 +171,7 @@ Release build of `tools/device-harness`, `-halo-emoji-sweep`, sound and haptics 
 | Sustained 60 FPS | 60.0–61.3 fps (frames recorded ÷ show length) | **PASS** |
 | No memory growth on repeated play | `firecracker_burst` ×10: 125–132 MB flat; `rocket_launch` ×10: 103–121 MB, no trend | **PASS** |
 | Zero hitches | **`rocket_launch` first play in a process: p95 44.6 ms** (repeats 4.7–4.9 ms). A lazily created resource that `firecracker_burst` does not use; it is hidden in the full sweep because 25 effects ran first. The harness has no per-frame hitch counter, so other first-use stalls cannot be ruled out. | **FAIL** |
+| Zero hitches (re-run 2026-12-17, after fix) | Cause: the C4 flame sprites (`EffectFlameSprites.images`) were generated lazily in the first flame frame (42.3 ms on the main thread). `ExperienceSession` now builds them off the main thread before the clock starts (`EffectRenderer.prewarm`, implemented in `packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift`). Cold first play of all 30 recipes, one fresh process each: max p95 5.66 ms, max worst frame 5.66 ms, 0 frames over 16.7 ms; `rocket_launch` after a `firecracker_burst` warm-up: 4.80 ms, worst 4.82 ms (was 44.1 ms). Harness now reports `worstFrameMs` and `hitches`. Evidence: `docs/performance/evidence/release_sweep.json`, last run. | **PASS** |
 | No flashing / blank frames on device | not instrumented on device (offline renders show none: Q2) | **NOT TESTED** |
 | Audio glitches / drift on device | sweep plays muted | **NOT TESTED** |
 

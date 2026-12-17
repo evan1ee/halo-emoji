@@ -79,6 +79,12 @@ public struct EffectQualityGovernor: Sendable, Equatable {
     /// Frames recorded, and the highest rolling p95 seen (ms), for telemetry and device runs.
     public private(set) var framesRecorded = 0
     public private(set) var peakP95 = 0.0
+    /// The slowest single frame (ms) and how many frames took longer than one 60 FPS refresh (`hitchMilliseconds`):
+    /// a first-use stall shows here even when it is too short-lived to move the rolling p95.
+    public private(set) var worstFrame = 0.0
+    public private(set) var hitches = 0
+    /// One refresh at 60 FPS, in milliseconds.
+    public static let hitchMilliseconds = 1000.0 / 60.0
 
     private var stats = EffectFrameStats(capacity: Self.window)
     private var overloadSince: Double?
@@ -99,6 +105,8 @@ public struct EffectQualityGovernor: Sendable, Equatable {
         guard frameMilliseconds.isFinite, frameMilliseconds >= 0 else { return false }
         stats.record(frameMilliseconds)
         framesRecorded += 1
+        worstFrame = max(worstFrame, frameMilliseconds)
+        if frameMilliseconds > Self.hitchMilliseconds { hitches += 1 }
         guard stats.samples.count >= Self.window / 2, let p95 = stats.p95 else { return false }
         peakP95 = max(peakP95, p95)
         if p95 > rung.budget {

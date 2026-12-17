@@ -75,6 +75,8 @@ package final class ExperienceSession {
         guard !Task.isCancelled, script.duration > 0 else { phase = .cancelled; return !Task.isCancelled }
         // Shaders compile before the clock starts, so the first frame has its passes and doesn't stall.
         await EffectShaders.precompile(script.passes, size: size)
+        // Lazily generated sprites and glyph rasters are built off the main thread before the clock starts, for the same reason.
+        await Task.detached(priority: .userInitiated) { EffectRenderer.prewarm(script) }.value
         guard !Task.isCancelled else { phase = .cancelled; return false }
         // The recipe's own mix is known only now: resolve again with it (it can only lower).
         resolved = ExperiencePreferenceResolver.resolve(preferences, system: system, defaults: script.defaults)

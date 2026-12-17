@@ -91,7 +91,7 @@ struct HarnessApp: App {
                                      library: .haloEmoji, governor: haloEmojiGovernor) {
                             if !haloEmojiWarmupDone {
                                 let state = haloEmojiGovernor.state
-                                print("HALO_EMOJI_WARMUP {\"effect\":\"\(effectID)\",\"frames\":\(state.framesRecorded),\"peakP95\":\((state.peakP95 * 100).rounded() / 100)}")
+                                print("HALO_EMOJI_WARMUP {\"effect\":\"\(effectID)\",\"frames\":\(state.framesRecorded),\"peakP95\":\((state.peakP95 * 100).rounded() / 100),\"worstFrameMs\":\((state.worstFrame * 100).rounded() / 100),\"hitches\":\(state.hitches)}")
                                 haloEmojiWarmupDone = true
                                 haloEmojiGovernor = HaloFXQualityGovernor()
                             } else {
@@ -194,6 +194,8 @@ struct HarnessApp: App {
             "effect": id,
             "frames": state.framesRecorded,
             "peakP95": (state.peakP95 * 100).rounded() / 100,
+            "worstFrameMs": (state.worstFrame * 100).rounded() / 100,
+            "hitches": state.hitches,
             "rung": "\(state.rung)",
             "stepsDown": state.stepsDown,
             "thermal": state.thermal,

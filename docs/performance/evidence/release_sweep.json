@@ -837,6 +837,631 @@
      }
     ]
    }
+  },
+  {
+   "date": "2026-12-17",
+   "device": "iPhone 16",
+   "chip": "Apple A18",
+   "platform": "ios",
+   "simulator": false,
+   "budgetMs": 8,
+   "hitchMs": 16.7,
+   "sweep": "-halo-emoji-sweep",
+   "library": "haloEmoji (Schema 5 v1.0 catalogue, recipes/library)",
+   "note": "After the cold-start fix: the C4 flame sprites (EffectFlameSprites.images, 8 frames of 3D fbm) were generated lazily inside the Canvas closure on the first combustion flame, measured at 42.3 ms on the main thread in the same frame as a 44.1 ms frame on a cold rocket_launch. ExperienceSession now builds them, and the emoji glyph rasters, off the main thread before the show clock starts (EffectRenderer.prewarm). Sound and haptics off, Release build, seed 42. worstFrameMs is the slowest single frame of frame work; hitches counts frames over 16.7 ms. Frame work is Canvas CPU plus Metal GPU time, not SwiftUI layout or compositing.",
+   "coldFirstPlay": {
+    "args": "-halo-emoji-sweep -halo-emoji-only <id>, one fresh process per recipe; each value is the HALO_EMOJI_WARMUP line, the first show in that process",
+    "summary": {
+     "effects": 30,
+     "maxPeakP95": 5.66,
+     "maxWorstFrameMs": 5.66,
+     "hitches": 0
+    },
+    "effects": [
+     {
+      "effect": "firework_burst",
+      "frames": 209,
+      "peakP95": 3.02,
+      "worstFrameMs": 3.09,
+      "hitches": 0
+     },
+     {
+      "effect": "celebration_burst",
+      "frames": 183,
+      "peakP95": 2.13,
+      "worstFrameMs": 2.23,
+      "hitches": 0
+     },
+     {
+      "effect": "firecracker_burst",
+      "frames": 259,
+      "peakP95": 4.3,
+      "worstFrameMs": 4.4,
+      "hitches": 0
+     },
+     {
+      "effect": "red_envelope_rain",
+      "frames": 170,
+      "peakP95": 2.72,
+      "worstFrameMs": 2.81,
+      "hitches": 0
+     },
+     {
+      "effect": "victory_burst",
+      "frames": 175,
+      "peakP95": 2.32,
+      "worstFrameMs": 2.34,
+      "hitches": 0
+     },
+     {
+      "effect": "heart_explosion",
+      "frames": 177,
+      "peakP95": 1.12,
+      "worstFrameMs": 1.15,
+      "hitches": 0
+     },
+     {
+      "effect": "kiss_burst",
+      "frames": 175,
+      "peakP95": 1.9,
+      "worstFrameMs": 1.92,
+      "hitches": 0
+     },
+     {
+      "effect": "warm_hug",
+      "frames": 180,
+      "peakP95": 2.82,
+      "worstFrameMs": 2.84,
+      "hitches": 0
+     },
+     {
+      "effect": "heartbreak",
+      "frames": 183,
+      "peakP95": 3.66,
+      "worstFrameMs": 3.8,
+      "hitches": 0
+     },
+     {
+      "effect": "love_support",
+      "frames": 180,
+      "peakP95": 2.65,
+      "worstFrameMs": 2.7,
+      "hitches": 0
+     },
+     {
+      "effect": "laugh_explosion",
+      "frames": 157,
+      "peakP95": 5.66,
+      "worstFrameMs": 5.66,
+      "hitches": 0
+     },
+     {
+      "effect": "crying_rain",
+      "frames": 180,
+      "peakP95": 2.69,
+      "worstFrameMs": 2.7,
+      "hitches": 0
+     },
+     {
+      "effect": "rage_burst",
+      "frames": 145,
+      "peakP95": 1.54,
+      "worstFrameMs": 4.33,
+      "hitches": 0
+     },
+     {
+      "effect": "mind_blown",
+      "frames": 176,
+      "peakP95": 1.01,
+      "worstFrameMs": 1.02,
+      "hitches": 0
+     },
+     {
+      "effect": "gratitude_burst",
+      "frames": 180,
+      "peakP95": 1.62,
+      "worstFrameMs": 1.69,
+      "hitches": 0
+     },
+     {
+      "effect": "bomb_explosion",
+      "frames": 210,
+      "peakP95": 1.42,
+      "worstFrameMs": 2.23,
+      "hitches": 0
+     },
+     {
+      "effect": "emoji_fight",
+      "frames": 182,
+      "peakP95": 3.63,
+      "worstFrameMs": 4.1,
+      "hitches": 0
+     },
+     {
+      "effect": "lightning_strike",
+      "frames": 140,
+      "peakP95": 0.49,
+      "worstFrameMs": 0.5,
+      "hitches": 0
+     },
+     {
+      "effect": "inferno_burst",
+      "frames": 179,
+      "peakP95": 3.94,
+      "worstFrameMs": 3.94,
+      "hitches": 0
+     },
+     {
+      "effect": "tidal_wave",
+      "frames": 180,
+      "peakP95": 1.7,
+      "worstFrameMs": 1.74,
+      "hitches": 0
+     },
+     {
+      "effect": "fire_and_ice_fight",
+      "frames": 184,
+      "peakP95": 1.08,
+      "worstFrameMs": 1.46,
+      "hitches": 0
+     },
+     {
+      "effect": "tornado_chaos",
+      "frames": 180,
+      "peakP95": 4.19,
+      "worstFrameMs": 4.26,
+      "hitches": 0
+     },
+     {
+      "effect": "meteor_impact",
+      "frames": 177,
+      "peakP95": 1.02,
+      "worstFrameMs": 1.03,
+      "hitches": 0
+     },
+     {
+      "effect": "energy_shield",
+      "frames": 180,
+      "peakP95": 0.38,
+      "worstFrameMs": 0.38,
+      "hitches": 0
+     },
+     {
+      "effect": "frost_explosion",
+      "frames": 179,
+      "peakP95": 2.25,
+      "worstFrameMs": 2.26,
+      "hitches": 0
+     },
+     {
+      "effect": "rocket_launch",
+      "frames": 202,
+      "peakP95": 4.78,
+      "worstFrameMs": 5.0,
+      "hitches": 0
+     },
+     {
+      "effect": "royal_crown",
+      "frames": 176,
+      "peakP95": 3.48,
+      "worstFrameMs": 3.71,
+      "hitches": 0
+     },
+     {
+      "effect": "money_rain",
+      "frames": 180,
+      "peakP95": 3.53,
+      "worstFrameMs": 4.07,
+      "hitches": 0
+     },
+     {
+      "effect": "diamond_glory",
+      "frames": 180,
+      "peakP95": 3.3,
+      "worstFrameMs": 3.31,
+      "hitches": 0
+     },
+     {
+      "effect": "rose_gift",
+      "frames": 170,
+      "peakP95": 1.11,
+      "worstFrameMs": 4.59,
+      "hitches": 0
+     }
+    ]
+   },
+   "rocketLaunchRepro": {
+    "args": "-halo-emoji-sweep -halo-emoji-only firecracker_burst,rocket_launch,rocket_launch (warm-up firecracker_burst)",
+    "before": [
+     {
+      "play": 1,
+      "effect": "firecracker_burst",
+      "peakP95": 5.43,
+      "worstFrameMs": 5.48,
+      "hitches": 0
+     },
+     {
+      "play": 2,
+      "effect": "rocket_launch",
+      "peakP95": 44.12,
+      "worstFrameMs": 44.12,
+      "hitches": 1
+     },
+     {
+      "play": 3,
+      "effect": "rocket_launch",
+      "peakP95": 4.75,
+      "worstFrameMs": 4.77,
+      "hitches": 0
+     }
+    ],
+    "after": [
+     {
+      "play": 1,
+      "effect": "firecracker_burst",
+      "hitches": 0,
+      "peakP95": 5.32,
+      "worstFrameMs": 5.46
+     },
+     {
+      "play": 2,
+      "effect": "rocket_launch",
+      "hitches": 0,
+      "peakP95": 4.8,
+      "worstFrameMs": 4.82
+     },
+     {
+      "play": 3,
+      "effect": "rocket_launch",
+      "hitches": 0,
+      "peakP95": 4.83,
+      "worstFrameMs": 4.84
+     }
+    ]
+   },
+   "summary": {
+    "effects": 30,
+    "allAtL0": true,
+    "maxPeakP95": 5.42,
+    "maxWorstFrameMs": 5.53,
+    "hitches": 0,
+    "memoryMBRange": [
+     92.7,
+     170
+    ]
+   },
+   "effects": [
+    {
+     "effect": "firework_burst",
+     "frames": 208,
+     "peakP95": 3.05,
+     "worstFrameMs": 3.14,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 92.7
+    },
+    {
+     "effect": "celebration_burst",
+     "frames": 183,
+     "peakP95": 3.33,
+     "worstFrameMs": 3.34,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 143.2
+    },
+    {
+     "effect": "firecracker_burst",
+     "frames": 260,
+     "peakP95": 5.42,
+     "worstFrameMs": 5.53,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 132
+    },
+    {
+     "effect": "red_envelope_rain",
+     "frames": 171,
+     "peakP95": 2.75,
+     "worstFrameMs": 2.76,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 134
+    },
+    {
+     "effect": "victory_burst",
+     "frames": 177,
+     "peakP95": 3.54,
+     "worstFrameMs": 3.73,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 140
+    },
+    {
+     "effect": "heart_explosion",
+     "frames": 177,
+     "peakP95": 2.16,
+     "worstFrameMs": 2.27,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 119
+    },
+    {
+     "effect": "kiss_burst",
+     "frames": 177,
+     "peakP95": 2.89,
+     "worstFrameMs": 2.93,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 115.5
+    },
+    {
+     "effect": "warm_hug",
+     "frames": 180,
+     "peakP95": 2.84,
+     "worstFrameMs": 2.93,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 121.5
+    },
+    {
+     "effect": "heartbreak",
+     "frames": 183,
+     "peakP95": 4.44,
+     "worstFrameMs": 4.45,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 107.7
+    },
+    {
+     "effect": "love_support",
+     "frames": 181,
+     "peakP95": 2.65,
+     "worstFrameMs": 2.68,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 115.5
+    },
+    {
+     "effect": "laugh_explosion",
+     "frames": 159,
+     "peakP95": 5.39,
+     "worstFrameMs": 5.39,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 117.2
+    },
+    {
+     "effect": "crying_rain",
+     "frames": 181,
+     "peakP95": 2.58,
+     "worstFrameMs": 2.58,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 125.9
+    },
+    {
+     "effect": "rage_burst",
+     "frames": 147,
+     "peakP95": 2.49,
+     "worstFrameMs": 4.13,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 150
+    },
+    {
+     "effect": "mind_blown",
+     "frames": 176,
+     "peakP95": 0.99,
+     "worstFrameMs": 1,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 126.8
+    },
+    {
+     "effect": "gratitude_burst",
+     "frames": 180,
+     "peakP95": 2.65,
+     "worstFrameMs": 2.68,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 125
+    },
+    {
+     "effect": "bomb_explosion",
+     "frames": 210,
+     "peakP95": 1.4,
+     "worstFrameMs": 1.4,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 115.7
+    },
+    {
+     "effect": "emoji_fight",
+     "frames": 183,
+     "peakP95": 3.99,
+     "worstFrameMs": 4.26,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 100.5
+    },
+    {
+     "effect": "lightning_strike",
+     "frames": 140,
+     "peakP95": 0.55,
+     "worstFrameMs": 0.57,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 112.6
+    },
+    {
+     "effect": "inferno_burst",
+     "frames": 179,
+     "peakP95": 3.77,
+     "worstFrameMs": 3.79,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 122.4
+    },
+    {
+     "effect": "tidal_wave",
+     "frames": 181,
+     "peakP95": 2.7,
+     "worstFrameMs": 2.72,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 127.5
+    },
+    {
+     "effect": "fire_and_ice_fight",
+     "frames": 186,
+     "peakP95": 1.09,
+     "worstFrameMs": 1.11,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 170
+    },
+    {
+     "effect": "tornado_chaos",
+     "frames": 180,
+     "peakP95": 4.11,
+     "worstFrameMs": 4.16,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 132.8
+    },
+    {
+     "effect": "meteor_impact",
+     "frames": 177,
+     "peakP95": 1.05,
+     "worstFrameMs": 1.07,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 133
+    },
+    {
+     "effect": "energy_shield",
+     "frames": 180,
+     "peakP95": 0.38,
+     "worstFrameMs": 0.38,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 134.8
+    },
+    {
+     "effect": "frost_explosion",
+     "frames": 180,
+     "peakP95": 3.28,
+     "worstFrameMs": 3.31,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 135.5
+    },
+    {
+     "effect": "rocket_launch",
+     "frames": 202,
+     "peakP95": 4.87,
+     "worstFrameMs": 4.89,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 139.8
+    },
+    {
+     "effect": "royal_crown",
+     "frames": 177,
+     "peakP95": 3.42,
+     "worstFrameMs": 3.49,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 145.5
+    },
+    {
+     "effect": "money_rain",
+     "frames": 181,
+     "peakP95": 3.65,
+     "worstFrameMs": 3.69,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 157.2
+    },
+    {
+     "effect": "diamond_glory",
+     "frames": 181,
+     "peakP95": 3.26,
+     "worstFrameMs": 3.27,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 137.2
+    },
+    {
+     "effect": "rose_gift",
+     "frames": 171,
+     "peakP95": 2.18,
+     "worstFrameMs": 2.26,
+     "hitches": 0,
+     "rung": "l0",
+     "stepsDown": 0,
+     "thermal": 0,
+     "memoryMB": 139.2
+    }
+   ]
   }
  ]
 }
