@@ -14,7 +14,8 @@ import CoreGraphics
 /// - Floats (`Double`, `Float`, `CGFloat`): `round(v × 4096)`, half away from zero, as a JSON integer.
 /// - `Int` family: JSON integers. `UInt64` and `UInt`: decimal strings (JavaScript numbers can't hold them).
 /// - Enums: a case without payload is its name as a string; a case with payload is `{"<case>": payload}`.
-/// - Optionals: `null` when empty. Tuples: arrays. Dictionaries: objects keyed by the key's description. Sets: sorted.
+/// - Optionals: `null` when empty, except the fields named in `PlanHash.omittedWhenNil`, which are left out when empty.
+///   Tuples: arrays. Dictionaries: objects keyed by the key's description. Sets: sorted.
 package enum CanonicalPlan {
     package static let quantum = 4096.0
 
@@ -85,7 +86,10 @@ package enum CanonicalPlan {
                 return ("\(pair[0].value)", encode(pair[1].value, depth: depth + 1))
             })
         default:
-            return object(mirror.children.enumerated().map { ($1.label ?? "_\($0)", encode($1.value, depth: depth + 1)) })
+            // An optional added after the baseline and left empty is not written (`PlanHash.omittedWhenNil`).
+            return object(mirror.children.enumerated()
+                .filter { !PlanHash.isOmitted(label: $1.label, value: $1.value) }
+                .map { ($1.label ?? "_\($0)", encode($1.value, depth: depth + 1)) })
         }
     }
 }

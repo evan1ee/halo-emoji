@@ -34,6 +34,16 @@ package enum PlanHash {
         return fnv.hex
     }
 
+    /// Optional plan fields that are left out of the hash while empty (`nil`), so that adding one does not change the
+    /// hash of a plan that does not use it. A set value is still hashed. `CanonicalPlan` applies the same rule, so both
+    /// conformance files agree. Every entry was added by `15a5ab9`:
+    /// - `customTextProfile` (`EffectScript`): Schema 5 `visual.text`; a compile-time input whose result is already
+    ///   hashed as `textParticles`.
+    /// - `homing`, `bounce`, `figureEight`, `bezier`, `gust` (`EffectRecipe.Layer`, held by `interactions[].layer`):
+    ///   recipe-addressable motions; `nil` means the layer keeps the motion it had before they existed.
+    /// Walked as `nil`, they changed every golden plan and plan vector without any particle, time, colour or cue changing.
+    package static let omittedWhenNil: Set<String> = ["customTextProfile", "homing", "bounce", "figureEight", "bezier", "gust"]
+
     /// Extra leaf types a caller can teach the hasher (the RGBA colour type after D1 registers itself here).
     nonisolated(unsafe) package static var customLeaf: (Any) -> String? = { _ in nil }
 
@@ -69,6 +79,13 @@ package enum PlanHash {
     }
     #endif
 
+    /// True for an `omittedWhenNil` field holding `nil`.
+    package static func isOmitted(label: String?, value: Any) -> Bool {
+        guard let label, omittedWhenNil.contains(label) else { return false }
+        let mirror = Mirror(reflecting: value)
+        return mirror.displayStyle == .optional && mirror.children.isEmpty
+    }
+
     private static func walk(_ value: Any, label: String, into fnv: inout FNV, depth: Int) {
         fnv.feed(label)
         if let token = leaf(value) { fnv.feed(token); return }
@@ -90,7 +107,9 @@ package enum PlanHash {
             for child in mirror.children { walk(child.value, label: "", into: &fnv, depth: depth + 1) }
         default:
             if mirror.children.isEmpty { fnv.feed("v") }  // opaque leaf (a closure, an empty struct): no type names
-            for child in mirror.children { walk(child.value, label: child.label ?? "_", into: &fnv, depth: depth + 1) }
+            for child in mirror.children where !isOmitted(label: child.label, value: child.value) {
+                walk(child.value, label: child.label ?? "_", into: &fnv, depth: depth + 1)
+            }
         }
     }
 }
