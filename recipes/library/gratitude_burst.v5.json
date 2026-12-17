@@ -34,10 +34,11 @@
       "fx.magic.sparkles",
       "fx.impact.sparks",
       "audio.tracks",
-      "audio.sound.chime",
-      "audio.sound.shimmer",
       "haptic.swell",
-      "text.formation"
+      "text.formation",
+      "audio.sound.bell",
+      "audio.sound.harp",
+      "audio.sound.windChime"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -188,17 +189,34 @@
   "audio": {
     "tracks": [
       {
-        "role": "impact",
+        "role": "detail",
         "events": [
           {
-            "t": 0.55,
-            "sound": "chime",
-            "gain": 0.82
+            "t": 0.34,
+            "sound": "bell",
+            "gain": 0.72,
+            "pitch": [
+              1.08,
+              1.14
+            ]
           },
           {
-            "t": 1.15,
-            "sound": "shimmer",
-            "gain": 0.8
+            "t": 0.68,
+            "sound": "harp",
+            "gain": 0.78,
+            "pitch": [
+              0.98,
+              1.04
+            ]
+          },
+          {
+            "t": 1.24,
+            "sound": "windChime",
+            "gain": 0.7,
+            "pitch": [
+              1.04,
+              1.12
+            ]
           }
         ]
       }

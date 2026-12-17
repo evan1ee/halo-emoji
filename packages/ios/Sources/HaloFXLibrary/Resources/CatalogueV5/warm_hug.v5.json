@@ -38,10 +38,11 @@
       "fx.light.glow",
       "fx.magic.sparkles",
       "audio.tracks",
-      "audio.sound.chime",
-      "audio.sound.padSwell",
       "haptic.swell",
-      "text.formation"
+      "text.formation",
+      "audio.sound.squeeze",
+      "audio.sound.padSwell",
+      "audio.sound.lullaby"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -175,17 +176,34 @@
   "audio": {
     "tracks": [
       {
-        "role": "impact",
+        "role": "detail",
         "events": [
           {
-            "t": 0.95,
-            "sound": "padSwell",
-            "gain": 0.75
+            "t": 0.3,
+            "sound": "squeeze",
+            "gain": 0.76,
+            "pitch": [
+              0.96,
+              1.04
+            ]
           },
           {
-            "t": 1.15,
-            "sound": "chime",
-            "gain": 0.85
+            "t": 0.85,
+            "sound": "padSwell",
+            "gain": 0.78,
+            "pitch": [
+              0.98,
+              1.02
+            ]
+          },
+          {
+            "t": 1.12,
+            "sound": "lullaby",
+            "gain": 0.62,
+            "pitch": [
+              0.98,
+              1.04
+            ]
           }
         ]
       }

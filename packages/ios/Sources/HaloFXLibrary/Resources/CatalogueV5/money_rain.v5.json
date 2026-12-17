@@ -34,10 +34,11 @@
       "fx.celebration.confetti",
       "fx.impact.sparks",
       "audio.tracks",
-      "audio.sound.chime",
-      "audio.sound.shimmer",
       "haptic.pattern",
-      "text.formation"
+      "text.formation",
+      "audio.sound.clink",
+      "audio.sound.flutter",
+      "audio.sound.arcade"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -210,17 +211,52 @@
   "audio": {
     "tracks": [
       {
-        "role": "impact",
+        "role": "detail",
         "events": [
           {
-            "t": 0.35,
-            "sound": "chime",
-            "gain": 0.85
+            "t": 0.2,
+            "sound": "clink",
+            "gain": 0.82,
+            "pitch": [
+              1.06,
+              1.16
+            ]
           },
           {
-            "t": 0.95,
-            "sound": "shimmer",
-            "gain": 0.85
+            "t": 0.4,
+            "sound": "flutter",
+            "gain": 0.76,
+            "pitch": [
+              0.92,
+              1.02
+            ]
+          },
+          {
+            "t": 0.62,
+            "sound": "clink",
+            "gain": 0.86,
+            "pitch": [
+              1.18,
+              1.28
+            ]
+          },
+          {
+            "t": 0.88,
+            "sound": "flutter",
+            "gain": 0.72,
+            "pitch": [
+              1.02,
+              1.12
+            ]
+          },
+          {
+            "t": 1.15,
+            "sound": "arcade",
+            "gain": 0.74,
+            "pitch": [
+              1.04,
+              1.1
+            ]
           }
         ]
       }

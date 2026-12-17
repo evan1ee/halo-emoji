@@ -34,10 +34,11 @@
       "fx.magic.sparkles",
       "fx.light.glow",
       "audio.tracks",
-      "audio.sound.chime",
-      "audio.sound.clink",
       "haptic.pattern",
-      "text.formation"
+      "text.formation",
+      "audio.sound.gong",
+      "audio.sound.flutter",
+      "audio.sound.clink"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -227,30 +228,39 @@
         "role": "detail",
         "events": [
           {
-            "t": 0.15,
-            "sound": "chime",
-            "gain": 0.75,
+            "t": 0.12,
+            "sound": "gong",
+            "gain": 0.76,
             "pitch": [
-              1,
-              1.06
+              0.96,
+              1.04
             ]
           },
           {
-            "t": 0.75,
-            "sound": "clink",
-            "gain": 0.65,
+            "t": 0.42,
+            "sound": "flutter",
+            "gain": 0.72,
             "pitch": [
-              1.04,
+              0.95,
+              1.08
+            ]
+          },
+          {
+            "t": 0.78,
+            "sound": "clink",
+            "gain": 0.82,
+            "pitch": [
+              1.02,
               1.12
             ]
           },
           {
-            "t": 1.35,
+            "t": 1.28,
             "sound": "clink",
-            "gain": 0.6,
+            "gain": 0.78,
             "pitch": [
-              0.96,
-              1.04
+              1.14,
+              1.24
             ]
           }
         ]

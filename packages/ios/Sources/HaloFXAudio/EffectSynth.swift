@@ -86,6 +86,18 @@ package enum EffectSynth {
         return out
     }
 
+    /// Fixed output trims for the dense physical-model voices, so one voice at full intensity keeps the pre-clip headroom
+    /// the earlier voices had (boom ≈ 1.5, fire ≈ 0.6, roar ≈ 1.0 into the master soft clip) instead of driving it into
+    /// saturation: their layers are kept in balance, only the voice's level changes. Constants, not peak normalisation,
+    /// so the sound stays a pure function of the cue and seed.
+    private enum Trim {
+        static let boom: Float = 0.30
+        static let fire: Float = 0.095
+        static let roar: Float = 0.35
+    }
+
+    nonisolated private static func trimmed(_ voice: [Float], _ gain: Float) -> [Float] { voice.map { $0 * gain } }
+
     nonisolated private static func echo(_ samples: inout [Float], delays: [Double], gains: [Float], damping: Float = 0.25) {
         let dry = samples
         for (delay, gain) in zip(delays, gains) {
@@ -98,10 +110,110 @@ package enum EffectSynth {
         }
     }
 
+    /// Paul Kellet's 7-pole pink noise (1/f) filter — essential for natural explosions, fire, thunder, wind, and water.
+    private struct PinkNoise {
+        var b0: Float = 0, b1: Float = 0, b2: Float = 0, b3: Float = 0, b4: Float = 0, b5: Float = 0, b6: Float = 0
+        nonisolated mutating func next(_ white: Float) -> Float {
+            b0 = 0.99886 * b0 + white * 0.0555179
+            b1 = 0.99332 * b1 + white * 0.0750759
+            b2 = 0.96900 * b2 + white * 0.1538520
+            b3 = 0.86650 * b3 + white * 0.3104856
+            b4 = 0.55000 * b4 + white * 0.5329522
+            b5 = -0.7616 * b5 - white * 0.0168980
+            let pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.14
+            b6 = white * 0.115926
+            return pink
+        }
+    }
+
+    /// Leaky-integrator brown noise (1/f²) for heavy low-end explosion pressure, rocket thrust, and rolling sky thunder.
+    private struct BrownNoise {
+        var state: Float = 0
+        nonisolated mutating func next(_ white: Float) -> Float {
+            state = (state + white * 0.045) * 0.985
+            return state * 4.2
+        }
+    }
+
+    /// Aperiodic smooth random turbulence (replaces synthetic periodic sine LFOs on fire, thunder, and rocket roar).
+    private struct Turbulence {
+        var s1: Float = 0, s2: Float = 0
+        nonisolated mutating func next(_ white: Float, rate: Float) -> Float {
+            s1 += rate * (white - s1)
+            s2 += rate * (s1 - s2)
+            return s2
+        }
+    }
+
+    /// Friedlander blast wave pressure impulse: instant shock front -> steep drop into negative rarefaction trough.
+    /// Models the real physical pressure wave of firecrackers and aerial shells without any synthetic sine oscillator.
+    nonisolated private static func friedlander(time: Double, duration: Double) -> Float {
+        guard time >= 0 && time < duration * 3.5 else { return 0 }
+        let u = time / max(duration, 0.0002)
+        // Fast 80-microsecond rise into (1 - u) * exp(-2.2 * u)
+        let rise = min(1.0, time / 0.00008)
+        return Float(rise * (1.0 - u) * exp(-2.2 * u))
+    }
+
+    /// Lightweight Direct-Form-II Transposed RBJ biquad filter (low-pass, band-pass, high-pass) with safe bounds.
+    private struct Biquad {
+        var b0: Float = 1, b1: Float = 0, b2: Float = 0, a1: Float = 0, a2: Float = 0
+        var z1: Float = 0, z2: Float = 0
+
+        nonisolated mutating func setLowPass(cutoff: Double, q: Double = 0.707) {
+            let f = min(max(cutoff, 25.0), EffectSynth.sampleRate * 0.44)
+            let w0 = 2.0 * .pi * f / EffectSynth.sampleRate
+            let cosW = cos(w0), alpha = sin(w0) / (2.0 * max(q, 0.25))
+            let invA0 = 1.0 / (1.0 + alpha)
+            b0 = Float(((1.0 - cosW) * 0.5) * invA0)
+            b1 = Float((1.0 - cosW) * invA0)
+            b2 = b0
+            a1 = Float((-2.0 * cosW) * invA0)
+            a2 = Float((1.0 - alpha) * invA0)
+        }
+
+        nonisolated mutating func setBandPass(center: Double, q: Double = 1.5) {
+            let f = min(max(center, 30.0), EffectSynth.sampleRate * 0.44)
+            let w0 = 2.0 * .pi * f / EffectSynth.sampleRate
+            let cosW = cos(w0), alpha = sin(w0) / (2.0 * max(q, 0.25))
+            let invA0 = 1.0 / (1.0 + alpha)
+            b0 = Float(alpha * invA0)
+            b1 = 0
+            b2 = -b0
+            a1 = Float((-2.0 * cosW) * invA0)
+            a2 = Float((1.0 - alpha) * invA0)
+        }
+
+        nonisolated mutating func setHighPass(cutoff: Double, q: Double = 0.707) {
+            let f = min(max(cutoff, 25.0), EffectSynth.sampleRate * 0.44)
+            let w0 = 2.0 * .pi * f / EffectSynth.sampleRate
+            let cosW = cos(w0), alpha = sin(w0) / (2.0 * max(q, 0.25))
+            let invA0 = 1.0 / (1.0 + alpha)
+            b0 = Float(((1.0 + cosW) * 0.5) * invA0)
+            b1 = Float(-(1.0 + cosW) * invA0)
+            b2 = b0
+            a1 = Float((-2.0 * cosW) * invA0)
+            a2 = Float((1.0 - alpha) * invA0)
+        }
+
+        nonisolated mutating func process(_ x: Float) -> Float {
+            let y = b0 * x + z1
+            z1 = b1 * x - a1 * y + z2
+            z2 = b2 * x - a2 * y
+            return y
+        }
+    }
+
     nonisolated private static func voice(_ cue: EffectScript.Cue, noise: inout SplitMix) -> [Float] {
         let level = Float(cue.intensity)
         let pitch = max(0.25, min(4.0, cue.pitch))
         func white() -> Float { Float(Double(noise.next() >> 11) / Double(UInt64(1) << 53)) * 2 - 1 }
+        var pinkGen = PinkNoise()
+        func pink() -> Float { pinkGen.next(white()) }
+        var brownGen = BrownNoise()
+        func brown() -> Float { brownGen.next(white()) }
+        var turbGen = Turbulence()
+        func turb(_ rate: Float = 0.0025) -> Float { turbGen.next(white(), rate: rate) }
         func samples(_ seconds: Double, _ body: (Double, Int) -> Float) -> [Float] {
             (0..<Int(seconds * sampleRate)).map { body(Double($0) / sampleRate, $0) }
         }
@@ -115,73 +227,159 @@ package enum EffectSynth {
 
         switch cue.kind {
         case .boom:
-            var phase = 0.0
-            let lpScale = Float(min(1.8, max(0.5, pitch)))
-            return samples(1.8) { time, _ in
-                phase += 2 * .pi * ((38 + 34 * exp(-time * 5)) * pitch) / sampleRate
-                let thump = Float(sin(phase) * exp(-time * 5.5)) * 0.9
-                let rumble = lowPass(white(), Float(0.02 + 0.2 * exp(-time * 6)) * lpScale) * Float(exp(-time * 2.6)) * 3.2
-                let crack = time < 0.03 ? white() * Float(1 - time / 0.03) * 0.6 : 0
-                let attack = Float(min(1, time / 0.004))
-                return (thump + rumble + crack) * attack * level
+            // Realistic aerial firework shell break ("KRA-BOOOOM" echoing across night sky):
+            // Zero sine-wave kick! Pure Friedlander shockwave + hard-driven broadband blast +
+            // fast air-absorption low-pass sweep + aperiodic brown-noise rolling sky thunder + multi-distance reflections.
+            var airLP1 = Biquad(), airLP2 = Biquad()
+            var punchBP = Biquad()
+            punchBP.setBandPass(center: 135 * pitch, q: 0.75) // iPhone-speaker-friendly chest punch band
+            var rumbleLP = Biquad()
+            rumbleLP.setLowPass(cutoff: 185 * pitch, q: 0.7)
+            var out = samples(2.25) { time, index in
+                if index % 16 == 0 {
+                    // Air absorbs highs rapidly as the shockwave expands (9 kHz -> 130 Hz).
+                    let cut = (130 + 8_800 * exp(-time * 13.5)) * pitch
+                    airLP1.setLowPass(cutoff: cut, q: 0.72)
+                    airLP2.setLowPass(cutoff: cut * 1.15, q: 0.72)
+                }
+                let w = white(), p = pink(), b = brown()
+                // 1. Physical Friedlander shockwave front (0-12 ms)
+                let shock = friedlander(time: time, duration: 0.0045 / pitch) * 1.15
+                // 2. Hard-driven broadband explosion core (2-stage air-absorption LP)
+                let blastRaw = tanhf((w * 0.9 + p * 1.5) * 1.9)
+                let blast = airLP2.process(airLP1.process(blastRaw)) * Float(exp(-time * 4.4)) * 1.75
+                // 3. Heavy pressurized air-displacement punch (noise-excited, NO sine sweep)
+                let punch = tanhf(punchBP.process(b * 2.2 + p * 1.4) * 1.6) * Float(min(1, time / 0.005) * exp(-time * 6.8)) * 1.55
+                // 4. Aperiodic rolling night-sky thunder tail (stochastic turbulence, NO sine LFO)
+                let gust = max(0.25, min(1.8, 0.95 + turb(0.0014) * 4.2))
+                let rumble = rumbleLP.process(b * 1.5 + p * 0.9) * Float(min(1, time / 0.035) * exp(-time * 1.65)) * gust * 1.95
+                return (shock + blast + punch + rumble) * level
             }
+            // Irregular open-sky / distant building reflections for authentic rolling "ba-da-boom" tail.
+            echo(&out, delays: [0.115, 0.218, 0.347, 0.512, 0.71], gains: [0.28, 0.21, 0.16, 0.11, 0.07], damping: 0.16)
+            return trimmed(out, Trim.boom)
         case .bang:
-            var phase = 0.0
-            let lpScale = Float(min(1.8, max(0.5, pitch)))
-            return samples(1.2) { time, _ in
-                phase += 2 * .pi * ((60 + 40 * exp(-time * 8)) * pitch) / sampleRate
-                let thump = Float(sin(phase) * exp(-time * 7)) * 0.8
-                let snap = highPass(white()) * Float(exp(-time * 38)) * 1.4
-                let tail = lowPass(white(), 0.08 * lpScale) * Float(exp(-time * 4)) * 1.6
-                return (thump + snap + tail) * level
+            // Realistic Chinese firecracker (`鞭炮`):
+            // Pure dry aperiodic Friedlander shockwave CRACK! Zero sine oscillator, zero resonant ringing.
+            var crackLP = Biquad()
+            crackLP.setLowPass(cutoff: (6_800 + Double(noise.next() % 2_400)) * pitch, q: 0.65)
+            var punchBP = Biquad()
+            punchBP.setBandPass(center: (420 + Double(noise.next() % 260)) * pitch, q: 0.7)
+            var out = samples(0.36) { time, _ in
+                let w = white(), p = pink()
+                // Instantaneous Friedlander blast pulse (0.9 ms positive phase -> sharp dry crack)
+                let blast = friedlander(time: time, duration: 0.00095 / pitch) * 1.35
+                // Hard-clipped ultra-dry broadband snap (0-9 ms)
+                let snap = tanhf(crackLP.process(w * 1.4 + p * 0.6) * 2.4) * Float(exp(-time * 135)) * 1.45
+                // Tight dry air-pressure slap (400-700 Hz, decays in ~25 ms, NO bass boom)
+                let slap = punchBP.process(p * 1.8) * Float(exp(-time * 62)) * 1.25
+                return (blast + snap + slap) * level
             }
+            // Realistic street/courtyard multi-surface early reflections (dry slapback).
+            echo(&out, delays: [0.009, 0.021, 0.039, 0.064], gains: [0.34, 0.24, 0.14, 0.08], damping: 0.32)
+            return out
         case .pop:
-            var phase = 0.0
-            let tone = (1_400 + Double(noise.next() % 900)) * pitch
-            let bodyCut = Float(min(0.6, max(0.08, 0.25 * pitch)))
-            return samples(0.22) { time, _ in
-                phase += 2 * .pi * tone / sampleRate
-                let snap = highPass(white()) * Float(exp(-time * 70)) * 1.3
-                let body = lowPass(white(), bodyCut) * Float(exp(-time * 22)) * 0.9
-                let ring = Float(sin(phase) * exp(-time * 90)) * 0.32
-                return (snap + body + ring) * level
+            // Crisp dry secondary firecracker snap (smaller cracker / slightly tighter crack, zero sine tone).
+            var snapLP = Biquad()
+            snapLP.setLowPass(cutoff: (7_600 + Double(noise.next() % 2_800)) * pitch, q: 0.65)
+            var bodyBP = Biquad()
+            bodyBP.setBandPass(center: (580 + Double(noise.next() % 340)) * pitch, q: 0.75)
+            var out = samples(0.26) { time, _ in
+                let w = white(), p = pink()
+                let blast = friedlander(time: time, duration: 0.00072 / pitch) * 1.25
+                let snap = tanhf(snapLP.process(w * 1.5 + p * 0.5) * 2.2) * Float(exp(-time * 165)) * 1.35
+                let body = bodyBP.process(p * 1.6) * Float(exp(-time * 78)) * 1.1
+                return (blast + snap + body) * level
             }
+            echo(&out, delays: [0.008, 0.019, 0.035], gains: [0.30, 0.19, 0.10], damping: 0.36)
+            return out
         case .crackle:
-            var output = [Float](repeating: 0, count: Int(0.9 * sampleRate))
-            let decayDiv = max(8.0, 18.0 / pitch)
-            for _ in 0..<70 {
-                let at = Int(Double(noise.next() % UInt64(output.count - 200)))
-                let loudness = Float(0.15 + 0.5 * Double(noise.next() % 1000) / 1000) * level
-                let length = 40 + Int(noise.next() % 90)
-                for offset in 0..<length {
-                    output[at + offset] += highPass(white()) * loudness * Float(exp(-Double(offset) / decayDiv))
+            // Realistic firework chrysanthemum / dragon-egg crackle:
+            // Dense irregular clusters of ultra-dry Friedlander micro-cracks (like tiny firecrackers in the sky).
+            let total = Int(1.05 * sampleRate)
+            var output = [Float](repeating: 0, count: total)
+            let clusters = 12
+            for c in 0..<clusters {
+                let clusterCenter = Int((0.03 + (Double(c) / Double(clusters)) * 0.80 + Double(noise.next() % 65) / 1_000.0) * sampleRate)
+                let popsInCluster = 8 + Int(noise.next() % 9)
+                for _ in 0..<popsInCluster {
+                    let jitter = Int(noise.next() % UInt64(Int(0.085 * sampleRate))) - Int(0.035 * sampleRate)
+                    let at = max(0, min(total - 200, clusterCenter + jitter))
+                    let loudness = Float(0.24 + 0.72 * Double(noise.next() % 1_000) / 1_000.0) * level
+                    let snapCut = (3_800 + Double(noise.next() % 5_200)) * pitch
+                    let microDur = (0.00035 + Double(noise.next() % 45) / 100_000.0) / pitch
+                    let length = 60 + Int(noise.next() % 95)
+                    var popLP = Biquad()
+                    popLP.setLowPass(cutoff: snapCut, q: 0.7)
+                    let polarity: Float = (noise.next() & 1) == 0 ? 1 : -1
+                    for offset in 0..<length where at + offset < total {
+                        let age = Double(offset) / sampleRate
+                        let microBlast = friedlander(time: age, duration: microDur) * polarity * 0.95
+                        let drySnap = tanhf(popLP.process(white()) * 2.1) * Float(exp(-age * 420.0)) * 0.95
+                        output[at + offset] += (microBlast + drySnap) * loudness
+                    }
                 }
             }
+            // Subtle high-air slapback so the crackling stars feel suspended in open sky.
+            echo(&output, delays: [0.028, 0.067], gains: [0.18, 0.10], damping: 0.28)
             return output
         case .launch:
-            let cut = Float(min(0.75, max(0.12, 0.35 * pitch)))
-            return samples(0.8) { time, _ in
-                let swell = Float(min(1, time / 0.08) * exp(-time * 2.8))
-                let hiss = highPass(lowPass(white(), cut)) * swell * 0.45
-                let thump = time < 0.06 ? lowPass(white(), 0.05) * Float(1 - time / 0.06) * 2 : 0
-                return (hiss + thump) * level
+            // Realistic firework mortar-tube "THUMP" + turbulent rising black-powder whoosh (zero sine sweep!).
+            var tubeBP1 = Biquad(), tubeBP2 = Biquad(), propBP = Biquad()
+            tubeBP1.setBandPass(center: 125 * pitch, q: 1.8) // hollow cardboard mortar fundamental
+            tubeBP2.setBandPass(center: 285 * pitch, q: 1.5) // mortar tube overtone
+            var out = samples(0.90) { time, index in
+                if index % 16 == 0 {
+                    // Rising propellant air rush as the shell shoots skyward.
+                    let center = (480 + 1_900 * pow(min(1, time / 0.78), 0.85)) * pitch
+                    propBP.setBandPass(center: center, q: 1.15)
+                }
+                let w = white(), p = pink(), b = brown()
+                // 1. Noise-excited hollow mortar-tube "THUMP!" (0-90 ms)
+                let mortarExcite = (b * 1.8 + p * 1.2) * Float(min(1, time / 0.004) * exp(-time * 24))
+                let thump = tanhf((tubeBP1.process(mortarExcite) * 2.6 + tubeBP2.process(mortarExcite) * 1.4) * 1.4) * 1.25
+                let tubePop = friedlander(time: time, duration: 0.0022 / pitch) * 0.75
+                // 2. Stochastically fluttered black-powder propellant tail (NO sine LFO!)
+                let flutter = max(0.35, min(1.65, 0.95 + turb(0.006) * 3.8))
+                let swell = Float(min(1, time / 0.065) * exp(-max(0, time - 0.065) * 2.8))
+                let propellant = propBP.process(p * 1.5 + w * 0.45) * swell * flutter * 1.6
+                return (thump + tubePop + propellant) * level
             }
+            echo(&out, delays: [0.045, 0.11], gains: [0.18, 0.09], damping: 0.25)
+            return out
         case .whistle:
+            // Realistic screaming pyrotechnic rocket whistle:
+            // 65% narrowband turbulent air shriek + 35% unstable breathy whistle tone with stochastic pitch wander.
             var phase = 0.0
-            let lowNote = (1_200 + Double(noise.next() % 500)) * pitch
-            return samples(0.75) { time, _ in
-                let frequency = lowNote + 1_500 * pitch * time / 0.75 + 40 * sin(2 * .pi * 18 * time)
+            var shriekBP = Biquad()
+            let lowNote = (1_350 + Double(noise.next() % 450)) * pitch
+            var pitchWalk = 0.0
+            return samples(0.78) { time, index in
+                let prog = min(1, time / 0.78)
+                // Aperiodic random-walk pitch instability (authentic ragged pyrotechnic whistle).
+                pitchWalk = pitchWalk * 0.996 + Double(white()) * 0.0045
+                let frequency = (lowNote + 1_750 * pitch * pow(prog, 0.8)) * (1.0 + pitchWalk * 1.8)
                 phase += 2 * .pi * frequency / sampleRate
-                let envelope = Float(min(1, time / 0.05) * min(1, (0.75 - time) / 0.1))
-                return (Float(sin(phase)) * 0.2 + highPass(white()) * 0.05) * envelope * level
+                if index % 16 == 0 {
+                    shriekBP.setBandPass(center: frequency, q: 7.5)
+                }
+                let envelope = Float(min(1, time / 0.045) * min(1, max(0, (0.78 - time) / 0.12)))
+                let airShriek = shriekBP.process(white() * 1.1 + pink() * 0.7) * 2.4
+                let breathyTone = tanhf(Float(sin(phase) + 0.18 * sin(phase * 2.0)) * 1.15) * 0.14
+                return (airShriek + breathyTone) * envelope * level
             }
         case .cannon:
+            // Realistic party popper / confetti cannon: hollow compressed-air pop + fluttering papery confetti shower.
             var phase = 0.0
-            return samples(0.9) { time, _ in
-                phase += 2 * .pi * ((180 * exp(-time * 20) + 70) * pitch) / sampleRate
-                let pop = Float(sin(phase) * exp(-time * 25)) * 0.8 + highPass(white()) * Float(exp(-time * 45)) * 0.9
-                let rustle = highPass(white()) * Float(min(1, time / 0.05) * exp(-time * 4.5)) * 0.22
-                return (pop + rustle) * level
+            var paperBP = Biquad()
+            paperBP.setBandPass(center: 2_600 * pitch, q: 1.3)
+            return samples(0.92) { time, _ in
+                phase += 2 * .pi * ((78 + 195 * exp(-time * 32)) * pitch) / sampleRate
+                let pop = tanhf(Float(sin(phase)) * 1.3) * Float(exp(-time * 28)) * 0.85
+                let airSnap = highPass(white()) * Float(exp(-time * 65)) * 1.15
+                let flutter = Float(0.65 + 0.35 * sin(2 * .pi * 24 * time) * cos(2 * .pi * 15 * time))
+                let rustle = paperBP.process(white()) * Float(min(1, time / 0.04) * exp(-time * 4.2)) * flutter * 0.65
+                return (pop + airSnap + rustle) * level
             }
         case .chime:
             let notes = [1_046.5, 1_318.5, 1_568.0, 2_093.0].map { $0 * pitch }
@@ -207,12 +405,16 @@ package enum EffectSynth {
             }
             return output
         case .swoosh:
-            // Air rushing past: band-limited noise whose brightness rises then falls.
-            let brightScale = min(1.8, max(0.45, pitch))
-            return samples(0.7) { time, _ in
-                let swell = Float(min(1, time / 0.12) * exp(-max(0, time - 0.12) * 5))
-                let bright = Float((0.05 + 0.35 * sin(min(time / 0.7, 1) * .pi)) * brightScale)
-                return highPass(lowPass(white(), bright)) * swell * 0.55 * level
+            // Rich air rushing past: pink noise through a sweeping resonant bandpass.
+            var airBP = Biquad()
+            return samples(0.72) { time, index in
+                let prog = min(1, time / 0.72)
+                if index % 16 == 0 {
+                    let center = (260 + 1_450 * sin(prog * .pi)) * pitch
+                    airBP.setBandPass(center: center, q: 1.65)
+                }
+                let swell = Float(min(1, time / 0.11) * exp(-max(0, time - 0.11) * 4.6))
+                return airBP.process(pink() * 1.7 + white() * 0.25) * swell * 1.45 * level
             }
         case .breeze:
             // A soft wind: low-passed noise breathing in and out.
@@ -240,33 +442,62 @@ package enum EffectSynth {
                 return Float(sin(phase) * envelope) * 1.1 * level + lowPass(white(), 0.02) * Float(envelope) * 0.6 * level
             }
         case .thunder:
-            // A sharp crack, then a deep rumble that rolls unevenly away.
-            let roll = 2.5 + Double(noise.next() % 100) / 50
-            let cut = Float(min(0.05, max(0.008, 0.018 * pitch)))
-            return samples(2.4) { time, _ in
-                let crack = highPass(white()) * Float(exp(-time * 22)) * 0.7
-                let rolling = 0.65 + 0.35 * sin(2 * .pi * roll * time) * sin(2 * .pi * 1.1 * time)
-                let rumble = lowPass(white(), cut) * Float(min(1, time / 0.06) * exp(-time * 1.3) * rolling) * 4.2
+            // Forked lightning discharge (staggered jagged whip-cracks) -> deep rolling sky thunder with air absorption.
+            let roll1 = 2.1 + Double(noise.next() % 100) / 60.0
+            let roll2 = 3.7 + Double(noise.next() % 100) / 55.0
+            let branches: [(t: Double, amp: Float)] = [
+                (0.0, 1.0),
+                (0.032 + Double(noise.next() % 22) / 1_000.0, 0.78),
+                (0.095 + Double(noise.next() % 35) / 1_000.0, 0.55),
+            ]
+            var crackLP = Biquad()
+            var rumbleLP = Biquad()
+            rumbleLP.setLowPass(cutoff: 165 * pitch, q: 0.75)
+            return samples(2.5) { time, index in
+                if index % 16 == 0 {
+                    crackLP.setLowPass(cutoff: (380 + 4_600 * exp(-time * 7.5)) * pitch, q: 0.85)
+                }
+                var branchEnv: Float = 0
+                for b in branches where time >= b.t {
+                    branchEnv += Float(exp(-(time - b.t) * 46)) * b.amp
+                }
+                let crack = crackLP.process(white() * 0.8 + pink() * 0.8) * branchEnv * 1.55
+                let rolling = 0.62 + 0.24 * sin(2 * .pi * roll1 * time) + 0.18 * sin(2 * .pi * roll2 * time)
+                let rumble = rumbleLP.process(pink()) * Float(min(1, time / 0.05) * exp(-time * 1.25) * rolling) * 3.4
                 return (crack + rumble) * level
             }
         case .zap:
-            // An electric crack with a short mains buzz.
-            return samples(0.3) { time, _ in
-                let crack = highPass(white()) * Float(exp(-time * 26)) * 1.1
-                let buzz = Float(sin(2 * .pi * 110 * pitch * time) > 0 ? 1 : -1) * Float(exp(-time * 14)) * 0.14
-                return (crack + buzz) * level
+            // High-voltage electric arc: jagged corona crackle + resonant plasma hum.
+            var arcBP = Biquad()
+            arcBP.setBandPass(center: 3_200 * pitch, q: 1.9)
+            return samples(0.34) { time, _ in
+                let corona = (highPass(white()) * 0.85 + arcBP.process(white()) * 1.6) * Float(exp(-time * 24))
+                let f = 120.0 * pitch
+                let plasma = tanhf(Float(sin(2 * .pi * f * time) + 0.6 * sin(2 * .pi * f * 2 * time) + 0.35 * sin(2 * .pi * f * 3 * time)) * 1.4)
+                    * Float(exp(-time * 13)) * 0.22
+                return (corona + plasma) * level
             }
         case .fizz:
-            // Dozens of tiny bubbles popping: short sine blips that rise in pitch.
-            var output = [Float](repeating: 0, count: Int(2.4 * sampleRate))
-            for _ in 0..<60 {
-                let at = Int(noise.next() % UInt64(output.count - Int(0.05 * sampleRate)))
-                let note = (700 + Double(noise.next() % 1_500)) * pitch
-                let fade = 1 - Double(at) / Double(output.count)
-                for offset in 0..<Int(0.04 * sampleRate) {
+            // Realistic burning black-powder fuse sizzle: aperiodic stochastic sputter + dry white-hot micro-spits (zero sine LFO).
+            let total = Int(1.45 * sampleRate)
+            var sizzleHP = Biquad()
+            sizzleHP.setHighPass(cutoff: 2_800 * pitch, q: 0.7)
+            var output = samples(1.45) { time, _ in
+                let env = Float(min(1, time / 0.025) * (time < 0.62 ? 1.0 : exp(-(time - 0.62) * 2.8)))
+                let sputter = max(0.22, min(1.9, 0.9 + turb(0.009) * 5.2))
+                let hiss = sizzleHP.process(white() * 0.9 + pink() * 0.35) * env * sputter * 0.52
+                return hiss * level
+            }
+            for _ in 0..<110 {
+                let at = Int(noise.next() % UInt64(max(1, total - 120)))
+                let prog = Double(at) / Double(total)
+                let fade = Float(prog < 0.45 ? 1.0 : exp(-(prog - 0.45) * 2.8))
+                let gain = Float(0.22 + 0.55 * Double(noise.next() % 1_000) / 1_000.0) * fade * level
+                let microDur = (0.00025 + Double(noise.next() % 25) / 100_000.0) / pitch
+                let polarity: Float = (noise.next() & 1) == 0 ? 1 : -1
+                for offset in 0..<65 where at + offset < total {
                     let age = Double(offset) / sampleRate
-                    let blip = sin(2 * .pi * note * (1 + age * 6) * age) * exp(-age * 90) * min(1, age / 0.001)
-                    output[at + offset] += Float(blip * fade) * 0.16 * level
+                    output[at + offset] += (friedlander(time: age, duration: microDur) * polarity * 0.55 + highPass(white()) * Float(exp(-age * 480)) * 0.65) * gain
                 }
             }
             return output
@@ -306,18 +537,22 @@ package enum EffectSynth {
                 return Float(sum * 0.11) * level
             }
         case .rain:
-            // Steady rain: soft hiss with a few nearby drips, fading in and out.
-            let cut = Float(min(0.65, max(0.15, 0.35 * pitch)))
+            // Steady natural rainfall (pink-noise bed) + realistic upward-chirping water-drop plinks.
+            var rainBP = Biquad()
+            rainBP.setBandPass(center: 1_250 * pitch, q: 0.65)
             var output = samples(3.2) { time, _ in
-                let swell = Float(min(1, time / 0.6) * min(1, (3.2 - time) / 0.8))
-                return lowPass(highPass(white()), cut) * swell * 0.32 * level
+                let swell = Float(min(1, time / 0.55) * min(1, (3.2 - time) / 0.75))
+                return rainBP.process(pink() * 1.4 + white() * 0.2) * swell * 0.58 * level
             }
-            for _ in 0..<26 {
-                let at = Int(noise.next() % UInt64(output.count - 2_000))
-                let note = (1_800 + Double(noise.next() % 1_600)) * pitch
-                for offset in 0..<1_800 {
+            for _ in 0..<32 {
+                let at = Int(noise.next() % UInt64(output.count - 1_600))
+                let base = (1_400 + Double(noise.next() % 1_500)) * pitch
+                var phase = 0.0
+                for offset in 0..<1_400 {
                     let age = Double(offset) / sampleRate
-                    output[at + offset] += Float(sin(2 * .pi * note * age) * exp(-age * 70)) * 0.08 * level
+                    let freq = base * (1.0 + 1.15 * min(1, age / 0.014))
+                    phase += 2 * .pi * freq / sampleRate
+                    output[at + offset] += Float(sin(phase) * exp(-age * 95) * min(1, age / 0.0015)) * 0.11 * level
                 }
             }
             return output
@@ -418,41 +653,82 @@ package enum EffectSynth {
                 return Float(sum * 0.085) * level
             }
         case .splash:
-            // Cresting water wave and sparkling foam wash.
-            let washScale = min(1.8, max(0.5, pitch))
-            return samples(1.5) { time, _ in
-                let swell = Float(min(1, time / 0.18) * exp(-max(0, time - 0.18) * 2.4))
-                let wash = lowPass(white(), Float((0.06 + 0.22 * exp(-time * 2.5)) * washScale)) * swell * 1.4
-                let spray = highPass(white()) * Float(min(1, time / 0.08) * exp(-time * 3.8)) * 0.38
+            // Cresting ocean wave / water splash: surging pink-noise surf body + aerated spray + bubbling droplets.
+            var surfBP = Biquad()
+            var output = samples(1.55) { time, index in
+                let prog = min(1, time / 1.55)
+                if index % 16 == 0 {
+                    let center = (240 + 760 * sin(prog * .pi) * exp(-time * 0.7)) * pitch
+                    surfBP.setBandPass(center: center, q: 1.1)
+                }
+                let swell = Float(min(1, time / 0.16) * exp(-max(0, time - 0.16) * 2.2))
+                let wash = surfBP.process(pink() * 1.8) * swell * 1.6
+                let spray = highPass(white()) * Float(min(1, time / 0.07) * exp(-time * 3.4)) * 0.36
                 return (wash + spray) * level
             }
-        case .fire:
-            // Warm hearth roar + organic ember crackles.
-            let roarCut = Float(min(0.12, max(0.02, 0.045 * pitch)))
-            var output = samples(1.6) { time, _ in
-                let env = Float(min(1, time / 0.2) * min(1, max(0, (1.6 - time) / 0.45)))
-                let roar = lowPass(white(), roarCut) * env * 1.8
-                return roar * level
-            }
-            for _ in 0..<28 {
-                let at = Int(noise.next() % UInt64(max(1, output.count - 300)))
-                let gain = Float(0.2 + 0.45 * Double(noise.next() % 1000) / 1000) * level
-                for offset in 0..<110 where at + offset < output.count {
-                    output[at + offset] += highPass(white()) * gain * Float(exp(-Double(offset) / 16))
+            for _ in 0..<24 {
+                let at = Int((0.06 + Double(noise.next() % 950) / 1_000.0) * sampleRate)
+                let base = (480 + Double(noise.next() % 900)) * pitch
+                var phase = 0.0
+                for offset in 0..<1_100 where at + offset < output.count {
+                    let age = Double(offset) / sampleRate
+                    let freq = base * (1.0 + 1.45 * min(1, age / 0.015))
+                    phase += 2 * .pi * freq / sampleRate
+                    output[at + offset] += Float(sin(phase) * exp(-age * 110) * min(1, age / 0.0015)) * 0.12 * level
                 }
             }
             return output
-        case .ice:
-            // Crystalline frost freeze: glassy high-frequency pings + brittle shimmer.
-            var output = [Float](repeating: 0, count: Int(1.25 * sampleRate))
-            for idx in 0..<12 {
-                let at = Int((Double(idx) * 0.045 + Double(noise.next() % 40) / 1000.0) * sampleRate)
-                let freq = (2_400 + Double(noise.next() % 2_600)) * pitch
-                let grainLen = Int(0.28 * sampleRate)
-                for offset in 0..<grainLen where at + offset < output.count {
+        case .fire:
+            // Realistic turbulent rocket/flame exhaust roar:
+            // Deep aperiodic brown/pink combustion rumble + signature supersonic jet shock-cell crackle!
+            var roarLP = Biquad(), jetBP = Biquad()
+            jetBP.setBandPass(center: 920 * pitch, q: 0.85)
+            let total = Int(1.85 * sampleRate)
+            var output = samples(1.85) { time, index in
+                if index % 32 == 0 {
+                    let cut = (180 + 140 * Double(max(0, min(1, 0.5 + turb(0.0018) * 2.8)))) * pitch
+                    roarLP.setLowPass(cutoff: cut, q: 0.8)
+                }
+                let env = Float(min(1, time / 0.16) * min(1, max(0, (1.85 - time) / 0.45)))
+                let surge = max(0.45, min(1.7, 0.95 + turb(0.0022) * 3.6))
+                let w = white(), p = pink(), b = brown()
+                // Deep low-end combustion thrust
+                let rumble = roarLP.process(b * 1.7 + p * 1.1) * surge * 2.2
+                // Signature asymmetric rocket/flame shock-cell rasp (hard-clipped high-energy gusts)
+                let rawJet = jetBP.process(p * 1.4 + w * 0.55)
+                let rasp = (rawJet > 0.18 ? tanhf(rawJet * 3.2) * 1.1 : rawJet * 0.75) * surge * 1.15
+                return (rumble + rasp) * env * level
+            }
+            // Dense stochastic jet-crackle / woody ember snaps embedded in the roar
+            for _ in 0..<55 {
+                let at = Int(noise.next() % UInt64(max(1, total - 140)))
+                let prog = Double(at) / Double(total)
+                let env = Float(min(1, prog / 0.12) * min(1, (1 - prog) / 0.25))
+                let gain = Float(0.22 + 0.52 * Double(noise.next() % 1_000) / 1_000.0) * env * level
+                let microDur = (0.0004 + Double(noise.next() % 40) / 100_000.0) / pitch
+                let polarity: Float = (noise.next() & 1) == 0 ? 1 : -1
+                for offset in 0..<75 where at + offset < total {
                     let age = Double(offset) / sampleRate
-                    let ping = (sin(2 * .pi * freq * age) + 0.4 * sin(2 * .pi * freq * 2.71 * age)) * exp(-age * 16) * min(1, age / 0.0015)
-                    output[at + offset] += Float(ping) * 0.09 * level
+                    output[at + offset] += friedlander(time: age, duration: microDur) * polarity * gain * 0.85
+                }
+            }
+            return trimmed(output, Trim.fire)
+        case .ice:
+            // Crystalline frost freeze: brittle stress-fracture snaps + cold glassy shimmering overtones.
+            let total = Int(1.3 * sampleRate)
+            var output = [Float](repeating: 0, count: total)
+            for idx in 0..<14 {
+                let at = Int((Double(idx) * 0.042 + Double(noise.next() % 35) / 1_000.0) * sampleRate)
+                let freq = (2_500 + Double(noise.next() % 2_800)) * pitch
+                let grainLen = Int(0.28 * sampleRate)
+                var crackBP = Biquad()
+                crackBP.setBandPass(center: (4_200 + Double(noise.next() % 2_200)) * pitch, q: 2.6)
+                for offset in 0..<grainLen where at + offset < total {
+                    let age = Double(offset) / sampleRate
+                    let crack = offset < 220 ? crackBP.process(white()) * Float(exp(-age * 280)) * 1.4 : 0
+                    let ping = (sin(2 * .pi * freq * age) + 0.42 * sin(2 * .pi * freq * 2.71 * age) + 0.2 * sin(2 * .pi * freq * 4.18 * age))
+                        * exp(-age * 15) * min(1, age / 0.0012)
+                    output[at + offset] += (crack * 0.45 + Float(ping) * 0.095) * level
                 }
             }
             return output
@@ -664,17 +940,38 @@ package enum EffectSynth {
                 return Float(sum * 0.24) * level
             }
         case .roar:
-            // Deep mythic dragon/phoenix breath roar with sub-harmonic growl.
-            var phase = 0.0
-            return samples(1.55) { time, _ in
-                let prog = min(1, time / 1.55)
-                let env = pow(sin(prog * .pi), 0.7)
-                let freq = (78 + 46 * sin(prog * .pi) + 12 * sin(2 * .pi * 22 * time)) * pitch
-                phase += 2 * .pi * freq / sampleRate
-                let growl = (sin(phase) + 0.55 * sin(phase * 1.5) + 0.35 * sin(phase * 2.02)) * 0.28
-                let breath = lowPass(white(), Float(0.08 + 0.16 * env)) * Float(env) * 1.6
-                return (Float(growl * env) + breath) * level
+            // Massive turbulent rocket-engine / mythic roar:
+            // Heavy brown-noise thrust + sweeping jet-exhaust bandpass + supersonic crackle-rasp (zero synth sine).
+            var thrustLP = Biquad(), exhaustBP = Biquad()
+            thrustLP.setLowPass(cutoff: 240 * pitch, q: 0.75)
+            let total = Int(1.75 * sampleRate)
+            var out = samples(1.75) { time, index in
+                let prog = min(1, time / 1.75)
+                if index % 24 == 0 {
+                    // Exhaust spectrum rises as thrust peaks and Doppler shifts upward
+                    let center = (360 + 980 * sin(prog * .pi)) * pitch
+                    exhaustBP.setBandPass(center: center, q: 0.95)
+                }
+                let env = Float(pow(sin(prog * .pi), 0.65))
+                let surge = max(0.5, min(1.75, 1.0 + turb(0.002) * 3.8))
+                let w = white(), p = pink(), b = brown()
+                let thrust = tanhf(thrustLP.process(b * 2.2 + p * 1.1) * 1.4) * surge * 1.7
+                let jet = exhaustBP.process(p * 1.5 + w * 0.65)
+                let crackleRasp = (jet > 0.14 ? tanhf(jet * 3.4) * 1.25 : jet * 0.8) * surge * 1.25
+                return (thrust + crackleRasp) * env * level
             }
+            // Supersonic rocket shock-cell micro-crackle bursts across peak thrust
+            for _ in 0..<64 {
+                let at = Int((0.12 + Double(noise.next() % 1_300) / 1_000.0) * sampleRate)
+                let gain = Float(0.18 + 0.45 * Double(noise.next() % 1_000) / 1_000.0) * level
+                let microDur = (0.0005 + Double(noise.next() % 45) / 100_000.0) / pitch
+                let polarity: Float = (noise.next() & 1) == 0 ? 1 : -1
+                for offset in 0..<80 where at + offset < total {
+                    let age = Double(offset) / sampleRate
+                    out[at + offset] += friedlander(time: age, duration: microDur) * polarity * gain * 0.75
+                }
+            }
+            return trimmed(out, Trim.roar)
         case .flutter:
             // Delicate rapid papery wing/page/petal flutters.
             var output = [Float](repeating: 0, count: Int(0.95 * sampleRate))

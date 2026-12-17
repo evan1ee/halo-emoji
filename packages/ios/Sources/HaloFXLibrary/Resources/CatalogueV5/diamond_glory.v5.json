@@ -36,11 +36,12 @@
       "fx.impact.sparks",
       "fx.impact.flash",
       "audio.tracks",
-      "audio.sound.chime",
-      "audio.sound.shimmer",
       "haptic.impact",
       "haptic.style.light",
-      "text.formation"
+      "text.formation",
+      "audio.sound.crystalChoir",
+      "audio.sound.sparklePing",
+      "audio.sound.shimmer"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -176,17 +177,43 @@
   "audio": {
     "tracks": [
       {
-        "role": "impact",
+        "role": "detail",
         "events": [
           {
-            "t": 0.45,
-            "sound": "chime",
-            "gain": 0.85
+            "t": 0.25,
+            "sound": "crystalChoir",
+            "gain": 0.8,
+            "pitch": [
+              1.14,
+              1.22
+            ]
+          },
+          {
+            "t": 0.68,
+            "sound": "sparklePing",
+            "gain": 0.84,
+            "pitch": [
+              1.22,
+              1.32
+            ]
           },
           {
             "t": 0.8,
             "sound": "shimmer",
-            "gain": 0.9
+            "gain": 0.78,
+            "pitch": [
+              1.12,
+              1.22
+            ]
+          },
+          {
+            "t": 1.12,
+            "sound": "sparklePing",
+            "gain": 0.76,
+            "pitch": [
+              1.36,
+              1.46
+            ]
           }
         ]
       }

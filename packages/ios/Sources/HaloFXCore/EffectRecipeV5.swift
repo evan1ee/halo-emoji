@@ -152,13 +152,27 @@ package struct EffectRecipeV5: Sendable {
         package var intensity: Double
         package var x: Double?
         package var pitch: Double
+        /// Schema 5 `envelope` (attack/release, seconds) and `loop` (`until`, `crossfade`): the cue's `Shape`.
+        package var envelope: (attack: Double, release: Double)?
+        package var loopUntil: RecipeTimeRef?
+        package var crossfade: Double
 
-        package init(t: RecipeTimeRef, kind: EffectScript.Cue.Kind, intensity: Double = 0.8, x: Double? = nil, pitch: Double = 1.0) {
+        package init(t: RecipeTimeRef, kind: EffectScript.Cue.Kind, intensity: Double = 0.8, x: Double? = nil, pitch: Double = 1.0,
+                     envelope: (attack: Double, release: Double)? = nil, loopUntil: RecipeTimeRef? = nil, crossfade: Double = 0.02) {
             self.t = t
             self.kind = kind
             self.intensity = intensity
             self.x = x
             self.pitch = pitch
+            self.envelope = envelope
+            self.loopUntil = loopUntil
+            self.crossfade = crossfade
+        }
+
+        package static func == (a: Self, b: Self) -> Bool {
+            a.t == b.t && a.kind == b.kind && a.intensity == b.intensity && a.x == b.x && a.pitch == b.pitch
+                && a.envelope?.attack == b.envelope?.attack && a.envelope?.release == b.envelope?.release
+                && a.loopUntil == b.loopUntil && a.crossfade == b.crossfade
         }
     }
 
@@ -273,6 +287,8 @@ package struct EffectRecipeV5: Sendable {
     package var visualText: TextSpec?
     package var audioCues: [AudioCueSpec]
     package var hapticCues: [HapticCueSpec]
+    /// `quality.poster`: the Reduce Motion still's time.
+    package var poster: RecipeTimeRef?
 
     package init(
         id: String,
@@ -284,8 +300,10 @@ package struct EffectRecipeV5: Sendable {
         visualWashes: WashesSpec? = nil,
         visualText: TextSpec? = nil,
         audioCues: [AudioCueSpec] = [],
-        hapticCues: [HapticCueSpec] = []
+        hapticCues: [HapticCueSpec] = [],
+        poster: RecipeTimeRef? = nil
     ) {
+        self.poster = poster
         self.id = id
         self.characters = characters
         self.expressions = expressions
@@ -503,7 +521,14 @@ package struct EffectRecipeV5: Sendable {
                 xPos = stage.width * 0.5
             }
             stage.cue(cue.kind, at: t, intensity: cue.intensity, x: xPos, pitch: cue.pitch)
+            if cue.envelope != nil || cue.loopUntil != nil {
+                stage.script.cues[stage.script.cues.count - 1].shape = .init(
+                    attack: cue.envelope?.attack ?? 0, release: cue.envelope?.release ?? 0,
+                    loopUntil: cue.loopUntil.flatMap { $0.resolve(events: events) }, crossfade: cue.crossfade)
+            }
         }
+        // The Reduce Motion still (`quality.poster`): the recipe's own identity moment.
+        if let poster, let time = poster.resolve(events: events) { stage.script.posterTime = time }
         for beat in hapticCues {
             guard let t = beat.t.resolve(events: events) else { continue }
             stage.haptic(beat.kind, at: t, intensity: beat.intensity, sharpness: beat.sharpness, duration: beat.duration)

@@ -40,11 +40,12 @@
       "fx.impact.debris",
       "fx.impact.flash",
       "audio.tracks",
-      "audio.sound.boom",
-      "audio.sound.sparklePing",
       "haptic.impact",
       "haptic.style.heavy",
-      "text.formation"
+      "text.formation",
+      "audio.sound.bassDrop",
+      "audio.sound.glitch",
+      "audio.sound.sparklePing"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -229,14 +230,31 @@
         "role": "impact",
         "events": [
           {
-            "t": 0.78,
-            "sound": "boom",
-            "gain": 0.95
+            "t": 0.76,
+            "sound": "bassDrop",
+            "gain": 0.94,
+            "pitch": [
+              0.92,
+              1
+            ]
           },
           {
-            "t": 1.1,
+            "t": 0.84,
+            "sound": "glitch",
+            "gain": 0.8,
+            "pitch": [
+              1.04,
+              1.16
+            ]
+          },
+          {
+            "t": 1.18,
             "sound": "sparklePing",
-            "gain": 0.8
+            "gain": 0.78,
+            "pitch": [
+              1.14,
+              1.24
+            ]
           }
         ]
       }

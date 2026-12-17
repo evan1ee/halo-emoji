@@ -25,7 +25,8 @@ extension EffectRecipeV5 {
             visualWashes: visualWashes,
             visualText: visualText,
             audioCues: audioCues,
-            hapticCues: hapticCues
+            hapticCues: hapticCues,
+            poster: ((json["quality"] as? [String: Any])?["poster"]).map(timeRef)
         )
     }
 
@@ -260,12 +261,17 @@ extension EffectRecipeV5 {
                 } else {
                     pitchVal = 1.0
                 }
+                let envelope = (ev["envelope"] as? [String: Any]).map { (attack: num($0["attack"]) ?? 0, release: num($0["release"]) ?? 0) }
+                let loop = ev["loop"] as? [String: Any]
                 out.append(AudioCueSpec(
                     t: timeRef(ev["t"]),
                     kind: kind,
                     intensity: num(ev["gain"]) ?? 0.8,
                     x: num(ev["x"]),
-                    pitch: pitchVal
+                    pitch: pitchVal,
+                    envelope: envelope,
+                    loopUntil: loop.map { timeRef($0["until"]) },
+                    crossfade: loop.flatMap { num($0["crossfade"]) } ?? 0.02
                 ))
             }
         }

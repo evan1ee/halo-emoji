@@ -34,12 +34,13 @@
       "fx.impact.sparks",
       "fx.light.glow",
       "audio.tracks",
-      "audio.sound.pop",
-      "audio.sound.fanfare",
       "haptic.impact",
       "haptic.style.medium",
       "haptic.pattern",
-      "text.formation"
+      "text.formation",
+      "audio.sound.corkPop",
+      "audio.sound.cannon",
+      "audio.sound.applause"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -174,14 +175,31 @@
         "role": "impact",
         "events": [
           {
-            "t": 0.42,
-            "sound": "pop",
-            "gain": 0.95
+            "t": 0.36,
+            "sound": "corkPop",
+            "gain": 0.86,
+            "pitch": [
+              0.98,
+              1.08
+            ]
           },
           {
-            "t": 0.48,
-            "sound": "fanfare",
-            "gain": 0.85
+            "t": 0.44,
+            "sound": "cannon",
+            "gain": 0.95,
+            "pitch": [
+              0.96,
+              1.04
+            ]
+          },
+          {
+            "t": 0.76,
+            "sound": "applause",
+            "gain": 0.82,
+            "pitch": [
+              0.95,
+              1.05
+            ]
           }
         ]
       }

@@ -37,12 +37,13 @@
       "fx.impact.sparks",
       "fx.magic.sparkles",
       "audio.tracks",
-      "audio.sound.fanfare",
-      "audio.sound.chime",
       "haptic.impact",
       "haptic.style.heavy",
       "haptic.pattern",
-      "text.formation"
+      "text.formation",
+      "audio.sound.drumroll",
+      "audio.sound.fanfare",
+      "audio.sound.applause"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -179,14 +180,31 @@
         "role": "impact",
         "events": [
           {
-            "t": 0.35,
-            "sound": "fanfare",
-            "gain": 0.92
+            "t": 0.05,
+            "sound": "drumroll",
+            "gain": 0.82,
+            "pitch": [
+              0.98,
+              1.04
+            ]
           },
           {
-            "t": 0.85,
-            "sound": "chime",
-            "gain": 0.8
+            "t": 0.42,
+            "sound": "fanfare",
+            "gain": 0.94,
+            "pitch": [
+              1,
+              1.04
+            ]
+          },
+          {
+            "t": 0.96,
+            "sound": "applause",
+            "gain": 0.8,
+            "pitch": [
+              0.96,
+              1.04
+            ]
           }
         ]
       }

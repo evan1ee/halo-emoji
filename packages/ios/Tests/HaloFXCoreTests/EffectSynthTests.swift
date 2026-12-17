@@ -2,6 +2,7 @@ import Foundation
 @testable import HaloFXArchive
 @testable import HaloFXAudio
 @testable import HaloFXCore
+@testable import HaloFXLibrary
 import Testing
 
 /// The sound synthesiser (`EffectSynth`) on every platform, Linux included: it is arithmetic, so no device is needed.
@@ -33,6 +34,33 @@ struct EffectSynthTests {
         #expect(highPeak > 0.01 && highPeak <= 0.8, "\(kind) high pitch peak \(highPeak)")
         let diff = zip(low.left, high.left).reduce(Float(0)) { max($0, abs($1.0 - $1.1)) }
         #expect(diff > 0.005, "\(kind) must respond to pitch")
+    }
+
+    /// The level going into the master soft clip (`tanh(1.1x) · 0.8`), recovered from the rendered output.
+    static func preClip(_ channels: EffectSynth.Channels) -> [Float] {
+        zip(channels.left, channels.right).map { max(atanhf(min(0.999_999, abs($0.0) / 0.8)), atanhf(min(0.999_999, abs($0.1) / 0.8))) / 1.1 }
+    }
+
+    @Test("one voice at full intensity keeps headroom into the master soft clip, at any pitch and seed",
+          arguments: EffectScript.Cue.Kind.allCases)
+    func headroom(kind: EffectScript.Cue.Kind) {
+        for pitch in [0.7, 1.0, 1.5] {
+            for variation: UInt64 in [1, 5, 9] {
+                let out = EffectSynth.render([.init(time: 0, kind: kind, intensity: 1, pan: 0, variation: variation, pitch: pitch)], duration: 3)
+                let peak = Self.preClip(out).max() ?? 0
+                #expect(peak <= 2.0, "\(kind) pitch \(pitch) seed \(variation) drives the master to \(peak)× full scale")
+            }
+        }
+    }
+
+    @Test("every Halo Emoji v1.0 show stays out of saturation (≤ 1% of samples past the soft clip's knee)",
+          arguments: HaloEmojiCatalogueBook.orderedIDs)
+    func catalogueHeadroom(effect: String) {
+        let script = EffectScript(effect: effect, seed: 42, size: Self.phone, in: .haloEmoji)
+        let out = EffectSynth.render(script.cues, duration: script.duration, space: script.acousticSpace)
+        let levels = Self.preClip(out)
+        let saturated = Double(levels.count { $0 > 1 }) / Double(max(levels.count, 1))
+        #expect(saturated <= 0.01, "\(effect): \(saturated * 100)% of samples saturated")
     }
 
     @Test("a looped voice fills its span and an envelope starts and ends silent")

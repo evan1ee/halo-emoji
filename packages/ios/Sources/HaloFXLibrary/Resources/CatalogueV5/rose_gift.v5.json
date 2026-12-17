@@ -40,11 +40,12 @@
       "fx.magic.sparkles",
       "fx.light.glow",
       "audio.tracks",
-      "audio.sound.harp",
-      "audio.sound.chime",
       "haptic.impact",
       "haptic.style.soft",
-      "text.formation"
+      "text.formation",
+      "audio.sound.flutter",
+      "audio.sound.harp",
+      "audio.sound.windChime"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -218,16 +219,33 @@
         "role": "detail",
         "events": [
           {
-            "t": 0.45,
+            "t": 0.38,
+            "sound": "flutter",
+            "gain": 0.66,
+            "pitch": [
+              1.08,
+              1.18
+            ]
+          },
+          {
+            "t": 0.48,
             "sound": "harp",
-            "gain": 0.75
+            "gain": 0.78,
+            "pitch": [
+              1.02,
+              1.08
+            ]
           },
           {
             "t": {
               "on": "gift_received"
             },
-            "sound": "chime",
-            "gain": 0.85
+            "sound": "windChime",
+            "gain": 0.82,
+            "pitch": [
+              1.04,
+              1.12
+            ]
           }
         ]
       }

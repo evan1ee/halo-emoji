@@ -37,13 +37,14 @@
       "fx.impact.sparks",
       "fx.magic.sparkles",
       "audio.tracks",
-      "audio.sound.padSwell",
-      "audio.sound.zap",
-      "audio.sound.chime",
       "haptic.impact",
       "haptic.style.heavy",
       "haptic.swell",
-      "text.formation"
+      "text.formation",
+      "audio.sound.lockClick",
+      "audio.sound.vortex",
+      "audio.sound.zap",
+      "audio.sound.crystalChoir"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -205,19 +206,40 @@
         "role": "impact",
         "events": [
           {
-            "t": 0.2,
-            "sound": "padSwell",
-            "gain": 0.75
+            "t": 0.16,
+            "sound": "lockClick",
+            "gain": 0.84,
+            "pitch": [
+              1.02,
+              1.1
+            ]
+          },
+          {
+            "t": 0.32,
+            "sound": "vortex",
+            "gain": 0.72,
+            "pitch": [
+              1.18,
+              1.26
+            ]
           },
           {
             "t": 0.88,
             "sound": "zap",
-            "gain": 0.9
+            "gain": 0.86,
+            "pitch": [
+              1.04,
+              1.12
+            ]
           },
           {
-            "t": 0.95,
-            "sound": "chime",
-            "gain": 0.85
+            "t": 0.98,
+            "sound": "crystalChoir",
+            "gain": 0.72,
+            "pitch": [
+              1,
+              1.06
+            ]
           }
         ]
       }

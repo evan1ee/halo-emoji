@@ -39,12 +39,13 @@
       "fx.magic.sparkles",
       "fx.impact.sparks",
       "audio.tracks",
-      "audio.sound.kissPop",
-      "audio.sound.chime",
       "haptic.impact",
       "haptic.style.light",
       "haptic.style.medium",
-      "text.formation"
+      "text.formation",
+      "audio.sound.kissPop",
+      "audio.sound.flutter",
+      "audio.sound.notePluck"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -257,17 +258,43 @@
   "audio": {
     "tracks": [
       {
-        "role": "impact",
+        "role": "detail",
         "events": [
           {
             "t": 0.48,
             "sound": "kissPop",
-            "gain": 0.85
+            "gain": 0.88,
+            "pitch": [
+              1.02,
+              1.1
+            ]
           },
           {
-            "t": 1.16,
-            "sound": "chime",
-            "gain": 0.9
+            "t": 0.86,
+            "sound": "flutter",
+            "gain": 0.58,
+            "pitch": [
+              1.12,
+              1.22
+            ]
+          },
+          {
+            "t": 1.14,
+            "sound": "notePluck",
+            "gain": 0.74,
+            "pitch": [
+              1.18,
+              1.24
+            ]
+          },
+          {
+            "t": 1.32,
+            "sound": "notePluck",
+            "gain": 0.7,
+            "pitch": [
+              1.48,
+              1.52
+            ]
           }
         ]
       }

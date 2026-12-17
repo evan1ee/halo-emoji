@@ -45,13 +45,14 @@
       "fx.impact.sparks",
       "fx.motion.trail",
       "audio.tracks",
-      "audio.sound.swoosh",
-      "audio.sound.boom",
-      "audio.sound.fanfare",
       "haptic.impact",
       "haptic.style.heavy",
       "haptic.style.light",
-      "text.formation"
+      "text.formation",
+      "audio.sound.swoosh",
+      "audio.sound.clap",
+      "audio.sound.bang",
+      "audio.sound.bell"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -305,32 +306,55 @@
               "on": "lunge_1.start"
             },
             "sound": "swoosh",
-            "gain": 0.65
+            "gain": 0.72,
+            "pitch": [
+              0.94,
+              1.02
+            ]
           },
           {
             "t": {
               "on": "evade_1.start"
             },
             "sound": "swoosh",
-            "gain": 0.55,
+            "gain": 0.62,
             "pitch": [
-              1.15,
-              1.22
+              1.16,
+              1.24
             ]
           },
           {
             "t": {
               "on": "counter_hit"
             },
-            "sound": "boom",
-            "gain": 1
+            "sound": "clap",
+            "gain": 0.96,
+            "pitch": [
+              0.88,
+              0.96
+            ]
+          },
+          {
+            "t": {
+              "on": "counter_hit"
+            },
+            "sound": "bang",
+            "gain": 0.82,
+            "pitch": [
+              0.92,
+              1
+            ]
           },
           {
             "t": {
               "on": "win_hop.start"
             },
-            "sound": "fanfare",
-            "gain": 0.75
+            "sound": "bell",
+            "gain": 0.8,
+            "pitch": [
+              1.32,
+              1.38
+            ]
           }
         ]
       }

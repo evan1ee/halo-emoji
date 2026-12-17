@@ -40,15 +40,16 @@
       "fx.magic.sparkles",
       "wash.shake",
       "audio.tracks",
-      "audio.sound.fire",
-      "audio.sound.launch",
-      "audio.sound.boom",
-      "audio.sound.sparklePing",
       "haptic.rumble",
       "haptic.impact",
       "haptic.style.heavy",
       "haptic.pattern",
-      "text.formation"
+      "text.formation",
+      "audio.sound.fire",
+      "audio.sound.roar",
+      "audio.sound.launch",
+      "audio.sound.crackle",
+      "audio.sound.sparklePing"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -376,40 +377,60 @@
   "audio": {
     "tracks": [
       {
-        "role": "buildup",
-        "events": [
-          {
-            "t": 0.2,
-            "sound": "fire",
-            "gain": 0.65
-          }
-        ]
-      },
-      {
         "role": "impact",
         "events": [
           {
-            "t": 0.6,
-            "sound": "boom",
-            "gain": 0.7
+            "t": 0.06,
+            "sound": "fire",
+            "gain": 0.88,
+            "pitch": [
+              0.8,
+              0.88
+            ]
           },
           {
-            "t": 0.62,
-            "sound": "launch",
-            "gain": 0.95
-          }
-        ]
-      },
-      {
-        "role": "detail",
-        "events": [
+            "t": 0.24,
+            "sound": "roar",
+            "gain": 1,
+            "pitch": [
+              0.76,
+              0.84
+            ]
+          },
           {
-            "t": 1.45,
-            "sound": "sparklePing",
+            "t": 0.42,
+            "sound": "launch",
+            "gain": 0.9,
+            "pitch": [
+              0.72,
+              0.8
+            ]
+          },
+          {
+            "t": 0.56,
+            "sound": "crackle",
+            "gain": 0.62,
+            "pitch": [
+              0.68,
+              0.78
+            ]
+          },
+          {
+            "t": 1.05,
+            "sound": "roar",
             "gain": 0.82,
             "pitch": [
-              1,
-              1.12
+              0.92,
+              1.02
+            ]
+          },
+          {
+            "t": 1.72,
+            "sound": "sparklePing",
+            "gain": 0.72,
+            "pitch": [
+              1.18,
+              1.26
             ]
           }
         ]

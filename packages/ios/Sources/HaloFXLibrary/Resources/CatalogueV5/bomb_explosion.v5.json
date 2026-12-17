@@ -260,5 +260,8 @@
       "additive": true,
       "minBackdrop": 0.32
     }
+  },
+  "quality": {
+    "poster": 0.7
   }
 }
