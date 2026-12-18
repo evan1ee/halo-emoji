@@ -6,6 +6,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
 ### Added — per-send seed variation (registry revision 20, ADR-0031)
 
 - One send = one seed = one performance. `HaloFXEngine.newSend` (iOS) and `newSend(effect, entropy)` (`@halo-fx/core`)
