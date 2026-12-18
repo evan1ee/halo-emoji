@@ -147,7 +147,7 @@ private func depths(_ lowered: [String: Any]) throws -> [EffectRecipe.Span?]? {
 
 /// This runtime's version, for `requires.runtime` (`>=0.4`). Bumped with each release (docs/integration/RELEASE_PROCESS.md).
 package enum HaloFXVersion {
-    package static let current = "0.2.0"
+    package static let current = "0.3.0"
 
     static func parts(_ version: String) -> [Int] {
         version.split(separator: ".").map { Int($0) ?? 0 } + [0, 0, 0]

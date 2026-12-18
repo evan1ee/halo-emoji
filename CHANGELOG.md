@@ -6,6 +6,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
 ### Added — freed shapes and emoji look controls (registry revision 19)
 
 - The Metal compositor now draws every particle kind except clip-art emblems and lettering glyphs: rays, beams, arcs and
@@ -111,6 +113,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   id-guessed `profileFamily` is not carried over (audit D6).
 - Web tests in CI (`npm run test:web`, audit D8 for the core); `npm run check` §11 keeps the Web core free of DOM,
   Web Audio, WebGPU and Node APIs (`tools/spec-check/src/web-core.mjs`, tested).
+
+## [0.2.1] - 2026-12-16
+
+### Fixed
+
+- `HaloFXVisual` declares `Shaders` as a resource, so the Metal library bundle exists on Swift 6.3 toolchains (Xcode 26.6). No behaviour change.
 
 ## [0.2.0] - 2026-12-10
 
