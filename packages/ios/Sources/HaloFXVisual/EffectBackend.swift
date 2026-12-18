@@ -25,18 +25,19 @@ package enum EffectBackend: String, Sendable, CaseIterable {
     package static func coversWholeFrame(_ script: EffectScript, passes: [EffectPass]) -> Bool {
         // The message is a Canvas above the compositor, which a colour or distortion pass could not reach.
         if !script.textParticles.isEmpty, wrapsContent(passes) { return false }
-        return [script.back, script.light, script.front].allSatisfy { $0.allSatisfy(isComposited) }
+        return [script.back, script.light, script.front].allSatisfy { $0.allSatisfy { isComposited($0, glyphs: script.glyphs) } }
     }
 
-    /// The kinds the compositor draws with their own shape; the rest (orbs, rays, ribbons, beams, arcs, butterflies,
-    /// balloons, notes, glyphs, emblems) are Canvas-only.
-    package static func isComposited(_ particle: EffectScript.Particle) -> Bool {
+    /// The kinds the compositor draws: every kind but clip-art emblems and lettering glyphs (emoji glyphs are textured
+    /// quads; rays, beams, arcs and ribbons are gradient polygons; orbs, butterflies, balloons and notes are figure outlines).
+    package static func isComposited(_ particle: EffectScript.Particle, glyphs: [String] = []) -> Bool {
         if particle.material?.isElemental == true { return true }
         switch particle.kind {
-        case .glow, .smoke, .bokeh, .stroke, .spark, .comet, .flash, .star, .bolt, .flame: return true
-        case .ring: return particle.flip <= 0  // a tilted ring is an ellipse
-        case .flake: return particle.material != .defocus
-        default: return EffectSoftShape.figureKinds.contains(particle.kind)
+        case .emblem: return false
+        case .glyph:
+            guard !glyphs.isEmpty else { return false }
+            return GlyphSprite.isEmoji(glyphs[min(max(Int(particle.trail), 0), glyphs.count - 1)])
+        default: return true
         }
     }
 

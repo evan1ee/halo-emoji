@@ -124,3 +124,29 @@ test('Phase 5 interaction showcase recipes (emoji-fight, love, rose-presentation
     assert.equal(res.playable.ios, true);
   }
 });
+
+test('registry 19: emoji look, wobble, glyph blend, smooth path, ghost, shadow, extended eases and layer glyphs each need their capability', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 19;
+  const hero = recipe.characters[0];
+  hero.path = 'smooth';
+  hero.ghost = { count: 3, spacing: 0.05, opacity: 0.4, tint: '#66ccff' };
+  hero.shadow = { ground: 0.7, opacity: 0.3 };
+  hero.keyframes = [
+    { t: 0.4, glow: 0.8, glowColor: '#ffcc33', skewX: 0.3, ease: 'elastic' },
+    { t: 0.8, wobble: 1, melt: 0.5 },
+    { t: 1.2, emoji: '😍', swap: 'blend' },
+  ];
+  recipe.visual = { ...(recipe.visual ?? {}), layers: [...(recipe.visual?.layers ?? []),
+    { shape: 'glyph', layer: 'front', count: 6, colors: ['#ffffff'], emitter: { type: 'point', at: [0.5, 0.5] },
+      velocity: { speed: 60, angle: [0, 6.28] }, timing: { delay: 0, life: 1 }, size: 30, glyphs: ['💖', '🍀'] }] };
+  const needs = ['emoji.look', 'emoji.wobble', 'emoji.glyph-blend', 'emoji.smooth-path', 'emoji.ghost', 'emoji.shadow',
+    'emoji.extended-ease', 'emoji.particle-glyphs'];
+  const undeclared = validateRecipe(recipe, spec);
+  for (const id of needs) assert.ok(undeclared.problems.some((p) => p.rule === 'S13' && p.message.includes(`\`${id}\``)), id);
+  recipe.requires.capabilities = [...new Set([...recipe.requires.capabilities, ...needs, 'shape.glyph'])];
+  const declared = validateRecipe(recipe, spec);
+  assert.equal(declared.ok, true, JSON.stringify(declared.problems));
+  recipe.visual.layers.at(-1).glyphs = ['A'];
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S18' && p.path.endsWith('/glyphs/0')));
+});

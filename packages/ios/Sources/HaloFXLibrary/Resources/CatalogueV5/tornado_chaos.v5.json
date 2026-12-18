@@ -5,16 +5,10 @@
   "id": "tornado_chaos",
   "meta": {
     "name": "Tornado",
-    "summary": "A whirling tornado sweeps center stage, pulling fluttering leaves and dizzy stars into a frantic orbit amid swirling wind trails and dust clouds.",
+    "summary": "A 🌪️ spins up out of the dust and wanders across the stage, leaning and wobbling, sucking leaves and dirt into a whirling skirt; a startled 🐄 gets swept up and circles it twice, and when the twister unravels the cow drops out of the sky and bounces, dazed.",
     "category": "elemental",
-    "tags": [
-      "emoji",
-      "tornado",
-      "wind",
-      "elemental",
-      "catalogue-v1"
-    ],
-    "revision": 1,
+    "tags": ["emoji", "tornado", "wind", "elemental", "catalogue-v1"],
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -25,48 +19,169 @@
     }
   },
   "requires": {
-    "registry": 18,
+    "registry": 19,
     "capabilities": [
+      "audio.space.outdoor",
+      "wash.backdrop",
+      "text.formation",
       "emoji.character",
       "emoji.keyframes",
-      "expression.confusion.dizzy",
-      "interaction.move.orbit",
-      "fx.light.glow",
-      "fx.fire.smoke",
-      "fx.impact.sparks",
-      "fx.motion.trail",
-      "audio.tracks",
-      "audio.sound.swoosh",
-      "audio.sound.vortex",
-      "haptic.rumble",
-      "text.formation",
-      "audio.space.outdoor",
-      "timeline.curves",
+      "emoji.look",
+      "emoji.smooth-path",
+      "emoji.ghost",
+      "emoji.shadow",
+      "emoji.wobble",
+      "shape.confetti.leaf",
+      "motion.wave",
+      "modifier.flip",
+      "shape.smoke",
+      "module.field",
+      "pass.bloom",
       "visual.lights",
+      "timeline.curves",
       "stage.camera",
-      "pass.swirl",
-      "pass.bloom"
+      "audio.tracks",
+      "audio.sound.vortex",
+      "audio.sound.breeze",
+      "audio.sound.boing",
+      "haptic.rumble",
+      "haptic.impact",
+      "haptic.style.soft"
     ],
     "audio": "preferred",
     "haptics": "preferred",
     "fallback": "none"
   },
+  "stage": {
+    "space": "outdoor",
+    "backdrop": {
+      "opacity": 0.3,
+      "color": "#22281e",
+      "holdEnd": 3.3
+    },
+    "camera": {
+      "roll": {
+        "curve": [
+          [0, 0],
+          [0.8, 0.01, "easeInOut"],
+          [1.5, -0.01, "easeInOut"],
+          [2.2, 0.008, "easeInOut"],
+          [2.8, 0, "easeInOut"]
+        ]
+      }
+    }
+  },
+  "quality": {
+    "poster": 1.3
+  },
   "characters": [
     {
-      "id": "funnel",
+      "id": "twister",
       "role": "lead",
       "emoji": "🌪️",
-      "at": [
-        0.5,
-        0.52
-      ],
-      "scale": 1.38,
+      "at": [0.5, 0.56],
+      "scale": 0.6,
+      "opacity": 0.5,
       "zIndex": 3,
       "start": 0,
-      "duration": 2.9,
+      "duration": 2.85,
+      "enter": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.35
+      },
+      "keyframes": [
+        {
+          "t": 0.2,
+          "wave": 0.5
+        },
+        {
+          "t": 0.25,
+          "at": [0.5, 0.56],
+          "scale": 1.4,
+          "opacity": 1,
+          "rotation": -0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.7,
+          "at": [0.4, 0.56],
+          "scale": 2,
+          "opacity": 1,
+          "rotation": 0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.2,
+          "at": [0.58, 0.56],
+          "scale": 2.1,
+          "opacity": 1,
+          "rotation": -0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.4,
+          "skewX": 0.25
+        },
+        {
+          "t": 1.7,
+          "at": [0.44, 0.56],
+          "scale": 2.1,
+          "opacity": 1,
+          "rotation": 0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2,
+          "skewX": -0.25
+        },
+        {
+          "t": 2.2,
+          "at": [0.52, 0.56],
+          "scale": 2,
+          "opacity": 1,
+          "rotation": -0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.45,
+          "at": [0.52, 0.56],
+          "scale": 1.4,
+          "opacity": 1,
+          "rotation": 0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.6,
+          "wave": 0.3,
+          "skewX": 0
+        },
+        {
+          "t": 2.75,
+          "at": [0.52, 0.5],
+          "scaleX": 0.6,
+          "scaleY": 1.6,
+          "opacity": 0,
+          "rotation": 0.3,
+          "ease": "easeIn"
+        }
+      ]
+    },
+    {
+      "id": "cow",
+      "role": "victim",
+      "emoji": "🐄",
+      "at": [0.74, 0.76],
+      "scale": 0.9,
+      "zIndex": 4,
+      "start": 0,
+      "duration": 3.5,
       "enter": {
         "style": "pop",
-        "duration": 0.24
+        "duration": 0.2
       },
       "exit": {
         "style": "fade",
@@ -74,181 +189,379 @@
       },
       "keyframes": [
         {
+          "t": 0.55,
+          "at": [0.72, 0.76],
+          "rotation": -0.15,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.75,
+          "at": [0.66, 0.62],
+          "rotation": 0.4,
+          "ease": "easeIn"
+        },
+        {
           "t": 0.8,
-          "at": [
-            0.43,
-            0.5
-          ],
-          "scale": 1.44,
-          "ease": "easeInOut"
+          "at": [0.636, 0.42],
+          "rotation": 0,
+          "scale": 0.8,
+          "ease": "linear"
         },
         {
-          "t": 1.7,
-          "at": [
-            0.57,
-            0.5
-          ],
-          "scale": 1.44,
-          "ease": "easeInOut"
+          "t": 0.91,
+          "at": [0.576, 0.447],
+          "rotation": 1.05,
+          "scale": 0.97,
+          "ease": "linear"
         },
         {
-          "t": 2.4,
-          "at": [
-            0.5,
-            0.52
-          ],
-          "scale": 1.32,
+          "t": 1.02,
+          "at": [0.415, 0.439],
+          "rotation": 2.09,
+          "scale": 0.97,
+          "ease": "linear"
+        },
+        {
+          "t": 1.13,
+          "at": [0.355, 0.396],
+          "rotation": 3.14,
+          "scale": 0.8,
+          "ease": "linear"
+        },
+        {
+          "t": 1.24,
+          "at": [0.469, 0.353],
+          "rotation": 4.19,
+          "scale": 0.63,
+          "ease": "linear"
+        },
+        {
+          "t": 1.35,
+          "at": [0.638, 0.345],
+          "rotation": 5.24,
+          "scale": 0.63,
+          "ease": "linear"
+        },
+        {
+          "t": 1.46,
+          "at": [0.707, 0.372],
+          "rotation": 6.28,
+          "scale": 0.8,
+          "ease": "linear"
+        },
+        {
+          "t": 1.57,
+          "at": [0.576, 0.399],
+          "rotation": 7.33,
+          "scale": 0.97,
+          "ease": "linear"
+        },
+        {
+          "t": 1.68,
+          "at": [0.346, 0.391],
+          "rotation": 8.38,
+          "scale": 0.97,
+          "ease": "linear"
+        },
+        {
+          "t": 1.79,
+          "at": [0.254, 0.348],
+          "rotation": 9.42,
+          "scale": 0.8,
+          "ease": "linear"
+        },
+        {
+          "t": 1.9,
+          "at": [0.372, 0.305],
+          "rotation": 10.47,
+          "scale": 0.63,
+          "ease": "linear"
+        },
+        {
+          "t": 2.01,
+          "at": [0.59, 0.297],
+          "rotation": 11.52,
+          "scale": 0.63,
+          "ease": "linear"
+        },
+        {
+          "t": 2.12,
+          "at": [0.707, 0.324],
+          "rotation": 12.57,
+          "scale": 0.8,
+          "ease": "linear"
+        },
+        {
+          "t": 2.45,
+          "at": [0.52, 0.28],
+          "rotation": 3,
+          "scale": 0.85,
           "ease": "easeOut"
+        },
+        {
+          "t": 2.85,
+          "at": [0.6, 0.76],
+          "rotation": 6.2,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.95,
+          "wobble": 1
+        },
+        {
+          "t": 2.97,
+          "at": [0.62, 0.7],
+          "rotation": 6.28,
+          "scaleX": 1,
+          "scaleY": 0.8,
+          "ease": "easeOut"
+        },
+        {
+          "t": 3.1,
+          "at": [0.63, 0.76],
+          "scale": 0.9,
+          "ease": "easeIn"
+        },
+        {
+          "t": 3.3,
+          "at": [0.63, 0.76],
+          "rotation": 6.4,
+          "ease": "easeInOut"
         }
-      ]
-    },
-    {
-      "id": "leaf",
-      "role": "companion",
-      "emoji": "🍃",
-      "at": [
-        0.28,
-        0.44
       ],
-      "scale": 0.82,
-      "zIndex": 4,
-      "start": 0.15,
-      "duration": 2.6,
-      "enter": {
-        "style": "pop",
-        "duration": 0.18
+      "path": "smooth",
+      "ghost": {
+        "count": 4,
+        "spacing": 0.045,
+        "opacity": 0.35
       },
-      "exit": {
-        "style": "fade",
-        "duration": 0.35
-      }
-    },
-    {
-      "id": "star",
-      "role": "companion",
-      "emoji": "💫",
-      "at": [
-        0.72,
-        0.56
-      ],
-      "scale": 0.82,
-      "zIndex": 4,
-      "start": 0.25,
-      "duration": 2.5,
-      "enter": {
-        "style": "pop",
-        "duration": 0.18
-      },
-      "exit": {
-        "style": "fade",
-        "duration": 0.35
+      "shadow": {
+        "opacity": 0.3
       }
     }
   ],
-  "expressions": [
-    {
-      "id": "whirl",
-      "character": "funnel",
-      "expression": "expression.confusion.dizzy",
-      "start": 0.2,
-      "duration": 2.3,
-      "intensity": 0.95
-    }
-  ],
-  "actions": [
-    {
-      "id": "orbit_leaf",
-      "kind": "interaction.move.orbit",
-      "actor": "leaf",
-      "target": "funnel",
-      "start": 0.2,
-      "duration": 2.4,
-      "intensity": 1
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.2,
+      "delay": 0.7,
+      "shape": "leaf",
+      "spawn": "vortexIn",
+      "hold": "vortexHum",
+      "disperse": "windRight",
+      "colors": ["#8bc34a", "#c5e1a5", "#d0cbb4"],
+      "additive": false,
+      "minBackdrop": 0.22
     },
-    {
-      "id": "orbit_star",
-      "kind": "interaction.move.orbit",
-      "actor": "star",
-      "target": "funnel",
-      "start": 0.3,
-      "duration": 2.3,
-      "intensity": 1
-    }
-  ],
-  "fx": [
-    {
-      "fx": "fx.light.glow",
-      "at": {
-        "character": "funnel"
+    "fields": [
+      {
+        "layer": {
+          "shape": "smoke",
+          "layer": "front",
+          "count": 40,
+          "colors": ["#9c9a8c", "#b8b5a3", "#7d7b6e", "#d0cbb4"],
+          "emitter": {
+            "type": "area",
+            "x": [0.25, 0.75],
+            "y": [0.6, 0.78]
+          },
+          "timing": {
+            "delay": [0.25, 2.15],
+            "life": [0.8, 1.2]
+          },
+          "size": [12, 22],
+          "velocity": {
+            "x": [-20, 20],
+            "y": [-60, -20]
+          },
+          "curves": {
+            "opacityOverLife": [
+              [0, 0],
+              [0.2, 0.55],
+              [1, 0]
+            ],
+            "sizeOverLife": [
+              [0, 0.5],
+              [1, 1.6]
+            ]
+          }
+        },
+        "vortices": [
+          {
+            "at": [0.48, 0.58],
+            "strength": 7,
+            "radius": 0.32,
+            "inflow": 0.6
+          }
+        ],
+        "wind": [0, -40]
       },
-      "start": 0.1,
-      "duration": 2.6,
-      "intensity": 0.85,
-      "scale": 1.15,
-      "colors": [
-        "#8ecae6",
-        "#adb5bd"
-      ]
-    },
-    {
-      "fx": "fx.motion.trail",
-      "at": {
-        "character": "leaf"
+      {
+        "layer": {
+          "shape": "confetti.leaf",
+          "layer": "front",
+          "count": 30,
+          "colors": ["#6b8e23", "#8bc34a", "#a1887f", "#c5e1a5"],
+          "emitter": {
+            "type": "area",
+            "x": [0.05, 0.95],
+            "y": [0.55, 0.9]
+          },
+          "timing": {
+            "delay": [0.25, 2.05],
+            "life": [0.9, 1.4]
+          },
+          "size": [7, 11],
+          "velocity": {
+            "x": [-30, 30],
+            "y": [-40, 0]
+          },
+          "modifiers": {
+            "flip": [3, 7]
+          }
+        },
+        "vortices": [
+          {
+            "at": [0.48, 0.55],
+            "strength": 9,
+            "radius": 0.4,
+            "inflow": 0.7
+          }
+        ],
+        "wind": [0, -60]
+      }
+    ],
+    "layers": [
+      {
+        "shape": "confetti.leaf",
+        "layer": "front",
+        "count": 14,
+        "colors": ["#6b8e23", "#8bc34a", "#a1887f"],
+        "emitter": {
+          "type": "area",
+          "x": [0.2, 0.8],
+          "y": [0.05, 0.2]
+        },
+        "timing": {
+          "delay": [2.45, 2.95],
+          "life": [1, 1.3]
+        },
+        "size": [7, 10],
+        "velocity": {
+          "x": [-30, 30],
+          "y": [60, 120]
+        },
+        "motion": {
+          "type": "wave",
+          "amplitude": [20, 0],
+          "frequency": [1.2, 0],
+          "glide": {
+            "plate": "leaf"
+          }
+        },
+        "modifiers": {
+          "flip": [2, 4]
+        }
       },
-      "start": 0.25,
-      "duration": 2.2,
-      "intensity": 0.85,
-      "colors": [
-        "#a8dadc",
-        "#ffffff"
-      ]
-    },
-    {
-      "fx": "fx.fire.smoke",
-      "at": {
-        "character": "funnel",
-        "offset": [
-          0,
-          0.08
-        ]
-      },
-      "start": 0.25,
-      "duration": 2.3,
-      "intensity": 0.58,
-      "colors": [
-        "#90a4ae",
-        "#cfd8dc"
-      ],
-      "scale": 0.82
-    },
-    {
-      "fx": "fx.impact.sparks",
-      "at": {
-        "character": "funnel"
-      },
-      "start": 0.55,
-      "duration": 1.8,
-      "intensity": 0.8,
-      "colors": [
-        "#caf0f8",
-        "#90e0ef"
-      ]
-    }
-  ],
+      {
+        "shape": "smoke",
+        "layer": "front",
+        "count": 6,
+        "colors": ["#9c9a8c", "#b8b5a3", "#7d7b6e", "#d0cbb4"],
+        "emitter": {
+          "type": "point",
+          "at": [0.62, 0.8]
+        },
+        "timing": {
+          "delay": [2.95, 3],
+          "life": [0.5, 0.7]
+        },
+        "size": [12, 18],
+        "velocity": {
+          "speed": [60, 120],
+          "angle": [-2.9, -0.24]
+        },
+        "forces": {
+          "drag": 2.5
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 0.6],
+            [1, 0]
+          ],
+          "sizeOverLife": [
+            [0, 0.5],
+            [1, 1.5]
+          ]
+        }
+      }
+    ],
+    "lights": [
+      {
+        "id": "storm",
+        "at": [0.5, 0.4],
+        "color": "#c9d6b0",
+        "intensity": {
+          "curve": [
+            [0, 0.3],
+            [0.7, 1, "easeOut"],
+            [2.45, 0.9],
+            [3.3, 0, "easeIn"]
+          ]
+        },
+        "radius": 340,
+        "start": 0,
+        "end": 3.3,
+        "falloff": 1,
+        "rim": 0.5
+      }
+    ],
+    "passes": [
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 8,
+        "strength": 0.35,
+        "start": 0,
+        "end": 3.4
+      }
+    ]
+  },
   "audio": {
     "tracks": [
       {
-        "role": "impact",
+        "role": "ambient",
         "events": [
           {
-            "t": 0.15,
+            "t": 0.25,
             "sound": "vortex",
-            "gain": 0.88
+            "gain": 0.7,
+            "pitch": [0.85, 0.9],
+            "loop": {
+              "until": 2.55
+            },
+            "envelope": {
+              "attack": 0.4,
+              "release": 0.4
+            }
           },
           {
-            "t": 1.15,
-            "sound": "swoosh",
-            "gain": 0.85
+            "t": 0.75,
+            "sound": "breeze",
+            "gain": 0.5,
+            "pitch": [1.1, 1.16]
+          },
+          {
+            "t": 1.6,
+            "sound": "breeze",
+            "gain": 0.45,
+            "pitch": [0.9, 0.96]
+          },
+          {
+            "t": 2.95,
+            "sound": "boing",
+            "gain": 0.6,
+            "pitch": [0.8, 0.85]
           }
         ]
       }
@@ -259,150 +572,25 @@
       {
         "events": [
           {
-            "t": 0.35,
+            "t": 0.25,
             "kind": "rumble",
-            "intensity": 0.7,
-            "duration": 0.8
+            "intensity": 0.5,
+            "duration": 1.2
+          },
+          {
+            "t": 1.5,
+            "kind": "rumble",
+            "intensity": 0.45,
+            "duration": 0.9
+          },
+          {
+            "t": 2.95,
+            "kind": "impact",
+            "style": "soft",
+            "intensity": 0.6
           }
         ]
       }
     ]
-  },
-  "visual": {
-    "text": {
-      "position": "top",
-      "anchorY": 0.24,
-      "delay": 0.45,
-      "shape": "leaf",
-      "spawn": "vortexIn",
-      "hold": "vortexHum",
-      "disperse": "windRight",
-      "colors": [
-        "#8ecae6",
-        "#a8dadc",
-        "#adb5bd",
-        "#ffffff"
-      ],
-      "additive": false,
-      "minBackdrop": 0.26
-    },
-    "lights": [
-      {
-        "id": "stormEye",
-        "at": [
-          0.5,
-          0.5
-        ],
-        "color": "#99d8ff",
-        "intensity": {
-          "curve": [
-            [
-              0.2,
-              0.4
-            ],
-            [
-              1,
-              1.7,
-              "easeOut"
-            ],
-            [
-              2.3,
-              0,
-              "easeOut"
-            ]
-          ]
-        },
-        "radius": 320,
-        "start": 0.2,
-        "end": 2.4,
-        "falloff": 1.5,
-        "rim": 0.8
-      }
-    ],
-    "passes": [
-      {
-        "kind": "swirl",
-        "target": "effect",
-        "at": [
-          0.5,
-          0.5
-        ],
-        "radius": 190,
-        "strength": {
-          "curve": [
-            [
-              0.2,
-              0
-            ],
-            [
-              1,
-              0.65,
-              "easeInOut"
-            ],
-            [
-              2.2,
-              0,
-              "easeOut"
-            ]
-          ]
-        },
-        "start": 0.2,
-        "end": 2.25
-      },
-      {
-        "kind": "bloom",
-        "target": "effect",
-        "radius": 16,
-        "strength": 0.75,
-        "start": 0.2,
-        "end": 2.3
-      }
-    ]
-  },
-  "stage": {
-    "space": "outdoor",
-    "camera": {
-      "zoom": {
-        "curve": [
-          [
-            0,
-            1
-          ],
-          [
-            0.9,
-            1.08,
-            "easeInOut"
-          ],
-          [
-            2.3,
-            1,
-            "easeInOut"
-          ]
-        ]
-      },
-      "roll": {
-        "curve": [
-          [
-            0,
-            0
-          ],
-          [
-            0.8,
-            0.06,
-            "easeInOut"
-          ],
-          [
-            1.6,
-            -0.05,
-            "easeInOut"
-          ],
-          [
-            2.4,
-            0,
-            "easeOut"
-          ]
-        ]
-      }
-    }
   }
 }

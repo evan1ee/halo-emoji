@@ -51,6 +51,44 @@ package struct EffectSoftShape: Sendable, Equatable {
     package var points: [CGPoint] = []
     /// With `points`: the outline is closed and filled instead of stroked.
     package var closed = false
+    /// With a closed outline: its alpha falls along an axis instead of being uniform (light cones, ray fans, aurora
+    /// curtains). The GPU compositor draws it as shape kind 9.
+    package var ramp: Ramp?
+
+    /// The solid fill's colour at `alpha0` at `from`, through (`at1`, `alpha1`) and (`at2`, `alpha2`) to clear at `to`:
+    /// along the line from `from` to `to`, or (`radial`) with the distance from `from`.
+    package struct Ramp: Sendable, Equatable {
+        package var radial: Bool
+        package var from: CGPoint
+        package var to: CGPoint
+        package var alpha0: Double
+        package var at1: Double
+        package var alpha1: Double
+        package var at2: Double
+        package var alpha2: Double
+
+        package init(radial: Bool, from: CGPoint, to: CGPoint, alpha0: Double, at1: Double, alpha1: Double, at2: Double,
+                     alpha2: Double) {
+            (self.radial, self.from, self.to, self.alpha0) = (radial, from, to, alpha0)
+            (self.at1, self.alpha1, self.at2, self.alpha2) = (at1, alpha1, at2, alpha2)
+        }
+
+        /// The alpha at `t` (0 at `from`, 1 at `to`), as the GPU evaluates it.
+        package func alpha(at t: Double) -> Double {
+            let u = min(max(t, 0), 1)
+            if u < at1 { return alpha0 + (alpha1 - alpha0) * u / max(at1, 1e-4) }
+            if u < at2 { return alpha1 + (alpha2 - alpha1) * (u - at1) / max(at2 - at1, 1e-4) }
+            return alpha2 * (1 - (u - at2) / max(1 - at2, 1e-4))
+        }
+    }
+
+    /// A closed outline filled with `color`, its alpha following `ramp`.
+    package static func ramped(_ outline: [CGPoint], _ color: Color, _ ramp: Ramp) -> Self {
+        var shape = Self.polyline(outline, 0, Stop(color: color, alpha: 1))
+        shape.closed = true
+        shape.ramp = ramp
+        return shape
+    }
 
     package static func disc(_ center: CGPoint, _ radius: Double, _ fill: Fill) -> Self {
         Self(from: center, to: center, radius: radius, fill: fill)
@@ -69,6 +107,23 @@ package struct EffectSoftShape: Sendable, Equatable {
                 var path = Path()
                 path.move(to: first)
                 for point in shape.points.dropFirst() { path.addLine(to: point) }
+                if shape.closed, let ramp = shape.ramp {
+                    path.closeSubpath()
+                    let base = stop.color.opacity(stop.alpha)
+                    let gradient = Gradient(stops: [
+                        .init(color: base.opacity(ramp.alpha0), location: 0),
+                        .init(color: base.opacity(ramp.alpha1), location: max(0.001, ramp.at1)),
+                        .init(color: base.opacity(ramp.alpha2), location: max(ramp.at1 + 0.001, ramp.at2)),
+                        .init(color: base.opacity(0), location: 1),
+                    ])
+                    if ramp.radial {
+                        context.fill(path, with: .radialGradient(gradient, center: ramp.from, startRadius: 0,
+                                                                 endRadius: hypot(ramp.to.x - ramp.from.x, ramp.to.y - ramp.from.y)))
+                    } else {
+                        context.fill(path, with: .linearGradient(gradient, startPoint: ramp.from, endPoint: ramp.to))
+                    }
+                    continue
+                }
                 if shape.closed {
                     path.closeSubpath()
                     context.fill(path, with: .color(stop.color.opacity(stop.alpha)))

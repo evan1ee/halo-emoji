@@ -3229,6 +3229,118 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.look",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Keyed character look: shear (`skewX`/`skewY`), luminance-keeping `tint`, silhouette `glow` aura, `blur`, and the `wave` and `melt` warps."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.wobble",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Keyed jelly impulse: area-keeping squash and stretch that rings out after the key."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.glyph-blend",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "A keyed glyph change that dissolves from the previous emoji (`swap: blend`) instead of cutting."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.smooth-path",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "A Catmull-Rom curve through a character's keyed positions (`path: smooth`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.ghost",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Afterimages trailing a moving character, optionally tinted."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.shadow",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "A soft contact shadow that shrinks and fades as the character rises off the ground."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.extended-ease",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Keyframe eases `elastic`, `bounce`, `anticipate`, `outExpo` and `inOutBack`."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.particle-glyphs",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "A `glyph` layer's own native emoji set (`glyphs`), each particle picking one, seeded."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/ExpressionLibrary.swift",
         "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
       ],
@@ -4299,6 +4411,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 18,
+  "registry" : 19,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

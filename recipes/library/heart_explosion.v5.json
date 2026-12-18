@@ -5,16 +5,10 @@
   "id": "heart_explosion",
   "meta": {
     "name": "Heart Explosion",
-    "summary": "Two affectionate emoji characters gravitate together into a warm hug, releasing glowing heart cues and shimmering magical sparkles.",
+    "summary": "A love-struck 😍 throbs with a heartbeat that quickens and swells until it can no longer contain itself, bursting into a fountain of tumbling hearts that rain and float back down while it melts into a blissful 🥰.",
     "category": "love",
-    "tags": [
-      "emoji",
-      "love",
-      "heart",
-      "interaction",
-      "catalogue-v1"
-    ],
-    "revision": 1,
+    "tags": ["emoji", "love", "heart", "interaction", "catalogue-v1"],
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -25,169 +19,541 @@
     }
   },
   "requires": {
-    "registry": 18,
+    "registry": 19,
     "capabilities": [
+      "audio.space.intimate",
+      "text.formation",
       "emoji.character",
-      "emoji.overlay",
-      "expression.love.loving",
-      "expression.love.affectionate",
-      "interaction.relation.face-each-other",
-      "interaction.action.hug",
-      "fx.light.glow",
-      "fx.magic.sparkles",
+      "emoji.keyframes",
+      "emoji.look",
+      "emoji.wobble",
+      "emoji.glyph-blend",
+      "emoji.glyph-swap",
+      "shape.ring",
+      "shape.heart",
+      "modifier.spin",
+      "modifier.depth",
+      "modifier.sway",
+      "modifier.swayRate",
+      "shape.confetti.miniHeart",
+      "modifier.flip",
+      "shape.glow",
+      "shape.glyph",
+      "emoji.particle-glyphs",
+      "pass.bloom",
+      "visual.lights",
+      "timeline.curves",
+      "stage.camera",
       "audio.tracks",
       "audio.sound.heartbeat",
+      "audio.sound.pop",
       "audio.sound.shimmer",
       "haptic.pulse",
-      "text.formation",
-      "visual.lights",
-      "pass.bloom",
-      "timeline.curves"
+      "haptic.impact",
+      "haptic.style.heavy"
     ],
     "audio": "preferred",
     "haptics": "preferred",
     "fallback": "none"
   },
+  "stage": {
+    "space": "intimate",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [0, 1],
+          [0.3, 1.03, "easeOut"],
+          [0.45, 1],
+          [0.95, 1.05, "easeOut"],
+          [1.1, 1],
+          [1.45, 1.08, "easeOut"],
+          [1.62, 1.12, "easeIn"],
+          [1.77, 0.97, "outBack"],
+          [2.6, 1, "easeInOut"]
+        ]
+      }
+    }
+  },
+  "quality": {
+    "poster": 1.95
+  },
   "characters": [
     {
-      "id": "left_heart",
-      "role": "partner",
-      "emoji": "🥰",
-      "at": [
-        0.28,
-        0.54
-      ],
-      "scale": 1.15,
-      "facing": "right",
-      "zIndex": 2,
-      "start": 0,
-      "duration": 2.7,
-      "enter": {
-        "style": "pop",
-        "duration": 0.22
-      },
-      "exit": {
-        "style": "fade",
-        "duration": 0.4
-      }
-    },
-    {
-      "id": "right_heart",
-      "role": "partner",
+      "id": "smitten",
+      "role": "lead",
       "emoji": "😍",
-      "at": [
-        0.72,
-        0.54
-      ],
-      "scale": 1.15,
-      "facing": "left",
-      "zIndex": 2,
+      "at": [0.5, 0.52],
+      "scale": 1.9,
+      "zIndex": 3,
       "start": 0,
-      "duration": 2.7,
+      "duration": 3.3,
       "enter": {
         "style": "pop",
-        "duration": 0.22
+        "duration": 0.2
       },
       "exit": {
         "style": "fade",
         "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0.22,
+          "scale": 1.9,
+          "ease": "easeOut"
+        },
+        {
+          "t": 0.3,
+          "scale": 2.08,
+          "ease": "easeOut",
+          "wobble": 0.6,
+          "glow": 0.4,
+          "glowColor": "#ff5c8a"
+        },
+        {
+          "t": 0.4,
+          "scale": 1.92,
+          "ease": "easeIn"
+        },
+        {
+          "t": 0.47,
+          "scale": 2.02,
+          "ease": "easeOut"
+        },
+        {
+          "t": 0.62,
+          "scale": 1.9,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.95,
+          "scale": 2.16,
+          "ease": "easeOut",
+          "wobble": 0.7,
+          "glow": 0.6
+        },
+        {
+          "t": 1.03,
+          "scale": 1.96,
+          "ease": "easeIn"
+        },
+        {
+          "t": 1.09,
+          "scale": 2.12,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.22,
+          "scale": 1.98,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.45,
+          "scale": 2.26,
+          "ease": "easeOut",
+          "wobble": 0.85,
+          "glow": 0.8,
+          "tint": "#ff7aa8",
+          "tintAmount": 0.2
+        },
+        {
+          "t": 1.5,
+          "scale": 2.1,
+          "ease": "easeIn"
+        },
+        {
+          "t": 1.55,
+          "scale": 2.3,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.7,
+          "scaleX": 2.62,
+          "scaleY": 2.38,
+          "rotation": 0.04,
+          "ease": "easeIn"
+        },
+        {
+          "t": 1.74,
+          "emoji": "🥰",
+          "scaleX": 1.7,
+          "scaleY": 1.86,
+          "rotation": 0,
+          "ease": "easeOut",
+          "swap": "blend"
+        },
+        {
+          "t": 1.8,
+          "glow": 1,
+          "tintAmount": 0
+        },
+        {
+          "t": 1.98,
+          "scale": 1.96,
+          "ease": "outBack"
+        },
+        {
+          "t": 2.4,
+          "scale": 1.9,
+          "rotation": -0.07,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.85,
+          "scale": 1.9,
+          "rotation": 0.06,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 3,
+          "glow": 0.5
+        },
+        {
+          "t": 3.2,
+          "scale": 1.88,
+          "rotation": 0,
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.22,
+      "delay": 1.85,
+      "shape": "heart",
+      "spawn": "burst",
+      "hold": "heartbeat",
+      "disperse": "floatUp",
+      "colors": ["#ff2d6f", "#ff8fb1", "#ffc2d4"],
+      "additive": true,
+      "minBackdrop": 0.2
+    },
+    "layers": [
+      {
+        "shape": "ring",
+        "layer": "light",
+        "count": 1,
+        "colors": ["#ff5e8a"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.52]
+        },
+        "timing": {
+          "delay": 0.3,
+          "life": 0.5
+        },
+        "size": 60,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        },
+        "curves": {
+          "sizeOverLife": [
+            [0, 0.6],
+            [1, 2.2]
+          ],
+          "opacityOverLife": [
+            [0, 0.55],
+            [1, 0]
+          ]
+        },
+        "fixedCount": true
+      },
+      {
+        "shape": "ring",
+        "layer": "light",
+        "count": 1,
+        "colors": ["#ff5e8a"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.52]
+        },
+        "timing": {
+          "delay": 0.95,
+          "life": 0.5
+        },
+        "size": 78,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        },
+        "curves": {
+          "sizeOverLife": [
+            [0, 0.6],
+            [1, 2.6]
+          ],
+          "opacityOverLife": [
+            [0, 0.55],
+            [1, 0]
+          ]
+        },
+        "fixedCount": true
+      },
+      {
+        "shape": "ring",
+        "layer": "light",
+        "count": 1,
+        "colors": ["#ff5e8a"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.52]
+        },
+        "timing": {
+          "delay": 1.45,
+          "life": 0.5
+        },
+        "size": 96,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        },
+        "curves": {
+          "sizeOverLife": [
+            [0, 0.6],
+            [1, 3]
+          ],
+          "opacityOverLife": [
+            [0, 0.55],
+            [1, 0]
+          ]
+        },
+        "fixedCount": true
+      },
+      {
+        "shape": "heart",
+        "layer": "front",
+        "count": 46,
+        "colors": ["#ff2d6f", "#ff5e8a", "#ff8fb1", "#e0115f", "#ffc2d4"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.5]
+        },
+        "timing": {
+          "delay": [1.72, 1.78],
+          "life": [1.3, 1.9]
+        },
+        "size": [9, 22],
+        "velocity": {
+          "speed": [260, 560],
+          "angle": [0, 6.2832]
+        },
+        "forces": {
+          "gravity": 420,
+          "drag": 1.5
+        },
+        "modifiers": {
+          "spin": [-2.5, 2.5],
+          "depth": [0.2, 1]
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 1],
+            [0.75, 1],
+            [1, 0]
+          ]
+        }
+      },
+      {
+        "shape": "heart",
+        "layer": "light",
+        "count": 9,
+        "colors": ["#ff8fb1", "#ffc2d4", "#ff5e8a"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.5],
+          "offsetX": [-40, 40]
+        },
+        "timing": {
+          "delay": [1.8, 2.22],
+          "life": [1.3, 1.6]
+        },
+        "size": [20, 34],
+        "velocity": {
+          "speed": [60, 120],
+          "angle": [-2.1, -1.05]
+        },
+        "forces": {
+          "gravity": -30,
+          "drag": 0.9
+        },
+        "modifiers": {
+          "sway": [10, 22],
+          "swayRate": [1.4, 2.2]
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 0],
+            [0.15, 0.9],
+            [0.7, 0.8],
+            [1, 0]
+          ]
+        }
+      },
+      {
+        "shape": "confetti.miniHeart",
+        "layer": "front",
+        "count": 34,
+        "colors": ["#ff2d6f", "#ff8fb1", "#ffffff"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.48]
+        },
+        "timing": {
+          "delay": [1.74, 1.84],
+          "life": [1.4, 1.7]
+        },
+        "size": [6, 10],
+        "velocity": {
+          "speed": [180, 380],
+          "angle": [-2.8, -0.35]
+        },
+        "forces": {
+          "gravity": 300,
+          "drag": 2.2
+        },
+        "modifiers": {
+          "flip": [3, 7],
+          "sway": [6, 14]
+        }
+      },
+      {
+        "shape": "glow",
+        "layer": "back",
+        "count": 1,
+        "colors": ["#ff3d7f"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.52]
+        },
+        "timing": {
+          "delay": 0.2,
+          "life": 2.9
+        },
+        "size": 170,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        },
+        "fixedCount": true,
+        "curves": {
+          "sizeOverLife": [
+            [0, 0.6],
+            [0.04, 0.75],
+            [0.1, 0.62],
+            [0.27, 0.82],
+            [0.34, 0.66],
+            [0.43, 1],
+            [0.53, 1.35],
+            [0.6, 1.6],
+            [1, 1.2]
+          ],
+          "opacityOverLife": [
+            [0, 0],
+            [0.05, 0.4],
+            [0.5, 0.55],
+            [0.56, 0.85],
+            [1, 0]
+          ]
+        }
+      },
+      {
+        "shape": "glyph",
+        "layer": "front",
+        "count": 14,
+        "colors": ["#ffffff"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.52]
+        },
+        "velocity": {
+          "speed": [160, 300],
+          "angle": [0, 6.28]
+        },
+        "timing": {
+          "delay": [1.72, 1.8],
+          "life": [1.2, 1.6]
+        },
+        "size": [24, 36],
+        "glyphs": ["💖", "💗", "💕", "💘"],
+        "forces": {
+          "drag": 1.1
+        },
+        "modifiers": {
+          "spin": [-1.5, 1.5]
+        }
       }
-    }
-  ],
-  "expressions": [
-    {
-      "character": "left_heart",
-      "expression": "expression.love.loving",
-      "start": 0.2,
-      "duration": 2.1,
-      "intensity": 0.9,
-      "overlayEmoji": "❤️"
-    },
-    {
-      "character": "right_heart",
-      "expression": "expression.love.affectionate",
-      "start": 0.2,
-      "duration": 2.1,
-      "intensity": 0.9,
-      "overlayEmoji": "💕"
-    }
-  ],
-  "actions": [
-    {
-      "id": "face",
-      "kind": "interaction.relation.face-each-other",
-      "actors": [
-        "left_heart",
-        "right_heart"
-      ],
-      "start": 0,
-      "duration": 2.6
-    },
-    {
-      "id": "embrace_action",
-      "kind": "interaction.action.hug",
-      "actors": [
-        "left_heart",
-        "right_heart"
-      ],
-      "start": 0.45,
-      "duration": 1.5,
-      "intensity": 0.95,
-      "emits": "embrace"
-    }
-  ],
-  "fx": [
-    {
-      "fx": "fx.light.glow",
-      "at": {
-        "event": "embrace"
-      },
-      "start": {
-        "on": "embrace"
-      },
-      "duration": 1.4,
-      "intensity": 0.9,
-      "colors": [
-        "#ff5e8a",
-        "#ffb3c9"
-      ]
-    },
-    {
-      "fx": "fx.magic.sparkles",
-      "at": {
-        "event": "embrace"
-      },
-      "start": {
-        "on": "embrace"
-      },
-      "duration": 1.4,
-      "intensity": 0.95,
-      "colors": [
-        "#ff6b9d",
-        "#ffd1e0",
-        "#fff0a6"
-      ]
-    }
-  ],
+    ],
+    "lights": [
+      {
+        "id": "blush",
+        "at": [0.5, 0.52],
+        "color": "#ff4f86",
+        "intensity": {
+          "curve": [
+            [0, 0.2],
+            [0.3, 0.9, "easeOut"],
+            [0.5, 0.3],
+            [0.95, 1.1, "easeOut"],
+            [1.15, 0.4],
+            [1.45, 1.3, "easeOut"],
+            [1.72, 1.9, "easeIn"],
+            [2.4, 0.5, "easeOut"],
+            [3.2, 0, "easeOut"]
+          ]
+        },
+        "radius": 300,
+        "start": 0,
+        "end": 3.2,
+        "falloff": 1.4,
+        "rim": 0.7
+      }
+    ],
+    "passes": [
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 16,
+        "strength": 0.8,
+        "start": 0,
+        "end": 3.2
+      }
+    ]
+  },
   "audio": {
     "tracks": [
       {
         "role": "detail",
         "events": [
           {
-            "t": {
-              "on": "embrace"
-            },
+            "t": 0.3,
             "sound": "heartbeat",
-            "gain": 0.8
+            "gain": 0.62,
+            "pitch": [0.96, 1]
           },
           {
-            "t": {
-              "on": "embrace",
-              "offset": 0.1
-            },
+            "t": 0.95,
+            "sound": "heartbeat",
+            "gain": 0.74,
+            "pitch": [1.06, 1.1]
+          },
+          {
+            "t": 1.45,
+            "sound": "heartbeat",
+            "gain": 0.86,
+            "pitch": [1.18, 1.22]
+          },
+          {
+            "t": 1.72,
+            "sound": "pop",
+            "gain": 0.9,
+            "pitch": [0.9, 0.96]
+          },
+          {
+            "t": 1.8,
             "sound": "shimmer",
-            "gain": 0.7
+            "gain": 0.55,
+            "pitch": [1, 1.06]
           }
         ]
       }
@@ -198,76 +564,30 @@
       {
         "events": [
           {
-            "t": {
-              "on": "embrace"
-            },
+            "t": 0.3,
             "kind": "pulse",
-            "intensity": 0.65,
-            "duration": 0.35
+            "intensity": 0.45,
+            "duration": 0.24
+          },
+          {
+            "t": 0.95,
+            "kind": "pulse",
+            "intensity": 0.55,
+            "duration": 0.2
+          },
+          {
+            "t": 1.45,
+            "kind": "pulse",
+            "intensity": 0.7,
+            "duration": 0.16
+          },
+          {
+            "t": 1.72,
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 0.9
           }
         ]
-      }
-    ]
-  },
-  "visual": {
-    "text": {
-      "position": "top",
-      "anchorY": 0.27,
-      "delay": 0.45,
-      "shape": "heart",
-      "spawn": "swirl",
-      "hold": "heartbeat",
-      "disperse": "floatUp",
-      "colors": [
-        "#ff5e8a",
-        "#ffb3c9",
-        "#ff6b9d",
-        "#fff0a6"
-      ],
-      "additive": true,
-      "minBackdrop": 0.22
-    },
-    "lights": [
-      {
-        "id": "heroKeyLight",
-        "at": [
-          0.5,
-          0.48
-        ],
-        "color": "#ff5588",
-        "intensity": {
-          "curve": [
-            [
-              0,
-              0.3
-            ],
-            [
-              0.55,
-              1.55,
-              "easeOut"
-            ],
-            [
-              2.2,
-              0,
-              "easeOut"
-            ]
-          ]
-        },
-        "radius": 320,
-        "start": 0,
-        "end": 2.3,
-        "falloff": 1.5,
-        "rim": 0.8
-      }
-    ],
-    "passes": [
-      {
-        "kind": "bloom",
-        "target": "effect",
-        "radius": 18,
-        "strength": 0.85,
-        "start": 0,
-        "end": 2.4
       }
     ]
   }

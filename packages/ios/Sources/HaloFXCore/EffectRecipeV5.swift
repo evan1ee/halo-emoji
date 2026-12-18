@@ -20,6 +20,37 @@ package struct EffectRecipeV5: Sendable {
         package var flipX: Bool?
         package var emoji: String?
         package var ease: CharacterEase?
+        /// Registry revision 19 (`emoji.look`, `emoji.wobble`, `emoji.glyph-blend`): shear, tint, aura, blur, warps, a
+        /// jelly impulse, and how an `emoji` change arrives (`cut`, the default, or `blend`).
+        package var skewX: Double?
+        package var skewY: Double?
+        package var tint: [Double]?
+        package var tintAmount: Double?
+        package var glow: Double?
+        package var glowColor: [Double]?
+        package var blur: Double?
+        package var wave: Double?
+        package var melt: Double?
+        package var wobble: Double?
+        package var swap: String?
+
+        var setsLook: Bool {
+            [skewX, skewY, tintAmount, glow, blur, wave, melt].contains { $0 != nil } || tint != nil || glowColor != nil
+        }
+    }
+
+    /// `characters[].ghost`: afterimages trailing the character (`emoji.ghost`).
+    package struct GhostSpec: Codable, Sendable, Equatable {
+        package var count: Int?
+        package var spacing: Double?
+        package var opacity: Double?
+        package var tint: [Double]?
+    }
+
+    /// `characters[].shadow`: a soft contact shadow (`emoji.shadow`).
+    package struct ShadowSpec: Codable, Sendable, Equatable {
+        package var ground: Double?
+        package var opacity: Double?
     }
 
     package struct CharacterSpec: Codable, Sendable, Equatable {
@@ -38,6 +69,10 @@ package struct EffectRecipeV5: Sendable {
         package var enter: Transition?
         package var exit: Transition?
         package var keyframes: [Keyframe]?
+        /// `linear` (default) or `smooth`: a Catmull-Rom curve through the keyed positions (`emoji.smooth-path`).
+        package var path: String?
+        package var ghost: GhostSpec?
+        package var shadow: ShadowSpec?
     }
 
     package struct ExpressionSpec: Sendable, Equatable {
@@ -377,6 +412,9 @@ package struct EffectRecipeV5: Sendable {
     package var visualLights: [PointLightSpec]
     package var visualWashes: WashesSpec?
     package var visualText: TextSpec?
+    /// `visual.glyphs`: the glyph table that `glyph` particles index with `modifiers.trail`; a layer's own `glyphs` are
+    /// appended to it.
+    package var visualGlyphs: [String] = []
     package var audioCues: [AudioCueSpec]
     package var hapticCues: [HapticCueSpec]
     package var variation: EffectRecipe.VariationSpec?
@@ -630,8 +668,35 @@ package struct EffectRecipeV5: Sendable {
 
             var curX = baseX, curY = baseY, curSX = baseScale, curSY = baseScale
             var curRot = baseRot, curOpacity = baseOpacity, curFlip = baseFlip, curEmoji = ch.emoji
+            let sortedKeys = (ch.keyframes ?? []).sorted(by: { $0.t < $1.t })
+            let usesLook = sortedKeys.contains(where: \.setsLook)
+            var curLook = CharacterLook.plain
+            var looks: [CharacterLookKey] = usesLook ? [CharacterLookKey(time: start, look: .plain, ease: .linear)] : []
+            var wobbles: [CharacterWobble] = []
+            var blends: [CharacterGlyphBlend] = []
+            func color(_ v: [Double]?) -> EffectColor? {
+                guard let v, v.count >= 3 else { return nil }
+                return EffectColor(red: v[0], green: v[1], blue: v[2], opacity: v.count > 3 ? v[3] : 1)
+            }
+            func clampUnit(_ v: Double) -> Double { min(max(v, 0), 1) }
 
-            for kf in (ch.keyframes ?? []).sorted(by: { $0.t < $1.t }) {
+            for kf in sortedKeys {
+                let previousTime = frames.last?.time ?? start
+                let previousEmoji = curEmoji
+                if let v = kf.skewX { curLook.skewX = min(max(v, -1.5), 1.5) }
+                if let v = kf.skewY { curLook.skewY = min(max(v, -1.5), 1.5) }
+                if let c = color(kf.tint) { curLook.tint = c }
+                if let v = kf.tintAmount { curLook.tintAmount = clampUnit(v) }
+                if let v = kf.glow { curLook.glow = clampUnit(v) }
+                if let c = color(kf.glowColor) { curLook.glowColor = c }
+                if let v = kf.blur { curLook.blur = clampUnit(v) }
+                if let v = kf.wave { curLook.wave = clampUnit(v) }
+                if let v = kf.melt { curLook.melt = clampUnit(v) }
+                if usesLook { looks.append(CharacterLookKey(time: max(start, kf.t), look: curLook, ease: kf.ease ?? .easeInOut)) }
+                if let w = kf.wobble, w > 0 { wobbles.append(CharacterWobble(time: max(start, kf.t), amount: clampUnit(w))) }
+                if let e = kf.emoji, e != previousEmoji, kf.swap == "blend", kf.t > previousTime {
+                    blends.append(CharacterGlyphBlend(start: previousTime, end: kf.t, from: previousEmoji, to: e))
+                }
                 if let at = kf.at, at.count >= 2 { curX = at[0]; curY = at[1] }
                 if let s = kf.scale { curSX = s; curSY = s }
                 if let sx = kf.scaleX { curSX = sx }
@@ -640,6 +705,10 @@ package struct EffectRecipeV5: Sendable {
                 if let o = kf.opacity { curOpacity = o }
                 if let f = kf.flipX { curFlip = f }
                 if let e = kf.emoji { curEmoji = e }
+                // A key that sets only the look or a jelly impulse leaves the transform's segments as they are.
+                let movesTransform = kf.at != nil || kf.scale != nil || kf.scaleX != nil || kf.scaleY != nil || kf.rotation != nil
+                    || kf.opacity != nil || kf.flipX != nil || kf.emoji != nil
+                if !movesTransform, kf.setsLook || kf.wobble != nil { continue }
                 frames.append(CharacterKeyframe(
                     time: max(start, kf.t), x: curX, y: curY, scaleX: curSX, scaleY: curSY,
                     rotation: curRot, opacity: curOpacity, flipX: curFlip, emoji: curEmoji, ease: kf.ease ?? .easeInOut
@@ -652,13 +721,22 @@ package struct EffectRecipeV5: Sendable {
                 ch.duration.map { start + $0 } ?? max(lastKey + 0.5, start + 2.5)
             )
 
-            baseTracks.append(CharacterTrack(
+            var track = CharacterTrack(
                 id: ch.id, role: ch.role, zIndex: ch.zIndex ?? 0,
                 anchorX: anchorX, anchorY: anchorY, start: start, end: end,
                 enterStyle: ch.enter?.style ?? .pop, enterDuration: ch.enter?.duration ?? 0.25,
                 exitStyle: ch.exit?.style ?? .fade, exitDuration: ch.exit?.duration ?? 0.3,
                 keyframes: frames
-            ))
+            )
+            track.looks = looks
+            track.wobbles = wobbles
+            track.glyphBlends = blends
+            track.smoothPath = ch.path == "smooth"
+            if let g = ch.ghost {
+                track.ghost = CharacterGhost(count: g.count ?? 3, spacing: g.spacing ?? 0.05, opacity: g.opacity ?? 0.4, tint: color(g.tint))
+            }
+            if let sh = ch.shadow { track.shadow = CharacterShadow(ground: sh.ground, opacity: sh.opacity ?? 0.35) }
+            baseTracks.append(track)
         }
 
         // 2. Run deterministic 60 Hz interaction solver to bake multi-character choreography & EventTable.
@@ -721,6 +799,7 @@ package struct EffectRecipeV5: Sendable {
                 stage.shake(at: t, amplitude: shake.amplitude, life: shake.life)
             }
         }
+        stage.script.glyphs = visualGlyphs
         let depths = visualLayerDepths ?? []
         for (index, rawLayer) in visualLayers.enumerated() {
             var layer = rawLayer
@@ -737,6 +816,21 @@ package struct EffectRecipeV5: Sendable {
             }
             let depth = index < depths.count ? depths[index] : nil
             stage.perform(layer: layer, depth: depth)
+            // A layer's own emoji (`glyphs`): append them to the table and give each new particle a seeded pick.
+            if index < visualLayerExtras.count, !visualLayerExtras[index].glyphs.isEmpty, layer.kind == "glyph" {
+                let own = visualLayerExtras[index].glyphs
+                let base = stage.script.glyphs.count
+                stage.script.glyphs += own
+                func pick(_ p: inout EffectScript.Particle) {
+                    let draw = abs(sin(p.phase * 12.9898 + p.origin.x * 0.0137 + p.delay * 78.233)) * 43758.5453
+                    p.trail = Double(base + Int(draw.truncatingRemainder(dividingBy: Double(own.count))))
+                }
+                switch layer.layer {
+                case "back": for i in startIdx..<stage.script.back.count { pick(&stage.script.back[i]) }
+                case "light": for i in startIdx..<stage.script.light.count { pick(&stage.script.light[i]) }
+                default: for i in startIdx..<stage.script.front.count { pick(&stage.script.front[i]) }
+                }
+            }
             if index < visualLayerExtras.count {
                 let extras = visualLayerExtras[index]
                 if extras.curves != nil || extras.stretch > 0 || extras.forceField != nil || !extras.subEmitters.isEmpty {

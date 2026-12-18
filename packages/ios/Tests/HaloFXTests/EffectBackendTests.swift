@@ -69,15 +69,64 @@ struct EffectBackendTests {
         #expect(Double(both) / Double(max(either, 1)) > 0.6, "\(kind): \(both) of \(either) lit pixels agree")
     }
 
-    @Test("a show with a shape the compositor lacks plays on Canvas, never as another shape", arguments: [
-        EffectScript.Particle.Kind.orb, .ray, .ribbon, .beam, .arc, .butterfly, .balloon, .note, .glyph, .emblem,
+    @Test("the compositor draws the light, figure and creature shapes with the outlines Canvas draws", arguments: [
+        EffectScript.Particle.Kind.orb, .ray, .ribbon, .beam, .arc, .butterfly, .balloon, .note,
     ])
-    func uncoveredKindsUseCanvas(kind: EffectScript.Particle.Kind) {
-        let show = script { $0.front(particle(.heart)); $0.front(particle(kind)) }
-        let pick = { (metal: Bool) in
-            EffectBackend.pick(show, passes: [], allowsMetal: metal, compositorAvailable: true, softFillAvailable: false)
+    func freedKindsMatchCanvas(kind: EffectScript.Particle.Kind) throws {
+        // Each on a layer recipes may put it on (rays, beams, arcs and ribbons are light-layer shapes).
+        // Light shapes fade to nothing at their rims, so their outline is taken lower.
+        let isLight = [.ray, .beam, .arc, .ribbon].contains(kind)
+        let show = script { isLight ? $0.light(particle(kind)) : $0.front(particle(kind)) }
+        #expect(EffectBackend.pick(show, passes: [], allowsMetal: true, compositorAvailable: true, softFillAvailable: false) == .compositor)
+        let threshold = isLight ? 30 : 110
+        let gpu = mask(try pixels(show, .compositor), above: threshold), canvas = mask(try pixels(show, .canvas), above: threshold)
+        let both = zip(gpu, canvas).count { $0 && $1 }, either = zip(gpu, canvas).count { $0 || $1 }
+        #expect(either > 100, "\(kind) is visible")
+        #expect(Double(both) / Double(max(either, 1)) > 0.5, "\(kind): \(both) of \(either) lit pixels agree")
+    }
+
+    @Test("a character's keyed look (aura, tint, melt, wave, blur, shear) draws alike on both backends and changes the glyph",
+          arguments: ["glow", "tint", "melt", "wave", "blur", "skew"])
+    func characterLook(feature: String) throws {
+        var look = CharacterLook()
+        switch feature {
+        case "glow": look.glow = 1; look.glowColor = EffectColor(red: 1, green: 0.8, blue: 0.2)
+        case "tint": look.tint = EffectColor(red: 0.1, green: 0.4, blue: 1); look.tintAmount = 1
+        case "melt": look.melt = 1
+        case "wave": look.wave = 1
+        case "blur": look.blur = 1
+        default: look.skewX = 0.6
         }
-        #expect(pick(true) == .canvas && pick(false) == .canvas)
+        func show(_ look: CharacterLook) -> EffectScript {
+            var s = script { _ in }
+            var track = CharacterTrack(id: "a", start: 0, end: 3, enterStyle: .none, keyframes: [
+                CharacterKeyframe(time: 0, x: 0.5, y: 0.5, scaleX: 2, scaleY: 2, rotation: 0, opacity: 1, flipX: false, emoji: "😀", ease: .linear),
+            ])
+            track.looks = [CharacterLookKey(time: 0, look: look, ease: .linear)]
+            s.characters = [track]
+            s.duration = 3
+            return s
+        }
+        let plain = try pixels(show(.plain), .compositor)
+        let gpuPx = try pixels(show(look), .compositor), canvasPx = try pixels(show(look), .canvas)
+        let changed = zip(plain, gpuPx).count { abs(Int($0) - Int($1)) > 24 }
+        #expect(changed > 400, "\(feature) changes the compositor's glyph (\(changed) channels)")
+        let gpu = mask(gpuPx, above: 60), canvas = mask(canvasPx, above: 60)
+        let both = zip(gpu, canvas).count { $0 && $1 }, either = zip(gpu, canvas).count { $0 || $1 }
+        #expect(Double(both) / Double(max(either, 1)) > 0.6, "\(feature): \(both) of \(either) lit pixels agree")
+    }
+
+    @Test("emoji glyph particles composite; lettering glyphs and clip-art emblems play on Canvas, never as another shape")
+    func glyphRouting() {
+        func pick(_ glyphs: [String], _ kind: EffectScript.Particle.Kind = .glyph) -> EffectBackend {
+            var show = script { $0.front(particle(.heart)); $0.front(particle(kind)) }
+            show.glyphs = glyphs
+            return EffectBackend.pick(show, passes: [], allowsMetal: true, compositorAvailable: true, softFillAvailable: false)
+        }
+        #expect(pick(["💖"]) == .compositor)
+        #expect(pick(["A"]) == .canvas)
+        #expect(pick([]) == .canvas)
+        #expect(pick(["💖"], .emblem) == .canvas)
     }
 
     @Test("every Halo Emoji release recipe is drawn whole by the compositor, and the profiler says so")

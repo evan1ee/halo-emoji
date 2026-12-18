@@ -538,21 +538,10 @@ package enum InteractionSolver {
 
         let updatedTracks = tracks.map { track -> CharacterTrack in
             guard let frames = bakedFrames[track.id], !frames.isEmpty else { return track }
-            return CharacterTrack(
-                id: track.id,
-                role: track.role,
-                zIndex: track.zIndex,
-                anchorX: track.anchorX,
-                anchorY: track.anchorY,
-                start: track.start,
-                end: track.end,
-                enterStyle: track.enterStyle,
-                enterDuration: track.enterDuration,
-                exitStyle: track.exitStyle,
-                exitDuration: track.exitDuration,
-                keyframes: frames,
-                expressions: track.expressions
-            )
+            // Only the transform is baked: looks, jelly, dissolves, afterimages and the shadow ride along unchanged.
+            var baked = track
+            baked.keyframes = frames.sorted { $0.time < $1.time }
+            return baked
         }
 
         return (updatedTracks, events)

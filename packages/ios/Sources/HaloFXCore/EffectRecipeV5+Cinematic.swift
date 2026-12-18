@@ -57,6 +57,8 @@ extension EffectRecipeV5 {
         package var stretch: Double = 0
         package var forceField: String?
         package var subEmitters: [SubEmitterSpec] = []
+        /// The layer's own native emoji for `glyph` particles (each particle picks one, seeded).
+        package var glyphs: [String] = []
     }
 
     /// Compiles `visual.lights` into `stage.script.pointLights` (capped at 8).

@@ -62,6 +62,14 @@ package enum EffectCapabilities {
         ("keyframes", "Deterministic keyframed character animation including independent squash/stretch (`scaleX`, `scaleY`), rotation and opacity."),
         ("glyph-swap", "Transitioning a character's native emoji glyph at a timeline keyframe."),
         ("overlay", "Anchored secondary native emoji cues (e.g. anger vein, sweat drop, sparkles) layered around a character."),
+        ("look", "Keyed character look: shear (`skewX`/`skewY`), luminance-keeping `tint`, silhouette `glow` aura, `blur`, and the `wave` and `melt` warps."),
+        ("wobble", "Keyed jelly impulse: area-keeping squash and stretch that rings out after the key."),
+        ("glyph-blend", "A keyed glyph change that dissolves from the previous emoji (`swap: blend`) instead of cutting."),
+        ("smooth-path", "A Catmull-Rom curve through a character's keyed positions (`path: smooth`)."),
+        ("ghost", "Afterimages trailing a moving character, optionally tinted."),
+        ("shadow", "A soft contact shadow that shrinks and fades as the character rises off the ground."),
+        ("extended-ease", "Keyframe eases `elastic`, `bounce`, `anticipate`, `outExpo` and `inOutBack`."),
+        ("particle-glyphs", "A `glyph` layer's own native emoji set (`glyphs`), each particle picking one, seeded."),
     ]
     /// Reusable Expression Library capabilities across 10 emotion categories (ADR-0030, Phase 3).
     package static let expressionCapabilities: [(String, String)] = [

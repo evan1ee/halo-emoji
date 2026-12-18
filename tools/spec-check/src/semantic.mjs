@@ -137,7 +137,16 @@ export function validateSemantics(source, index) {
     if (kind !== 'emblem' && layer.entrance) report('S5', `${path}/entrance`, '`entrance` is only for emblems');
     if (kind === 'emblem' && !variant) report('S5', `${path}/shape`, '`emblem` needs a variant (e.g. `emblem.crown`)');
     if (isV5 && kind === 'emblem') report('S18', `${path}/shape`, 'deprecated `shape.emblem.*` clip-art is forbidden in Halo Emoji schema 5 recipes (ADR-0030)');
-    if (kind === 'glyph' && !(recipe.visual?.glyphs ?? []).length) report('S5', path, '`glyph` shape without `visual.glyphs`');
+    if (kind === 'glyph' && !(recipe.visual?.glyphs ?? []).length && !(layer.glyphs ?? []).length) {
+      report('S5', path, '`glyph` shape without `visual.glyphs` or the layer\'s own `glyphs`');
+    }
+    if (layer.glyphs !== undefined) {
+      need('emoji.particle-glyphs', `${path}/glyphs`, 'emoji capability');
+      if (kind !== 'glyph') report('S5', `${path}/glyphs`, '`glyphs` is only for `glyph` layers');
+      layer.glyphs.forEach((g, gi) => {
+        if (!isSingleNativeEmoji(g)) report('S18', `${path}/glyphs/${gi}`, `\`${g}\` is not a single native emoji`);
+      });
+    }
     if (layer.motion) need(`motion.${layer.motion.type === 'orbit' ? 'orbit' : layer.motion.type}`, `${path}/motion`, 'motion');
     for (const m of Object.keys(layer.modifiers ?? {})) used.add(`modifier.${m}`);
     if (interaction && layer.modifiers?.depth !== undefined) report('S5', `${path}/modifiers/depth`, '`depth` is for stage layers, not interaction layers');
@@ -188,6 +197,9 @@ export function validateSemantics(source, index) {
       else characters.set(ch.id, ch);
       if (!isSingleNativeEmoji(ch.emoji)) report('S18', `${p}/emoji`, `\`${ch.emoji}\` is not a single native emoji grapheme cluster`);
       if (ch.start !== undefined) checkRef(ch.start, `${p}/start`);
+      if (ch.path === 'smooth') need('emoji.smooth-path', `${p}/path`, 'emoji capability');
+      if (ch.ghost) need('emoji.ghost', `${p}/ghost`, 'emoji capability');
+      if (ch.shadow) need('emoji.shadow', `${p}/shadow`, 'emoji capability');
       const chStart = resolve(ch.start ?? 0);
       if (ch.duration !== undefined) end(chStart + ch.duration);
       if (ch.keyframes?.length) {
@@ -195,6 +207,12 @@ export function validateSemantics(source, index) {
         ch.keyframes.forEach((kf, ki) => {
           const kp = `${p}/keyframes/${ki}`;
           checkRef(kf.t, `${kp}/t`);
+          if (['skewX', 'skewY', 'tint', 'tintAmount', 'glow', 'glowColor', 'blur', 'wave', 'melt'].some((k) => kf[k] !== undefined)) {
+            need('emoji.look', kp, 'emoji capability');
+          }
+          if (kf.wobble !== undefined) need('emoji.wobble', `${kp}/wobble`, 'emoji capability');
+          if (kf.swap === 'blend') need('emoji.glyph-blend', `${kp}/swap`, 'emoji capability');
+          if (['elastic', 'bounce', 'anticipate', 'outExpo', 'inOutBack'].includes(kf.ease)) need('emoji.extended-ease', `${kp}/ease`, 'emoji capability');
           if (kf.emoji !== undefined) {
             need('emoji.glyph-swap', `${kp}/emoji`, 'emoji capability');
             if (!isSingleNativeEmoji(kf.emoji)) report('S18', `${kp}/emoji`, `\`${kf.emoji}\` is not a single native emoji grapheme cluster`);

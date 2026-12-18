@@ -1096,6 +1096,46 @@
    "evidence": [],
    "notes": "Scheduled for M3 Web runtime."
   },
+  "emoji.look": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.wobble": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.glyph-blend": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.smooth-path": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.ghost": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.shadow": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.extended-ease": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
+  "emoji.particle-glyphs": {
+   "status": "planned",
+   "evidence": [],
+   "notes": "Scheduled for M3 Web runtime."
+  },
   "expression.happy.joy": {
    "status": "planned",
    "evidence": [],

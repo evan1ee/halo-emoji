@@ -45,6 +45,16 @@ package enum CharacterEase: String, Codable, Sendable, Equatable {
     case easeInOut
     case outBack
     case hold
+    /// Overshoots and rings into place (registry revision 19).
+    case elastic
+    /// Lands and bounces to rest.
+    case bounce
+    /// Pulls back before moving (a wind-up).
+    case anticipate
+    /// Bursts off the mark and glides in.
+    case outExpo
+    /// Pulls back, overshoots, settles.
+    case inOutBack
 
     package func evaluate(_ raw: Double) -> Double {
         let u = min(max(raw, 0), 1)
@@ -59,6 +69,25 @@ package enum CharacterEase: String, Codable, Sendable, Equatable {
             let m = u - 1
             return 1 + c3 * m * m * m + c1 * m * m
         case .hold: return u < 1 ? 0 : 1
+        case .elastic:
+            if u <= 0 || u >= 1 { return u }
+            return pow(2, -10 * u) * sin((u * 10 - 0.75) * (2 * .pi / 3)) + 1
+        case .bounce:
+            let n1 = 7.5625, d1 = 2.75
+            if u < 1 / d1 { return n1 * u * u }
+            if u < 2 / d1 { let v = u - 1.5 / d1; return n1 * v * v + 0.75 }
+            if u < 2.5 / d1 { let v = u - 2.25 / d1; return n1 * v * v + 0.9375 }
+            let v = u - 2.625 / d1
+            return n1 * v * v + 0.984375
+        case .anticipate:
+            let c1 = 1.70158
+            return (c1 + 1) * u * u * u - c1 * u * u
+        case .outExpo: return u >= 1 ? 1 : 1 - pow(2, -10 * u)
+        case .inOutBack:
+            let c2 = 1.70158 * 1.525
+            return u < 0.5
+                ? (pow(2 * u, 2) * ((c2 + 1) * 2 * u - c2)) / 2
+                : (pow(2 * u - 2, 2) * ((c2 + 1) * (u * 2 - 2) + c2) + 2) / 2
         }
     }
 }
@@ -116,6 +145,11 @@ package struct CharacterPose: Sendable, Equatable {
     package var anchorX: Double
     package var anchorY: Double
     package var overlays: [CharacterOverlayPose] = []
+    /// Shear, tint, aura, blur and warps (`CharacterLook.plain` when none).
+    package var look: CharacterLook = .plain
+    /// While a glyph change dissolves: the outgoing glyph, drawn at `1 − blend` under `emoji` at `blend`.
+    package var blendFrom: String?
+    package var blend: Double = 1
 }
 
 /// Immutable, precomposed character animation track stored inside `EffectScript` (ADR-0003).
@@ -133,6 +167,14 @@ package struct CharacterTrack: Sendable, Equatable {
     package var exitDuration: Double
     package var keyframes: [CharacterKeyframe]
     package var expressions: [ExpressionLayer]
+    /// Registry revision 19: look keys, jelly impulses, dissolving glyph changes, a smooth (Catmull-Rom) path through the
+    /// keyed positions, afterimages and a contact shadow.
+    package var looks: [CharacterLookKey] = []
+    package var wobbles: [CharacterWobble] = []
+    package var glyphBlends: [CharacterGlyphBlend] = []
+    package var smoothPath = false
+    package var ghost: CharacterGhost?
+    package var shadow: CharacterShadow?
 
     package init(
         id: String,
@@ -181,10 +223,22 @@ package struct CharacterTrack: Sendable, Equatable {
             let b = keyframes[idx + 1]
             let span = max(b.time - a.time, 1e-9)
             let u = b.ease.evaluate((time - a.time) / span)
+            var px = a.x + (b.x - a.x) * u, py = a.y + (b.y - a.y) * u
+            if smoothPath {
+                // Centripetal-free uniform Catmull-Rom through the neighbouring keys: curves instead of corners.
+                let p0 = idx > 0 ? keyframes[idx - 1] : a
+                let p3 = idx + 2 < keyframes.count ? keyframes[idx + 2] : b
+                func cr(_ v0: Double, _ v1: Double, _ v2: Double, _ v3: Double) -> Double {
+                    let u2 = u * u, u3 = u2 * u
+                    return 0.5 * (2 * v1 + (-v0 + v2) * u + (2 * v0 - 5 * v1 + 4 * v2 - v3) * u2 + (-v0 + 3 * v1 - 3 * v2 + v3) * u3)
+                }
+                px = cr(p0.x, a.x, b.x, p3.x)
+                py = cr(p0.y, a.y, b.y, p3.y)
+            }
             base = CharacterKeyframe(
                 time: time,
-                x: a.x + (b.x - a.x) * u,
-                y: a.y + (b.y - a.y) * u,
+                x: px,
+                y: py,
                 scaleX: a.scaleX + (b.scaleX - a.scaleX) * u,
                 scaleY: a.scaleY + (b.scaleY - a.scaleY) * u,
                 rotation: a.rotation + (b.rotation - a.rotation) * u,
@@ -219,6 +273,21 @@ package struct CharacterTrack: Sendable, Equatable {
         }
         sx *= ExpressionLibrary.clampScale(exprSX)
         sy *= ExpressionLibrary.clampScale(exprSY)
+
+        // Jelly impulses keep the glyph's area: wider and shorter, then narrower and taller, ringing out.
+        let jelly = wobbles.reduce(0) { $0 + $1.squash(at: time) }
+        if jelly != 0 {
+            sx *= 1 + jelly
+            sy *= 1 / (1 + jelly)
+        }
+        var blendFrom: String?
+        var blend = 1.0
+        if let change = glyphBlends.first(where: { time >= $0.start && time < $0.end }) {
+            let u = CharacterEase.easeInOut.evaluate((time - change.start) / max(change.end - change.start, 1e-6))
+            activeEmoji = change.to
+            blendFrom = change.from
+            blend = u
+        }
 
         let age = time - start
         if enterDuration > 0, age < enterDuration {
@@ -266,7 +335,10 @@ package struct CharacterTrack: Sendable, Equatable {
             zIndex: zIndex,
             anchorX: anchorX,
             anchorY: anchorY,
-            overlays: overlays
+            overlays: overlays,
+            look: looks.isEmpty ? .plain : look(at: time),
+            blendFrom: blendFrom,
+            blend: blend
         )
     }
 }

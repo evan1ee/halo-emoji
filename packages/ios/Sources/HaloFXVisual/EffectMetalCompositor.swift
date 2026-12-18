@@ -175,7 +175,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var from: SIMD2<Float>
         package var to: SIMD2<Float>
         package var radius: Float
-        package var kind: Float       // 0 solid, 1 radial, 2 profile, 3 night, 4 polygon, 5 puff, 6 ring, 7 star, 8 flame, 10–14 elemental materials
+        package var kind: Float       // 0 solid, 1 radial, 2 profile, 3 night, 4 polygon, 5 puff, 6 ring, 7 star, 8 flame, 9 gradient polygon, 10–14 elemental materials
         package var pad: SIMD2<Float> // polyline (start, count) OR (rotation, aspect/frame)
         package var inner: SIMD4<Float>
         package var mid: SIMD4<Float>
@@ -193,6 +193,23 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var opacity: Float
         package var tint: SIMD4<Float>
         package var uvRect: SIMD4<Float> // (uMin, vMin, uMax, vMax)
+        /// `CharacterLook` (registry revision 19): (skewX, skewY, margin, time), (tintAmount, glow, blur, wave),
+        /// (melt, 0, 0, 0), tint colour, aura colour. All zero draws the plain glyph.
+        package var look0: SIMD4<Float> = .zero
+        package var look1: SIMD4<Float> = .zero
+        package var look2: SIMD4<Float> = .zero
+        package var tintColor: SIMD4<Float> = .zero
+        package var glowColor: SIMD4<Float> = .zero
+
+        package mutating func apply(_ look: CharacterLook, time: Double) {
+            guard !look.isPlain else { return }
+            look0 = SIMD4(Float(look.skewX), Float(look.skewY), Float(look.margin), Float(time.truncatingRemainder(dividingBy: 600)))
+            look1 = SIMD4(Float(look.tintAmount), Float(look.glow), Float(look.blur), Float(look.wave))
+            look2 = SIMD4(Float(look.melt), 0, 0, 0)
+            tintColor = SIMD4(Float(look.tint.red), Float(look.tint.green), Float(look.tint.blue), Float(look.tint.opacity))
+            glowColor = SIMD4(Float(look.glowColor.red), Float(look.glowColor.green), Float(look.glowColor.blue),
+                              Float(look.glowColor.opacity))
+        }
     }
 
     /// GPU uniform struct for generator / distortion / color passes.
@@ -471,10 +488,13 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         let belowShapes = EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode)
         var points: [SIMD2<Float>] = []
         let belowItems = convertSoftShapes(belowShapes, offset: .zero, scale: scale, hdrGain: 1.0, points: &points)
-        let backItems = buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, lightMode: lightMode, density: density, points: &points)
-        let lightItems = buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, lightMode: lightMode, density: density, points: &points)
-        let frontItems = buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, lightMode: lightMode, density: density, points: &points)
+        var glyphSprites: [GlyphSprite] = []
+        let backItems = buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites)
+        let lightItems = buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites)
+        let frontItems = buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites)
         let vignetteItems = buildVignettes(script, at: time, size: size, scale: scale)
+        let shadowItems = convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
+                                            hdrGain: 1.0, points: &points)
 
         // Upload shared polyline point buffer (if any).
         var pointBuffer: (any MTLBuffer)?
@@ -513,11 +533,15 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             // 1d. Light FX (additive HDR)
             drawShapes(lightItems, mode: .plusLighter, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
-            // 1e. Native Emoji Characters + Expression Overlays (sorted by zIndex, dynamically lit)
+            // 1e. Native Emoji Characters + Expression Overlays (sorted by zIndex, dynamically lit), over their contact shadows
+            drawShapes(shadowItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
             drawCharacters(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport, lights: &lightUniforms, encoder: enc)
 
             // 1f. Front FX
             drawShapes(frontItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+
+            // 1f'. Emoji glyph particles (rising 💖, tumbling 🍀 …) as lit textured quads above the front layer.
+            drawGlyphSprites(glyphSprites, viewport: viewport, lights: &lightUniforms, encoder: enc)
 
             // 1g. Generator passes in front (`ring` plasma SDF — additive HDR)
             for pass in frontGens {
@@ -815,6 +839,24 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         }
     }
 
+    /// Draws emoji glyph particles as lit textured quads (the sprite pipeline the characters use).
+    private func drawGlyphSprites(_ sprites: [GlyphSprite], viewport: SIMD2<Float>, lights: inout LightUniforms,
+                                  encoder: any MTLRenderCommandEncoder) {
+        guard !sprites.isEmpty, let pipeline = spritePipelines[.normal] else { return }
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 1)
+        for sprite in sprites {
+            guard let tex = emojiTextures.texture(for: sprite.emoji, device: gpu.device) else { continue }
+            var u = SpriteUniforms(viewport: viewport, center: sprite.center, size: SIMD2(sprite.side, sprite.side),
+                                   anchor: SIMD2(0.5, 0.5), scale: SIMD2(sprite.flip ? -1 : 1, 1), rotation: sprite.rotation,
+                                   opacity: sprite.opacity, tint: SIMD4(1, 1, 1, 1), uvRect: SIMD4(0, 0, 1, 1))
+            encoder.setVertexBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
+            encoder.setFragmentBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
+            encoder.setFragmentTexture(tex, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        }
+    }
+
     private func drawCharacters(
         _ script: EffectScript,
         at time: TimeInterval,
@@ -831,25 +873,45 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         encoder.setRenderPipelineState(pipeline)
         encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 1)
 
+        func drawGlyph(_ emoji: String, _ pose: CharacterPose, opacity: Double) {
+            guard opacity > 0.002, let tex = emojiTextures.texture(for: emoji, device: gpu.device) else { return }
+            var u = SpriteUniforms(
+                viewport: viewport,
+                center: SIMD2(Float((pose.x * size.width + offset.dx) * scale), Float((pose.y * size.height + offset.dy) * scale)),
+                size: SIMD2(baseSide, baseSide),
+                anchor: SIMD2(Float(pose.anchorX), Float(pose.anchorY)),
+                scale: SIMD2(Float(pose.flipX ? -pose.scaleX : pose.scaleX), Float(pose.scaleY)),
+                rotation: Float(pose.rotation),
+                opacity: Float(opacity),
+                tint: SIMD4(1, 1, 1, 1),
+                uvRect: SIMD4(0, 0, 1, 1)
+            )
+            u.apply(pose.look, time: time)
+            encoder.setVertexBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
+            encoder.setFragmentBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
+            encoder.setFragmentTexture(tex, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        }
+        func drawPose(_ pose: CharacterPose) {
+            if let from = pose.blendFrom, pose.blend < 1 {
+                drawGlyph(from, pose, opacity: pose.opacity * (1 - pose.blend))
+                drawGlyph(pose.emoji, pose, opacity: pose.opacity * pose.blend)
+            } else {
+                drawGlyph(pose.emoji, pose, opacity: pose.opacity)
+            }
+        }
+
         for track in script.characters {
             guard let pose = track.pose(at: time), pose.opacity > 0.002 else { continue }
-            if let tex = emojiTextures.texture(for: pose.emoji, device: gpu.device) {
-                var u = SpriteUniforms(
-                    viewport: viewport,
-                    center: SIMD2(Float((pose.x * size.width + offset.dx) * scale), Float((pose.y * size.height + offset.dy) * scale)),
-                    size: SIMD2(baseSide, baseSide),
-                    anchor: SIMD2(Float(pose.anchorX), Float(pose.anchorY)),
-                    scale: SIMD2(Float(pose.flipX ? -pose.scaleX : pose.scaleX), Float(pose.scaleY)),
-                    rotation: Float(pose.rotation),
-                    opacity: Float(pose.opacity),
-                    tint: SIMD4(1, 1, 1, 1),
-                    uvRect: SIMD4(0, 0, 1, 1)
-                )
-                encoder.setVertexBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
-                encoder.setFragmentBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
-                encoder.setFragmentTexture(tex, index: 0)
-                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+            if let ghost = track.ghost {
+                for i in stride(from: ghost.count, through: 1, by: -1) {
+                    guard var echo = track.pose(at: time - Double(i) * ghost.spacing) else { continue }
+                    echo.opacity *= ghost.opacity * (1 - Double(i - 1) / Double(ghost.count + 1))
+                    if let tint = ghost.tint { echo.look.tint = tint; echo.look.tintAmount = max(echo.look.tintAmount, 0.65) }
+                    drawPose(echo)
+                }
             }
+            drawPose(pose)
             for overlay in pose.overlays where overlay.opacity > 0.002 {
                 guard let ovTex = emojiTextures.texture(for: overlay.emoji, device: gpu.device) else { continue }
                 let flipSign = pose.flipX ? -1.0 : 1.0
@@ -917,6 +979,22 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         var passthrough: [EffectSoftShape] = []
         passthrough.reserveCapacity(shapes.count)
         for shape in shapes {
+            // Gradient polygons (light cones, ray fans, aurora curtains): kind 9. The ramp's axis follows the outline in the
+            // point buffer: `from`, `to`, then (1 for radial, 0 for linear, 0).
+            if shape.closed, let ramp = shape.ramp, shape.points.count > 2, case let .solid(stop) = shape.fill {
+                let mapped = shape.points.map(pt)
+                let lo = mapped.reduce(mapped[0]) { pointwiseMin($0, $1) }, hi = mapped.reduce(mapped[0]) { pointwiseMax($0, $1) }
+                var c = EffectMetalRenderer.components(stop)
+                let opacity = c.w
+                c.w = Float(ramp.alpha0) * opacity
+                let first = Float(points.count)
+                points += mapped
+                points += [pt(ramp.from), pt(ramp.to), SIMD2(ramp.radial ? 1 : 0, 0)]
+                out.append(ShapeInstance(from: lo, to: hi, radius: 0, kind: 9, pad: SIMD2(first, Float(mapped.count)), inner: c,
+                                         mid: SIMD4(Float(ramp.at1), Float(ramp.alpha1) * opacity, Float(ramp.at2), Float(ramp.alpha2) * opacity),
+                                         extra: SIMD4(hdrGain, 1, 0, 0)))
+                continue
+            }
             // Chunk long open polylines (lightning, fuses, trails) into 3-segment quads so the GPU never shades a giant screen-spanning AABB.
             if !shape.closed, shape.points.count > 4, case let .solid(stop) = shape.fill {
                 let mapped = shape.points.map(pt)
@@ -961,9 +1039,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         at time: TimeInterval,
         offset: CGVector,
         scale: Double,
+        stageWidth: Double,
         lightMode: Bool,
         density: Double,
-        points: inout [SIMD2<Float>]
+        points: inout [SIMD2<Float>],
+        glyphs: inout [GlyphSprite]
     ) -> [ShapeInstance] {
         var out: [ShapeInstance] = []
         out.reserveCapacity(particles.count)
@@ -1036,6 +1116,10 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                                          pad: SIMD2(Float(p.spin * age + p.phase), 0),
                                          inner: c, mid: SIMD4(1, 1, 1, Float(alpha)),
                                          extra: SIMD4(isLight ? 2.0 : 1.15, 1, 0, 0)))
+            case .ring where p.flip > 0:
+                // A foreshortened ring (an ellipse) is an outline the figure pen strokes.
+                let shapes = EffectSoftShape.figure(p, age: age, progress: progress, center: center, turn: EffectRenderer.heading(p, age: age))
+                out += convertSoftShapes(shapes, offset: offset, scale: scale, hdrGain: isLight ? 2.0 : 1.2, points: &points)
             case .ring:
                 let ease = 1 - pow(1 - progress, 2.5)
                 let r = Float(max(2.0, p.size * (0.15 + 0.85 * ease) * scale))
@@ -1080,11 +1164,19 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                                          pad: SIMD2(rot, frame),
                                          inner: rgba(p.color, alpha: alpha), mid: SIMD4(Float(progress), 0, 0, 0),
                                          extra: SIMD4(1.9, 1, 0, 0)))
-            case .confetti, .shard, .drop, .heart, .flake, .burst, .pixel, .hex, .bubble:
-                let shapes = EffectSoftShape.figure(p, age: age, progress: progress, center: center, turn: EffectRenderer.heading(p, age: age))
+            case .confetti, .shard, .drop, .heart, .flake, .burst, .pixel, .hex, .bubble, .butterfly, .balloon, .note, .orb:
+                let shapes = EffectSoftShape.figure(p, age: age, progress: progress, center: center, turn: EffectRenderer.heading(p, age: age),
+                                                    lightMode: lightMode)
                 out += convertSoftShapes(shapes, offset: offset, scale: scale, hdrGain: isLight ? 1.5 : 1.0, lit: true, points: &points)
-            case .orb, .ray, .ribbon, .beam, .arc, .butterfly, .balloon, .note, .glyph, .emblem:
-                // No shape here: `EffectBackend.coversWholeFrame` sends a show with one of these to Canvas.
+            case .ray, .ribbon, .beam, .arc:
+                let shapes = EffectSoftShape.light(p, age: age, progress: progress, center: center, width: stageWidth)
+                out += convertSoftShapes(shapes, offset: offset, scale: scale, hdrGain: isLight ? 1.6 : 1.0, points: &points)
+            case .glyph:
+                guard let sprite = GlyphSprite(p, glyphs: script.glyphs, age: age, progress: progress, center: center, offset: offset,
+                                               scale: scale) else { continue }
+                glyphs.append(sprite)
+            case .emblem:
+                // Clip-art emblems stay Canvas-only (the visual gates refuse them in Halo Emoji recipes).
                 continue
             }
         }
@@ -1146,6 +1238,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         float opacity;
         float4 tint;
         float4 uvRect;
+        float4 look0;     // (skewX, skewY, margin, time)
+        float4 look1;     // (tintAmount, glow, blur, wave)
+        float4 look2;     // (melt, -, -, -)
+        float4 tintColor;
+        float4 glowColor;
     };
 
     struct PointLightGPU {
@@ -1508,6 +1605,24 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             d = segmentDist(in.pixel, s.from, s.to);
         }
 
+        if (s.kind > 8.5) {
+            // Kind 9: gradient polygon. Alpha follows a four-stop profile along the ramp axis stored after the outline.
+            float cov = clamp(0.5 - d, 0.0, 1.0);
+            if (cov <= 0.0) { return float4(0.0); }
+            uint first = uint(s.pad.x);
+            float2 ra = points[first + count], rb = points[first + count + 1];
+            bool radial = points[first + count + 2].x > 0.5;
+            float2 ab = rb - ra;
+            float t = radial ? length(in.pixel - ra) / max(length(ab), 1e-4)
+                             : dot(in.pixel - ra, ab) / max(dot(ab, ab), 1e-6);
+            t = clamp(t, 0.0, 1.0);
+            float s1 = s.mid.x, a1 = s.mid.y, s2 = s.mid.z, a2 = s.mid.w;
+            float a = t < s1 ? mix(s.inner.a, a1, t / max(s1, 1e-4))
+                    : t < s2 ? mix(a1, a2, (t - s1) / max(s2 - s1, 1e-4))
+                    : mix(a2, 0.0, (t - s2) / max(1.0 - s2, 1e-4));
+            a *= cov;
+            return float4(s.inner.rgb * gain * a, a);
+        }
         if (s.kind > 3.5) {
             float cov = clamp(0.5 - d, 0.0, 1.0);
             if (cov <= 0.0) { return float4(0.0); }
@@ -1555,8 +1670,14 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
     // MARK: Native Emoji Textured Quads with Dynamic Rim & Bounce Lighting
     vertex SpriteVarying haloCompSpriteVertex(uint vid [[vertex_id]], constant SpriteUniforms &u [[buffer(0)]]) {
-        float2 quad = float2(vid & 1 ? 1.0 : 0.0, vid & 2 ? 1.0 : 0.0);
-        float2 local = (quad - u.anchor) * u.size * u.scale;
+        float m = u.look0.z;
+        float2 quad = float2(vid & 1 ? 1.0 : 0.0, vid & 2 ? 1.0 : 0.0) * (1.0 + 2.0 * m) - m;
+        // Shear about the glyph's middle, in its own box, before scale and turn.
+        float2 box = (quad - u.anchor) * u.size;
+        float2 mid = (float2(0.5) - u.anchor) * u.size;
+        float2 d = box - mid;
+        box = mid + float2(d.x + u.look0.x * d.y, d.y + u.look0.y * d.x);
+        float2 local = box * u.scale;
         float cr = cos(u.rotation), sr = sin(u.rotation);
         float2 rotated = float2(local.x * cr - local.y * sr, local.x * sr + local.y * cr);
         float2 pixel = u.center + rotated;
@@ -1572,20 +1693,68 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                                            constant LightUniforms &lights [[buffer(1)]],
                                            texture2d<float> spriteTex [[texture(0)]]) {
         constexpr sampler linear(filter::linear, address::clamp_to_zero);
-        float4 tex = spriteTex.sample(linear, in.uv);
-        if (tex.a < 0.002) { return float4(0.0); }
+        float2 uv = in.uv;
+        float4 tex;
+        float4 aura = float4(0.0);
+        bool looked = any(u.look1 != float4(0.0)) || u.look2.x != 0.0;
+        if (looked) {
+            float tintK = u.look1.x, glow = u.look1.y, blur = u.look1.z, wave = u.look1.w, melt = u.look2.x;
+            // Wave: rows slide sideways. Melt: below 35 % each column stretches down by its own amount.
+            uv.x -= wave * 0.07 * sin(uv.y * 14.0 + u.look0.w * 9.0);
+            if (melt > 0.0) {
+                float sag = melt * 0.08, top = 0.35;
+                uv.y -= sag;
+                float col = floor(saturate(uv.x) * 18.0);
+                float h = fract(sin(col * 12.9898) * 43758.5453);
+                if (uv.y > top) { uv.y = top + (uv.y - top) / (1.0 + melt * (0.35 + 0.9 * h)); }
+            }
+            if (blur > 0.0) {
+                float r = blur * 0.06;
+                tex = spriteTex.sample(linear, uv) * 0.2;
+                for (int i = 0; i < 8; i++) {
+                    float a = float(i) * 0.785398;
+                    tex += spriteTex.sample(linear, uv + float2(cos(a), sin(a)) * r) * 0.1;
+                }
+            } else {
+                tex = spriteTex.sample(linear, uv);
+            }
+            if (glow > 0.0) {
+                // Three rings of 16 taps, each ring turned, weighted toward the glyph: a smooth falloff, no stepped copies.
+                float r = 0.04 + glow * 0.16, acc = 0.0, wsum = 0.0;
+                for (int ring = 1; ring <= 3; ring++) {
+                    float rr = r * float(ring) / 3.0, w = 1.0 / float(ring);
+                    for (int i = 0; i < 16; i++) {
+                        float a = float(i) * 0.392699 + float(ring) * 0.13;
+                        acc += spriteTex.sample(linear, uv + float2(cos(a), sin(a)) * rr).a * w;
+                        wsum += w;
+                    }
+                }
+                float aa = saturate(acc / wsum * 1.8) * min(1.0, glow * 1.3) * u.glowColor.a;
+                aura = float4(u.glowColor.rgb * aa, aa);
+            }
+            if (tintK > 0.0) {
+                float lum = dot(tex.rgb, float3(0.299, 0.587, 0.114));
+                tex.rgb = mix(tex.rgb, u.tintColor.rgb * lum * 1.25, tintK);
+            }
+        } else {
+            tex = spriteTex.sample(linear, uv);
+        }
+        if (tex.a < 0.002 && aura.a < 0.002) { return float4(0.0); }
         float3 rgb = tex.rgb * u.tint.rgb;
         if (lights.count > 0u) {
             // Estimate soft 2D surface normal from glyph alpha gradient for directional rim & bounce lighting.
             float step = 0.015;
-            float ax = spriteTex.sample(linear, in.uv + float2(step, 0.0)).a - spriteTex.sample(linear, in.uv - float2(step, 0.0)).a;
-            float ay = spriteTex.sample(linear, in.uv + float2(0.0, step)).a - spriteTex.sample(linear, in.uv - float2(0.0, step)).a;
+            float ax = spriteTex.sample(linear, uv + float2(step, 0.0)).a - spriteTex.sample(linear, uv - float2(step, 0.0)).a;
+            float ay = spriteTex.sample(linear, uv + float2(0.0, step)).a - spriteTex.sample(linear, uv - float2(0.0, step)).a;
             float3 n = normalize(float3(-ax * 2.5, -ay * 2.5, 0.65));
             float edge = saturate(length(float2(ax, ay)) * 2.2);
             float3 dyn = evalDynamicLights(in.pixel, n, 0.7, lights);
             rgb += dyn * (0.22 + edge * 0.75) * tex.a;
         }
-        return float4(rgb * u.opacity, tex.a * u.opacity);
+        // The aura sits behind the glyph (premultiplied "over").
+        float4 glyph = float4(rgb, tex.a);
+        float4 outc = glyph + aura * (1.0 - tex.a);
+        return outc * u.opacity;
     }
 
     // MARK: Fullscreen Triangle-Strip Quad
@@ -2010,3 +2179,41 @@ package final class EffectCompositorPresenter {
     }
 }
 #endif
+
+/// One emoji glyph particle as a textured quad: the pop-in with overshoot, the swell on each beat and the fade over the last
+/// 30 % of `EffectRenderer.drawGlyph`, in drawable pixels.
+package struct GlyphSprite {
+    package var emoji: String
+    package var center: SIMD2<Float>
+    package var side: Float
+    package var rotation: Float
+    package var opacity: Float
+    package var flip: Bool
+
+    /// Nil when the glyph is lettering rather than an emoji (lettering stays on Canvas, `EffectBackend.isComposited`).
+    package init?(_ p: EffectScript.Particle, glyphs: [String], age: Double, progress: Double, center: CGPoint, offset: CGVector,
+                  scale: Double) {
+        guard !glyphs.isEmpty else { return nil }
+        let glyph = glyphs[min(max(Int(p.trail), 0), glyphs.count - 1)]
+        guard GlyphSprite.isEmoji(glyph) else { return nil }
+        let late = min(1, age / 0.25) - 1
+        var k = p.size / 64 * (1 + 2.2 * late * late * late + 1.2 * late * late)
+        for beat in p.beats {
+            let since = age - beat
+            if since >= 0, since < 0.2 { k *= 1 + 0.2 * sin(since / 0.2 * .pi) }
+        }
+        let turn = p.orientToPath ? EffectRenderer.heading(p, age: age) : (p.spin != 0 ? p.spin * age + p.phase : 0)
+        emoji = glyph
+        self.center = SIMD2(Float((center.x + offset.dx) * scale), Float((center.y + offset.dy) * scale))
+        // A 64-point emoji's em box: the cached raster draws the glyph at 0.78 of its square.
+        side = Float(64 / 0.78 * k * scale)
+        rotation = Float(turn)
+        opacity = Float(progress < 0.7 ? 1 : (1 - progress) / 0.3)
+        flip = p.flip < 0
+    }
+
+    package static func isEmoji(_ glyph: String) -> Bool {
+        glyph.unicodeScalars.contains { $0.properties.isEmojiPresentation || $0.value == 0xFE0F }
+    }
+}
+

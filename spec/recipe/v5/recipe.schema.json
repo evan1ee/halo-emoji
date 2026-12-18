@@ -261,7 +261,12 @@
         "easeOut",
         "easeInOut",
         "outBack",
-        "hold"
+        "hold",
+        "elastic",
+        "bounce",
+        "anticipate",
+        "outExpo",
+        "inOutBack"
       ]
     },
     "param": {
@@ -1434,6 +1439,17 @@
           "items": {
             "$ref": "#/$defs/subEmitter"
           }
+        },
+        "glyphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "description": "A `glyph` layer's own native emoji; each particle picks one, seeded (`emoji.particle-glyphs`)."
         }
       }
     },
@@ -2284,6 +2300,57 @@
         },
         "ease": {
           "$ref": "#/$defs/ease"
+        },
+        "skewX": {
+          "type": "number",
+          "minimum": -1.5,
+          "maximum": 1.5,
+          "description": "Shear: x += skewX·y in the glyph's box (`emoji.look`)."
+        },
+        "skewY": {
+          "type": "number",
+          "minimum": -1.5,
+          "maximum": 1.5,
+          "description": "Shear: y += skewY·x in the glyph's box (`emoji.look`)."
+        },
+        "tint": {
+          "$ref": "#/$defs/color",
+          "description": "Recolour target, keeping the glyph's own light and shade (`emoji.look`)."
+        },
+        "tintAmount": {
+          "$ref": "#/$defs/unit",
+          "description": "0 none … 1 full recolour toward `tint` (`emoji.look`)."
+        },
+        "glow": {
+          "$ref": "#/$defs/unit",
+          "description": "Silhouette aura strength (`emoji.look`)."
+        },
+        "glowColor": {
+          "$ref": "#/$defs/color",
+          "description": "Aura colour (`emoji.look`)."
+        },
+        "blur": {
+          "$ref": "#/$defs/unit",
+          "description": "Defocus (`emoji.look`)."
+        },
+        "wave": {
+          "$ref": "#/$defs/unit",
+          "description": "Sideways ripple through the glyph's rows (`emoji.look`)."
+        },
+        "melt": {
+          "$ref": "#/$defs/unit",
+          "description": "Downward sag and drip below the glyph's middle (`emoji.look`)."
+        },
+        "wobble": {
+          "$ref": "#/$defs/unit",
+          "description": "Jelly impulse at this key (`emoji.wobble`)."
+        },
+        "swap": {
+          "enum": [
+            "cut",
+            "blend"
+          ],
+          "description": "How this key's `emoji` arrives: `cut` (default) or a dissolve across the segment (`emoji.glyph-blend`)."
         }
       }
     },
@@ -2388,6 +2455,49 @@
           "maxItems": 64,
           "items": {
             "$ref": "#/$defs/characterKeyframe"
+          }
+        },
+        "path": {
+          "enum": [
+            "linear",
+            "smooth"
+          ],
+          "description": "`smooth`: a Catmull-Rom curve through the keyed positions (`emoji.smooth-path`)."
+        },
+        "ghost": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Afterimages (`emoji.ghost`).",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "spacing": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 0.25
+            },
+            "opacity": {
+              "$ref": "#/$defs/unit"
+            },
+            "tint": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        "shadow": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Soft contact shadow (`emoji.shadow`); `ground` in stage height fractions, absent: under the glyph.",
+          "properties": {
+            "ground": {
+              "$ref": "#/$defs/unit"
+            },
+            "opacity": {
+              "$ref": "#/$defs/unit"
+            }
           }
         }
       }

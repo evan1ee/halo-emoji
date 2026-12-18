@@ -5,15 +5,10 @@
   "id": "celebration_burst",
   "meta": {
     "name": "Celebration",
-    "summary": "A party popper emoji bounces and erupts with multi-variant confetti, shimmering sparkles, and celebratory firework sparks.",
+    "summary": "A 🎉 party popper twists, strains and fires: it kicks back with a cork-pop as a tight cone of streamers and confetti shoots up and across, then the paper rains down twirling while a 🥳 guest bounces in blowing a party horn and bobs to the beat.",
     "category": "celebration",
-    "tags": [
-      "emoji",
-      "celebration",
-      "confetti",
-      "catalogue-v1"
-    ],
-    "revision": 1,
+    "tags": ["emoji", "celebration", "confetti", "catalogue-v1"],
+    "revision": 2,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -24,47 +19,167 @@
     }
   },
   "requires": {
-    "registry": 18,
+    "registry": 19,
     "capabilities": [
+      "audio.space.studio",
+      "text.formation",
       "emoji.character",
       "emoji.keyframes",
-      "expression.happy.excited",
-      "fx.celebration.confetti",
-      "fx.magic.sparkles",
-      "fx.impact.sparks",
-      "fx.light.glow",
-      "audio.tracks",
-      "haptic.impact",
-      "haptic.style.medium",
-      "haptic.pattern",
-      "text.formation",
-      "audio.sound.corkPop",
-      "audio.sound.cannon",
-      "audio.sound.applause",
-      "visual.lights",
+      "emoji.look",
+      "emoji.wobble",
+      "emoji.shadow",
+      "shape.confetti.rectangle",
+      "modifier.flip",
+      "modifier.spin",
+      "modifier.sway",
+      "shape.confetti.streamer",
+      "motion.wave",
+      "shape.confetti.circle",
+      "shape.spark",
+      "modifier.trail",
+      "shape.smoke",
+      "modifier.swayRate",
+      "modifier.depth",
+      "shape.glyph",
+      "emoji.particle-glyphs",
+      "shape.balloon",
       "pass.bloom",
-      "timeline.curves"
+      "wash.shake",
+      "visual.lights",
+      "timeline.curves",
+      "stage.camera",
+      "audio.tracks",
+      "audio.sound.squeeze",
+      "audio.sound.corkPop",
+      "audio.sound.flutter",
+      "audio.sound.honk",
+      "audio.sound.discoBeat",
+      "haptic.tap",
+      "haptic.impact",
+      "haptic.style.rigid",
+      "haptic.pattern"
     ],
     "audio": "preferred",
     "haptics": "preferred",
     "fallback": "none"
+  },
+  "stage": {
+    "space": "studio",
+    "camera": {
+      "zoom": {
+        "curve": [
+          [0, 1],
+          [0.58, 1.03, "easeIn"],
+          [0.66, 0.97, "easeOut"],
+          [1.2, 1, "easeInOut"]
+        ]
+      }
+    }
+  },
+  "quality": {
+    "poster": 1
   },
   "characters": [
     {
       "id": "popper",
       "role": "lead",
       "emoji": "🎉",
-      "at": [
-        0.5,
-        0.58
-      ],
-      "scale": 1.22,
-      "zIndex": 2,
+      "at": [0.33, 0.68],
+      "scale": 1.7,
+      "rotation": 0.1,
+      "zIndex": 3,
       "start": 0,
-      "duration": 2.9,
+      "duration": 3.5,
       "enter": {
         "style": "bounce",
         "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.5
+      },
+      "keyframes": [
+        {
+          "t": 0.24,
+          "rotation": 0.22,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.34,
+          "rotation": 0.02,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.42,
+          "rotation": 0.2,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.49,
+          "rotation": 0.06,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.58,
+          "rotation": 0.16,
+          "scaleX": 1.8,
+          "scaleY": 1.55,
+          "ease": "easeIn"
+        },
+        {
+          "t": 0.6,
+          "wobble": 1,
+          "glow": 0.6,
+          "glowColor": "#ffe066"
+        },
+        {
+          "t": 0.65,
+          "at": [0.29, 0.72],
+          "rotation": 0.42,
+          "scaleX": 1.5,
+          "scaleY": 1.9,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1,
+          "at": [0.33, 0.68],
+          "rotation": 0.08,
+          "scale": 1.7,
+          "ease": "outBack"
+        },
+        {
+          "t": 1.4,
+          "glow": 0
+        },
+        {
+          "t": 1.6,
+          "rotation": 0.16,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.2,
+          "rotation": 0.04,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.8,
+          "rotation": 0.14,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "guest",
+      "role": "accent",
+      "emoji": "🥳",
+      "at": [0.74, 0.66],
+      "scale": 0.4,
+      "opacity": 0,
+      "zIndex": 2,
+      "start": 1.15,
+      "duration": 2.3,
+      "enter": {
+        "style": "none"
       },
       "exit": {
         "style": "fade",
@@ -72,137 +187,453 @@
       },
       "keyframes": [
         {
-          "t": 0.3,
-          "scaleX": 1.25,
-          "scaleY": 0.82,
+          "t": 1.2,
+          "scale": 1.55,
+          "opacity": 1,
+          "at": [0.73, 0.62],
           "rotation": -0.15,
-          "ease": "easeIn"
-        },
-        {
-          "t": 0.45,
-          "scaleX": 0.9,
-          "scaleY": 1.2,
-          "rotation": 0.12,
           "ease": "outBack"
         },
         {
-          "t": 0.9,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0,
-          "ease": "easeInOut"
+          "t": 1.5,
+          "at": [0.73, 0.645],
+          "scaleX": 1.62,
+          "scaleY": 1.48,
+          "rotation": -0.12,
+          "ease": "easeIn"
+        },
+        {
+          "t": 1.6,
+          "wobble": 0.7
+        },
+        {
+          "t": 1.64,
+          "at": [0.73, 0.62],
+          "scaleX": 1.5,
+          "scaleY": 1.62,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.78,
+          "at": [0.73, 0.645],
+          "scaleX": 1.62,
+          "scaleY": 1.48,
+          "rotation": 0.12,
+          "ease": "easeIn"
+        },
+        {
+          "t": 1.92,
+          "at": [0.73, 0.62],
+          "scaleX": 1.5,
+          "scaleY": 1.62,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.06,
+          "at": [0.73, 0.645],
+          "scaleX": 1.62,
+          "scaleY": 1.48,
+          "rotation": -0.12,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.2,
+          "at": [0.73, 0.62],
+          "scaleX": 1.5,
+          "scaleY": 1.62,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.34,
+          "at": [0.73, 0.645],
+          "scaleX": 1.62,
+          "scaleY": 1.48,
+          "rotation": 0.12,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.4,
+          "glow": 0.5,
+          "glowColor": "#ff8fd8"
+        },
+        {
+          "t": 2.48,
+          "at": [0.73, 0.62],
+          "scaleX": 1.5,
+          "scaleY": 1.62,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.62,
+          "at": [0.73, 0.645],
+          "scaleX": 1.62,
+          "scaleY": 1.48,
+          "rotation": -0.12,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.76,
+          "at": [0.73, 0.62],
+          "scaleX": 1.5,
+          "scaleY": 1.62,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.9,
+          "at": [0.73, 0.645],
+          "scaleX": 1.62,
+          "scaleY": 1.48,
+          "rotation": 0.12,
+          "ease": "easeIn"
+        },
+        {
+          "t": 3.04,
+          "at": [0.73, 0.62],
+          "scaleX": 1.5,
+          "scaleY": 1.62,
+          "ease": "easeOut"
+        }
+      ],
+      "shadow": {
+        "ground": 0.76,
+        "opacity": 0.35
+      }
+    }
+  ],
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.24,
+      "delay": 0.9,
+      "shape": "confetti",
+      "spawn": "corners",
+      "hold": "gentleBob",
+      "disperse": "flutterDown",
+      "colors": ["#ff4d6d", "#ffd23f", "#3bceac", "#4d96ff", "#c77dff", "#ff8c42"],
+      "additive": false,
+      "minBackdrop": 0.18
+    },
+    "layers": [
+      {
+        "shape": "confetti.rectangle",
+        "layer": "front",
+        "count": 60,
+        "colors": ["#ff4d6d", "#ffd23f", "#3bceac", "#4d96ff", "#c77dff", "#ff8c42"],
+        "emitter": {
+          "type": "point",
+          "at": [0.4, 0.6]
+        },
+        "timing": {
+          "delay": [0.6, 0.68],
+          "life": [1.8, 2.4]
+        },
+        "size": [5, 9],
+        "velocity": {
+          "speed": [420, 980],
+          "angle": [-1.75, -0.45]
+        },
+        "forces": {
+          "gravity": 340,
+          "drag": 2.3
+        },
+        "modifiers": {
+          "flip": [3, 8],
+          "spin": [-5, 5],
+          "sway": [6, 14]
+        }
+      },
+      {
+        "shape": "confetti.streamer",
+        "layer": "front",
+        "count": 14,
+        "colors": ["#ff4d6d", "#ffd23f", "#3bceac", "#4d96ff", "#c77dff", "#ff8c42"],
+        "emitter": {
+          "type": "point",
+          "at": [0.4, 0.6]
+        },
+        "timing": {
+          "delay": [0.6, 0.65],
+          "life": [1.8, 2.3]
+        },
+        "size": [10, 16],
+        "velocity": {
+          "speed": [480, 820],
+          "angle": [-1.35, -0.85]
+        },
+        "forces": {
+          "gravity": 260,
+          "drag": 2.2
+        },
+        "motion": {
+          "type": "wave",
+          "amplitude": [16, 6],
+          "frequency": [2.2, 1.4]
+        },
+        "modifiers": {
+          "spin": [-2, 2]
+        }
+      },
+      {
+        "shape": "confetti.circle",
+        "layer": "front",
+        "count": 26,
+        "colors": ["#ff4d6d", "#ffd23f", "#3bceac", "#4d96ff", "#c77dff", "#ff8c42"],
+        "emitter": {
+          "type": "point",
+          "at": [0.4, 0.6]
+        },
+        "timing": {
+          "delay": [0.6, 0.66],
+          "life": [1.4, 2]
+        },
+        "size": [3, 6],
+        "velocity": {
+          "speed": [300, 760],
+          "angle": [-1.55, -0.65]
+        },
+        "forces": {
+          "gravity": 380,
+          "drag": 2
+        }
+      },
+      {
+        "shape": "spark",
+        "layer": "light",
+        "count": 16,
+        "colors": ["#fff6d5", "#ffd23f"],
+        "emitter": {
+          "type": "point",
+          "at": [0.4, 0.6]
+        },
+        "timing": {
+          "delay": 0.6,
+          "life": [0.2, 0.35]
+        },
+        "size": [2, 3.5],
+        "velocity": {
+          "speed": [300, 600],
+          "angle": [-1.5, -0.7]
+        },
+        "forces": {
+          "drag": 4
+        },
+        "modifiers": {
+          "trail": 0.15
+        }
+      },
+      {
+        "shape": "smoke",
+        "layer": "back",
+        "count": 5,
+        "colors": ["#f2f2f2", "#d9d9d9"],
+        "emitter": {
+          "type": "point",
+          "at": [0.4, 0.6]
+        },
+        "timing": {
+          "delay": [0.6, 0.65],
+          "life": [0.6, 0.9]
+        },
+        "size": [12, 22],
+        "velocity": {
+          "speed": [40, 110],
+          "angle": [-1.4, -0.7]
+        },
+        "forces": {
+          "drag": 2.5,
+          "gravity": -20
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 0.5],
+            [1, 0]
+          ],
+          "sizeOverLife": [
+            [0, 0.5],
+            [1, 1.6]
+          ]
+        }
+      },
+      {
+        "shape": "confetti.rectangle",
+        "layer": "front",
+        "count": 30,
+        "colors": ["#ff4d6d", "#ffd23f", "#3bceac", "#4d96ff", "#c77dff", "#ff8c42"],
+        "emitter": {
+          "type": "area",
+          "x": [0.05, 0.95],
+          "y": [-0.04, -0.01]
+        },
+        "timing": {
+          "delay": [1.1, 2.1],
+          "life": [1.6, 2.1]
+        },
+        "size": [5, 8],
+        "velocity": {
+          "x": [-20, 20],
+          "y": [150, 230]
+        },
+        "forces": {
+          "gravity": 40,
+          "drag": 0.4
+        },
+        "modifiers": {
+          "flip": [3, 7],
+          "sway": [10, 22],
+          "swayRate": [1, 2],
+          "depth": [0, 1]
+        }
+      },
+      {
+        "shape": "confetti.circle",
+        "layer": "front",
+        "count": 10,
+        "colors": ["#ff4d6d", "#ffd23f", "#3bceac", "#4d96ff", "#c77dff", "#ff8c42"],
+        "emitter": {
+          "type": "point",
+          "at": [0.66, 0.6]
+        },
+        "timing": {
+          "delay": [1.2, 1.25],
+          "life": [0.7, 1]
+        },
+        "size": [3, 5],
+        "velocity": {
+          "speed": [150, 280],
+          "angle": [-2.8, -2.2]
+        },
+        "forces": {
+          "gravity": 260,
+          "drag": 2
+        }
+      },
+      {
+        "shape": "glyph",
+        "layer": "front",
+        "count": 12,
+        "colors": ["#ffffff"],
+        "emitter": {
+          "type": "point",
+          "at": [0.33, 0.68]
+        },
+        "velocity": {
+          "speed": [180, 320],
+          "angle": [-2.4, -0.7]
+        },
+        "timing": {
+          "delay": [0.6, 0.72],
+          "life": [1.4, 2]
+        },
+        "size": [26, 38],
+        "glyphs": ["🎊", "🎈", "✨", "🪅"],
+        "forces": {
+          "gravity": 260,
+          "drag": 0.6
+        },
+        "modifiers": {
+          "spin": [-3, 3]
+        }
+      },
+      {
+        "shape": "balloon",
+        "layer": "front",
+        "count": 6,
+        "colors": ["#ff4d6d", "#4dabf7", "#ffd43b", "#b197fc"],
+        "emitter": {
+          "type": "area",
+          "x": [0.08, 0.92],
+          "y": [1.02, 1.08]
+        },
+        "velocity": {
+          "x": [-12, 12],
+          "y": [-190, -140]
+        },
+        "timing": {
+          "delay": [1.15, 1.6],
+          "life": [2.2, 2.4]
+        },
+        "size": [34, 46],
+        "modifiers": {
+          "sway": [6, 14],
+          "swayRate": [0.6, 1.1]
+        }
+      }
+    ],
+    "lights": [
+      {
+        "id": "muzzle",
+        "at": [0.4, 0.6],
+        "color": "#fff0c2",
+        "intensity": {
+          "curve": [
+            [0, 0],
+            [0.59, 0.1],
+            [0.63, 1.6, "easeOut"],
+            [1.2, 0.3, "easeOut"],
+            [3.3, 0, "easeOut"]
+          ]
+        },
+        "radius": 280,
+        "start": 0,
+        "end": 3.3,
+        "falloff": 1.3,
+        "rim": 0.5
+      }
+    ],
+    "passes": [
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 10,
+        "strength": 0.5,
+        "start": 0,
+        "end": 3.4
+      }
+    ],
+    "washes": {
+      "shakes": [
+        {
+          "t": 0.6,
+          "amplitude": 4,
+          "life": 0.18
         }
       ]
     }
-  ],
-  "expressions": [
-    {
-      "id": "party_bounce",
-      "character": "popper",
-      "expression": "expression.happy.excited",
-      "start": 0.45,
-      "duration": 1.9,
-      "intensity": 0.85
-    }
-  ],
-  "fx": [
-    {
-      "fx": "fx.light.glow",
-      "at": {
-        "character": "popper"
-      },
-      "start": 0.35,
-      "duration": 2.05,
-      "intensity": 0.9,
-      "scale": 1.35,
-      "colors": [
-        "#ffd94a",
-        "#ff5c8a"
-      ]
-    },
-    {
-      "fx": "fx.celebration.confetti",
-      "at": {
-        "character": "popper",
-        "offset": [
-          0.02,
-          -0.05
-        ]
-      },
-      "start": 0.42,
-      "duration": 2.4,
-      "intensity": 1,
-      "scale": 1.15
-    },
-    {
-      "fx": "fx.impact.sparks",
-      "at": [
-        0.28,
-        0.3
-      ],
-      "start": 0.85,
-      "duration": 0.85,
-      "intensity": 0.8,
-      "colors": [
-        "#ffdf5d",
-        "#ff6ea1"
-      ]
-    },
-    {
-      "fx": "fx.impact.sparks",
-      "at": [
-        0.74,
-        0.28
-      ],
-      "start": 1.15,
-      "duration": 0.85,
-      "intensity": 0.8,
-      "colors": [
-        "#4cd4ff",
-        "#a9ff68"
-      ]
-    },
-    {
-      "fx": "fx.magic.sparkles",
-      "at": {
-        "character": "popper"
-      },
-      "start": 0.5,
-      "duration": 1.8,
-      "intensity": 0.85
-    }
-  ],
+  },
   "audio": {
     "tracks": [
       {
-        "role": "impact",
+        "role": "detail",
         "events": [
           {
-            "t": 0.36,
+            "t": 0.24,
+            "sound": "squeeze",
+            "gain": 0.25,
+            "pitch": [1.3, 1.4]
+          },
+          {
+            "t": 0.6,
             "sound": "corkPop",
-            "gain": 0.86,
-            "pitch": [
-              0.98,
-              1.08
-            ]
-          },
-          {
-            "t": 0.44,
-            "sound": "cannon",
             "gain": 0.95,
-            "pitch": [
-              0.96,
-              1.04
-            ]
+            "pitch": [0.95, 1]
           },
           {
-            "t": 0.76,
-            "sound": "applause",
-            "gain": 0.82,
-            "pitch": [
-              0.95,
-              1.05
-            ]
+            "t": 0.65,
+            "sound": "flutter",
+            "gain": 0.4,
+            "pitch": [1.1, 1.2]
+          },
+          {
+            "t": 1.2,
+            "sound": "honk",
+            "gain": 0.7,
+            "pitch": [1, 1.04]
+          },
+          {
+            "t": 1.5,
+            "sound": "discoBeat",
+            "gain": 0.4,
+            "pitch": [1, 1]
           }
         ]
       }
@@ -213,82 +644,29 @@
       {
         "events": [
           {
-            "t": 0.42,
-            "kind": "impact",
-            "style": "medium",
-            "intensity": 0.9
+            "t": 0.24,
+            "kind": "tap",
+            "intensity": 0.2
           },
           {
-            "t": 0.85,
+            "t": 0.6,
+            "kind": "impact",
+            "style": "rigid",
+            "intensity": 0.85
+          },
+          {
+            "t": 1.2,
+            "kind": "tap",
+            "intensity": 0.4
+          },
+          {
+            "t": 1.5,
             "kind": "pattern",
-            "intensity": 0.45,
-            "every": 0.22,
-            "count": 4
+            "intensity": 0.3,
+            "every": 0.28,
+            "count": 6
           }
         ]
-      }
-    ]
-  },
-  "visual": {
-    "text": {
-      "position": "top",
-      "anchorY": 0.28,
-      "delay": 0.45,
-      "shape": "confetti",
-      "spawn": "corners",
-      "hold": "gentleBob",
-      "disperse": "flutterDown",
-      "colors": [
-        "#ffd94a",
-        "#ff5c8a",
-        "#4cd4ff",
-        "#7cff8a",
-        "#ff9e44"
-      ],
-      "additive": false,
-      "minBackdrop": 0.22
-    },
-    "lights": [
-      {
-        "id": "heroKeyLight",
-        "at": [
-          0.5,
-          0.48
-        ],
-        "color": "#ffd166",
-        "intensity": {
-          "curve": [
-            [
-              0,
-              0.3
-            ],
-            [
-              0.55,
-              1.55,
-              "easeOut"
-            ],
-            [
-              2.2,
-              0,
-              "easeOut"
-            ]
-          ]
-        },
-        "radius": 320,
-        "start": 0,
-        "end": 2.3,
-        "falloff": 1.5,
-        "rim": 0.8
-      }
-    ],
-    "passes": [
-      {
-        "kind": "bloom",
-        "target": "effect",
-        "radius": 18,
-        "strength": 0.85,
-        "start": 0,
-        "end": 2.4
       }
     ]
   }

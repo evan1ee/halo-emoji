@@ -7,12 +7,12 @@ import HaloFXCore
 extension EffectSoftShape {
     /// The kinds `figure` outlines. Any other drawn kind (orbs, rays, emblems, …) is Canvas-only.
     package static let figureKinds: Set<EffectScript.Particle.Kind> = [
-        .confetti, .shard, .drop, .heart, .flake, .burst, .pixel, .hex, .bubble,
+        .confetti, .shard, .drop, .heart, .flake, .burst, .pixel, .hex, .bubble, .butterfly, .balloon, .note, .orb, .ring,
     ]
 
     /// `particle` at `age`, in stage coordinates. Empty for a kind outside `figureKinds`.
     package static func figure(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint,
-                               turn: Double) -> [Self] {
+                               turn: Double, lightMode: Bool = false) -> [Self] {
         var pen = FigurePen(transform: CGAffineTransform(translationX: center.x, y: center.y).rotated(by: turn),
                             alpha: 1, fade: particle.color.opacity)
         switch particle.kind {
@@ -23,7 +23,14 @@ extension EffectSoftShape {
             return [Self(from: particle.position(at: max(0, age - particle.trail)), to: center, radius: particle.size / 2,
                          fill: .solid(Stop(color: particle.color, alpha: alpha)))]
         case .heart: heart(particle, age: age, progress: progress, pen: &pen)
-        case .flake: flake(particle, age: age, progress: progress, pen: &pen)
+        case .flake:
+            if particle.material == .defocus { defocus(particle, age: age, progress: progress, lightMode: lightMode, pen: &pen) }
+            else { flake(particle, age: age, progress: progress, pen: &pen) }
+        case .butterfly: butterfly(particle, age: age, progress: progress, pen: &pen)
+        case .balloon: balloon(particle, age: age, pen: &pen)
+        case .note: note(particle, age: age, progress: progress, pen: &pen)
+        case .orb: orb(particle, age: age, progress: progress, pen: &pen)
+        case .ring: ring(particle, progress: progress, pen: &pen)
         case .burst: burst(particle, age: age, progress: progress, pen: &pen)
         case .pixel: pixel(particle, age: age, progress: progress, pen: &pen)
         case .hex: hex(particle, age: age, progress: progress, pen: &pen)
@@ -258,8 +265,207 @@ extension EffectSoftShape {
     }
 }
 
+extension EffectSoftShape {
+    // MARK: Figures ported from the Canvas-only set (EffectRenderer+Figures, +Paper, EffectAdvanced)
+
+    fileprivate static func defocus(_ p: EffectScript.Particle, age: Double, progress: Double, lightMode: Bool, pen: inout FigurePen) {
+        pen.alpha = min(1, age / 0.4) * (progress < 0.75 ? 1 : (1 - progress) / 0.25)
+        let c = lightMode ? Color(red: 0.7, green: 0.8, blue: 0.93) : Color(red: 0.92, green: 0.95, blue: 1)
+        let peak = lightMode ? 0.26 : 0.2
+        pen.glow(.zero, p.size, c, peak, c, peak * 0.7)
+    }
+
+    fileprivate static func ring(_ p: EffectScript.Particle, progress: Double, pen: inout FigurePen) {
+        let side = p.size
+        let eased = 1 - pow(1 - progress, 3)
+        let radius = side * (0.15 + 0.85 * eased)
+        if p.flip > 0 { pen.scale(1, p.flip) }
+        let circle = (0...40).map { CGPoint(x: cos(Double($0) * .pi / 20) * radius, y: sin(Double($0) * .pi / 20) * radius) }
+        let lineW = max(1, side * 0.048 * (1 - progress) + 1)
+        let color = p.color.swiftUI
+        pen.stroke(circle, width: lineW * 2.6, color, 0.32 * (1 - progress))
+        pen.stroke(circle, width: lineW, color, 0.9 * (1 - progress))
+        pen.stroke(circle, width: max(0.6, lineW * 0.35), .white, 0.45 * (1 - progress))
+    }
+
+    fileprivate static func note(_ p: EffectScript.Particle, age: Double, progress: Double, pen: inout FigurePen) {
+        let side = p.size, color = p.color.swiftUI
+        pen.alpha = min(1, age / 0.18) * (progress < 0.75 ? 1 : (1 - progress) / 0.25)
+        pen.rotate(0.18 * sin(p.swayRate * age + p.phase))
+        pen.fill(Path(ellipseIn: CGRect(x: -side * 0.45, y: side * 0.1, width: side * 0.62, height: side * 0.44)), color)
+        var stem = Path()
+        stem.move(to: CGPoint(x: side * 0.12, y: side * 0.28))
+        stem.addLine(to: CGPoint(x: side * 0.12, y: -side * 0.78))
+        stem.addQuadCurve(to: CGPoint(x: side * 0.56, y: -side * 0.22), control: CGPoint(x: side * 0.62, y: -side * 0.62))
+        for line in FigurePen.outlines(stem) { pen.stroke(line, width: max(1.4, side * 0.13), color) }
+    }
+
+    fileprivate static func balloon(_ p: EffectScript.Particle, age: Double, pen: inout FigurePen) {
+        let side = p.size, color = p.color.swiftUI
+        pen.rotate(0.12 * sin(p.swayRate * age + p.phase))
+        pen.alpha = min(1, age / 0.15)
+        let height = side * 1.2
+        var string = Path()
+        string.move(to: CGPoint(x: 0, y: height / 2))
+        string.addCurve(to: CGPoint(x: 0, y: height / 2 + side * 1.1), control1: CGPoint(x: side * 0.18, y: height / 2 + side * 0.35),
+                        control2: CGPoint(x: -side * 0.18, y: height / 2 + side * 0.75))
+        for line in FigurePen.outlines(string) { pen.stroke(line, width: 1, Color(white: 0.55), 0.65) }
+        pen.polygon([CGPoint(x: 0, y: height / 2 - 1), CGPoint(x: -side * 0.07, y: height / 2 + side * 0.08),
+                     CGPoint(x: side * 0.07, y: height / 2 + side * 0.08)], color)
+        pen.fill(Path(ellipseIn: CGRect(x: -side / 2, y: -height / 2, width: side, height: height)), color)
+        pen.glow(CGPoint(x: -side * 0.18, y: -height * 0.22), height * 0.42, .white, 0.42, .white, 0.1)
+        pen.fill(Path(ellipseIn: CGRect(x: -side * 0.31, y: -height * 0.36, width: side * 0.20, height: height * 0.28)), .white, 0.48)
+    }
+
+    fileprivate static func butterfly(_ p: EffectScript.Particle, age: Double, progress: Double, pen: inout FigurePen) {
+        let side = p.size, color = p.color.swiftUI
+        pen.alpha = min(1, age / 0.25) * (progress < 0.8 ? 1 : (1 - progress) / 0.2)
+        if !p.orientToPath { pen.rotate(p.spin * sin(p.swayRate * age + p.phase)) }
+        func at(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * side, y: y * side) }
+        switch EffectShapeVariants.variant(p.trail, fallback: EffectShapeVariants.Butterfly.butterfly) {
+        case .bat:
+            let flap = sin(p.flip * .pi * age + p.phase) * 0.55
+            var bat = Path()
+            bat.move(to: at(0, -0.22))
+            bat.addLine(to: at(-0.18, -0.48))
+            bat.addLine(to: at(-0.28, -0.18))
+            bat.addQuadCurve(to: at(-1.35, -0.35 + flap), control: at(-0.75, -0.65 + flap * 0.6))
+            bat.addQuadCurve(to: at(-0.65, 0.22 + flap * 0.3), control: at(-0.95, 0.15 + flap * 0.5))
+            bat.addQuadCurve(to: at(0, 0.32), control: at(-0.3, 0.08))
+            bat.addQuadCurve(to: at(0.65, 0.22 + flap * 0.3), control: at(0.3, 0.08))
+            bat.addQuadCurve(to: at(1.35, -0.35 + flap), control: at(0.95, 0.15 + flap * 0.5))
+            bat.addQuadCurve(to: at(0.28, -0.18), control: at(0.75, -0.65 + flap * 0.6))
+            bat.addLine(to: at(0.18, -0.48))
+            pen.fill(bat, color)
+        case .phoenix:
+            let sway = sin(age * 6 + p.phase) * 0.16
+            var feather = Path()
+            feather.move(to: at(0, -1.35))
+            feather.addQuadCurve(to: at(sway, 1.25), control: at(0.72, -0.1))
+            feather.addQuadCurve(to: at(0, -1.35), control: at(-0.52, 0.2))
+            pen.fill(feather, Color(red: 1, green: 0.22, blue: 0.08), 0.8)
+            pen.fill(feather.applying(CGAffineTransform(scaleX: 0.7, y: 0.85)), color)
+            var quill = Path()
+            quill.move(to: at(0, -1.15))
+            quill.addQuadCurve(to: at(sway, 1.35), control: at(0.1, 0))
+            for line in FigurePen.outlines(quill) { pen.stroke(line, width: max(0.9, side * 0.08), .white, 0.7) }
+        case .seed:
+            for filament in 0..<7 {
+                let angle = -.pi * 0.85 + Double(filament) / 6.0 * (.pi * 0.7)
+                pen.stroke([at(0, -0.25), CGPoint(x: cos(angle) * side * 0.95, y: -side * 0.25 + sin(angle) * side * 0.85)],
+                           width: max(0.8, side * 0.08), color, 0.88)
+            }
+            pen.stroke([at(0, -0.25), at(0, 0.82)], width: max(0.8, side * 0.08), color, 0.88)
+            pen.fill(Path(ellipseIn: CGRect(x: -side * 0.12, y: side * 0.7, width: side * 0.24, height: side * 0.36)),
+                     Color(red: 0.96, green: 0.86, blue: 0.62))
+            pen.halo(at(0, -0.55), side * 0.42, .white, 0.45)
+        case .butterfly:
+            let flap = 0.20 + 0.80 * abs(sin(p.flip * .pi * age + p.phase))
+            var wings = pen
+            wings.shapes = []
+            wings.scale(flap, 1)
+            for d in [-1.0, 1.0] {
+                var fore = Path()
+                fore.move(to: at(d * 0.06, -0.14))
+                fore.addCurve(to: at(d * 1.15, -0.76), control1: at(d * 0.36, -0.88), control2: at(d * 0.92, -1.02))
+                fore.addCurve(to: at(d * 0.08, 0.12), control1: at(d * 1.18, -0.24), control2: at(d * 0.62, 0.14))
+                wings.fill(fore, color)
+                var hind = Path()
+                hind.move(to: at(d * 0.08, 0.04))
+                hind.addCurve(to: at(d * 0.72, 0.66), control1: at(d * 0.74, 0.06), control2: at(d * 0.92, 0.44))
+                hind.addCurve(to: at(d * 0.06, 0.42), control1: at(d * 0.48, 0.84), control2: at(d * 0.18, 0.70))
+                wings.fill(hind, color, 0.84)
+                var vein = Path()
+                vein.move(to: at(d * 0.1, -0.1))
+                vein.addQuadCurve(to: at(d * 0.92, -0.62), control: at(d * 0.54, -0.56))
+                vein.move(to: at(d * 0.1, 0.08))
+                vein.addQuadCurve(to: at(d * 0.56, 0.48), control: at(d * 0.42, 0.22))
+                for line in FigurePen.outlines(vein) { wings.stroke(line, width: max(0.6, side * 0.045), .white, 0.32) }
+                wings.disc(at(d * 0.78, -0.52), side * 0.11, .white, 0.68)
+                wings.disc(at(d * 0.46, 0.44), side * 0.08, .white, 0.45)
+            }
+            pen.shapes += wings.shapes
+            pen.stroke([at(0, -0.52), at(0, 0.52)], width: side * 0.12, Color(red: 0.18, green: 0.14, blue: 0.12))
+            for d in [-1.0, 1.0] {
+                var antenna = Path()
+                antenna.move(to: at(0, -0.54))
+                antenna.addQuadCurve(to: at(d * 0.22, -0.92), control: at(d * 0.06, -0.78))
+                for line in FigurePen.outlines(antenna) {
+                    pen.stroke(line, width: max(0.6, side * 0.04), Color(red: 0.2, green: 0.16, blue: 0.14), 0.75)
+                }
+            }
+        }
+    }
+
+    fileprivate static func orb(_ p: EffectScript.Particle, age: Double, progress: Double, pen: inout FigurePen) {
+        let r = p.size, color = p.color.swiftUI
+        pen.alpha = min(1, age / 0.2) * (progress < 0.8 ? 1 : (1 - progress) / 0.2)
+        for beat in p.beats {
+            let since = age - beat
+            if since >= 0, since < 0.24 { let k = 1 + 0.14 * sin(since / 0.24 * .pi); pen.scale(k, k) }
+        }
+        func circle(_ radius: Double) -> [CGPoint] {
+            (0...36).map { CGPoint(x: cos(Double($0) * .pi / 18) * radius, y: sin(Double($0) * .pi / 18) * radius) }
+        }
+        switch EffectShapeVariants.variant(p.trail, fallback: EffectShapeVariants.Orb.moon) {
+        case .bobaPearl:
+            pen.disc(.zero, r, Color(red: 0.10, green: 0.05, blue: 0.03))
+            pen.glow(CGPoint(x: -r * 0.28, y: -r * 0.28), r * 0.9, Color(red: 0.38, green: 0.22, blue: 0.12), 1,
+                     Color(red: 0.14, green: 0.07, blue: 0.04), 0.8)
+            pen.fill(Path(ellipseIn: CGRect(x: -r * 0.45, y: -r * 0.52, width: r * 0.38, height: r * 0.24)), .white, 0.62)
+        case .blackHole:
+            pen.glow(.zero, r * 2.1, color, 0.95, color, 0.35)
+            pen.disc(.zero, r * 0.92, .black)
+            pen.stroke(circle(r * 0.98), width: max(1.5, r * 0.07), .white, 0.85)
+            pen.stroke(circle(r * 1.15), width: max(2.0, r * 0.1), color, 0.75)
+        case .eclipse:
+            pen.glow(.zero, r * 1.65, color, 0.9, color, 0.35)
+            pen.disc(.zero, r, Color(red: 0.02, green: 0.02, blue: 0.05))
+            pen.stroke(circle(r * 1.02), width: max(1.4, r * 0.055), color, 0.9)
+        case .discoBall:
+            pen.stroke([CGPoint(x: 0, y: -r * 6), CGPoint(x: 0, y: -r)], width: 1.5, .white, 0.45)
+            pen.halo(.zero, r * 1.4, color, 0.35)
+            pen.disc(.zero, r, Color(white: 0.45))
+            pen.glow(CGPoint(x: -r * 0.25, y: -r * 0.25), r * 0.85, .white, 1, Color(white: 0.72), 0.8)
+            let rot = age * max(0.8, abs(p.spin))
+            for row in -2...2 {
+                let y = Double(row) * r * 0.34
+                let rowW = sqrt(max(0, r * r - y * y)) * 0.88
+                for col in 0..<5 {
+                    let phase = Double(col) / 5.0 * .pi + rot
+                    let x = cos(phase) * rowW
+                    let glint = pow(max(0, sin(phase * 2 + Double(row))), 3)
+                    let w = r * 0.22 * max(0.25, abs(sin(phase)))
+                    pen.fill(Path(CGRect(x: x - w / 2, y: y - r * 0.12, width: w, height: r * 0.24)), .white, 0.22 + 0.72 * glint)
+                }
+            }
+        case .skyLantern:
+            let flicker = 0.85 + 0.15 * sin(age * 14 + p.phase)
+            let h = r * 1.35
+            var lantern = Path()
+            lantern.move(to: CGPoint(x: -r * 0.65, y: -h * 0.5))
+            lantern.addQuadCurve(to: CGPoint(x: r * 0.65, y: -h * 0.5), control: CGPoint(x: 0, y: -h * 0.68))
+            lantern.addQuadCurve(to: CGPoint(x: r * 0.42, y: h * 0.45), control: CGPoint(x: r * 0.85, y: 0))
+            lantern.addLine(to: CGPoint(x: -r * 0.42, y: h * 0.45))
+            lantern.addQuadCurve(to: CGPoint(x: -r * 0.65, y: -h * 0.5), control: CGPoint(x: -r * 0.85, y: 0))
+            pen.fill(lantern, color)
+            pen.glow(CGPoint(x: 0, y: h * 0.22), h * 0.62, .white, 0.95 * flicker, Color(red: 1, green: 0.84, blue: 0.35), 0.9)
+            pen.disc(CGPoint(x: 0, y: h * 0.36), r * 0.16 * flicker, .white, 0.92)
+        case .sunCore:
+            pen.glow(.zero, r * 1.9, .white, 1, color, 0.9)
+        case .moon:
+            pen.halo(.zero, r * 1.6, color, 0.55)
+            pen.disc(.zero, r, color)
+            pen.glow(CGPoint(x: -r * 0.22, y: -r * 0.22), r * 0.8, .white, 0.9, color, 0.6)
+            for (cx, cy, cr) in [(-0.28, -0.15, 0.22), (0.24, 0.18, 0.26), (0.12, -0.34, 0.14), (-0.12, 0.32, 0.16)] {
+                pen.disc(CGPoint(x: cx * r, y: cy * r), cr * r, Color(red: 0.68, green: 0.62, blue: 0.5), 0.18)
+            }
+        }
+    }
+}
+
 /// Collects a figure's parts in its own coordinates and emits them in stage coordinates.
-private struct FigurePen {
+fileprivate struct FigurePen {
     var transform: CGAffineTransform
     var alpha: Double
     /// The particle colour's own opacity, for parts not drawn in that colour (which already carries it).
@@ -307,6 +513,13 @@ private struct FigurePen {
         }
         polygon((0..<20).map { CGPoint(x: center.x + cos(Double($0) * .pi / 10) * radius, y: center.y + sin(Double($0) * .pi / 10) * radius) },
                 color, opacity)
+    }
+
+    /// A three-stop radial glow: `inner` at the centre, `mid` halfway, clear at the rim.
+    mutating func glow(_ center: CGPoint, _ radius: Double, _ inner: Color, _ innerOpacity: Double, _ mid: Color, _ midOpacity: Double) {
+        guard alpha > 0.002 else { return }
+        shapes.append(.disc(center.applying(transform), radius * widthScale,
+                            .radial(inner: stop(inner, innerOpacity), mid: stop(mid, midOpacity))))
     }
 
     mutating func halo(_ center: CGPoint, _ radius: Double, _ color: Color, _ opacity: Double) {

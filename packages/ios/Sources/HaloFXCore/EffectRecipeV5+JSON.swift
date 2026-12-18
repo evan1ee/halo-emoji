@@ -61,6 +61,7 @@ extension EffectRecipeV5 {
             poster: ((json["quality"] as? [String: Any])?["poster"]).map(timeRef)
         )
         recipe.parseProblems = templateProblems(in: rawJSON, expanded: json)
+        recipe.visualGlyphs = (visualDict?["glyphs"] as? [String] ?? []).filter { !$0.isEmpty }
         // Every visual block must survive parsing: one that cannot be read would leave part of the show missing.
         func expect(_ path: String, _ parsed: Int) {
             let raw = path.split(separator: "/").reduce(json as Any?) { ($0 as? [String: Any])?[String($1)] } as? [Any] ?? []
@@ -174,6 +175,7 @@ extension EffectRecipeV5 {
             raw.removeValue(forKey: "stretch")
             raw.removeValue(forKey: "forceField")
             raw.removeValue(forKey: "subEmitters")
+            raw.removeValue(forKey: "glyphs")
             guard let lowered = try? EffectRecipeMigration.lower(layer: raw, at: "/visual/layers/\(index)", timeline: timeline),
                   let data = try? JSONSerialization.data(withJSONObject: lowered),
                   let layer = try? decoder.decode(EffectRecipe.Layer.self, from: data)
@@ -204,6 +206,7 @@ extension EffectRecipeV5 {
         var extra = LayerExtrasSpec()
         if let s = num(raw["stretch"]) { extra.stretch = max(0, min(8, s)) }
         extra.forceField = raw["forceField"] as? String
+        extra.glyphs = (raw["glyphs"] as? [String] ?? []).filter(EmojiLibrary.isSingleNativeEmoji)
         if let cDict = raw["curves"] as? [String: Any] {
             var curves = LayerCurvesSpec()
             func parseNumCurve(_ key: String) -> [EffectScript.Particle.CurveKey] {
@@ -405,7 +408,18 @@ extension EffectRecipeV5 {
                 opacity: num(kf["opacity"]),
                 flipX: kf["flipX"] as? Bool,
                 emoji: kf["emoji"] as? String,
-                ease: (kf["ease"] as? String).flatMap(CharacterEase.init(rawValue:))
+                ease: (kf["ease"] as? String).flatMap(CharacterEase.init(rawValue:)),
+                skewX: num(kf["skewX"]),
+                skewY: num(kf["skewY"]),
+                tint: rgba(kf["tint"]),
+                tintAmount: num(kf["tintAmount"]),
+                glow: num(kf["glow"]),
+                glowColor: rgba(kf["glowColor"]),
+                blur: num(kf["blur"]),
+                wave: num(kf["wave"]),
+                melt: num(kf["melt"]),
+                wobble: num(kf["wobble"]),
+                swap: kf["swap"] as? String
             )
         }
         return CharacterSpec(
@@ -423,8 +437,18 @@ extension EffectRecipeV5 {
             duration: num(d["duration"]),
             enter: parseTransition(d["enter"]),
             exit: parseTransition(d["exit"]),
-            keyframes: keyframes
+            keyframes: keyframes,
+            path: d["path"] as? String,
+            ghost: (d["ghost"] as? [String: Any]).map {
+                GhostSpec(count: ($0["count"] as? NSNumber)?.intValue, spacing: num($0["spacing"]), opacity: num($0["opacity"]),
+                          tint: rgba($0["tint"]))
+            },
+            shadow: (d["shadow"] as? [String: Any]).map { ShadowSpec(ground: num($0["ground"]), opacity: num($0["opacity"])) }
         )
+    }
+
+    private static func rgba(_ any: Any?) -> [Double]? {
+        parseColor(any).map { [$0.red, $0.green, $0.blue, $0.opacity] }
     }
 
     private static func parseExpression(_ d: [String: Any]) -> ExpressionSpec? {

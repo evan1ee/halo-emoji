@@ -6,6 +6,39 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — freed shapes and emoji look controls (registry revision 19)
+
+- The Metal compositor now draws every particle kind except clip-art emblems and lettering glyphs: rays, beams, arcs and
+  ribbons as gradient polygons (shape kind 9, `EffectSoftShape+Light.swift`), orbs, butterflies, balloons, notes,
+  tilted rings and defocus flakes as figure outlines (`EffectSoftShape+Figures.swift`), and emoji glyph particles as
+  lit textured quads (`GlyphSprite`, `EffectMetalCompositor.swift`). Canvas draws the same geometry, so a show using
+  them stays on the compositor (`EffectBackend.isComposited`).
+- Eight capabilities, Schema 5 fields, validator rules and runtime support (`EmojiLook.swift`, `EffectRecipeV5.swift`,
+  `EffectRenderer+EmojiLook.swift`, the compositor sprite shader):
+  - `emoji.look`: keyframe `skewX`/`skewY`, `tint` + `tintAmount`, `glow` + `glowColor`, `blur`, `wave`, `melt`;
+  - `emoji.wobble`: a keyed jelly impulse that keeps the glyph's area;
+  - `emoji.glyph-blend`: `swap: "blend"` dissolves an emoji change across its segment;
+  - `emoji.smooth-path`: `path: "smooth"`, a Catmull-Rom curve through the keyed positions;
+  - `emoji.ghost`: afterimages; `emoji.shadow`: a contact shadow;
+  - `emoji.extended-ease`: `elastic`, `bounce`, `anticipate`, `outExpo`, `inOutBack`;
+  - `emoji.particle-glyphs`: a `glyph` layer's own `glyphs`, each particle picking one, seeded.
+  A key that sets only the look or a wobble leaves the character's motion unchanged. Web marks all eight `planned`.
+  Where `wave` and `melt` are keyed together, Canvas draws only the melt; the compositor draws both.
+
+### Changed — Halo Emoji WOW pass
+
+- All 30 recipes use the freed shapes and look controls (revision +1 over the last commit, `recipeVersion` synced),
+  including firework_burst and firecracker_burst; firecracker's pinned structure is kept. Every recipe still plays on
+  the compositor and passes the visual gates, the 5 s cap, the flash and haptic limits and the 32 KB wire limit. The
+  plan vectors and frame-metrics evidence are regenerated. **Planned:** re-measure the iPhone 16 sweep.
+
+### Changed — Halo Emoji catalogue identity pass
+
+- 28 of the 30 recipes in `recipes/library/` are rewritten (`meta.revision` and `spec/catalogue/v1.json` `recipeVersion` +1) so that each one tells its own short story with its own
+  motion, palette, acoustic space and sound set. firework_burst and firecracker_burst are unchanged. The audit,
+  comparison matrix and creative direction for each recipe are in `docs/audit/HALO_EMOJI_RECIPE_IDENTITY_AUDIT.md`.
+  The plan vectors and frame-metrics evidence are regenerated. The iPhone 16 device sweep predates this change.
+
 ### Added — cinematic architecture (registry revision 18)
 
 - `EffectMetalCompositor`: the whole frame on the GPU, with HDR bloom, dynamic lights and a 2D camera. `EffectBackend`
