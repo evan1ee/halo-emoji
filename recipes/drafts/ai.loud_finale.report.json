@@ -1,0 +1,139 @@
+{
+  "format": "halo-emoji.generation-report",
+  "id": "ai.loud_finale",
+  "contentHash": "sha256:bf738ef391a449c381a94ae99fe5b2d8b52a9f5514bb988da560aa18571c74d6",
+  "prompt": "Make the loudest New Year's finale ever.",
+  "accepted": true,
+  "renderer": {
+    "bin": ".build/release/HaloFXRender"
+  },
+  "seed": 42,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "technical": [
+    {
+      "id": "T1-valid",
+      "pass": true,
+      "detail": "schema 5 and semantic rules S1–S21 pass"
+    },
+    {
+      "id": "T2-playable-ios",
+      "pass": true,
+      "detail": "every capability is playable on iOS"
+    },
+    {
+      "id": "T3-compiles",
+      "pass": true,
+      "detail": "EffectRecipeReader + EffectScript compiled (4.3822s)"
+    },
+    {
+      "id": "T4-budget",
+      "pass": true,
+      "detail": "peak particles 240/500, soft fill 0.351/12"
+    },
+    {
+      "id": "T5-visual-gates-dark",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T5-visual-gates-light",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T6-deterministic",
+      "pass": true,
+      "detail": "same seed gives an identical plan and identical rendered frames"
+    },
+    {
+      "id": "T7-variation-stable",
+      "pass": true,
+      "detail": "cue drift across per-send seeds 0s (limit 0.25s)"
+    },
+    {
+      "id": "T8-flash-comfort",
+      "pass": true,
+      "detail": "brightest flash 0.2 (ceiling 0.2)"
+    },
+    {
+      "id": "T9-av-sync",
+      "pass": true,
+      "detail": "2 flash/shake peak(s), each with an audio cue within 0.06s"
+    },
+    {
+      "id": "T10-preferences",
+      "pass": true,
+      "detail": "sound and haptics stay optional/preferred and defer to reader and system settings"
+    },
+    {
+      "id": "T11-wire-size",
+      "pass": true,
+      "detail": "fits the 32 KB wire limit"
+    }
+  ],
+  "creative": {
+    "mean": 4.71,
+    "scores": {
+      "emoji_identity": 5,
+      "motion": 5,
+      "temporal_arc": 5,
+      "visual_impact": 5,
+      "composition": 5,
+      "sensory": 5,
+      "originality": 3
+    }
+  },
+  "diversity": {
+    "verdict": "distinct",
+    "maxSimilarity": 0.642,
+    "nearest": [
+      {
+        "id": "firework_burst",
+        "composition": 0.642,
+        "shared": [
+          "spatial",
+          "palette"
+        ]
+      },
+      {
+        "id": "emoji_fight",
+        "composition": 0.51,
+        "shared": []
+      },
+      {
+        "id": "fire_and_ice_fight",
+        "composition": 0.507,
+        "shared": [
+          "palette"
+        ]
+      }
+    ]
+  },
+  "archetypes": [
+    "ring-flash-climax"
+  ],
+  "rendered": {
+    "duration": 4.3822,
+    "peakEnergy": 0.2241,
+    "peakTime": 1.8,
+    "peakLit": 1,
+    "startRatio": 0.051,
+    "endRatio": 0.002,
+    "bodyMotion": 0.023,
+    "maxEmojiPx": 231.6,
+    "emojiAtPeak": 85.9
+  },
+  "budget": {
+    "peakParticles": 240,
+    "peakSoftFill": 0.351
+  },
+  "humanReview": {
+    "status": "pending",
+    "required": [
+      "blind_recognizability"
+    ]
+  }
+}

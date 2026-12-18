@@ -1,0 +1,725 @@
+{
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "ai.butterfly_landing",
+  "meta": {
+    "name": "Gusty Landing",
+    "summary": "A 🦋 flutters in from the left and is knocked sideways by gusts of streaking air and loose leaves; it tumbles, recovers, circles a 🌷 and settles on it. The tulip bows under the tiny weight and puffs out a cloud of golden pollen.",
+    "category": "nature",
+    "tags": [
+      "butterfly",
+      "wind",
+      "flower"
+    ],
+    "origin": "ai",
+    "revision": 1
+  },
+  "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 20,
+    "capabilities": [
+      "audio.sound.breeze",
+      "audio.sound.flutter",
+      "audio.sound.harp",
+      "audio.sound.notePluck",
+      "audio.sound.sparklePing",
+      "audio.sound.windChime",
+      "audio.space.outdoor",
+      "audio.tracks",
+      "emoji.character",
+      "emoji.keyframes",
+      "haptic.flutter",
+      "haptic.ramp",
+      "haptic.tap",
+      "material.paper",
+      "modifier.depth",
+      "modifier.flip",
+      "modifier.sway",
+      "pass.shimmer",
+      "shape.bokeh",
+      "shape.confetti.circle",
+      "shape.confetti.leaf",
+      "shape.stroke",
+      "text.formation",
+      "timeline.curves",
+      "visual.lights",
+      "wash.backdrop"
+    ]
+  },
+  "stage": {
+    "space": "outdoor",
+    "backdrop": {
+      "opacity": 0.3,
+      "color": "#0a1410",
+      "holdEnd": 4.2
+    }
+  },
+  "quality": {
+    "poster": 2.4
+  },
+  "characters": [
+    {
+      "id": "butterfly",
+      "role": "lead",
+      "emoji": "🦋",
+      "at": [
+        0.12,
+        0.3
+      ],
+      "scale": 1.1,
+      "zIndex": 4,
+      "start": 0,
+      "duration": 4.3,
+      "enter": {
+        "style": "fade",
+        "duration": 0.2
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "keyframes": [
+        {
+          "t": 0.5,
+          "at": [
+            0.3,
+            0.26
+          ],
+          "scaleX": 0.7,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.65,
+          "scaleX": 1.1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.9,
+          "at": [
+            0.62,
+            0.2
+          ],
+          "rotation": 0.9,
+          "scaleX": 0.6,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.2,
+          "at": [
+            0.74,
+            0.34
+          ],
+          "rotation": 2.2,
+          "scaleX": 1.1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.5,
+          "at": [
+            0.66,
+            0.4
+          ],
+          "rotation": 0.3,
+          "scaleX": 0.7,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.8,
+          "at": [
+            0.42,
+            0.36
+          ],
+          "rotation": -0.2,
+          "scaleX": 1.1,
+          "flipX": true,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.1,
+          "at": [
+            0.34,
+            0.48
+          ],
+          "scaleX": 0.7,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.4,
+          "at": [
+            0.48,
+            0.54
+          ],
+          "scaleX": 1.1,
+          "flipX": false,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.7,
+          "at": [
+            0.5,
+            0.58
+          ],
+          "scaleX": 0.6,
+          "rotation": 0,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.85,
+          "at": [
+            0.5,
+            0.6
+          ],
+          "scale": 1,
+          "ease": "easeOut"
+        },
+        {
+          "t": 3.3,
+          "scaleX": 0.75,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 3.6,
+          "scaleX": 1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 3.9,
+          "scaleX": 0.8,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "tulip",
+      "role": "support",
+      "emoji": "🌷",
+      "at": [
+        0.5,
+        0.74
+      ],
+      "scale": 1.6,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 4.3,
+      "anchor": [
+        0.5,
+        0.95
+      ],
+      "enter": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "keyframes": [
+        {
+          "t": 0.9,
+          "rotation": 0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.4,
+          "rotation": -0.05,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.6,
+          "rotation": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.85,
+          "rotation": 0.16,
+          "scaleY": 1.5,
+          "ease": "easeOut"
+        },
+        {
+          "t": 3.2,
+          "rotation": -0.05,
+          "scaleY": 1.6,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 3.6,
+          "rotation": 0,
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.2,
+      "delay": 2.5,
+      "shape": "leaf",
+      "spawn": "windLeft",
+      "hold": "wave",
+      "disperse": "windRight",
+      "colors": [
+        "#7ad17a",
+        "#b8e86a",
+        "#ffd36a"
+      ],
+      "additive": false,
+      "minBackdrop": 0.22
+    },
+    "layers": [
+      {
+        "shape": "stroke",
+        "layer": "back",
+        "count": 3,
+        "colors": [
+          "#d8f0ff"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.1,
+            0.25
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.75,
+            1
+          ],
+          "life": [
+            0.6,
+            0.8
+          ]
+        },
+        "size": [
+          2,
+          2
+        ],
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ]
+        },
+        "stroke": {
+          "points": [
+            [
+              0,
+              0.18
+            ],
+            [
+              0.12,
+              0.165
+            ],
+            [
+              0.25,
+              0.16
+            ],
+            [
+              0.38,
+              0.17
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              0.62,
+              0.24
+            ],
+            [
+              0.72,
+              0.26
+            ],
+            [
+              0.82,
+              0.255
+            ],
+            [
+              0.9,
+              0.24
+            ]
+          ]
+        },
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              0
+            ],
+            [
+              0.3,
+              0.3
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "confetti.leaf",
+        "layer": "front",
+        "count": 12,
+        "colors": [
+          "#7ad17a",
+          "#4ea64e",
+          "#b8e86a"
+        ],
+        "emitter": {
+          "type": "area",
+          "x": [
+            -0.05,
+            0
+          ],
+          "y": [
+            0.1,
+            0.5
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.7,
+            1.4
+          ],
+          "life": [
+            1.2,
+            1.6
+          ]
+        },
+        "size": [
+          8,
+          12
+        ],
+        "velocity": {
+          "x": [
+            320,
+            460
+          ],
+          "y": [
+            -40,
+            40
+          ]
+        },
+        "forces": {
+          "drag": 1
+        },
+        "modifiers": {
+          "flip": [
+            2,
+            5
+          ],
+          "sway": [
+            8,
+            16
+          ]
+        },
+        "material": "paper"
+      },
+      {
+        "shape": "confetti.circle",
+        "layer": "front",
+        "count": 34,
+        "colors": [
+          "#ffe27a",
+          "#ffd23f",
+          "#fff3c2"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.62
+          ],
+          "offsetX": [
+            -14,
+            14
+          ]
+        },
+        "timing": {
+          "delay": [
+            2.85,
+            3
+          ],
+          "life": [
+            1,
+            1.4
+          ]
+        },
+        "size": [
+          2,
+          4
+        ],
+        "velocity": {
+          "speed": [
+            40,
+            120
+          ],
+          "angle": [
+            -2.8,
+            -0.35
+          ]
+        },
+        "forces": {
+          "gravity": -10,
+          "drag": 2.2
+        },
+        "modifiers": {
+          "sway": [
+            4,
+            8
+          ]
+        }
+      },
+      {
+        "shape": "bokeh",
+        "layer": "back",
+        "count": 14,
+        "colors": [
+          "#2a4a32",
+          "#3a6a3e",
+          "#5a8a4a"
+        ],
+        "emitter": {
+          "type": "area",
+          "x": [
+            0.05,
+            0.95
+          ],
+          "y": [
+            0.55,
+            0.95
+          ]
+        },
+        "timing": {
+          "delay": [
+            0,
+            0.6
+          ],
+          "life": [
+            3.6,
+            4
+          ]
+        },
+        "size": [
+          4,
+          10
+        ],
+        "velocity": {
+          "x": [
+            -6,
+            6
+          ],
+          "y": [
+            -2,
+            2
+          ]
+        },
+        "modifiers": {
+          "depth": [
+            0,
+            1
+          ]
+        }
+      }
+    ],
+    "lights": [
+      {
+        "id": "sun",
+        "at": [
+          0.5,
+          0.56
+        ],
+        "color": "#fff0b8",
+        "intensity": {
+          "curve": [
+            [
+              0,
+              0.4
+            ],
+            [
+              2.85,
+              0.5
+            ],
+            [
+              3,
+              1.1,
+              "easeOut"
+            ],
+            [
+              4.2,
+              0.5
+            ]
+          ]
+        },
+        "radius": {
+          "curve": [
+            [
+              0,
+              220
+            ],
+            [
+              3,
+              360,
+              "easeOut"
+            ]
+          ]
+        },
+        "start": 0,
+        "end": 4.2,
+        "falloff": 1,
+        "rim": 0.4
+      }
+    ],
+    "passes": [
+      {
+        "kind": "shimmer",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.6
+        ],
+        "radius": {
+          "curve": [
+            [
+              2.85,
+              30
+            ],
+            [
+              3.6,
+              140,
+              "easeOut"
+            ]
+          ]
+        },
+        "strength": {
+          "curve": [
+            [
+              2.85,
+              0.5
+            ],
+            [
+              3.8,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "start": 2.85,
+        "end": 3.85
+      }
+    ]
+  },
+  "audio": {
+    "tracks": [
+      {
+        "role": "ambient",
+        "events": [
+          {
+            "t": 0.1,
+            "sound": "flutter",
+            "gain": 0.35
+          },
+          {
+            "t": 0.8,
+            "sound": "breeze",
+            "gain": 0.55,
+            "envelope": {
+              "attack": 0.1,
+              "release": 0.6
+            }
+          },
+          {
+            "t": 1.2,
+            "sound": "sparklePing",
+            "gain": 0.35,
+            "pitch": [
+              0.8,
+              0.82
+            ]
+          },
+          {
+            "t": 1.8,
+            "sound": "flutter",
+            "gain": 0.35,
+            "pitch": [
+              1.1,
+              1.15
+            ]
+          }
+        ]
+      },
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 2.85,
+            "sound": "harp",
+            "gain": 0.55
+          },
+          {
+            "t": 2.9,
+            "sound": "windChime",
+            "gain": 0.4
+          },
+          {
+            "t": 3.3,
+            "sound": "notePluck",
+            "gain": 0.3,
+            "pitch": [
+              1.5,
+              1.5
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.1,
+            "kind": "flutter",
+            "intensity": 0.2,
+            "duration": 0.4
+          },
+          {
+            "t": 0.85,
+            "kind": "ramp",
+            "intensity": 0.4,
+            "duration": 0.5
+          },
+          {
+            "t": 1.2,
+            "kind": "tap",
+            "style": "soft",
+            "intensity": 0.35
+          },
+          {
+            "t": 1.8,
+            "kind": "flutter",
+            "intensity": 0.2,
+            "duration": 0.4
+          },
+          {
+            "t": 2.85,
+            "kind": "tap",
+            "style": "soft",
+            "intensity": 0.5
+          },
+          {
+            "t": 3.3,
+            "kind": "flutter",
+            "intensity": 0.15,
+            "duration": 0.3
+          }
+        ]
+      }
+    ]
+  }
+}

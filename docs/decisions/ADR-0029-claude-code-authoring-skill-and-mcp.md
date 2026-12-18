@@ -32,12 +32,12 @@ Two facts changed the case for it:
 3. **The `halo-emoji-author` Skill is the creative and technical knowledge**: the recipe format, the capability
    vocabulary, composition, choreography, lighting, determinism, budgets, the quality standard and worked examples.
    It is authoring guidance, kept apart from the normative specification (`spec/`, `docs/recipes/`), which it cites
-   and never redefines (AGENTS.md rule 1). Specified in `AUTHORING_SKILL`.
+   and never redefines (AGENTS.md rule 1). Implemented in `.claude/skills/halo-emoji-author/` (creative-direction rework: ADR-0032).
 4. **The Halo FX MCP server is the execution and inspection interface**: a lightweight, local (stdio) server that
    exposes the existing implementation: the reference validator (`tools/spec-check`), the runtime reader
    (`EffectRecipeReader`), the real renderer (`EffectRenderer` and `EffectPassLayer`), the budget measure
    (`EffectCost`) and the visual gates (`visual-gates.mjs`). It holds no creative logic and no second renderer.
-   Specified in `MCP_SERVER`.
+   Implemented in `tools/mcp-server/` (tool surface completed in ADR-0032).
 5. **The Halo FX Engine stays the rendering runtime.** No renderer, compiler or validator is duplicated for authoring.
    The only engine-side addition is a thin macOS command-line host for the existing renderer, so the MCP server can
    drive it outside the test runner.

@@ -38,5 +38,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0029](ADR-0029-claude-code-authoring-skill-and-mcp.md) | AI authoring through Claude Code, a Halo FX Skill and a local MCP server; no AI service | Accepted |
 | [0030](ADR-0030-halo-emoji-product-direction.md) | Halo Emoji product direction, Schema 5 and reusable library architecture | Accepted |
 | [0031](ADR-0031-per-send-seed-and-performance-variation.md) | One send = one seed = one performance: hex seed on the wire, event-id fallback, versioned variation, bounded per-send performance | Accepted |
+| [0032](ADR-0032-creative-direction-diversity-and-evaluated-ai-drafts.md) | Creative-direction Skill, recipe fingerprints and diversity verdicts, evidence-based quality evaluation, 13-tool MCP surface, evaluated AI drafts | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

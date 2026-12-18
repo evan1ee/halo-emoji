@@ -1,0 +1,696 @@
+{
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "ai.portal_step",
+  "meta": {
+    "name": "Through the Gate",
+    "summary": "A seam of light splits the air and spins open into a 🌀 gate that drags dust, sparks and the edges of the screen inward. A 🧑‍🚀 drifts closer, is stretched and pulled through, and the gate implodes to a point and snaps shut with a pop of light.",
+    "category": "magic",
+    "tags": [
+      "portal",
+      "vortex",
+      "travel"
+    ],
+    "origin": "ai",
+    "revision": 1
+  },
+  "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 20,
+    "capabilities": [
+      "audio.sound.bassDrop",
+      "audio.sound.chime",
+      "audio.sound.crystalChoir",
+      "audio.sound.pop",
+      "audio.sound.vortex",
+      "audio.sound.whistle",
+      "audio.sound.zap",
+      "audio.space.cathedral",
+      "audio.tracks",
+      "emoji.character",
+      "emoji.keyframes",
+      "emoji.look",
+      "haptic.impact",
+      "haptic.ramp",
+      "haptic.rumble",
+      "haptic.style.heavy",
+      "haptic.tap",
+      "material.billow",
+      "modifier.trail",
+      "module.field",
+      "motion.orbit",
+      "pass.lens",
+      "pass.swirl",
+      "shape.comet",
+      "shape.flash",
+      "shape.shard",
+      "shape.smoke",
+      "text.formation",
+      "timeline.curves",
+      "visual.lights",
+      "wash.backdrop",
+      "wash.shake"
+    ]
+  },
+  "stage": {
+    "space": "cathedral",
+    "backdrop": {
+      "opacity": 0.55,
+      "color": "#030612",
+      "holdEnd": 4
+    }
+  },
+  "quality": {
+    "poster": 2
+  },
+  "characters": [
+    {
+      "id": "gate",
+      "role": "lead",
+      "emoji": "🌀",
+      "at": [
+        0.5,
+        0.42
+      ],
+      "scale": 0.2,
+      "opacity": 0,
+      "zIndex": 2,
+      "start": 0.4,
+      "duration": 3,
+      "enter": {
+        "style": "fade",
+        "duration": 0.2
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.05
+      },
+      "keyframes": [
+        {
+          "t": 0.8,
+          "scaleX": 0.3,
+          "scaleY": 1.6,
+          "opacity": 1,
+          "glow": 0.8,
+          "glowColor": "#7ad8ff",
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.3,
+          "scale": 2.4,
+          "rotation": 3,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.2,
+          "scale": 2.6,
+          "rotation": 8,
+          "glow": 1,
+          "ease": "linear"
+        },
+        {
+          "t": 2.9,
+          "scale": 2.7,
+          "rotation": 12,
+          "ease": "linear"
+        },
+        {
+          "t": 3.25,
+          "scale": 0.1,
+          "rotation": 16,
+          "ease": "easeIn"
+        }
+      ]
+    },
+    {
+      "id": "traveller",
+      "role": "support",
+      "emoji": "🧑‍🚀",
+      "at": [
+        0.82,
+        0.78
+      ],
+      "scale": 1.1,
+      "zIndex": 3,
+      "start": 0.2,
+      "duration": 2.8,
+      "enter": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.1
+      },
+      "keyframes": [
+        {
+          "t": 1.4,
+          "at": [
+            0.76,
+            0.7
+          ],
+          "rotation": -0.2,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2,
+          "at": [
+            0.66,
+            0.58
+          ],
+          "rotation": -0.6,
+          "scaleX": 1.3,
+          "scaleY": 0.9,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.5,
+          "at": [
+            0.52,
+            0.44
+          ],
+          "rotation": -3,
+          "scale": 0.3,
+          "opacity": 0.6,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.65,
+          "at": [
+            0.5,
+            0.42
+          ],
+          "scale": 0.05,
+          "opacity": 0,
+          "ease": "easeIn"
+        }
+      ]
+    }
+  ],
+  "visual": {
+    "text": {
+      "position": "bottom",
+      "anchorY": 0.76,
+      "delay": 2,
+      "shape": "spark",
+      "spawn": "vortexIn",
+      "hold": "vortexHum",
+      "disperse": "implode",
+      "colors": [
+        "#7ad8ff",
+        "#b48aff",
+        "#ffffff"
+      ],
+      "additive": true,
+      "minBackdrop": 0.24
+    },
+    "layers": [
+      {
+        "shape": "comet",
+        "layer": "light",
+        "count": 60,
+        "colors": [
+          "#7ad8ff",
+          "#b48aff",
+          "#ffffff"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.42
+          ]
+        },
+        "timing": {
+          "delay": [
+            1,
+            2.6
+          ],
+          "life": [
+            0.8,
+            1.2
+          ]
+        },
+        "size": [
+          1.5,
+          3.5
+        ],
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ]
+        },
+        "motion": {
+          "type": "orbit",
+          "radius": [
+            40,
+            220
+          ],
+          "spinRate": [
+            2.5,
+            5
+          ]
+        },
+        "modifiers": {
+          "trail": [
+            0.12,
+            0.25
+          ]
+        }
+      },
+      {
+        "shape": "flash",
+        "layer": "light",
+        "count": 1,
+        "colors": [
+          "#ffffff"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.42
+          ]
+        },
+        "timing": {
+          "delay": [
+            3.25,
+            3.25
+          ],
+          "life": [
+            0.25,
+            0.25
+          ]
+        },
+        "size": [
+          80,
+          80
+        ],
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "shape": "shard",
+        "layer": "light",
+        "count": 24,
+        "colors": [
+          "#bff0ff",
+          "#ffffff"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.42
+          ]
+        },
+        "timing": {
+          "delay": [
+            3.25,
+            3.3
+          ],
+          "life": [
+            0.4,
+            0.7
+          ]
+        },
+        "size": [
+          2,
+          3
+        ],
+        "velocity": {
+          "speed": [
+            120,
+            260
+          ],
+          "angle": [
+            0,
+            6.2832
+          ]
+        },
+        "forces": {
+          "drag": 2
+        }
+      }
+    ],
+    "fields": [
+      {
+        "layer": {
+          "shape": "smoke",
+          "layer": "back",
+          "count": 10,
+          "colors": [
+            "#1a2a5a",
+            "#3a2a6a"
+          ],
+          "emitter": {
+            "type": "area",
+            "x": [
+              0,
+              1
+            ],
+            "y": [
+              0.1,
+              0.9
+            ]
+          },
+          "timing": {
+            "delay": [
+              1,
+              2
+            ],
+            "life": [
+              1.2,
+              1.6
+            ]
+          },
+          "size": [
+            50,
+            80
+          ],
+          "velocity": {
+            "x": [
+              -10,
+              10
+            ],
+            "y": [
+              -10,
+              10
+            ]
+          },
+          "material": "billow",
+          "curves": {
+            "opacityOverLife": [
+              [
+                0,
+                0
+              ],
+              [
+                0.4,
+                0.4
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        },
+        "vortices": [
+          {
+            "at": [
+              0.5,
+              0.42
+            ],
+            "strength": 60,
+            "radius": 0.45,
+            "inflow": 0.6
+          }
+        ]
+      }
+    ],
+    "lights": [
+      {
+        "id": "gate",
+        "at": [
+          0.5,
+          0.42
+        ],
+        "color": "#7ad8ff",
+        "intensity": {
+          "curve": [
+            [
+              0.3,
+              0
+            ],
+            [
+              0.8,
+              0.8,
+              "easeOut"
+            ],
+            [
+              2.2,
+              1.4
+            ],
+            [
+              3.2,
+              1.6
+            ],
+            [
+              3.3,
+              0,
+              "easeIn"
+            ]
+          ]
+        },
+        "radius": {
+          "curve": [
+            [
+              0.3,
+              60
+            ],
+            [
+              1.3,
+              380,
+              "easeOut"
+            ],
+            [
+              3.2,
+              420
+            ],
+            [
+              3.3,
+              40,
+              "easeIn"
+            ]
+          ]
+        },
+        "start": 0.3,
+        "end": 3.4,
+        "falloff": 1,
+        "rim": 0.7
+      }
+    ],
+    "passes": [
+      {
+        "kind": "swirl",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.42
+        ],
+        "radius": {
+          "curve": [
+            [
+              0.8,
+              60
+            ],
+            [
+              1.5,
+              260,
+              "easeOut"
+            ],
+            [
+              3.2,
+              300
+            ]
+          ]
+        },
+        "strength": {
+          "curve": [
+            [
+              0.8,
+              0
+            ],
+            [
+              1.5,
+              0.6,
+              "easeOut"
+            ],
+            [
+              3.2,
+              0.8
+            ],
+            [
+              3.3,
+              0,
+              "easeIn"
+            ]
+          ]
+        },
+        "start": 0.8,
+        "end": 3.3
+      },
+      {
+        "kind": "lens",
+        "target": "effect",
+        "at": [
+          0.5,
+          0.42
+        ],
+        "radius": {
+          "curve": [
+            [
+              1,
+              60
+            ],
+            [
+              2.4,
+              200,
+              "easeOut"
+            ]
+          ]
+        },
+        "strength": {
+          "curve": [
+            [
+              1,
+              0
+            ],
+            [
+              2.4,
+              0.35
+            ],
+            [
+              3.25,
+              0,
+              "easeIn"
+            ]
+          ]
+        },
+        "start": 1,
+        "end": 3.25
+      }
+    ],
+    "washes": {
+      "shakes": [
+        {
+          "t": 3.25,
+          "amplitude": 5,
+          "life": 0.25
+        }
+      ]
+    }
+  },
+  "audio": {
+    "tracks": [
+      {
+        "role": "buildup",
+        "events": [
+          {
+            "t": 0.3,
+            "sound": "zap",
+            "gain": 0.6,
+            "pitch": [
+              0.7,
+              0.72
+            ]
+          },
+          {
+            "t": 0.8,
+            "sound": "vortex",
+            "gain": 0.6,
+            "loop": {
+              "until": 3.2
+            },
+            "envelope": {
+              "attack": 0.5,
+              "release": 0.1
+            }
+          },
+          {
+            "t": 2.3,
+            "sound": "crystalChoir",
+            "gain": 0.4,
+            "pitch": [
+              0.8,
+              0.82
+            ]
+          },
+          {
+            "t": 2.5,
+            "sound": "whistle",
+            "gain": 0.35,
+            "pitch": [
+              1.4,
+              1.2
+            ]
+          }
+        ]
+      },
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 3.25,
+            "sound": "pop",
+            "gain": 0.8,
+            "pitch": [
+              0.6,
+              0.62
+            ]
+          },
+          {
+            "t": 3.26,
+            "sound": "bassDrop",
+            "gain": 0.6
+          },
+          {
+            "t": 3.6,
+            "sound": "chime",
+            "gain": 0.3,
+            "pitch": [
+              0.7,
+              0.72
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.3,
+            "kind": "tap",
+            "style": "rigid",
+            "intensity": 0.4
+          },
+          {
+            "t": 0.8,
+            "kind": "ramp",
+            "intensity": 0.5,
+            "duration": 1.4
+          },
+          {
+            "t": 2.2,
+            "kind": "rumble",
+            "intensity": 0.5,
+            "duration": 1
+          },
+          {
+            "t": 2.4,
+            "kind": "tap",
+            "style": "rigid",
+            "intensity": 0.5
+          },
+          {
+            "t": 3.25,
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 0.9
+          }
+        ]
+      }
+    ]
+  }
+}

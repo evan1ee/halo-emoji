@@ -241,6 +241,9 @@ struct HaloFXRenderCLI {
                 "characters": chars,
                 "audioCues": cues,
                 "haptics": haptics,
+                // Compiled flashes and shakes, so authoring tools check flash comfort and A/V sync on the plan itself.
+                "flashes": script.flashes.map { ["t": round4($0.time), "strength": round4($0.strength), "life": round4($0.life)] as [String: Any] },
+                "shakes": script.shakes.map { ["t": round4($0.time), "amplitude": round4($0.amplitude), "life": round4($0.life)] as [String: Any] },
             ]
             emitJSON(out)
         }

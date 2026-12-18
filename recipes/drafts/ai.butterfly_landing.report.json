@@ -1,0 +1,134 @@
+{
+  "format": "halo-emoji.generation-report",
+  "id": "ai.butterfly_landing",
+  "contentHash": "sha256:41edc4f1c0d0bd8fcaa42d06d0e30848baecc2bcd47f466b2b57d4090655d434",
+  "prompt": "A butterfly in the breeze.",
+  "accepted": true,
+  "renderer": {
+    "bin": ".build/release/HaloFXRender"
+  },
+  "seed": 42,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "technical": [
+    {
+      "id": "T1-valid",
+      "pass": true,
+      "detail": "schema 5 and semantic rules S1–S21 pass"
+    },
+    {
+      "id": "T2-playable-ios",
+      "pass": true,
+      "detail": "every capability is playable on iOS"
+    },
+    {
+      "id": "T3-compiles",
+      "pass": true,
+      "detail": "EffectRecipeReader + EffectScript compiled (4.4861s)"
+    },
+    {
+      "id": "T4-budget",
+      "pass": true,
+      "detail": "peak particles 48/500, soft fill 0.0123/12"
+    },
+    {
+      "id": "T5-visual-gates-dark",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T5-visual-gates-light",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T6-deterministic",
+      "pass": true,
+      "detail": "same seed gives an identical plan and identical rendered frames"
+    },
+    {
+      "id": "T7-variation-stable",
+      "pass": true,
+      "detail": "cue drift across per-send seeds 0s (limit 0.25s)"
+    },
+    {
+      "id": "T8-flash-comfort",
+      "pass": true,
+      "detail": "brightest flash 0 (ceiling 0.2)"
+    },
+    {
+      "id": "T9-av-sync",
+      "pass": true,
+      "detail": "0 flash/shake peak(s), each with an audio cue within 0.06s"
+    },
+    {
+      "id": "T10-preferences",
+      "pass": true,
+      "detail": "sound and haptics stay optional/preferred and defer to reader and system settings"
+    },
+    {
+      "id": "T11-wire-size",
+      "pass": true,
+      "detail": "fits the 32 KB wire limit"
+    }
+  ],
+  "creative": {
+    "mean": 4.86,
+    "scores": {
+      "emoji_identity": 5,
+      "motion": 5,
+      "temporal_arc": 5,
+      "visual_impact": 4,
+      "composition": 5,
+      "sensory": 5,
+      "originality": 5
+    }
+  },
+  "diversity": {
+    "verdict": "distinct",
+    "maxSimilarity": 0.538,
+    "nearest": [
+      {
+        "id": "rose_gift",
+        "composition": 0.538,
+        "shared": []
+      },
+      {
+        "id": "celebration_burst",
+        "composition": 0.537,
+        "shared": []
+      },
+      {
+        "id": "red_envelope_rain",
+        "composition": 0.504,
+        "shared": [
+          "palette"
+        ]
+      }
+    ]
+  },
+  "archetypes": [],
+  "rendered": {
+    "duration": 4.4861,
+    "peakEnergy": 0.0405,
+    "peakTime": 1.8,
+    "peakLit": 0.0408,
+    "startRatio": 0.785,
+    "endRatio": 0.049,
+    "bodyMotion": 0.0089,
+    "maxEmojiPx": 153.6,
+    "emojiAtPeak": 153.6
+  },
+  "budget": {
+    "peakParticles": 48,
+    "peakSoftFill": 0.0123
+  },
+  "humanReview": {
+    "status": "pending",
+    "required": [
+      "blind_recognizability"
+    ]
+  }
+}

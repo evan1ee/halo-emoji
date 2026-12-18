@@ -1,0 +1,748 @@
+{
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "ai.jack_in_the_box",
+  "meta": {
+    "name": "Jack in the Box",
+    "summary": "A 🎁 sits still… then twitches, rattles and swells while a tune winds up. On the last note the lid bursts off and a 🤡 springs up on a wobbling coil, bobbing wildly; a 😲 onlooker jumps back, then breaks into 😂.",
+    "category": "surprise",
+    "tags": [
+      "surprise",
+      "gift",
+      "spring"
+    ],
+    "origin": "ai",
+    "revision": 1
+  },
+  "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 20,
+    "capabilities": [
+      "audio.sound.boing",
+      "audio.sound.corkPop",
+      "audio.sound.honk",
+      "audio.sound.laughChime",
+      "audio.sound.lockClick",
+      "audio.sound.notePluck",
+      "audio.space.studio",
+      "audio.tracks",
+      "emoji.character",
+      "emoji.glyph-swap",
+      "emoji.keyframes",
+      "emoji.shadow",
+      "haptic.flutter",
+      "haptic.impact",
+      "haptic.pattern",
+      "haptic.style.rigid",
+      "haptic.tap",
+      "modifier.spin",
+      "modifier.sway",
+      "pass.shockwave",
+      "shape.burst",
+      "shape.note",
+      "shape.shard",
+      "shape.stroke",
+      "text.formation",
+      "timeline.curves",
+      "visual.lights",
+      "wash.backdrop",
+      "wash.shake"
+    ]
+  },
+  "stage": {
+    "space": "studio",
+    "backdrop": {
+      "opacity": 0.4,
+      "color": "#0a0814",
+      "holdEnd": 3.8
+    }
+  },
+  "quality": {
+    "poster": 1.9
+  },
+  "characters": [
+    {
+      "id": "gift",
+      "role": "support",
+      "emoji": "🎁",
+      "at": [
+        0.42,
+        0.74
+      ],
+      "scale": 1.6,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 4,
+      "shadow": {
+        "opacity": 0.3
+      },
+      "enter": {
+        "style": "pop",
+        "duration": 0.2
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "keyframes": [
+        {
+          "t": 0.6,
+          "rotation": 0.06,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.7,
+          "rotation": -0.06,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.8,
+          "rotation": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.1,
+          "rotation": 0.1,
+          "scaleY": 1.7,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.2,
+          "rotation": -0.1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.3,
+          "rotation": 0.1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.45,
+          "rotation": 0,
+          "scaleX": 1.5,
+          "scaleY": 1.85,
+          "ease": "easeIn"
+        },
+        {
+          "t": 1.55,
+          "scaleX": 1.8,
+          "scaleY": 1.35,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.75,
+          "scale": 1.6,
+          "ease": "easeOut"
+        }
+      ]
+    },
+    {
+      "id": "jack",
+      "role": "lead",
+      "emoji": "🤡",
+      "at": [
+        0.42,
+        0.72
+      ],
+      "scale": 0.4,
+      "opacity": 0,
+      "zIndex": 4,
+      "start": 1.5,
+      "duration": 2.5,
+      "enter": {
+        "style": "pop",
+        "duration": 0.08
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "keyframes": [
+        {
+          "t": 1.6,
+          "at": [
+            0.42,
+            0.36
+          ],
+          "scale": 1.6,
+          "opacity": 1,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.8,
+          "at": [
+            0.46,
+            0.44
+          ],
+          "scaleX": 1.7,
+          "scaleY": 1.45,
+          "rotation": 0.3,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2,
+          "at": [
+            0.38,
+            0.38
+          ],
+          "scale": 1.6,
+          "rotation": -0.3,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.25,
+          "at": [
+            0.45,
+            0.42
+          ],
+          "rotation": 0.2,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.5,
+          "at": [
+            0.4,
+            0.38
+          ],
+          "rotation": -0.14,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.8,
+          "at": [
+            0.43,
+            0.4
+          ],
+          "rotation": 0.06,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 3.1,
+          "at": [
+            0.42,
+            0.39
+          ],
+          "rotation": 0,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "onlooker",
+      "role": "support",
+      "emoji": "🙂",
+      "at": [
+        0.76,
+        0.78
+      ],
+      "scale": 1,
+      "zIndex": 3,
+      "start": 0.2,
+      "duration": 3.8,
+      "enter": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.3
+      },
+      "keyframes": [
+        {
+          "t": 1.2,
+          "emoji": "🤨",
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.58,
+          "emoji": "😲",
+          "at": [
+            0.8,
+            0.7
+          ],
+          "scale": 1.15,
+          "rotation": 0.25,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.8,
+          "at": [
+            0.8,
+            0.78
+          ],
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.4,
+          "emoji": "😂",
+          "at": [
+            0.78,
+            0.77
+          ],
+          "rotation": -0.1,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.6,
+          "rotation": 0.1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.8,
+          "rotation": -0.1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 3,
+          "rotation": 0,
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "visual": {
+    "text": {
+      "position": "top",
+      "anchorY": 0.18,
+      "delay": 1.7,
+      "shape": "star",
+      "spawn": "popIn",
+      "hold": "gentleBob",
+      "disperse": "popBurst",
+      "colors": [
+        "#ffd23f",
+        "#ff5fa2",
+        "#5fd3ff"
+      ],
+      "additive": false,
+      "minBackdrop": 0.2
+    },
+    "layers": [
+      {
+        "shape": "stroke",
+        "layer": "front",
+        "count": 1,
+        "colors": [
+          "#c8c8d8"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.42,
+            0.7
+          ]
+        },
+        "timing": {
+          "delay": [
+            1.55,
+            1.55
+          ],
+          "life": [
+            2.3,
+            2.3
+          ]
+        },
+        "size": [
+          3,
+          3
+        ],
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ]
+        },
+        "stroke": {
+          "points": [
+            [
+              0.42,
+              0.7
+            ],
+            [
+              0.39,
+              0.66
+            ],
+            [
+              0.45,
+              0.62
+            ],
+            [
+              0.39,
+              0.58
+            ],
+            [
+              0.45,
+              0.54
+            ],
+            [
+              0.39,
+              0.5
+            ],
+            [
+              0.45,
+              0.46
+            ],
+            [
+              0.42,
+              0.42
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "burst",
+        "layer": "front",
+        "count": 1,
+        "colors": [
+          "#ffd23f"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.42,
+            0.66
+          ]
+        },
+        "timing": {
+          "delay": [
+            1.52,
+            1.52
+          ],
+          "life": [
+            0.35,
+            0.35
+          ]
+        },
+        "size": [
+          90,
+          90
+        ],
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "shape": "shard",
+        "layer": "front",
+        "count": 8,
+        "colors": [
+          "#ff4f6a",
+          "#ffd23f"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.42,
+            0.66
+          ]
+        },
+        "timing": {
+          "delay": [
+            1.52,
+            1.56
+          ],
+          "life": [
+            0.7,
+            0.9
+          ]
+        },
+        "size": [
+          6,
+          10
+        ],
+        "velocity": {
+          "speed": [
+            220,
+            340
+          ],
+          "angle": [
+            -2.7,
+            -0.45
+          ]
+        },
+        "forces": {
+          "gravity": 800
+        },
+        "modifiers": {
+          "spin": [
+            -10,
+            10
+          ]
+        }
+      },
+      {
+        "shape": "note",
+        "layer": "light",
+        "count": 6,
+        "colors": [
+          "#ffd23f",
+          "#ffffff"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.42,
+            0.66
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.4,
+            1.4
+          ],
+          "life": [
+            0.7,
+            0.9
+          ]
+        },
+        "size": [
+          10,
+          14
+        ],
+        "velocity": {
+          "speed": [
+            40,
+            80
+          ],
+          "angle": [
+            -2.2,
+            -0.9
+          ]
+        },
+        "modifiers": {
+          "sway": [
+            6,
+            10
+          ]
+        }
+      }
+    ],
+    "lights": [
+      {
+        "id": "spot",
+        "at": [
+          0.42,
+          0.5
+        ],
+        "color": "#fff2c8",
+        "intensity": {
+          "curve": [
+            [
+              0,
+              0.4
+            ],
+            [
+              1.45,
+              0.6
+            ],
+            [
+              1.55,
+              1.5,
+              "easeOut"
+            ],
+            [
+              2.4,
+              0.8
+            ],
+            [
+              3.8,
+              0.3
+            ]
+          ]
+        },
+        "radius": {
+          "curve": [
+            [
+              0,
+              200
+            ],
+            [
+              1.6,
+              380,
+              "easeOut"
+            ]
+          ]
+        },
+        "start": 0,
+        "end": 3.8,
+        "falloff": 1,
+        "rim": 0.5
+      }
+    ],
+    "passes": [
+      {
+        "kind": "shockwave",
+        "target": "effect",
+        "at": [
+          0.42,
+          0.66
+        ],
+        "radius": {
+          "curve": [
+            [
+              1.55,
+              20
+            ],
+            [
+              2,
+              300,
+              "easeOut"
+            ]
+          ]
+        },
+        "strength": {
+          "curve": [
+            [
+              1.55,
+              0.35
+            ],
+            [
+              2,
+              0,
+              "easeOut"
+            ]
+          ]
+        },
+        "width": 20,
+        "start": 1.55,
+        "end": 2.02
+      }
+    ],
+    "washes": {
+      "shakes": [
+        {
+          "t": 1.55,
+          "amplitude": 5,
+          "life": 0.25
+        }
+      ]
+    }
+  },
+  "audio": {
+    "tracks": [
+      {
+        "role": "buildup",
+        "events": [
+          {
+            "t": 0.4,
+            "sound": "notePluck",
+            "gain": 0.45
+          },
+          {
+            "t": 0.7,
+            "sound": "notePluck",
+            "gain": 0.45,
+            "pitch": [
+              1.12,
+              1.12
+            ]
+          },
+          {
+            "t": 1,
+            "sound": "notePluck",
+            "gain": 0.5,
+            "pitch": [
+              1.26,
+              1.26
+            ]
+          },
+          {
+            "t": 1.2,
+            "sound": "lockClick",
+            "gain": 0.4
+          },
+          {
+            "t": 1.3,
+            "sound": "notePluck",
+            "gain": 0.55,
+            "pitch": [
+              1.5,
+              1.5
+            ]
+          }
+        ]
+      },
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 1.55,
+            "sound": "boing",
+            "gain": 0.9
+          },
+          {
+            "t": 1.56,
+            "sound": "corkPop",
+            "gain": 0.6
+          },
+          {
+            "t": 1.6,
+            "sound": "honk",
+            "gain": 0.5,
+            "pitch": [
+              1.2,
+              1.25
+            ]
+          },
+          {
+            "t": 2,
+            "sound": "boing",
+            "gain": 0.5,
+            "pitch": [
+              1.3,
+              1.35
+            ]
+          },
+          {
+            "t": 2.4,
+            "sound": "laughChime",
+            "gain": 0.55
+          }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.6,
+            "kind": "tap",
+            "intensity": 0.25
+          },
+          {
+            "t": 1.1,
+            "kind": "pattern",
+            "intensity": 0.35,
+            "duration": 0.3,
+            "every": 0.1
+          },
+          {
+            "t": 1.55,
+            "kind": "impact",
+            "style": "rigid",
+            "intensity": 0.9
+          },
+          {
+            "t": 2,
+            "kind": "tap",
+            "style": "soft",
+            "intensity": 0.4
+          },
+          {
+            "t": 2.4,
+            "kind": "flutter",
+            "intensity": 0.35,
+            "duration": 0.5
+          }
+        ]
+      }
+    ]
+  }
+}

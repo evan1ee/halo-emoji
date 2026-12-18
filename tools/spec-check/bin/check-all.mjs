@@ -10,6 +10,8 @@ import { checkRegistrySwiftSync } from '../src/registry-sync.mjs';
 import { evaluateMetalGate } from '../src/metal-gate.mjs';
 import { checkWebCoreSource } from '../src/web-core.mjs';
 import { evaluateFrameMetrics, evaluateHaloEmojiFrameMetrics, staleEvidence } from '../src/visual-gates.mjs';
+import { collectionReport, diversityReport, fingerprintRecipe } from '../src/fingerprint.mjs';
+import { contentHash } from '../src/integrity.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -28,7 +30,7 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
   return statSync(p).isDirectory() ? (n === 'node_modules' || n.startsWith('.') ? [] : walk(p)) : [p];
 });
-for (const file of walk(resolve(ROOT, 'recipes')).filter((f) => f.endsWith('.json'))) {
+for (const file of walk(resolve(ROOT, 'recipes')).filter((f) => f.endsWith('.json') && !f.endsWith('.report.json'))) {
   const rel = relative(ROOT, file);
   const text = readFileSync(file, 'utf8');
   const result = validateRecipeText(text, spec);
@@ -286,6 +288,40 @@ else {
     ok(`Halo Emoji visual gates (record only): ${results.length - failing.length} of ${results.length} recipes pass Q1, Q2, Q4a, Q4b in Dark and Light`
       + (failing.length ? `; failing: ${failing.map((r) => `${r.id} ${r.failed.join('+')}`).join(', ')}` : ''));
   }
+}
+
+// 14. Creative diversity (ADR-0032): the catalogue keeps no duplicates and no collection habits, and every AI draft in
+//     recipes/drafts is valid, carries the accepted generation report of its exact bytes, and is not a duplicate of the
+//     catalogue or of another draft.
+{
+  const spec = loadSpec();
+  const readDir = (dir) => (existsSync(join(ROOT, dir)) ? readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.v5.json')).sort().map((f) => ({ file: `${dir}/${f}`, recipe: readJSON(`${dir}/${f}`) })) : []);
+  const library = readDir('recipes/library').map(({ recipe }) => ({ id: recipe.id, fingerprint: fingerprintRecipe(recipe) }));
+  const catalogue = collectionReport(library);
+  const problems = [];
+  for (const d of catalogue.duplicates) problems.push(`catalogue: ${d.a} and ${d.b} are variants of one effect (${d.composition})`);
+  for (const h of catalogue.habits) problems.push(`catalogue habit ${h.id}: ${h.message}`);
+  const drafts = readDir('recipes/drafts');
+  const draftFps = [];
+  for (const { file, recipe } of drafts) {
+    const res = validateRecipe(recipe, spec);
+    if (!res.ok) { problems.push(`${file}: ${res.problems.slice(0, 3).map((p) => `${p.rule} ${p.path} ${p.message}`).join('; ')}`); continue; }
+    const reportFile = file.replace(/\.v5\.json$/, '.report.json');
+    if (!existsSync(join(ROOT, reportFile))) problems.push(`${file}: missing ${reportFile} (save drafts with publish_recipe)`);
+    else {
+      const report = readJSON(reportFile);
+      if (report.contentHash !== contentHash(recipe)) problems.push(`${file}: changed since its report; re-run evaluate_recipe and publish_recipe`);
+      else if (report.accepted !== true) problems.push(`${file}: its report was not accepted`);
+    }
+    const fp = fingerprintRecipe(recipe);
+    const d = diversityReport(fp, [...library, ...draftFps]);
+    if (d.verdict === 'duplicate') problems.push(`${file}: duplicate of ${d.nearest[0].id} (${d.maxSimilarity})`);
+    draftFps.push({ id: recipe.id, fingerprint: fp });
+  }
+  const batch = draftFps.length >= 3 ? collectionReport(draftFps) : { habits: [] };
+  for (const h of batch.habits) problems.push(`drafts habit ${h.id}: ${h.message}`);
+  if (problems.length) fail(`creative diversity (ADR-0032)\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok(`creative diversity: ${library.length} catalogue recipes, nearest pair ${catalogue.maxPair?.composition ?? '-'} (${catalogue.maxPair?.a} / ${catalogue.maxPair?.b}), no habits; ${drafts.length} AI drafts valid, reported and distinct`);
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

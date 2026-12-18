@@ -35,11 +35,57 @@ export function validateRecipe(recipe, spec) {
   if (!validate(recipe)) {
     return {
       ok: false,
-      problems: validate.errors.map((e) => ({ rule: 'schema', path: e.instancePath || '/', message: e.message })),
+      problems: summarizeSchemaErrors(validate.errors).map((e) => ({ rule: 'schema', path: e.instancePath || '/', message: e.message })),
     };
   }
   const result = validateSemantics(recipe, spec.index);
   return { ok: result.problems.length === 0, ...result };
+}
+
+/**
+ * Turn raw Ajv errors into the few an author can act on. A failed `oneOf` whose branches are told apart by a
+ * `type` constant (layer motion, emitters, ...) reports only the branch the recipe chose, or, when the type
+ * itself is unknown, one message listing the allowed types. Messages name the offending property or the
+ * allowed values, and duplicates are removed. Order follows Ajv's.
+ */
+export function summarizeSchemaErrors(errors) {
+  const list = errors ?? [];
+  const drop = new Set();
+  const added = [];
+  for (const o of list.filter((e) => e.keyword === 'oneOf')) {
+    const base = `${o.schemaPath}/`;
+    const typePath = `${o.instancePath}/type`;
+    const branches = new Map();
+    for (const e of list) {
+      if (e === o || !e.schemaPath.startsWith(base)) continue;
+      if (e.instancePath !== o.instancePath && !e.instancePath.startsWith(`${o.instancePath}/`)) continue;
+      const branch = Number(e.schemaPath.slice(base.length).split('/')[0]);
+      if (!Number.isInteger(branch)) continue;
+      if (!branches.has(branch)) branches.set(branch, []);
+      branches.get(branch).push(e);
+    }
+    const mismatched = (errs) => errs.some((e) => e.keyword === 'const' && e.instancePath === typePath);
+    if (![...branches.values()].some(mismatched)) continue; // not a type-discriminated oneOf: keep Ajv's report
+    const chosen = [...branches.values()].filter((errs) => !mismatched(errs));
+    drop.add(o);
+    for (const errs of branches.values()) for (const e of errs) drop.add(e);
+    if (chosen.length === 1) for (const e of chosen[0]) drop.delete(e);
+    else {
+      const allowed = [...new Set([...branches.values()].flat().filter((e) => e.keyword === 'const' && e.instancePath === typePath).map((e) => e.params.allowedValue))];
+      added.push({ instancePath: typePath, message: `must be one of: ${allowed.join(', ')}` });
+    }
+  }
+  const describe = (e) => {
+    if (e.keyword === 'additionalProperties') return `must NOT have additional property \`${e.params.additionalProperty}\``;
+    if (e.keyword === 'enum') return `must be one of: ${e.params.allowedValues.join(', ')}`;
+    if (e.keyword === 'const') return `must be \`${e.params.allowedValue}\``;
+    return e.message;
+  };
+  const seen = new Set();
+  return [...list.filter((e) => !drop.has(e)).map((e) => ({ instancePath: e.instancePath, message: describe(e) })), ...added].filter((e) => {
+    const key = `${e.instancePath}\u0000${e.message}`;
+    return seen.has(key) ? false : (seen.add(key), true);
+  });
 }
 
 export const MAX_RECIPE_BYTES = 256 * 1024;
@@ -72,4 +118,10 @@ export function checkShareable(recipe) {
   if (!recipe.meta?.author) problems.push({ rule: 'W2', path: '/meta/author', message: 'shared recipes must carry their author' });
   if (!recipe.meta?.sharing) problems.push({ rule: 'W2', path: '/meta/sharing', message: 'shared recipes must declare a sharing permission' });
   return problems;
+}
+
+/** Compile a standalone JSON Schema (draft 2020-12), e.g. an MCP tool's inputSchema, with the same Ajv settings. */
+export function compileSchema(schema) {
+  const ajv = new Ajv2020({ allErrors: true, strict: false, allowUnionTypes: true });
+  return ajv.compile(schema);
 }

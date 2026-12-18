@@ -1,0 +1,142 @@
+{
+  "format": "halo-emoji.generation-report",
+  "id": "ai.meteor_sea",
+  "contentHash": "sha256:8a54420df11658c445469ea34ba02985666b732c12b4d135944135ce4ac71657",
+  "prompt": "A meteor crashes into the ocean.",
+  "accepted": true,
+  "renderer": {
+    "bin": ".build/release/HaloFXRender"
+  },
+  "seed": 42,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "technical": [
+    {
+      "id": "T1-valid",
+      "pass": true,
+      "detail": "schema 5 and semantic rules S1–S21 pass"
+    },
+    {
+      "id": "T2-playable-ios",
+      "pass": true,
+      "detail": "every capability is playable on iOS"
+    },
+    {
+      "id": "T3-compiles",
+      "pass": true,
+      "detail": "EffectRecipeReader + EffectScript compiled (4.1462s)"
+    },
+    {
+      "id": "T4-budget",
+      "pass": true,
+      "detail": "peak particles 144/500, soft fill 0.5015/12"
+    },
+    {
+      "id": "T5-visual-gates-dark",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T5-visual-gates-light",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T6-deterministic",
+      "pass": true,
+      "detail": "same seed gives an identical plan and identical rendered frames"
+    },
+    {
+      "id": "T7-variation-stable",
+      "pass": true,
+      "detail": "cue drift across per-send seeds 0s (limit 0.25s)"
+    },
+    {
+      "id": "T8-flash-comfort",
+      "pass": true,
+      "detail": "brightest flash 0 (ceiling 0.2)"
+    },
+    {
+      "id": "T9-av-sync",
+      "pass": true,
+      "detail": "1 flash/shake peak(s), each with an audio cue within 0.06s"
+    },
+    {
+      "id": "T10-preferences",
+      "pass": true,
+      "detail": "sound and haptics stay optional/preferred and defer to reader and system settings"
+    },
+    {
+      "id": "T11-wire-size",
+      "pass": true,
+      "detail": "fits the 32 KB wire limit"
+    }
+  ],
+  "creative": {
+    "mean": 5,
+    "scores": {
+      "emoji_identity": 5,
+      "motion": 5,
+      "temporal_arc": 5,
+      "visual_impact": 5,
+      "composition": 5,
+      "sensory": 5,
+      "originality": 5
+    }
+  },
+  "diversity": {
+    "verdict": "distinct",
+    "maxSimilarity": 0.547,
+    "nearest": [
+      {
+        "id": "tidal_wave",
+        "composition": 0.547,
+        "shared": [
+          "vocabulary",
+          "palette"
+        ]
+      },
+      {
+        "id": "meteor_impact",
+        "composition": 0.541,
+        "shared": [
+          "spatial",
+          "temporal",
+          "haptic"
+        ]
+      },
+      {
+        "id": "crying_rain",
+        "composition": 0.511,
+        "shared": [
+          "vocabulary",
+          "palette"
+        ]
+      }
+    ]
+  },
+  "archetypes": [],
+  "rendered": {
+    "duration": 4.1462,
+    "peakEnergy": 0.095,
+    "peakTime": 2.2,
+    "peakLit": 0.1349,
+    "startRatio": 0.369,
+    "endRatio": 0,
+    "bodyMotion": 0.0277,
+    "maxEmojiPx": 144,
+    "emojiAtPeak": 143
+  },
+  "budget": {
+    "peakParticles": 144,
+    "peakSoftFill": 0.5015
+  },
+  "humanReview": {
+    "status": "pending",
+    "required": [
+      "blind_recognizability"
+    ]
+  }
+}

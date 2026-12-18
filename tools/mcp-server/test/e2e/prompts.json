@@ -1,0 +1,234 @@
+{
+  "format": "halo-emoji.e2e-prompts",
+  "description": "Prompt suite for the AI authoring workflow (ADR-0032). Each entry is a plain-language prompt, the draft the halo-emoji-author skill produced for it through the MCP tools, and the creative intention chosen. tools/mcp-server/test/e2e-prompts.test.mjs checks the drafts against this manifest.",
+  "groups": {
+    "physical": "Physical / Destructive",
+    "celebration": "Celebration",
+    "emotional": "Emotional",
+    "nature": "Nature",
+    "magical": "Magical",
+    "character": "Character",
+    "open": "Open prompt"
+  },
+  "contrasts": [
+    {
+      "ids": [
+        "ai.quiet_wish",
+        "ai.loud_finale"
+      ],
+      "kind": "same-emoji",
+      "note": "🎆 played intimate vs overwhelming"
+    },
+    {
+      "ids": [
+        "ai.pressure_barrel",
+        "ai.cinematic_firecracker",
+        "ai.dud_bomb",
+        "ai.meteor_sea"
+      ],
+      "kind": "same-category",
+      "note": "four explosions with four different intentions"
+    },
+    {
+      "ids": [
+        "ai.stomping_tantrum",
+        "ai.storms_off"
+      ],
+      "kind": "same-category",
+      "note": "anger as escalation vs anger as a comic exit"
+    },
+    {
+      "ids": [
+        "ai.surprise_party",
+        "ai.jack_in_the_box",
+        "ai.unpoppable_bubble"
+      ],
+      "kind": "same-category",
+      "note": "three surprises: startle, spring, persistence"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "ai.pressure_barrel",
+      "group": "physical",
+      "prompt": "Make this emoji feel like a real explosion.",
+      "emoji": "🛢️",
+      "intention": "explosion as a pressure build-up that launches the barrel"
+    },
+    {
+      "id": "ai.cinematic_firecracker",
+      "group": "physical",
+      "prompt": "Turn this firecracker into a spectacular cinematic performance.",
+      "emoji": "🧨",
+      "intention": "the same firecracker family played as one cinematic slow-motion blast"
+    },
+    {
+      "id": "ai.dud_bomb",
+      "group": "physical",
+      "prompt": "Make this bomb fizzle out like an embarrassing dud.",
+      "emoji": "💣",
+      "intention": "anticipation that fails: the bomb fizzles, then a tiny pop"
+    },
+    {
+      "id": "ai.meteor_sea",
+      "group": "physical",
+      "prompt": "A meteor crashes into the ocean.",
+      "emoji": "☄️",
+      "intention": "an impact into water instead of ground: steam and a sinking ember"
+    },
+    {
+      "id": "ai.birthday_wish",
+      "group": "celebration",
+      "prompt": "Create a magical birthday celebration.",
+      "emoji": "🎂",
+      "intention": "the wish made visible: candles, a breath, stars climbing"
+    },
+    {
+      "id": "ai.quiet_wish",
+      "group": "celebration",
+      "prompt": "Fireworks for a quiet New Year's wish.",
+      "emoji": "🎆",
+      "intention": "one slow golden willow and a toast — intimate"
+    },
+    {
+      "id": "ai.loud_finale",
+      "group": "celebration",
+      "prompt": "Make the loudest New Year's finale ever.",
+      "emoji": "🎆",
+      "intention": "an accelerating salvo into a sky-filling triple bloom — overwhelming"
+    },
+    {
+      "id": "ai.surprise_party",
+      "group": "celebration",
+      "prompt": "Throw a surprise party.",
+      "emoji": "🎊",
+      "intention": "a sleeper startled awake by a confetti ball"
+    },
+    {
+      "id": "ai.lantern_lake",
+      "group": "celebration",
+      "prompt": "Release paper lanterns into the night sky.",
+      "emoji": "🏮",
+      "intention": "one lantern lit and released; many answer it"
+    },
+    {
+      "id": "ai.living_heart",
+      "group": "emotional",
+      "prompt": "Make this heart feel deeply emotional and alive.",
+      "emoji": "❤️",
+      "intention": "the heartbeat as light, quickening until it catches fire"
+    },
+    {
+      "id": "ai.wilting_rose",
+      "group": "emotional",
+      "prompt": "Express sadness.",
+      "emoji": "🌹",
+      "intention": "grief as a wilting rose, ending on a sprout of hope"
+    },
+    {
+      "id": "ai.stomping_tantrum",
+      "group": "emotional",
+      "prompt": "Show anger.",
+      "emoji": "🤬",
+      "intention": "anger as escalating stomps that crack the floor"
+    },
+    {
+      "id": "ai.jack_in_the_box",
+      "group": "emotional",
+      "prompt": "Show surprise.",
+      "emoji": "🎁",
+      "intention": "surprise as a jack-in-the-box spring and an onlooker’s startle"
+    },
+    {
+      "id": "ai.butterfly_landing",
+      "group": "nature",
+      "prompt": "A butterfly in the breeze.",
+      "emoji": "🦋",
+      "intention": "a gusty flight ending in a landing on a tulip"
+    },
+    {
+      "id": "ai.dawn_bloom",
+      "group": "nature",
+      "prompt": "A flower blooming.",
+      "emoji": "🌸",
+      "intention": "time-lapse growth from seedling to blossom at sunrise"
+    },
+    {
+      "id": "ai.whale_breach",
+      "group": "nature",
+      "prompt": "Show the ocean.",
+      "emoji": "🐋",
+      "intention": "a moonlit whale breach and crash"
+    },
+    {
+      "id": "ai.battery_bolt",
+      "group": "nature",
+      "prompt": "Lightning.",
+      "emoji": "⚡",
+      "intention": "lightning as a charger that overloads a battery"
+    },
+    {
+      "id": "ai.hat_trick",
+      "group": "magical",
+      "prompt": "Do some magic.",
+      "emoji": "🪄",
+      "intention": "a conjuring trick with comic false starts"
+    },
+    {
+      "id": "ai.portal_step",
+      "group": "magical",
+      "prompt": "Open a portal.",
+      "emoji": "🌀",
+      "intention": "a gate that tears open and swallows a traveller"
+    },
+    {
+      "id": "ai.phoenix_rebirth",
+      "group": "magical",
+      "prompt": "A phoenix.",
+      "emoji": "🐦‍🔥",
+      "intention": "rebirth from smouldering ash"
+    },
+    {
+      "id": "ai.black_hole",
+      "group": "magical",
+      "prompt": "A black hole.",
+      "emoji": "🕳️",
+      "intention": "a star spaghettified and swallowed"
+    },
+    {
+      "id": "ai.contagious_laugh",
+      "group": "character",
+      "prompt": "Laughing.",
+      "emoji": "😂",
+      "intention": "laughter spreading through a crowd"
+    },
+    {
+      "id": "ai.happy_tears",
+      "group": "character",
+      "prompt": "Happy tears.",
+      "emoji": "🥹",
+      "intention": "tears of joy that bloom into flowers"
+    },
+    {
+      "id": "ai.storms_off",
+      "group": "character",
+      "prompt": "An angry face.",
+      "emoji": "😤",
+      "intention": "an indignant huff that storms off under its own cloud"
+    },
+    {
+      "id": "ai.disco_dancer",
+      "group": "character",
+      "prompt": "Dancing.",
+      "emoji": "🕺",
+      "intention": "a disco solo where every change lands on the beat"
+    },
+    {
+      "id": "ai.unpoppable_bubble",
+      "group": "open",
+      "prompt": "Create something surprising and completely different.",
+      "emoji": "🫧",
+      "intention": "a bubble that will not pop, with an unexpected payoff"
+    }
+  ]
+}

@@ -18,27 +18,37 @@ import {
   renderRecipeTool,
 } from '../src/tools.mjs';
 
-test('MCP server exposes 8 Halo Emoji authoring, inspection, rendering, and publish tools', () => {
-  assert.equal(TOOL_DEFINITIONS.length, 8);
+test('MCP server exposes one coherent tool per workflow capability: discover, author, evaluate, refine, deliver', () => {
   assert.deepEqual(
     TOOL_DEFINITIONS.map((t) => t.name),
     [
       'list_capabilities',
       'get_recipe_schema',
-      'validate_recipe',
       'list_showcase_examples',
+      'get_reference_recipe',
+      'patch_recipe',
+      'validate_recipe',
       'hash_recipe',
       'inspect_plan',
       'render_recipe',
+      'fingerprint_recipe',
+      'evaluate_recipe',
+      'compare_recipes',
       'publish_recipe',
     ],
   );
+  for (const t of TOOL_DEFINITIONS) {
+    assert.equal(t.inputSchema.type, 'object', t.name);
+    assert.equal(t.inputSchema.additionalProperties, false, `${t.name} must reject unknown arguments`);
+    assert.ok(t.description.length > 60, `${t.name} needs a description the model can act on`);
+  }
 });
 
-test('list_capabilities dynamically queries registry rev 14 and excludes deprecated emblems by default', () => {
+test('list_capabilities dynamically queries the registry and excludes deprecated emblems by default', () => {
   const all = listCapabilities();
   assert.ok(all.registryRevision >= 14);
   assert.equal(all.capabilities.some((c) => c.id.startsWith('shape.emblem')), false);
+  assert.ok(all.kinds.shape > 0 && all.kinds.material > 0 && all.kinds.pass > 0, 'the layer vocabulary the catalogue uses is discoverable');
 
   const exprs = listCapabilities({ kind: 'expression', platform: 'ios' });
   assert.equal(exprs.count, 26);
@@ -56,9 +66,12 @@ test('get_recipe_schema returns Schema 5 by default', () => {
   assert.equal(s5.properties.schema.const, 5);
 });
 
-test('list_showcase_examples returns all Halo Emoji v5 examples', () => {
-  const examples = listShowcaseExamples();
+test('list_showcase_examples returns the catalogue and the showcase examples with their concepts', () => {
+  const examples = listShowcaseExamples({ source: 'examples' });
   assert.ok(examples.length >= 11);
+  const library = listShowcaseExamples({ source: 'library' });
+  assert.equal(library.length, 30);
+  assert.ok(library.every((r) => r.concept && Array.isArray(r.archetypes)));
   assert.ok(examples.some((e) => e.id === 'showcase.emoji_fight'));
   assert.ok(examples.some((e) => e.id === 'showcase.bomb_explosion'));
 });
@@ -124,55 +137,39 @@ test('render_recipe renders keyframes, evaluates Halo Emoji gates, and formats M
   }
 });
 
-test('publish_recipe enforces humanApproved, shareable attribution, and exact-hash render receipt (ADR-0029 §7)', { skip: process.platform !== 'darwin' }, () => {
+test('publish_recipe needs an accepted evaluation of the exact bytes; library and examples also need human approval', { skip: process.platform !== 'darwin' }, () => {
   clearRenderReceiptsForTest();
-  const base = readJSON('recipes/examples/celebration.v5.json');
-  const shareable = {
-    ...base,
-    id: 'test.publish_gate_check',
-    meta: {
-      ...base.meta,
-      author: { kind: 'creator', id: 'cr_0123456789abcdefghjkmnpqrs' },
-      sharing: { permission: 'public' },
-    },
-  };
+  const base = readJSON('recipes/library/kiss_burst.v5.json');
+  const shareable = { ...base, id: 'test.publish_gate_check' };
 
-  // 1. Refused without humanApproved or render receipt.
-  const refusedNoApproval = publishRecipeTool({ recipe: shareable, humanApproved: false });
-  assert.equal(refusedNoApproval.ok, false);
-  assert.ok(refusedNoApproval.problems.some((p) => p.path === 'humanApproved'));
-  assert.ok(refusedNoApproval.problems.some((p) => p.path === 'render'));
+  // 1. Refused before any evaluation, wherever it goes.
+  const refused = publishRecipeTool({ recipe: shareable });
+  assert.equal(refused.ok, false);
+  assert.ok(refused.problems.some((p) => p.path === 'evaluation'));
 
-  // 2. Render first, then verify path traversal is refused and valid publish succeeds (if gates pass).
+  const draftPath = resolve(ROOT, 'recipes/drafts/test.publish_gate_check.v5.json');
+  const reportPath = resolve(ROOT, 'recipes/drafts/test.publish_gate_check.report.json');
   const outDir = mkdtempSync(join(tmpdir(), 'halo-mcp-publish-test-'));
-  const publishedPath = resolve(ROOT, 'recipes/library/test.publish_gate_check.v5.json');
   try {
-    const rendered = renderRecipeTool({ recipe: shareable, seed: 42, keyframes: 2, outDir });
-    assert.equal(rendered.ok, true);
+    // A catalogue recipe under a new id is a duplicate of itself in the library: evaluated, but not accepted.
+    const evaluated = callTool('evaluate_recipe', { recipe: shareable, outDir, includeImages: false, themes: ['dark'], determinism: 'plan' });
+    assert.equal(evaluated.ok, true);
+    assert.equal(evaluated.accepted, false);
+    assert.equal(evaluated.diversity.verdict, 'duplicate');
+    const dup = publishRecipeTool({ recipe: shareable });
+    assert.equal(dup.ok, false);
+    assert.ok(dup.problems.some((p) => p.path === 'evaluation' && /duplicate/.test(p.message)));
 
-    // Path traversal filename is always refused.
-    const badName = publishRecipeTool({ recipe: shareable, humanApproved: true, filename: '../escape.v5.json' });
-    assert.equal(badName.ok, false);
+    // Path traversal is always refused.
+    const badName = publishRecipeTool({ recipe: shareable, filename: '../escape.v5.json' });
     assert.ok(badName.problems.some((p) => p.path === 'filename'));
 
-    // Mutated recipe (different content hash) is refused even after rendering the original.
-    const mutated = { ...shareable, meta: { ...shareable.meta, name: 'Mutated After Render' } };
-    const staleHash = publishRecipeTool({ recipe: mutated, humanApproved: true });
-    assert.equal(staleHash.ok, false);
-    assert.ok(staleHash.problems.some((p) => p.path === 'render'));
-
-    // If automated gates pass, publish writes cleanly; otherwise it refuses on gates.
-    const pub = publishRecipeTool({ recipe: shareable, humanApproved: true });
-    if (rendered.gates.pass) {
-      assert.equal(pub.ok, true, JSON.stringify(pub));
-      assert.equal(pub.path, 'recipes/library/test.publish_gate_check.v5.json');
-      assert.equal(existsSync(publishedPath), true);
-    } else {
-      assert.equal(pub.ok, false);
-      assert.ok(pub.problems.some((p) => p.path === 'gates'));
-    }
+    // Library publishing needs humanApproved.
+    const lib = publishRecipeTool({ recipe: shareable, destination: 'library' });
+    assert.ok(lib.problems.some((p) => p.path === 'humanApproved'));
   } finally {
     rmSync(outDir, { recursive: true, force: true });
-    rmSync(publishedPath, { force: true });
+    rmSync(draftPath, { force: true });
+    rmSync(reportPath, { force: true });
   }
 });

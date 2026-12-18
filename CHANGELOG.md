@@ -6,6 +6,30 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — AI authoring: creative direction, diversity and evaluated drafts (ADR-0032)
+
+- Recipe fingerprints (`tools/spec-check/src/fingerprint.mjs`): eight performance facets, plus a rendered energy
+  signature and archetype detectors for the retired looks. Composition similarity ≥ 0.80 is a duplicate and ≥ 0.70 is
+  similar, calibrated on the library and the pre-audit catalogue.
+- Quality evaluation (`tools/spec-check/src/creative-quality.mjs`): blocking technical gates T1–T11 and seven
+  creative dimensions scored from plan and render evidence. Each finding names its recipe paths and a refinement
+  strategy. Blind recognisability stays a human check.
+- MCP server: 13 tools. New: `get_recipe_schema`, `get_reference_recipe`, `patch_recipe` (RFC 6902),
+  `fingerprint_recipe`, `evaluate_recipe` and `compare_recipes`. MCP 2025-11-25 error semantics and
+  `structuredContent`. Render-host freshness check; `HaloFXRender inspect` reports flashes and shakes.
+- `publish_recipe` writes evaluated AI output to `recipes/drafts` (recipe plus generation report). `npm run check`
+  validates drafts, their reports and their diversity.
+- `halo-emoji-author` Skill rewritten as a creative-director pipeline, with creative-direction and refinement
+  references.
+- 26 AI drafts from the end-to-end prompt suite (`tools/mcp-server/test/e2e-prompts.test.mjs`).
+- Schema errors are summarised: a type-discriminated `oneOf` reports only the chosen branch, and messages name the
+  extra property or the allowed values.
+
+### Fixed
+
+- `publish_recipe` no longer defaults to `recipes/library`, where a published recipe failed `npm run check`.
+- The MCP render host no longer silently uses a stale or debug `HaloFXRender` build when a fresh release build exists.
+
 ## [0.4.0] - 2026-12-18
 
 ### Added — per-send seed variation (registry revision 20, ADR-0031)

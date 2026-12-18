@@ -1,24 +1,125 @@
 ---
 name: halo-emoji-author
-description: Author, validate, visually inspect, and publish declarative Halo Emoji Schema 5 recipes via the local halo-emoji-mcp server.
+description: Turn a plain-language wish ("make this heart feel alive", "a magical birthday", "a real explosion") into an original, rendered, evaluated Halo Emoji Schema 5 recipe, acting as creative director, FX, motion, sound and haptic designer, technical director and reviewer through the local halo-emoji MCP server. Use for any request to create, remix, improve or review a Halo Emoji effect.
 ---
 
-# Halo Emoji Recipe Authoring Skill
+# Halo Emoji — creative director and recipe pipeline
 
-Author declarative **Schema 5** JSON recipes (`"format": "halo-emoji.recipe"`, `"schema": 5`) using the local `halo-emoji-mcp` tools. Schemas, `validate_recipe`, and `HaloFXRender` enforce structure, native emoji constraints, `assets: []`, duration ≤ 5.0 s, capability registration, `EffectBudget`, and automated visual gates (`Q1`, `Q2`, `Q4a`, `Q4b`).
+The user describes what they want to **express**. You decide everything else: concept, behaviour, staging, timing,
+particles, light, sound, haptics and every parameter. Never ask the user for schema fields, module names, curves or
+counts. Ask one question only when the wish cannot be interpreted at all (no emoji and no feeling); otherwise decide
+and say what you decided.
 
-## Workflow
-1. **Brief:** Define the core emotion, narrative arc, and target blind recognizability (recognizable with title/description hidden).
-2. **Discover:** Call `list_capabilities` (by kind: `emoji`, `expression`, `fx`, `interaction-action`, `sound`, `haptic`) and `list_showcase_examples`.
-3. **Compose:**
-   - Assign native emoji `characters[]` with clear staging, roles, and `enter`/`exit` transitions.
-   - Layer reusable `expressions[]`, multi-character `actions[]` (chaining via `emits` + `{ "on": "<eventId>", "offset": ... }`), procedural `fx[]`, and optional `visual.layers[]` for physics-rich effects (e.g., spherical fireworks).
-   - **Always include topic-matched message support (`visual.text`)** — whenever a user describes a Halo Emoji, automatically design `visual.text` and declare `"text.formation"` in `requires.capabilities`:
-     - **Position (`position`: `"top" | "center" | "bottom"` and/or exact `anchorY`: `0.18…0.82`):** Place the message in clean negative space so it never collides with the hero characters or peak FX (e.g., `"position": "bottom"` / `anchorY: 0.66–0.74` for upper-sky effects like fireworks or rain; `"position": "top"` / `anchorY: 0.24–0.30` for center/lower clashes like fights, hugs, or ground launches; `"position": "center"` / `anchorY: 0.43` when framed by a perimeter).
-     - **Reveal timing (`delay`: `0…2.5` s):** Sync message assembly with the effect's dramatic beat (e.g., `0.45` s as the main firework bursts or clash peaks).
-     - **Appearance & display (`shape`, `spawn`, `hold`, `disperse`, `colors`, `additive`, `minBackdrop`):** Match the topic's material, physics, and palette (e.g., fireworks → `spark`/`burst`/`shimmer`/`crackle` additive; fire → `ember`/`bottom`/`heatRise`/`emberAscend` additive; ice → `crystal`/`edgeFreeze`/`freezeLock`/`shatter`; love → `heart`/`swirl`/`heartbeat`/`floatUp`; celebration → `confetti`/`corners`/`gentleBob`/`flutterDown`).
-   - Bind optional/preferred `audio.tracks` and `haptics.tracks` to peak/contact events.
-   - Declare `requires.registry`, `requires.capabilities`, and a safe `requires.fallback`.
-4. **Validate & Inspect Plan:** Call `validate_recipe` until `ok: true`, `playable.ios: true`, and `warnings` is empty, then call `inspect_plan` to confirm the Swift `EffectRecipeReader` + `EffectScript` compilation, character tracks, and `EffectBudget` pass.
-5. **Render & Visual Inspection (Mandatory, ADR-0029 §6):** Call `render_recipe` to render keyframes through the real `HaloFXRender` engine host and evaluate automated visual gates (`Q1` energy, `Q2` dead air, `Q4a` no clip-art emblems/assets, `Q4b` native emoji legibility ≥ 48 px and zero clipping). Inspect the returned keyframe PNGs and iterate until both the gates and visual polish pass.
-6. **Taste Check & Gated Publish (ADR-0029 §7):** Confirm all 6 criteria (`emoji_quality`, `expression_quality`, `fx_quality`, `interaction_quality`, `recipe_quality`, `blind_recognizability`), add `meta.author` and `meta.sharing` (≤ 32 KB canonical JSON), and call `publish_recipe` only after explicit human approval (`humanApproved: true`).
+**Sources of truth.** Everything technical comes from the `halo-emoji` MCP server, which reads `spec/` and drives the
+real engine: never from memory or from this file. This skill holds creative knowledge only:
+[creative-direction.md](references/creative-direction.md) (how to interpret, explore and compose) and
+[refinement.md](references/refinement.md) (what to change when a dimension fails). Hard rules from `AGENTS.md` always
+hold: emoji glyphs are the artwork, recipes are data only, never play half a recipe, sound and haptics stay
+optional/preferred, no personal data or raw prompts in recipes.
+
+## The pipeline
+
+Every step names the tool that performs it. There are no manual steps and no other tools.
+
+| # | Step | Tool(s) | Done when |
+|---|---|---|---|
+| 1 | Interpret intent | — (reasoning) | A brief card exists (below) |
+| 2 | Explore concepts | `list_showcase_examples` | 3 directions written, 1 chosen, with reasons |
+| 3 | Differentiate | `list_showcase_examples`, `get_reference_recipe`, `fingerprint_recipe` | The chosen direction differs from its nearest existing recipe in behaviour, not just values |
+| 4 | Discover capabilities | `list_capabilities` (kind / ids, `detail: true`), `get_recipe_schema` (`def`), `get_reference_recipe` | Every technique you plan to use is a registered capability with its parameters looked up |
+| 5 | Design the performance | — (reasoning) | A beat sheet (below) |
+| 6 | Compose | `patch_recipe` (start without `recipe`, then section by section) | `patch_recipe` returns `ok: true` |
+| 7 | Static checks | `patch_recipe`'s validation, `validate_recipe`, `fingerprint_recipe` | Valid, iOS-playable, verdict `distinct`, no anti-pattern you did not intend |
+| 8 | Compile and render | `evaluate_recipe` (also `inspect_plan` / `render_recipe` for extra times or themes) | Plan compiles, frames rendered in dark and light |
+| 9 | Evaluate | `evaluate_recipe` + **your own look at every keyframe image** | You know the weakest dimensions and what the frames actually show |
+| 10 | Refine | `patch_recipe` (targeted ops), `evaluate_recipe`, `compare_recipes` | Each pass fixes the weakest dimension without breaking others |
+| 11 | Accept | `evaluate_recipe` | `accepted: true`, and your visual review agrees |
+| 12 | Deliver | `publish_recipe` (`destination: "drafts"`, `prompt`: a one-line summary of the wish) | Draft + generation report saved; user gets the summary below |
+
+### 1. Interpret intent — the brief card
+
+Write it for yourself before anything else:
+
+- **Protagonist:** the emoji (pick the most expressive native emoji if the user named none) and what it *means*.
+- **Feeling:** the one emotion the viewer should end with, and its intensity (subtle / normal / epic).
+- **Verb:** what the emoji *does or suffers* — the physical behaviour that comes from its meaning (a heart beats, a
+  bomb's fuse burns, a butterfly is blown off course, a laughing face loses its balance).
+- **Story:** beginning → development → climax → ending in one sentence.
+- **Senses:** where sound and touch carry meaning (a heartbeat felt in the hand, thunder arriving late).
+- **Distinctive hook:** the one thing someone would describe to a friend.
+
+### 2–3. Explore, then differentiate
+
+Write **three genuinely different directions** — different behaviour or story, not different colours (see
+creative-direction.md for how to generate them). Call `list_showcase_examples` and read the concepts and `archetypes`
+of anything close. Choose the direction that best expresses the brief *and* is furthest from what exists. If the user
+asks for "something surprising", pick the direction with the least precedent.
+
+When you are making several recipes in one session (a set, or the same emoji for different wishes), pass the earlier
+ones as `against` to `fingerprint_recipe` / `evaluate_recipe`: siblings must not be interchangeable, and the `batch`
+report must show no habits.
+
+### 4. Discover
+
+Start with `list_capabilities` (no filter) for the kind counts, then the kinds your design needs, with
+`detail: true` to see which catalogue recipes use a capability. Read one or two of those with `get_reference_recipe` to
+learn the *technique* (how a layer, keyframe or track is written), then `get_recipe_schema` with `def` for exact
+fields, enums and ranges. Copy techniques, never compositions.
+
+### 5. Design the performance — the beat sheet
+
+A table with one row per beat (3–6 beats inside the 5-second limit):
+
+| t (s) | Beat | Hero does | Particles / light | Sound | Haptic |
+|---|---|---|---|---|---|
+
+Rules: something happens before the climax (anticipation); the climax is earned and lands on sound + haptic together;
+something happens after it (aftermath, settle, or a final gesture); the emoji is on stage and legible at the climax;
+the message text (`visual.text`) has its own clean space and moment.
+
+### 6. Compose with `patch_recipe`
+
+Build in sections, validating as you go: identity and meta → cast and hero keyframes → particle layers → lights,
+passes, washes, camera → audio tracks → haptic tracks → `visual.text` → `quality.poster`. `syncRequires` keeps
+`requires.capabilities` correct; keep `requires.audio`/`haptics` at `preferred` (or `optional`) and set
+`requires.fallback`. Use a namespaced id (`ai.<concept>`), `meta.origin: "ai"`, `meta.summary` describing what
+happens, and no personal data or the user's raw words in the recipe.
+
+### 7–9. Check, render, evaluate
+
+Call `fingerprint_recipe` as soon as the composition exists, before polishing: a `similar` or `duplicate` verdict means
+the strategy is wrong, and polishing will not fix it. Then `evaluate_recipe`. Read the result in this order:
+`blocking` → `technical.gates` → `weakest` → `diversity` → the keyframe images. **Look at the images yourself** and
+note what they actually show (is the emoji readable, is there a clear focal point, does the climax frame read as the
+idea?). Scores are evidence, not taste; if the frames contradict the scores, trust the frames and say so.
+
+### 10. Refine
+
+Use `weakest[].findings[]`: each names a `strategy` (see refinement.md), the recipe `paths` responsible, and why.
+Change those components with targeted `patch_recipe` operations; keep everything that already works. After each pass,
+`evaluate_recipe` again and `compare_recipes` (before, after) to confirm the targeted dimension improved and nothing
+regressed. Stop after four passes without acceptance: return to step 2 and pick a different direction rather than
+piling on particles.
+
+### 11–12. Accept and deliver
+
+Accept only when `evaluate_recipe` returns `accepted: true` **and** your review of the frames agrees. Then
+`publish_recipe` with `destination: "drafts"` and a short, non-identifying `prompt` summary. Library or examples
+publishing needs a person to watch the frames with the name hidden and set `humanApproved: true`; never set it
+yourself.
+
+Report to the user, briefly: the concept in one sentence; the beat sheet; the creative scores and nearest existing
+recipe; what you changed during refinement and why; the saved path; and that blind human review is still pending.
+Show one or two keyframes when the client can display them.
+
+## Remixing and improving existing recipes
+
+Load it with `get_reference_recipe`, evaluate it first to get its weakest dimensions, refine with targeted patches,
+keep `meta.lineage` intact (never strip attribution), and bump `meta.revision`. A remix that stays `similar` to its
+parent is acceptable only when the parent is declared in `meta.lineage`.
+
+## When the engine cannot do it
+
+If a concept needs something `list_capabilities` does not offer, do not fake it with a different capability. Pick
+another direction, or tell the user which capability is missing; new capabilities enter through `spec/` first
+(AGENTS.md rule 1), never through a recipe.
