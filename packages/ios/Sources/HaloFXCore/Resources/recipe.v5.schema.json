@@ -2178,7 +2178,8 @@
               "color",
               "energy",
               "wind",
-              "flicker"
+              "flicker",
+              "performance"
             ]
           },
           "uniqueItems": true
@@ -2194,6 +2195,57 @@
         "gain": {
           "type": "number",
           "minimum": 0
+        },
+        "performance": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Registry `variation.performance` (variation version 2, ADR-0031): how far one send's performance may differ from another's. Overrides the family's bounds; the runtime clamps to the hard ceilings (limits.variationCeilings.performance). `invariant: [\"performance\"]` turns it off.",
+          "properties": {
+            "turn": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 8,
+              "description": "Heading change of free-drifting particles, ± degrees."
+            },
+            "spin": {
+              "type": "boolean",
+              "description": "Whether the whole show's particle spin may run the other way."
+            },
+            "spinJitter": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.25,
+              "description": "Spin rate change, ± fraction."
+            },
+            "tempo": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.15,
+              "description": "Secondary-motion tempo (sway, flutter, flap), ± fraction."
+            },
+            "thin": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.12,
+              "description": "Up to this share of fine particles (sparks, confetti, snow, stars, bokeh, pixels) left out."
+            },
+            "rock": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.3,
+              "description": "Each character's rocking amplitude (its keyed rotations), ± fraction."
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.05,
+              "description": "Each character's size, ± fraction."
+            },
+            "mirror": {
+              "type": "boolean",
+              "description": "Whether a lone character's rocking may start the other way."
+            }
+          }
         }
       }
     },

@@ -24,6 +24,7 @@ public struct EffectPlayer: View {
 
     private let effect: String
     private let seed: UInt64
+    private let variationVersion: Int
     private let intensity: Intensity
     private let message: String?
     private let preferences: EffectSensoryPreferences
@@ -87,12 +88,16 @@ public struct EffectPlayer: View {
     /// `interactive` to let gestures reach an experience that defines interactions (otherwise touches pass through), the
     /// `library` `effect` is looked up in, the engine `configuration`, and the quality `governor` whose state spans shows
     /// (`HaloFXQualityGovernor.shared` when nil; `HaloFXEngine` passes its own).
-    public init(effect: String, seed: UInt64, intensity: Intensity = .normal, message: String? = nil,
+    /// `variation` is the variation version the message names (`HaloEmojiMessageEffect.variation`); a message replays with
+    /// exactly its own, so the same message is the same show on every device and every replay (ADR-0031).
+    public init(effect: String, seed: UInt64, variation: Int = HaloEmojiMessageEffect.currentVariation,
+                intensity: Intensity = .normal, message: String? = nil,
                 preferences: EffectSensoryPreferences, interactive: Bool = false, library: EffectLibrary = .standard,
                 configuration: HaloFXConfiguration = .default, governor: HaloFXQualityGovernor? = nil,
                 onFinished: @escaping () -> Void) {
         self.effect = effect
         self.seed = seed
+        variationVersion = variation
         self.intensity = intensity
         self.message = message
         self.preferences = preferences
@@ -165,7 +170,7 @@ public struct EffectPlayer: View {
                 let completed = await session.run(effect: effect, seed: seed, intensity: intensity, message: message,
                                                   size: stageSize.cgSize, preferences: preferences,
                                                   system: .current(reduceMotion: reduceMotion), screenPasses: screenPasses,
-                                                  library: library)
+                                                  variationVersion: variationVersion, library: library)
                 // Only finish on natural completion here; dismissal fires `finishOnce()` via `onDisappear`, whereas a
                 // layout-size update cancels and restarts this task without ending the show.
                 if completed { finishOnce() }

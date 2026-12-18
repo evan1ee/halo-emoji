@@ -37,5 +37,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0028](ADR-0028-metal-soft-fill-on-by-default.md) | Metal soft-fill on by default on iOS and macOS; a runtime GPU-budget fallback replaces the static device gate | Accepted |
 | [0029](ADR-0029-claude-code-authoring-skill-and-mcp.md) | AI authoring through Claude Code, a Halo FX Skill and a local MCP server; no AI service | Accepted |
 | [0030](ADR-0030-halo-emoji-product-direction.md) | Halo Emoji product direction, Schema 5 and reusable library architecture | Accepted |
+| [0031](ADR-0031-per-send-seed-and-performance-variation.md) | One send = one seed = one performance: hex seed on the wire, event-id fallback, versioned variation, bounded per-send performance | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

@@ -81,6 +81,10 @@ export const EffectStreams = {
   playback: 0x9a7bn,
   event: 0xe7e7n,
   temporal: 0x7e39n,
+  /** Variation version 2 (ADR-0031): the per-send performance. */
+  performance: 0x9e2fn,
+  /** Under `performance`: the per-particle keep test of fine-particle thinning (a hash, never a draw). */
+  thinning: 0x7a1dn,
   audio: 0xa0d1n,
   haptic: 0x4a71n,
   interaction: 0x1a7en,
@@ -95,7 +99,38 @@ const streamRng = (seed: bigint, salt: bigint) => new SplitMix(derive(seed, salt
 
 // MARK: Profiles
 
-export type Invariant = 'color' | 'energy' | 'wind' | 'flicker';
+export type Invariant = 'color' | 'energy' | 'wind' | 'flicker' | 'performance';
+
+/** Per-send performance bounds (variation version 2, ADR-0031); iOS `EffectVariationProfile.Performance`. */
+export interface PerformanceProfile {
+  /** Heading change of free-drifting particles, ± degrees. */
+  turn: number;
+  /** Whether the whole show's particle spin may run the other way. */
+  spin: boolean;
+  spinJitter: number;
+  /** Secondary-motion tempo (sway, flutter, flap), ± fraction. */
+  tempo: number;
+  /** Up to this share of fine particles left out. */
+  thin: number;
+  /** Each character's rocking amplitude, ± fraction. */
+  rock: number;
+  /** Each character's size, ± fraction. */
+  scale: number;
+  /** Whether a lone character's rocking may start the other way. */
+  mirror: boolean;
+}
+
+const performanceBounds = (p: Partial<PerformanceProfile>): PerformanceProfile => ({
+  turn: 4, spin: true, spinJitter: 0.12, tempo: 0.08, thin: 0.06, rock: 0.15, scale: 0.03, mirror: true, ...p,
+});
+
+export const PerformanceProfiles = {
+  none: performanceBounds({ turn: 0, spin: false, spinJitter: 0, tempo: 0, thin: 0, rock: 0, scale: 0, mirror: false }),
+  standard: performanceBounds({}),
+} as const;
+
+/** Hard ceilings a performance profile can't exceed, whatever a recipe says. */
+export const PerformanceCeilings = { turn: 8, spinJitter: 0.25, tempo: 0.15, thin: 0.12, rock: 0.3, scale: 0.05 } as const;
 
 export interface VariationProfile {
   energy: readonly [number, number];
@@ -106,22 +141,27 @@ export interface VariationProfile {
   flicker: number;
   flickerRate: number;
   invariant: ReadonlySet<Invariant>;
+  /** Variation version 2 only; version 1 instances ignore it. */
+  performance: PerformanceProfile;
 }
 
 const profile = (p: Partial<VariationProfile>): VariationProfile => ({
   energy: [0.9, 1.1], eventJitter: 0.08, hue: 6, warmth: 0.06, wind: 0, flicker: 0, flickerRate: 1.6, invariant: new Set(),
-  ...p,
+  performance: PerformanceProfiles.standard, ...p,
 });
 
 export const VariationProfiles = {
-  neutral: profile({ energy: [1, 1], eventJitter: 0, hue: 0, warmth: 0, invariant: new Set(['color', 'energy', 'wind', 'flicker']) }),
+  neutral: profile({ energy: [1, 1], eventJitter: 0, hue: 0, warmth: 0, invariant: new Set(['color', 'energy', 'wind', 'flicker', 'performance']),
+    performance: PerformanceProfiles.none }),
   standard: profile({}),
-  fire: profile({ energy: [0.88, 1.12], eventJitter: 0.1, hue: 4, warmth: 0.1, wind: 14, flicker: 0.14, flickerRate: 2.4 }),
+  fire: profile({ energy: [0.88, 1.12], eventJitter: 0.1, hue: 4, warmth: 0.1, wind: 14, flicker: 0.14, flickerRate: 2.4,
+    performance: performanceBounds({ turn: 2.5 }) }),
   smoke: profile({ energy: [0.9, 1.1], eventJitter: 0.06, hue: 3, warmth: 0.04, wind: 22, flicker: 0.1, flickerRate: 0.7 }),
   cosmic: profile({ energy: [0.88, 1.12], eventJitter: 0.08, hue: 10, warmth: 0.05, wind: 0, flicker: 0.06, flickerRate: 0.5 }),
   weather: profile({ energy: [0.85, 1.15], eventJitter: 0.1, hue: 3, warmth: 0.03, wind: 30, flicker: 0.04, flickerRate: 0.8 }),
   celebration: profile({ energy: [0.9, 1.12], eventJitter: 0.12, hue: 8, warmth: 0.05, wind: 8, flicker: 0.03, flickerRate: 1.2 }),
-  symbolic: profile({ energy: [0.92, 1.08], eventJitter: 0.06, hue: 0, warmth: 0, wind: 6, flicker: 0, invariant: new Set(['color', 'flicker']) }),
+  symbolic: profile({ energy: [0.92, 1.08], eventJitter: 0.06, hue: 0, warmth: 0, wind: 6, flicker: 0, invariant: new Set(['color', 'flicker']),
+    performance: performanceBounds({ turn: 2, spinJitter: 0.08, tempo: 0.05, thin: 0.04, rock: 0.1, scale: 0.02 }) }),
 } as const;
 
 export type ProfileFamily = keyof typeof VariationProfiles;
@@ -142,6 +182,16 @@ export function clampProfile(p: VariationProfile): VariationProfile {
     flicker: clamp(p.flicker, 0, c.flicker),
     flickerRate: clamp(p.flickerRate, 0.1, c.flickerRate),
     invariant: p.invariant,
+    performance: clampPerformance(p.performance),
+  };
+}
+
+export function clampPerformance(p: PerformanceProfile): PerformanceProfile {
+  const c = PerformanceCeilings;
+  return {
+    turn: clamp(p.turn, 0, c.turn), spin: p.spin, spinJitter: clamp(p.spinJitter, 0, c.spinJitter),
+    tempo: clamp(p.tempo, 0, c.tempo), thin: clamp(p.thin, 0, c.thin), rock: clamp(p.rock, 0, c.rock),
+    scale: clamp(p.scale, 0, c.scale), mirror: p.mirror,
   };
 }
 
@@ -150,7 +200,13 @@ export function clampProfile(p: VariationProfile): VariationProfile {
 
 // MARK: The instance variation
 
-export const VARIATION_VERSION = 1;
+/**
+ * Version 1: energy, colour, wind and temporal character (ADR-0006). Version 2 adds the per-send performance (ADR-0031).
+ * A message names the version it was sent with and replays with exactly that derivation.
+ */
+export const VARIATION_VERSION = 2;
+/** Every version this core reproduces exactly. */
+export const SUPPORTED_VARIATION_VERSIONS = [1, 2] as const;
 
 /** One instance's resolved variation, drawn once at creation and fixed for playback. See `encodeVariation`. */
 export interface EffectVariation {
@@ -166,21 +222,52 @@ export interface EffectVariation {
   flickerRate: number;
   temporalSeed: bigint;
   colorInvariant: boolean;
+  /** Version 2's per-send performance; null in version 1 and when the profile holds it invariant. */
+  performance: EffectPerformance | null;
 }
 
+/** One send's performance (variation version 2, ADR-0031); iOS `EffectPerformance`. */
+export interface EffectPerformance {
+  /** Heading change of free-drifting particles, degrees. */
+  turn: number;
+  /** −1 runs every particle spin the other way. */
+  spinSign: number;
+  spinScale: number;
+  /** Secondary-motion tempo multiplier. */
+  tempo: number;
+  /** Share of fine particles left out. */
+  thin: number;
+  /** A lone character's keyed rotations run the other way. */
+  mirror: boolean;
+  /** Bounds of each character's rock and size (± fraction); `characterPerformance` draws the values. */
+  rock: number;
+  characterScale: number;
+  /** The seed of the per-character and per-particle draws. */
+  seed: bigint;
+}
+
+/** Neutral: no variation at all, so version 1's (it has no performance). */
 export const NEUTRAL_VARIATION: EffectVariation = {
-  version: VARIATION_VERSION, seed: 0n, energy: 1, eventJitter: 0, hue: 0, warmth: 0, windX: 0, windY: 0, flicker: 0,
-  flickerRate: 1.6, temporalSeed: 0n, colorInvariant: true,
+  version: 1, seed: 0n, energy: 1, eventJitter: 0, hue: 0, warmth: 0, windX: 0, windY: 0, flicker: 0,
+  flickerRate: 1.6, temporalSeed: 0n, colorInvariant: true, performance: null,
 };
 
-/** Always six draws from the playback stream in this order, whatever the profile, so a profile change moves only what it changes. */
-export function makeVariation(seed: bigint, family: VariationProfile): EffectVariation {
+const UNIT = 1 / 9007199254740992; // 1 / 2^53
+const unitOf = (h: bigint) => Number(h >> 11n) * UNIT;
+
+/**
+ * Draws the instance variation with the derivation of `version` (clamped to the supported range). Version 1 is always six
+ * draws from the playback stream in this order, whatever the profile; version 2 adds six draws from the performance stream,
+ * so version 1 values never move.
+ */
+export function makeVariation(seed: bigint, family: VariationProfile, version: number = VARIATION_VERSION): EffectVariation {
   const p = clampProfile(family);
   const rng = streamRng(seed, EffectStreams.playback);
   const uEnergy = (rng.unit() + rng.unit()) / 2;
   const uHue = rng.unit() * 2 - 1, uWarm = rng.unit() * 2 - 1;
   const uWindAngle = rng.unit(), uWindStrength = rng.unit(), uFlicker = rng.unit();
-  const v: EffectVariation = { ...NEUTRAL_VARIATION, seed, temporalSeed: derive(seed, EffectStreams.temporal) };
+  const resolved = Math.min(Math.max(Math.trunc(version), 1), VARIATION_VERSION);
+  const v: EffectVariation = { ...NEUTRAL_VARIATION, version: resolved, seed, temporalSeed: derive(seed, EffectStreams.temporal) };
   v.colorInvariant = p.invariant.has('color');
   if (!p.invariant.has('energy')) {
     v.energy = p.energy[0] + (p.energy[1] - p.energy[0]) * uEnergy;
@@ -200,7 +287,42 @@ export function makeVariation(seed: bigint, family: VariationProfile): EffectVar
     v.flicker = p.flicker * (0.75 + 0.25 * uFlicker);
     v.flickerRate = p.flickerRate;
   }
+  if (resolved >= 2 && !p.invariant.has('performance')) v.performance = makePerformance(seed, p.performance);
   return v;
+}
+
+/** Always six draws from the performance stream in this order (turn, spin, spin rate, tempo, thin, mirror). */
+export function makePerformance(seed: bigint, bounds: PerformanceProfile): EffectPerformance {
+  const q = clampPerformance(bounds);
+  const rng = streamRng(seed, EffectStreams.performance);
+  const uTurn = rng.unit(), uSpin = rng.unit(), uSpinScale = rng.unit();
+  const uTempo = rng.unit(), uThin = rng.unit(), uMirror = rng.unit();
+  return {
+    turn: q.turn * (uTurn * 2 - 1),
+    spinSign: q.spin && uSpin < 0.5 ? -1 : 1,
+    spinScale: 1 + q.spinJitter * (uSpinScale * 2 - 1),
+    tempo: 1 + q.tempo * (uTempo * 2 - 1),
+    thin: q.thin * uThin,
+    mirror: q.mirror && uMirror < 0.5,
+    rock: q.rock,
+    characterScale: q.scale,
+    seed: derive(seed, EffectStreams.performance),
+  };
+}
+
+/** Character `index`'s rock (rotation multiplier, ≈1) and size (≈1): two draws from its own derived stream. */
+export function characterPerformance(p: EffectPerformance, index: number): { rock: number; scale: number } {
+  if (p.rock <= 0 && p.characterScale <= 0) return { rock: 1, scale: 1 };
+  const rng = new SplitMix(derive(p.seed, (BigInt(index) + 1n) & MASK64));
+  const uRock = rng.unit(), uScale = rng.unit();
+  return { rock: 1 + p.rock * (uRock * 2 - 1), scale: 1 + p.characterScale * (uScale * 2 - 1) };
+}
+
+/** Whether fine-particle thinning keeps particle `index` of `layer` (1 back, 2 light, 3 front): a hash, never a draw. */
+export function keepsParticle(p: EffectPerformance, layer: number, index: number): boolean {
+  if (p.thin <= 0) return true;
+  const h = derive(derive(p.seed, EffectStreams.thinning), ((BigInt(layer) << 32n) | BigInt(index)) & MASK64);
+  return unitOf(h) >= p.thin;
 }
 
 /** The energy of the moment at `time` (its 30 ms slot), shared by every modality that acts then. */
@@ -227,15 +349,27 @@ export const ResponseCurves = {
 } as const;
 
 /**
- * JSON with the iOS `Codable` field names. Seeds are decimal strings here: iOS writes UInt64 as a JSON number, which JS
- * `JSON.parse` can't hold exactly, so the two encodings are not interchangeable yet (known gap, docs/integration/WEB_INTEGRATION.md).
+ * JSON with the iOS `Codable` field names, for local storage. Seeds are decimal strings here: iOS writes UInt64 as a JSON
+ * number, which JS `JSON.parse` can't hold exactly, so the two storage encodings are not interchangeable. Nothing needs them
+ * to be: a message carries only its seed (16 hex digits, `messageEffect.ts`) and variation version, and every client
+ * re-derives the variation from those.
  */
 export function encodeVariation(v: EffectVariation): string {
-  return JSON.stringify({ ...v, seed: v.seed.toString(), temporalSeed: v.temporalSeed.toString() });
+  return JSON.stringify({
+    ...v, seed: v.seed.toString(), temporalSeed: v.temporalSeed.toString(),
+    performance: v.performance && { ...v.performance, seed: v.performance.seed.toString() },
+  });
 }
 
 export function decodeVariation(json: string): EffectVariation | null {
   const o = JSON.parse(json) as Record<string, unknown>;
-  if (o.version !== VARIATION_VERSION) return null; // another version is re-derived from the seed, never mixed
-  return { ...(o as unknown as EffectVariation), seed: BigInt(o.seed as string), temporalSeed: BigInt(o.temporalSeed as string) };
+  // Another version is re-derived from the seed, never mixed.
+  if (!(SUPPORTED_VARIATION_VERSIONS as readonly unknown[]).includes(o.version)) return null;
+  const stored = o.performance as (Omit<EffectPerformance, 'seed'> & { seed: string }) | null | undefined;
+  return {
+    ...(o as unknown as EffectVariation),
+    seed: BigInt(o.seed as string),
+    temporalSeed: BigInt(o.temporalSeed as string),
+    performance: stored ? { ...stored, seed: BigInt(stored.seed) } : null,
+  };
 }

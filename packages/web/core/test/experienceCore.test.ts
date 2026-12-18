@@ -12,8 +12,9 @@ const hex = (s: string) => BigInt(`0x${s}`);
 const close = (a: number, b: number) => Math.abs(a - b) <= 1e-12 * Math.max(1, Math.abs(b));
 
 describe('Experience Core conformance (shared with iOS)', () => {
-  it('uses the vector file version this core implements', () => {
-    assert.equal(vectors.version, VARIATION_VERSION);
+  it('reads the version 1 vector file (version 2 adds performance: send_seed_v1.json)', () => {
+    assert.equal(vectors.version, 1);
+    assert.ok(VARIATION_VERSION >= vectors.version);
   });
 
   it('reproduces SplitMix64', () => {
@@ -37,7 +38,8 @@ describe('Experience Core conformance (shared with iOS)', () => {
   it('reproduces instance variations, event energies and temporal noise', () => {
     for (const v of vectors.variation) {
       const family = VariationProfiles[v.profile as keyof typeof VariationProfiles];
-      const made = makeVariation(hex(v.seed), family);
+      const made = makeVariation(hex(v.seed), family, 1);
+      assert.equal(made.performance, null, 'version 1 has no performance');
       for (const key of ['energy', 'hue', 'warmth', 'windX', 'windY', 'flicker'] as const) {
         assert.ok(close(made[key], v[key]), `${v.profile} ${v.seed} ${key}`);
       }
@@ -63,6 +65,8 @@ describe('Experience Core behaviour', () => {
   it('round-trips through JSON and refuses another version', () => {
     const v = makeVariation(0xdeadbeefn, VariationProfiles.weather);
     assert.deepEqual(decodeVariation(encodeVariation(v)), v);
+    const v1 = makeVariation(0xdeadbeefn, VariationProfiles.weather, 1);
+    assert.deepEqual(decodeVariation(encodeVariation(v1)), v1);
     assert.equal(decodeVariation(encodeVariation({ ...v, version: 99 })), null);
   });
 

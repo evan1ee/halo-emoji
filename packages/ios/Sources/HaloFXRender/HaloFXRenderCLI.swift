@@ -49,6 +49,9 @@ struct HaloFXRenderCLI {
         var recipePath: String
         var outDir: String?
         var seed: UInt64 = 42
+        /// The variation version to build with, as a send does (ADR-0031); 0 builds the bare plan (the default, which the
+        /// recorded evidence uses).
+        var variation = 0
         var width: Double = 390
         var height: Double = 844
         var scale: Double = 1
@@ -79,7 +82,14 @@ struct HaloFXRenderCLI {
             case "--out":
                 opts.outDir = nextValue()
             case "--seed":
+                // A decimal seed, as a message's `seed` carries it.
                 if let raw = nextValue(), let v = UInt64(raw) { opts.seed = v }
+            case "--variation":
+                guard let raw = nextValue(), let v = Int(raw), v >= 0 else {
+                    emitError("--variation takes 0 (none) or a variation version (1, 2).")
+                    return nil
+                }
+                opts.variation = v
             case "--width":
                 if let raw = nextValue(), let v = Double(raw), v >= 64 { opts.width = v }
             case "--height":
@@ -152,7 +162,10 @@ struct HaloFXRenderCLI {
                 return .refused(error.problems, nil)
             }
             let size = CGSize(width: opts.width, height: opts.height)
-            let script = EffectScript(effect: definition.id, seed: opts.seed, size: size, intensity: opts.intensity, in: library)
+            let variation = opts.variation == 0 ? EffectVariation.neutral
+                : EffectVariation.resolve(effect: definition.id, seed: opts.seed, version: opts.variation, library: library)
+            let script = EffectScript(effect: definition.id, seed: opts.seed, size: size, intensity: opts.intensity,
+                                      variation: variation, in: library)
             return .success(definition, script)
         }
     }
@@ -212,7 +225,7 @@ struct HaloFXRenderCLI {
                 "ok": true,
                 "id": definition.id,
                 "duration": round4(script.duration),
-                "seed": opts.seed,
+                "seed": opts.seed, "variation": opts.variation,
                 "size": ["width": opts.width, "height": opts.height],
                 "budget": budgetJSON(script, size: size),
                 "counts": [
@@ -320,7 +333,7 @@ struct HaloFXRenderCLI {
                 "ok": true,
                 "id": definition.id,
                 "duration": round4(script.duration),
-                "seed": opts.seed,
+                "seed": opts.seed, "variation": opts.variation,
                 "theme": opts.lightMode ? "light" : "dark",
                 "size": ["width": opts.width, "height": opts.height],
                 "scale": opts.scale,

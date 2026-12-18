@@ -87,6 +87,7 @@ export const TOOL_DEFINITIONS = [
       properties: {
         recipe: { type: 'object', description: 'The full recipe JSON object.' },
         seed: { type: 'integer', minimum: 0, default: 42 },
+        variation: { type: 'integer', minimum: 0, maximum: 2, default: 0, description: 'Variation version to build with, as a real send does (ADR-0031): 0 bare plan, 1 energy/colour/wind, 2 adds the per-send performance. Compare seeds with 2 to see how sends differ.' },
         width: { type: 'number', minimum: 64, default: 390 },
         height: { type: 'number', minimum: 64, default: 844 },
         intensity: { type: 'string', enum: ['subtle', 'normal', 'epic'], default: 'normal' },
@@ -103,6 +104,7 @@ export const TOOL_DEFINITIONS = [
       properties: {
         recipe: { type: 'object', description: 'The full recipe JSON object.' },
         seed: { type: 'integer', minimum: 0, default: 42 },
+        variation: { type: 'integer', minimum: 0, maximum: 2, default: 0, description: 'Variation version to build with, as a real send does (ADR-0031): 0 bare plan, 1 energy/colour/wind, 2 adds the per-send performance. Compare seeds with 2 to see how sends differ.' },
         width: { type: 'number', minimum: 64, default: 390 },
         height: { type: 'number', minimum: 64, default: 844 },
         scale: { type: 'number', minimum: 0.5, maximum: 3, default: 1 },
@@ -277,7 +279,7 @@ export function hashRecipeTool({ recipe }) {
   };
 }
 
-export function inspectPlanTool({ recipe, seed = 42, width = 390, height = 844, intensity = 'normal' }) {
+export function inspectPlanTool({ recipe, seed = 42, variation = 0, width = 390, height = 844, intensity = 'normal' }) {
   const ref = validateRecipeTool({ recipe });
   if (!ref.ok) {
     return { ok: false, referenceValidation: ref, runtimePlan: null };
@@ -287,6 +289,7 @@ export function inspectPlanTool({ recipe, seed = 42, width = 390, height = 844, 
       'inspect',
       file,
       '--seed', String(seed),
+      '--variation', String(variation),
       '--width', String(width),
       '--height', String(height),
       '--intensity', String(intensity),
@@ -303,6 +306,7 @@ export function inspectPlanTool({ recipe, seed = 42, width = 390, height = 844, 
 export function renderRecipeTool({
   recipe,
   seed = 42,
+  variation = 0,
   width = 390,
   height = 844,
   scale = 1,
@@ -330,6 +334,7 @@ export function renderRecipeTool({
     '', // filled with temp recipe path
     '--out', targetDir,
     '--seed', String(seed),
+    '--variation', String(variation),
     '--width', String(width),
     '--height', String(height),
     '--scale', String(scale),
@@ -370,6 +375,7 @@ export function renderRecipeTool({
     id: renderReport.id,
     schema: recipe.schema,
     seed,
+    variation,
     theme,
     duration: renderReport.duration,
     budget: renderReport.budget,

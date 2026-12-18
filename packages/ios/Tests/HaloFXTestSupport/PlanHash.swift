@@ -42,9 +42,12 @@ package enum PlanHash {
     /// - `homing`, `bounce`, `figureEight`, `bezier`, `gust` (`EffectRecipe.Layer`, held by `interactions[].layer`):
     ///   recipe-addressable motions; `nil` means the layer keeps the motion it had before they existed.
     /// Walked as `nil`, they changed every golden plan and plan vector without any particle, time, colour or cue changing.
+    /// - `performance` (`EffectVariation`, ADR-0031): variation version 2's per-send performance; `nil` in version 1 and in
+    ///   a plan built without a variation, which therefore hash exactly as before version 2.
     package static let omittedWhenNil: Set<String> = [
         "customTextProfile", "homing", "bounce", "figureEight", "bezier", "gust",
         "camera", "events", "pointLights", "emojiFragments", "stretch", "sizeCurve", "opacityCurve", "colorCurve",
+        "performance",
     ]
 
     /// Extra leaf types a caller can teach the hasher (the RGBA colour type after D1 registers itself here).

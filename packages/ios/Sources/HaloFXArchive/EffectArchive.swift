@@ -210,6 +210,13 @@ extension EffectLibrary {
         return EffectLibrary(definitions: (EffectArchive.handwritten + recipes).map { $0.family(from: EffectArchive.families) })
     }()
 
+    /// What a Halo Emoji app plays messages from: the Halo Emoji v1.0 catalogue in Schema 5 (`haloEmoji`), then every
+    /// other effect any Halo version has sent (`complete` minus those ids), so an old message still plays as it was sent.
+    public static let haloEmojiWithArchive: EffectLibrary = {
+        let current = EffectLibrary.haloEmoji
+        return EffectLibrary(definitions: current.definitions + complete.definitions.filter { !current.contains($0.id) })
+    }()
+
     /// The archived effects only.
     public static let archive: EffectLibrary = {
         let release = Set(EffectLibrary.standard.ids)

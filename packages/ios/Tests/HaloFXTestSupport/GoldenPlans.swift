@@ -31,9 +31,11 @@ package enum GoldenPlans {
             out.append((messageConfiguration, { EffectScript(effect: effect, seed: 7, size: phone, message: "Halo FX", glyphs: glyphs) }))
         }
         out.append(("seed7-tablet", { EffectScript(effect: effect, seed: 7, size: tablet) }))
+        // Pinned to variation version 1, the derivation these vectors were recorded with: a message names its version and
+        // replays with it, so version 1 must never move (ADR-0031). Version 2 has its own vectors (send_seed_v1.json).
         out.append(("seed7-variation", {
             EffectScript(effect: effect, seed: 7, size: phone,
-                         variation: .make(seed: 7, profile: EffectVariationProfile.profile(for: effect)))
+                         variation: .make(seed: 7, profile: EffectVariationProfile.profile(for: effect), version: 1))
         }))
         return out
     }

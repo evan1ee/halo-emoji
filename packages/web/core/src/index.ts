@@ -4,3 +4,5 @@
  */
 export { SplitMix } from './splitMix.ts';
 export * from './experienceCore.ts';
+export * from './messageEffect.ts';
+export * from './performancePlan.ts';

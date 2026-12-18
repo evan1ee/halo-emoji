@@ -366,6 +366,9 @@ package enum EffectCapabilities {
         for name in variationOrder {
             add("variation.profile.\(name)", "variation-profile", "Variation family `\(name)`.", "recipe", [core + "EffectVariation.swift"])
         }
+        add("variation.performance", "variation", "Per-send performance (variation version 2, ADR-0031): seeded, bounded drift "
+            + "heading, spin direction and rate, flutter tempo, fine-particle count, and each character's rock, size and mirror; "
+            + "`variation.performance` narrows or widens it within the ceilings.", "recipe", [core + "EffectVariation.swift"])
         add("text.formation", "text", summary("text.formation"), "recipe", [core + "EffectTextFormation.swift"])
         for tier in EffectTier.allCases {
             let name = "\(tier)"
@@ -416,7 +419,7 @@ package enum EffectCapabilities {
         for level in EffectIntensity.allCases {
             intensity["\(level)"] = ["particles": level.particles, "loudness": level.loudness]
         }
-        let c = EffectVariationProfile.ceilings
+        let c = EffectVariationProfile.ceilings, pc = EffectVariationProfile.Performance.ceilings
         return [
             "maxDurationSeconds": EffectLimits.maximumDuration,
             "designWidthPoints": EffectLimits.designWidth,
@@ -434,6 +437,9 @@ package enum EffectCapabilities {
             "variationCeilings": [
                 "energy": c.energy, "eventJitter": c.eventJitter, "hue": c.hue, "warmth": c.warmth, "wind": c.wind, "flicker": c.flicker,
                 "flickerRate": c.flickerRate,
+                "performance": [
+                    "turn": pc.turn, "spinJitter": pc.spinJitter, "tempo": pc.tempo, "thin": pc.thin, "rock": pc.rock, "scale": pc.scale,
+                ] as [String: Any],
             ] as [String: Any],
             "interaction": [
                 "maxResponsesPerGesture": EffectInteraction.maxResponsesPerGesture, "defaultResponses": EffectInteraction.defaultResponses,

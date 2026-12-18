@@ -55,6 +55,7 @@ package final class ExperienceSession {
     package func run(effect: String, seed: UInt64, intensity: EffectIntensity, message: String?, size: CGSize,
              preferences: EffectSensoryPreferences, system: ExperienceSystemState,
              screenPasses: EffectScreenPassSource?, variation: EffectVariation? = nil,
+             variationVersion: Int = EffectVariation.currentVersion,
              library: EffectLibrary = .standard) async -> Bool {
         self.preferences = preferences
         self.system = system
@@ -67,9 +68,9 @@ package final class ExperienceSession {
         case let .full(tier, density): (tier, density)
         case .reduced: (.mobile, 1)
         }
-        // Randomize at creation: the instance's variation comes from its seed (or a stored one, restored as it was), once.
-        let variation = variation.flatMap { $0.version == EffectVariation.currentVersion && $0.seed == seed ? $0 : nil }
-            ?? EffectVariation.make(seed: seed, profile: .profile(for: effect, in: library))
+        // Randomize at creation: the instance's variation comes from its seed and the version its message names (or a stored
+        // one, restored as it was), once.
+        let variation = EffectVariation.resolve(effect: effect, seed: seed, version: variationVersion, stored: variation, library: library)
         let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
                                       tier: tier, variation: variation, library: library)
         guard !Task.isCancelled, script.duration > 0 else { phase = .cancelled; return !Task.isCancelled }

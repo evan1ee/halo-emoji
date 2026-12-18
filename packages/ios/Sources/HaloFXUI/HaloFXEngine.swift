@@ -39,6 +39,8 @@ public struct ValidationReport: Sendable, Equatable {
 public struct PlayOptions: Sendable, Equatable {
     /// nil: drawn from the system generator and recorded in the handle, so the show can be replayed exactly.
     public var seed: UInt64?
+    /// The variation version (`HaloEmojiMessageEffect.variation`); nil plays this runtime's newest.
+    public var variation: Int?
     public var intensity: EffectIntensity
     /// At most `EffectTextFormation` characters (200); forms the text from the effect's elements.
     public var message: String?
@@ -47,9 +49,10 @@ public struct PlayOptions: Sendable, Equatable {
     /// Let gestures reach recipes that declare interactions; otherwise touches pass through.
     public var interactive: Bool
 
-    public init(seed: UInt64? = nil, intensity: EffectIntensity = .normal, message: String? = nil,
+    public init(seed: UInt64? = nil, variation: Int? = nil, intensity: EffectIntensity = .normal, message: String? = nil,
                 preferences: EffectSensoryPreferences = .init(), interactive: Bool = false) {
         self.seed = seed
+        self.variation = variation
         self.intensity = intensity
         self.message = message
         self.preferences = preferences
@@ -147,6 +150,7 @@ public final class EffectHandle: Sendable, Identifiable, CustomStringConvertible
 public final class HaloFXSurface {
     struct Play: Identifiable {
         let handle: EffectHandle
+        let variation: Int
         let intensity: EffectIntensity
         let message: String?
         let preferences: EffectSensoryPreferences
@@ -200,7 +204,8 @@ public struct HaloFXSurfaceView: View {
     public var body: some View {
         ZStack {
             ForEach(surface.plays) { play in
-                EffectPlayer(effect: play.handle.effect, seed: play.handle.seed, intensity: play.intensity, message: play.message,
+                EffectPlayer(effect: play.handle.effect, seed: play.handle.seed, variation: play.variation,
+                             intensity: play.intensity, message: play.message,
                              preferences: play.preferences, interactive: play.interactive, library: play.library,
                              configuration: play.configuration, governor: play.governor) {
                     surface.ended(play.handle)
@@ -227,6 +232,25 @@ public final class HaloFXEngine {
         self.configuration = configuration
         self.library = library
         governor = HaloFXQualityGovernor(highFrameRate: configuration.highFrameRate)
+    }
+
+    /// A new Halo Emoji send of `effect`: a fresh seed from the system generator and this runtime's variation version. Put
+    /// `content` in the message's `express.effect` and play the message with `play(_:in:)`, on this device and every other.
+    public static func newSend(_ effect: String, intensity: EffectIntensity = .normal, text: String? = nil) -> HaloEmojiMessageEffect {
+        var generator = SystemRandomNumberGenerator()
+        return .send(effect, intensity: intensity, text: text, using: &generator)
+    }
+
+    /// Plays a message's effect: its own seed, variation version, intensity and text, so every device and every replay
+    /// shows the same performance (ADR-0031). `options` supplies the rest (the reader's preferences, interactivity).
+    @discardableResult
+    public func play(_ message: HaloEmojiMessageEffect, options: PlayOptions = .init(), in surface: HaloFXSurface) -> EffectHandle {
+        var options = options
+        options.seed = message.seed.value
+        options.variation = message.variation
+        options.intensity = message.intensity
+        options.message = message.text
+        return play(message.effect, options: options, in: surface)
     }
 
     /// Plays a preset or registered recipe by id. An unknown id is refused (nothing plays).
@@ -312,7 +336,7 @@ public final class HaloFXEngine {
 
     private static func newSeed() -> UInt64 {
         var generator = SystemRandomNumberGenerator()
-        return generator.next()
+        return EffectSeed.fresh(using: &generator).value
     }
 
     /// The recipe read and validated, and a library it plays from: this engine's, plus the recipe when it is not already
@@ -342,7 +366,8 @@ public final class HaloFXEngine {
                        in surface: HaloFXSurface, fellBack: RecipeProblems? = nil) -> EffectHandle {
         let handle = EffectHandle(seed: seed, effect: id, phase: .preparing, fellBack: fellBack)
         surfaces.add(surface)
-        surface.add(.init(handle: handle, intensity: options.intensity, message: options.message,
+        surface.add(.init(handle: handle, variation: options.variation ?? HaloEmojiMessageEffect.currentVariation,
+                          intensity: options.intensity, message: options.message,
                           preferences: options.preferences, interactive: options.interactive, loops: loops,
                           library: library, configuration: configuration, governor: governor))
         return handle

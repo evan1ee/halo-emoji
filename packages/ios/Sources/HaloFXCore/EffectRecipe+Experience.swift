@@ -103,6 +103,19 @@ extension EffectRecipe {
         package var flicker: Double?
         package var flickerRate: Double?
         package var invariant: [String]?
+        /// Per-send performance bounds (variation version 2, ADR-0031), over the family's. Clamped to the hard ceilings.
+        package var performance: PerformanceSpec?
+
+        package struct PerformanceSpec: Decodable, Sendable {
+            package var turn: Double?
+            package var spin: Bool?
+            package var spinJitter: Double?
+            package var tempo: Double?
+            package var thin: Double?
+            package var rock: Double?
+            package var scale: Double?
+            package var mirror: Bool?
+        }
 
         package static let families: [String: EffectVariationProfile] = Dictionary(
             uniqueKeysWithValues: EffectVariationProfile.Family.allCases.map { ($0.rawValue, $0.profile) })
@@ -117,6 +130,16 @@ extension EffectRecipe {
             if let flicker { p.flicker = flicker }
             if let flickerRate { p.flickerRate = flickerRate }
             if let invariant { p.invariant.formUnion(invariant.compactMap(EffectVariationProfile.Invariant.init(rawValue:))) }
+            if let q = performance {
+                if let v = q.turn { p.performance.turn = v }
+                if let v = q.spin { p.performance.spin = v }
+                if let v = q.spinJitter { p.performance.spinJitter = v }
+                if let v = q.tempo { p.performance.tempo = v }
+                if let v = q.thin { p.performance.thin = v }
+                if let v = q.rock { p.performance.rock = v }
+                if let v = q.scale { p.performance.scale = v }
+                if let v = q.mirror { p.performance.mirror = v }
+            }
             return p.clamped()
         }
     }

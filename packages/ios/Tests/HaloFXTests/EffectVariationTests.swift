@@ -18,9 +18,12 @@ import Testing
 struct EffectVariationTests {
     static let phone = CGSize(width: 390, height: 844)
 
-    static func varied(_ effect: String, seed: UInt64) -> EffectScript {
+    /// Version 1 by default: these are version 1's acceptance properties (nothing but intensities, colours and drift move).
+    /// Version 2's per-send performance may also thin fine particles and turn drift; its contract is checked below and in
+    /// `PerSendSeedTests` (ADR-0031).
+    static func varied(_ effect: String, seed: UInt64, version: Int = 1) -> EffectScript {
         EffectScript(effect: effect, seed: seed, size: Self.phone,
-                     variation: .make(seed: seed, profile: .profile(for: effect)))
+                     variation: .make(seed: seed, profile: .profile(for: effect), version: version))
     }
 
     // 1, 2. Fresh instances differ; a fixed seed reproduces its configuration exactly.
@@ -164,6 +167,14 @@ struct EffectVariationTests {
             #expect((neutral.back + neutral.light + neutral.front).map(\.delay) == (varied.back + varied.light + varied.front).map(\.delay))
             #expect(neutral.cues.map(\.time) == varied.cues.map(\.time) && neutral.haptics.map(\.time) == varied.haptics.map(\.time))
             #expect(EffectBudget.standard.violations(of: EffectCost.measure(varied, screen: Self.phone)).isEmpty, "\(id) budget")
+            // Version 2: counts may only fall (within the thinning ceiling), sound and touch keep their moments, budgets hold.
+            let take = Self.varied(id, seed: 7, version: 2)
+            let ceiling = EffectVariationProfile.Performance.ceilings.thin
+            #expect(take.particleCount <= neutral.particleCount
+                    && Double(take.particleCount) >= Double(neutral.particleCount) * (1 - ceiling) - 1, "\(id) v2 count")
+            #expect(neutral.cues.map(\.time) == take.cues.map(\.time) && neutral.haptics.map(\.time) == take.haptics.map(\.time), "\(id) v2")
+            #expect(neutral.characters.map(\.id) == take.characters.map(\.id), "\(id) v2 characters")
+            #expect(EffectBudget.standard.violations(of: EffectCost.measure(take, screen: Self.phone)).isEmpty, "\(id) v2 budget")
         }
         let messaged = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "Hi", glyphs: CoreTextGlyphRasterizer(),
                                     variation: .make(seed: 7, profile: .celebration))
@@ -239,14 +250,15 @@ struct EffectVariationTests {
         var variations: [[String: Any]] = []
         for (name, profile) in families {
             for seed: UInt64 in [1, 42, 0xC0FFEE] {
-                let v = EffectVariation.make(seed: seed, profile: profile)
+                let v = EffectVariation.make(seed: seed, profile: profile, version: 1)
                 variations.append(["profile": name, "seed": hex(seed), "energy": v.energy, "hue": v.hue, "warmth": v.warmth,
                                    "windX": v.windX, "windY": v.windY, "flicker": v.flicker, "temporalSeed": hex(v.temporalSeed),
                                    "eventEnergy": [0.0, 0.4, 1.2, 3.33].map { v.eventEnergy(at: $0) },
                                    "temporal": [0.0, 0.5, 2.25].map { v.temporal(at: $0, index: 4) }])
             }
         }
-        return ["version": EffectVariation.currentVersion, "splitmix": splitmix, "derive": derive, "noise": noise,
+        // This file is the version 1 derivation (ADR-0006); version 2's performance has its own (send_seed_v1.json).
+        return ["version": 1, "splitmix": splitmix, "derive": derive, "noise": noise,
                 "variation": variations]
     }
 

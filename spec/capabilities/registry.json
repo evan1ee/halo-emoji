@@ -3124,6 +3124,21 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
+        "packages/web/core/src/experienceCore.ts",
+        "packages/web/core/src/performancePlan.ts"
+      ],
+      "id" : "variation.performance",
+      "kind" : "variation",
+      "notes" : "@halo-fx/core derives the version 2 performance and applies it to a plan bit-exact with iOS (spec/conformance/send_seed_v1.json, including plan vectors); whole-plan composition on the Web waits for the Web planner (M3).",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Per-send performance (variation version 2, ADR-0031): seeded, bounded drift heading, spin direction and rate, flutter tempo, fine-particle count, and each character's rock, size and mirror; `variation.performance` narrows or widens it within the ceilings."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectTextFormation.swift",
         "web/src/features/effects/effectTextFormation.ts"
       ],
@@ -4399,6 +4414,14 @@
       "flicker" : 0.29999999999999999,
       "flickerRate" : 4,
       "hue" : 15,
+      "performance" : {
+        "rock" : 0.29999999999999999,
+        "scale" : 0.050000000000000003,
+        "spinJitter" : 0.25,
+        "tempo" : 0.14999999999999999,
+        "thin" : 0.12,
+        "turn" : 8
+      },
       "warmth" : 0.14999999999999999,
       "wind" : 60
     }
@@ -4411,6 +4434,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 19,
+  "registry" : 20,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

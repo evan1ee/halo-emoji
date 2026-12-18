@@ -6,6 +6,24 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — per-send seed variation (registry revision 20, ADR-0031)
+
+- One send = one seed = one performance. `HaloFXEngine.newSend` (iOS) and `newSend(effect, entropy)` (`@halo-fx/core`)
+  draw a fresh seed for each message. `HaloEmojiMessageEffect` and `readMessageEffect` / `writeMessageEffect` define the
+  `data` of Halo's `express.effect` envelope (version 1): a 32-bit `seed` and the new `variation` version, which older
+  clients ignore. A message with no usable seed derives one from its Matrix event id (FNV-1a 64, as Halo does). Messages
+  with no `variation` play as version 1.
+- Variation version 2 adds a bounded per-send performance on its own stream: drift heading, spin direction and rate,
+  flutter tempo, fine-particle count, and each character's rock, size and (lone characters only) mirror. Identity is
+  untouched: emoji, paths, events, and sound and haptic timing. Recipes control it with Schema 5 `variation.performance`
+  and `invariant: ["performance"]`; capability `variation.performance`.
+- `HaloFXEngine.play(_ message:)`, `PlayOptions.variation`, `EffectPlayer(variation:)` and `HaloFXRender --variation <n>`
+  replay or rebuild a message exactly. Version 1 plans and every committed vector are unchanged.
+- `EffectLibrary.haloEmojiWithArchive` (`HaloFXArchive`): the Schema 5 catalogue first, then every archived effect, for
+  apps that play every message ever sent.
+- `applyPerformance` (`@halo-fx/core`) applies the performance to a plan exactly as iOS does, ready for the Web planner.
+- `spec/conformance/send_seed_v1.json` (including plan-level vectors), checked by `PerSendSeedTests` (iOS) and `messageEffect.test.ts` (Web).
+
 ## [0.3.0] - 2026-12-18
 
 ### Added — freed shapes and emoji look controls (registry revision 19)

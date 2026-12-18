@@ -1488,6 +1488,14 @@
   },
   "recipe.templates": {
    "status": "planned"
+  },
+  "variation.performance": {
+   "status": "planned",
+   "evidence": [
+    "packages/web/core/src/experienceCore.ts",
+    "packages/web/core/src/performancePlan.ts"
+   ],
+   "notes": "@halo-fx/core derives the version 2 performance and applies it to a plan bit-exact with iOS (spec/conformance/send_seed_v1.json, including plan vectors); whole-plan composition on the Web waits for the Web planner (M3)."
   }
  }
 }

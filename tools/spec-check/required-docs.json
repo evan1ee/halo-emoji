@@ -45,5 +45,6 @@
   "docs/decisions/ADR-0027-official-v1-catalogue.md",
   "docs/decisions/ADR-0028-metal-soft-fill-on-by-default.md",
   "docs/decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md",
-  "docs/decisions/ADR-0030-halo-emoji-product-direction.md"
+  "docs/decisions/ADR-0030-halo-emoji-product-direction.md",
+  "docs/decisions/ADR-0031-per-send-seed-and-performance-variation.md"
 ]
