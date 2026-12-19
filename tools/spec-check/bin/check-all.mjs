@@ -272,7 +272,7 @@ else {
 
 // 13. Halo Emoji v1.0 visual gates (HALO_EMOJI_ACCEPTANCE Q1/Q2/Q4a/Q4b) over the Schema 5 catalogue's committed frame
 //     metrics (HaloFXRender, Dark and Light). Thresholds are still proposed, so a record; but every recipe that fails is
-//     named, so a catalogue-wide pass never hides one. The evidence must cover exactly the 30 library recipes.
+//     named, so a catalogue-wide pass never hides one. The evidence must cover exactly the library recipes.
 {
   const file = readJSON('docs/quality/evidence/halo_emoji_v1_frame_metrics.json');
   const library = readdirSync(join(ROOT, 'recipes/library')).filter((f) => f.endsWith('.v5.json')).map((f) => f.slice(0, -8)).sort();

@@ -70,7 +70,7 @@ test('list_showcase_examples returns the catalogue and the showcase examples wit
   const examples = listShowcaseExamples({ source: 'examples' });
   assert.ok(examples.length >= 11);
   const library = listShowcaseExamples({ source: 'library' });
-  assert.equal(library.length, 30);
+  assert.equal(library.length, 34);
   assert.ok(library.every((r) => r.concept && Array.isArray(r.archetypes)));
   assert.ok(examples.some((e) => e.id === 'showcase.emoji_fight'));
   assert.ok(examples.some((e) => e.id === 'showcase.bomb_explosion'));

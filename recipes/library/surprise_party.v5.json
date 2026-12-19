@@ -1,7 +1,7 @@
 {
   "format": "halo-emoji.recipe",
   "schema": 5,
-  "id": "ai.surprise_party",
+  "id": "surprise_party",
   "meta": {
     "name": "Surprise!",
     "summary": "In the dark a 🎊 ball hangs over a dozing 😴. A switch clicks, light floods in, the ball shudders and pours a waterfall of streamers; the sleeper jolts to 😲, then becomes 🥳 and bounces to the beat.",
@@ -12,7 +12,14 @@
       "confetti"
     ],
     "origin": "ai",
-    "revision": 1
+    "revision": 1,
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
   },
   "requires": {
     "audio": "preferred",

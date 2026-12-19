@@ -1,18 +1,25 @@
 {
   "format": "halo-emoji.recipe",
   "schema": 5,
-  "id": "ai.hat_trick",
+  "id": "hat_trick",
   "meta": {
     "name": "Hat Trick",
     "summary": "Under a spotlight a 🪄 taps a 🎩 once, twice — nothing but a fizzle. On the third tap the hat jumps, a cloud of violet smoke and glitter blooms, and a 🐇 pops out, wiggles in the air and lands beside the hat as the wand takes a bow.",
-    "category": "magic",
+    "category": "reaction",
     "tags": [
       "magic",
       "trick",
       "rabbit"
     ],
     "origin": "ai",
-    "revision": 1
+    "revision": 1,
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
   },
   "requires": {
     "audio": "preferred",

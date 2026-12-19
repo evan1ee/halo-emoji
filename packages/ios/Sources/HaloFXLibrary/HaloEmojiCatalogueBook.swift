@@ -12,6 +12,8 @@ package enum HaloEmojiCatalogueBook {
         "bomb_explosion", "emoji_fight", "lightning_strike", "inferno_burst", "tidal_wave",
         "fire_and_ice_fight", "tornado_chaos", "meteor_impact", "energy_shield", "frost_explosion",
         "rocket_launch", "royal_crown", "money_rain", "diamond_glory", "rose_gift",
+        // Promoted AI drafts (ADR-0032).
+        "surprise_party", "wilting_rose", "hat_trick", "disco_dancer",
     ]
 
     package static let loadErrors: [String: String] = {

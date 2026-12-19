@@ -144,7 +144,7 @@ package enum PlanVectors {
 
 // MARK: The Halo Emoji v1.0 catalogue (Schema 5)
 
-/// The 30 shipped Schema 5 recipes (`EffectLibrary.haloEmoji`, `spec/catalogue/v1.json`), compiled for the same seed set
+/// The 34 shipped Schema 5 recipes (`EffectLibrary.haloEmoji`, `spec/catalogue/v1.json`), compiled for the same seed set
 /// and configuration names as `PlanVectors`, in `spec/conformance/plan_vectors_halo_emoji_v1.json`. A separate file, so
 /// the `plan_vectors_v1.json` contract (the Schema 3 books) is unchanged. A v5 plan sets `customTextProfile` from
 /// `visual.text`, so that field is in every canonical plan here (`PlanHash.omittedWhenNil` drops it only while `nil`).

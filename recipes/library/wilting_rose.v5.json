@@ -1,18 +1,25 @@
 {
   "format": "halo-emoji.recipe",
   "schema": 5,
-  "id": "ai.wilting_rose",
+  "id": "wilting_rose",
   "meta": {
     "name": "Wilting Rose",
     "summary": "A 🌹 droops as cold blue light drains the colour from the screen; its petals let go one by one and drift down. Its head bows into 🥀, a single drop falls and lands, and a tiny 🌱 pushes up where it landed.",
-    "category": "sad",
+    "category": "love",
     "tags": [
       "sadness",
       "loss",
       "hope"
     ],
     "origin": "ai",
-    "revision": 1
+    "revision": 1,
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
   },
   "requires": {
     "audio": "preferred",

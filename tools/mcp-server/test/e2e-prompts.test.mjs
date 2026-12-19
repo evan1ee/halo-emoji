@@ -14,7 +14,10 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../../..');
 const manifest = JSON.parse(readFileSync(join(HERE, 'e2e/prompts.json'), 'utf8'));
 const read = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
-const draft = (id) => read(`recipes/drafts/${id}.v5.json`);
+// A prompt with `library` was promoted with human approval: its recipe now lives in the library, without a draft report.
+const promoted = new Map(manifest.prompts.filter((p) => p.library).map((p) => [p.id, p.library]));
+const pathOf = (id) => (promoted.has(id) ? `recipes/library/${promoted.get(id)}.v5.json` : `recipes/drafts/${id}.v5.json`);
+const draft = (id) => read(pathOf(id));
 const report = (id) => read(`recipes/drafts/${id}.report.json`);
 const emojisOf = (recipe) => new Set((recipe.characters ?? []).flatMap((c) => [c.emoji, ...(c.keyframes ?? []).map((k) => k.emoji)]).filter(Boolean));
 
@@ -30,13 +33,18 @@ test('the manifest covers every required prompt category with at least four prom
 
 test('every prompt has a valid draft whose generation report matches its bytes and prompt', () => {
   for (const p of manifest.prompts) {
-    assert.ok(existsSync(join(ROOT, `recipes/drafts/${p.id}.v5.json`)), `${p.id} draft exists`);
+    assert.ok(existsSync(join(ROOT, pathOf(p.id))), `${p.id} recipe exists`);
     const recipe = draft(p.id);
-    const r = report(p.id);
     assert.equal(callTool('validate_recipe', { recipe }).ok, true, `${p.id} validates`);
-    assert.equal(r.contentHash, callTool('hash_recipe', { recipe }).contentHash, `${p.id} report is for these bytes`);
-    assert.equal(r.prompt, p.prompt, `${p.id} report records the prompt`);
-    assert.equal(r.accepted, true, `${p.id} was accepted`);
+    if (p.library) {
+      assert.equal(recipe.id, p.library, `${p.id} was promoted under its library id`);
+      assert.ok(!existsSync(join(ROOT, `recipes/drafts/${p.id}.v5.json`)), `${p.id} leaves no duplicate draft`);
+    } else {
+      const r = report(p.id);
+      assert.equal(r.contentHash, callTool('hash_recipe', { recipe }).contentHash, `${p.id} report is for these bytes`);
+      assert.equal(r.prompt, p.prompt, `${p.id} report records the prompt`);
+      assert.equal(r.accepted, true, `${p.id} was accepted`);
+    }
     assert.ok(emojisOf(recipe).has(p.emoji), `${p.id} casts ${p.emoji}`);
     assert.equal(recipe.meta.origin, 'ai');
     assert.ok(!JSON.stringify(recipe).includes(p.prompt), `${p.id} does not embed the raw prompt (AGENTS.md rule 4)`);
@@ -46,11 +54,11 @@ test('every prompt has a valid draft whose generation report matches its bytes a
 
 test('drafts are distinct from the library and from each other, and the set has no habits', () => {
   const libFiles = readdirSync(join(ROOT, 'recipes/library')).filter((f) => f.endsWith('.v5.json')).map((f) => `recipes/library/${f}`);
-  const corpus = libFiles.map((f) => fingerprintRecipe(read(f)));
-  assert.ok(corpus.length >= 30, `library corpus loaded (${corpus.length})`);
+  const corpus = libFiles.map((f) => ({ path: f, fp: fingerprintRecipe(read(f)) }));
+  assert.ok(corpus.length >= 34, `library corpus loaded (${corpus.length})`);
   const drafts = manifest.prompts.map((p) => ({ id: p.id, fp: fingerprintRecipe(draft(p.id)) }));
   for (const d of drafts) {
-    const nearestLibrary = Math.max(...corpus.map((c) => compareFingerprints(d.fp, c).composition));
+    const nearestLibrary = Math.max(...corpus.filter((c) => c.path !== pathOf(d.id)).map((c) => compareFingerprints(d.fp, c.fp).composition));
     assert.ok(nearestLibrary < DIVERSITY.similar, `${d.id} vs library ${nearestLibrary.toFixed(3)}`);
   }
   for (let i = 0; i < drafts.length; i += 1) {

@@ -1,6 +1,6 @@
 {
   "format": "halo-emoji.e2e-prompts",
-  "description": "Prompt suite for the AI authoring workflow (ADR-0032). Each entry is a plain-language prompt, the draft the halo-emoji-author skill produced for it through the MCP tools, and the creative intention chosen. tools/mcp-server/test/e2e-prompts.test.mjs checks the drafts against this manifest.",
+  "description": "Prompt suite for the AI authoring workflow (ADR-0032). Each entry is a plain-language prompt, the draft the halo-emoji-author skill produced for it through the MCP tools, and the creative intention chosen. tools/mcp-server/test/e2e-prompts.test.mjs checks the drafts against this manifest. `library` names the recipe a human-approved draft was promoted to; its draft files are then removed.",
   "groups": {
     "physical": "Physical / Destructive",
     "celebration": "Celebration",
@@ -102,7 +102,8 @@
       "group": "celebration",
       "prompt": "Throw a surprise party.",
       "emoji": "🎊",
-      "intention": "a sleeper startled awake by a confetti ball"
+      "intention": "a sleeper startled awake by a confetti ball",
+      "library": "surprise_party"
     },
     {
       "id": "ai.lantern_lake",
@@ -123,7 +124,8 @@
       "group": "emotional",
       "prompt": "Express sadness.",
       "emoji": "🌹",
-      "intention": "grief as a wilting rose, ending on a sprout of hope"
+      "intention": "grief as a wilting rose, ending on a sprout of hope",
+      "library": "wilting_rose"
     },
     {
       "id": "ai.stomping_tantrum",
@@ -172,7 +174,8 @@
       "group": "magical",
       "prompt": "Do some magic.",
       "emoji": "🪄",
-      "intention": "a conjuring trick with comic false starts"
+      "intention": "a conjuring trick with comic false starts",
+      "library": "hat_trick"
     },
     {
       "id": "ai.portal_step",
@@ -221,7 +224,8 @@
       "group": "character",
       "prompt": "Dancing.",
       "emoji": "🕺",
-      "intention": "a disco solo where every change lands on the beat"
+      "intention": "a disco solo where every change lands on the beat",
+      "library": "disco_dancer"
     },
     {
       "id": "ai.unpoppable_bubble",

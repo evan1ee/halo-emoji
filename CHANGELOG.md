@@ -21,7 +21,11 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   validates drafts, their reports and their diversity.
 - `halo-emoji-author` Skill rewritten as a creative-director pipeline, with creative-direction and refinement
   references.
-- 26 AI drafts from the end-to-end prompt suite (`tools/mcp-server/test/e2e-prompts.test.mjs`).
+- 26 AI recipes from the end-to-end prompt suite (`tools/mcp-server/test/e2e-prompts.test.mjs`): 22 drafts, and four
+  promoted to the library.
+- Four new catalogue effects, promoted from those drafts with human approval: `surprise_party` 🎊, `wilting_rose` 🥀,
+  `hat_trick` 🪄 and `disco_dancer` 🕺. `EffectLibrary.haloEmoji` now has 34 effects. The recipes keep
+  `meta.origin: "ai"`.
 - Schema errors are summarised: a type-discriminated `oneOf` reports only the chosen branch, and messages name the
   extra property or the allowed values.
 

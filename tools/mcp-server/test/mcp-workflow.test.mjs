@@ -105,7 +105,7 @@ test('stdio transport: negotiation, structured results, tool errors and protocol
     assert.deepEqual(JSON.parse(caps.result.content[0].text), caps.result.structuredContent);
 
     const listed = await c.request('tools/call', { name: 'list_showcase_examples', arguments: { source: 'library' } });
-    assert.equal(listed.result.structuredContent.items.length, 30);
+    assert.equal(listed.result.structuredContent.items.length, 34);
 
     const bad = await c.request('tools/call', { name: 'validate_recipe', arguments: {} });
     assert.equal(bad.result.isError, true);

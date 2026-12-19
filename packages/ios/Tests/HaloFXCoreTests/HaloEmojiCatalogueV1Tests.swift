@@ -8,10 +8,10 @@ import Testing
 struct HaloEmojiCatalogueV1Tests {
     static let phone = CGSize(width: 390, height: 844)
 
-    @Test("EffectLibrary.haloEmoji bundles all 30 official v1.0 Schema 5 effects in catalogue order")
+    @Test("EffectLibrary.haloEmoji bundles all 34 official v1.0 Schema 5 effects in catalogue order")
     func bundlesAllThirty() {
         #expect(HaloEmojiCatalogueBook.loadErrors.isEmpty, "Load errors: \(HaloEmojiCatalogueBook.loadErrors)")
-        #expect(EffectLibrary.haloEmoji.ids.count == 30)
+        #expect(EffectLibrary.haloEmoji.ids.count == 34)
         #expect(EffectLibrary.haloEmoji.ids == HaloEmojiCatalogueBook.orderedIDs)
     }
 

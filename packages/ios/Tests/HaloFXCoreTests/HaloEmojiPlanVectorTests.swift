@@ -4,7 +4,7 @@ import HaloFXLibrary
 import HaloFXTestSupport
 import Testing
 
-/// Plan conformance for the shipped Halo Emoji v1.0 catalogue: the 30 Schema 5 recipes in `EffectLibrary.haloEmoji`,
+/// Plan conformance for the shipped Halo Emoji v1.0 catalogue: the 34 Schema 5 recipes in `EffectLibrary.haloEmoji`,
 /// each compiled for the `PlanVectors` seed set (48 configurations), in canonical quantised form, hashed with SHA-256,
 /// in `spec/conformance/plan_vectors_halo_emoji_v1.json`. Canonical form is the cross-platform contract
 /// (`CanonicalPlan`), so this runs on macOS and Linux, and `@halo-fx/core` (planned, Web M3) can check the same file.
@@ -26,7 +26,7 @@ struct HaloEmojiPlanVectorTests {
     @Test("every catalogue recipe loads, so none is silently missing from the vectors")
     func catalogueLoads() {
         #expect(HaloEmojiCatalogueBook.loadErrors.isEmpty, "\(HaloEmojiCatalogueBook.loadErrors)")
-        #expect(HaloEmojiPlanVectors.recipeIDs.count == 30)
+        #expect(HaloEmojiPlanVectors.recipeIDs.count == 34)
         for id in HaloEmojiPlanVectors.recipeIDs {
             #expect(EffectLibrary.haloEmoji.definition(id) != nil, "\(id) is not in EffectLibrary.haloEmoji")
         }
@@ -44,7 +44,7 @@ struct HaloEmojiPlanVectorTests {
     @Test("every Halo Emoji recipe's plan matches the committed vectors")
     func vectors() throws {
         let hashes = Self.computed()
-        #expect(hashes.count == 30)
+        #expect(hashes.count == 34)
         if ProcessInfo.processInfo.environment["HALO_WRITE_HALO_EMOJI_PLAN_VECTORS"] == "1" {
             let file: [String: Any] = [
                 "format": "halo-fx.plan-vectors",

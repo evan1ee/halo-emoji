@@ -4,9 +4,9 @@ import HaloFXCore
 import HaloFXLibrary
 import HaloFXVisual
 
-@Suite("Phase 5: 30-Effect Cinematic Catalogue Verification & Wire Size Gate")
+@Suite("Phase 5: 34-Effect Cinematic Catalogue Verification & Wire Size Gate")
 struct Phase5CatalogueCinematicTests {
-    @Test("All 30 upgraded catalogue recipes stay under 32 KB wire limit (W1) and use Phase 1-4 cinematic primitives")
+    @Test("All 34 upgraded catalogue recipes stay under 32 KB wire limit (W1) and use Phase 1-4 cinematic primitives")
     func all30RecipesUnder32KBAndCinematic() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
@@ -27,11 +27,11 @@ struct Phase5CatalogueCinematicTests {
                 cinematicCount += 1
             }
         }
-        #expect(cinematicCount == 30, "All 30 official catalogue recipes should have dynamic lighting and shader passes")
+        #expect(cinematicCount == 34, "All 34 official catalogue recipes should have dynamic lighting and shader passes")
     }
 
     #if canImport(Metal)
-    @Test("All 30 upgraded catalogue recipes render deterministically through EffectMetalCompositor with zero GPU leaks")
+    @Test("All 34 upgraded catalogue recipes render deterministically through EffectMetalCompositor with zero GPU leaks")
     func all30RenderOnUnifiedMetalCompositor() throws {
         let compositor = try #require(EffectGPU().flatMap { EffectMetalCompositor(gpu: $0) }, "Metal compositor unavailable on this host")
         let buffersBefore = compositor.gpu.buffers.outstanding
@@ -47,8 +47,8 @@ struct Phase5CatalogueCinematicTests {
             #expect(visible > 200, "\(id) rendered too few visible pixels (\(visible))")
         }
 
-        #expect(compositor.gpu.buffers.outstanding == buffersBefore, "Metal buffer leak across 30-effect sweep")
-        #expect(compositor.gpu.textures.outstanding == texturesBefore, "Metal texture leak across 30-effect sweep")
+        #expect(compositor.gpu.buffers.outstanding == buffersBefore, "Metal buffer leak across 34-effect sweep")
+        #expect(compositor.gpu.textures.outstanding == texturesBefore, "Metal texture leak across 34-effect sweep")
     }
     #endif
 }

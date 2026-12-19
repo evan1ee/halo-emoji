@@ -77,7 +77,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'list_showcase_examples',
-    description: 'List reference recipes: the 30 catalogue recipes (recipes/library), the showcase examples (recipes/examples) and saved drafts (recipes/drafts), each with its concept summary, cast, and composition archetypes. Use it to see what already exists before designing, then read one with get_reference_recipe.',
+    description: 'List reference recipes: the 34 catalogue recipes (recipes/library), the showcase examples (recipes/examples) and saved drafts (recipes/drafts), each with its concept summary, cast, and composition archetypes. Use it to see what already exists before designing, then read one with get_reference_recipe.',
     inputSchema: {
       type: 'object',
       properties: {

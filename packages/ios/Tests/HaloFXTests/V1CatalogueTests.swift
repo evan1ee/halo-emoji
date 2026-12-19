@@ -11,7 +11,7 @@ import Testing
 @testable import HaloFXVisual
 
 /// The v1.0 catalogue ([HALO_FX_V1_EFFECTS](docs/catalogue/HALO_FX_V1_EFFECTS.md), ADR-0027, ADR-0030): since `15a5ab9`
-/// `spec/catalogue/v1.json` names a Schema 5 recipe for each of the 30 effects (`recipePath`), bundled as
+/// `spec/catalogue/v1.json` names a Schema 5 recipe for each of the 34 effects (`recipePath`), bundled as
 /// `EffectLibrary.haloEmoji`. Each entry must match its recipe's identity, and each effect must keep the contract a
 /// release effect needs: a full show inside the five-second limit, sound and touch, every tier's budget, flash comfort,
 /// determinism by seed, bounded variation, and fewer particles at subtle than at epic. Load, budget and `visual.text`
@@ -52,11 +52,11 @@ struct V1CatalogueTests {
     static let flashCeiling = 0.2
     static let knownBrightFlashes: [String: Double] = [:]
 
-    @Test("the catalogue lists the 30 Schema 5 effects in library order")
+    @Test("the catalogue lists the 34 Schema 5 effects in library order")
     func count() {
         #expect(Self.catalogue.recipeSchema == 5)
-        #expect(Self.catalogue.effects.count == 30)
-        #expect(Set(Self.ids).count == 30)
+        #expect(Self.catalogue.effects.count == 34)
+        #expect(Set(Self.ids).count == 34)
         #expect(Self.ids == HaloEmojiCatalogueBook.orderedIDs)
         #expect(Self.library.ids == Self.ids)
     }

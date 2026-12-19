@@ -136,6 +136,10 @@ Gates run on 2026-12-18 (macOS, release HaloFXRender):
   catalogue.
 - **macOS only for rendering.** Render, inspect and evaluate need the macOS HaloFXRender host. On other platforms the
   render tests are skipped, and the drafts are still checked for validity, reports and diversity.
+- **Update, 2026-12-19: four drafts were promoted.** With human approval, `ai.surprise_party`, `ai.wilting_rose`,
+  `ai.hat_trick` and `ai.disco_dancer` moved to `recipes/library` without the `ai.` prefix (implemented:
+  `spec/catalogue/v1.json`). 22 drafts remain. `ai.meteor_sea` was approved too, but stays a draft because its emoji ☄️
+  belongs to `meteor_impact`. The figures elsewhere in this report describe the original 26 drafts.
 - **Drafts are not catalogue entries.** No draft has had a human blind review. Promotion to the library still goes
   through `HALO_EMOJI_ACCEPTANCE` with `humanApproved`.
 

@@ -1,18 +1,25 @@
 {
   "format": "halo-emoji.recipe",
   "schema": 5,
-  "id": "ai.disco_dancer",
+  "id": "disco_dancer",
   "meta": {
     "name": "Disco Solo",
     "summary": "A 🕺 grooves on a lit floor: step-left, step-right on every beat while coloured floor tiles flash under it. On the fill it spins twice, a 🪩 drops in, and on the downbeat it hits the point-to-the-sky pose as spotlight beams sweep and glitter rains from the ball.",
-    "category": "party",
+    "category": "celebration",
     "tags": [
       "dance",
       "disco",
       "music"
     ],
     "origin": "ai",
-    "revision": 1
+    "revision": 1,
+    "author": {
+      "kind": "creator",
+      "id": "cr_0123456789abcdefghjkmnpqrs"
+    },
+    "sharing": {
+      "permission": "public"
+    }
   },
   "requires": {
     "audio": "preferred",

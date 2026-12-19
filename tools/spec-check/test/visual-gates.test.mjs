@@ -47,11 +47,11 @@ test('Halo Emoji frame metrics name each recipe and theme that fails, so a catal
   assert.throws(() => evaluateHaloEmojiFrameMetrics({ format: 'halo-fx.frame-metrics', effects: {} }, () => null));
 });
 
-test('the committed Halo Emoji evidence covers the 30-recipe library and fails no gate except those it records', () => {
+test('the committed Halo Emoji evidence covers the 34-recipe library and fails no gate except those it records', () => {
   const file = JSON.parse(readFileSync(new URL('../../../docs/quality/evidence/halo_emoji_v1_frame_metrics.json', import.meta.url)));
   const recipe = (id) => JSON.parse(readFileSync(new URL(`../../../recipes/library/${id}.v5.json`, import.meta.url)));
   const results = evaluateHaloEmojiFrameMetrics(file, recipe);
-  assert.equal(results.length, 30);
+  assert.equal(results.length, 34);
   assert.ok(results.every((r) => !r.failed.some((g) => g.startsWith('Q4'))), 'no clip-art, unreadable or clipped emoji');
 });
 

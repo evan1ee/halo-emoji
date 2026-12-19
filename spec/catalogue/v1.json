@@ -569,6 +569,78 @@
       "recipePath": "recipes/library/rose_gift.v5.json",
       "decision": "redesigned",
       "status": "implemented"
+    },
+    {
+      "id": "surprise_party",
+      "emoji": "🎊",
+      "name": "Surprise!",
+      "category": "celebration",
+      "meaning": "Surprise party, you did it, come celebrate",
+      "engines": [
+        "particle",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeSchema": 5,
+      "recipeVersion": 1,
+      "recipePath": "recipes/library/surprise_party.v5.json",
+      "decision": "added",
+      "status": "implemented"
+    },
+    {
+      "id": "wilting_rose",
+      "emoji": "🥀",
+      "name": "Wilting Rose",
+      "category": "love",
+      "meaning": "Sadness, loss, missing someone",
+      "engines": [
+        "particle",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeSchema": 5,
+      "recipeVersion": 1,
+      "recipePath": "recipes/library/wilting_rose.v5.json",
+      "decision": "added",
+      "status": "implemented"
+    },
+    {
+      "id": "hat_trick",
+      "emoji": "🪄",
+      "name": "Hat Trick",
+      "category": "reaction",
+      "meaning": "Magic, ta-da, look what I did",
+      "engines": [
+        "particle",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeSchema": 5,
+      "recipeVersion": 1,
+      "recipePath": "recipes/library/hat_trick.v5.json",
+      "decision": "added",
+      "status": "implemented"
+    },
+    {
+      "id": "disco_dancer",
+      "emoji": "🕺",
+      "name": "Disco Solo",
+      "category": "celebration",
+      "meaning": "Let's dance, party time, feeling great",
+      "engines": [
+        "particle",
+        "lighting",
+        "audio",
+        "haptic"
+      ],
+      "recipeSchema": 5,
+      "recipeVersion": 1,
+      "recipePath": "recipes/library/disco_dancer.v5.json",
+      "decision": "added",
+      "status": "implemented"
     }
   ]
 }
