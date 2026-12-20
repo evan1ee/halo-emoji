@@ -5,7 +5,7 @@ import HaloFXCore
 
 /// The engine's physical haptics: merges explicit tactile choreography (`script.haptics`) with cue-derived tactile beats
 /// (`script.cues`) into one synchronized CoreHaptics pattern started on the exact frame as picture and sound.
-/// Supports crisp transients, weighty thuds, rising continuous crescendos (`CHHapticParameterCurve`), delicate flutter bursts,
+/// Supports crisp transients, weighty thuds, rising continuous crescendos, delicate flutter bursts,
 /// and organic breathing swells so every effect delivers bespoke physical feedback without ever feeling muddy or nagging.
 @MainActor
 package final class EffectHapticsEngine {
@@ -14,7 +14,8 @@ package final class EffectHapticsEngine {
     package nonisolated static let limit = 28
 
     private let engine: CHHapticEngine
-    private let player: any CHHapticAdvancedPatternPlayer
+    /// The show's pattern, then one for each touch that follows curves: a parameter curve acts on its whole pattern.
+    private let players: [any CHHapticAdvancedPatternPlayer]
     private let scale: Float
     /// Called once if the haptic server stops or resets mid-show. The pattern is dropped (no resume); the rest plays on.
     package var onStopped: (() -> Void)?
@@ -25,17 +26,23 @@ package final class EffectHapticsEngine {
     package init?(script: EffectScript, scale: Double = 1) {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return nil }
         let scale = Float(min(max(scale, 0), 1))
-        let (events, curves) = Self.patternComponents(for: script, scale: scale)
-        guard scale > 0, !events.isEmpty,
-              let engine = try? CHHapticEngine(),
-              let pattern = try? CHHapticPattern(events: events, parameterCurves: curves),
-              let player = try? engine.makeAdvancedPlayer(with: pattern)
-        else { return nil }
+        let events = Self.events(for: script, scale: scale)
+        let curved = script.haptics.filter { $0.feel != nil }
+        guard scale > 0, !events.isEmpty || !curved.isEmpty, let engine = try? CHHapticEngine() else { return nil }
+        var players: [any CHHapticAdvancedPatternPlayer] = []
+        if !events.isEmpty {
+            guard let pattern = try? CHHapticPattern(events: events, parameters: []), let player = try? engine.makeAdvancedPlayer(with: pattern) else { return nil }
+            players.append(player)
+        }
+        for touch in curved.prefix(Self.curvedLimit) {
+            if let pattern = try? Self.pattern(for: touch, scale: scale), let player = try? engine.makeAdvancedPlayer(with: pattern) { players.append(player) }
+        }
+        guard !players.isEmpty else { return nil }
         engine.isAutoShutdownEnabled = true
         engine.playsHapticsOnly = true
         do { try engine.start() } catch { return nil }
         self.engine = engine
-        self.player = player
+        self.players = players
         self.scale = scale
         engine.stoppedHandler = { [weak self] _ in Task { @MainActor in self?.systemStopped() } }
         engine.resetHandler = { [weak self] in Task { @MainActor in self?.systemStopped() } }
@@ -51,17 +58,19 @@ package final class EffectHapticsEngine {
     package func play(atHost host: Double) {
         guard !isStopped else { return }
         let delay = max(0, host - CACurrentMediaTime())
-        try? player.start(atTime: delay > 0.002 ? engine.currentTime + delay : CHHapticTimeImmediate)
+        // One moment for all of them, or they drift apart by the time it takes to ask.
+        let time = delay > 0.002 ? engine.currentTime + delay : players.count > 1 ? engine.currentTime + 0.002 : CHHapticTimeImmediate
+        for player in players { try? player.start(atTime: time) }
     }
 
     /// Starts now (callers without a shared experience clock, such as the lucky wheel).
     package func play() { play(atHost: CACurrentMediaTime()) }
 
-    package func pause() { try? player.pause(atTime: CHHapticTimeImmediate) }
+    package func pause() { for player in players { try? player.pause(atTime: CHHapticTimeImmediate) } }
 
     package func resume() {
         guard !isStopped else { return }
-        try? player.resume(atTime: CHHapticTimeImmediate)
+        for player in players { try? player.resume(atTime: CHHapticTimeImmediate) }
     }
 
     /// An interaction's tap, now (one transient, at the resolved scale).
@@ -79,23 +88,53 @@ package final class EffectHapticsEngine {
 
     package func stop() {
         isStopped = true
-        try? player.stop(atTime: CHHapticTimeImmediate)
+        for player in players { try? player.stop(atTime: CHHapticTimeImmediate) }
         engine.stop()
     }
 
+    /// Most touches with curves in one show.
+    package nonisolated static let curvedLimit = 8
+
+    /// A lasting touch whose strength and sharpness follow curves. The strength curve multiplies the event's own; the
+    /// sharpness curve is added to it, so the event itself has none.
+    package nonisolated static func pattern(for touch: EffectScript.Haptic, scale: Float) throws -> CHHapticPattern {
+        let duration = max(0.12, touch.duration)
+        var parameters: [CHHapticEventParameter] = [
+            .init(parameterID: .hapticIntensity, value: Float(min(max(touch.intensity, 0.05), 1)) * scale),
+            .init(parameterID: .hapticSharpness, value: touch.feel?.sharpness == nil ? Float(min(max(touch.sharpness, 0), 1)) : 0),
+        ]
+        if touch.feel?.intensity == nil {
+            // Without a curve of its own, it comes and goes as it always does.
+            let rise = touch.kind == .swell ? 0.65 : 0.32
+            parameters += [.init(parameterID: .attackTime, value: Float(duration * rise)), .init(parameterID: .decayTime, value: Float(duration * (1 - rise))),
+                           .init(parameterID: .sustained, value: 0)]
+        }
+        var curves: [CHHapticParameterCurve] = []
+        for (id, curve) in [(CHHapticDynamicParameter.ID.hapticIntensityControl, touch.feel?.intensity), (.hapticSharpnessControl, touch.feel?.sharpness)] {
+            for piece in curve.map({ EffectScript.Haptic.Feel.pieces($0, start: touch.time, duration: duration) }) ?? [] {
+                let first = piece[0].t
+                curves.append(.init(parameterID: id, controlPoints: piece.map { .init(relativeTime: $0.t - first, value: Float($0.value)) }, relativeTime: touch.time + first))
+            }
+        }
+        let event = CHHapticEvent(eventType: .hapticContinuous, parameters: parameters, relativeTime: touch.time, duration: duration)
+        return try CHHapticPattern(events: [event], parameterCurves: curves)
+    }
+
     package nonisolated static func events(for script: EffectScript) -> [CHHapticEvent] {
-        patternComponents(for: script).events
+        events(for: script, scale: 1)
     }
 
     package nonisolated static func events(_ cues: [EffectScript.Cue]) -> [CHHapticEvent] {
         var dummy = EffectScript()
         dummy.cues = cues
-        return patternComponents(for: dummy).events
+        return events(for: dummy)
     }
 
-    nonisolated private static func patternComponents(for script: EffectScript, scale: Float = 1) -> (events: [CHHapticEvent], curves: [CHHapticParameterCurve]) {
+    /// Every shape is made of event parameters only. A `CHHapticParameterCurve` or dynamic parameter acts on the whole pattern
+    /// and keeps its last value, so one that fades a swell also silences every touch after it (measured on iPhone 16,
+    /// docs/quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md, D1).
+    nonisolated private static func events(for script: EffectScript, scale: Float) -> [CHHapticEvent] {
         var events: [CHHapticEvent] = []
-        var curves: [CHHapticParameterCurve] = []
         var transientTimes: [Double] = []
         var taps = 0
         func hasNearbyTransient(_ t: Double, gap: Double) -> Bool {
@@ -103,7 +142,7 @@ package final class EffectHapticsEngine {
         }
 
         // 1. Explicit bespoke haptic choreography (swells, flutters, pulses, custom taps & thuds).
-        for h in script.haptics.sorted(by: { $0.time < $1.time }) where taps < limit {
+        for h in script.haptics.sorted(by: { $0.time < $1.time }) where taps < limit && h.feel == nil {
             let intensity = Float(min(max(h.intensity, 0.05), 1))
             let sharpness = Float(min(max(h.sharpness, 0), 1))
             switch h.kind {
@@ -140,11 +179,6 @@ package final class EffectHapticsEngine {
                     .init(parameterID: .decayTime, value: Float(dur * 0.35)),
                     .init(parameterID: .sustained, value: 0),
                 ], relativeTime: h.time, duration: dur))
-                curves.append(CHHapticParameterCurve(parameterID: .hapticIntensityControl, controlPoints: [
-                    .init(relativeTime: 0, value: 0.18),
-                    .init(relativeTime: dur * 0.72, value: 1.0),
-                    .init(relativeTime: dur, value: 0.08),
-                ], relativeTime: h.time))
             case .pulse:
                 let dur = max(0.12, h.duration)
                 taps += 1
@@ -198,7 +232,7 @@ package final class EffectHapticsEngine {
                 for parameter in event.eventParameters where parameter.parameterID == .hapticIntensity { parameter.value *= scale }
             }
         }
-        return (events, curves)
+        return events
     }
 
     nonisolated private static func cueShape(_ cue: EffectScript.Cue) -> (intensity: Double, sharpness: Double, rumble: Double)? {

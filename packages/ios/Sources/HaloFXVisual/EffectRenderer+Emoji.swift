@@ -6,7 +6,7 @@ import HaloFXCore
 /// with independent `scaleX`/`scaleY` squash & stretch, rotation, facing flip, opacity, and centered em-box framing.
 extension EffectRenderer {
     /// Base design-point height of a `scale: 1.0` emoji character on a 390pt stage.
-    private static let emojiBaseDesignSize: Double = 96.0
+    static let emojiBaseDesignSize: Double = 96.0
 
     /// Pre-rasterizes every native emoji used by `script` (initial glyphs, mid-show glyph swaps, and expression overlays)
     /// so live frames never stall on CoreText Apple Color Emoji rasterization.
@@ -39,17 +39,29 @@ extension EffectRenderer {
         }
         if usesSpriteFlames { _ = EffectFlameSprites.images }
         prewarmCharacters(in: script)
+        #if canImport(Metal)
+        if script.usesScene { EffectMetalCompositor.shared?.prewarm(script) }
+        #endif
     }
 
     static func drawCharacters(_ script: EffectScript, at time: TimeInterval, in context: GraphicsContext, size: CGSize,
-                               lights: [ActiveLight] = []) {
+                               lights: [ActiveLight] = [], scene: EffectScene? = nil) {
         guard !script.characters.isEmpty else { return }
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
         let baseSide = emojiBaseDesignSize * stageScale
-        EffectSoftShape.draw(EffectSoftShape.characterShadows(script, at: time, size: size), in: context)
+        let stage = context
+        if let scene {
+            for track in script.characters {
+                EffectSoftShape.draw(EffectSoftShape.characterShadows([track], at: time, size: size), in: scene.context(.init(track), in: stage, size: size))
+            }
+        } else {
+            EffectSoftShape.draw(EffectSoftShape.characterShadows(script, at: time, size: size), in: context)
+        }
+        drawCastShadows(script, at: time, in: stage, size: size, scene: scene)
 
         for track in script.characters {
             guard let pose = track.pose(at: time), pose.opacity > 0.002 else { continue }
+            let context = scene?.context(.init(track), in: stage, size: size) ?? stage
             // Afterimages first (oldest faintest), then the character itself.
             if let ghost = track.ghost {
                 for i in stride(from: ghost.count, through: 1, by: -1) {

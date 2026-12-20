@@ -1,5 +1,7 @@
 # Halo Emoji — Cinematic FX Gap Analysis & Minimum Sufficient Architecture
 
+> Superseded on 2026-12-19 by [EXPRESSIVE_CAPABILITY_AUDIT.md](EXPRESSIVE_CAPABILITY_AUDIT.md). Kept as a record of registry revision 15.
+
 *Date: 2026-12-17 · Companion to [HALO_EMOJI_CINEMATIC_CAPABILITY_AUDIT.md](./HALO_EMOJI_CINEMATIC_CAPABILITY_AUDIT.md) and [HALO_EMOJI_CINEMATIC_ROADMAP.md](./HALO_EMOJI_CINEMATIC_ROADMAP.md).*
 
 *Priority definitions: **P0** Fundamental architectural limitation · **P1** Major visual-quality limitation · **P2** Important capability improvement · **P3** Optional enhancement.*

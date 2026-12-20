@@ -22,6 +22,10 @@ extension EffectScript {
             case ray, ribbon, beam, arc
             /// A drawn symbol (`EffectEmblem`, chosen by `trail`): front or light layer.
             case emblem
+            /// A filled blade that opens (`blade`): any layer.
+            case blade
+            /// A jointed body, worked out in advance (`chain`): back or front layer.
+            case chain
         }
         /// Closed-form trajectory model for a particle (defaults to `.ballistic`).
         package enum Motion: Sendable, Equatable {
@@ -92,6 +96,31 @@ extension EffectScript {
 
         package var motion: Motion = .ballistic
         package var material: Material?
+        /// What kind `.blade` draws.
+        package var blade: Blade?
+        /// What kind `.chain` draws.
+        package var chain: Chain?
+        /// Which attractor of its field consumed it, when one did (`visual.capture`); its `life` ends at that moment.
+        package var captured: Capture?
+        /// The first time it touched each collider, in order (`visual.colliders`).
+        package var hits: [Hit] = []
+        /// The `EffectScript.masks` entry it is cut to.
+        package var maskIndex: Int?
+        /// 0 far … 1 near, kept only for a camera that tells them apart.
+        package var planeDepth: Double?
+
+        package struct Hit: Sendable, Equatable {
+            package var age: Double
+            package var point: CGPoint
+            /// The event its collider announces, if any.
+            package var emits: String?
+        }
+
+        package struct Capture: Sendable, Equatable {
+            package let attractor: Int
+            /// The event its attractor announces, if any.
+            package var emits: String?
+        }
         /// Velocity-aligned stretch factor (0 = none; >0 elongates fast sparks/debris along instantaneous velocity).
         package var stretch: Double = 0
         /// Optional analytical over-life curves (`[CurveKey]`), evaluated in O(1).

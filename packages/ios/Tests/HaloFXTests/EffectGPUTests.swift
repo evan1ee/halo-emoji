@@ -59,9 +59,10 @@ struct EffectGPUTests {
         #expect(pool.made == 3)
     }
 
-    @Test("the shared context, where Metal exists, hands out bucketed buffers and private textures")
+    @Test("a context of its own, where Metal exists, hands out bucketed buffers and private textures")
     func sharedContext() throws {
-        guard let gpu = EffectGPU.shared else { return }  // No Metal device: callers keep Canvas, nothing to test.
+        // Not `shared`: other suites draw with that at the same time, and what they hold would be counted.
+        guard let gpu = EffectGPU() else { return }  // No Metal device: callers keep Canvas, nothing to test.
         #expect((6...9).contains(gpu.gpuFamily) || gpu.gpuFamily == 0)
         let buffer = try #require(gpu.buffer(length: 5000))
         #expect(buffer.length == 8192)

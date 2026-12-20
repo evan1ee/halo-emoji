@@ -1,0 +1,111 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.leash",
+ "meta": {
+  "name": "Leash",
+  "origin": "ai",
+  "summary": "A dog on a chain runs out, is pulled up short, turns, and its owner's scarf goes on without it."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.95,
+   "color": "#47603a"
+  }
+ },
+ "characters": [
+  {
+   "id": "owner",
+   "emoji": "🧍",
+   "at": [
+    0.2,
+    0.6
+   ],
+   "scale": 1.9,
+   "start": 0,
+   "duration": 3,
+   "shadow": {}
+  },
+  {
+   "id": "dog",
+   "emoji": "🐕",
+   "at": [
+    0.35,
+    0.655
+   ],
+   "scale": 1.4,
+   "facing": "right",
+   "start": 0,
+   "duration": 3,
+   "shadow": {},
+   "keyframes": [
+    {
+     "t": 0.3
+    },
+    {
+     "t": 0.9,
+     "at": [
+      0.82,
+      0.655
+     ],
+     "ease": "easeIn",
+     "flipX": true
+    },
+    {
+     "t": 1.5,
+     "at": [
+      0.82,
+      0.655
+     ]
+    },
+    {
+     "t": 2.2,
+     "at": [
+      0.45,
+      0.655
+     ],
+     "flipX": false
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "colliders": [
+   {
+    "id": "ground",
+    "kind": "slope",
+    "at": [
+     0.5,
+     0.7
+    ],
+    "friction": 0.5
+   }
+  ],
+  "chains": [
+   {
+    "look": "links",
+    "at": {
+     "character": "owner",
+     "offset": [
+      0.06,
+      0
+     ]
+    },
+    "to": {
+     "character": "dog",
+     "offset": [
+      0,
+      -0.012
+     ]
+    },
+    "length": 238,
+    "links": 26,
+    "collides": [
+     "ground"
+    ],
+    "layer": "front",
+    "width": 8
+   }
+  ]
+ }
+}

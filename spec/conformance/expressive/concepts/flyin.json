@@ -1,0 +1,300 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.flyin",
+ "meta": {
+  "name": "Flyin",
+  "origin": "ai",
+  "summary": "The camera flies into a wood: near trees rush past, far ones hardly move, and the deer grows in between."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.95,
+   "color": "#20304a"
+  },
+  "camera": {
+   "zoom": {
+    "curve": [
+     [
+      0,
+      1.15
+     ],
+     [
+      2.8,
+      2.1,
+      "easeInOut"
+     ]
+    ]
+   },
+   "panX": {
+    "curve": [
+     [
+      0,
+      -0.06
+     ],
+     [
+      2.8,
+      0.05,
+      "easeInOut"
+     ]
+    ]
+   },
+   "depth": 1
+  }
+ },
+ "characters": [
+  {
+   "id": "deer",
+   "emoji": "🦌",
+   "at": [
+    0.52,
+    0.56
+   ],
+   "scale": 1.2,
+   "start": 0,
+   "duration": 3,
+   "depth": 0.5,
+   "shadow": {}
+  },
+  {
+   "id": "moon",
+   "emoji": "🌕",
+   "at": [
+    0.72,
+    0.2
+   ],
+   "scale": 1.1,
+   "start": 0,
+   "duration": 3,
+   "depth": 0,
+   "zIndex": -3
+  },
+  {
+   "id": "owl",
+   "emoji": "🦉",
+   "at": [
+    0.22,
+    0.36
+   ],
+   "scale": 1.4,
+   "start": 0,
+   "duration": 3,
+   "depth": 0.95
+  }
+ ],
+ "visual": {
+  "glyphs": [
+   "🌲"
+  ],
+  "layers": [
+   {
+    "shape": "glyph",
+    "layer": "front",
+    "glyphs": [
+     "🌲"
+    ],
+    "count": 9,
+    "fixedCount": true,
+    "colors": [
+     "#ffffff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      -0.1,
+      1.1
+     ],
+     "y": [
+      0.5,
+      0.52
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0
+     ],
+     "life": [
+      3,
+      3
+     ]
+    },
+    "size": [
+     50,
+     60
+    ],
+    "velocity": {
+     "x": [
+      0,
+      0
+     ],
+     "y": [
+      0,
+      0
+     ]
+    },
+    "modifiers": {
+     "depth": [
+      0.05,
+      0.05
+     ]
+    }
+   },
+   {
+    "shape": "glyph",
+    "layer": "front",
+    "glyphs": [
+     "🌲"
+    ],
+    "count": 9,
+    "fixedCount": true,
+    "colors": [
+     "#ffffff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      -0.1,
+      1.1
+     ],
+     "y": [
+      0.72,
+      0.74
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0
+     ],
+     "life": [
+      3,
+      3
+     ]
+    },
+    "size": [
+     90,
+     110
+    ],
+    "velocity": {
+     "x": [
+      0,
+      0
+     ],
+     "y": [
+      0,
+      0
+     ]
+    },
+    "modifiers": {
+     "depth": [
+      0.75,
+      0.75
+     ]
+    }
+   },
+   {
+    "shape": "glyph",
+    "layer": "front",
+    "glyphs": [
+     "🌲"
+    ],
+    "count": 9,
+    "fixedCount": true,
+    "colors": [
+     "#ffffff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      -0.1,
+      1.1
+     ],
+     "y": [
+      0.9,
+      0.92
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0
+     ],
+     "life": [
+      3,
+      3
+     ]
+    },
+    "size": [
+     150,
+     180
+    ],
+    "velocity": {
+     "x": [
+      0,
+      0
+     ],
+     "y": [
+      0,
+      0
+     ]
+    },
+    "modifiers": {
+     "depth": [
+      1,
+      1
+     ]
+    }
+   },
+   {
+    "shape": "flake",
+    "layer": "front",
+    "count": 60,
+    "colors": [
+     "#ffffff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0,
+      1
+     ],
+     "y": [
+      -0.1,
+      0.8
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0.4
+     ],
+     "life": [
+      2.2,
+      2.6
+     ]
+    },
+    "size": [
+     3,
+     7
+    ],
+    "velocity": {
+     "x": [
+      -10,
+      10
+     ],
+     "y": [
+      30,
+      60
+     ]
+    },
+    "modifiers": {
+     "depth": [
+      0,
+      1
+     ]
+    }
+   }
+  ]
+ }
+}

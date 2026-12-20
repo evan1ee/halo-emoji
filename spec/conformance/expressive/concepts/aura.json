@@ -1,0 +1,250 @@
+{
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "probe.aura",
+  "meta": {
+    "name": "Aura",
+    "origin": "ai",
+    "summary": "A fox gathers embers while it runs, wears them as a turning aura, and leaves a trail that stays behind."
+  },
+  "stage": {
+    "backdrop": {
+      "opacity": 0.9,
+      "color": "#06060f"
+    }
+  },
+  "characters": [
+    {
+      "id": "hero",
+      "emoji": "🦊",
+      "at": [
+        0.2,
+        0.66
+      ],
+      "scale": 1.7,
+      "start": 0,
+      "duration": 3.6,
+      "path": "smooth",
+      "keyframes": [
+        {
+          "t": 0,
+          "at": [
+            0.2,
+            0.66
+          ]
+        },
+        {
+          "t": 0.5,
+          "at": [
+            0.2,
+            0.66
+          ],
+          "ease": "linear"
+        },
+        {
+          "t": 1.2,
+          "at": [
+            0.75,
+            0.55
+          ],
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.9,
+          "at": [
+            0.3,
+            0.38
+          ],
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.7,
+          "at": [
+            0.6,
+            0.3
+          ],
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "visual": {
+    "lights": [
+      {
+        "at": {
+          "character": "hero"
+        },
+        "color": "#ffb060",
+        "intensity": 1.1,
+        "radius": 170,
+        "start": 0.3,
+        "end": 3.4
+      }
+    ],
+    "layers": [
+      {
+        "id": "gathered",
+        "shape": "spark",
+        "layer": "light",
+        "count": 46,
+        "colors": [
+          "#ffd27a",
+          "#ff9a4a"
+        ],
+        "emitter": {
+          "type": "area",
+          "x": [
+            0.02,
+            0.98
+          ],
+          "y": [
+            0.15,
+            0.9
+          ]
+        },
+        "timing": {
+          "delay": [
+            0,
+            1.5
+          ],
+          "life": [
+            0.7,
+            1.1
+          ]
+        },
+        "size": [
+          4,
+          7
+        ],
+        "motion": {
+          "type": "homing",
+          "to": {
+            "character": "hero"
+          },
+          "arcHeight": 50
+        },
+        "modifiers": {
+          "trail": [
+            0.1,
+            0.16
+          ]
+        }
+      },
+      {
+        "id": "aura",
+        "shape": "comet",
+        "layer": "light",
+        "count": 16,
+        "colors": [
+          "#ffe6b0",
+          "#ffb85a",
+          "#ff8a3a"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "hero"
+          },
+          "follow": true
+        },
+        "timing": {
+          "delay": [
+            0.9,
+            1.3
+          ],
+          "life": [
+            2,
+            2.2
+          ]
+        },
+        "size": [
+          4,
+          6
+        ],
+        "motion": {
+          "type": "orbit",
+          "radius": [
+            46,
+            66
+          ],
+          "spinRate": [
+            3.6,
+            4.6
+          ]
+        },
+        "modifiers": {
+          "trail": [
+            0.08,
+            0.12
+          ]
+        }
+      },
+      {
+        "id": "glow",
+        "shape": "glow",
+        "layer": "back",
+        "count": 1,
+        "fixedCount": true,
+        "colors": [
+          "#ff9a4a"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "hero"
+          },
+          "follow": true
+        },
+        "timing": {
+          "delay": 0.8,
+          "life": 2.6
+        },
+        "size": 100
+      },
+      {
+        "id": "footsteps",
+        "shape": "star",
+        "layer": "front",
+        "count": 44,
+        "colors": [
+          "#fff0c8",
+          "#ffc46a"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "hero"
+          },
+          "offsetX": [
+            -14,
+            14
+          ],
+          "offsetY": [
+            22,
+            38
+          ]
+        },
+        "timing": {
+          "delay": [
+            0.5,
+            2.7
+          ],
+          "life": [
+            0.6,
+            0.9
+          ]
+        },
+        "size": [
+          5,
+          10
+        ],
+        "forces": {
+          "gravity": 30
+        },
+        "modifiers": {
+          "twinkle": true
+        }
+      }
+    ]
+  }
+}

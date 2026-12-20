@@ -220,6 +220,8 @@ package struct EffectRecipe: Decodable, Sendable {
         package struct Bounce: Decodable, Sendable {
             package let floor: Double
             package let restitution: Double
+            /// The event that fires at the first landing (`timeline.events`).
+            package var emits: String?
         }
 
         package struct FigureEight: Decodable, Sendable {
@@ -546,6 +548,7 @@ extension EffectStage {
             if let span = depth, var random = depthRandom {
                 let d = span.at(Double(random.next() >> 11) / Double(UInt64(1) << 53))
                 depthRandom = random
+                if keepsDepth { particle.planeDepth = d }
                 deep.append((d, index, Self.atDepth(particle, d)))
             } else {
                 add(particle, to: layer.layer)

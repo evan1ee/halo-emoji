@@ -1,0 +1,1641 @@
+{
+ "$comment": "What both readers must say about the same recipe (registries 24 and 25, ADR-0037 and ADR-0038): `rule path` of every problem. Read by SceneRulesTests.swift and v5-cinematic-semantic.test.mjs.",
+ "head": {
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "probe.rules",
+  "meta": {
+   "name": "Rules",
+   "origin": "ai"
+  },
+  "characters": [
+   {
+    "id": "hero",
+    "emoji": "🦊",
+    "at": [
+     0.5,
+     0.5
+    ],
+    "start": 0,
+    "duration": 2
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "plain flight meets a collider",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "w"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "so does a layer carried by a force field",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40
+      }
+     ],
+     "forceFields": [
+      {
+       "id": "f",
+       "wind": [
+        20,
+        0
+       ]
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "w"
+       ],
+       "forceField": "f"
+      }
+     ]
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "unknown collider",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "x"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/layers/0/collides"
+   ]
+  },
+  {
+   "name": "two colliders of one name",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40
+      },
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/colliders/1/id"
+   ]
+  },
+  {
+   "name": "a slope has no radius",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "slope",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 4
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/colliders/0/radius"
+   ]
+  },
+  {
+   "name": "a circle needs a radius",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.5
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/colliders/0"
+   ]
+  },
+  {
+   "name": "a capsule needs its second end",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "capsule",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 9
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/colliders/0/to"
+   ]
+  },
+  {
+   "name": "a circle has no second end",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "to": [
+        0.6,
+        0.5
+       ],
+       "radius": 9
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/colliders/0/to"
+   ]
+  },
+  {
+   "name": "a circle is not tilted",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "angle": 1,
+       "radius": 9
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/colliders/0/angle"
+   ]
+  },
+  {
+   "name": "a path of its own cannot be stopped",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "w"
+       ],
+       "motion": {
+        "type": "orbit",
+        "radius": [
+         20,
+         30
+        ],
+        "spinRate": 2
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/collides"
+   ]
+  },
+  {
+   "name": "nor can a swaying one",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "w"
+       ],
+       "modifiers": {
+        "sway": [
+         10,
+         20
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/collides"
+   ]
+  },
+  {
+   "name": "a beam does not fly",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "beam",
+       "layer": "light",
+       "collides": [
+        "w"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/collides"
+   ]
+  },
+  {
+   "name": "`onBounce` needs something to bounce on",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "subEmitters": [
+        {
+         "trigger": "onBounce",
+         "count": 2,
+         "shape": "star"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/subEmitters/0/trigger"
+   ]
+  },
+  {
+   "name": "unknown mask on a layer",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "mask": "x"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/layers/0/mask"
+   ]
+  },
+  {
+   "name": "unknown mask on a character",
+   "body": {
+    "characters": [
+     {
+      "id": "a",
+      "emoji": "🦊",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2,
+      "mask": "x"
+     }
+    ]
+   },
+   "problems": [
+    "S3 /characters/0/mask"
+   ]
+  },
+  {
+   "name": "unknown mask on an effect",
+   "body": {
+    "fx": [
+     {
+      "fx": "fx.impact.sparks",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 1,
+      "mask": "x"
+     }
+    ]
+   },
+   "problems": [
+    "S3 /fx/0/mask"
+   ]
+  },
+  {
+   "name": "two masks of one name",
+   "body": {
+    "visual": {
+     "masks": [
+      {
+       "id": "m",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 40
+      },
+      {
+       "id": "m",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 40
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/masks/1/id"
+   ]
+  },
+  {
+   "name": "a path needs points",
+   "body": {
+    "visual": {
+     "masks": [
+      {
+       "id": "m",
+       "kind": "path",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 40
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/masks/0/points"
+   ]
+  },
+  {
+   "name": "a ring needs a width",
+   "body": {
+    "visual": {
+     "masks": [
+      {
+       "id": "m",
+       "kind": "ring",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 40
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/masks/0/width"
+   ]
+  },
+  {
+   "name": "a circle has no angle",
+   "body": {
+    "visual": {
+     "masks": [
+      {
+       "id": "m",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 40,
+       "angle": 1
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/masks/0/angle"
+   ]
+  },
+  {
+   "name": "a ring drawn by a pass cannot be cut",
+   "body": {
+    "visual": {
+     "masks": [
+      {
+       "id": "m",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 40
+      }
+     ],
+     "shapes": [
+      {
+       "shape": "ring",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "size": 60,
+       "mask": "m"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/shapes/0/mask"
+   ]
+  },
+  {
+   "name": "touch layers are not cut",
+   "body": {
+    "visual": {
+     "masks": [
+      {
+       "id": "m",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 40
+      }
+     ]
+    },
+    "interaction": [
+     {
+      "on": "tap",
+      "layer": {
+       "emitter": {
+        "type": "touch"
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "mask": "m"
+      }
+     }
+    ]
+   },
+   "problems": [
+    "S5 /interaction/0/layer/mask"
+   ]
+  },
+  {
+   "name": "liquid needs a body",
+   "body": {
+    "visual": {
+     "liquids": [
+      {
+       "colors": [
+        "#2080ff"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/liquids/0"
+   ]
+  },
+  {
+   "name": "drops alone cannot ripple",
+   "body": {
+    "visual": {
+     "liquids": [
+      {
+       "colors": [
+        "#2080ff"
+       ],
+       "blobs": {
+        "count": 3,
+        "at": [
+         0.5,
+         0.5
+        ],
+        "size": 9
+       },
+       "impacts": [
+        {
+         "t": 0.3,
+         "at": [
+          0.5,
+          0.5
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/liquids/0/impacts"
+   ]
+  },
+  {
+   "name": "a surface alone strikes nothing",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40
+      }
+     ],
+     "liquids": [
+      {
+       "colors": [
+        "#2080ff"
+       ],
+       "surface": {
+        "level": 0.7
+       },
+       "collides": [
+        "w"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/liquids/0/collides"
+   ]
+  },
+  {
+   "name": "liquid has two colours",
+   "body": {
+    "visual": {
+     "liquids": [
+      {
+       "colors": [
+        "#2080ff",
+        "#ffffff",
+        "#000000"
+       ],
+       "surface": {
+        "level": 0.7
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/liquids/0/colors"
+   ]
+  },
+  {
+   "name": "a sound is in one place",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0.2,
+         "sound": "fire",
+         "at": [
+          0.2,
+          0.5
+         ],
+         "x": 0.8
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /audio/tracks/0/events/0/at"
+   ]
+  },
+  {
+   "name": "nor does it pan away from it",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0.2,
+         "sound": "fire",
+         "at": [
+          0.2,
+          0.5
+         ],
+         "curves": {
+          "pan": 0.3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /audio/tracks/0/events/0/at"
+   ]
+  },
+  {
+   "name": "a tap is over at once",
+   "body": {
+    "haptics": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0.2,
+         "kind": "tap",
+         "duration": 0.5,
+         "intensity": 0.5,
+         "curves": {
+          "intensity": 0.5
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /haptics/tracks/0/events/0/curves"
+   ]
+  },
+  {
+   "name": "an event from a collider nobody meets still counts as known",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40,
+       "emits": "hit"
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "w"
+       ]
+      }
+     ]
+    },
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": {
+          "on": "hit"
+         },
+         "sound": "pop"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "what a collider sets off cannot move that collider",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": [
+        0.5,
+        0.6
+       ],
+       "radius": 40,
+       "start": {
+        "on": "hit"
+       },
+       "emits": "hit"
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "w"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S20 /visual/colliders/0"
+   ]
+  },
+  {
+   "name": "a rope that swings, carries and is let go",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "carries": {
+        "character": "hero"
+       },
+       "angle": 1,
+       "release": 1,
+       "pushes": [
+        {
+         "t": 0.5,
+         "angle": 0,
+         "speed": 90
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a chain between two things",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": {
+        "character": "hero"
+       },
+       "to": [
+        0.9,
+        0.5
+       ]
+      }
+     ]
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a chain from nobody",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": {
+        "character": "who"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S19 /visual/chains/0/at"
+   ]
+  },
+  {
+   "name": "a chain to nothing that happens",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "to": {
+        "event": "never"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S20 /visual/chains/0/to"
+   ]
+  },
+  {
+   "name": "a chain carrying nobody",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "carries": {
+        "character": "who"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S19 /visual/chains/0/carries"
+   ]
+  },
+  {
+   "name": "a chain in no such wind",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "forceField": "x"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/chains/0/forceField"
+   ]
+  },
+  {
+   "name": "a chain against no such collider",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "collides": [
+        "x"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/chains/0/collides"
+   ]
+  },
+  {
+   "name": "a chain cut to no such mask",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "mask": "x"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/chains/0/mask"
+   ]
+  },
+  {
+   "name": "two held ends leave none to carry",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.2,
+        0.1
+       ],
+       "to": [
+        0.8,
+        0.1
+       ],
+       "carries": {
+        "character": "hero"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0/carries"
+   ]
+  },
+  {
+   "name": "nor one to stand out",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.2,
+        0.1
+       ],
+       "to": [
+        0.8,
+        0.1
+       ],
+       "stiffness": 0.5
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0/stiffness"
+   ]
+  },
+  {
+   "name": "nor one to start at an angle",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.2,
+        0.1
+       ],
+       "to": [
+        0.8,
+        0.1
+       ],
+       "angle": 1
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0/angle"
+   ]
+  },
+  {
+   "name": "a loose chain cannot beat",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "wag": {
+        "amplitude": 1,
+        "rate": 1
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0/wag"
+   ]
+  },
+  {
+   "name": "a chain has two colours",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "colors": [
+        "#ffffff",
+        "#000000",
+        "#ff0000"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0/colors"
+   ]
+  },
+  {
+   "name": "a carrying chain lasts as long as what it carries",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "carries": {
+        "character": "hero"
+       },
+       "end": 1
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0"
+   ]
+  },
+  {
+   "name": "nobody hangs twice",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "at": [
+        0.2,
+        0.1
+       ],
+       "length": 90,
+       "carries": {
+        "character": "hero"
+       }
+      },
+      {
+       "look": "rope",
+       "at": [
+        0.8,
+        0.1
+       ],
+       "length": 90,
+       "carries": {
+        "character": "hero"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/1/carries"
+   ]
+  },
+  {
+   "name": "nobody hangs from itself",
+   "body": {
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": {
+        "character": "hero"
+       },
+       "carries": {
+        "character": "hero"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0/carries"
+   ]
+  },
+  {
+   "name": "two do not hang from each other",
+   "body": {
+    "characters": [
+     {
+      "id": "hero",
+      "emoji": "🦊",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     },
+     {
+      "id": "pal",
+      "emoji": "🦊",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     }
+    ],
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "at": {
+        "character": "hero"
+       },
+       "length": 90,
+       "carries": {
+        "character": "pal"
+       }
+      },
+      {
+       "look": "rope",
+       "at": {
+        "character": "pal"
+       },
+       "length": 90,
+       "carries": {
+        "character": "hero"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0/carries",
+    "S5 /visual/chains/1/carries"
+   ]
+  },
+  {
+   "name": "who hangs does not also walk",
+   "body": {
+    "characters": [
+     {
+      "id": "hero",
+      "emoji": "🦊",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2,
+      "keyframes": [
+       {
+        "t": 1,
+        "at": [
+         0.2,
+         0.5
+        ]
+       }
+      ]
+     }
+    ],
+    "visual": {
+     "chains": [
+      {
+       "look": "rope",
+       "length": 90,
+       "at": [
+        0.5,
+        0.1
+       ],
+       "carries": {
+        "character": "hero"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/chains/0/carries"
+   ]
+  },
+  {
+   "name": "what it sets off cannot set it off",
+   "body": {
+    "characters": [
+     {
+      "id": "hero",
+      "emoji": "🦊",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     }
+    ],
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": {
+        "character": "hero"
+       },
+       "radius": 40,
+       "emits": "hit"
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "w"
+       ]
+      }
+     ],
+     "chains": [
+      {
+       "look": "rope",
+       "at": {
+        "event": "hit"
+       },
+       "length": 90,
+       "carries": {
+        "character": "hero"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S20 /visual/colliders/0"
+   ]
+  },
+  {
+   "name": "but it may let go, or be pushed, when that happens",
+   "body": {
+    "visual": {
+     "colliders": [
+      {
+       "id": "w",
+       "kind": "circle",
+       "at": {
+        "character": "hero"
+       },
+       "radius": 40,
+       "emits": "hit"
+      }
+     ],
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "collides": [
+        "w"
+       ]
+      }
+     ],
+     "chains": [
+      {
+       "look": "rope",
+       "at": [
+        0.5,
+        0.1
+       ],
+       "length": 90,
+       "carries": {
+        "character": "hero"
+       },
+       "release": {
+        "on": "hit"
+       }
+      }
+     ]
+    }
+   },
+   "problems": []
+  }
+ ]
+}

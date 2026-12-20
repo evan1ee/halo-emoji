@@ -36,8 +36,9 @@ package final class ExperienceSession {
     private let outputs: ExperienceOutputs
 
     /// Lead between deciding to start and the shared start instant: enough for the audio output latency and the haptic
-    /// engine to land their first event on the first frame.
-    package static let lead = 0.05
+    /// engine to land their first event on the first frame. The sound hardware works a few 21 ms buffers ahead: with 50 ms of
+    /// notice sound began 20 to 50 ms late on iPhone 16, with 100 ms it is on time (the harness's `output` and `lead` suites).
+    package static let lead = 0.12
 
     /// `engines` makes the sound and touch engines: the platform's by default, fakes in tests.
     package init(engines: ExperienceOutputs.Engines = .system) {
@@ -47,6 +48,8 @@ package final class ExperienceSession {
     package var isPaused: Bool { phase == .paused }
     /// Called on the main actor the moment every modality has been started (hosts and tests hook lifecycle here).
     package var onStart: (() -> Void)?
+    /// Device diagnostics only (`HaloFXProfiler`): the host time show time 0 falls on, and which engines were made.
+    package static var onAnyStart: ((_ origin: Double, _ sound: Bool, _ touch: Bool) -> Void)?
 
     // MARK: Lifecycle
 
@@ -72,7 +75,7 @@ package final class ExperienceSession {
         // one, restored as it was), once.
         let variation = EffectVariation.resolve(effect: effect, seed: seed, version: variationVersion, stored: variation, library: library)
         let script = await Self.build(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
-                                      tier: tier, variation: variation, library: library)
+                                      tier: tier, variation: variation, enforcesTier: firstVisual != .reduced, library: library)
         guard !Task.isCancelled, script.duration > 0 else { phase = .cancelled; return !Task.isCancelled }
         // Shaders compile before the clock starts, so the first frame has its passes and doesn't stall.
         await EffectShaders.precompile(script.passes, size: size)
@@ -94,6 +97,7 @@ package final class ExperienceSession {
         if case .full = visual { screenPasses?.publish(script, start: Date.now.addingTimeInterval(Self.lead)) }
         outputs.play(atHost: start)
         onStart?()
+        Self.onAnyStart?(start, outputs.sound != nil, outputs.touch != nil)
 
         // Wait on show time, not wall time: a pause holds the end back by exactly as long as it lasted.
         while !Task.isCancelled {
@@ -199,10 +203,10 @@ package final class ExperienceSession {
     /// Builds the script off the main thread (a few hundred particles: well under a frame, but never on the main actor).
     @concurrent nonisolated private static func build(effect: String, seed: UInt64, size: CGSize, intensity: EffectIntensity,
                                                       density: Double, message: String?, tier: EffectTier,
-                                                      variation: EffectVariation, library: EffectLibrary) async -> EffectScript {
+                                                      variation: EffectVariation, enforcesTier: Bool, library: EffectLibrary) async -> EffectScript {
         EffectScript(effect: effect, seed: seed, size: size, intensity: intensity, density: density, message: message,
                      glyphs: CoreTextGlyphRasterizer(), tier: tier, shadersAvailable: EffectShaders.isAvailable,
-                     variation: variation, in: library)
+                     variation: variation, enforcesTier: enforcesTier, in: library)
     }
 }
 

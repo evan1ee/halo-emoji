@@ -40,9 +40,13 @@ package enum EffectRenderer {
             Self.organic(particle, index: index, at: time, variation: script.variation)
         }
         let lights = activeLights(script, at: time, size: size)
+        let place = script.usesScene ? EffectScene(script, at: time, size: size, shake: shake) : nil
+        func placed(_ particle: EffectScript.Particle, _ context: GraphicsContext) -> GraphicsContext {
+            place?.context(.init(particle), in: context, size: size) ?? context
+        }
         if part == .all {
             for (index, particle) in script.back.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-                drawCinematic(organic(particle, index), index: index, at: time, lights: lights, in: scene) {
+                drawCinematic(organic(particle, index), index: index, at: time, lights: lights, in: placed(particle, scene)) {
                     drawBack($0, at: time, in: $1, width: size.width, env: env)
                 }
             }
@@ -50,7 +54,7 @@ package enum EffectRenderer {
             light.blendMode = .plusLighter
             func lightLayer(_ target: GraphicsContext) {
                 for (index, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-                    drawCinematic(organic(particle, 10_000 + index), index: 10_000 + index, at: time, lights: lights, in: target) {
+                    drawCinematic(organic(particle, 10_000 + index), index: 10_000 + index, at: time, lights: lights, in: placed(particle, target)) {
                         drawLight($0, index: index, at: time, in: $1, width: size.width, env: env)
                     }
                 }
@@ -59,9 +63,10 @@ package enum EffectRenderer {
             if let bloom = script.passes.first(where: { $0.kind == .bloom && $0.isActive(at: time) && ($0.identity || optionalPasses) }) {
                 drawBloom(bloom, at: time, in: light, layer: lightLayer)
             }
+            EffectLiquids.draw(script, behind: true, at: time, in: scene, size: size, scene: place)
         }
         drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, density: density, lights: lights,
-                  organic: organic)
+                  place: place, organic: organic)
     }
 
     /// Bloom: the light layer again, blurred, brightened and added, so bright light spreads into a halo. A display can't
@@ -97,12 +102,13 @@ package enum EffectRenderer {
     /// The front layer, vignettes and the message, shaken with the scene.
     private static func drawAbove(_ script: EffectScript, at time: TimeInterval, scene: inout GraphicsContext, size: CGSize,
                                   screen: Path, env: FrameEnv, density: Double, lights: [ActiveLight],
-                                  organic: (EffectScript.Particle, Int) -> EffectScript.Particle) {
-        drawCharacters(script, at: time, in: scene, size: size, lights: lights)
-        drawFragments(script, at: time, lights: lights, in: scene)
+                                  place: EffectScene?, organic: (EffectScript.Particle, Int) -> EffectScript.Particle) {
+        drawCharacters(script, at: time, in: scene, size: size, lights: lights, scene: place)
+        drawFragments(script, at: time, lights: lights, in: scene, size: size, scene: place)
         let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
         for (index, particle) in script.front.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-            drawCinematic(organic(particle, 20_000 + index), index: 20_000 + index, at: time, lights: lights, in: scene) {
+            drawCinematic(organic(particle, 20_000 + index), index: 20_000 + index, at: time, lights: lights,
+                          in: place?.context(.init(particle), in: scene, size: size) ?? scene) {
                 drawFront($0, glyphs: glyphs, at: time, in: $1, env: env)
             }
         }
@@ -122,6 +128,7 @@ package enum EffectRenderer {
                 )
             )
         }
+        EffectLiquids.draw(script, behind: false, at: time, in: scene, size: size, scene: place)
         if !script.textParticles.isEmpty {
             var textContext = scene
             if script.textAdditive { textContext.blendMode = .plusLighter }
@@ -186,6 +193,8 @@ package enum EffectRenderer {
             drawOrb(particle, age: age, progress: progress, in: local)
             return
         case .stroke: return drawStroke(particle, age: age, progress: progress, in: context)
+        case .blade: return EffectSoftShape.draw(EffectBlades.soft(particle, age: age, center: center), in: context)
+        case .chain: return EffectSoftShape.draw(EffectChains.soft(particle, age: age), in: context)
         case .glow:
             drawGlow(particle, progress: progress, center: center, in: context)
         case .smoke:
@@ -235,7 +244,7 @@ package enum EffectRenderer {
         case .bokeh:
             drawBokeh(particle, age: age, progress: progress, center: head, in: context)
             return
-        case .flame, .shard, .note, .star, .heart, .ring, .orb, .pixel, .hex, .emblem:
+        case .flame, .shard, .note, .star, .heart, .ring, .orb, .pixel, .hex, .emblem, .blade, .chain:
             drawFront(particle, glyphs: [], at: time, in: context, env: env)
             return
         default:
@@ -271,6 +280,14 @@ package enum EffectRenderer {
         let point = particle.position(at: age)
         if particle.kind == .stroke {
             drawStroke(particle, age: age, progress: progress, in: context)
+            return
+        }
+        if particle.kind == .chain {
+            EffectSoftShape.draw(EffectChains.soft(particle, age: age), in: context)
+            return
+        }
+        if particle.kind == .blade {
+            EffectSoftShape.draw(EffectBlades.soft(particle, age: age, center: point), in: context)
             return
         }
         if particle.kind == .bokeh {

@@ -23,6 +23,10 @@ package enum EffectSynth {
         for cue in cues {
             var noise = SplitMix(seed: cue.variation)
             var voice = Self.voice(cue, noise: &noise)
+            if let changes = cue.changes {
+                mix(voice, of: cue, changes, left: &left, right: &right)
+                continue
+            }
             if let shape = cue.shape { voice = Self.shaped(voice, shape, from: cue.time) }
             let start = Int(cue.time * sampleRate)
             let angle = (cue.pan * 0.72 + 1) * .pi / 4
@@ -156,7 +160,7 @@ package enum EffectSynth {
     }
 
     /// Lightweight Direct-Form-II Transposed RBJ biquad filter (low-pass, band-pass, high-pass) with safe bounds.
-    private struct Biquad {
+    struct Biquad {
         var b0: Float = 1, b1: Float = 0, b2: Float = 0, a1: Float = 0, a2: Float = 0
         var z1: Float = 0, z2: Float = 0
 

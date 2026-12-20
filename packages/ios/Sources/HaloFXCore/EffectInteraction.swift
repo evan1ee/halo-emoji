@@ -18,6 +18,10 @@ package struct EffectInteraction: Sendable {
     package let haptic: Double?
     package let sharpness: Double
     package let limit: Int
+    /// Schema 5: the layer's `curves`, `stretch` and `glyphs`, and the glyph table its particles index (nil and empty unless
+    /// the recipe uses them).
+    package private(set) var layerExtras: EffectRecipeV5.LayerExtrasSpec?
+    package private(set) var glyphTable: [String] = []
 
     package init?(_ spec: EffectRecipe.InteractionSpec) {
         guard let gesture = Gesture(rawValue: spec.on) else { return nil }
@@ -28,6 +32,12 @@ package struct EffectInteraction: Sendable {
         haptic = spec.haptic
         sharpness = spec.sharpness ?? 0.6
         limit = min(max(spec.limit ?? EffectInteraction.defaultResponses, 1), EffectInteraction.maxResponsesPerGesture)
+    }
+
+    package init?(_ spec: EffectRecipe.InteractionSpec, extras: EffectRecipeV5.LayerExtrasSpec, glyphs: [String]) {
+        self.init(spec)
+        if !extras.isEmpty { layerExtras = extras }
+        if spec.layer?.kind == "glyph" { glyphTable = glyphs }
     }
 
     /// One response, composed off the stage's clock: `at` is the touch point, `strength` 0…1 (a long press's hold, a drag's
@@ -48,7 +58,9 @@ package struct EffectInteraction: Sendable {
             layer.at = [Double(point.x / max(size.width, 1)), Double(point.y / max(size.height, 1))]
             if layer.spawn == nil { layer.spawn = "burst" }
             layer = layer.scaled(count: strength)
-            stage.perform(layer: layer)
+            stage.script.glyphs = glyphTable
+            let host = EffectRecipeV5(id: "", characters: [])
+            host.compose(layer, extras: layerExtras ?? .init(), layerIndex: 0x180, into: &stage) { $0.perform(layer: layer) }
         }
         let cue = sound.map {
             EffectScript.Cue(time: 0, kind: $0, intensity: min(1, soundIntensity * (0.6 + 0.4 * strength)),

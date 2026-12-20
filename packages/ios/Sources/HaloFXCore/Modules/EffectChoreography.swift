@@ -88,6 +88,8 @@ package enum EffectTimeRef: Sendable, Equatable, Decodable {
 package struct EffectCurve: Sendable, Equatable {
     package enum Ease: String, Sendable, Decodable {
         case linear, easeIn, easeOut, easeInOut, outBack, hold
+        /// Registry revision 21: the rest of the schema's eases, with the characters' own formulas.
+        case elastic, bounce, anticipate, outExpo, inOutBack
 
         package func apply(_ u: Double) -> Double {
             switch self {
@@ -97,6 +99,11 @@ package struct EffectCurve: Sendable, Equatable {
             case .easeInOut: u < 0.5 ? 4 * u * u * u : 1 - pow(-2 * u + 2, 3) / 2
             case .outBack: 1 + 2.70158 * pow(u - 1, 3) + 1.70158 * pow(u - 1, 2)
             case .hold: u < 1 ? 0 : 1
+            case .elastic: CharacterEase.elastic.evaluate(u)
+            case .bounce: CharacterEase.bounce.evaluate(u)
+            case .anticipate: CharacterEase.anticipate.evaluate(u)
+            case .outExpo: CharacterEase.outExpo.evaluate(u)
+            case .inOutBack: CharacterEase.inOutBack.evaluate(u)
             }
         }
     }

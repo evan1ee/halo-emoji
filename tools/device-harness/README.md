@@ -25,3 +25,15 @@ Additional Phase 5 stress modes:
 - `-endurance <seconds>` (default `300`, optionally with `-audio-haptics`): loops heavy cinematic effects continuously for `<seconds>` seconds (`HALO_ENDURANCE {json}`, `HALO_ENDURANCE_DONE`).
 
 A cold first play is the warm-up of a fresh process: `-halo-emoji-sweep -halo-emoji-only <id>` and read `HALO_EMOJI_WARMUP`.
+
+## Acceptance and review
+
+`-acceptance <suite>` records the phone itself: accelerometer (how much touch really moves it, 100 Hz), display frame gaps, CPU, memory and heat. Leave the phone still. Raw data goes to `Documents/acceptance`; pull it with `devicectl device copy from --domain-type appDataContainer`. The folder survives a reinstall, so check dates before reading it.
+- `sweep` with `-mode both|sound|haptics|none`, `toggle` (one sense off mid-show), `replay` (three plays), `frames` (the same frames in order and shuffled), `swell` (what a swell does to the touches after it), `gpu` (what each part of the most expensive frame costs), `output` (each recipe's sound as it
+leaves the engine, against its plan), `speaker` (when a scheduled tone really moves the phone; valid only at a volume where the tones stand
+out from the silent control). `-mic-timing` instead of `-acceptance` measures the speaker with the phone's microphone: it waits for Start and
+permission, keeps audio in memory only, erases it after each batch and saves timings. `-only <ids>` restricts recipes.
+
+`-acceptance anchors` times layers attached to a character against the same layers at fixed places, and checks their frames in both orders of time. `-rounds 20` runs about six minutes, for memory and heat.
+
+`-review`, or the hand button in the playground, opens the person's review: ten effects identified by touch alone, then a rating card per recipe, saved to `Documents/acceptance/review.json`.

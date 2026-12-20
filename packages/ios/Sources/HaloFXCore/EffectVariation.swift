@@ -399,6 +399,8 @@ extension EffectScript {
                     p.velocity = EffectVector(dx: p.velocity.dx + wind.dx, dy: p.velocity.dy + wind.dy)
                 }
                 p.color = v.tint(p.color)
+                if let tip = p.blade?.tip { p.blade?.tip = v.tint(tip) }
+                if let tip = p.chain?.tip { p.chain?.tip = v.tint(tip) }
                 particles[index] = p
             }
         }
@@ -409,6 +411,7 @@ extension EffectScript {
             flashes[index].strength = min(1, flashes[index].strength * EffectVariation.flashStrength(v.eventEnergy(at: flashes[index].time)))
             flashes[index].color = v.tint(flashes[index].color)
         }
+        for index in liquids.indices { liquids[index].colors = liquids[index].colors.map(v.tint) }
         for index in shakes.indices { shakes[index].amplitude *= v.eventEnergy(at: shakes[index].time) }
         for index in cues.indices {
             let e = v.eventEnergy(at: cues[index].time)

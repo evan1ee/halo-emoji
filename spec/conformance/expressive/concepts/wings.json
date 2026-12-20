@@ -1,0 +1,94 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.wings",
+ "meta": {
+  "name": "Wings",
+  "origin": "ai",
+  "summary": "Wings unfold behind a frog, beat and carry it up."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#101828"
+  }
+ },
+ "characters": [
+  {
+   "id": "hero",
+   "emoji": "🐸",
+   "at": [
+    0.5,
+    0.66
+   ],
+   "scale": 1.3,
+   "start": 0,
+   "duration": 3.2,
+   "keyframes": [
+    {
+     "t": 0,
+     "at": [
+      0.5,
+      0.66
+     ]
+    },
+    {
+     "t": 1.2,
+     "at": [
+      0.5,
+      0.66
+     ]
+    },
+    {
+     "t": 2.9,
+     "at": [
+      0.62,
+      0.3
+     ],
+     "ease": "easeInOut"
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "shapes": [
+   {
+    "shape": "unfold",
+    "at": {
+     "character": "hero"
+    },
+    "mirror": true,
+    "count": 11,
+    "radius": 130,
+    "angle": -1.0,
+    "spread": 1.9,
+    "open": {
+     "curve": [
+      [
+       0.2,
+       0
+      ],
+      [
+       1.0,
+       1.05,
+       "easeOut"
+      ],
+      [
+       1.2,
+       1
+      ]
+     ]
+    },
+    "stagger": 0.15,
+    "flap": 0.3,
+    "flapRate": 2.2,
+    "colors": [
+     "#9db8e8",
+     "#ffffff"
+    ],
+    "delay": 0.2,
+    "life": 3
+   }
+  ]
+ }
+}

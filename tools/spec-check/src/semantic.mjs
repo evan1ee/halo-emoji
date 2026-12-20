@@ -2,9 +2,10 @@
 //
 // The JSON Schema checks structure; this checks meaning: every name resolves to a registered capability, references
 // resolve, and the comfort/variation bounds hold. It is the reference implementation of docs/recipes/RECIPE_VALIDATION.md
-// (rules S1-S21) that the Swift and TypeScript runtimes and the AI Authoring Service must agree with. Pure: no I/O.
+// (rules S1-S22) that the Swift and TypeScript runtimes and the AI Authoring Service must agree with. Pure: no I/O.
 
 import { expandTemplates } from './templates.mjs';
+import { eventGraph } from './events.mjs';
 
 /** @typedef {{ rule: string, path: string, message: string }} Problem */
 
@@ -18,6 +19,69 @@ export function isSingleNativeEmoji(value) {
   const segments = [...GRAPHEME_SEGMENTER.segment(value)];
   if (segments.length !== 1) return false;
   return EMOJI_PATTERN.test(value);
+}
+
+const PAIR_ACTIONS = new Set(['interaction.relation.face-each-other', 'interaction.relation.group']);
+const GROUP_ACTIONS = new Set(['interaction.action.hug', 'interaction.move.approach', 'interaction.relation.attract', 'interaction.relation.repel']);
+
+/** Interactions with a hand-over, which needs some time on both sides of it. Mirrors `InteractionActionKind.phase`. */
+const HANDOVERS = new Set(['absorb', 'merge', 'split', 'shield', 'carry', 'throw'].map((k) => `interaction.action.${k}`));
+
+/** The cast an action cannot do without (S19), or null. Mirrors `InteractionSolver.missingCast`. */
+export function missingCast(act) {
+  const listed = (act.actors ?? []).length;
+  const pair = act.actor && act.target && act.actor !== act.target;
+  switch (act.kind) {
+    case 'interaction.action.absorb': case 'interaction.action.shield': return pair ? null : 'an `actor` and another character as `target`';
+    case 'interaction.action.carry': case 'interaction.action.throw': return pair && act.to ? null : 'an `actor`, another character as `target`, and a place to take it, `to`';
+    case 'interaction.action.merge': return listed >= 2 && act.target && !act.actors.includes(act.target) ? null : 'two or more `actors` and what they become, another character as `target`';
+    case 'interaction.action.split': return listed >= 2 && act.actor && !act.actors.includes(act.actor) ? null : 'an `actor` and the two or more other characters it becomes, `actors`';
+    default:
+  }
+  if (PAIR_ACTIONS.has(act.kind)) return listed >= 2 ? null : 'two or more `actors`';
+  if (act.actor || (GROUP_ACTIONS.has(act.kind) && listed >= 2) || (act.kind === 'interaction.force.impulse' && listed)) return null;
+  if (GROUP_ACTIONS.has(act.kind)) return 'an `actor` or two `actors`';
+  return act.kind === 'interaction.force.impulse' ? 'an `actor` or `actors`' : 'an `actor`';
+}
+
+const STAGE_WIDE = new Set(['sky', 'tint', 'dissolve', 'grade', 'bloom']);
+/** The places each grown shape reads, so an anchor on another one is refused. Mirrors `EffectRecipeV5.anchorKeys`. */
+const SHAPE_PLACES = { branch: ['from', 'to'], helix: ['from', 'to'], fragments: ['at'], ring: ['at'], morph: [], bloom: ['at'], unfold: ['at'] };
+/** The fields only blades read, by shape. Mirrors `ShapeGrowthModule.Block.bladeProblems`. */
+const BLADES = ['blade', 'count', 'whorls', 'open', 'stagger', 'tilt', 'angle', 'mirror', 'flap', 'flapRate'];
+const BLADE_FIELDS = { bloom: BLADES.filter((k) => k !== 'mirror'), unfold: BLADES.filter((k) => !['whorls', 'tilt'].includes(k)) };
+const isAnchor = (place) => !!place && !Array.isArray(place);
+
+const capturing = (field) => (field?.attractors ?? []).some((a) => a.capture > 0);
+
+const MAXIMUM_GENERATIONS = 3, MAXIMUM_FAMILY = 2000;
+const generations = (sub) => 1 + Math.max(0, ...(sub.subEmitters ?? []).map(generations));
+const bounds = (span, fallback) => { const v = span ?? fallback; return Array.isArray(v) ? [Math.min(...v), Math.max(...v)] : [v, v]; };
+
+/** How many particles a layer and its generations have, at the busiest moment and altogether. Mirrors `EffectRecipeV5.familySize`. */
+export function familySize(layer) {
+  const [from, to] = bounds(layer.timing.delay, 0), [shortest, longest] = bounds(layer.timing.life, 0);
+  const waves = [{ count: Math.floor(layer.count), from, to, shortest, longest }];
+  const add = (subs, parent) => (subs ?? []).forEach((sub) => {
+    let bursts = sub.count, start = parent.from, stop = parent.to + parent.longest;
+    if (sub.trigger === 'onDeath') start += parent.shortest;
+    else if (sub.trigger === 'pathHead') bursts = Math.max(2, sub.count);
+    else if (sub.trigger === 'onInterval') {
+      const step = Math.max(0.03, sub.interval ?? 0.12);
+      start += step;
+      bursts *= Math.max(0, Math.min(24, Math.floor(parent.longest / step - 1e-9)));
+      stop = Math.max(start, stop);
+    }
+    const [short, long] = bounds(sub.life, [0.25, 0.55]);
+    const wave = { count: parent.count * bursts, from: start, to: stop, shortest: short, longest: long };
+    waves.push(wave);
+    add(sub.subEmitters, wave);
+  });
+  add(layer.subEmitters, waves[0]);
+  const live = (t) => waves.reduce((sum, w) => sum + (w.to - w.from < 1e-9 ? (t >= w.from && t <= w.from + w.longest ? w.count : 0)
+    : w.count * Math.max(0, Math.min(t, w.to) - Math.max(t - w.longest, w.from)) / (w.to - w.from)), 0);
+  const busiest = Math.max(...waves.flatMap((w) => [w.from, w.to, w.from + w.longest, w.to + w.longest]).map(live));
+  return { live: Math.ceil(busiest), total: waves.reduce((sum, w) => sum + w.count, 0) };
 }
 
 export function indexRegistry(registry) {
@@ -48,6 +112,7 @@ export function validateSemantics(source, index) {
   if (recipe.timeline?.acts?.length) used.add('timeline.acts');
   if (recipe.timeline?.beats?.length) used.add('timeline.beats');
   if (recipe.timeline?.remap?.length) used.add('timeline.remap');
+  if (recipe.timeline?.tempo) used.add('timeline.tempo');
   const named = new Set([
     ...(recipe.visual?.shapes ?? []).map((s) => s.name).filter(Boolean),
     ...(recipe.visual?.passes ?? []).map((p) => p.name).filter(Boolean),
@@ -90,20 +155,25 @@ export function validateSemantics(source, index) {
   const hi = (span) => (Array.isArray(span) ? Math.max(...span) : span ?? 0);
 
   const isV5 = recipe.schema === 5 || recipe.format === 'halo-emoji.recipe';
-  const knownEvents = new Set();
+  const graph = isV5 ? eventGraph(recipe) : { events: new Set(), world: new Set(), duplicates: [], loops: [] };
+  const knownEvents = graph.events;
   const eventTimes = new Map();
-  if (isV5) {
-    for (const act of recipe.actions ?? []) {
-      if (act.id) {
-        knownEvents.add(`${act.id}.start`);
-        knownEvents.add(`${act.id}.peak`);
-        knownEvents.add(`${act.id}.end`);
-      }
-      if (act.emits) knownEvents.add(act.emits);
-    }
-  }
+  for (const { event, path } of graph.duplicates) report('S20', path, `event \`${event}\` is announced twice`);
+  for (const { event, path } of graph.loops) report('S20', path.startsWith('/actions/') ? '/actions' : path, `cyclic event dependency: \`${event}\` waits for itself`);
 
   const forceFields = new Set((recipe.visual?.forceFields ?? []).map((f) => f.id));
+  const colliders = new Set((recipe.visual?.colliders ?? []).map((c) => c.id));
+  const masks = new Set((recipe.visual?.masks ?? []).map((m) => m.id));
+  const checkMask = (block, path) => {
+    if (block?.mask === undefined) return;
+    used.add('visual.masks');
+    if (!masks.has(block.mask)) report('S3', `${path}/mask`, `names unknown mask \`${block.mask}\``);
+  };
+  const checkCollides = (block, path) => {
+    if (!block?.collides) return;
+    used.add('visual.colliders');
+    for (const id of block.collides) if (!colliders.has(id)) report('S3', `${path}/collides`, `names unknown collider \`${id}\``);
+  };
   const characterIDs = new Set((recipe.characters ?? []).map((c) => c.id));
   const checkAnchor = (anchor, path) => {
     if (!anchor || Array.isArray(anchor)) return;
@@ -114,7 +184,37 @@ export function validateSemantics(source, index) {
   let estimatedEnd = 0;
   const end = (t) => { if (Number.isFinite(t)) estimatedEnd = Math.max(estimatedEnd, t); };
 
-  const checkLayer = (layer, path, { interaction = false } = {}) => {
+  // Layers attached to characters and events (`visual.layerAnchors`). Mirrors `LayerAnchorSpec.problems`.
+  const checkLayerAnchors = (layer, path, kind, elsewhere) => {
+    const named = (anchor) => !!anchor && !Array.isArray(anchor);
+    const { at: home, follow } = layer.emitter;
+    const motion = layer.motion ?? {};
+    const from = named(home), to = named(motion.to);
+    if (!from && !to && !follow) return;
+    used.add('visual.layerAnchors');
+    const refuse = (field, message) => report('S5', `${path}/${field}`, message);
+    if (elsewhere) {
+      refuse(to && !from ? 'motion/to' : 'emitter/at', 'only `visual.layers` can be attached to a character or an event; use a layer, with a `forceField` if it needs one');
+      return;
+    }
+    if (from) {
+      checkAnchor(home, `${path}/emitter/at`);
+      if (kind === 'stroke') refuse('emitter/at', 'a `stroke` is drawn at its `points`, not at its emitter');
+      if (layer.beam?.lit) refuse('emitter/at', 'a `lit` beam lights dust from a fixed place');
+      if (motion.center) refuse('emitter/at', '`figureEight.center` already says where the particles are');
+    }
+    if (to) checkAnchor(motion.to, `${path}/motion/to`);
+    if (follow) {
+      if (!from || !('character' in home)) refuse('emitter/follow', 'only a character can be followed');
+      if (['spring', 'homing', 'bezier', 'bounce'].includes(motion.type)) refuse('emitter/follow', 'this motion names a place on the stage, so it cannot move with a character');
+      if (motion.glide) refuse('emitter/follow', 'a gliding plate falls through the air, not with a character');
+      if (kind === 'bolt') refuse('emitter/follow', 'a `bolt` keeps the path it struck');
+      if (layer.forceField !== undefined) refuse('emitter/follow', 'a force field carries these particles; anchor the field instead');
+    }
+    if (to && layer.forceField !== undefined) refuse('motion/to', 'a force field carries these particles, so they cannot be drawn to a target');
+  };
+
+  const checkLayer = (layer, path, { interaction = false, carried = false, carriedBy } = {}) => {
     const [kind, variant] = layer.shape.split('.');
     const shapeId = variant ? `shape.${kind}.${variant}` : `shape.${kind}`;
     need(shapeId, `${path}/shape`, 'shape');
@@ -157,22 +257,67 @@ export function validateSemantics(source, index) {
       if (!forceFields.has(layer.forceField)) report('S3', `${path}/forceField`, `names unknown force field \`${layer.forceField}\``);
       if (interaction) report('S5', `${path}/forceField`, 'interaction layers are not carried by force fields');
     }
-    (layer.subEmitters ?? []).forEach((sub, i) => {
-      const p = `${path}/subEmitters/${i}`;
+    if (isV5 && carried) {
+      // The block bakes these particles' paths, so a second source of motion would have no effect.
+      if (layer.motion && layer.motion.type !== 'ballistic') report('S5', `${path}/motion`, `these particles are carried by the block, so \`${layer.motion.type}\` cannot move them`);
+      if (layer.forceField !== undefined) report('S5', `${path}/forceField`, 'these particles are carried by the block\'s own forces');
+    }
+    checkLayerAnchors(layer, path, kind, interaction || carried);
+    checkMask(layer, path);
+    checkCollides(layer, path);
+    if (interaction && layer.mask !== undefined) report('S5', `${path}/mask`, 'interaction layers are drawn over everything, uncut');
+    if (layer.collides) {
+      const refuse = (message) => report('S5', `${path}/collides`, message);
+      if (interaction || carried) refuse('only `visual.layers` can meet a collider');
+      if (layer.emitter.follow) refuse('particles that follow a character cannot also be stopped');
+      if (layer.forceField === undefined && ((layer.motion && layer.motion.type !== 'ballistic'))) refuse(`\`${layer.motion.type}\` keeps to its own path; use plain flight or a \`forceField\``);
+      if (layer.modifiers?.sway !== undefined || layer.modifiers?.bob !== undefined) refuse('`sway` and `bob` would carry it through the collider');
+      if (['stroke', 'beam', 'bolt', 'ray', 'ribbon', 'arc'].includes(kind)) refuse(`a \`${kind}\` does not fly`);
+    }
+    if (layer.motion?.emits) {
+      used.add('timeline.events');
+      if (interaction || carried || layer.forceField !== undefined) report('S5', `${path}/motion/emits`, 'a landing is only noticed on a stage layer that no force field carries');
+    }
+    const field = carriedBy ?? (recipe.visual?.forceFields ?? []).find((f) => f.id === layer.forceField);
+    const captures = capturing(field);
+    const checkChildren = (subs, at, parent, parentEnd) => (subs ?? []).forEach((sub, i) => {
+      const p = `${at}/subEmitters/${i}`;
       used.add('visual.subEmitters');
       need(`shape.${sub.shape}`, `${p}/shape`, 'shape');
-      const target = sub.layer ?? layer.layer;
+      const target = sub.layer ?? parent?.layer ?? layer.layer;
       const child = byId.get(`shape.${sub.shape}`);
       if (child && !child.layers?.includes(target)) report('S2', `${p}/layer`, `\`${sub.shape}\` is not drawn on the \`${target}\` layer`);
       if (sub.shape.includes('.')) report('S5', `${p}/shape`, 'sub-emitters take a plain shape, not a variant');
       if (sub.material) need(`material.${sub.material}`, `${p}/material`, 'material');
-      if (sub.trigger === 'onBounce' && (layer.motion?.type !== 'bounce' || layer.forceField !== undefined)) {
-        report('S5', `${p}/trigger`, '`onBounce` needs a layer that bounces and is not carried by a force field');
+      checkCollides(sub, p);
+      const lands = parent ? parent.collides : layer.collides || (layer.motion?.type === 'bounce' && layer.forceField === undefined);
+      if (sub.trigger === 'onBounce' && !lands) {
+        report('S5', `${p}/trigger`, '`onBounce` needs a layer that bounces and is not carried by a force field, or one with `collides`');
       }
-      if (sub.trigger === 'pathHead' && kind !== 'stroke') report('S5', `${p}/trigger`, '`pathHead` needs a `stroke` layer');
-      if (interaction) report('S5', p, 'sub-emitters are for stage layers, not interaction layers');
-      else end(layerEnd + hi(sub.life ?? 0.55));
+      const taken = parent ? capturing((recipe.visual?.forceFields ?? []).find((f) => f.id === parent.forceField)) : captures;
+      if (sub.trigger === 'onCapture' && !taken) report('S5', `${p}/trigger`, '`onCapture` needs a field with an attractor that has `capture`');
+      if (sub.trigger === 'pathHead' && (parent || kind !== 'stroke')) report('S5', `${p}/trigger`, '`pathHead` needs a `stroke` layer');
+      if (sub.curves || sub.glyphs || sub.forceField !== undefined || sub.subEmitters?.length) used.add('visual.generations');
+      if (sub.forceField !== undefined && !forceFields.has(sub.forceField)) report('S3', `${p}/forceField`, `names unknown force field \`${sub.forceField}\``);
+      if (sub.glyphs) {
+        need('emoji.particle-glyphs', `${p}/glyphs`, 'emoji capability');
+        if (sub.shape !== 'glyph') report('S5', `${p}/glyphs`, '`glyphs` is only for `glyph` children');
+        sub.glyphs.forEach((g, gi) => { if (!isSingleNativeEmoji(g)) report('S18', `${p}/glyphs/${gi}`, `\`${g}\` is not a single native emoji`); });
+      }
+      if (sub.curves?.emissionRate) report('S5', `${p}/curves/emissionRate`, 'the trigger decides when children are born');
+      if (interaction) { report('S5', p, 'sub-emitters are for stage layers, not interaction layers'); return; }
+      const childEnd = parentEnd + hi(sub.life ?? 0.55);
+      end(childEnd);
+      checkChildren(sub.subEmitters, p, { ...sub, layer: target }, childEnd);
     });
+    checkChildren(layer.subEmitters, path, undefined, layerEnd);
+    const depth = Math.max(0, ...(layer.subEmitters ?? []).map(generations));
+    if (depth > 1) {
+      if (depth > MAXIMUM_GENERATIONS) report('S22', `${path}/subEmitters`, `at most ${MAXIMUM_GENERATIONS} generations follow a layer`);
+      const size = familySize(layer), most = limits.budget.peakParticles;
+      if (size.live > most) report('S22', `${path}/subEmitters`, `about ${size.live} particles of this layer and its generations live at once, above the limit of ${most}`);
+      if (size.total > MAXIMUM_FAMILY) report('S22', `${path}/subEmitters`, `this layer and its generations are ${size.total} particles, above the limit of ${MAXIMUM_FAMILY}`);
+    }
   };
 
   if (recipe.stage?.space) need(`audio.space.${recipe.stage.space}`, '/stage/space', 'acoustic space');
@@ -189,9 +334,62 @@ export function validateSemantics(source, index) {
     if (!(recipe.characters?.length || recipe.fx?.length || recipe.visual)) {
       report('S18', '/', 'schema 5 recipe must define at least one of `characters`, `fx`, or `visual`');
     }
+    // Event times, so S12 catches chains that run past the cap. Only running the show tells when something lands, is
+    // consumed or is reached, so those events count as late as they can be: the end of their layer or pass.
+    const setIf = (k, v) => { if (eventTimes.get(k) === v) return false; eventTimes.set(k, v); return true; };
+    const ready = (...refs) => refs.every((ref) => !(ref && typeof ref === 'object' && 'on' in ref && !eventTimes.has(ref.on)));
+    const familyEnd = (l) => {
+      const children = (subs) => Math.max(0, ...(subs ?? []).map((s) => hi(s.life ?? 0.55) + children(s.subEmitters)));
+      return resolve(l.timing.start ?? 0) + hi(l.timing.delay) + hi(l.timing.life) + children(l.subEmitters);
+    };
+    const usesField = (block, id) => block.forceField === id || (block.subEmitters ?? []).some((s) => usesField(s, id));
+    const lastKey = (param) => (param?.curve ? Math.max(...param.curve.map((row) => resolve(row[0]))) : 0);
+    const visual = recipe.visual ?? {};
+    for (let pass = 0; pass < 9; pass++) {
+      let changed = false;
+      const set = (k, v) => { if (k) changed = setIf(k, v) || changed; };
+      for (const act of recipe.actions ?? []) {
+        if (!ready(act.start)) continue;
+        const tStart = resolve(act.start);
+        const tEnd = Math.min(tStart + act.duration, limits.maxDurationSeconds);
+        // `emits` and `.peak` fire at the same phase (InteractionSolver.solve).
+        const phase = act.emitsAt ?? 0.5;
+        const tPeak = tStart + (tEnd - tStart) * (HANDOVERS.has(act.kind) ? Math.min(Math.max(phase, 0.1), 0.9) : phase);
+        if (act.id) {
+          set(`${act.id}.start`, tStart);
+          set(`${act.id}.peak`, tPeak);
+          set(`${act.id}.end`, tEnd);
+        }
+        set(act.emits, tPeak);
+      }
+      for (const key of (recipe.characters ?? []).flatMap((c) => c.keyframes ?? [])) if (key.emits && ready(key.t)) set(key.emits, resolve(key.t));
+      for (const fx of recipe.fx ?? []) if (fx.emits && ready(fx.start)) set(fx.emits, resolve(fx.start) + fx.duration * (fx.emitsAt ?? 0));
+      for (const l of visual.layers ?? []) if (l.motion?.emits && ready(l.timing.start)) set(l.motion.emits, resolve(l.timing.start ?? 0) + hi(l.timing.delay) + hi(l.timing.life));
+      const taken = (forces, late) => (forces?.attractors ?? []).forEach((a) => set(a.emits, late));
+      for (const f of visual.forceFields ?? []) {
+        const users = (visual.layers ?? []).filter((l) => usesField(l, f.id));
+        if (ready(...users.map((l) => l.timing.start))) taken(f, Math.max(0, ...users.map(familyEnd)));
+      }
+      const meets = (block, id) => (block.collides ?? []).includes(id) || (block.subEmitters ?? []).some((s) => meets(s, id));
+      for (const c of visual.colliders ?? []) {
+        const layers = (visual.layers ?? []).filter((l) => meets(l, c.id)), liquids = (visual.liquids ?? []).filter((l) => meets(l, c.id));
+        if (!ready(...layers.map((l) => l.timing.start), ...liquids.flatMap((l) => [l.start, l.blobs?.start]))) continue;
+        set(c.emits, Math.max(0, ...layers.map(familyEnd), ...liquids.map((l) => resolve(l.blobs?.start ?? l.start ?? 0) + (l.blobs?.over ?? 0) + (l.blobs?.life ?? 2))));
+      }
+      for (const f of visual.fields ?? []) if (ready(f.layer?.timing.start)) taken(f, familyEnd(f.layer));
+      for (const e of visual.environment ?? []) if (e.layer && ready(e.layer.timing.start)) taken(e.then, familyEnd(e.layer));
+      for (const s of visual.shapes ?? []) if (ready(s.delay, s.release)) taken(s.then, Math.max(resolve(s.delay ?? 0), resolve(s.release ?? 0)) + (s.life ?? 0));
+      for (const p of visual.passes ?? []) {
+        if (!p.emits || !ready(p.start, p.end)) continue;
+        const late = p.end !== undefined ? resolve(p.end) : Math.max(lastKey(p.radius), lastKey(p.strength));
+        for (const ch of recipe.characters ?? []) set(`${p.emits}.${ch.id}`, late);
+      }
+      if (!changed) break;
+    }
+
     const characters = new Map();
     (recipe.characters ?? []).forEach((ch, i) => {
-      const p = `/characters/${i}`;
+      const p = at(ch, `/characters/${i}`);
       need('emoji.character', p, 'emoji capability');
       if (characters.has(ch.id)) report('S18', `${p}/id`, `duplicate character id \`${ch.id}\``);
       else characters.set(ch.id, ch);
@@ -200,6 +398,8 @@ export function validateSemantics(source, index) {
       if (ch.path === 'smooth') need('emoji.smooth-path', `${p}/path`, 'emoji capability');
       if (ch.ghost) need('emoji.ghost', `${p}/ghost`, 'emoji capability');
       if (ch.shadow) need('emoji.shadow', `${p}/shadow`, 'emoji capability');
+      checkMask(ch, p);
+      if (ch.depth !== undefined) used.add('stage.camera-depth');
       const chStart = resolve(ch.start ?? 0);
       if (ch.duration !== undefined) end(chStart + ch.duration);
       if (ch.keyframes?.length) {
@@ -207,6 +407,7 @@ export function validateSemantics(source, index) {
         ch.keyframes.forEach((kf, ki) => {
           const kp = `${p}/keyframes/${ki}`;
           checkRef(kf.t, `${kp}/t`);
+          if (kf.emits) used.add('timeline.events');
           if (['skewX', 'skewY', 'tint', 'tintAmount', 'glow', 'glowColor', 'blur', 'wave', 'melt'].some((k) => kf[k] !== undefined)) {
             need('emoji.look', kp, 'emoji capability');
           }
@@ -222,30 +423,9 @@ export function validateSemantics(source, index) {
       }
     });
 
-    // Resolve action event timestamps so S12 catches event-chained durations > 5.0s.
-    for (let pass = 0; pass < 9; pass++) {
-      let changed = false;
-      for (const act of recipe.actions ?? []) {
-        const ref = act.start;
-        if (ref && typeof ref === 'object' && 'on' in ref && !eventTimes.has(ref.on)) continue;
-        const tStart = resolve(ref);
-        const tEnd = Math.min(tStart + act.duration, limits.maxDurationSeconds);
-        // `emits` and `.peak` fire at the same phase (InteractionSolver.solve).
-        const tPeak = tStart + (tEnd - tStart) * (act.emitsAt ?? 0.5);
-        const setIf = (k, v) => { if (eventTimes.get(k) !== v) { eventTimes.set(k, v); changed = true; } };
-        if (act.id) {
-          setIf(`${act.id}.start`, tStart);
-          setIf(`${act.id}.peak`, tPeak);
-          setIf(`${act.id}.end`, tEnd);
-        }
-        if (act.emits) setIf(act.emits, tPeak);
-      }
-      if (!changed) break;
-    }
-
     // Expressions (S19).
     (recipe.expressions ?? []).forEach((ex, i) => {
-      const p = `/expressions/${i}`;
+      const p = at(ex, `/expressions/${i}`);
       if (!characters.has(ex.character)) report('S19', `${p}/character`, `unknown character \`${ex.character}\``);
       need(ex.expression, `${p}/expression`, 'expression');
       checkRef(ex.start, `${p}/start`);
@@ -264,7 +444,7 @@ export function validateSemantics(source, index) {
     const eventProducer = new Map();
     const actionDeps = new Map();
     (recipe.actions ?? []).forEach((act, i) => {
-      const p = `/actions/${i}`;
+      const p = at(act, `/actions/${i}`);
       need(act.kind, `${p}/kind`, 'interaction action');
       for (const refField of ['actor', 'target', 'from']) {
         if (act[refField] && !characters.has(act[refField])) report('S19', `${p}/${refField}`, `unknown character \`${act[refField]}\``);
@@ -272,6 +452,8 @@ export function validateSemantics(source, index) {
       (act.actors ?? []).forEach((cid, ci) => {
         if (!characters.has(cid)) report('S19', `${p}/actors/${ci}`, `unknown character \`${cid}\``);
       });
+      const missing = missingCast(act);
+      if (missing) report('S19', p, `\`${act.kind}\` needs ${missing}, or it moves nobody`);
       checkRef(act.start, `${p}/start`);
       const node = act.id ?? `#${i}`;
       if (act.id) {
@@ -285,7 +467,7 @@ export function validateSemantics(source, index) {
       }
       end(resolve(act.start) + act.duration);
     });
-    // Cycle check on action event dependencies (S20).
+    // How long a chain of actions may be (S20).
     for (const [startNode] of actionDeps) {
       const visiting = new Set([startNode]);
       let cur = startNode;
@@ -294,10 +476,7 @@ export function validateSemantics(source, index) {
         const depEvent = actionDeps.get(cur);
         const producer = eventProducer.get(depEvent);
         if (!producer) break;
-        if (visiting.has(producer)) {
-          report('S20', '/actions', `cyclic event dependency involving \`${depEvent}\``);
-          break;
-        }
+        if (visiting.has(producer)) break; // A loop: reported by the event graph.
         visiting.add(producer);
         cur = producer;
         if (++depth > 8) {
@@ -314,24 +493,47 @@ export function validateSemantics(source, index) {
       checkAnchor(fx.at, `${p}/at`);
       if (fx.target) checkAnchor(fx.target, `${p}/target`);
       checkRef(fx.start, `${p}/start`);
+      checkMask(fx, p);
+      if (fx.emits) used.add('timeline.events');
       end(resolve(fx.start) + fx.duration);
     });
+  }
+
+  const allForces = [...(recipe.visual?.fields ?? []), ...(recipe.visual?.forceFields ?? []), ...(recipe.visual?.shapes ?? []).map((s) => s.then), ...(recipe.visual?.environment ?? []).map((e) => e.then)];
+  if (allForces.some((f) => (f?.attractors ?? []).some((a) => a.capture > 0))) used.add('visual.capture');
+  for (const [key, forces] of [['fields', (b) => b], ['forceFields', (b) => b], ['shapes', (b) => b.then], ['environment', (b) => b.then]]) {
+    (recipe.visual?.[key] ?? []).forEach((block, i) => (forces(block)?.attractors ?? []).forEach((a, ai) => {
+      if (!a.emits) return;
+      used.add('timeline.events');
+      if (!(a.capture > 0)) report('S5', `/visual/${key}/${i}${['shapes', 'environment'].includes(key) ? '/then' : ''}/attractors/${ai}/emits`, '`emits` needs `capture`');
+    }));
   }
 
   (recipe.visual?.layers ?? []).forEach((l, i) => checkLayer(l, at(l, `/visual/layers/${i}`)));
   (recipe.visual?.fields ?? []).forEach((f, i) => {
     used.add('module.field');
-    checkLayer(f.layer, `/visual/fields/${i}/layer`);
+    checkLayer(f.layer, `/visual/fields/${i}/layer`, { carried: true, carriedBy: f });
     const k = f.layer.shape.split('.')[0];
-    if (k === 'stroke' || k === 'beam') report('S5', `/visual/fields/${i}`, `a field cannot carry \`${k}\``);
+    if (k === 'stroke' || k === 'beam' || (isV5 && k === 'bolt')) report('S5', `/visual/fields/${i}`, `a field cannot carry \`${k}\``);
   });
   (recipe.visual?.shapes ?? []).forEach((s, i) => {
-    const p = `/visual/shapes/${i}`;
+    const p = at(s, `/visual/shapes/${i}`);
     need(`module.shapes.${s.shape}`, `${p}/shape`, 'shape operator');
     checkRef(s.delay, `${p}/delay`);
     checkRef(s.release, `${p}/release`);
     checkParam(s.size, `${p}/size`);
     checkParam(s.strength, `${p}/strength`);
+    checkParam(s.open, `${p}/open`);
+    checkMask(s, p);
+    if (s.mask !== undefined && s.shape === 'ring') report('S5', `${p}/mask`, 'a `ring` is drawn by a pass, which cannot be cut');
+    for (const key of BLADES) if (s[key] !== undefined && !BLADE_FIELDS[s.shape]?.includes(key)) report('S5', `${p}/${key}`, `\`${s.shape}\` does not use \`${key}\``);
+    if (BLADE_FIELDS[s.shape] && (s.colors ?? []).length > 2) report('S5', `${p}/colors`, 'a blade shows two colours, at its hinge and at its tip');
+    for (const key of ['at', 'from', 'to']) {
+      if (!isAnchor(s[key])) continue;
+      used.add('visual.sceneAnchors');
+      checkAnchor(s[key], `${p}/${key}`);
+      if (!(SHAPE_PLACES[s.shape] ?? []).includes(key)) report('S5', `${p}/${key}`, `\`${s.shape}\` does not use \`${key}\``);
+    }
     if (s.shape === 'morph' && (!s.points || !s.target)) report('S5', p, '`morph` needs `points` and `target`');
     end(resolve(s.delay ?? 0) + (s.life ?? 0));
   });
@@ -339,17 +541,27 @@ export function validateSemantics(source, index) {
     const p = `/visual/environment/${i}`;
     need(`module.environment.${e.kind}`, `${p}/kind`, 'environment kind');
     if (e.kind === 'accumulate' && !e.layer) report('S5', p, '`accumulate` needs a `layer`');
-    if (e.layer) checkLayer(e.layer, `${p}/layer`);
+    if (e.layer) checkLayer(e.layer, `${p}/layer`, { carried: true, carriedBy: e.then ?? {} });
     checkRef(e.delay, `${p}/delay`);
     checkParam(e.strength, `${p}/strength`);
   });
   (recipe.visual?.passes ?? []).forEach((pass, i) => {
-    const p = `/visual/passes/${i}`;
+    const p = at(pass, `/visual/passes/${i}`);
     need(`pass.${pass.kind}`, `${p}/kind`, 'pass');
     checkRef(pass.start, `${p}/start`);
     checkRef(pass.end, `${p}/end`);
     checkParam(pass.radius, `${p}/radius`);
     checkParam(pass.strength, `${p}/strength`);
+    if (isAnchor(pass.at)) {
+      used.add('visual.sceneAnchors');
+      checkAnchor(pass.at, `${p}/at`);
+      if (STAGE_WIDE.has(pass.kind)) report('S5', `${p}/at`, `\`${pass.kind}\` covers the whole stage, so it has no centre`);
+      if (['fog', 'shimmer'].includes(pass.kind) && !(typeof (pass.radius ?? 0) === 'object' || pass.radius > 0)) report('S5', `${p}/at`, `\`${pass.kind}\` without a \`radius\` covers the whole stage, so it has no centre`);
+    }
+    if (pass.emits) {
+      used.add('timeline.events');
+      if (STAGE_WIDE.has(pass.kind) || !(typeof (pass.radius ?? 0) === 'object' || pass.radius > 0)) report('S5', `${p}/emits`, 'only a pass with a `radius` can reach a character');
+    }
     if (pass.end !== undefined) end(resolve(pass.end));
   });
   const washes = recipe.visual?.washes ?? {};
@@ -370,6 +582,7 @@ export function validateSemantics(source, index) {
     checkRef(light.end, `${p}/end`);
     checkParam(light.intensity, `${p}/intensity`);
     checkParam(light.radius, `${p}/radius`);
+    if (light.casts) used.add('visual.light-shadows');
     if (light.end !== undefined) end(resolve(light.end));
   });
   (recipe.visual?.forceFields ?? []).forEach((field, i, all) => {
@@ -380,13 +593,100 @@ export function validateSemantics(source, index) {
     checkParam(field.strength, `${p}/strength`);
   });
   for (const [key, param] of Object.entries(recipe.stage?.camera ?? {})) {
-    used.add('stage.camera');
+    used.add(key === 'depth' ? 'stage.camera-depth' : 'stage.camera');
     checkParam(param, `/stage/camera/${key}`);
   }
+
+  // Colliders, masks and liquids (registry 24). Mirrors `checkScene` in EffectRecipeV5+Scene.swift.
+  (recipe.visual?.colliders ?? []).forEach((c, i, all) => {
+    const p = `/visual/colliders/${i}`;
+    used.add('visual.colliders');
+    if (all.findIndex((o) => o.id === c.id) !== i) report('S3', `${p}/id`, `duplicate collider \`${c.id}\``);
+    checkAnchor(c.at, `${p}/at`);
+    checkAnchor(c.to, `${p}/to`);
+    checkParam(c.radius, `${p}/radius`);
+    checkRef(c.start, `${p}/start`);
+    checkRef(c.end, `${p}/end`);
+    if (c.emits) used.add('timeline.events');
+    if (c.kind === 'slope' && c.radius !== undefined) report('S5', `${p}/radius`, 'a `slope` is solid everywhere below its line');
+    if (c.kind !== 'slope' && c.radius === undefined) report('S5', p, 'a `circle` and a `capsule` need a `radius`');
+    if ((c.kind === 'capsule') !== (c.to !== undefined)) report('S5', `${p}/to`, 'a `capsule`, and only a capsule, has a second end');
+    if (c.kind !== 'slope' && c.angle) report('S5', `${p}/angle`, 'only a `slope` is tilted');
+  });
+  (recipe.visual?.masks ?? []).forEach((m, i, all) => {
+    const p = `/visual/masks/${i}`;
+    used.add('visual.masks');
+    if (all.findIndex((o) => o.id === m.id) !== i) report('S3', `${p}/id`, `duplicate mask \`${m.id}\``);
+    checkAnchor(m.at, `${p}/at`);
+    for (const key of ['radius', 'width', 'angle']) checkParam(m[key], `${p}/${key}`);
+    checkRef(m.start, `${p}/start`);
+    checkRef(m.end, `${p}/end`);
+    if ((m.kind === 'path') !== (m.points !== undefined)) report('S5', `${p}/points`, 'a `path`, and only a path, has `points`');
+    if ((m.kind === 'ring') !== (m.width !== undefined)) report('S5', `${p}/width`, 'a `ring`, and only a ring, has a `width`');
+    if (m.angle !== undefined && ['circle', 'ring'].includes(m.kind)) report('S5', `${p}/angle`, `a \`${m.kind}\` looks the same at every angle`);
+  });
+  (recipe.visual?.liquids ?? []).forEach((l, i) => {
+    const p = `/visual/liquids/${i}`;
+    used.add('visual.liquid');
+    checkMask(l, p);
+    checkCollides(l, p);
+    if (l.colors.length > 2) report('S5', `${p}/colors`, 'a liquid has two colours, its body and the light through its edge');
+    if (!l.surface && !l.blobs) report('S5', p, 'a liquid needs a `surface`, `blobs`, or both');
+    if (!l.surface && l.impacts?.length) report('S5', `${p}/impacts`, 'only a `surface` can ripple');
+    if (!l.blobs && l.collides) report('S5', `${p}/collides`, 'only `blobs` can strike a collider');
+    checkParam(l.surface?.level, `${p}/surface/level`);
+    checkAnchor(l.blobs?.at, `${p}/blobs/at`);
+    checkRef(l.blobs?.start, `${p}/blobs/start`);
+    (l.impacts ?? []).forEach((hit, k) => { checkRef(hit.t, `${p}/impacts/${k}/t`); checkAnchor(hit.at, `${p}/impacts/${k}/at`); });
+    checkRef(l.start, `${p}/start`);
+    checkRef(l.end, `${p}/end`);
+    if (l.blobs) end(resolve(l.blobs.start ?? l.start ?? 0) + (l.blobs.over ?? 0) + (l.blobs.life ?? 2));
+    if (l.end !== undefined) end(resolve(l.end));
+  });
+
+  // Jointed bodies (registry 25). Mirrors `checkChains` in EffectRecipeV5+Chains.swift.
+  (recipe.visual?.chains ?? []).forEach((c, i, all) => {
+    const p = `/visual/chains/${i}`;
+    used.add('visual.chains');
+    checkMask(c, p);
+    checkCollides(c, p);
+    checkAnchor(c.at, `${p}/at`);
+    checkAnchor(c.to, `${p}/to`);
+    checkParam(c.length, `${p}/length`);
+    if (c.forceField !== undefined) {
+      used.add('visual.forceFields');
+      if (!forceFields.has(c.forceField)) report('S3', `${p}/forceField`, `names unknown force field \`${c.forceField}\``);
+    }
+    (c.pushes ?? []).forEach((push, k) => checkRef(push.t, `${p}/pushes/${k}/t`));
+    for (const key of ['release', 'start', 'end']) checkRef(c[key], `${p}/${key}`);
+    if (c.colors?.length > 2) report('S5', `${p}/colors`, 'a chain shows two colours, at its held end and at its free one');
+    if (c.to !== undefined) {
+      if (c.angle !== undefined) report('S5', `${p}/angle`, 'with two held ends it hangs between them');
+      if (c.stiffness > 0) report('S5', `${p}/stiffness`, 'only a chain with a free end can stand out');
+      if (c.carries) report('S5', `${p}/carries`, 'with `to`, no end is free to carry anything');
+    }
+    if (c.wag && !(c.stiffness > 0)) report('S5', `${p}/wag`, 'only a chain with `stiffness` can beat');
+    if (c.end !== undefined) end(resolve(c.end));
+    else if (!c.carries && !(recipe.characters ?? []).length) end(resolve(c.start ?? 0) + 3);
+    if (!c.carries) return;
+    const id = c.carries.character;
+    checkAnchor({ character: id }, `${p}/carries`);
+    if (all.findIndex((o) => o.carries?.character === id) !== i) report('S5', `${p}/carries`, `\`${id}\` already hangs on another chain`);
+    if (c.start !== undefined || c.end !== undefined) report('S5', p, 'a chain that carries a character lasts as long as it does, without `start` or `end`');
+    const ch = (recipe.characters ?? []).find((o) => o.id === id);
+    if (ch && (ch.rotation || (ch.keyframes ?? []).some((k) => k.at !== undefined || k.rotation !== undefined))) report('S5', `${p}/carries`, `the chain places and turns \`${id}\`, so it cannot have a \`rotation\` or keys with \`at\``);
+    const seen = new Set([id]);
+    for (let next = c.at?.character; next; next = all.find((o) => o.carries?.character === next)?.at?.character) {
+      if (seen.has(next)) { report('S5', `${p}/carries`, `\`${id}\` would hang from itself`); break; }
+      seen.add(next);
+    }
+  });
 
   // Templates (S21): every instance expands, and a template nobody plays must still be sound.
   if (source.templates && Object.keys(source.templates).length) {
     used.add('recipe.templates');
+    if (Object.values(source.templates).some((t) => ['characters', 'expressions', 'actions', 'shapes', 'passes', 'camera'].some((k) => t[k]))) used.add('recipe.scenes');
+    if ((source.instances ?? []).some((i) => i.repeat)) used.add('recipe.repeat');
     const played = new Set((source.instances ?? []).map((i) => i.template));
     for (const name of Object.keys(source.templates)) {
       if (played.has(name)) continue;
@@ -411,6 +711,10 @@ export function validateSemantics(source, index) {
       const p = at(ev, `/audio/tracks/${ti}/events/${ei}`);
       checkRef(ev.t, `${p}/t`);
       if (ev.loop) checkRef(ev.loop.until, `${p}/loop/until`);
+      if (ev.curves || isAnchor(ev.at)) used.add('audio.motion');
+      for (const [key, param] of Object.entries(ev.curves ?? {})) checkParam(param, `${p}/curves/${key}`);
+      checkAnchor(ev.at, `${p}/at`);
+      if (ev.at !== undefined && (ev.x !== undefined || ev.curves?.pan !== undefined)) report('S5', `${p}/at`, 'say where it is once: `at`, `x` or `curves.pan`');
       const sounds = [ev.sound, ...(ev.variants ?? []).map((v) => v.sound)].filter(Boolean);
       if (!sounds.length) report('S5', p, 'event has no `sound` or `variants`');
       sounds.forEach((s) => need(`audio.sound.${s}`, `${p}`, 'sound'));
@@ -420,6 +724,8 @@ export function validateSemantics(source, index) {
       end(resolve(ev.t) + 0.6);
     });
   });
+
+  if (audio.duck) used.add('audio.ducking');
 
   // Haptics.
   const haptics = recipe.haptics ?? {};
@@ -432,6 +738,11 @@ export function validateSemantics(source, index) {
     const p = at(ev, `/haptics/tracks/${ti}/events/${ei}`);
     checkRef(ev.t, `${p}/t`);
     need(`haptic.${ev.kind}`, `${p}/kind`, 'haptic kind');
+    if (ev.curves) {
+      used.add('haptics.curves');
+      for (const [key, param] of Object.entries(ev.curves)) checkParam(param, `${p}/curves/${key}`);
+      if (!CONTINUOUS_HAPTICS.has(ev.kind)) report('S5', `${p}/curves`, `a \`${ev.kind}\` is over at once; only \`swell\`, \`pulse\`, \`rumble\` and \`ramp\` last`);
+    }
     if (ev.kind === 'impact' && ev.style) need(`haptic.style.${ev.style}`, `${p}/style`, 'impact style');
     if ((ev.timingJitter ?? 0) > lim.maxTimingJitter) report('S8', `${p}/timingJitter`, `timing jitter above ${lim.maxTimingJitter}s`);
     if (CONTINUOUS_HAPTICS.has(ev.kind) && ev.optional !== true) energy += hi(ev.intensity ?? 0.6) * (ev.duration ?? 0.3);
@@ -457,6 +768,10 @@ export function validateSemantics(source, index) {
     for (const k of ['eventJitter', 'hue', 'warmth', 'wind', 'flicker', 'flickerRate']) {
       if (v[k] !== undefined && v[k] > c[k]) report('S11', `/variation/${k}`, `${k} ${v[k]} above the ceiling ${c[k]}`);
     }
+  }
+  // `pitch`, `timing` and `gain` are the jitter of every sound (and touch) event that states none, under the same bounds (S8).
+  for (const [k, most] of [['pitch', lim.maxPitchJitter], ['timing', lim.maxTimingJitter], ['gain', lim.maxGainJitter]]) {
+    if ((v?.[k] ?? 0) > most) report('S8', `/variation/${k}`, `${k} jitter above ${most}`);
   }
   if (recipe.quality?.poster !== undefined) checkRef(recipe.quality.poster, '/quality/poster');
   if (recipe.quality?.minimumTier) used.add(`tier.${recipe.quality.minimumTier}`);

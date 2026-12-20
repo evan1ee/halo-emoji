@@ -1,0 +1,177 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.lens",
+ "meta": {
+  "name": "Lens",
+  "origin": "ai",
+  "summary": "A lens, a ring and a shockwave travel with a ghost that crosses the stage, and a branch reaches from the ghost to the moon."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#101438"
+  }
+ },
+ "characters": [
+  {
+   "id": "moon",
+   "emoji": "🌕",
+   "at": [
+    0.5,
+    0.2
+   ],
+   "scale": 1.6,
+   "start": 0,
+   "duration": 3.6
+  },
+  {
+   "id": "ghost",
+   "emoji": "👻",
+   "at": [
+    0.18,
+    0.62
+   ],
+   "scale": 1.7,
+   "start": 0,
+   "duration": 3.6,
+   "path": "smooth",
+   "keyframes": [
+    {
+     "t": 0.4
+    },
+    {
+     "t": 1.5,
+     "at": [
+      0.78,
+      0.5
+     ],
+     "ease": "easeInOut"
+    },
+    {
+     "t": 2.8,
+     "at": [
+      0.3,
+      0.72
+     ],
+     "ease": "easeInOut"
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "layers": [
+   {
+    "shape": "spark",
+    "layer": "light",
+    "count": 60,
+    "colors": [
+     "#9fb4ff",
+     "#ffffff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0,
+      1
+     ],
+     "y": [
+      0.05,
+      0.95
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0.3
+     ],
+     "life": [
+      3.2,
+      3.5
+     ]
+    },
+    "size": [
+     3,
+     5
+    ],
+    "velocity": {
+     "x": [
+      -4,
+      4
+     ],
+     "y": [
+      -4,
+      4
+     ]
+    }
+   }
+  ],
+  "shapes": [
+   {
+    "shape": "branch",
+    "from": {
+     "character": "ghost"
+    },
+    "to": {
+     "character": "moon"
+    },
+    "delay": 1.5,
+    "life": 0.7,
+    "generations": 2,
+    "colors": [
+     "#cfe0ff",
+     "#7da2ff"
+    ]
+   }
+  ],
+  "passes": [
+   {
+    "kind": "lens",
+    "at": {
+     "character": "ghost"
+    },
+    "radius": 120,
+    "strength": 0.16,
+    "start": 0.2,
+    "end": 3.4
+   },
+   {
+    "kind": "ring",
+    "at": {
+     "character": "ghost"
+    },
+    "radius": 84,
+    "width": 6,
+    "strength": 0.8,
+    "colors": [
+     "#a8c6ff",
+     "#5078ff"
+    ],
+    "start": 0.2,
+    "end": 3.4
+   },
+   {
+    "kind": "shockwave",
+    "at": {
+     "character": "ghost"
+    },
+    "radius": {
+     "curve": [
+      [
+       1.6,
+       10
+      ],
+      [
+       2.5,
+       330
+      ]
+     ]
+    },
+    "strength": 16,
+    "width": 36,
+    "start": 1.6,
+    "end": 2.5
+   }
+  ]
+ }
+}

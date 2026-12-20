@@ -25,6 +25,8 @@ package struct EffectStage {
     package var namedCurves: [String: EffectCurve] = [:]
     /// Layers composed so far that use depth: the index of the next one's `depth` stream.
     package var depthLayers = 0
+    /// Whether particles remember their depth, for a camera that tells near from far.
+    package var keepsDepth = false
 
     package init(seed: UInt64, size: CGSize, intensity: EffectIntensity = .normal, tier: EffectTier = .high) {
         self.tier = tier

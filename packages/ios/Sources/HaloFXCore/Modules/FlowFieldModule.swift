@@ -19,7 +19,7 @@ package enum FlowFieldModule: EffectCapabilityModule {
 
     package struct Block: Sendable, Decodable {
         /// How the particles are spawned and drawn: any recipe layer.
-        package let layer: EffectRecipe.Layer
+        package var layer: EffectRecipe.Layer
         package var curl: Curl?
         package var vortices: [Vortex]?
         package var attractors: [Attractor]?
@@ -66,6 +66,10 @@ package enum FlowFieldModule: EffectCapabilityModule {
         package let strength: Double
         /// Distance within which the pull is full, design points.
         package let radius: Double
+        /// A particle that comes this near (design points) is consumed: its life ends there (`visual.capture`).
+        package var capture: Double?
+        /// The event that fires when it first consumes something (`timeline.events`).
+        package var emits: String?
     }
 
     package static func cost(_ block: Block, on stage: EffectStage) -> EffectCost {
@@ -89,6 +93,7 @@ package enum FlowFieldModule: EffectCapabilityModule {
         let step = max(1.0 / 120, block.step ?? 1.0 / 30)
         func bake(_ particles: inout [EffectScript.Particle], from start: Int) {
             for index in start..<particles.count { particles[index] = field.bake(particles[index], step: step) }
+            Field.removeStillborn(&particles, from: start)
         }
         bake(&stage.script.back, from: before.0)
         bake(&stage.script.light, from: before.1)
@@ -99,7 +104,7 @@ package enum FlowFieldModule: EffectCapabilityModule {
     package struct Field: Sendable {
         package var curlScale = 0.0, curlStrength = 0.0, evolve = 0.3
         package var vortices: [(center: CGPoint, strength: Double, radius: Double, inflow: Double)] = []
-        package var attractors: [(center: CGPoint, strength: Double, radius: Double)] = []
+        package var attractors: [(center: CGPoint, strength: Double, radius: Double, capture: Double, emits: String?)] = []
         package var wind = EffectVector.zero
         package var coupling = 3.0
         package var seed: UInt64
@@ -121,7 +126,7 @@ package enum FlowFieldModule: EffectCapabilityModule {
                 at.count == 2 ? CGPoint(x: stage.width * at[0], y: stage.height * at[1]) : CGPoint(x: stage.width / 2, y: stage.height / 2)
             }
             vortices = (forces.vortices ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s), $0.inflow ?? 0) }
-            attractors = (forces.attractors ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s)) }
+            attractors = (forces.attractors ?? []).map { (point($0.at), $0.strength * s, max(1, $0.radius * s), max(0, ($0.capture ?? 0) * s), $0.emits) }
             if let w = forces.wind, w.count == 2 { wind = EffectVector(dx: w[0] * s, dy: w[1] * s) }
             coupling = max(0, forces.coupling ?? 3)
         }
@@ -200,7 +205,46 @@ package enum FlowFieldModule: EffectCapabilityModule {
             }
             var baked = particle
             baked.motion = .track(ParticleTrack(step: step, points: points))
+            if let entry = capture(of: baked, strength: strength, center: center) {
+                (baked.life, baked.captured) = (entry.age, .init(attractor: entry.attractor, emits: attractors[entry.attractor].emits))
+                // The curve through the last moment reads two samples past it.
+                baked.motion = .track(ParticleTrack(step: step, points: Array(points.prefix(Int(entry.age / step) + 3))))
+            }
             return baked
+        }
+
+        /// When a baked particle first comes within `capture` of an attractor, and which one. Measured on the path as it is
+        /// drawn, between the baked samples too. A field at strength 0 is off, so it takes nothing.
+        package func capture(of particle: EffectScript.Particle, strength: EffectCurve?, center: ((Double) -> CGPoint)?) -> (age: Double, attractor: Int)? {
+            guard attractors.contains(where: { $0.capture > 0 }), case let .track(track) = particle.motion else { return nil }
+            func inside(_ age: Double) -> Int? {
+                let t = particle.delay + age, p = track.point(at: age), moved = center?(t)
+                guard (strength?.value(at: t) ?? 1) != 0 else { return nil }
+                return attractors.firstIndex {
+                    let c = moved ?? $0.center
+                    return $0.capture > 0 && hypot(p.x - c.x, p.y - c.y) <= $0.capture
+                }
+            }
+            if let first = inside(0) { return (0, first) }
+            let fine = track.step / 8, steps = Int((particle.life / fine).rounded(.up))
+            for k in 1...max(1, steps) {
+                let age = min(particle.life, Double(k) * fine)
+                guard let hit = inside(age) else { continue }
+                var out = Double(k - 1) * fine, into = age
+                for _ in 0..<12 {
+                    let mid = (out + into) / 2
+                    if inside(mid) == nil { out = mid } else { into = mid }
+                }
+                return (out, hit)
+            }
+            return nil
+        }
+
+        /// A particle born where it would be consumed is never seen.
+        package static func removeStillborn(_ particles: inout [EffectScript.Particle], from start: Int) {
+            guard particles[start...].contains(where: { $0.captured != nil && $0.life <= 0 }) else { return }
+            let kept = particles[start...].filter { $0.captured == nil || $0.life > 0 }
+            particles.replaceSubrange(start..., with: kept)
         }
     }
 }

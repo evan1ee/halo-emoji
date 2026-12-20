@@ -23,6 +23,9 @@ package final class EffectAudioEngine {
     /// Called once if the system takes the sound away (interruption, route change, engine reset). The show plays on silently.
     package var onStopped: (() -> Void)?
     package private(set) var isStopped = false
+    /// Device diagnostics only (`HaloFXProfiler`): the show's mixed output as it leaves the engine, with the host time of each
+    /// buffer. Called on an audio thread. Nil outside the device harness, and then no tap is installed.
+    package static var onAnyOutput: (@Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void)?
 
     /// Ready to `play(atHost:)`, or nil when sound shouldn't or can't play now. `gain` (0…1) is the resolved volume.
     package init?(script: EffectScript, gain: Double = 1) async {
@@ -38,6 +41,7 @@ package final class EffectAudioEngine {
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
         engine.mainMixerNode.outputVolume = Float(min(max(gain, 0), 1))
+        if let tap = Self.onAnyOutput { engine.mainMixerNode.installTap(onBus: 0, bufferSize: 1024, format: nil, block: tap) }
         guard start(buffer) else { return nil }
         observe(session)
     }

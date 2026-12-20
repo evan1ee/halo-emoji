@@ -1,0 +1,156 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.handover",
+ "meta": {
+  "name": "Hand-over",
+  "origin": "ai",
+  "summary": "A monkey throws an egg; it splits into two chicks; they merge into a bird that a bear shields; the whale swallows the storm."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#1a2036"
+  }
+ },
+ "characters": [
+  {
+   "id": "monkey",
+   "emoji": "🐵",
+   "at": [
+    0.2,
+    0.7
+   ],
+   "scale": 1.6,
+   "start": 0,
+   "duration": 4.8
+  },
+  {
+   "id": "egg",
+   "emoji": "🥚",
+   "at": [
+    0.36,
+    0.74
+   ],
+   "scale": 1.1,
+   "start": 0,
+   "duration": 4.8
+  },
+  {
+   "id": "a",
+   "emoji": "🐥",
+   "at": [
+    0.3,
+    0.36
+   ],
+   "scale": 1.2,
+   "start": 0,
+   "duration": 4.8
+  },
+  {
+   "id": "b",
+   "emoji": "🐥",
+   "at": [
+    0.78,
+    0.36
+   ],
+   "scale": 1.2,
+   "start": 0,
+   "duration": 4.8
+  },
+  {
+   "id": "bird",
+   "emoji": "🦅",
+   "at": [
+    0.54,
+    0.28
+   ],
+   "scale": 1.9,
+   "start": 0,
+   "duration": 4.8
+  },
+  {
+   "id": "bear",
+   "emoji": "🐻",
+   "at": [
+    0.8,
+    0.8
+   ],
+   "scale": 1.5,
+   "start": 0,
+   "duration": 4.8
+  },
+  {
+   "id": "storm",
+   "emoji": "⛈️",
+   "at": [
+    0.14,
+    0.14
+   ],
+   "scale": 1.5,
+   "start": 2.4,
+   "duration": 2.4
+  }
+ ],
+ "actions": [
+  {
+   "id": "toss",
+   "kind": "interaction.action.throw",
+   "actor": "monkey",
+   "target": "egg",
+   "to": [
+    0.55,
+    0.5
+   ],
+   "start": 0.2,
+   "duration": 1.2
+  },
+  {
+   "id": "crack",
+   "kind": "interaction.action.split",
+   "actor": "egg",
+   "actors": [
+    "a",
+    "b"
+   ],
+   "start": {
+    "on": "toss.end"
+   },
+   "duration": 0.8
+  },
+  {
+   "id": "fuse",
+   "kind": "interaction.action.merge",
+   "actors": [
+    "a",
+    "b"
+   ],
+   "target": "bird",
+   "start": {
+    "on": "crack.end"
+   },
+   "duration": 0.8
+  },
+  {
+   "id": "guard",
+   "kind": "interaction.action.shield",
+   "actor": "bear",
+   "target": "bird",
+   "from": "storm",
+   "start": {
+    "on": "fuse.end"
+   },
+   "duration": 0.9
+  },
+  {
+   "id": "swallow",
+   "kind": "interaction.action.absorb",
+   "actor": "bird",
+   "target": "storm",
+   "start": {
+    "on": "guard.end"
+   },
+   "duration": 0.7
+  }
+ ]
+}

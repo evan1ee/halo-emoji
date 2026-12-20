@@ -1,0 +1,99 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.balloon",
+ "meta": {
+  "name": "Balloon",
+  "origin": "ai",
+  "summary": "A balloon tugs at its string in the wind until it is let go and sails away."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.95,
+   "color": "#2a6fb0"
+  }
+ },
+ "characters": [
+  {
+   "id": "child",
+   "emoji": "🧒",
+   "at": [
+    0.4,
+    0.68
+   ],
+   "scale": 1.7,
+   "start": 0,
+   "duration": 3,
+   "shadow": {}
+  },
+  {
+   "id": "balloon",
+   "emoji": "🎈",
+   "at": [
+    0.4,
+    0.35
+   ],
+   "scale": 1.5,
+   "zIndex": 1,
+   "start": 0,
+   "duration": 3
+  }
+ ],
+ "visual": {
+  "forceFields": [
+   {
+    "id": "wind",
+    "wind": [
+     150,
+     0
+    ],
+    "curl": {
+     "strength": 260,
+     "scale": 190
+    },
+    "coupling": 2.4
+   }
+  ],
+  "chains": [
+   {
+    "look": "string",
+    "at": {
+     "character": "child",
+     "offset": [
+      0.13,
+      0.02
+     ]
+    },
+    "carries": {
+     "character": "balloon",
+     "offset": [
+      0.02,
+      0.036
+     ]
+    },
+    "length": 190,
+    "links": 14,
+    "gravity": -420,
+    "drag": 0.8,
+    "forceField": "wind",
+    "release": 1.7,
+    "colors": [
+     "#ffffff"
+    ]
+   }
+  ]
+ },
+ "haptics": {
+  "tracks": [
+   {
+    "events": [
+     {
+      "t": 1.7,
+      "kind": "tap",
+      "intensity": 0.5
+     }
+    ]
+   }
+  ]
+ }
+}

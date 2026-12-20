@@ -26,6 +26,8 @@ package struct EffectScript: Sendable {
         package var panY: EffectCurve
         package var roll: EffectCurve
         package var chromaticAberration: EffectCurve
+        /// How much near and far things move apart (`stage.camera.depth`); nil: one flat plane.
+        package var parallax: EffectCurve?
 
         package init(
             zoom: EffectCurve = .constant(1.0),
@@ -56,6 +58,9 @@ package struct EffectScript: Sendable {
         package var size: Double
         package var spin: Double
         package var rotation: Double
+        package var assembly: Assembly?
+        package var maskIndex: Int?
+        package var planeDepth: Double?
 
         package init(
             emoji: String, uvMin: SIMD2<Float>, uvMax: SIMD2<Float>, origin: CGPoint,
@@ -102,6 +107,9 @@ package struct EffectScript: Sendable {
         package var end: Double
         package var falloff: Double
         package var rim: Double
+        /// How dark the shadows are that characters throw away from it; nil: none.
+        package var casts: Double?
+        package var planeDepth: Double?
 
         package init(
             position: CGPoint,
@@ -218,6 +226,7 @@ package struct EffectScript: Sendable {
         package var intensity: Double
         package var sharpness: Double
         package var duration: Double
+        package var feel: Feel?
     }
 
     /// A sound (and maybe a buzz) at `time`. `pan` is −1 (left) … 1 (right), from where it happens on screen.
@@ -247,6 +256,7 @@ package struct EffectScript: Sendable {
         package var pitch: Double = 1.0
         /// Optional shaping (schema 3): an envelope and a loop. nil plays the voice as synthesised.
         package var shape: Shape?
+        package var changes: Motion?
 
         package struct Shape: Sendable, Equatable {
             package var attack: Double = 0
@@ -254,6 +264,10 @@ package struct EffectScript: Sendable {
             /// Repeat the voice until this show time, crossfading each repeat over `crossfade` seconds.
             package var loopUntil: Double?
             package var crossfade: Double = 0.02
+
+            package init(attack: Double = 0, release: Double = 0, loopUntil: Double? = nil, crossfade: Double = 0.02) {
+                (self.attack, self.release, self.loopUntil, self.crossfade) = (attack, release, loopUntil, crossfade)
+            }
         }
     }
 
@@ -279,6 +293,9 @@ package struct EffectScript: Sendable {
     package var emojiFragments: [EmojiFragment] = []
     /// Optional 2D camera rig (`stage.camera`, Phase 4).
     package var camera: Camera?
+    /// What things are cut to (`maskIndex`), and bodies of liquid.
+    package var masks: [Mask] = []
+    package var liquids: [Liquid] = []
     /// A dark veil behind the show (a night sky, so light shows up in Light Mode too): its strongest opacity, 0 for none.
     package var backdrop: Double = 0
     package var backdropColor = EffectColor(red: 0.02, green: 0.03, blue: 0.1)
@@ -310,14 +327,19 @@ package struct EffectScript: Sendable {
     /// The show for `effect` in `library` (an unknown id gives an empty, zero-length show). `density` below 1 thins
     /// the particles (Low Power Mode) without changing the show's timing or sound. When `message` is non-empty, element particles
     /// form the message on screen (Style A), drawn by `glyphs`; when `message` is nil or empty, or there is no `glyphs`, the
-    /// original show is untouched.
+    /// original show is untouched. An effect that needs a higher tier than `tier` plays its fallback or nothing, unless
+    /// `enforcesTier` is false (a Reduce Motion still costs the same on every device).
     package init(effect: String, seed: UInt64, size: CGSize, intensity: EffectIntensity = .normal, density: Double = 1,
          message: String? = nil, glyphs: (any GlyphRasterizer)? = nil, tier: EffectTier = .high,
-         shadersAvailable: Bool = true, variation: EffectVariation = .neutral, in library: EffectLibrary) {
-        guard let definition = library.definition(effect) else { self.init(); return }
+         shadersAvailable: Bool = true, variation: EffectVariation = .neutral, enforcesTier: Bool = true, in library: EffectLibrary) {
+        guard let definition = enforcesTier ? library.playable(effect, at: tier) : library.definition(effect) else { self.init(); return }
+        var variation = variation
+        if definition.id != effect, variation != .neutral {
+            variation = .resolve(effect: definition.id, seed: seed, version: variation.version, library: library)
+        }
         var stage = EffectStage(seed: seed, size: size, intensity: intensity, tier: tier)
         definition.compose(&stage)
-        self.init(composed: stage.script, effect: effect, seed: seed, size: size, intensity: intensity, density: density,
+        self.init(composed: stage.script, effect: definition.id, seed: seed, size: size, intensity: intensity, density: density,
                   message: message, glyphs: glyphs, tier: tier, shadersAvailable: shadersAvailable, variation: variation,
                   library: library)
     }
@@ -378,7 +400,9 @@ package struct EffectScript: Sendable {
             + shakes.map { $0.time + $0.life } + vignettes.map { $0.time + $0.life }
             + cues.map { $0.time + 0.6 } + haptics.map { $0.time + $0.duration }
         let passEnds = passes.map { min($0.end, EffectLimits.maximumDuration) }
-        duration = min((ends + passEnds).max() ?? 0, EffectLimits.maximumDuration)
+        // Water without an end of its own lasts as long as its drops, or as whatever else plays.
+        let liquidEnds = liquids.flatMap { l in l.blobs.map { $0.delay + $0.life } + (l.end < EffectLimits.maximumDuration ? [l.end] : []) }
+        duration = min((ends + passEnds + liquidEnds).max() ?? 0, EffectLimits.maximumDuration)
         // A remapped show runs for its remap's length in show time (slow motion lasts longer, within the cap).
         if let remapped = timeline.remappedDuration { duration = min(max(remapped, 0), EffectLimits.maximumDuration) }
     }

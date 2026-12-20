@@ -26,7 +26,7 @@ Every step names the tool that performs it. There are no manual steps and no oth
 | 1 | Interpret intent | — (reasoning) | A brief card exists (below) |
 | 2 | Explore concepts | `list_showcase_examples` | 3 directions written, 1 chosen, with reasons |
 | 3 | Differentiate | `list_showcase_examples`, `get_reference_recipe`, `fingerprint_recipe` | The chosen direction differs from its nearest existing recipe in behaviour, not just values |
-| 4 | Discover capabilities | `list_capabilities` (kind / ids, `detail: true`), `get_recipe_schema` (`def`), `get_reference_recipe` | Every technique you plan to use is a registered capability with its parameters looked up |
+| 4 | Discover capabilities | `explore_capabilities` (domains → family → `ids`), `list_capabilities` (`detail: true`), `get_recipe_schema` (`def`), `get_reference_recipe` | Every technique you plan to use is a registered capability with its parameters looked up |
 | 5 | Design the performance | — (reasoning) | A beat sheet (below) |
 | 6 | Compose | `patch_recipe` (start without `recipe`, then section by section) | `patch_recipe` returns `ok: true` |
 | 7 | Static checks | `patch_recipe`'s validation, `validate_recipe`, `fingerprint_recipe` | Valid, iOS-playable, verdict `distinct`, no anti-pattern you did not intend |
@@ -61,8 +61,11 @@ report must show no habits.
 
 ### 4. Discover
 
-Start with `list_capabilities` (no filter) for the kind counts, then the kinds your design needs, with
-`detail: true` to see which catalogue recipes use a capability. Read one or two of those with `get_reference_recipe` to
+Start from the behaviour, not from a module name. `explore_capabilities` with no arguments shows the expressive domains
+and where they are strong, partial or missing; open the `domain` and `family` of each beat, or `query` a verb. Then ask
+for the `ids` you will use: each comes with its parameters, ranges, units, caveats, compatibility, cost, the capabilities
+it is used with, and a valid example. Treat `caveats` as facts: a field marked `none` does nothing.
+`list_capabilities` with `detail: true` shows which catalogue recipes use a capability. Read one or two of those with `get_reference_recipe` to
 learn the *technique* (how a layer, keyframe or track is written), then `get_recipe_schema` with `def` for exact
 fields, enums and ranges. Copy techniques, never compositions.
 
@@ -86,6 +89,9 @@ passes, washes, camera → audio tracks → haptic tracks → `visual.text` → 
 happens, and no personal data or the user's raw words in the recipe.
 
 ### 7–9. Check, render, evaluate
+
+Read the `warnings` of `validate_recipe`. "Will not play as written" means the recipe is valid but the runtime drops that
+value: remove it or express the idea another way before rendering.
 
 Call `fingerprint_recipe` as soon as the composition exists, before polishing: a `similar` or `duplicate` verdict means
 the strategy is wrong, and polishing will not fix it. Then `evaluate_recipe`. Read the result in this order:
@@ -118,8 +124,15 @@ Load it with `get_reference_recipe`, evaluate it first to get its weakest dimens
 keep `meta.lineage` intact (never strip attribution), and bump `meta.revision`. A remix that stays `similar` to its
 parent is acceptable only when the parent is declared in `meta.lineage`.
 
+### Let the scene cause itself
+
+Prefer cause and effect to written-out times. Attach what belongs to a character (`at: {"character": …}`), let a landing, a
+capture or a wave `emits` an event and start the answer `on` it, and `repeat` a template instead of copying it. Use one
+hand-over action (`absorb`, `merge`, `split`, `shield`, `carry`, `throw`) where the story turns: `.peak` is that moment, so hang
+the sound, the touch and the light on it.
+
 ## When the engine cannot do it
 
-If a concept needs something `list_capabilities` does not offer, do not fake it with a different capability. Pick
+`explore_capabilities` with `gaps: true` lists what is known to be missing. If a concept needs something the engine does not offer, do not fake it with a different capability. Pick
 another direction, or tell the user which capability is missing; new capabilities enter through `spec/` first
 (AGENTS.md rule 1), never through a recipe.

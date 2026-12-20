@@ -1,5 +1,7 @@
 # Halo Emoji — Cinematic FX Capability & Architecture Audit
 
+> Superseded on 2026-12-19 by [EXPRESSIVE_CAPABILITY_AUDIT.md](EXPRESSIVE_CAPABILITY_AUDIT.md). Kept as a record of registry revision 15.
+
 *Date: 2026-12-17 · Scope: Full source, schema, registry, renderer, and device-evidence audit of `halo-emoji` (iOS SwiftPM runtime, Schema 5 recipe system, Capability Registry rev 15, and `@halo-fx/core` Web portable core).*
 
 *Status labels (per `AGENTS.md`): **Implemented** (verified in source with file path), **Specified** (declared in `spec/` schema or registry, not wired in runtime), **Planned** (marked `planned` in `spec/capabilities/registry.json` or ADRs), **Unverified** (requires physical-device or implementation-level validation).*

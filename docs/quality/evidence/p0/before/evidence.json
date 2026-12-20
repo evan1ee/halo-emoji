@@ -1,0 +1,3477 @@
+{
+  "$comment" : "Recorded by ExpressiveConformanceTests (HALO_WRITE_EXPRESSIVE=1); do not edit.",
+  "changes" : {
+    "capabilities" : {
+      "audio.sound.applause" : [
+        "cues"
+      ],
+      "audio.sound.arcade" : [
+        "cues"
+      ],
+      "audio.sound.bang" : [
+        "cues"
+      ],
+      "audio.sound.bassDrop" : [
+        "cues"
+      ],
+      "audio.sound.bell" : [
+        "cues"
+      ],
+      "audio.sound.boing" : [
+        "cues"
+      ],
+      "audio.sound.boom" : [
+        "cues"
+      ],
+      "audio.sound.breeze" : [
+        "cues"
+      ],
+      "audio.sound.bubblePop" : [
+        "cues"
+      ],
+      "audio.sound.cameraSnap" : [
+        "cues"
+      ],
+      "audio.sound.cannon" : [
+        "cues"
+      ],
+      "audio.sound.chime" : [
+        "cues"
+      ],
+      "audio.sound.clap" : [
+        "cues"
+      ],
+      "audio.sound.clink" : [
+        "cues"
+      ],
+      "audio.sound.corkPop" : [
+        "cues"
+      ],
+      "audio.sound.crackle" : [
+        "cues"
+      ],
+      "audio.sound.crystalChoir" : [
+        "cues"
+      ],
+      "audio.sound.discoBeat" : [
+        "cues"
+      ],
+      "audio.sound.drumroll" : [
+        "cues"
+      ],
+      "audio.sound.fanfare" : [
+        "cues"
+      ],
+      "audio.sound.fire" : [
+        "cues"
+      ],
+      "audio.sound.fizz" : [
+        "cues"
+      ],
+      "audio.sound.flutter" : [
+        "cues"
+      ],
+      "audio.sound.glitch" : [
+        "cues"
+      ],
+      "audio.sound.gong" : [
+        "cues"
+      ],
+      "audio.sound.harp" : [
+        "cues"
+      ],
+      "audio.sound.heartbeat" : [
+        "cues"
+      ],
+      "audio.sound.honk" : [
+        "cues"
+      ],
+      "audio.sound.ice" : [
+        "cues"
+      ],
+      "audio.sound.kissPop" : [
+        "cues"
+      ],
+      "audio.sound.laughChime" : [
+        "cues"
+      ],
+      "audio.sound.launch" : [
+        "cues"
+      ],
+      "audio.sound.lockClick" : [
+        "cues"
+      ],
+      "audio.sound.lullaby" : [
+        "cues"
+      ],
+      "audio.sound.notePluck" : [
+        "cues"
+      ],
+      "audio.sound.padSwell" : [
+        "cues"
+      ],
+      "audio.sound.pop" : [
+        "cues"
+      ],
+      "audio.sound.rain" : [
+        "cues"
+      ],
+      "audio.sound.roar" : [
+        "cues"
+      ],
+      "audio.sound.shimmer" : [
+        "cues"
+      ],
+      "audio.sound.siren" : [
+        "cues"
+      ],
+      "audio.sound.snip" : [
+        "cues"
+      ],
+      "audio.sound.sparklePing" : [
+        "cues"
+      ],
+      "audio.sound.splash" : [
+        "cues"
+      ],
+      "audio.sound.squeeze" : [
+        "cues"
+      ],
+      "audio.sound.steamHiss" : [
+        "cues"
+      ],
+      "audio.sound.swoosh" : [
+        "cues"
+      ],
+      "audio.sound.thunder" : [
+        "cues"
+      ],
+      "audio.sound.vortex" : [
+        "cues"
+      ],
+      "audio.sound.whistle" : [
+        "cues"
+      ],
+      "audio.sound.windChime" : [
+        "cues"
+      ],
+      "audio.sound.zap" : [
+        "cues"
+      ],
+      "audio.space.cathedral" : [
+        "acousticSpace"
+      ],
+      "audio.space.intimate" : [
+        "acousticSpace"
+      ],
+      "audio.space.outdoor" : [
+        "acousticSpace"
+      ],
+      "audio.space.studio" : [
+        "acousticSpace"
+      ],
+      "audio.tracks" : [
+        "cues"
+      ],
+      "emoji.character" : [
+        "characters"
+      ],
+      "emoji.extended-ease" : [
+        "characters"
+      ],
+      "emoji.ghost" : [
+        "characters"
+      ],
+      "emoji.glyph-blend" : [
+        "characters"
+      ],
+      "emoji.glyph-swap" : [
+        "characters"
+      ],
+      "emoji.keyframes" : [
+        "characters"
+      ],
+      "emoji.look" : [
+        "characters"
+      ],
+      "emoji.overlay" : [
+        "characters"
+      ],
+      "emoji.particle-glyphs" : [
+        "front",
+        "glyphs"
+      ],
+      "emoji.shadow" : [
+        "characters"
+      ],
+      "emoji.smooth-path" : [
+        "characters"
+      ],
+      "emoji.wobble" : [
+        "characters"
+      ],
+      "expression.angry.angry" : [
+        "characters"
+      ],
+      "expression.angry.frustrated" : [
+        "characters"
+      ],
+      "expression.angry.furious" : [
+        "characters"
+      ],
+      "expression.confidence.cool" : [
+        "characters"
+      ],
+      "expression.confidence.determined" : [
+        "characters"
+      ],
+      "expression.confidence.proud" : [
+        "characters"
+      ],
+      "expression.confusion.confused" : [
+        "characters"
+      ],
+      "expression.confusion.dizzy" : [
+        "characters"
+      ],
+      "expression.fear.nervous" : [
+        "characters"
+      ],
+      "expression.fear.scared" : [
+        "characters"
+      ],
+      "expression.happy.excited" : [
+        "characters"
+      ],
+      "expression.happy.joy" : [
+        "characters"
+      ],
+      "expression.happy.laughing" : [
+        "characters"
+      ],
+      "expression.love.affectionate" : [
+        "characters"
+      ],
+      "expression.love.loving" : [
+        "characters"
+      ],
+      "expression.love.shy" : [
+        "characters"
+      ],
+      "expression.mischief.playful" : [
+        "characters"
+      ],
+      "expression.mischief.teasing" : [
+        "characters"
+      ],
+      "expression.pain.hurt" : [
+        "characters"
+      ],
+      "expression.pain.stunned" : [
+        "characters"
+      ],
+      "expression.sad.crying" : [
+        "characters"
+      ],
+      "expression.sad.disappointed" : [
+        "characters"
+      ],
+      "expression.sad.sad" : [
+        "characters"
+      ],
+      "expression.surprise.amazed" : [
+        "characters"
+      ],
+      "expression.surprise.shocked" : [
+        "characters"
+      ],
+      "expression.surprise.surprised" : [
+        "characters"
+      ],
+      "fx.celebration.confetti" : [
+        "front"
+      ],
+      "fx.energy.lightning" : [
+        "back",
+        "light"
+      ],
+      "fx.fire.flames" : [
+        "front"
+      ],
+      "fx.fire.smoke" : [
+        "back"
+      ],
+      "fx.impact.debris" : [
+        "front"
+      ],
+      "fx.impact.explosion" : [
+        "front",
+        "light"
+      ],
+      "fx.impact.flash" : [
+        "flashes",
+        "shakes"
+      ],
+      "fx.impact.shockwave" : [
+        "front"
+      ],
+      "fx.impact.sparks" : [
+        "light"
+      ],
+      "fx.light.glow" : [
+        "back"
+      ],
+      "fx.magic.sparkles" : [
+        "front"
+      ],
+      "fx.motion.trail" : [
+        "light"
+      ],
+      "haptic.flutter" : [
+        "haptics"
+      ],
+      "haptic.impact" : [
+        "haptics"
+      ],
+      "haptic.pattern" : [
+        "haptics"
+      ],
+      "haptic.pulse" : [
+        "haptics"
+      ],
+      "haptic.ramp" : [
+        "haptics"
+      ],
+      "haptic.rumble" : [
+        "haptics"
+      ],
+      "haptic.style.heavy" : [
+
+      ],
+      "haptic.style.light" : [
+
+      ],
+      "haptic.style.medium" : [
+
+      ],
+      "haptic.style.rigid" : [
+
+      ],
+      "haptic.style.soft" : [
+
+      ],
+      "haptic.swell" : [
+        "haptics"
+      ],
+      "haptic.tap" : [
+        "haptics"
+      ],
+      "haptic.thud" : [
+        "haptics"
+      ],
+      "interaction.action.attack" : [
+        "characters"
+      ],
+      "interaction.action.block" : [
+        "characters"
+      ],
+      "interaction.action.celebrate" : [
+        "characters"
+      ],
+      "interaction.action.dodge" : [
+        "characters"
+      ],
+      "interaction.action.give" : [
+        "characters"
+      ],
+      "interaction.action.hit" : [
+        "characters"
+      ],
+      "interaction.action.hug" : [
+        "characters"
+      ],
+      "interaction.action.kiss" : [
+        "characters"
+      ],
+      "interaction.action.receive" : [
+        "characters"
+      ],
+      "interaction.action.recoil" : [
+        "characters"
+      ],
+      "interaction.drag" : [
+        "interactions"
+      ],
+      "interaction.force.impulse" : [
+        "characters"
+      ],
+      "interaction.fx.dissolve" : [
+        "characters",
+        "light"
+      ],
+      "interaction.fx.freeze" : [
+        "characters",
+        "front",
+        "pointLights"
+      ],
+      "interaction.fx.ignite" : [
+        "characters",
+        "light",
+        "pointLights"
+      ],
+      "interaction.fx.shatter" : [
+        "characters",
+        "emojiFragments",
+        "light"
+      ],
+      "interaction.longPress" : [
+        "interactions"
+      ],
+      "interaction.move.approach" : [
+        "characters"
+      ],
+      "interaction.move.dodge" : [
+        "characters"
+      ],
+      "interaction.move.fly" : [
+        "characters"
+      ],
+      "interaction.move.jump" : [
+        "characters"
+      ],
+      "interaction.move.launch" : [
+        "characters"
+      ],
+      "interaction.move.orbit" : [
+        "characters"
+      ],
+      "interaction.move.retreat" : [
+        "characters"
+      ],
+      "interaction.relation.attract" : [
+        "characters"
+      ],
+      "interaction.relation.face-each-other" : [
+        "characters"
+      ],
+      "interaction.relation.group" : [
+        "characters"
+      ],
+      "interaction.relation.repel" : [
+
+      ],
+      "interaction.tap" : [
+        "interactions"
+      ],
+      "material.billow" : [
+        "back"
+      ],
+      "material.causticWater" : [
+        "front"
+      ],
+      "material.combustion" : [
+        "light"
+      ],
+      "material.defocus" : [
+        "front"
+      ],
+      "material.dust" : [
+        "light"
+      ],
+      "material.ember" : [
+        "light"
+      ],
+      "material.foil" : [
+        "front"
+      ],
+      "material.iceCrystal" : [
+        "light"
+      ],
+      "material.lightShaft" : [
+        "light"
+      ],
+      "material.paper" : [
+        "front"
+      ],
+      "material.plasmaRing" : [
+        "light"
+      ],
+      "material.volumetricFire" : [
+        "light"
+      ],
+      "modifier.beats" : [
+        "light"
+      ],
+      "modifier.bob" : [
+        "front"
+      ],
+      "modifier.depth" : [
+        "light"
+      ],
+      "modifier.facing" : [
+        "front"
+      ],
+      "modifier.flip" : [
+        "front"
+      ],
+      "modifier.orient" : [
+        "front"
+      ],
+      "modifier.phase" : [
+        "front"
+      ],
+      "modifier.spin" : [
+        "front"
+      ],
+      "modifier.sway" : [
+        "front"
+      ],
+      "modifier.swayRate" : [
+        "front"
+      ],
+      "modifier.trail" : [
+        "light"
+      ],
+      "modifier.twinkle" : [
+        "front"
+      ],
+      "module.environment.accumulate" : [
+        "front"
+      ],
+      "module.environment.frost" : [
+        "duration",
+        "front"
+      ],
+      "module.environment.sky" : [
+        "duration",
+        "passes"
+      ],
+      "module.field" : [
+        "light"
+      ],
+      "module.shapes.branch" : [
+        "light"
+      ],
+      "module.shapes.fragments" : [
+        "duration",
+        "light"
+      ],
+      "module.shapes.helix" : [
+        "light"
+      ],
+      "module.shapes.morph" : [
+        "light"
+      ],
+      "module.shapes.ring" : [
+        "duration",
+        "passes"
+      ],
+      "motion.ballistic" : [
+        "light"
+      ],
+      "motion.bezier" : [
+        "light"
+      ],
+      "motion.bounce" : [
+        "light"
+      ],
+      "motion.figureEight" : [
+        "light"
+      ],
+      "motion.gust" : [
+        "light"
+      ],
+      "motion.homing" : [
+        "light"
+      ],
+      "motion.orbit" : [
+        "light"
+      ],
+      "motion.spring" : [
+        "light"
+      ],
+      "motion.wave" : [
+        "light"
+      ],
+      "pass.bloom" : [
+        "passes"
+      ],
+      "pass.dissolve" : [
+        "passes"
+      ],
+      "pass.fog" : [
+        "passes"
+      ],
+      "pass.grade" : [
+        "passes"
+      ],
+      "pass.lens" : [
+        "passes"
+      ],
+      "pass.ring" : [
+        "passes"
+      ],
+      "pass.ripple" : [
+        "passes"
+      ],
+      "pass.shimmer" : [
+        "passes"
+      ],
+      "pass.shockwave" : [
+        "passes"
+      ],
+      "pass.sky" : [
+        "passes"
+      ],
+      "pass.swirl" : [
+        "passes"
+      ],
+      "pass.tint" : [
+        "passes"
+      ],
+      "recipe.templates" : [
+        "light"
+      ],
+      "shape.arc" : [
+        "light"
+      ],
+      "shape.balloon" : [
+        "front"
+      ],
+      "shape.beam" : [
+        "light"
+      ],
+      "shape.bokeh" : [
+        "light"
+      ],
+      "shape.bolt" : [
+        "light"
+      ],
+      "shape.bubble" : [
+        "front"
+      ],
+      "shape.burst" : [
+        "front"
+      ],
+      "shape.butterfly" : [
+        "front"
+      ],
+      "shape.butterfly.bat" : [
+        "front"
+      ],
+      "shape.butterfly.butterfly" : [
+        "front"
+      ],
+      "shape.butterfly.phoenix" : [
+        "front"
+      ],
+      "shape.butterfly.seed" : [
+        "front"
+      ],
+      "shape.comet" : [
+        "light"
+      ],
+      "shape.confetti" : [
+        "front"
+      ],
+      "shape.confetti.banknote" : [
+        "front"
+      ],
+      "shape.confetti.candy" : [
+        "front"
+      ],
+      "shape.confetti.circle" : [
+        "front"
+      ],
+      "shape.confetti.clover" : [
+        "front"
+      ],
+      "shape.confetti.coin" : [
+        "front"
+      ],
+      "shape.confetti.diamond" : [
+        "front"
+      ],
+      "shape.confetti.goldStar" : [
+        "front"
+      ],
+      "shape.confetti.hibiscus" : [
+        "front"
+      ],
+      "shape.confetti.leaf" : [
+        "front"
+      ],
+      "shape.confetti.miniHeart" : [
+        "front"
+      ],
+      "shape.confetti.petal" : [
+        "front"
+      ],
+      "shape.confetti.popcorn" : [
+        "front"
+      ],
+      "shape.confetti.rectangle" : [
+        "front"
+      ],
+      "shape.confetti.sakura" : [
+        "front"
+      ],
+      "shape.confetti.streamer" : [
+        "front"
+      ],
+      "shape.drop" : [
+        "front"
+      ],
+      "shape.flake" : [
+        "front"
+      ],
+      "shape.flake.dendrite" : [
+        "front"
+      ],
+      "shape.flake.fern" : [
+        "front"
+      ],
+      "shape.flake.stellarPlate" : [
+        "front"
+      ],
+      "shape.flame" : [
+        "light"
+      ],
+      "shape.flash" : [
+        "light"
+      ],
+      "shape.glow" : [
+        "back"
+      ],
+      "shape.glyph" : [
+        "front",
+        "glyphs"
+      ],
+      "shape.heart" : [
+        "light"
+      ],
+      "shape.hex" : [
+        "light"
+      ],
+      "shape.note" : [
+        "light"
+      ],
+      "shape.orb" : [
+        "light"
+      ],
+      "shape.orb.blackHole" : [
+        "front"
+      ],
+      "shape.orb.bobaPearl" : [
+        "front"
+      ],
+      "shape.orb.discoBall" : [
+        "front"
+      ],
+      "shape.orb.eclipse" : [
+        "front"
+      ],
+      "shape.orb.moon" : [
+        "front"
+      ],
+      "shape.orb.skyLantern" : [
+        "front"
+      ],
+      "shape.orb.sunCore" : [
+        "front"
+      ],
+      "shape.pixel" : [
+        "light"
+      ],
+      "shape.pixel.chevron" : [
+        "front"
+      ],
+      "shape.pixel.cube" : [
+        "front"
+      ],
+      "shape.ray" : [
+        "light"
+      ],
+      "shape.ribbon" : [
+        "light"
+      ],
+      "shape.ring" : [
+        "light"
+      ],
+      "shape.shard" : [
+        "light"
+      ],
+      "shape.smoke" : [
+        "back"
+      ],
+      "shape.spark" : [
+        "light"
+      ],
+      "shape.star" : [
+        "light"
+      ],
+      "shape.stroke" : [
+        "light"
+      ],
+      "stage.camera" : [
+        "camera"
+      ],
+      "text.formation" : [
+        "backdrop",
+        "backdropColor",
+        "duration",
+        "textParticles"
+      ],
+      "timeline.acts" : [
+        "duration",
+        "light"
+      ],
+      "timeline.beats" : [
+        "duration",
+        "light"
+      ],
+      "timeline.curves" : [
+        "pointLights"
+      ],
+      "timeline.remap" : [
+        "duration"
+      ],
+      "variation.performance" : [
+        "characters",
+        "light"
+      ],
+      "variation.profile.celebration" : [
+        "characters",
+        "cues",
+        "flicker",
+        "light"
+      ],
+      "variation.profile.cosmic" : [
+        "characters",
+        "cues",
+        "flicker",
+        "light"
+      ],
+      "variation.profile.fire" : [
+        "characters",
+        "cues",
+        "flicker",
+        "light"
+      ],
+      "variation.profile.neutral" : [
+        "characters",
+        "cues",
+        "light"
+      ],
+      "variation.profile.smoke" : [
+        "characters",
+        "cues",
+        "flicker",
+        "light"
+      ],
+      "variation.profile.standard" : [
+        "characters",
+        "cues",
+        "light"
+      ],
+      "variation.profile.symbolic" : [
+        "characters",
+        "cues",
+        "light"
+      ],
+      "variation.profile.weather" : [
+        "characters",
+        "cues",
+        "flicker",
+        "light"
+      ],
+      "visual.forceFields" : [
+        "light"
+      ],
+      "visual.lights" : [
+        "pointLights"
+      ],
+      "visual.subEmitters" : [
+        "light"
+      ],
+      "wash.backdrop" : [
+        "backdrop",
+        "backdropColor"
+      ],
+      "wash.flash" : [
+        "flashes"
+      ],
+      "wash.shake" : [
+        "light",
+        "shakes"
+      ],
+      "wash.vignette" : [
+        "vignettes"
+      ]
+    },
+    "casting" : {
+      "interaction.action.attack actors" : [
+
+      ],
+      "interaction.action.attack distance" : [
+        "characters"
+      ],
+      "interaction.action.attack from" : [
+
+      ],
+      "interaction.action.attack intensity" : [
+        "characters"
+      ],
+      "interaction.action.attack target" : [
+        "characters"
+      ],
+      "interaction.action.attack to" : [
+
+      ],
+      "interaction.action.block actors" : [
+
+      ],
+      "interaction.action.block distance" : [
+
+      ],
+      "interaction.action.block from" : [
+
+      ],
+      "interaction.action.block intensity" : [
+        "characters"
+      ],
+      "interaction.action.block target" : [
+
+      ],
+      "interaction.action.block to" : [
+
+      ],
+      "interaction.action.celebrate actors" : [
+
+      ],
+      "interaction.action.celebrate distance" : [
+        "characters"
+      ],
+      "interaction.action.celebrate from" : [
+
+      ],
+      "interaction.action.celebrate intensity" : [
+        "characters"
+      ],
+      "interaction.action.celebrate target" : [
+
+      ],
+      "interaction.action.celebrate to" : [
+
+      ],
+      "interaction.action.dodge actors" : [
+
+      ],
+      "interaction.action.dodge distance" : [
+        "characters"
+      ],
+      "interaction.action.dodge from" : [
+        "characters"
+      ],
+      "interaction.action.dodge intensity" : [
+        "characters"
+      ],
+      "interaction.action.dodge target" : [
+
+      ],
+      "interaction.action.dodge to" : [
+
+      ],
+      "interaction.action.give actors" : [
+
+      ],
+      "interaction.action.give distance" : [
+        "characters"
+      ],
+      "interaction.action.give from" : [
+
+      ],
+      "interaction.action.give intensity" : [
+
+      ],
+      "interaction.action.give target" : [
+        "characters"
+      ],
+      "interaction.action.give to" : [
+
+      ],
+      "interaction.action.hit actors" : [
+
+      ],
+      "interaction.action.hit distance" : [
+
+      ],
+      "interaction.action.hit from" : [
+
+      ],
+      "interaction.action.hit intensity" : [
+        "characters"
+      ],
+      "interaction.action.hit target" : [
+
+      ],
+      "interaction.action.hit to" : [
+
+      ],
+      "interaction.action.hug actors" : [
+        "characters"
+      ],
+      "interaction.action.hug distance" : [
+        "characters"
+      ],
+      "interaction.action.hug from" : [
+
+      ],
+      "interaction.action.hug intensity" : [
+        "characters"
+      ],
+      "interaction.action.hug target" : [
+        "characters"
+      ],
+      "interaction.action.hug to" : [
+        "characters"
+      ],
+      "interaction.action.kiss actors" : [
+
+      ],
+      "interaction.action.kiss distance" : [
+
+      ],
+      "interaction.action.kiss from" : [
+
+      ],
+      "interaction.action.kiss intensity" : [
+        "characters"
+      ],
+      "interaction.action.kiss target" : [
+        "characters"
+      ],
+      "interaction.action.kiss to" : [
+
+      ],
+      "interaction.action.receive actors" : [
+
+      ],
+      "interaction.action.receive distance" : [
+
+      ],
+      "interaction.action.receive from" : [
+
+      ],
+      "interaction.action.receive intensity" : [
+        "characters"
+      ],
+      "interaction.action.receive target" : [
+
+      ],
+      "interaction.action.receive to" : [
+
+      ],
+      "interaction.action.recoil actors" : [
+
+      ],
+      "interaction.action.recoil distance" : [
+        "characters"
+      ],
+      "interaction.action.recoil from" : [
+        "characters"
+      ],
+      "interaction.action.recoil intensity" : [
+        "characters"
+      ],
+      "interaction.action.recoil target" : [
+
+      ],
+      "interaction.action.recoil to" : [
+
+      ],
+      "interaction.force.impulse actors" : [
+        "characters"
+      ],
+      "interaction.force.impulse distance" : [
+        "characters"
+      ],
+      "interaction.force.impulse from" : [
+        "characters"
+      ],
+      "interaction.force.impulse intensity" : [
+        "characters"
+      ],
+      "interaction.force.impulse target" : [
+
+      ],
+      "interaction.force.impulse to" : [
+        "characters"
+      ],
+      "interaction.fx.dissolve actors" : [
+
+      ],
+      "interaction.fx.dissolve distance" : [
+
+      ],
+      "interaction.fx.dissolve from" : [
+
+      ],
+      "interaction.fx.dissolve intensity" : [
+        "characters",
+        "light"
+      ],
+      "interaction.fx.dissolve target" : [
+
+      ],
+      "interaction.fx.dissolve to" : [
+
+      ],
+      "interaction.fx.freeze actors" : [
+
+      ],
+      "interaction.fx.freeze distance" : [
+
+      ],
+      "interaction.fx.freeze from" : [
+
+      ],
+      "interaction.fx.freeze intensity" : [
+        "characters",
+        "front",
+        "pointLights"
+      ],
+      "interaction.fx.freeze target" : [
+
+      ],
+      "interaction.fx.freeze to" : [
+
+      ],
+      "interaction.fx.ignite actors" : [
+
+      ],
+      "interaction.fx.ignite distance" : [
+
+      ],
+      "interaction.fx.ignite from" : [
+
+      ],
+      "interaction.fx.ignite intensity" : [
+        "characters",
+        "light",
+        "pointLights"
+      ],
+      "interaction.fx.ignite target" : [
+
+      ],
+      "interaction.fx.ignite to" : [
+
+      ],
+      "interaction.fx.shatter actors" : [
+
+      ],
+      "interaction.fx.shatter distance" : [
+
+      ],
+      "interaction.fx.shatter from" : [
+
+      ],
+      "interaction.fx.shatter intensity" : [
+        "characters",
+        "emojiFragments",
+        "light"
+      ],
+      "interaction.fx.shatter target" : [
+
+      ],
+      "interaction.fx.shatter to" : [
+
+      ],
+      "interaction.move.approach actors" : [
+        "characters"
+      ],
+      "interaction.move.approach distance" : [
+        "characters"
+      ],
+      "interaction.move.approach from" : [
+
+      ],
+      "interaction.move.approach intensity" : [
+        "characters"
+      ],
+      "interaction.move.approach target" : [
+        "characters"
+      ],
+      "interaction.move.approach to" : [
+        "characters"
+      ],
+      "interaction.move.dodge actors" : [
+
+      ],
+      "interaction.move.dodge distance" : [
+        "characters"
+      ],
+      "interaction.move.dodge from" : [
+        "characters"
+      ],
+      "interaction.move.dodge intensity" : [
+        "characters"
+      ],
+      "interaction.move.dodge target" : [
+
+      ],
+      "interaction.move.dodge to" : [
+
+      ],
+      "interaction.move.fly actors" : [
+
+      ],
+      "interaction.move.fly distance" : [
+
+      ],
+      "interaction.move.fly from" : [
+
+      ],
+      "interaction.move.fly intensity" : [
+        "characters"
+      ],
+      "interaction.move.fly target" : [
+        "characters"
+      ],
+      "interaction.move.fly to" : [
+        "characters"
+      ],
+      "interaction.move.jump actors" : [
+
+      ],
+      "interaction.move.jump distance" : [
+        "characters"
+      ],
+      "interaction.move.jump from" : [
+
+      ],
+      "interaction.move.jump intensity" : [
+        "characters"
+      ],
+      "interaction.move.jump target" : [
+
+      ],
+      "interaction.move.jump to" : [
+
+      ],
+      "interaction.move.launch actors" : [
+
+      ],
+      "interaction.move.launch distance" : [
+
+      ],
+      "interaction.move.launch from" : [
+
+      ],
+      "interaction.move.launch intensity" : [
+        "characters"
+      ],
+      "interaction.move.launch target" : [
+        "characters"
+      ],
+      "interaction.move.launch to" : [
+        "characters"
+      ],
+      "interaction.move.orbit actors" : [
+
+      ],
+      "interaction.move.orbit distance" : [
+        "characters"
+      ],
+      "interaction.move.orbit from" : [
+
+      ],
+      "interaction.move.orbit intensity" : [
+        "characters"
+      ],
+      "interaction.move.orbit target" : [
+        "characters"
+      ],
+      "interaction.move.orbit to" : [
+        "characters"
+      ],
+      "interaction.move.retreat actors" : [
+
+      ],
+      "interaction.move.retreat distance" : [
+        "characters"
+      ],
+      "interaction.move.retreat from" : [
+        "characters"
+      ],
+      "interaction.move.retreat intensity" : [
+        "characters"
+      ],
+      "interaction.move.retreat target" : [
+
+      ],
+      "interaction.move.retreat to" : [
+
+      ],
+      "interaction.relation.attract actors" : [
+        "characters"
+      ],
+      "interaction.relation.attract distance" : [
+        "characters"
+      ],
+      "interaction.relation.attract from" : [
+
+      ],
+      "interaction.relation.attract intensity" : [
+        "characters"
+      ],
+      "interaction.relation.attract target" : [
+        "characters"
+      ],
+      "interaction.relation.attract to" : [
+        "characters"
+      ],
+      "interaction.relation.face-each-other actors" : [
+        "characters"
+      ],
+      "interaction.relation.face-each-other distance" : [
+
+      ],
+      "interaction.relation.face-each-other from" : [
+
+      ],
+      "interaction.relation.face-each-other intensity" : [
+
+      ],
+      "interaction.relation.face-each-other target" : [
+
+      ],
+      "interaction.relation.face-each-other to" : [
+
+      ],
+      "interaction.relation.group actors" : [
+        "characters"
+      ],
+      "interaction.relation.group distance" : [
+
+      ],
+      "interaction.relation.group from" : [
+
+      ],
+      "interaction.relation.group intensity" : [
+        "characters"
+      ],
+      "interaction.relation.group target" : [
+
+      ],
+      "interaction.relation.group to" : [
+
+      ],
+      "interaction.relation.repel actors" : [
+
+      ],
+      "interaction.relation.repel distance" : [
+        "characters"
+      ],
+      "interaction.relation.repel from" : [
+        "characters"
+      ],
+      "interaction.relation.repel intensity" : [
+        "characters"
+      ],
+      "interaction.relation.repel target" : [
+
+      ],
+      "interaction.relation.repel to" : [
+
+      ]
+    },
+    "eases" : {
+      "actions[].ease anticipate" : [
+        "characters"
+      ],
+      "actions[].ease bounce" : [
+        "characters"
+      ],
+      "actions[].ease easeIn" : [
+        "characters"
+      ],
+      "actions[].ease easeInOut" : [
+        "characters"
+      ],
+      "actions[].ease easeOut" : [
+        "characters"
+      ],
+      "actions[].ease elastic" : [
+        "characters"
+      ],
+      "actions[].ease hold" : [
+        "characters"
+      ],
+      "actions[].ease inOutBack" : [
+        "characters"
+      ],
+      "actions[].ease outBack" : [
+        "characters"
+      ],
+      "actions[].ease outExpo" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease anticipate" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease bounce" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease easeIn" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease easeInOut" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease easeOut" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease elastic" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease hold" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease inOutBack" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease outBack" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease outExpo" : [
+        "characters"
+      ],
+      "stage.camera (curve ease) anticipate" : [
+        "dropped"
+      ],
+      "stage.camera (curve ease) bounce" : [
+        "dropped"
+      ],
+      "stage.camera (curve ease) easeIn" : [
+        "camera"
+      ],
+      "stage.camera (curve ease) easeInOut" : [
+        "camera"
+      ],
+      "stage.camera (curve ease) easeOut" : [
+        "camera"
+      ],
+      "stage.camera (curve ease) elastic" : [
+        "dropped"
+      ],
+      "stage.camera (curve ease) hold" : [
+        "camera"
+      ],
+      "stage.camera (curve ease) inOutBack" : [
+        "dropped"
+      ],
+      "stage.camera (curve ease) outBack" : [
+        "camera"
+      ],
+      "stage.camera (curve ease) outExpo" : [
+        "dropped"
+      ],
+      "visual.forceFields[] (curve ease) anticipate" : [
+        "dropped"
+      ],
+      "visual.forceFields[] (curve ease) bounce" : [
+        "dropped"
+      ],
+      "visual.forceFields[] (curve ease) easeIn" : [
+        "light"
+      ],
+      "visual.forceFields[] (curve ease) easeInOut" : [
+        "light"
+      ],
+      "visual.forceFields[] (curve ease) easeOut" : [
+        "light"
+      ],
+      "visual.forceFields[] (curve ease) elastic" : [
+        "dropped"
+      ],
+      "visual.forceFields[] (curve ease) hold" : [
+        "light"
+      ],
+      "visual.forceFields[] (curve ease) inOutBack" : [
+        "dropped"
+      ],
+      "visual.forceFields[] (curve ease) outBack" : [
+        "light"
+      ],
+      "visual.forceFields[] (curve ease) outExpo" : [
+        "dropped"
+      ],
+      "visual.lights[] (curve ease) anticipate" : [
+        "refused"
+      ],
+      "visual.lights[] (curve ease) bounce" : [
+        "refused"
+      ],
+      "visual.lights[] (curve ease) easeIn" : [
+        "pointLights"
+      ],
+      "visual.lights[] (curve ease) easeInOut" : [
+        "pointLights"
+      ],
+      "visual.lights[] (curve ease) easeOut" : [
+        "pointLights"
+      ],
+      "visual.lights[] (curve ease) elastic" : [
+        "refused"
+      ],
+      "visual.lights[] (curve ease) hold" : [
+        "pointLights"
+      ],
+      "visual.lights[] (curve ease) inOutBack" : [
+        "refused"
+      ],
+      "visual.lights[] (curve ease) outBack" : [
+        "pointLights"
+      ],
+      "visual.lights[] (curve ease) outExpo" : [
+        "refused"
+      ],
+      "visual.passes[] (curve ease) anticipate" : [
+        "refused"
+      ],
+      "visual.passes[] (curve ease) bounce" : [
+        "refused"
+      ],
+      "visual.passes[] (curve ease) easeIn" : [
+        "passes"
+      ],
+      "visual.passes[] (curve ease) easeInOut" : [
+        "passes"
+      ],
+      "visual.passes[] (curve ease) easeOut" : [
+        "passes"
+      ],
+      "visual.passes[] (curve ease) elastic" : [
+        "refused"
+      ],
+      "visual.passes[] (curve ease) hold" : [
+        "passes"
+      ],
+      "visual.passes[] (curve ease) inOutBack" : [
+        "refused"
+      ],
+      "visual.passes[] (curve ease) outBack" : [
+        "passes"
+      ],
+      "visual.passes[] (curve ease) outExpo" : [
+        "refused"
+      ]
+    },
+    "fields" : {
+      "actions[].actor" : [
+        "characters"
+      ],
+      "actions[].actors" : [
+        "characters"
+      ],
+      "actions[].distance" : [
+        "characters"
+      ],
+      "actions[].duration" : [
+        "characters"
+      ],
+      "actions[].ease" : [
+        "characters"
+      ],
+      "actions[].emitsAt" : [
+        "cues"
+      ],
+      "actions[].from" : [
+        "characters"
+      ],
+      "actions[].id" : [
+
+      ],
+      "actions[].intensity" : [
+        "characters"
+      ],
+      "actions[].kind" : [
+        "characters"
+      ],
+      "actions[].persist" : [
+        "characters"
+      ],
+      "actions[].start" : [
+        "characters"
+      ],
+      "actions[].target" : [
+        "characters"
+      ],
+      "actions[].to" : [
+        "characters"
+      ],
+      "audio.cues[].intensity" : [
+        "cues"
+      ],
+      "audio.cues[].pitch" : [
+        "cues"
+      ],
+      "audio.cues[].sound" : [
+        "cues"
+      ],
+      "audio.cues[].t" : [
+        "cues"
+      ],
+      "audio.cues[].x" : [
+        "cues"
+      ],
+      "audio.gain" : [
+
+      ],
+      "audio.motifs[].notes" : [
+
+      ],
+      "audio.motifs[].sound" : [
+
+      ],
+      "audio.motifs[].x" : [
+
+      ],
+      "audio.tracks[].events[].envelope.attack" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].envelope.release" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].gain" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].gainJitter" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].loop.crossfade" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].loop.until" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].pitch" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].sound" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].t" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].timingJitter" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].variants[].sound" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].variants[].weight" : [
+        "cues"
+      ],
+      "audio.tracks[].events[].x" : [
+        "cues"
+      ],
+      "audio.tracks[].id" : [
+
+      ],
+      "audio.tracks[].role" : [
+
+      ],
+      "characters[].anchor" : [
+        "characters"
+      ],
+      "characters[].at" : [
+        "characters"
+      ],
+      "characters[].duration" : [
+        "characters",
+        "duration"
+      ],
+      "characters[].emoji" : [
+        "characters"
+      ],
+      "characters[].enter.duration" : [
+        "characters"
+      ],
+      "characters[].enter.style" : [
+        "characters"
+      ],
+      "characters[].exit.duration" : [
+        "characters"
+      ],
+      "characters[].exit.style" : [
+        "characters"
+      ],
+      "characters[].facing" : [
+        "characters"
+      ],
+      "characters[].ghost.count" : [
+        "characters"
+      ],
+      "characters[].ghost.opacity" : [
+        "characters"
+      ],
+      "characters[].ghost.spacing" : [
+        "characters"
+      ],
+      "characters[].ghost.tint" : [
+        "characters"
+      ],
+      "characters[].keyframes[].at" : [
+        "characters"
+      ],
+      "characters[].keyframes[].blur" : [
+        "characters"
+      ],
+      "characters[].keyframes[].ease" : [
+        "characters"
+      ],
+      "characters[].keyframes[].emoji" : [
+        "characters"
+      ],
+      "characters[].keyframes[].flipX" : [
+        "characters"
+      ],
+      "characters[].keyframes[].glow" : [
+        "characters"
+      ],
+      "characters[].keyframes[].glowColor" : [
+        "characters"
+      ],
+      "characters[].keyframes[].melt" : [
+        "characters"
+      ],
+      "characters[].keyframes[].opacity" : [
+        "characters"
+      ],
+      "characters[].keyframes[].rotation" : [
+        "characters"
+      ],
+      "characters[].keyframes[].scale" : [
+        "characters"
+      ],
+      "characters[].keyframes[].scaleX" : [
+        "characters"
+      ],
+      "characters[].keyframes[].scaleY" : [
+        "characters"
+      ],
+      "characters[].keyframes[].skewX" : [
+        "characters"
+      ],
+      "characters[].keyframes[].skewY" : [
+        "characters"
+      ],
+      "characters[].keyframes[].swap" : [
+        "characters"
+      ],
+      "characters[].keyframes[].t" : [
+        "characters"
+      ],
+      "characters[].keyframes[].tint" : [
+        "characters"
+      ],
+      "characters[].keyframes[].tintAmount" : [
+        "characters"
+      ],
+      "characters[].keyframes[].wave" : [
+        "characters"
+      ],
+      "characters[].keyframes[].wobble" : [
+        "characters"
+      ],
+      "characters[].opacity" : [
+        "characters"
+      ],
+      "characters[].path" : [
+        "characters"
+      ],
+      "characters[].role" : [
+        "characters"
+      ],
+      "characters[].rotation" : [
+        "characters"
+      ],
+      "characters[].scale" : [
+        "characters"
+      ],
+      "characters[].shadow.ground" : [
+        "characters"
+      ],
+      "characters[].shadow.opacity" : [
+        "characters"
+      ],
+      "characters[].start" : [
+        "characters",
+        "duration"
+      ],
+      "characters[].zIndex" : [
+        "characters"
+      ],
+      "expressions[].blendIn" : [
+        "characters"
+      ],
+      "expressions[].blendOut" : [
+        "characters"
+      ],
+      "expressions[].character" : [
+        "characters"
+      ],
+      "expressions[].duration" : [
+        "characters"
+      ],
+      "expressions[].expression" : [
+        "characters"
+      ],
+      "expressions[].glyphSwap" : [
+        "characters"
+      ],
+      "expressions[].id" : [
+        "characters"
+      ],
+      "expressions[].intensity" : [
+        "characters"
+      ],
+      "expressions[].overlayEmoji" : [
+        "characters"
+      ],
+      "expressions[].start" : [
+        "characters"
+      ],
+      "fx[].at" : [
+        "light"
+      ],
+      "fx[].colors" : [
+        "front"
+      ],
+      "fx[].direction" : [
+        "light"
+      ],
+      "fx[].duration" : [
+        "light"
+      ],
+      "fx[].fx" : [
+        "back",
+        "light"
+      ],
+      "fx[].id" : [
+
+      ],
+      "fx[].intensity" : [
+        "light"
+      ],
+      "fx[].layer" : [
+        "back",
+        "front"
+      ],
+      "fx[].scale" : [
+        "light"
+      ],
+      "fx[].start" : [
+        "light"
+      ],
+      "fx[].target" : [
+        "back",
+        "light"
+      ],
+      "haptics.beats[].duration" : [
+        "haptics"
+      ],
+      "haptics.beats[].intensity" : [
+        "haptics"
+      ],
+      "haptics.beats[].kind" : [
+        "haptics"
+      ],
+      "haptics.beats[].sharpness" : [
+        "haptics"
+      ],
+      "haptics.beats[].t" : [
+        "haptics"
+      ],
+      "haptics.gain" : [
+
+      ],
+      "haptics.tracks[].events[].count" : [
+
+      ],
+      "haptics.tracks[].events[].duration" : [
+        "haptics"
+      ],
+      "haptics.tracks[].events[].every" : [
+
+      ],
+      "haptics.tracks[].events[].intensity" : [
+        "haptics"
+      ],
+      "haptics.tracks[].events[].kind" : [
+        "haptics"
+      ],
+      "haptics.tracks[].events[].optional" : [
+
+      ],
+      "haptics.tracks[].events[].sharpness" : [
+        "haptics"
+      ],
+      "haptics.tracks[].events[].style" : [
+
+      ],
+      "haptics.tracks[].events[].t" : [
+        "haptics"
+      ],
+      "haptics.tracks[].events[].timingJitter" : [
+
+      ],
+      "instances[].at" : [
+        "light"
+      ],
+      "instances[].colors" : [
+        "front"
+      ],
+      "instances[].intensity" : [
+        "light"
+      ],
+      "instances[].scale" : [
+        "light"
+      ],
+      "instances[].start" : [
+        "light"
+      ],
+      "instances[].template" : [
+        "back",
+        "light"
+      ],
+      "interaction[].haptic" : [
+        "interactions"
+      ],
+      "interaction[].layer.beam" : [
+        "interactions"
+      ],
+      "interaction[].layer.colors" : [
+        "interactions"
+      ],
+      "interaction[].layer.count" : [
+        "interactions"
+      ],
+      "interaction[].layer.curves" : [
+
+      ],
+      "interaction[].layer.emitter" : [
+        "interactions"
+      ],
+      "interaction[].layer.fixedCount" : [
+        "interactions"
+      ],
+      "interaction[].layer.forces" : [
+        "interactions"
+      ],
+      "interaction[].layer.glyphs" : [
+
+      ],
+      "interaction[].layer.layer" : [
+        "interactions"
+      ],
+      "interaction[].layer.material" : [
+        "interactions"
+      ],
+      "interaction[].layer.modifiers" : [
+        "interactions"
+      ],
+      "interaction[].layer.motion" : [
+        "interactions"
+      ],
+      "interaction[].layer.shape" : [
+        "interactions"
+      ],
+      "interaction[].layer.size" : [
+        "interactions"
+      ],
+      "interaction[].layer.stretch" : [
+
+      ],
+      "interaction[].layer.stroke" : [
+        "interactions"
+      ],
+      "interaction[].layer.timing" : [
+        "interactions"
+      ],
+      "interaction[].layer.velocity" : [
+        "interactions"
+      ],
+      "interaction[].limit" : [
+        "interactions"
+      ],
+      "interaction[].on" : [
+        "interactions"
+      ],
+      "interaction[].sharpness" : [
+        "interactions"
+      ],
+      "interaction[].sound" : [
+        "interactions"
+      ],
+      "interaction[].soundIntensity" : [
+        "interactions"
+      ],
+      "quality.minimumTier" : [
+
+      ],
+      "quality.poster" : [
+        "posterTime"
+      ],
+      "stage.backdrop.color" : [
+        "backdropColor"
+      ],
+      "stage.backdrop.holdEnd" : [
+        "backdropHoldEnd"
+      ],
+      "stage.backdrop.opacity" : [
+        "backdrop"
+      ],
+      "stage.camera.chromaticAberration" : [
+        "camera"
+      ],
+      "stage.camera.panX" : [
+        "camera"
+      ],
+      "stage.camera.panY" : [
+        "camera"
+      ],
+      "stage.camera.roll" : [
+        "camera"
+      ],
+      "stage.camera.zoom" : [
+        "camera"
+      ],
+      "stage.loop" : [
+
+      ],
+      "stage.space" : [
+        "acousticSpace"
+      ],
+      "templates.*.audio" : [
+        "cues"
+      ],
+      "templates.*.fx" : [
+        "back",
+        "light"
+      ],
+      "templates.*.haptics" : [
+        "haptics"
+      ],
+      "templates.*.layers" : [
+        "light"
+      ],
+      "templates.*.lights" : [
+        "pointLights"
+      ],
+      "templates.*.washes" : [
+        "flashes"
+      ],
+      "timeline.acts[].end" : [
+        "duration",
+        "light"
+      ],
+      "timeline.acts[].start" : [
+        "duration",
+        "light"
+      ],
+      "timeline.beats[].t" : [
+        "duration",
+        "light"
+      ],
+      "timeline.remap" : [
+        "duration"
+      ],
+      "variation.energy" : [
+        "cues",
+        "light"
+      ],
+      "variation.eventJitter" : [
+        "cues",
+        "light"
+      ],
+      "variation.flicker" : [
+        "flicker"
+      ],
+      "variation.flickerRate" : [
+        "flicker"
+      ],
+      "variation.gain" : [
+
+      ],
+      "variation.hue" : [
+        "light"
+      ],
+      "variation.invariant" : [
+        "characters",
+        "cues",
+        "light"
+      ],
+      "variation.performance.mirror" : [
+        "characters"
+      ],
+      "variation.performance.rock" : [
+        "characters"
+      ],
+      "variation.performance.scale" : [
+        "characters"
+      ],
+      "variation.performance.spin" : [
+        "light"
+      ],
+      "variation.performance.spinJitter" : [
+        "light"
+      ],
+      "variation.performance.tempo" : [
+        "light"
+      ],
+      "variation.performance.thin" : [
+        "light"
+      ],
+      "variation.performance.turn" : [
+        "light"
+      ],
+      "variation.pitch" : [
+
+      ],
+      "variation.profile" : [
+        "cues",
+        "flicker",
+        "light"
+      ],
+      "variation.timing" : [
+
+      ],
+      "variation.warmth" : [
+        "light"
+      ],
+      "variation.wind" : [
+        "light"
+      ],
+      "visual.environment[].colors" : [
+        "front"
+      ],
+      "visual.environment[].delay" : [
+        "duration",
+        "front"
+      ],
+      "visual.environment[].density" : [
+        "front"
+      ],
+      "visual.environment[].edges" : [
+        "front"
+      ],
+      "visual.environment[].ground" : [
+        "front"
+      ],
+      "visual.environment[].kind" : [
+        "duration",
+        "front",
+        "passes"
+      ],
+      "visual.environment[].layer.beam" : [
+        "light"
+      ],
+      "visual.environment[].layer.colors" : [
+        "front"
+      ],
+      "visual.environment[].layer.count" : [
+        "front"
+      ],
+      "visual.environment[].layer.curves" : [
+
+      ],
+      "visual.environment[].layer.emitter" : [
+        "front"
+      ],
+      "visual.environment[].layer.fixedCount" : [
+        "front"
+      ],
+      "visual.environment[].layer.forceField" : [
+
+      ],
+      "visual.environment[].layer.forces" : [
+        "front"
+      ],
+      "visual.environment[].layer.glyphs" : [
+
+      ],
+      "visual.environment[].layer.layer" : [
+        "front",
+        "light"
+      ],
+      "visual.environment[].layer.material" : [
+        "front"
+      ],
+      "visual.environment[].layer.modifiers" : [
+        "front"
+      ],
+      "visual.environment[].layer.motion" : [
+
+      ],
+      "visual.environment[].layer.shape" : [
+        "front"
+      ],
+      "visual.environment[].layer.size" : [
+        "front"
+      ],
+      "visual.environment[].layer.stretch" : [
+
+      ],
+      "visual.environment[].layer.stroke" : [
+        "light"
+      ],
+      "visual.environment[].layer.subEmitters" : [
+
+      ],
+      "visual.environment[].layer.timing" : [
+        "front"
+      ],
+      "visual.environment[].layer.velocity" : [
+        "front"
+      ],
+      "visual.environment[].life" : [
+        "duration",
+        "front"
+      ],
+      "visual.environment[].reach" : [
+        "front"
+      ],
+      "visual.environment[].strength" : [
+        "passes"
+      ],
+      "visual.environment[].then.attractors[].at" : [
+        "front"
+      ],
+      "visual.environment[].then.attractors[].radius" : [
+        "front"
+      ],
+      "visual.environment[].then.attractors[].strength" : [
+        "front"
+      ],
+      "visual.environment[].then.coupling" : [
+        "front"
+      ],
+      "visual.environment[].then.curl.evolve" : [
+        "front"
+      ],
+      "visual.environment[].then.curl.scale" : [
+        "front"
+      ],
+      "visual.environment[].then.curl.strength" : [
+        "front"
+      ],
+      "visual.environment[].then.vortices[].at" : [
+        "front"
+      ],
+      "visual.environment[].then.vortices[].inflow" : [
+        "front"
+      ],
+      "visual.environment[].then.vortices[].radius" : [
+        "front"
+      ],
+      "visual.environment[].then.vortices[].strength" : [
+        "front"
+      ],
+      "visual.environment[].then.wind" : [
+        "front"
+      ],
+      "visual.fields[].attractors[].at" : [
+        "light"
+      ],
+      "visual.fields[].attractors[].radius" : [
+        "light"
+      ],
+      "visual.fields[].attractors[].strength" : [
+        "light"
+      ],
+      "visual.fields[].coupling" : [
+        "light"
+      ],
+      "visual.fields[].curl.evolve" : [
+        "light"
+      ],
+      "visual.fields[].curl.scale" : [
+        "light"
+      ],
+      "visual.fields[].curl.strength" : [
+        "light"
+      ],
+      "visual.fields[].layer.colors" : [
+        "light"
+      ],
+      "visual.fields[].layer.count" : [
+        "light"
+      ],
+      "visual.fields[].layer.curves" : [
+
+      ],
+      "visual.fields[].layer.emitter" : [
+        "light"
+      ],
+      "visual.fields[].layer.fixedCount" : [
+        "light"
+      ],
+      "visual.fields[].layer.forceField" : [
+
+      ],
+      "visual.fields[].layer.forces" : [
+        "light"
+      ],
+      "visual.fields[].layer.glyphs" : [
+
+      ],
+      "visual.fields[].layer.layer" : [
+        "front",
+        "light"
+      ],
+      "visual.fields[].layer.material" : [
+        "light"
+      ],
+      "visual.fields[].layer.modifiers" : [
+        "light"
+      ],
+      "visual.fields[].layer.motion" : [
+
+      ],
+      "visual.fields[].layer.shape" : [
+        "front"
+      ],
+      "visual.fields[].layer.size" : [
+        "light"
+      ],
+      "visual.fields[].layer.stretch" : [
+
+      ],
+      "visual.fields[].layer.subEmitters" : [
+
+      ],
+      "visual.fields[].layer.timing" : [
+        "light"
+      ],
+      "visual.fields[].layer.velocity" : [
+        "light"
+      ],
+      "visual.fields[].step" : [
+        "light"
+      ],
+      "visual.fields[].vortices[].at" : [
+        "light"
+      ],
+      "visual.fields[].vortices[].inflow" : [
+        "light"
+      ],
+      "visual.fields[].vortices[].radius" : [
+        "light"
+      ],
+      "visual.fields[].vortices[].strength" : [
+        "light"
+      ],
+      "visual.fields[].wind" : [
+        "light"
+      ],
+      "visual.forceFields[].anchor" : [
+        "light"
+      ],
+      "visual.forceFields[].attractors[].at" : [
+        "light"
+      ],
+      "visual.forceFields[].attractors[].radius" : [
+        "light"
+      ],
+      "visual.forceFields[].attractors[].strength" : [
+        "light"
+      ],
+      "visual.forceFields[].coupling" : [
+        "light"
+      ],
+      "visual.forceFields[].curl.evolve" : [
+        "light"
+      ],
+      "visual.forceFields[].curl.scale" : [
+        "light"
+      ],
+      "visual.forceFields[].curl.strength" : [
+        "light"
+      ],
+      "visual.forceFields[].strength" : [
+        "light"
+      ],
+      "visual.forceFields[].vortices[].at" : [
+        "light"
+      ],
+      "visual.forceFields[].vortices[].inflow" : [
+        "light"
+      ],
+      "visual.forceFields[].vortices[].radius" : [
+        "light"
+      ],
+      "visual.forceFields[].vortices[].strength" : [
+        "light"
+      ],
+      "visual.forceFields[].wind" : [
+        "light"
+      ],
+      "visual.glyphs" : [
+        "glyphs"
+      ],
+      "visual.layers[].beam.lit" : [
+        "lights"
+      ],
+      "visual.layers[].beam.reach" : [
+        "light"
+      ],
+      "visual.layers[].colors" : [
+        "light"
+      ],
+      "visual.layers[].count" : [
+        "light"
+      ],
+      "visual.layers[].curves.colorOverLife" : [
+        "light"
+      ],
+      "visual.layers[].curves.emissionRate" : [
+        "light"
+      ],
+      "visual.layers[].curves.opacityOverLife" : [
+        "light"
+      ],
+      "visual.layers[].curves.sizeOverLife" : [
+        "light"
+      ],
+      "visual.layers[].emitter[area].x" : [
+        "light"
+      ],
+      "visual.layers[].emitter[area].y" : [
+        "light"
+      ],
+      "visual.layers[].emitter[point].at" : [
+        "light"
+      ],
+      "visual.layers[].emitter[point].offsetX" : [
+        "light"
+      ],
+      "visual.layers[].emitter[point].offsetY" : [
+        "light"
+      ],
+      "visual.layers[].emitter[touch].offsetX" : [
+        "interactions"
+      ],
+      "visual.layers[].emitter[touch].offsetY" : [
+        "interactions"
+      ],
+      "visual.layers[].fixedCount" : [
+        "light"
+      ],
+      "visual.layers[].forceField" : [
+        "light"
+      ],
+      "visual.layers[].forces.drag" : [
+        "light"
+      ],
+      "visual.layers[].forces.gravity" : [
+        "light"
+      ],
+      "visual.layers[].glyphs" : [
+        "glyphs"
+      ],
+      "visual.layers[].layer" : [
+        "front",
+        "light"
+      ],
+      "visual.layers[].material" : [
+        "light"
+      ],
+      "visual.layers[].modifiers.beats" : [
+        "light"
+      ],
+      "visual.layers[].modifiers.bob" : [
+        "light"
+      ],
+      "visual.layers[].modifiers.depth" : [
+        "light"
+      ],
+      "visual.layers[].modifiers.facing" : [
+        "front"
+      ],
+      "visual.layers[].modifiers.flip" : [
+        "front"
+      ],
+      "visual.layers[].modifiers.orient" : [
+        "front"
+      ],
+      "visual.layers[].modifiers.phase" : [
+        "front"
+      ],
+      "visual.layers[].modifiers.spin" : [
+        "front"
+      ],
+      "visual.layers[].modifiers.sway" : [
+        "light"
+      ],
+      "visual.layers[].modifiers.swayRate" : [
+        "light"
+      ],
+      "visual.layers[].modifiers.trail" : [
+        "light"
+      ],
+      "visual.layers[].modifiers.twinkle" : [
+        "light"
+      ],
+      "visual.layers[].motion[bezier].control1" : [
+        "light"
+      ],
+      "visual.layers[].motion[bezier].control2" : [
+        "light"
+      ],
+      "visual.layers[].motion[bezier].to" : [
+        "light"
+      ],
+      "visual.layers[].motion[bounce].floor" : [
+        "light"
+      ],
+      "visual.layers[].motion[bounce].restitution" : [
+        "light"
+      ],
+      "visual.layers[].motion[figureEight].center" : [
+        "light"
+      ],
+      "visual.layers[].motion[figureEight].radiusX" : [
+        "light"
+      ],
+      "visual.layers[].motion[figureEight].radiusY" : [
+        "light"
+      ],
+      "visual.layers[].motion[figureEight].rate" : [
+        "light"
+      ],
+      "visual.layers[].motion[gust].lag" : [
+        "light"
+      ],
+      "visual.layers[].motion[gust].rate" : [
+        "light"
+      ],
+      "visual.layers[].motion[gust].strength" : [
+        "light"
+      ],
+      "visual.layers[].motion[homing].arcHeight" : [
+        "light"
+      ],
+      "visual.layers[].motion[homing].to" : [
+        "light"
+      ],
+      "visual.layers[].motion[orbit].radius" : [
+        "light"
+      ],
+      "visual.layers[].motion[orbit].spinRate" : [
+        "light"
+      ],
+      "visual.layers[].motion[spring].damping" : [
+        "light"
+      ],
+      "visual.layers[].motion[spring].stiffness" : [
+        "light"
+      ],
+      "visual.layers[].motion[spring].to" : [
+        "light"
+      ],
+      "visual.layers[].motion[wave].amplitude" : [
+        "light"
+      ],
+      "visual.layers[].motion[wave].frequency" : [
+        "light"
+      ],
+      "visual.layers[].motion[wave].glide.every" : [
+        "front"
+      ],
+      "visual.layers[].motion[wave].glide.plate" : [
+        "front"
+      ],
+      "visual.layers[].shape" : [
+        "light"
+      ],
+      "visual.layers[].size" : [
+        "light"
+      ],
+      "visual.layers[].stretch" : [
+        "light"
+      ],
+      "visual.layers[].stroke.points" : [
+        "light"
+      ],
+      "visual.layers[].stroke.segment" : [
+        "light"
+      ],
+      "visual.layers[].stroke.solid" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].angle" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].colors" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].count" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].drag" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].gravity" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].interval" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].layer" : [
+        "front",
+        "light"
+      ],
+      "visual.layers[].subEmitters[].life" : [
+        "duration",
+        "light"
+      ],
+      "visual.layers[].subEmitters[].material" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].shape" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].size" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].speed" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].stretch" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].trail" : [
+        "light"
+      ],
+      "visual.layers[].subEmitters[].trigger" : [
+        "light"
+      ],
+      "visual.layers[].timing.delay" : [
+        "duration",
+        "light"
+      ],
+      "visual.layers[].timing.life" : [
+        "light"
+      ],
+      "visual.layers[].timing.start" : [
+        "duration",
+        "light"
+      ],
+      "visual.layers[].velocity.angle" : [
+        "light"
+      ],
+      "visual.layers[].velocity.speed" : [
+        "light"
+      ],
+      "visual.layers[].velocity.x" : [
+        "light"
+      ],
+      "visual.layers[].velocity.y" : [
+        "light"
+      ],
+      "visual.lights[].at" : [
+        "pointLights"
+      ],
+      "visual.lights[].color" : [
+        "pointLights"
+      ],
+      "visual.lights[].end" : [
+        "pointLights"
+      ],
+      "visual.lights[].falloff" : [
+        "pointLights"
+      ],
+      "visual.lights[].intensity" : [
+        "pointLights"
+      ],
+      "visual.lights[].radius" : [
+        "pointLights"
+      ],
+      "visual.lights[].rim" : [
+        "pointLights"
+      ],
+      "visual.lights[].start" : [
+        "pointLights"
+      ],
+      "visual.passes[].at" : [
+        "passes"
+      ],
+      "visual.passes[].colors" : [
+        "passes"
+      ],
+      "visual.passes[].end" : [
+        "passes"
+      ],
+      "visual.passes[].identity" : [
+        "passes"
+      ],
+      "visual.passes[].kind" : [
+        "passes"
+      ],
+      "visual.passes[].radius" : [
+        "passes"
+      ],
+      "visual.passes[].start" : [
+        "passes"
+      ],
+      "visual.passes[].strength" : [
+        "passes"
+      ],
+      "visual.passes[].substitute" : [
+        "light"
+      ],
+      "visual.passes[].target" : [
+        "passes"
+      ],
+      "visual.passes[].width" : [
+        "passes"
+      ],
+      "visual.shapes[].amplitude" : [
+        "light"
+      ],
+      "visual.shapes[].at" : [
+        "light"
+      ],
+      "visual.shapes[].cells" : [
+        "duration",
+        "light"
+      ],
+      "visual.shapes[].colors" : [
+        "light"
+      ],
+      "visual.shapes[].delay" : [
+        "duration",
+        "light"
+      ],
+      "visual.shapes[].draw" : [
+        "light"
+      ],
+      "visual.shapes[].from" : [
+        "light"
+      ],
+      "visual.shapes[].generations" : [
+        "light"
+      ],
+      "visual.shapes[].identity" : [
+        "passes"
+      ],
+      "visual.shapes[].jitter" : [
+        "light"
+      ],
+      "visual.shapes[].kinks" : [
+        "light"
+      ],
+      "visual.shapes[].layer" : [
+        "back",
+        "front"
+      ],
+      "visual.shapes[].life" : [
+        "light"
+      ],
+      "visual.shapes[].points" : [
+        "light"
+      ],
+      "visual.shapes[].radius" : [
+        "light"
+      ],
+      "visual.shapes[].release" : [
+        "duration",
+        "light"
+      ],
+      "visual.shapes[].releaseSpan" : [
+        "duration",
+        "light"
+      ],
+      "visual.shapes[].shape" : [
+        "light"
+      ],
+      "visual.shapes[].size" : [
+        "passes"
+      ],
+      "visual.shapes[].spread" : [
+        "light"
+      ],
+      "visual.shapes[].strength" : [
+        "passes"
+      ],
+      "visual.shapes[].sweep" : [
+        "duration",
+        "light"
+      ],
+      "visual.shapes[].target" : [
+        "light"
+      ],
+      "visual.shapes[].then.attractors[].at" : [
+        "light"
+      ],
+      "visual.shapes[].then.attractors[].radius" : [
+        "light"
+      ],
+      "visual.shapes[].then.attractors[].strength" : [
+        "light"
+      ],
+      "visual.shapes[].then.coupling" : [
+        "light"
+      ],
+      "visual.shapes[].then.curl.evolve" : [
+        "light"
+      ],
+      "visual.shapes[].then.curl.scale" : [
+        "light"
+      ],
+      "visual.shapes[].then.curl.strength" : [
+        "light"
+      ],
+      "visual.shapes[].then.vortices[].at" : [
+        "light"
+      ],
+      "visual.shapes[].then.vortices[].inflow" : [
+        "light"
+      ],
+      "visual.shapes[].then.vortices[].radius" : [
+        "light"
+      ],
+      "visual.shapes[].then.vortices[].strength" : [
+        "light"
+      ],
+      "visual.shapes[].then.wind" : [
+        "light"
+      ],
+      "visual.shapes[].to" : [
+        "light"
+      ],
+      "visual.shapes[].turns" : [
+        "light"
+      ],
+      "visual.shapes[].width" : [
+        "light"
+      ],
+      "visual.text.additive" : [
+        "textAdditive"
+      ],
+      "visual.text.anchorY" : [
+        "textParticles"
+      ],
+      "visual.text.backdropColor" : [
+        "backdropColor"
+      ],
+      "visual.text.colors" : [
+        "textParticles"
+      ],
+      "visual.text.delay" : [
+        "duration",
+        "textParticles"
+      ],
+      "visual.text.disperse" : [
+        "textParticles"
+      ],
+      "visual.text.hold" : [
+        "textParticles"
+      ],
+      "visual.text.minBackdrop" : [
+        "backdrop"
+      ],
+      "visual.text.position" : [
+        "textParticles"
+      ],
+      "visual.text.profile" : [
+        "backdrop",
+        "backdropColor",
+        "textAdditive",
+        "textParticles"
+      ],
+      "visual.text.shape" : [
+        "textParticles"
+      ],
+      "visual.text.spawn" : [
+        "textParticles"
+      ],
+      "visual.washes.flashes[].color" : [
+        "flashes"
+      ],
+      "visual.washes.flashes[].life" : [
+        "flashes"
+      ],
+      "visual.washes.flashes[].strength" : [
+        "flashes"
+      ],
+      "visual.washes.flashes[].t" : [
+        "flashes"
+      ],
+      "visual.washes.shakes[].amplitude" : [
+        "shakes"
+      ],
+      "visual.washes.shakes[].life" : [
+        "shakes"
+      ],
+      "visual.washes.shakes[].t" : [
+        "shakes"
+      ],
+      "visual.washes.vignettes[].color" : [
+        "vignettes"
+      ],
+      "visual.washes.vignettes[].life" : [
+        "vignettes"
+      ],
+      "visual.washes.vignettes[].strength" : [
+        "vignettes"
+      ],
+      "visual.washes.vignettes[].t" : [
+        "vignettes"
+      ]
+    },
+    "params" : {
+      "fx.celebration.confetti colors" : [
+        "front"
+      ],
+      "fx.celebration.confetti count" : [
+        "front"
+      ],
+      "fx.celebration.confetti drag" : [
+        "front"
+      ],
+      "fx.celebration.confetti gravity" : [
+        "front"
+      ],
+      "fx.celebration.confetti spread" : [
+        "front"
+      ],
+      "fx.energy.lightning colors" : [
+        "back",
+        "light"
+      ],
+      "fx.energy.lightning flicker" : [
+        "light"
+      ],
+      "fx.energy.lightning generations" : [
+        "light"
+      ],
+      "fx.energy.lightning jitter" : [
+        "light"
+      ],
+      "fx.energy.lightning kinks" : [
+        "light"
+      ],
+      "fx.energy.lightning leaderStep" : [
+        "light"
+      ],
+      "fx.energy.lightning reach" : [
+        "back",
+        "light"
+      ],
+      "fx.energy.lightning sparks" : [
+        "light"
+      ],
+      "fx.energy.lightning spread" : [
+        "light"
+      ],
+      "fx.energy.lightning width" : [
+        "light"
+      ],
+      "fx.fire.flames colors" : [
+        "front"
+      ],
+      "fx.fire.flames count" : [
+        "front"
+      ],
+      "fx.fire.flames drag" : [
+        "front"
+      ],
+      "fx.fire.flames gravity" : [
+        "front"
+      ],
+      "fx.fire.flames speedScale" : [
+        "front"
+      ],
+      "fx.fire.flames spread" : [
+        "front"
+      ],
+      "fx.fire.smoke buoyancy" : [
+        "back"
+      ],
+      "fx.fire.smoke colors" : [
+        "back"
+      ],
+      "fx.fire.smoke count" : [
+        "back"
+      ],
+      "fx.fire.smoke drag" : [
+        "back"
+      ],
+      "fx.fire.smoke spread" : [
+        "back"
+      ],
+      "fx.impact.debris colors" : [
+        "front"
+      ],
+      "fx.impact.debris count" : [
+        "front"
+      ],
+      "fx.impact.debris drag" : [
+        "front"
+      ],
+      "fx.impact.debris gravity" : [
+        "front"
+      ],
+      "fx.impact.debris paper" : [
+        "front"
+      ],
+      "fx.impact.debris speedScale" : [
+        "front"
+      ],
+      "fx.impact.debris spread" : [
+        "front"
+      ],
+      "fx.impact.explosion colors" : [
+        "front",
+        "light"
+      ],
+      "fx.impact.explosion coreSize" : [
+        "light"
+      ],
+      "fx.impact.explosion drag" : [
+        "front"
+      ],
+      "fx.impact.explosion flameCount" : [
+        "front",
+        "light"
+      ],
+      "fx.impact.explosion gravity" : [
+        "front"
+      ],
+      "fx.impact.explosion paperCount" : [
+        "front"
+      ],
+      "fx.impact.explosion shockwave" : [
+        "light"
+      ],
+      "fx.impact.explosion shockwaveRadius" : [
+        "light"
+      ],
+      "fx.impact.explosion smokeCount" : [
+        "back"
+      ],
+      "fx.impact.explosion sparkCount" : [
+        "light"
+      ],
+      "fx.impact.explosion speedScale" : [
+        "front",
+        "light"
+      ],
+      "fx.impact.explosion starCount" : [
+        "front",
+        "light"
+      ],
+      "fx.impact.explosion trail" : [
+        "light"
+      ],
+      "fx.impact.flash colors" : [
+        "flashes"
+      ],
+      "fx.impact.flash shake" : [
+        "shakes"
+      ],
+      "fx.impact.flash shakeAmplitude" : [
+        "shakes"
+      ],
+      "fx.impact.flash starCount" : [
+        "light"
+      ],
+      "fx.impact.flash strength" : [
+        "flashes"
+      ],
+      "fx.impact.shockwave colors" : [
+        "front"
+      ],
+      "fx.impact.shockwave radius" : [
+        "front"
+      ],
+      "fx.impact.shockwave rings" : [
+        "front"
+      ],
+      "fx.impact.shockwave stagger" : [
+        "front"
+      ],
+      "fx.impact.sparks colors" : [
+        "light"
+      ],
+      "fx.impact.sparks count" : [
+        "light"
+      ],
+      "fx.impact.sparks drag" : [
+        "light"
+      ],
+      "fx.impact.sparks emberCore" : [
+        "light"
+      ],
+      "fx.impact.sparks gravity" : [
+        "light"
+      ],
+      "fx.impact.sparks speedScale" : [
+        "light"
+      ],
+      "fx.impact.sparks spread" : [
+        "light"
+      ],
+      "fx.impact.sparks trail" : [
+        "light"
+      ],
+      "fx.impact.sparks twinkle" : [
+        "light"
+      ],
+      "fx.impact.sparks window" : [
+        "light"
+      ],
+      "fx.light.glow colors" : [
+        "back"
+      ],
+      "fx.light.glow follow" : [
+        "back"
+      ],
+      "fx.light.glow pulses" : [
+        "back"
+      ],
+      "fx.light.glow radius" : [
+        "back"
+      ],
+      "fx.magic.sparkles colors" : [
+        "front"
+      ],
+      "fx.magic.sparkles count" : [
+        "front"
+      ],
+      "fx.magic.sparkles radius" : [
+        "front"
+      ],
+      "fx.magic.sparkles twinkle" : [
+        "front"
+      ],
+      "fx.motion.trail colors" : [
+        "light"
+      ],
+      "fx.motion.trail drag" : [
+        "light"
+      ],
+      "fx.motion.trail samples" : [
+        "light"
+      ],
+      "fx.motion.trail trail" : [
+        "light"
+      ],
+      "interaction.force.impulse strength" : [
+        "characters"
+      ],
+      "interaction.fx.shatter gravity" : [
+        "emojiFragments"
+      ],
+      "interaction.fx.shatter grid" : [
+        "emojiFragments"
+      ],
+      "interaction.fx.shatter speed" : [
+        "emojiFragments"
+      ],
+      "interaction.move.launch exponent" : [
+        "characters"
+      ]
+    },
+    "times" : {
+      "actions[].start {act}" : [
+
+      ],
+      "actions[].start {beat}" : [
+
+      ],
+      "actions[].start {event}" : [
+
+      ],
+      "audio.cues[].t {act}" : [
+
+      ],
+      "audio.cues[].t {beat}" : [
+
+      ],
+      "audio.cues[].t {event}" : [
+
+      ],
+      "audio.tracks[].events[].loop.until {act}" : [
+
+      ],
+      "audio.tracks[].events[].loop.until {beat}" : [
+
+      ],
+      "audio.tracks[].events[].loop.until {event}" : [
+
+      ],
+      "audio.tracks[].events[].t {act}" : [
+
+      ],
+      "audio.tracks[].events[].t {beat}" : [
+
+      ],
+      "audio.tracks[].events[].t {event}" : [
+
+      ],
+      "characters[].keyframes[].t {act}" : [
+        "characters"
+      ],
+      "characters[].keyframes[].t {beat}" : [
+        "characters"
+      ],
+      "characters[].keyframes[].t {event}" : [
+        "characters"
+      ],
+      "characters[].start {act}" : [
+        "characters",
+        "duration"
+      ],
+      "characters[].start {beat}" : [
+        "characters",
+        "duration"
+      ],
+      "characters[].start {event}" : [
+        "characters",
+        "duration"
+      ],
+      "expressions[].start {act}" : [
+
+      ],
+      "expressions[].start {beat}" : [
+
+      ],
+      "expressions[].start {event}" : [
+
+      ],
+      "fx[].start {act}" : [
+
+      ],
+      "fx[].start {beat}" : [
+
+      ],
+      "fx[].start {event}" : [
+
+      ],
+      "haptics.beats[].t {act}" : [
+
+      ],
+      "haptics.beats[].t {beat}" : [
+
+      ],
+      "haptics.beats[].t {event}" : [
+
+      ],
+      "haptics.tracks[].events[].t {act}" : [
+
+      ],
+      "haptics.tracks[].events[].t {beat}" : [
+
+      ],
+      "haptics.tracks[].events[].t {event}" : [
+
+      ],
+      "instances[].start {act}" : [
+
+      ],
+      "instances[].start {beat}" : [
+
+      ],
+      "instances[].start {event}" : [
+
+      ],
+      "quality.poster {act}" : [
+
+      ],
+      "quality.poster {beat}" : [
+
+      ],
+      "quality.poster {event}" : [
+
+      ],
+      "stage.camera.zoom (curve time) {act}" : [
+
+      ],
+      "stage.camera.zoom (curve time) {beat}" : [
+
+      ],
+      "stage.camera.zoom (curve time) {event}" : [
+        "camera"
+      ],
+      "visual.environment[].delay {act}" : [
+
+      ],
+      "visual.environment[].delay {beat}" : [
+
+      ],
+      "visual.environment[].delay {event}" : [
+
+      ],
+      "visual.environment[].layer.timing.start {act}" : [
+
+      ],
+      "visual.environment[].layer.timing.start {beat}" : [
+
+      ],
+      "visual.environment[].layer.timing.start {event}" : [
+        "refused"
+      ],
+      "visual.fields[].layer.timing.start {act}" : [
+
+      ],
+      "visual.fields[].layer.timing.start {beat}" : [
+
+      ],
+      "visual.fields[].layer.timing.start {event}" : [
+        "refused"
+      ],
+      "visual.layers[].timing.start {act}" : [
+
+      ],
+      "visual.layers[].timing.start {beat}" : [
+
+      ],
+      "visual.layers[].timing.start {event}" : [
+
+      ],
+      "visual.lights[].end {act}" : [
+
+      ],
+      "visual.lights[].end {beat}" : [
+
+      ],
+      "visual.lights[].end {event}" : [
+
+      ],
+      "visual.lights[].intensity (curve time) {act}" : [
+
+      ],
+      "visual.lights[].intensity (curve time) {beat}" : [
+
+      ],
+      "visual.lights[].intensity (curve time) {event}" : [
+
+      ],
+      "visual.lights[].start {act}" : [
+
+      ],
+      "visual.lights[].start {beat}" : [
+
+      ],
+      "visual.lights[].start {event}" : [
+
+      ],
+      "visual.passes[].end {act}" : [
+
+      ],
+      "visual.passes[].end {beat}" : [
+
+      ],
+      "visual.passes[].end {event}" : [
+
+      ],
+      "visual.passes[].start {act}" : [
+
+      ],
+      "visual.passes[].start {beat}" : [
+
+      ],
+      "visual.passes[].start {event}" : [
+
+      ],
+      "visual.passes[].strength (curve time) {act}" : [
+
+      ],
+      "visual.passes[].strength (curve time) {beat}" : [
+
+      ],
+      "visual.passes[].strength (curve time) {event}" : [
+
+      ],
+      "visual.shapes[].delay {act}" : [
+
+      ],
+      "visual.shapes[].delay {beat}" : [
+
+      ],
+      "visual.shapes[].delay {event}" : [
+
+      ],
+      "visual.shapes[].release {act}" : [
+
+      ],
+      "visual.shapes[].release {beat}" : [
+
+      ],
+      "visual.shapes[].release {event}" : [
+
+      ],
+      "visual.washes.flashes[].t {act}" : [
+
+      ],
+      "visual.washes.flashes[].t {beat}" : [
+
+      ],
+      "visual.washes.flashes[].t {event}" : [
+
+      ],
+      "visual.washes.shakes[].t {act}" : [
+
+      ],
+      "visual.washes.shakes[].t {beat}" : [
+
+      ],
+      "visual.washes.shakes[].t {event}" : [
+
+      ],
+      "visual.washes.vignettes[].t {act}" : [
+
+      ],
+      "visual.washes.vignettes[].t {beat}" : [
+
+      ],
+      "visual.washes.vignettes[].t {event}" : [
+
+      ]
+    }
+  },
+  "identical" : [
+    [
+      "haptic.flutter",
+      "haptic.pattern"
+    ],
+    [
+      "haptic.impact",
+      "haptic.thud"
+    ],
+    [
+      "haptic.pulse",
+      "haptic.rumble"
+    ],
+    [
+      "haptic.ramp",
+      "haptic.swell"
+    ],
+    [
+      "haptic.style.heavy",
+      "haptic.style.light",
+      "haptic.style.medium",
+      "haptic.style.rigid",
+      "haptic.style.soft"
+    ],
+    [
+      "interaction.action.dodge",
+      "interaction.move.dodge"
+    ]
+  ]
+}

@@ -1,0 +1,123 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.rebirth",
+ "meta": {
+  "name": "Rebirth",
+  "origin": "ai",
+  "summary": "A dragon breaks into pieces that come back together as an egg, and the egg hatches from its own."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#1c0f22"
+  }
+ },
+ "characters": [
+  {
+   "id": "dragon",
+   "emoji": "🐉",
+   "at": [
+    0.5,
+    0.45
+   ],
+   "scale": 2.6,
+   "start": 0,
+   "duration": 2.9
+  },
+  {
+   "id": "egg",
+   "emoji": "🥚",
+   "at": [
+    0.5,
+    0.52
+   ],
+   "scale": 2.6,
+   "start": 0,
+   "duration": 2.9
+  },
+  {
+   "id": "chick",
+   "emoji": "🐣",
+   "at": [
+    0.5,
+    0.5
+   ],
+   "scale": 2.6,
+   "start": 0,
+   "duration": 2.9
+  }
+ ],
+ "actions": [
+  {
+   "id": "turn",
+   "kind": "interaction.fx.assemble",
+   "actor": "egg",
+   "from": "dragon",
+   "start": 0.4,
+   "duration": 0.9,
+   "params": {
+    "grid": 5
+   }
+  },
+  {
+   "id": "break",
+   "kind": "interaction.fx.shatter",
+   "actor": "egg",
+   "start": 1.45,
+   "duration": 0.5,
+   "params": {
+    "grid": 5,
+    "gravity": 100
+   }
+  },
+  {
+   "id": "hatch",
+   "kind": "interaction.fx.assemble",
+   "actor": "chick",
+   "start": 1.75,
+   "duration": 0.8,
+   "params": {
+    "grid": 5
+   }
+  }
+ ],
+ "fx": [
+  {
+   "fx": "fx.magic.sparkles",
+   "at": {
+    "character": "chick"
+   },
+   "start": {
+    "on": "hatch.end"
+   },
+   "duration": 0.5
+  }
+ ],
+ "audio": {
+  "tracks": [
+   {
+    "events": [
+     {
+      "t": {
+       "on": "turn.end"
+      },
+      "sound": "chime"
+     },
+     {
+      "t": {
+       "on": "break.start"
+      },
+      "sound": "crackle"
+     },
+     {
+      "t": {
+       "on": "hatch.end"
+      },
+      "sound": "sparklePing"
+     }
+    ]
+   }
+  ]
+ }
+}

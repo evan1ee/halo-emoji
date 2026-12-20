@@ -1,0 +1,126 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.campfire",
+ "meta": {
+  "name": "Campfire",
+  "origin": "ai",
+  "summary": "Two animals at a fire: the light throws their shadows out over the ground, and they jump with the flames."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.96,
+   "color": "#6b5846"
+  }
+ },
+ "characters": [
+  {
+   "id": "fire",
+   "emoji": "🔥",
+   "at": [
+    0.5,
+    0.5
+   ],
+   "scale": 1.2,
+   "start": 0,
+   "duration": 2.9,
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 1.4,
+     "scaleY": 1.5
+    },
+    {
+     "t": 2.8,
+     "scaleY": 1
+    }
+   ]
+  },
+  {
+   "id": "bear",
+   "emoji": "🐻",
+   "at": [
+    0.2,
+    0.56
+   ],
+   "scale": 1.5,
+   "start": 0,
+   "duration": 2.9
+  },
+  {
+   "id": "fox",
+   "emoji": "🦊",
+   "at": [
+    0.8,
+    0.56
+   ],
+   "scale": 1.5,
+   "start": 0,
+   "duration": 2.9,
+   "shadow": {
+    "ground": 0.61
+   },
+   "keyframes": [
+    {
+     "t": 0.6
+    },
+    {
+     "t": 1,
+     "at": [
+      0.8,
+      0.45
+     ],
+     "ease": "easeOut"
+    },
+    {
+     "t": 1.4,
+     "at": [
+      0.8,
+      0.56
+     ],
+     "ease": "easeIn"
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "lights": [
+   {
+    "at": {
+     "character": "fire",
+     "offset": [
+      0,
+      -0.06
+     ]
+    },
+    "color": "#ffa040",
+    "intensity": {
+     "curve": [
+      [
+       0,
+       1.5
+      ],
+      [
+       1,
+       2.2
+      ],
+      [
+       2,
+       1.4
+      ],
+      [
+       2.8,
+       1.9
+      ]
+     ]
+    },
+    "radius": 420,
+    "start": 0,
+    "end": 2.9,
+    "casts": true
+   }
+  ]
+ }
+}

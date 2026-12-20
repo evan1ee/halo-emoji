@@ -1,0 +1,114 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.kite",
+ "meta": {
+  "name": "Kite",
+  "origin": "ai",
+  "summary": "A kite loops through the sky and its ribbon tail follows every turn it made."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.95,
+   "color": "#4a90d0"
+  }
+ },
+ "characters": [
+  {
+   "id": "kite",
+   "emoji": "🪁",
+   "at": [
+    0.15,
+    0.6
+   ],
+   "scale": 1.6,
+   "path": "smooth",
+   "start": 0,
+   "duration": 3,
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 0.6,
+     "at": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "t": 1.1,
+     "at": [
+      0.8,
+      0.28
+     ]
+    },
+    {
+     "t": 1.6,
+     "at": [
+      0.6,
+      0.18
+     ]
+    },
+    {
+     "t": 2.1,
+     "at": [
+      0.35,
+      0.35
+     ]
+    },
+    {
+     "t": 2.8,
+     "at": [
+      0.75,
+      0.5
+     ]
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "chains": [
+   {
+    "look": "ribbon",
+    "at": {
+     "character": "kite",
+     "offset": [
+      -0.06,
+      0.04
+     ]
+    },
+    "length": 230,
+    "links": 26,
+    "gravity": 260,
+    "drag": 2.2,
+    "colors": [
+     "#ff3a5a",
+     "#ffd23a"
+    ],
+    "width": 12,
+    "taper": 0.5
+   },
+   {
+    "look": "ribbon",
+    "at": {
+     "character": "kite",
+     "offset": [
+      -0.05,
+      0.045
+     ]
+    },
+    "length": 170,
+    "links": 20,
+    "gravity": 300,
+    "drag": 2.8,
+    "colors": [
+     "#ffffff",
+     "#8ad8ff"
+    ],
+    "width": 8,
+    "taper": 0.5
+   }
+  ]
+ }
+}

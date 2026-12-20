@@ -1,0 +1,1947 @@
+{
+ "date": "2026-12-19",
+ "device": "iPhone 16",
+ "hardware": "iPhone17,3",
+ "os": "27.2.1 (24B156)",
+ "build": "Release, working tree on 7c79067 (P0 uncommitted)",
+ "seed": 42,
+ "volume": 0.1,
+ "outputLatencyMs": 15.4,
+ "accelerometerHz": 100,
+ "note": "Phone lying still on a surface. Movement is high-passed acceleration in milli-g; noise is about 1-3. Quality l0 is full quality.",
+ "swellTest": {
+  "columns": [
+   "tap 0.3 s",
+   "swell 0.95 s",
+   "tap 1.5 s",
+   "tap 2.1 s"
+  ],
+  "peakMg": {
+   "none": [
+    [
+     14.6,
+     2.3,
+     7.1,
+     13.7
+    ],
+    [
+     13.7,
+     2.0,
+     13.9,
+     9.2
+    ],
+    [
+     5.1,
+     1.8,
+     11.0,
+     11.4
+    ],
+    [
+     9.8,
+     1.9,
+     3.0,
+     12.7
+    ]
+   ],
+   "swell_plain": [
+    [
+     13.9,
+     10.8,
+     11.9,
+     4.5
+    ],
+    [
+     5.3,
+     10.4,
+     10.6,
+     12.6
+    ],
+    [
+     14.0,
+     11.1,
+     12.4,
+     4.7
+    ],
+    [
+     14.0,
+     10.9,
+     12.9,
+     3.7
+    ]
+   ],
+   "swell_curve": [
+    [
+     12.5,
+     7.7,
+     1.9,
+     2.6
+    ],
+    [
+     14.2,
+     8.0,
+     1.8,
+     2.0
+    ],
+    [
+     12.5,
+     7.8,
+     2.2,
+     1.9
+    ],
+    [
+     9.0,
+     8.4,
+     1.4,
+     1.7
+    ]
+   ]
+  }
+ },
+ "endurance": {
+  "seconds": 302.4,
+  "shows": 74,
+  "hitches": 0,
+  "thermalMax": 0,
+  "memoryMB": [
+   98.8,
+   109.3
+  ],
+  "p95MaxMs": 13.76,
+  "worstFrameMs": 14.15
+ },
+ "recipes": {
+  "bomb_explosion": {
+   "p95Ms": {
+    "haptics": 12.4,
+    "both": 11.8,
+    "none": 11.0,
+    "sound": 11.8
+   },
+   "p95BeforeP0Ms": 11.5,
+   "worstFrameMs": 14.3,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 127,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": true,
+   "strongestMovementMg": 6.4,
+   "strongestWithoutCurveMg": 21.8,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "celebration_burst": {
+   "p95Ms": {
+    "haptics": 2.9,
+    "both": 3.0,
+    "none": 2.8,
+    "sound": 2.8
+   },
+   "p95BeforeP0Ms": 2.8,
+   "worstFrameMs": 3.0,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 78,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 9,
+   "hasSwell": false,
+   "strongestMovementMg": 11.4,
+   "strongestWithoutCurveMg": 3.2,
+   "touchLatencyMs": 27,
+   "latencyTouches": 2,
+   "disturbed": false
+  },
+  "crying_rain": {
+   "p95Ms": {
+    "haptics": 3.1,
+    "both": 3.1,
+    "none": 3.1,
+    "sound": 2.4
+   },
+   "p95BeforeP0Ms": 2.9,
+   "worstFrameMs": 3.2,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 118,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 8,
+   "hasSwell": false,
+   "strongestMovementMg": 2.8,
+   "strongestWithoutCurveMg": 2.5,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "diamond_glory": {
+   "p95Ms": {
+    "haptics": 5.9,
+    "both": 5.9,
+    "none": 5.9,
+    "sound": 5.9
+   },
+   "p95BeforeP0Ms": 6.0,
+   "worstFrameMs": 6.0,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 152,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": false,
+   "strongestMovementMg": 3.4,
+   "strongestWithoutCurveMg": 3.8,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "disco_dancer": {
+   "p95Ms": {
+    "haptics": 4.3,
+    "both": 3.9,
+    "none": 4.4,
+    "sound": 3.9
+   },
+   "p95BeforeP0Ms": 4.2,
+   "worstFrameMs": 4.4,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 159,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 15,
+   "hasSwell": true,
+   "strongestMovementMg": 22.2,
+   "strongestWithoutCurveMg": 11.4,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": true
+  },
+  "emoji_fight": {
+   "p95Ms": {
+    "haptics": 9.6,
+    "both": 7.8,
+    "none": 8.2,
+    "sound": 8.2
+   },
+   "p95BeforeP0Ms": 9.3,
+   "worstFrameMs": 9.9,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 129,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 9,
+   "hasSwell": false,
+   "strongestMovementMg": 6.7,
+   "strongestWithoutCurveMg": 6.6,
+   "touchLatencyMs": 19,
+   "latencyTouches": 4,
+   "disturbed": false
+  },
+  "energy_shield": {
+   "p95Ms": {
+    "haptics": 4.5,
+    "both": 5.1,
+    "none": 5.0,
+    "sound": 5.0
+   },
+   "p95BeforeP0Ms": 4.9,
+   "worstFrameMs": 5.1,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 137,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 4,
+   "hasSwell": false,
+   "strongestMovementMg": 7.0,
+   "strongestWithoutCurveMg": 9.2,
+   "touchLatencyMs": 16,
+   "latencyTouches": 2,
+   "disturbed": false
+  },
+  "fire_and_ice_fight": {
+   "p95Ms": {
+    "haptics": 10.5,
+    "both": 11.8,
+    "none": 11.7,
+    "sound": 10.8
+   },
+   "p95BeforeP0Ms": 10.6,
+   "worstFrameMs": 12.6,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 134,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 4,
+   "hasSwell": false,
+   "strongestMovementMg": 8.4,
+   "strongestWithoutCurveMg": 11.1,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "firecracker_burst": {
+   "p95Ms": {
+    "haptics": 8.1,
+    "both": 8.5,
+    "none": 8.1,
+    "sound": 8.2
+   },
+   "p95BeforeP0Ms": 7.2,
+   "worstFrameMs": 8.7,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 90,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 19,
+   "hasSwell": false,
+   "strongestMovementMg": 9.1,
+   "strongestWithoutCurveMg": 15.1,
+   "touchLatencyMs": 20,
+   "latencyTouches": 7,
+   "disturbed": false
+  },
+  "firework_burst": {
+   "p95Ms": {
+    "haptics": 2.5,
+    "both": 2.5,
+    "none": 3.1,
+    "sound": 2.5
+   },
+   "p95BeforeP0Ms": 3.0,
+   "worstFrameMs": 3.1,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 75,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 7,
+   "hasSwell": false,
+   "strongestMovementMg": 9.7,
+   "strongestWithoutCurveMg": 10.8,
+   "touchLatencyMs": 20,
+   "latencyTouches": 3,
+   "disturbed": false
+  },
+  "frost_explosion": {
+   "p95Ms": {
+    "haptics": 9.1,
+    "both": 9.0,
+    "none": 9.1,
+    "sound": 9.0
+   },
+   "p95BeforeP0Ms": 9.0,
+   "worstFrameMs": 9.5,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 142,
+   "quality": "l1",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 15,
+   "hasSwell": false,
+   "strongestMovementMg": 9.4,
+   "strongestWithoutCurveMg": 12.0,
+   "touchLatencyMs": 14,
+   "latencyTouches": 3,
+   "disturbed": false
+  },
+  "gratitude_burst": {
+   "p95Ms": {
+    "haptics": 5.7,
+    "both": 5.0,
+    "none": 5.6,
+    "sound": 5.0
+   },
+   "p95BeforeP0Ms": 5.6,
+   "worstFrameMs": 5.7,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 125,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": true,
+   "strongestMovementMg": 2.5,
+   "strongestWithoutCurveMg": 5.3,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "hat_trick": {
+   "p95Ms": {
+    "haptics": 6.1,
+    "both": 5.6,
+    "none": 6.1,
+    "sound": 5.6
+   },
+   "p95BeforeP0Ms": 5.9,
+   "worstFrameMs": 6.3,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 158,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 12,
+   "hasSwell": false,
+   "strongestMovementMg": 627.6,
+   "strongestWithoutCurveMg": 8.8,
+   "touchLatencyMs": 15,
+   "latencyTouches": 8,
+   "disturbed": true
+  },
+  "heart_explosion": {
+   "p95Ms": {
+    "haptics": 5.6,
+    "both": 5.0,
+    "none": 5.4,
+    "sound": 5.6
+   },
+   "p95BeforeP0Ms": 5.7,
+   "worstFrameMs": 6.9,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 110,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 4,
+   "hasSwell": false,
+   "strongestMovementMg": 15.4,
+   "strongestWithoutCurveMg": 14.1,
+   "touchLatencyMs": 28,
+   "latencyTouches": 3,
+   "disturbed": false
+  },
+  "heartbreak": {
+   "p95Ms": {
+    "haptics": 4.0,
+    "both": 3.3,
+    "none": 3.9,
+    "sound": 4.0
+   },
+   "p95BeforeP0Ms": 3.9,
+   "worstFrameMs": 4.0,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 111,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 4,
+   "hasSwell": false,
+   "strongestMovementMg": 16.6,
+   "strongestWithoutCurveMg": 12.3,
+   "touchLatencyMs": 21,
+   "latencyTouches": 4,
+   "disturbed": false
+  },
+  "inferno_burst": {
+   "p95Ms": {
+    "haptics": 7.8,
+    "both": 7.8,
+    "none": 7.8,
+    "sound": 7.8
+   },
+   "p95BeforeP0Ms": 7.8,
+   "worstFrameMs": 7.9,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 132,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 5,
+   "hasSwell": true,
+   "strongestMovementMg": 2.5,
+   "strongestWithoutCurveMg": 12.8,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "kiss_burst": {
+   "p95Ms": {
+    "haptics": 4.3,
+    "both": 4.3,
+    "none": 4.2,
+    "sound": 4.2
+   },
+   "p95BeforeP0Ms": 4.3,
+   "worstFrameMs": 4.5,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 113,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": false,
+   "strongestMovementMg": 11.8,
+   "strongestWithoutCurveMg": 10.3,
+   "touchLatencyMs": 24,
+   "latencyTouches": 1,
+   "disturbed": false
+  },
+  "laugh_explosion": {
+   "p95Ms": {
+    "haptics": 3.5,
+    "both": 3.4,
+    "none": 3.4,
+    "sound": 3.5
+   },
+   "p95BeforeP0Ms": 3.4,
+   "worstFrameMs": 3.5,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 116,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 15,
+   "hasSwell": false,
+   "strongestMovementMg": 7.5,
+   "strongestWithoutCurveMg": 11.8,
+   "touchLatencyMs": 16,
+   "latencyTouches": 1,
+   "disturbed": false
+  },
+  "lightning_strike": {
+   "p95Ms": {
+    "haptics": 13.7,
+    "both": 13.9,
+    "none": 13.8,
+    "sound": 13.6
+   },
+   "p95BeforeP0Ms": 13.9,
+   "worstFrameMs": 14.9,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 131,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": false,
+   "strongestMovementMg": 28.3,
+   "strongestWithoutCurveMg": 28.6,
+   "touchLatencyMs": 14,
+   "latencyTouches": 3,
+   "disturbed": false
+  },
+  "love_support": {
+   "p95Ms": {
+    "haptics": 4.0,
+    "both": 3.7,
+    "none": 4.0,
+    "sound": 3.5
+   },
+   "p95BeforeP0Ms": 4.0,
+   "worstFrameMs": 4.0,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 112,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 5,
+   "hasSwell": true,
+   "strongestMovementMg": 3.0,
+   "strongestWithoutCurveMg": 3.3,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "meteor_impact": {
+   "p95Ms": {
+    "haptics": 10.4,
+    "both": 10.0,
+    "none": 10.1,
+    "sound": 10.1
+   },
+   "p95BeforeP0Ms": 11.2,
+   "worstFrameMs": 10.6,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 137,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": true,
+   "strongestMovementMg": 8.0,
+   "strongestWithoutCurveMg": 16.5,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "mind_blown": {
+   "p95Ms": {
+    "haptics": 9.8,
+    "both": 9.5,
+    "none": 10.0,
+    "sound": 10.2
+   },
+   "p95BeforeP0Ms": 9.8,
+   "worstFrameMs": 10.9,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 124,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 6,
+   "hasSwell": true,
+   "strongestMovementMg": 2.5,
+   "strongestWithoutCurveMg": 8.6,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "money_rain": {
+   "p95Ms": {
+    "haptics": 4.4,
+    "both": 4.4,
+    "none": 4.4,
+    "sound": 4.4
+   },
+   "p95BeforeP0Ms": 4.4,
+   "worstFrameMs": 4.5,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 151,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 6,
+   "hasSwell": false,
+   "strongestMovementMg": 8.6,
+   "strongestWithoutCurveMg": 8.3,
+   "touchLatencyMs": 18,
+   "latencyTouches": 3,
+   "disturbed": false
+  },
+  "rage_burst": {
+   "p95Ms": {
+    "haptics": 8.2,
+    "both": 8.3,
+    "none": 8.2,
+    "sound": 7.5
+   },
+   "p95BeforeP0Ms": 8.2,
+   "worstFrameMs": 8.4,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 121,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 5,
+   "hasSwell": true,
+   "strongestMovementMg": 7.6,
+   "strongestWithoutCurveMg": 11.4,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "red_envelope_rain": {
+   "p95Ms": {
+    "haptics": 5.7,
+    "both": 5.7,
+    "none": 5.7,
+    "sound": 5.1
+   },
+   "p95BeforeP0Ms": 5.7,
+   "worstFrameMs": 5.8,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 92,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 6,
+   "hasSwell": false,
+   "strongestMovementMg": 6.5,
+   "strongestWithoutCurveMg": 4.5,
+   "touchLatencyMs": 18,
+   "latencyTouches": 1,
+   "disturbed": false
+  },
+  "rocket_launch": {
+   "p95Ms": {
+    "haptics": 10.1,
+    "both": 10.2,
+    "none": 10.1,
+    "sound": 10.4
+   },
+   "p95BeforeP0Ms": 10.2,
+   "worstFrameMs": 10.7,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 146,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 5,
+   "hasSwell": true,
+   "strongestMovementMg": 3.0,
+   "strongestWithoutCurveMg": 23.2,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "rose_gift": {
+   "p95Ms": {
+    "haptics": 3.1,
+    "both": 2.4,
+    "none": 3.1,
+    "sound": 2.5
+   },
+   "p95BeforeP0Ms": 3.1,
+   "worstFrameMs": 3.1,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 154,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": false,
+   "strongestMovementMg": 7.1,
+   "strongestWithoutCurveMg": 6.0,
+   "touchLatencyMs": 29,
+   "latencyTouches": 1,
+   "disturbed": false
+  },
+  "royal_crown": {
+   "p95Ms": {
+    "haptics": 8.3,
+    "both": 7.7,
+    "none": 8.3,
+    "sound": 8.3
+   },
+   "p95BeforeP0Ms": 8.2,
+   "worstFrameMs": 8.3,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 147,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 1,
+   "hasSwell": false,
+   "strongestMovementMg": 6.8,
+   "strongestWithoutCurveMg": 4.0,
+   "touchLatencyMs": 13,
+   "latencyTouches": 1,
+   "disturbed": false
+  },
+  "surprise_party": {
+   "p95Ms": {
+    "haptics": 2.5,
+    "both": 2.5,
+    "none": 2.5,
+    "sound": 2.5
+   },
+   "p95BeforeP0Ms": 2.4,
+   "worstFrameMs": 2.5,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 155,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 6,
+   "hasSwell": false,
+   "strongestMovementMg": 9.2,
+   "strongestWithoutCurveMg": 5.1,
+   "touchLatencyMs": 19,
+   "latencyTouches": 1,
+   "disturbed": false
+  },
+  "tidal_wave": {
+   "p95Ms": {
+    "haptics": 8.6,
+    "both": 8.3,
+    "none": 8.4,
+    "sound": 7.5
+   },
+   "p95BeforeP0Ms": 8.1,
+   "worstFrameMs": 8.8,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 133,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": true,
+   "strongestMovementMg": 2.9,
+   "strongestWithoutCurveMg": 8.3,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "tornado_chaos": {
+   "p95Ms": {
+    "haptics": 3.1,
+    "both": 3.1,
+    "none": 3.1,
+    "sound": 3.1
+   },
+   "p95BeforeP0Ms": 2.7,
+   "worstFrameMs": 3.1,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 136,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": false,
+   "strongestMovementMg": 12.0,
+   "strongestWithoutCurveMg": 11.6,
+   "touchLatencyMs": 23,
+   "latencyTouches": 2,
+   "disturbed": false
+  },
+  "victory_burst": {
+   "p95Ms": {
+    "haptics": 15.6,
+    "both": 15.9,
+    "none": 15.4,
+    "sound": 15.8
+   },
+   "p95BeforeP0Ms": 15.8,
+   "worstFrameMs": 16.3,
+   "hitches": 0,
+   "screenFPS": 57.7,
+   "lateFrames": 4,
+   "memoryMB": 207,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 6,
+   "hasSwell": true,
+   "strongestMovementMg": 5.4,
+   "strongestWithoutCurveMg": 8.7,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  },
+  "warm_hug": {
+   "p95Ms": {
+    "haptics": 4.7,
+    "both": 4.7,
+    "none": 4.7,
+    "sound": 4.7
+   },
+   "p95BeforeP0Ms": 4.7,
+   "worstFrameMs": 4.8,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 110,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 3,
+   "hasSwell": true,
+   "strongestMovementMg": 6.5,
+   "strongestWithoutCurveMg": 11.1,
+   "touchLatencyMs": 45,
+   "latencyTouches": 1,
+   "disturbed": false
+  },
+  "wilting_rose": {
+   "p95Ms": {
+    "haptics": 6.8,
+    "both": 6.3,
+    "none": 6.8,
+    "sound": 6.2
+   },
+   "p95BeforeP0Ms": 7.0,
+   "worstFrameMs": 6.8,
+   "hitches": 0,
+   "screenFPS": 60.1,
+   "lateFrames": 0,
+   "memoryMB": 156,
+   "quality": "l0",
+   "thermal": 0,
+   "framesRepeatable": true,
+   "touchesAuthored": 5,
+   "hasSwell": true,
+   "strongestMovementMg": 2.8,
+   "strongestWithoutCurveMg": 2.8,
+   "touchLatencyMs": null,
+   "latencyTouches": 0,
+   "disturbed": false
+  }
+ },
+ "swellFix": {
+  "note": "Same recipes, seed and phone after the pattern-wide swell curve was removed. Strongest movement (mg) in the window of each touch after the first swell; overlapping touches share a peak.",
+  "recipes": {
+   "bomb_explosion": {
+    "before": [
+     2.0,
+     2.0,
+     2.0
+    ],
+    "beforeNoise": 1.8,
+    "swell_before": [
+     6.4
+    ],
+    "planned": [
+     0.88,
+     0.48,
+     0.8
+    ],
+    "after": [
+     8.7,
+     30.3,
+     30.3
+    ],
+    "afterNoise": 1.9,
+    "swell_after": [
+     9.2
+    ]
+   },
+   "disco_dancer": {
+    "before": [
+     3.4,
+     6.2,
+     7.0,
+     8.1,
+     5.1,
+     4.6,
+     4.4,
+     6.4,
+     3.6
+    ],
+    "beforeNoise": 15.4,
+    "swell_before": [
+     8.4
+    ],
+    "planned": [
+     0.92,
+     0.5,
+     0.29,
+     0.34,
+     0.36,
+     0.4,
+     0.34,
+     0.36,
+     0.41
+    ],
+    "after": [
+     14.5,
+     14.5,
+     2.3,
+     1.7,
+     2.3,
+     3.2,
+     3.1,
+     2.3,
+     4.5
+    ],
+    "afterNoise": 1.7,
+    "swell_after": [
+     7.5
+    ]
+   },
+   "gratitude_burst": {
+    "before": [
+     2.5,
+     1.9,
+     1.8,
+     1.7
+    ],
+    "beforeNoise": 2.0,
+    "swell_before": [
+     1.9,
+     2.5
+    ],
+    "planned": [
+     0.3,
+     0.52,
+     0.25,
+     0.2
+    ],
+    "after": [
+     4.1,
+     4.1,
+     4.1,
+     1.7
+    ],
+    "afterNoise": 1.8,
+    "swell_after": [
+     3.7,
+     4.1
+    ]
+   },
+   "inferno_burst": {
+    "before": [
+     2.1,
+     1.8,
+     1.5,
+     1.8,
+     1.7,
+     1.6,
+     2.5
+    ],
+    "beforeNoise": 1.8,
+    "swell_before": [
+     2.1,
+     2.1,
+     1.8
+    ],
+    "planned": [
+     0.26,
+     0.35,
+     0.4,
+     0.19,
+     0.86,
+     0.47,
+     0.54
+    ],
+    "after": [
+     2.8,
+     4.3,
+     4.3,
+     4.3,
+     14.1,
+     19.4,
+     19.4
+    ],
+    "afterNoise": 1.7,
+    "swell_after": [
+     2.6,
+     2.8,
+     4.3
+    ]
+   },
+   "meteor_impact": {
+    "before": [
+     1.9,
+     1.9,
+     2.1,
+     1.8,
+     1.9
+    ],
+    "beforeNoise": 2.1,
+    "swell_before": [
+     8.0
+    ],
+    "planned": [
+     0.88,
+     0.49,
+     0.72,
+     0.79,
+     0.38
+    ],
+    "after": [
+     13.5,
+     19.9,
+     22.6,
+     22.6,
+     22.6
+    ],
+    "afterNoise": 1.7,
+    "swell_after": [
+     11.0
+    ]
+   },
+   "mind_blown": {
+    "before": [
+     1.8,
+     2.2,
+     2.2,
+     2.5,
+     2.4,
+     1.8
+    ],
+    "beforeNoise": 2.1,
+    "swell_before": [
+     2.2,
+     2.4
+    ],
+    "planned": [
+     0.2,
+     0.85,
+     0.46,
+     0.27,
+     0.29,
+     0.3
+    ],
+    "after": [
+     1.9,
+     10.1,
+     10.1,
+     2.8,
+     2.8,
+     2.6
+    ],
+    "afterNoise": 1.7,
+    "swell_after": [
+     10.0,
+     2.8
+    ]
+   },
+   "rage_burst": {
+    "before": [
+     1.6,
+     2.1,
+     2.1,
+     1.5,
+     1.4
+    ],
+    "beforeNoise": 2.1,
+    "swell_before": [
+     7.6
+    ],
+    "planned": [
+     1.0,
+     0.55,
+     0.54,
+     0.26,
+     0.22
+    ],
+    "after": [
+     14.9,
+     14.9,
+     14.9,
+     2.2,
+     1.9
+    ],
+    "afterNoise": 1.9,
+    "swell_after": [
+     11.7
+    ]
+   },
+   "rocket_launch": {
+    "before": [
+     1.9,
+     1.5,
+     2.1,
+     1.7,
+     1.7,
+     3.0,
+     1.5
+    ],
+    "beforeNoise": 1.8,
+    "swell_before": [
+     3.0
+    ],
+    "planned": [
+     0.65,
+     0.83,
+     0.4,
+     0.91,
+     0.5,
+     0.49,
+     0.28
+    ],
+    "after": [
+     35.2,
+     35.2,
+     35.2,
+     13.5,
+     16.0,
+     17.2,
+     3.3
+    ],
+    "afterNoise": 1.9,
+    "swell_after": [
+     10.0
+    ]
+   },
+   "tidal_wave": {
+    "before": [
+     1.6,
+     1.8,
+     1.5,
+     2.1
+    ],
+    "beforeNoise": 1.9,
+    "swell_before": [
+     2.9
+    ],
+    "planned": [
+     0.71,
+     0.39,
+     0.28,
+     0.56
+    ],
+    "after": [
+     9.2,
+     9.2,
+     3.1,
+     4.9
+    ],
+    "afterNoise": 1.8,
+    "swell_after": [
+     3.5
+    ]
+   },
+   "victory_burst": {
+    "before": [
+     1.8,
+     1.8,
+     1.4,
+     1.6,
+     1.8,
+     1.8
+    ],
+    "beforeNoise": 2.1,
+    "swell_before": [
+     5.4
+    ],
+    "planned": [
+     0.89,
+     0.49,
+     0.26,
+     0.26,
+     0.21,
+     0.18
+    ],
+    "after": [
+     10.3,
+     10.3,
+     1.7,
+     1.4,
+     2.1,
+     1.7
+    ],
+    "afterNoise": 2.1,
+    "swell_after": [
+     8.7
+    ]
+   },
+   "wilting_rose": {
+    "before": [
+     1.6,
+     1.9,
+     1.7,
+     1.8,
+     1.5,
+     1.9
+    ],
+    "beforeNoise": 1.8,
+    "swell_before": [
+     2.1
+    ],
+    "planned": [
+     0.4,
+     0.24,
+     0.22,
+     0.2,
+     0.18,
+     0.16
+    ],
+    "after": [
+     2.7,
+     1.6,
+     2.2,
+     1.3,
+     2.2,
+     1.3
+    ],
+    "afterNoise": 1.9,
+    "swell_after": [
+     2.5
+    ]
+   },
+   "love_support": {
+    "before": [],
+    "beforeNoise": 1.9,
+    "swell_before": [
+     2.4
+    ],
+    "planned": [],
+    "after": [],
+    "afterNoise": 2.1,
+    "swell_after": [
+     2.2
+    ]
+   },
+   "warm_hug": {
+    "before": [],
+    "beforeNoise": 1.6,
+    "swell_before": [
+     2.7
+    ],
+    "planned": [],
+    "after": [],
+    "afterNoise": 1.8,
+    "swell_after": [
+     11.2
+    ]
+   },
+   "hat_trick": {
+    "before": [
+     2.0,
+     3.1,
+     2.1,
+     2.1,
+     22.9,
+     76.3,
+     624.8,
+     627.6,
+     170.8,
+     191.1,
+     190.6,
+     75.7,
+     75.7,
+     315.0,
+     215.0,
+     151.4,
+     143.5,
+     219.5,
+     115.8
+    ],
+    "beforeNoise": 42.5,
+    "swell_before": [],
+    "planned": [
+     0.5,
+     0.24,
+     0.27,
+     0.32,
+     0.8,
+     0.37,
+     0.34,
+     0.31,
+     0.28,
+     0.24,
+     0.31,
+     0.37,
+     0.2,
+     0.18,
+     0.16,
+     0.13,
+     0.11,
+     0.1,
+     0.09
+    ],
+    "after": [
+     3.2,
+     3.2,
+     1.5,
+     2.6,
+     10.6,
+     2.0,
+     1.9,
+     2.3,
+     2.3,
+     1.8,
+     1.9,
+     3.9,
+     3.9,
+     1.5,
+     2.5,
+     1.6,
+     1.6,
+     1.9,
+     1.7
+    ],
+    "afterNoise": 2.4,
+    "swell_after": []
+   }
+  }
+ },
+ "frameBudget": {
+  "unit": "p95 GPU+CPU frame work in ms, one sweep each, sound and touch on",
+  "builds": {
+   "record": "commit 002fa58, same phone, same day",
+   "before": "swell fix only",
+   "tightQuads": "shape quads turned along the shape",
+   "final": "plus lean smoke shader and no hidden aura samples"
+  },
+  "recipes": {
+   "firework_burst": {
+    "record": 1.97,
+    "before": 2.48,
+    "tightQuads": 2.38,
+    "final": 3.26,
+    "finalWorst": 3.31,
+    "finalRung": "l0",
+    "finalSecondSweep": 2.23
+   },
+   "celebration_burst": {
+    "record": 2.01,
+    "before": 2.95,
+    "tightQuads": 2.71,
+    "final": 2.72,
+    "finalWorst": 2.74,
+    "finalRung": "l0",
+    "finalSecondSweep": 2.64
+   },
+   "firecracker_burst": {
+    "record": 7.52,
+    "before": 8.49,
+    "tightQuads": 8.4,
+    "final": 7.77,
+    "finalWorst": 7.84,
+    "finalRung": "l0",
+    "finalSecondSweep": 7.36
+   },
+   "red_envelope_rain": {
+    "record": 1.7,
+    "before": 5.73,
+    "tightQuads": 5.28,
+    "final": 4.7,
+    "finalWorst": 4.71,
+    "finalRung": "l0",
+    "finalSecondSweep": 4.14
+   },
+   "victory_burst": {
+    "record": 2.25,
+    "before": 15.88,
+    "tightQuads": 8.02,
+    "final": 7.26,
+    "finalWorst": 7.3,
+    "finalRung": "l0",
+    "finalSecondSweep": 7.21
+   },
+   "heart_explosion": {
+    "record": 1.89,
+    "before": 5.0,
+    "tightQuads": 4.72,
+    "final": 4.39,
+    "finalWorst": 4.96,
+    "finalRung": "l0",
+    "finalSecondSweep": 4.55
+   },
+   "kiss_burst": {
+    "record": 1.65,
+    "before": 4.29,
+    "tightQuads": 4.3,
+    "final": 4.12,
+    "finalWorst": 4.27,
+    "finalRung": "l0",
+    "finalSecondSweep": 4.1
+   },
+   "warm_hug": {
+    "record": 1.56,
+    "before": 4.74,
+    "tightQuads": 4.44,
+    "final": 4.05,
+    "finalWorst": 4.06,
+    "finalRung": "l0",
+    "finalSecondSweep": 4.05
+   },
+   "heartbreak": {
+    "record": 3.65,
+    "before": 3.27,
+    "tightQuads": 3.06,
+    "final": 3.44,
+    "finalWorst": 3.44,
+    "finalRung": "l0",
+    "finalSecondSweep": 2.75
+   },
+   "love_support": {
+    "record": 1.5,
+    "before": 3.68,
+    "tightQuads": 3.93,
+    "final": 3.45,
+    "finalWorst": 3.48,
+    "finalRung": "l0",
+    "finalSecondSweep": 2.95
+   },
+   "laugh_explosion": {
+    "record": 1.92,
+    "before": 3.43,
+    "tightQuads": 3.26,
+    "final": 3.06,
+    "finalWorst": 3.07,
+    "finalRung": "l0",
+    "finalSecondSweep": 3.07
+   },
+   "crying_rain": {
+    "record": 2.09,
+    "before": 3.09,
+    "tightQuads": 3.03,
+    "final": 2.28,
+    "finalWorst": 2.28,
+    "finalRung": "l0",
+    "finalSecondSweep": 2.28
+   },
+   "rage_burst": {
+    "record": 2.88,
+    "before": 8.28,
+    "tightQuads": 8.03,
+    "final": 7.37,
+    "finalWorst": 7.48,
+    "finalRung": "l0",
+    "finalSecondSweep": 6.8
+   },
+   "mind_blown": {
+    "record": 4.09,
+    "before": 9.55,
+    "tightQuads": 9.97,
+    "final": 9.52,
+    "finalWorst": 9.63,
+    "finalRung": "l0",
+    "finalSecondSweep": 9.14
+   },
+   "gratitude_burst": {
+    "record": 2.24,
+    "before": 5.01,
+    "tightQuads": 4.33,
+    "final": 3.32,
+    "finalWorst": 3.34,
+    "finalRung": "l0",
+    "finalSecondSweep": 3.33
+   },
+   "bomb_explosion": {
+    "record": 7.31,
+    "before": 11.77,
+    "tightQuads": 11.74,
+    "final": 11.04,
+    "finalWorst": 12.01,
+    "finalRung": "l0",
+    "finalSecondSweep": 10.79
+   },
+   "emoji_fight": {
+    "record": 2.69,
+    "before": 7.83,
+    "tightQuads": 7.72,
+    "final": 8.05,
+    "finalWorst": 8.09,
+    "finalRung": "l0",
+    "finalSecondSweep": 7.12
+   },
+   "lightning_strike": {
+    "record": 3,
+    "before": 13.89,
+    "tightQuads": 13.35,
+    "final": 11.0,
+    "finalWorst": 11.14,
+    "finalRung": "l0",
+    "finalSecondSweep": 9.75
+   },
+   "inferno_burst": {
+    "record": 4.76,
+    "before": 7.81,
+    "tightQuads": 7.56,
+    "final": 6.81,
+    "finalWorst": 6.84,
+    "finalRung": "l0",
+    "finalSecondSweep": 6.32
+   },
+   "tidal_wave": {
+    "record": 2.63,
+    "before": 8.28,
+    "tightQuads": 8.41,
+    "final": 8.13,
+    "finalWorst": 8.23,
+    "finalRung": "l0",
+    "finalSecondSweep": 8.04
+   },
+   "fire_and_ice_fight": {
+    "record": 9.71,
+    "before": 11.85,
+    "tightQuads": 10.8,
+    "final": 7.8,
+    "finalWorst": 9.0,
+    "finalRung": "l0",
+    "finalSecondSweep": 8.28
+   },
+   "tornado_chaos": {
+    "record": 3.59,
+    "before": 3.1,
+    "tightQuads": 3.12,
+    "final": 2.96,
+    "finalWorst": 2.99,
+    "finalRung": "l0",
+    "finalSecondSweep": 2.34
+   },
+   "meteor_impact": {
+    "record": 4.44,
+    "before": 10.05,
+    "tightQuads": 9.53,
+    "final": 9.32,
+    "finalWorst": 9.78,
+    "finalRung": "l0",
+    "finalSecondSweep": 9.35
+   },
+   "energy_shield": {
+    "record": 3.46,
+    "before": 5.07,
+    "tightQuads": 4.8,
+    "final": 4.38,
+    "finalWorst": 4.41,
+    "finalRung": "l0",
+    "finalSecondSweep": 3.86
+   },
+   "frost_explosion": {
+    "record": 2.53,
+    "before": 9.02,
+    "tightQuads": 8.84,
+    "final": 8.42,
+    "finalWorst": 8.5,
+    "finalRung": "l0",
+    "finalSecondSweep": 8.71
+   },
+   "rocket_launch": {
+    "record": 4.72,
+    "before": 10.16,
+    "tightQuads": 10.02,
+    "final": 8.76,
+    "finalWorst": 9.22,
+    "finalRung": "l0",
+    "finalSecondSweep": 8.31
+   },
+   "royal_crown": {
+    "record": 2.91,
+    "before": 7.66,
+    "tightQuads": 7.86,
+    "final": 6.82,
+    "finalWorst": 6.83,
+    "finalRung": "l0",
+    "finalSecondSweep": 6.24
+   },
+   "money_rain": {
+    "record": 1.54,
+    "before": 4.38,
+    "tightQuads": 3.99,
+    "final": 3.62,
+    "finalWorst": 3.64,
+    "finalRung": "l0",
+    "finalSecondSweep": 3.62
+   },
+   "diamond_glory": {
+    "record": 2.68,
+    "before": 5.93,
+    "tightQuads": 3.65,
+    "final": 3.17,
+    "finalWorst": 3.22,
+    "finalRung": "l0",
+    "finalSecondSweep": 3.28
+   },
+   "rose_gift": {
+    "record": 1.87,
+    "before": 2.44,
+    "tightQuads": 2.87,
+    "final": 2.79,
+    "finalWorst": 2.8,
+    "finalRung": "l0",
+    "finalSecondSweep": 2.18
+   },
+   "surprise_party": {
+    "record": null,
+    "before": 2.49,
+    "tightQuads": 2.38,
+    "final": 2.39,
+    "finalWorst": 2.56,
+    "finalRung": "l0",
+    "finalSecondSweep": 1.91
+   },
+   "wilting_rose": {
+    "record": null,
+    "before": 6.27,
+    "tightQuads": 6.2,
+    "final": 6.12,
+    "finalWorst": 6.13,
+    "finalRung": "l0",
+    "finalSecondSweep": 6.11
+   },
+   "hat_trick": {
+    "record": null,
+    "before": 5.59,
+    "tightQuads": 6.02,
+    "final": 5.59,
+    "finalWorst": 5.81,
+    "finalRung": "l0",
+    "finalSecondSweep": 5.56
+   },
+   "disco_dancer": {
+    "record": null,
+    "before": 3.9,
+    "tightQuads": 3.62,
+    "final": 3.31,
+    "finalWorst": 3.38,
+    "finalRung": "l0",
+    "finalSecondSweep": 3.34
+   }
+  },
+  "pixels": "Mac renderer, 34 recipes x 8 frames: 134 pixels changed by more than 2 of 255, mostly along line joints; plans identical"
+ },
+ "enduranceFinal": {
+  "seconds": 602.4,
+  "shows": 148,
+  "hitches": 0,
+  "thermalMax": 0,
+  "memoryMB": [
+   98.6,
+   109.5
+  ],
+  "peakP95Max": 12.46,
+  "worstFrameMs": 12.9,
+  "rungs": [
+   "l0"
+  ],
+  "firstHalfP95": 8.25,
+  "secondHalfP95": 8.28
+ },
+ "touchTiming": {
+  "method": "taps and thuds of the touch-only sweep averaged on their planned moments",
+  "touches": 78,
+  "recipes": 33,
+  "halfRiseMs": 7,
+  "range90": [
+   6,
+   9
+  ]
+ },
+ "soundTiming": {
+  "digital": {
+   "what": "mixed output leaving the sound engine, against the synthesised sound on the show clock; before the speaker",
+   "methodCheck": "same signal with 100 ms notice or more reads -0.1 to 0.0 ms; with 30 ms added reads 29.9 ms (8 rounds each)",
+   "before": {
+    "firework_burst": 49.77,
+    "celebration_burst": 31.77,
+    "firecracker_burst": 28.4,
+    "red_envelope_rain": 23.77,
+    "victory_burst": 23.42,
+    "heart_explosion": 26.94,
+    "kiss_burst": 30.67,
+    "warm_hug": 26.73,
+    "heartbreak": 27.85,
+    "love_support": 24.5,
+    "laugh_explosion": 30.1,
+    "crying_rain": 26,
+    "rage_burst": 25.65,
+    "mind_blown": 19.88,
+    "gratitude_burst": 26.27,
+    "bomb_explosion": 25.21,
+    "emoji_fight": 23.4,
+    "lightning_strike": 20.21,
+    "inferno_burst": 24.06,
+    "tidal_wave": 24.35,
+    "fire_and_ice_fight": 28.67,
+    "tornado_chaos": 25.21,
+    "meteor_impact": 24.79,
+    "energy_shield": 24.98,
+    "frost_explosion": 26.48,
+    "rocket_launch": 24.12,
+    "royal_crown": 27.44,
+    "money_rain": 23.17,
+    "diamond_glory": 23.19,
+    "rose_gift": 31.5,
+    "surprise_party": 23.15,
+    "wilting_rose": 30.19,
+    "hat_trick": 24.85,
+    "disco_dancer": 29.21
+   },
+   "after": {
+    "firework_burst": 0,
+    "celebration_burst": 0,
+    "firecracker_burst": 0,
+    "red_envelope_rain": 0,
+    "victory_burst": -0.02,
+    "heart_explosion": -0.02,
+    "kiss_burst": -0.02,
+    "warm_hug": -0.02,
+    "heartbreak": -0.02,
+    "love_support": -0.02,
+    "laugh_explosion": 0,
+    "crying_rain": -0.02,
+    "rage_burst": -0.02,
+    "mind_blown": -0.02,
+    "gratitude_burst": 0,
+    "bomb_explosion": 0,
+    "emoji_fight": -0.02,
+    "lightning_strike": -0.02,
+    "inferno_burst": 0,
+    "tidal_wave": 0,
+    "fire_and_ice_fight": -0.02,
+    "tornado_chaos": -0.02,
+    "meteor_impact": 0,
+    "energy_shield": -0.02,
+    "frost_explosion": -0.02,
+    "rocket_launch": 0,
+    "royal_crown": 0,
+    "money_rain": -0.02,
+    "diamond_glory": 0,
+    "rose_gift": -0.02,
+    "surprise_party": 0,
+    "wilting_rose": -0.02,
+    "hat_trick": 0,
+    "disco_dancer": -0.02
+   },
+   "gaps": 0,
+   "reportedOutputLatencyMs": 15.4,
+   "afterRepeated": {
+    "firework_burst": -0.02,
+    "celebration_burst": 0,
+    "firecracker_burst": -0.02,
+    "red_envelope_rain": 0,
+    "victory_burst": 0,
+    "heart_explosion": -0.02,
+    "kiss_burst": -0.02,
+    "warm_hug": 0,
+    "heartbreak": 0,
+    "love_support": -0.02,
+    "laugh_explosion": 0,
+    "crying_rain": -0.02,
+    "rage_burst": -0.02,
+    "mind_blown": 0,
+    "gratitude_burst": -0.02,
+    "bomb_explosion": -0.04,
+    "emoji_fight": -0.02,
+    "lightning_strike": -0.02,
+    "inferno_burst": -0.02,
+    "tidal_wave": 0,
+    "fire_and_ice_fight": 0,
+    "tornado_chaos": -0.04,
+    "meteor_impact": -0.02,
+    "energy_shield": -0.02,
+    "frost_explosion": 0,
+    "rocket_launch": -0.02,
+    "royal_crown": 0,
+    "money_rain": 0,
+    "diamond_glory": -0.02,
+    "rose_gift": -0.02,
+    "surprise_party": -0.04,
+    "wilting_rose": 0,
+    "hat_trick": -0.02,
+    "disco_dancer": -0.02
+   }
+  },
+  "earlierAttemptMotionSensor": {
+   "result": "not established",
+   "why": "288 bursts (96 silent, 96 on time, 96 played 60 ms late) at 20 % volume: tones cannot be told from silence by the motion sensor, so the method is not valid there"
+  },
+  "speaker": {
+   "method": "chirps heard by the iPhone's own microphone; matched filter; reported input latency taken off; 16 separate starts; file speaker_timing_2026-12-19.json holds timings only, no audio",
+   "results": {
+    "default_ontime": {
+     "n": 64,
+     "medianMs": -1.35,
+     "p5": -1.48,
+     "p95": -1.31,
+     "p95AbsoluteError": 1.48,
+     "sd": 0.05,
+     "min": -1.5,
+     "max": -1.3
+    },
+    "default_late30": {
+     "n": 32,
+     "medianMs": 28.66,
+     "p5": 28.5,
+     "p95": 28.69,
+     "p95AbsoluteError": 1.5,
+     "sd": 0.06,
+     "min": 28.5,
+     "max": 28.7
+    },
+    "measurement_ontime": {
+     "n": 64,
+     "medianMs": -1.74,
+     "p5": -1.79,
+     "p95": -1.64,
+     "p95AbsoluteError": 1.79,
+     "sd": 0.05,
+     "min": -1.81,
+     "max": -1.64
+    },
+    "measurement_late30": {
+     "n": 32,
+     "medianMs": 28.26,
+     "p5": 28.2,
+     "p95": 28.34,
+     "p95AbsoluteError": 1.8,
+     "sd": 0.05,
+     "min": 28.19,
+     "max": 28.35
+    }
+   }
+  }
+ },
+ "finalBuild": {
+  "what": "clean build of a copy of the working tree, after the sound start fix",
+  "sweep": {
+   "late": 0,
+   "hitches": 0,
+   "rungs": [
+    "l0"
+   ],
+   "mem": 146.73631286621094,
+   "fps": 60.08403610787909,
+   "worst": 10.861083341296762,
+   "thermal": 0,
+   "start": 246.08154164161533,
+   "startMax": 275.1257916679606,
+   "startBefore": 179.0661457926035,
+   "sound": true
+  },
+  "endurance": {
+   "seconds": 604,
+   "shows": 146,
+   "hitches": 0,
+   "thermalMax": 0,
+   "memoryMB": [
+    99.5,
+    111.2
+   ],
+   "peakP95Max": 12.25,
+   "worstFrameMs": 12.79,
+   "rungs": [
+    "l0"
+   ],
+   "firstHalfP95": 8.26,
+   "secondHalfP95": 8.13
+  },
+  "sameFramesAsOtherBuild": 34,
+  "framesPerRecipe": 8
+ }
+}

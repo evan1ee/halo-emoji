@@ -1,0 +1,74 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.lotus",
+ "meta": {
+  "name": "Lotus",
+  "origin": "ai",
+  "summary": "A lotus opens around a meditating character and closes again."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#0d1030"
+  }
+ },
+ "characters": [
+  {
+   "id": "hero",
+   "emoji": "🧘",
+   "at": [
+    0.5,
+    0.5
+   ],
+   "scale": 1.1,
+   "start": 0,
+   "duration": 3.2
+  }
+ ],
+ "visual": {
+  "shapes": [
+   {
+    "shape": "bloom",
+    "at": [
+     0.5,
+     0.6
+    ],
+    "count": 30,
+    "radius": 150,
+    "width": 62,
+    "tilt": 1.2,
+    "layer": "back",
+    "stagger": 0.4,
+    "open": {
+     "curve": [
+      [
+       0.2,
+       0
+      ],
+      [
+       1.5,
+       1,
+       "easeOut"
+      ],
+      [
+       2.3,
+       1
+      ],
+      [
+       3.0,
+       0.15,
+       "easeInOut"
+      ]
+     ]
+    },
+    "colors": [
+     "#7a3cc8",
+     "#ffc2ec"
+    ],
+    "delay": 0,
+    "life": 3.2
+   }
+  ]
+ }
+}

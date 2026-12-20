@@ -1453,6 +1453,9 @@
   "visual.subEmitters": {
    "status": "planned"
   },
+  "visual.layerAnchors": {
+   "status": "planned"
+  },
   "interaction.fx.shatter": {
    "status": "planned",
    "evidence": [],
@@ -1496,6 +1499,81 @@
     "packages/web/core/src/performancePlan.ts"
    ],
    "notes": "@halo-fx/core derives the version 2 performance and applies it to a plan bit-exact with iOS (spec/conformance/send_seed_v1.json, including plan vectors); whole-plan composition on the Web waits for the Web planner (M3)."
+  },
+  "visual.sceneAnchors": {
+   "status": "planned"
+  },
+  "visual.capture": {
+   "status": "planned"
+  },
+  "visual.generations": {
+   "status": "planned"
+  },
+  "recipe.scenes": {
+   "status": "planned"
+  },
+  "recipe.repeat": {
+   "status": "planned"
+  },
+  "timeline.tempo": {
+   "status": "planned"
+  },
+  "timeline.events": {
+   "status": "planned"
+  },
+  "interaction.action.absorb": {
+   "status": "planned"
+  },
+  "interaction.action.merge": {
+   "status": "planned"
+  },
+  "interaction.action.split": {
+   "status": "planned"
+  },
+  "interaction.action.shield": {
+   "status": "planned"
+  },
+  "interaction.action.carry": {
+   "status": "planned"
+  },
+  "interaction.action.throw": {
+   "status": "planned"
+  },
+  "module.shapes.bloom": {
+   "status": "planned"
+  },
+  "module.shapes.unfold": {
+   "status": "planned"
+  },
+  "visual.colliders": {
+   "status": "planned"
+  },
+  "visual.masks": {
+   "status": "planned"
+  },
+  "visual.chains": {
+   "status": "planned"
+  },
+  "visual.liquid": {
+   "status": "planned"
+  },
+  "visual.light-shadows": {
+   "status": "planned"
+  },
+  "stage.camera-depth": {
+   "status": "planned"
+  },
+  "audio.motion": {
+   "status": "planned"
+  },
+  "audio.ducking": {
+   "status": "planned"
+  },
+  "haptics.curves": {
+   "status": "planned"
+  },
+  "interaction.fx.assemble": {
+   "status": "planned"
   }
  }
 }

@@ -10,6 +10,12 @@ public enum EffectTier: Int, Sendable, Comparable, CaseIterable {
     /// Tier 3: up to three passes and native (baked compute) extensions.
     case experimental = 3
 
+    /// The tier a recipe names (`quality.minimumTier`).
+    package init?(named name: String) {
+        guard let tier = Self.allCases.first(where: { "\($0)" == name }) else { return nil }
+        self = tier
+    }
+
     public static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
 
     /// Light & Surface passes a show may run at this tier.

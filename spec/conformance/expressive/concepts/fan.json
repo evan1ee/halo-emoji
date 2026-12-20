@@ -1,0 +1,74 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.fan",
+ "meta": {
+  "name": "Fan",
+  "origin": "ai",
+  "summary": "A paper fan snaps open, then folds away."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#1c0f12"
+  }
+ },
+ "characters": [
+  {
+   "id": "cat",
+   "emoji": "🐱",
+   "at": [
+    0.5,
+    0.66
+   ],
+   "scale": 1.2,
+   "start": 0,
+   "duration": 3.2
+  }
+ ],
+ "visual": {
+  "shapes": [
+   {
+    "shape": "unfold",
+    "blade": "panel",
+    "at": [
+     0.5,
+     0.6
+    ],
+    "count": 15,
+    "radius": 165,
+    "angle": -2.75,
+    "spread": 2.36,
+    "open": {
+     "curve": [
+      [
+       0.3,
+       0
+      ],
+      [
+       0.8,
+       1,
+       "outBack"
+      ],
+      [
+       2.3,
+       1
+      ],
+      [
+       2.8,
+       0,
+       "easeIn"
+      ]
+     ]
+    },
+    "stagger": 0.12,
+    "colors": [
+     "#7a1020",
+     "#f2b84b"
+    ],
+    "delay": 0.2,
+    "life": 2.9
+   }
+  ]
+ }
+}

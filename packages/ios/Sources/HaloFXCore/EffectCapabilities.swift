@@ -52,10 +52,11 @@ package enum EffectCapabilities {
         ("shapes.branch", "Modules/ShapeGrowthModule.swift"), ("shapes.fragments", "Modules/ShapeGrowthModule.swift"),
         ("shapes.morph", "Modules/ShapeGrowthModule.swift"), ("shapes.helix", "Modules/ShapeGrowthModule.swift"),
         ("shapes.ring", "Modules/ShapeGrowthModule.swift"),
+        ("shapes.bloom", "Modules/ShapeGrowthModule+Blades.swift"), ("shapes.unfold", "Modules/ShapeGrowthModule+Blades.swift"),
         ("environment.accumulate", "Modules/EnvironmentModule.swift"), ("environment.frost", "Modules/EnvironmentModule.swift"),
         ("environment.sky", "Modules/EnvironmentModule.swift"),
     ]
-    package static let timeline = ["acts", "beats", "remap", "curves"]
+    package static let timeline = ["acts", "beats", "tempo", "events", "remap", "curves"]
     /// Halo Emoji Phase 2–3 capabilities (ADR-0030).
     package static let emojiCapabilities: [(String, String)] = [
         ("character", "Native emoji character with normalized em-box positioning, layering, facing, scale and rotation."),
@@ -141,8 +142,15 @@ package enum EffectCapabilities {
         ("fx.dissolve", "Progressive fade of a character while glowing ember particles lift off it from bottom to top."),
         ("fx.ignite", "Progressive elemental ignition on a character with volumetric fire, sparks, and dynamic warm point light."),
         ("fx.freeze", "Progressive crystalline freeze-over on a character with frost crystals, cold mist, and cyan point light."),
+        ("fx.assemble", "Pieces fly together into the `actor`, which is hidden until they meet; with `from`, they leave from that character's place and turn into the actor on the way."),
         ("force.impulse", "Radial blast or implosion impulse pushing or pulling characters from an epicenter with persistent end state."),
         ("move.launch", "Accelerating ballistic/thrust launch with squash-stretch and velocity-aligned rotation."),
+        ("action.absorb", "Draws the `target` in on a tightening turn and swallows it: it is gone from the hand-over (`emitsAt`) on, and the actor stays a little bigger."),
+        ("action.merge", "Two or more `actors` rush together and become the `target`, which is hidden until the hand-over."),
+        ("action.split", "The `actor` shakes apart into its `actors`, hidden until the hand-over, which fly out to their own places."),
+        ("action.shield", "The actor steps between the `target` and the threat (`from`), takes the blow at the hand-over and steps back."),
+        ("action.carry", "The actor fetches the `target`, lifts it at the hand-over, walks it to `to` and sets it down."),
+        ("action.throw", "The actor winds up with the `target`, lets go at the hand-over, and it spins in an arc to land at `to` as the action ends."),
     ]
     /// Orders for vocabularies the runtime keeps in dictionaries (the export test checks they cover the runtime exactly).
     package static let gestureOrder = ["tap", "longPress", "drag"]
@@ -216,8 +224,23 @@ package enum EffectCapabilities {
         "material.lightShaft": "Stateless GPU volumetric light shaft/god-ray shader with animated fBm occlusion.",
         "visual.lights": "Declarative 2D dynamic point lights (max 8) that light particles and emoji.",
         "visual.forceFields": "Shared scene-level force fields with time-varying strength curves and anchor-following vortices/attractors.",
+        "visual.colliders": "Circles, capsules and slopes that particles bounce off, slide along or end on (`collides`), fixed or moving with a character; the first touch can be an event.",
+        "visual.masks": "Circles, rings, edges and paths that layers, shapes, cues, characters and liquids are cut to (`mask`), keeping the inside or the outside, over time.",
+        "visual.liquid": "Bodies of liquid: a rippling surface and drops that join, part, fall in and strike waves, refracting what is behind.",
+        "visual.chains": "Jointed bodies: strings, ropes, ribbons, metal chains and tails that hang, swing, trail, wag, lie on colliders and blow in the wind, held at one end or two, and may carry a character.",
+        "visual.light-shadows": "Characters throw a shadow away from a light that `casts`, longer and fainter as the light moves off.",
+        "stage.camera-depth": "The camera tells near from far (`stage.camera.depth`): nearer layers and characters zoom and pan more.",
+        "audio.motion": "A sound that changes while it lasts: loudness, place, pitch and brightness over time (`curves`), or a place that follows a character (`at`).",
+        "audio.ducking": "Other sounds make room for those on a track whose role is `impact` (`audio.duck`).",
+        "haptics.curves": "A lasting touch whose strength and sharpness follow curves.",
+        "visual.generations": "Sub-emitters whose children have `curves`, `glyphs`, a `forceField` and sub-emitters of their own, up to three generations, within a particle budget checked before playing.",
+        "visual.capture": "Attractors that consume: a particle's life ends when it comes within `capture`, and `onCapture` children are born there.",
+        "visual.sceneAnchors": "Passes and rings centred on a character as it moves, and branches, helices and fragments grown from a character or an event (`at`, `from`, `to`).",
+        "visual.layerAnchors": "Layers born at a character or an event, carried along by a character (`emitter.follow`), or drawn to one as it moves (`motion.to`).",
         "visual.subEmitters": "Compile-time deterministic sub-emitters (`onDeath`, `onBounce`, `onInterval`, `pathHead`) baked with derived seeds.",
         "stage.camera": "Deterministic 2D camera rig (`zoom`, `panX`, `panY`, `roll`, `chromaticAberration`) applied to the whole picture.",
+        "recipe.scenes": "Templates that carry characters, expressions, actions, grown shapes, passes and camera moves; each copy has its own names (`hero`, `hero_2`) and is placed, scaled and dimmed as one.",
+        "recipe.repeat": "Instances played several times: `count` copies `every` so many seconds or beats, with gaps that shrink or grow (`gapScale`) and a `stagger` across the stage.",
         "recipe.templates": "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact (<32 KB).",
         "motion.ballistic": "Gravity plus exponential air drag, closed form.",
         "motion.wave": "Sideways sine along the path; optional `glide` falling plate.",
@@ -238,6 +261,8 @@ package enum EffectCapabilities {
         "module.shapes.morph": "Stroke easing between two point lists.",
         "module.shapes.helix": "Two twisting strands with rungs.",
         "module.shapes.ring": "SDF ring with plasma edge; radius as a curve.",
+        "module.shapes.bloom": "Filled, shaded blades (petals, leaves, crystals) opening around a centre, in a spiral or in rings, seen from above or from the side.",
+        "module.shapes.unfold": "Filled, shaded blades (feathers, panels, leaves) swinging open from a hinge; mirrored, a pair of wings that can beat.",
         "module.environment.accumulate": "Particles settle and pile on a ground line.",
         "module.environment.frost": "Frost creeping in from screen edges.",
         "module.environment.sky": "Time-of-day gradient with a strength curve.",
@@ -254,6 +279,8 @@ package enum EffectCapabilities {
         "pass.grade": "Light & Surface pass (color stage), Metal stitchable shader: colour grade keeping luminance, toward the tint's hue.",
         "timeline.acts": "Named acts; time references `{act, u}`.",
         "timeline.beats": "Named beats; time references `{at, offset}`.",
+        "timeline.tempo": "A tempo to count in: time references `{beat, offset}` and repeats every so many beats.",
+        "timeline.events": "Events from more than actions: a character's key, a moment of an FX cue, the first landing or capture of a layer, and a pass reaching each character.",
         "timeline.remap": "Piecewise-linear time remap (slow motion, freeze, reverse). Excludes audio/haptic tracks.",
         "timeline.curves": "Keyframed parameter curves with eases; named refs.",
         "audio.tracks": "Schema 3 audio tracks: variants, pitch/gain/timing jitter, envelopes, loops on the timeline.",
@@ -288,7 +315,7 @@ package enum EffectCapabilities {
         let layers = ["back", "light", "front"]
         let kindName: (EffectScript.Particle.Kind) -> String = { "\($0)" }
 
-        for kind in EffectScript.Particle.Kind.allCases where kind != .emblem {
+        for kind in EffectScript.Particle.Kind.allCases where kind != .emblem && kind != .blade && kind != .chain {
             let name = kindName(kind)
             add("shape.\(name)", "shape", summary("shape.\(name)"), EffectRecipe.kinds[name] == nil ? "engine" : "recipe",
                 [core + "EffectScript+Particle.swift"], shapeExtra(kind, layers: layers))
@@ -348,6 +375,10 @@ package enum EffectCapabilities {
                 [audio + "EffectSynth.swift"])
         }
         add("audio.tracks", "audio", summary("audio.tracks"), "recipe", [core + "EffectRecipe+Experience.swift"])
+        for id in ["audio.motion", "audio.ducking"] {
+            add(id, "audio", summary(id), "recipe", [core + "EffectRecipeV5+Scene.swift", audio + "EffectSynth+Motion.swift"])
+        }
+        add("haptics.curves", "haptic", summary("haptics.curves"), "recipe", [core + "EffectScript+Scene.swift", haptics + "EffectHapticsEngine.swift"])
         for haptic in EffectScript.Haptic.Kind.allCases {
             let name = "\(haptic)"
             add("haptic.\(name)", "haptic", summary("haptic.\(name)"), EffectRecipe.hapticKinds[name] == nil ? "engine" : "recipe",
@@ -391,7 +422,19 @@ package enum EffectCapabilities {
         add("visual.lights", "cinematic", summary("visual.lights"), "recipe", [core + "EffectRecipeV5.swift", visual + "EffectMetalCompositor.swift"])
         add("visual.forceFields", "cinematic", summary("visual.forceFields"), "recipe", [core + "EffectRecipeV5.swift", core + "Modules/FlowFieldModule.swift"])
         add("visual.subEmitters", "cinematic", summary("visual.subEmitters"), "recipe", [core + "EffectRecipeV5.swift"])
+        add("visual.layerAnchors", "cinematic", summary("visual.layerAnchors"), "recipe", [core + "EffectRecipeV5+Anchors.swift"])
+        add("visual.generations", "cinematic", summary("visual.generations"), "recipe", [core + "EffectRecipeV5+Cinematic.swift"])
+        add("visual.capture", "cinematic", summary("visual.capture"), "recipe", [core + "Modules/FlowFieldModule.swift"])
+        add("visual.sceneAnchors", "cinematic", summary("visual.sceneAnchors"), "recipe", [core + "EffectRecipeV5+Anchors.swift", visual + "EffectMetalCompositor.swift"])
         add("stage.camera", "cinematic", summary("stage.camera"), "recipe", [core + "EffectScript.swift", visual + "EffectMetalCompositor.swift"])
+        add("stage.camera-depth", "cinematic", summary("stage.camera-depth"), "recipe", [core + "EffectScript+Scene.swift", visual + "EffectMetalCompositor.swift"])
+        add("visual.colliders", "cinematic", summary("visual.colliders"), "recipe", [core + "Modules/CollisionModule.swift"])
+        add("visual.masks", "cinematic", summary("visual.masks"), "recipe", [core + "EffectRecipeV5+Scene.swift", visual + "EffectMasks.swift"])
+        add("visual.chains", "cinematic", summary("visual.chains"), "recipe", [core + "Modules/ChainModule.swift", core + "EffectRecipeV5+Chains.swift", visual + "EffectChains.swift"])
+        add("visual.liquid", "cinematic", summary("visual.liquid"), "recipe", [core + "EffectRecipeV5+Scene.swift", visual + "EffectLiquids.swift"])
+        add("visual.light-shadows", "cinematic", summary("visual.light-shadows"), "recipe", [core + "EffectRecipeV5+Cinematic.swift", visual + "EffectRenderer+EmojiLook.swift"])
+        add("recipe.scenes", "cinematic", summary("recipe.scenes"), "recipe", [core + "EffectRecipeV5+Templates.swift"])
+        add("recipe.repeat", "cinematic", summary("recipe.repeat"), "recipe", [core + "EffectRecipeV5+Templates.swift"])
         add("recipe.templates", "cinematic", summary("recipe.templates"), "recipe", [core + "EffectRecipeV5+Templates.swift"])
         add("render.webgpu", "renderer", summary("render.webgpu"), "unsupported", [])
         add("simulation.gpu-live", "simulation", summary("simulation.gpu-live"), "planned", [])

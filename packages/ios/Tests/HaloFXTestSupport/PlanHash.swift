@@ -47,7 +47,8 @@ package enum PlanHash {
     package static let omittedWhenNil: Set<String> = [
         "customTextProfile", "homing", "bounce", "figureEight", "bezier", "gust",
         "camera", "events", "pointLights", "emojiFragments", "stretch", "sizeCurve", "opacityCurve", "colorCurve",
-        "performance",
+        "performance", "layerExtras", "glyphTable", "centerPath", "captured", "blade", "chain",
+        "hits", "maskIndex", "planeDepth", "masks", "liquids", "assembly", "casts", "parallax", "changes", "feel",
     ]
 
     /// Extra leaf types a caller can teach the hasher (the RGBA colour type after D1 registers itself here).
@@ -59,6 +60,8 @@ package enum PlanHash {
         case let v as Double: return "d\(String(v.bitPattern, radix: 16))"
         case let v as Float: return "f\(String(v.bitPattern, radix: 16))"
         case let v as CGFloat: return "d\(String(Double(v).bitPattern, radix: 16))"
+        // A vector has no children to walk.
+        case let v as SIMD2<Float>: return "f\(String(v.x.bitPattern, radix: 16)),\(String(v.y.bitPattern, radix: 16))"
         case let v as Bool: return v ? "T" : "F"
         case let v as String: return "s\(v.utf8.count):\(v)"
         case let v as Int: return "i\(v)"

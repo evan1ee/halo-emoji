@@ -39,5 +39,11 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0030](ADR-0030-halo-emoji-product-direction.md) | Halo Emoji product direction, Schema 5 and reusable library architecture | Accepted |
 | [0031](ADR-0031-per-send-seed-and-performance-variation.md) | One send = one seed = one performance: hex seed on the wire, event-id fallback, versioned variation, bounded per-send performance | Accepted |
 | [0032](ADR-0032-creative-direction-diversity-and-evaluated-ai-drafts.md) | Creative-direction Skill, recipe fingerprints and diversity verdicts, evidence-based quality evaluation, 13-tool MCP surface, evaluated AI drafts | Accepted |
+| [0033](ADR-0033-expressive-capability-catalog.md) | Expressive capability catalog: every capability graded by executed probes, generated catalog, MCP discovery, warnings for values that do not play | Proposed |
+| [0034](ADR-0034-layers-attached-to-characters-and-events.md) | Layers born at, carried by or drawn to a character or an event, resolved when the plan is built | Proposed |
+| [0035](ADR-0035-scenes-that-attach-repeat-and-react.md) | Passes and shapes that attach, fields that swallow, generations, repeats and beats, observed events, six hand-over actions | Proposed |
+| [0036](ADR-0036-filled-growth.md) | Flowers, wings, fans and ice that open, filled and shaded | Proposed |
+| [0037](ADR-0037-scenes-that-cut-collide-flow-and-change.md) | Colliders, masks, liquid, reassembly, camera depth, cast shadows, moving sound and touch curves | Proposed |
+| [0038](ADR-0038-jointed-bodies.md) | Jointed bodies: ropes, tails, ribbons, pendulums | Proposed |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

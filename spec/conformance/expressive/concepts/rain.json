@@ -1,0 +1,192 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.rain",
+ "meta": {
+  "name": "Rain",
+  "origin": "ai",
+  "summary": "Rain falls on someone walking under an umbrella: it bursts on the canopy and runs off the sides."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.92,
+   "color": "#141c2c"
+  }
+ },
+ "characters": [
+  {
+   "id": "walker",
+   "emoji": "🧍",
+   "at": [
+    0.22,
+    0.62
+   ],
+   "scale": 1.7,
+   "start": 0,
+   "duration": 2.9,
+   "shadow": {},
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 2.8,
+     "at": [
+      0.72,
+      0.62
+     ],
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "canopy",
+   "emoji": "☂️",
+   "at": [
+    0.24,
+    0.475
+   ],
+   "scale": 2.1,
+   "start": 0,
+   "duration": 2.9,
+   "zIndex": 2,
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 2.8,
+     "at": [
+      0.74,
+      0.475
+     ],
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "colliders": [
+   {
+    "id": "cloth",
+    "kind": "circle",
+    "at": {
+     "character": "canopy",
+     "offset": [
+      0,
+      0.035
+     ]
+    },
+    "radius": 92,
+    "bounce": 0.22,
+    "friction": 0.05,
+    "emits": "patter"
+   },
+   {
+    "id": "ground",
+    "kind": "slope",
+    "at": [
+     0.5,
+     0.72
+    ],
+    "bounce": 0.15
+   }
+  ],
+  "layers": [
+   {
+    "shape": "drop",
+    "layer": "front",
+    "count": 240,
+    "colors": [
+     "#a8d4ff",
+     "#e4f4ff",
+     "#7fb4ee"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      -0.05,
+      1.05
+     ],
+     "y": [
+      -0.2,
+      -0.02
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      2
+     ],
+     "life": [
+      1.4,
+      1.9
+     ]
+    },
+    "size": [
+     2,
+     4
+    ],
+    "velocity": {
+     "y": [
+      480,
+      620
+     ],
+     "x": [
+      10,
+      30
+     ]
+    },
+    "forces": {
+     "gravity": 500
+    },
+    "stretch": 2.4,
+    "collides": [
+     "cloth",
+     "ground"
+    ],
+    "subEmitters": [
+     {
+      "trigger": "onBounce",
+      "count": 4,
+      "shape": "drop",
+      "layer": "front",
+      "colors": [
+       "#dff2ff"
+      ],
+      "size": [
+       1.2,
+       2.4
+      ],
+      "speed": [
+       40,
+       130
+      ],
+      "angle": [
+       -2.7,
+       -0.4
+      ],
+      "life": [
+       0.25,
+       0.4
+      ],
+      "gravity": 600
+     }
+    ]
+   }
+  ]
+ },
+ "audio": {
+  "tracks": [
+   {
+    "events": [
+     {
+      "t": 0.05,
+      "sound": "rain",
+      "gain": 0.5
+     }
+    ]
+   }
+  ]
+ }
+}

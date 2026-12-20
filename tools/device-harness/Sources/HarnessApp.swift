@@ -67,7 +67,7 @@ struct HarnessApp: App {
 
     static let enduranceEffects = [
         "firecracker_burst", "inferno_burst", "fire_and_ice_fight", "bomb_explosion",
-        "lightning_strike", "tidal_wave", "rocket_launch", "meteor_impact",
+        "lightning_strike", "tidal_wave", "rocket_launch", "meteor_impact", "victory_burst",
     ]
     static let enduranceSeconds: Double = {
         let args = CommandLine.arguments
@@ -85,7 +85,13 @@ struct HarnessApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if Self.isBenchmarkMode {
+            if CommandLine.arguments.contains("-acceptance") {
+                AcceptanceView()
+            } else if CommandLine.arguments.contains("-mic-timing") {
+                MicTimingView()
+            } else if CommandLine.arguments.contains("-review") {
+                ReviewView()
+            } else if Self.isBenchmarkMode {
                 ZStack {
                     Color.black.ignoresSafeArea()
                     if let index = probing, index < Self.probeEffects.count {
@@ -338,7 +344,7 @@ struct HarnessApp: App {
         print("HALO_ENDURANCE " + json)
     }
 
-    private static func residentMemoryMB() -> Double {
+    static func residentMemoryMB() -> Double {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size) / 4
         let kerr = withUnsafeMutablePointer(to: &info) {

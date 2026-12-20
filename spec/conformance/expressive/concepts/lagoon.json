@@ -1,0 +1,245 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.lagoon",
+ "meta": {
+  "name": "Lagoon",
+  "origin": "ai",
+  "summary": "Everything at once: water poured over a tortoise runs off its shell into a pool seen through a round window, as the camera moves in."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.95,
+   "color": "#0a1420"
+  },
+  "camera": {
+   "zoom": {
+    "curve": [
+     [
+      0,
+      1
+     ],
+     [
+      2.8,
+      1.35,
+      "easeInOut"
+     ]
+    ]
+   },
+   "depth": 0.8
+  }
+ },
+ "characters": [
+  {
+   "id": "turtle",
+   "emoji": "🐢",
+   "at": [
+    0.4,
+    0.6
+   ],
+   "scale": 1.9,
+   "mask": "window",
+   "start": 0,
+   "duration": 3,
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 2.8,
+     "at": [
+      0.6,
+      0.6
+     ],
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "frog",
+   "emoji": "🐸",
+   "at": [
+    0.16,
+    0.82
+   ],
+   "scale": 1.6,
+   "depth": 1,
+   "start": 0,
+   "duration": 3
+  }
+ ],
+ "visual": {
+  "masks": [
+   {
+    "id": "window",
+    "kind": "circle",
+    "at": [
+     0.5,
+     0.55
+    ],
+    "radius": {
+     "curve": [
+      [
+       0,
+       40
+      ],
+      [
+       0.5,
+       165,
+       "outBack"
+      ]
+     ]
+    },
+    "soft": 3
+   }
+  ],
+  "colliders": [
+   {
+    "id": "shell",
+    "kind": "circle",
+    "at": {
+     "character": "turtle",
+     "offset": [
+      0,
+      0.01
+     ]
+    },
+    "radius": 58,
+    "bounce": 0.25,
+    "friction": 0.03
+   }
+  ],
+  "liquids": [
+   {
+    "colors": [
+     "#12a08a",
+     "#c8fff0"
+    ],
+    "opacity": 0.7,
+    "mask": "window",
+    "collides": [
+     "shell"
+    ],
+    "surface": {
+     "level": 0.68
+    },
+    "blobs": {
+     "count": 24,
+     "at": [
+      0.5,
+      0.3
+     ],
+     "spread": 10,
+     "speed": [
+      0,
+      40
+     ],
+     "size": [
+      8,
+      13
+     ],
+     "gravity": 700,
+     "start": 0.2,
+     "over": 1.5,
+     "life": 2.4
+    }
+   }
+  ],
+  "layers": [
+   {
+    "shape": "glow",
+    "layer": "back",
+    "count": 8,
+    "colors": [
+     "#1a4c5c",
+     "#24606a"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0.2,
+      0.8
+     ],
+     "y": [
+      0.4,
+      0.7
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0
+     ],
+     "life": [
+      3,
+      3
+     ]
+    },
+    "size": [
+     90,
+     130
+    ],
+    "velocity": {
+     "x": [
+      0,
+      0
+     ],
+     "y": [
+      0,
+      0
+     ]
+    },
+    "mask": "window"
+   },
+   {
+    "shape": "bubble",
+    "layer": "front",
+    "count": 14,
+    "colors": [
+     "#ffffff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0.1,
+      0.9
+     ],
+     "y": [
+      0.7,
+      1
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      1
+     ],
+     "life": [
+      1.6,
+      2
+     ]
+    },
+    "size": [
+     8,
+     18
+    ],
+    "velocity": {
+     "x": [
+      -10,
+      10
+     ],
+     "y": [
+      -90,
+      -50
+     ]
+    },
+    "modifiers": {
+     "depth": [
+      0.6,
+      1
+     ]
+    }
+   }
+  ]
+ }
+}

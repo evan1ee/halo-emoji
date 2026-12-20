@@ -61,17 +61,26 @@ extension EffectRecipe {
         package let t: EffectTimeRef
         /// `tap`, `thud`, `swell`, `flutter`, `pulse`, or `impact`, `rumble`, `ramp`, `pattern`.
         package let kind: String
-        /// `impact` presets: `light`, `medium`, `heavy`, `rigid`, `soft`.
+        /// `impact` presets: `light`, `medium`, `heavy`, `rigid`, `soft`. On a `tap` or `thud`, the preset's sharpness.
         package var style: String?
         package var intensity: Span?
         package var sharpness: Double?
         package var duration: Double?
-        /// `pattern`: a tap `every` seconds, `count` times, tapering.
+        /// `pattern`: a tap `every` seconds, `count` times (or for `duration`), tapering.
         package var every: Double?
         package var count: Int?
         package var timingJitter: Double?
         /// Dropped first when the comfort budget is exceeded.
         package var optional: Bool?
+        /// Schema 5: how a continuous touch changes while it lasts.
+        package var curves: TouchCurves?
+
+        package init(t: EffectTimeRef, kind: String, style: String? = nil, intensity: Span? = nil, sharpness: Double? = nil,
+                     duration: Double? = nil, every: Double? = nil, count: Int? = nil, timingJitter: Double? = nil,
+                     optional: Bool? = nil) {
+            (self.t, self.kind, self.style, self.intensity, self.sharpness) = (t, kind, style, intensity, sharpness)
+            (self.duration, self.every, self.count, self.timingJitter, self.optional) = (duration, every, count, timingJitter, optional)
+        }
     }
 
     package struct InteractionSpec: Decodable, Sendable {
@@ -282,17 +291,29 @@ extension EffectStage {
                 script.cues.append(cue)
             }
         }
+        performTouch((recipe.haptic?.tracks ?? []).flatMap(\.events))
+        script.interactions = (recipe.interaction ?? []).compactMap(EffectInteraction.init)
+        script.posterTime = recipe.quality?.poster.map(line.resolve)
+        script.defaults = ExperienceDefaults(soundGain: recipe.audio?.gain ?? 1, hapticGain: recipe.haptic?.gain ?? 1)
+    }
+
+    /// The touch vocabulary of Schema 3–5: every kind, preset and rhythm in terms of the five feelings the haptics engine
+    /// plays. One implementation for all schemas, so a word means the same in each. `plain` is what a `tap`, `thud`, `swell`,
+    /// `flutter` or `pulse` feels like when the event does not say; Schema 5 has always had slightly stronger ones.
+    package mutating func performTouch(_ events: [EffectRecipe.HapticEvent], plain: (intensity: Double, sharpness: Double) = (0.6, 0.5)) {
+        let line = script.timeline
         var touch = stream(.haptic)
         let budget = EffectRecipe.hapticComfortBudget
         var energy = 0.0
         // Required events first, then optional ones while the comfort budget lasts.
-        let events = (recipe.haptic?.tracks ?? []).flatMap(\.events)
         for event in events.filter({ $0.optional != true }) + events.filter({ $0.optional == true }) {
-            let draw = unit(&touch), timeDraw = jitter(event.timingJitter, &touch)
+            let jitter = min(max(event.timingJitter ?? 0, 0), EffectRecipe.maxTimingJitter)
+            let draw = EffectStreams.unit(&touch), timeDraw = (EffectStreams.unit(&touch) * 2 - 1) * jitter
             let time = max(0, line.resolve(event.t) + timeDraw)
             let level = event.intensity.map { $0.low + ($0.high - $0.low) * draw }
-            let continuous = ["swell", "pulse", "rumble", "ramp"].contains(event.kind)
+            let continuous = EffectRecipe.continuousTouch.contains(event.kind)
             let cost = continuous ? (level ?? 0.6) * (event.duration ?? 0.3) : 0
+            let felt = script.haptics.count
             if event.optional == true, energy + cost > budget { continue }
             energy += cost
             switch event.kind {
@@ -305,7 +326,10 @@ extension EffectStage {
             case "ramp":
                 haptic(.swell, at: time, intensity: level ?? 0.6, sharpness: event.sharpness ?? 0.25, duration: event.duration ?? 0.6)
             case "pattern":
-                let count = min(max(event.count ?? 4, 1), 8), every = max(event.every ?? 0.12, EffectHapticTiming.fastSpacing)
+                // `count` taps, or as many as fit in `duration`.
+                let every = max(event.every ?? 0.12, EffectHapticTiming.fastSpacing)
+                let fitting = event.duration.map { Int(($0 / every + 1e-9).rounded(.down)) + 1 }
+                let count = min(max(event.count ?? fitting ?? 4, 1), 8)
                 for k in 0..<count {
                     // Repeats taper so a rhythm reads as one gesture, not as nagging.
                     haptic(.tap, at: time + Double(k) * every, intensity: (level ?? 0.5) * pow(0.85, Double(k)),
@@ -313,12 +337,16 @@ extension EffectStage {
                 }
             default:
                 guard let kind = EffectRecipe.hapticKinds[event.kind] else { continue }
-                haptic(kind, at: time, intensity: level ?? 0.6, sharpness: event.sharpness ?? 0.5, duration: event.duration ?? 0.08)
+                // On a `tap` or `thud`, `style` says how hard the surface is: the preset's sharpness, with the kind kept.
+                let surface = [.tap, .thud].contains(kind) ? event.style.flatMap { EffectRecipe.impactStyles[$0]?.sharpness } : nil
+                haptic(kind, at: time, intensity: level ?? plain.intensity, sharpness: event.sharpness ?? surface ?? plain.sharpness,
+                       duration: event.duration ?? 0.08)
+            }
+            if let curves = event.curves, continuous, script.haptics.count > felt {
+                script.haptics[script.haptics.count - 1].feel = .init(
+                    intensity: curves.intensity?.resolve(line, named: namedCurves), sharpness: curves.sharpness?.resolve(line, named: namedCurves))
             }
         }
-        script.interactions = (recipe.interaction ?? []).compactMap(EffectInteraction.init)
-        script.posterTime = recipe.quality?.poster.map(line.resolve)
-        script.defaults = ExperienceDefaults(soundGain: recipe.audio?.gain ?? 1, hapticGain: recipe.haptic?.gain ?? 1)
     }
 }
 
