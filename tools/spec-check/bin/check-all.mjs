@@ -12,7 +12,7 @@ import { checkWebCoreSource } from '../src/web-core.mjs';
 import { evaluateFrameMetrics, evaluateHaloEmojiFrameMetrics, staleEvidence } from '../src/visual-gates.mjs';
 import { collectionReport, diversityReport, fingerprintRecipe } from '../src/fingerprint.mjs';
 import { contentHash } from '../src/integrity.mjs';
-import { generated, staleEvidence as staleProbes, taxonomyProblemsNow } from '../src/catalog-files.mjs';
+import { generated, staleEvidence as staleProbes, staleTouches, taxonomyProblemsNow } from '../src/catalog-files.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -335,6 +335,8 @@ else {
   }
   const stale = staleProbes();
   if (stale.length) problems.push(`evidence not recorded for ${stale.slice(0, 5).join(', ')}${stale.length > 5 ? ` and ${stale.length - 5} more` : ''} (HALO_WRITE_EXPRESSIVE=1, ADR-0033)`);
+  const touches = staleTouches();
+  if (touches.length) problems.push(`touch recorded for another probe of ${touches.join(', ')}: measure it again (-acceptance touches in tools/device-harness)`);
   if (problems.length) fail(`expressive capability catalog (ADR-0033)\n${problems.map((p) => `       ${p}`).join('\n')}`);
   else {
     const { tally } = readJSON('spec/capabilities/catalog.json');

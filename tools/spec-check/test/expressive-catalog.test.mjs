@@ -5,12 +5,14 @@ import { ROOT, loadSpec, readJSON, validateRecipe } from '../src/load.mjs';
 import { fieldPaths } from '../src/schema-paths.mjs';
 import { NON_RUNTIME, buildProbes, probeRecipe } from '../src/probes.mjs';
 import { buildCatalog, taxonomyProblems } from '../src/capability-catalog.mjs';
+import { apart, judge, movement } from '../src/felt.mjs';
 import { inertFields, silentDrops, usesOf } from '../src/silent-drops.mjs';
 
 const spec = loadSpec();
 const readText = (path) => readFileSync(`${ROOT}/${path}`, 'utf8');
 const schema = readJSON('spec/recipe/v5/recipe.schema.json'), registry = readJSON('spec/capabilities/registry.json'), taxonomy = readJSON('spec/capabilities/taxonomy.json');
 const evidence = readJSON('spec/conformance/expressive/evidence.json');
+const felt = readJSON('spec/conformance/expressive/felt.json');
 const unseen = { fields: readJSON('spec/conformance/expressive/unseen-fields.json'), capabilities: readJSON('spec/conformance/expressive/unseen-capabilities.json') };
 const probes = buildProbes({ schema, registry, taxonomy });
 const problemsOf = (recipe) => validateRecipe(recipe, spec).problems.filter((p) => !p.path.startsWith('/requires'));
@@ -44,7 +46,7 @@ test('unknown labels and keys a host cannot carry are refused with their rule', 
 
 test('the catalog grades every capability from evidence', () => {
   assert.deepEqual(taxonomyProblems({ registry, taxonomy }), []);
-  const catalog = buildCatalog({ schema, registry, taxonomy, evidence, unseen });
+  const catalog = buildCatalog({ schema, registry, taxonomy, evidence, unseen, felt, probes });
   assert.deepEqual(catalog.capabilities.map((c) => c.id), registry.capabilities.map((c) => c.id));
   const status = Object.fromEntries(catalog.capabilities.map((c) => [c.id, c.status]));
   assert.equal(status['simulation.gpu-live'], 'planned');
@@ -56,7 +58,38 @@ test('the catalog grades every capability from evidence', () => {
   // A capability that stops doing anything must lose its grade.
   const broken = structuredClone(evidence);
   broken.changes.capabilities['motion.orbit'] = [];
-  assert.equal(buildCatalog({ schema, registry, taxonomy, evidence: broken, unseen }).capabilities.find((c) => c.id === 'motion.orbit').status, 'partial');
+  assert.equal(buildCatalog({ schema, registry, taxonomy, evidence: broken, unseen, felt, probes }).capabilities.find((c) => c.id === 'motion.orbit').status, 'partial');
+});
+
+test('touch is graded from a phone recording, and only while its probe is the recorded one', () => {
+  const graded = (recording) => Object.fromEntries(buildCatalog({ schema, registry, taxonomy, evidence, unseen, felt: recording, probes }).capabilities.filter((c) => c.id.startsWith('haptic')).map((c) => [c.id, c]));
+  const now = graded(felt);
+  for (const [id, c] of Object.entries(now)) assert.equal(c.status, felt.touches[id]?.observed ? 'verified' : 'undertested', id);
+  const [id] = Object.entries(felt.touches).find(([, t]) => t.observed);
+  const other = (change) => graded({ ...felt, touches: { ...felt.touches, [id]: { ...felt.touches[id], ...change } } })[id];
+  assert.equal(other({ probe: 'another' }).status, 'undertested', 'a changed probe needs a new recording');
+  const still = other({ observed: false, moves: false });
+  assert.equal(still.status, 'undertested');
+  assert.ok(still.caveats.some((t) => /more than silence/.test(t)));
+  assert.equal(graded({ ...felt, touches: {} })[id].status, 'undertested', 'without a recording, the plan alone is not enough');
+});
+
+test('a touch is recognised by movement above silence and apart from its neighbour', () => {
+  // 100 samples a second: gravity, a little noise, and a buzz of `size` milli-g from 0.4 s for half a second.
+  const show = (size, seed) => Array.from({ length: 200 }, (_, i) => {
+    const t = i / 100, noise = Math.sin(i * 12.9898 + seed) * 0.0005, on = t >= 0.4 && t < 0.9 ? (size / 1000) * Math.sin(i * 2.1 + seed) : 0;
+    return [t, noise, noise, -1 + noise + on];
+  });
+  const plays = (size, first) => [1, 2, 3, 4, 5, 6].map((n) => movement(show(size * (1 + n / 100), first + n), { t: 0.4, duration: 0.5 }));
+  const all = { silence: plays(0, 0), 'haptic.tap': plays(20, 10), 'haptic.style.medium': plays(20, 20), 'haptic.style.light': plays(6, 30), 'haptic.style.heavy': plays(20, 20), 'haptic.style.soft': plays(0, 40) };
+  const found = judge(all, probes);
+  assert.equal(found['haptic.tap'].observed, true);
+  assert.equal(found['haptic.style.light'].observed, true);
+  assert.deepEqual(found['haptic.style.light'].differsIn.includes('peak'), true);
+  assert.equal(found['haptic.style.heavy'].observed, false, 'it moves the phone exactly like its neighbour');
+  assert.equal(found['haptic.style.heavy'].moves, true);
+  assert.equal(found['haptic.style.soft'].observed, false, 'no more than silence');
+  assert.equal(apart([1, 2, 3], [3, 4]), false);
 });
 
 test('curated FX and action parameters are the ones the runtime reads', () => {

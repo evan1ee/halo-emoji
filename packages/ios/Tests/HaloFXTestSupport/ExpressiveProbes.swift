@@ -104,8 +104,7 @@ package enum ExpressiveProbes {
         var out: [String: String] = [:]
         for child in Mirror(reflecting: script).children {
             guard let label = child.label, !notPlayed.contains(label) else { continue }
-            // `PlanHash` cannot see into SIMD values (pass colours, fragment UVs), so their description is hashed too.
-            out[label] = PlanHash.hash(child.value) + (label == "passes" ? PlanHash.hash("\(child.value)") : "")
+            out[label] = PlanHash.hash(child.value, colors: true)
         }
         // Flicker is added while drawing, from the plan's variation.
         out["flicker"] = PlanHash.hash([script.variation.flicker, script.variation.flicker == 0 ? 0 : script.variation.flickerRate])

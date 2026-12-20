@@ -2,6 +2,7 @@
 // delivery, first in-process and then over the real stdio JSON-RPC transport.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -82,6 +83,36 @@ test('explore_capabilities leads from the domains to a usable contract', () => {
   assert.throws(() => callTool('explore_capabilities', { ids: ['shape.unicorn'] }), /unknown capability/);
   assert.throws(() => callTool('explore_capabilities', { domain: 'motion', family: 'nope' }), /Families:/);
   assert.throws(() => callTool('explore_capabilities', { family: 'forces' }), /needs its `domain`/);
+});
+
+test('explore_capabilities suggests partners that are valid and that no recipe has tried', () => {
+  const corpus = ['library', 'examples', 'drafts'].flatMap((dir) => readdirSync(join(ROOT, 'recipes', dir)).filter((f) => f.endsWith('.v5.json')).map((f) => readJSON(`recipes/${dir}/${f}`).requires.capabilities));
+  const seen = new Set();
+  for (const id of ['visual.chains', 'pass.lens', 'fx.fire.smoke', 'motion.orbit', 'interaction.action.merge', 'material.ember']) {
+    const [c] = callTool('explore_capabilities', { ids: [id] }).capabilities;
+    assert.ok(c.untried.length >= 3, `${id} has too few ideas`);
+    for (const { id: partner } of c.untried) {
+      seen.add(partner);
+      assert.ok(!corpus.some((list) => list.includes(id) && list.includes(partner)), `${id} and ${partner} were tried`);
+      const made = callTool('explore_capabilities', { combine: [id, partner] });
+      const checked = callTool('validate_recipe', { recipe: made.recipe });
+      assert.deepEqual(checked.problems, []);
+      assert.ok([id, partner].every((x) => checked.capabilities.includes(x)));
+    }
+  }
+  assert.ok(seen.size >= 10, 'different capabilities get different ideas');
+  assert.equal(callTool('explore_capabilities', { combine: ['motion.orbit', 'modifier.trail'] }).together, 'the same layer');
+  assert.equal(callTool('explore_capabilities', { combine: ['visual.masks', 'render.3d'] }).ok, false);
+  assert.throws(() => callTool('explore_capabilities', { combine: ['shape.unicorn', 'pass.lens'] }), /unknown capability/);
+});
+
+test('suggested combinations compile in the real engine', { skip: !darwin }, () => {
+  for (const [id, partner] of [['visual.chains', 0], ['visual.liquid', 1], ['interaction.action.merge', 0], ['pass.lens', 3]]) {
+    const [c] = callTool('explore_capabilities', { ids: [id] }).capabilities;
+    const { recipe } = callTool('explore_capabilities', { combine: [id, c.untried[partner].id] });
+    const { ok, runtimePlan } = callTool('inspect_plan', { recipe });
+    assert.ok(ok, `${id} + ${c.untried[partner].id}: ${runtimePlan?.problems}`);
+  }
 });
 
 test('validate_recipe warns about what the runtime will not play', () => {

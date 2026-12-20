@@ -36,4 +36,7 @@ permission, keeps audio in memory only, erases it after each batch and saves tim
 
 `-acceptance anchors` times layers attached to a character against the same layers at fixed places, and checks their frames in both orders of time. `-rounds 20` runs about six minutes, for memory and heat.
 
+`-acceptance touches` plays every kind, style and curve of touch from the executed probes, and silence, six times each (about six
+minutes). `tools/spec-check/bin/record-touch.mjs` turns the recording into the evidence the capability catalog grades touch from.
+
 `-review`, or the hand button in the playground, opens the person's review: ten effects identified by touch alone, then a rating card per recipe, saved to `Documents/acceptance/review.json`.

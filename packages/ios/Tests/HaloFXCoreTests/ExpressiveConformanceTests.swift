@@ -52,6 +52,30 @@ struct ExpressiveConformanceTests {
         return evidence
     }
 
+    /// The touches a phone's accelerometer measured (`felt.json`) are the ones the engine still plans; otherwise the recording
+    /// says nothing about them and has to be made again (`-acceptance touches` in `tools/device-harness`).
+    @Test("every measured touch is still planned as it was measured")
+    func measuredTouchesAreCurrent() throws {
+        struct Felt: Decodable {
+            struct Plan: Decodable, Equatable { var t, intensity, sharpness, duration: Double; var kind: String }
+            struct Touch: Decodable { var plan: [Plan] }
+            var touches: [String: Touch]
+        }
+        let felt = try JSONDecoder().decode(Felt.self, from: Data(contentsOf: ExpressiveProbes.directory.appendingPathComponent("felt.json")))
+        let book = try ExpressiveProbes.Book()
+        #expect(!felt.touches.isEmpty)
+        for (id, touch) in felt.touches {
+            let probe = try #require(book.probes.first { $0.key == "capabilities/\(id)" })
+            let now = try book.script(probe, "b").haptics
+            #expect(now.count == touch.plan.count, "\(id)")
+            for (a, b) in zip(now, touch.plan) {
+let same = zip([a.time, a.sharpness, a.duration], [b.t, b.sharpness, b.duration]).allSatisfy { abs($0 - $1) < 1e-6 }
+                // The phone played a varied send with another seed, which changes the strength a little.
+                #expect("\(a.kind)" == b.kind && same && abs(a.intensity - b.intensity) < 0.15, "\(id): planned \(a), measured \(b)")
+            }
+        }
+    }
+
     @Test("every probe plays as recorded")
     func evidenceIsCurrent() async throws {
         let found = try await Self.measure()

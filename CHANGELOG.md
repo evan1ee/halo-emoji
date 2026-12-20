@@ -6,6 +6,17 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — the last open items of the expressive roadmap (ADR-0033)
+
+- `explore_capabilities` suggests partners that are valid and that no recipe has tried (`untried`), and `combine` returns one valid
+  recipe that uses two capabilities.
+- `evaluate_recipe` lowers the score of the part a value was meant for when the engine will not play it. Recipes that lose nothing
+  score as before.
+- Evidence for touch and gestures: `-acceptance touches` in the device harness, `spec/conformance/expressive/felt.json`, and drawn
+  answers to a tap, a long press and a drag. The catalog now verifies 315 capabilities instead of 300; the styles `light`, `medium`
+  and `rigid` stay insufficiently tested.
+- The colours of passes are pinned in `spec/conformance/golden_pass_colors_v1.json`. No recorded V1 hash, recipe or frame changed.
+
 ### Added — jointed bodies (P3, registry 25, ADR-0038)
 
 - `visual.chains[]`: strings, ropes, ribbons, metal chains and tails that hang, swing, trail, wag, lie on colliders and blow in

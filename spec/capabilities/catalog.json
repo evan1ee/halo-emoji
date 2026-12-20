@@ -4,15 +4,15 @@
  "registry": 25,
  "recipeSchema": 5,
  "statuses": {
-  "verified": "Implemented and verified: running it changes the plan as expected, and what it changes was seen in a frame or is covered by a synthesis or solver test.",
+  "verified": "Implemented and verified: running it changes the plan as expected, and what it changes was seen in a frame, measured in a phone's movement (touch), or is covered by a synthesis or solver test.",
   "undertested": "Implemented but insufficiently tested: the plan is right; nothing automatic has observed the result.",
   "partial": "Partially supported: some of what the specification offers has no effect. See `caveats`.",
   "planned": "Planned: designed, not implemented.",
   "unsupported": "Unsupported: not available to Schema 5 recipes."
  },
  "tally": {
-  "verified": 300,
-  "undertested": 18,
+  "verified": 315,
+  "undertested": 3,
   "partial": 0,
   "planned": 2,
   "unsupported": 18
@@ -15139,7 +15139,7 @@
     "sensory/haptic patterns"
    ],
    "description": "A lasting touch whose strength and sharpness follow curves.",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "haptics.tracks[].events[].curves.intensity",
     "haptics.tracks[].events[].curves.sharpness"
@@ -15152,6 +15152,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectScript+Scene.swift",
      "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift"
@@ -15187,7 +15188,7 @@
     "sensory/independent user controls"
    ],
    "description": "Crisp transient.",
-   "status": "undertested",
+   "status": "verified",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
    "parameters": [
     "haptics.tracks[].events[].count",
@@ -15211,6 +15212,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
      "web/src/features/effects/effectHaptics.ts"
@@ -15246,7 +15248,7 @@
     "sensory/independent user controls"
    ],
    "description": "Weighty low transient.",
-   "status": "undertested",
+   "status": "verified",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
    "parameters": [
     "haptics.tracks[].events[].count",
@@ -15270,6 +15272,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
      "web/src/features/effects/effectHaptics.ts"
@@ -15305,7 +15308,7 @@
     "sensory/independent user controls"
    ],
    "description": "Rising continuous crescendo.",
-   "status": "undertested",
+   "status": "verified",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
    "parameters": [
     "haptics.tracks[].events[].count",
@@ -15329,6 +15332,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
      "web/src/features/effects/effectHaptics.ts"
@@ -15364,7 +15368,7 @@
     "sensory/independent user controls"
    ],
    "description": "Delicate burst of taps.",
-   "status": "undertested",
+   "status": "verified",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
    "parameters": [
     "haptics.tracks[].events[].count",
@@ -15388,6 +15392,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
      "web/src/features/effects/effectHaptics.ts"
@@ -15423,7 +15428,7 @@
     "sensory/independent user controls"
    ],
    "description": "Continuous pulse.",
-   "status": "undertested",
+   "status": "verified",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
    "parameters": [
     "haptics.tracks[].events[].count",
@@ -15447,6 +15452,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
      "web/src/features/effects/effectHaptics.ts"
@@ -15482,7 +15488,7 @@
     "sensory/independent user controls"
    ],
    "description": "Preset impact (`style`).",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "haptics.tracks[].events[].count",
     "haptics.tracks[].events[].curves.intensity",
@@ -15505,6 +15511,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15539,7 +15546,7 @@
     "sensory/independent user controls"
    ],
    "description": "Low continuous rumble.",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "haptics.tracks[].events[].count",
     "haptics.tracks[].events[].curves.intensity",
@@ -15562,6 +15569,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15596,7 +15604,7 @@
     "sensory/independent user controls"
    ],
    "description": "Rising ramp.",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "haptics.tracks[].events[].count",
     "haptics.tracks[].events[].curves.intensity",
@@ -15619,6 +15627,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15653,7 +15662,7 @@
     "sensory/independent user controls"
    ],
    "description": "Tapering tap rhythm (`every`, `count`).",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "haptics.tracks[].events[].count",
     "haptics.tracks[].events[].curves.intensity",
@@ -15676,6 +15685,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15713,6 +15723,9 @@
    ],
    "description": "Impact preset `light`.",
    "status": "undertested",
+   "caveats": [
+    "Measured on iPhone 16 (iPhone17,3): it moves the phone like `haptic.style.medium`."
+   ],
    "parameters": [
     "haptics.tracks[].events[].style"
    ],
@@ -15724,6 +15737,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": false,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15746,6 +15760,9 @@
    ],
    "description": "Impact preset `medium`.",
    "status": "undertested",
+   "caveats": [
+    "Measured on iPhone 16 (iPhone17,3): it moves the phone like `haptic.style.light`."
+   ],
    "parameters": [
     "haptics.tracks[].events[].style"
    ],
@@ -15757,6 +15774,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": false,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15778,7 +15796,7 @@
     "sensory/independent user controls"
    ],
    "description": "Impact preset `heavy`.",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "haptics.tracks[].events[].style"
    ],
@@ -15790,6 +15808,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15812,6 +15831,9 @@
    ],
    "description": "Impact preset `rigid`.",
    "status": "undertested",
+   "caveats": [
+    "Measured on iPhone 16 (iPhone17,3): it moves the phone like `haptic.style.medium`."
+   ],
    "parameters": [
     "haptics.tracks[].events[].style"
    ],
@@ -15823,6 +15845,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": false,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15844,7 +15867,7 @@
     "sensory/independent user controls"
    ],
    "description": "Impact preset `soft`.",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "haptics.tracks[].events[].style"
    ],
@@ -15856,6 +15879,7 @@
     "plan": [
      "haptics"
     ],
+    "feltOnPhone": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectRecipe+Experience.swift"
     ]
@@ -15874,7 +15898,7 @@
     "composition/interaction"
    ],
    "description": "Gesture `tap` spawns a seeded response (particles, sound, tap) at the touch.",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "interaction[].haptic",
     "interaction[].layer.beam",
@@ -15914,6 +15938,7 @@
     "plan": [
      "interactions"
     ],
+    "seenInFrame": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectInteraction.swift"
     ]
@@ -15971,7 +15996,7 @@
     "composition/interaction"
    ],
    "description": "Gesture `longPress` spawns a seeded response (particles, sound, tap) at the touch.",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "interaction[].haptic",
     "interaction[].layer.beam",
@@ -16011,6 +16036,7 @@
     "plan": [
      "interactions"
     ],
+    "seenInFrame": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectInteraction.swift"
     ]
@@ -16068,7 +16094,7 @@
     "composition/interaction"
    ],
    "description": "Gesture `drag` spawns a seeded response (particles, sound, tap) at the touch.",
-   "status": "undertested",
+   "status": "verified",
    "parameters": [
     "interaction[].haptic",
     "interaction[].layer.beam",
@@ -16108,6 +16134,7 @@
     "plan": [
      "interactions"
     ],
+    "seenInFrame": true,
     "sources": [
      "packages/ios/Sources/HaloFXCore/EffectInteraction.swift"
     ]

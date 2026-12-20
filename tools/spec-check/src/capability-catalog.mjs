@@ -3,10 +3,11 @@
 // executed evidence (what it was seen to do). Status is computed here, never written by hand.
 import { describeNode, fieldPaths } from './schema-paths.mjs';
 import { inertFields } from './silent-drops.mjs';
+import { probeKey } from './felt.mjs';
 import { LABEL_ONLY, NON_RUNTIME, capabilityProbes, probeRecipe } from './probes.mjs';
 
 export const STATUSES = {
-  verified: 'Implemented and verified: running it changes the plan as expected, and what it changes was seen in a frame or is covered by a synthesis or solver test.',
+  verified: 'Implemented and verified: running it changes the plan as expected, and what it changes was seen in a frame, measured in a phone\'s movement (touch), or is covered by a synthesis or solver test.',
   undertested: 'Implemented but insufficiently tested: the plan is right; nothing automatic has observed the result.',
   partial: 'Partially supported: some of what the specification offers has no effect. See `caveats`.',
   planned: 'Planned: designed, not implemented.',
@@ -66,7 +67,7 @@ function ownFields(c) {
     default: return [];
   }
 }
-const DRAWN = new Set(['back', 'light', 'front', 'flashes', 'shakes', 'vignettes', 'lights', 'pointLights', 'characters', 'emojiFragments', 'camera', 'masks', 'liquids', 'backdrop', 'passes', 'textParticles', 'glyphs']);
+const DRAWN = new Set(['back', 'light', 'front', 'flashes', 'shakes', 'vignettes', 'lights', 'pointLights', 'characters', 'emojiFragments', 'camera', 'masks', 'liquids', 'backdrop', 'passes', 'textParticles', 'glyphs', 'interactions']);
 // Kinds whose output an automated test observes without drawing it: synthesis, and settled plan arithmetic.
 const ENGINE_ONLY = new Set(['quality-tier', 'renderer']);
 const HEARD = new Set(['sound', 'acoustic-space', 'audio']);
@@ -74,7 +75,7 @@ const PLAN_IS_OUTPUT = new Set(['variation-profile', 'variation', 'timeline']);
 
 const list = (items) => items.map((i) => `\`${i}\``).join(', ');
 
-export function buildCatalog({ schema, registry, taxonomy, evidence, unseen }) {
+export function buildCatalog({ schema, registry, taxonomy, evidence, unseen, felt, probes: book }) {
   const inert = new Set(inertFields(evidence));
   const invisible = new Set([...unseen.fields.unseen, ...unseen.capabilities.unseen]);
   const paths = fieldPaths(schema).filter(({ path }) => !Object.keys(NON_RUNTIME).some((n) => path === n || path.startsWith(`${n}.`) || path.startsWith(`${n}[`)));
@@ -107,6 +108,8 @@ export function buildCatalog({ schema, registry, taxonomy, evidence, unseen }) {
     const casting = c.kind === 'interaction-action' ? Object.entries(evidence.changes.casting).filter(([id, parts]) => parts.length && id.startsWith(`${c.id} `)).map(([id]) => `actions[].${id.split(' ')[1]}`) : [];
     const caveats = [];
     const changes = evidence.changes.capabilities[c.id];
+    // Touch, measured on a phone with the probe as it is now.
+    const touch = felt?.touches[c.id], recorded = touch && touch.probe === probeKey(book, probes.get(c.id));
     const seen = changes?.some((part) => DRAWN.has(part)) && !invisible.has(`capabilities/${c.id}`);
     const dead = own.filter((path) => ['none', 'plan-only'].includes(parameters[path].effect));
     const emblem = c.id.startsWith('shape.emblem');
@@ -129,13 +132,15 @@ export function buildCatalog({ schema, registry, taxonomy, evidence, unseen }) {
     const defect = taxonomy.defects?.[c.id];
     if (defect) caveats.push(defect);
 
+    if (recorded && !touch.observed) caveats.push(touch.moves ? `Measured on ${felt.device}: it moves the phone like ${list([touch.against])}.` : `Measured on ${felt.device}: its probe does not move the phone more than silence.`);
+
     let status;
     if (emblem || c.platforms.ios === 'unsupported') status = 'unsupported';
     else if (c.platforms.ios === 'planned') status = 'planned';
     else if (c.platforms.ios === 'engine' || ENGINE_ONLY.has(c.kind)) status = contract.tests.length ? 'verified' : 'undertested';
     else if (!changes) status = 'undertested';
     else if (!changes.length || invisible.has(`capabilities/${c.id}`) || defect || dead.length || own.some((path) => parameters[path].caveat) || eases.some(([, parts]) => parts[0] === 'dropped') || (c.kind === 'haptic' && same.length) || caveats.some((t) => t.startsWith('Ignores'))) status = 'partial';
-    else if (seen || HEARD.has(c.kind) || PLAN_IS_OUTPUT.has(c.kind)) status = 'verified';
+    else if (seen || (recorded && touch.observed) || HEARD.has(c.kind) || PLAN_IS_OUTPUT.has(c.kind)) status = 'verified';
     else status = 'undertested';
 
     const probe = probes.get(c.id);
@@ -144,7 +149,7 @@ export function buildCatalog({ schema, registry, taxonomy, evidence, unseen }) {
       id: c.id, name: tail(c.id).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/-/g, ' ').toLowerCase(), category: c.kind, domains, description: c.summary, status,
       ...(caveats.length ? { caveats } : {}), ...(c.notes ? { notes: c.notes } : {}), parameters: [...new Set([...own, ...casting])].sort(),
       platforms: c.platforms, ...(c.layers ? { planes: c.layers } : {}),
-      evidence: { plan: changes ?? null, ...(changes?.some((part) => DRAWN.has(part)) ? { seenInFrame: Boolean(seen) } : {}), sources: c.evidence },
+      evidence: { plan: changes ?? null, ...(changes?.some((part) => DRAWN.has(part)) ? { seenInFrame: Boolean(seen) } : {}), ...(recorded ? { feltOnPhone: touch.observed } : {}), sources: c.evidence },
       ...(probe && !emblem ? { example: { context: probe.context, at: probe.path, value: probe.b } } : {}),
     };
   });

@@ -22,6 +22,8 @@ targets:
       - path: ../../spec/conformance/expressive/concepts
         type: folder
         buildPhase: resources
+      - path: ../../spec/conformance/expressive/probes.json
+        buildPhase: resources
     dependencies:
       - package: HaloFX
         product: HaloFX

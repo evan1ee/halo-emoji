@@ -38,15 +38,43 @@ struct ExpressivePixelTests {
         return pixels.enumerated().compactMap { $0.offset % 4 == 3 ? nil : Double($0.element) }
     }
 
-    static func isSeen(_ a: EffectScript, _ b: EffectScript) throws -> Bool {
+    static func isSeen(_ a: EffectScript, _ b: EffectScript, end: Double? = nil) throws -> Bool {
         let x = EffectFrameImage.playerBackend(a), y = EffectFrameImage.playerBackend(b)
-        let end = max(a.duration, b.duration)
-                // The likeliest moments first; every further one is paid only by a pair that still looks the same.
+        let end = end ?? max(a.duration, b.duration)
+        // The likeliest moments first; every further one is paid only by a pair that still looks the same.
         for fraction in [0.25, 0.45, 0.14, 0.65, 0.85, 0.05, 0.18, 0.35, 0.55, 0.75, 0.95, 0.1, 0.22, 0.3, 0.4, 0.5] {
             let left = try #require(blocks(a, at: fraction * end, backend: x)), right = try #require(blocks(b, at: fraction * end, backend: y))
             if zip(left, right).contains(where: { abs($0 - $1) > tolerance }) { return true }
         }
         return false
+    }
+
+    /// What a show answers to its first gesture at `finger`, as `ExperienceSession.interact` composes it; nothing without one.
+    static func answer(_ script: EffectScript, at finger: CGPoint = CGPoint(x: 195, y: 422)) -> EffectScript {
+        script.interactions.first?.respond(at: finger, strength: 1, start: 0, index: 0, seed: script.seed, size: ExpressiveProbes.size, tier: script.tier).script ?? EffectScript()
+    }
+
+    @Test("a tap, a long press and a drag are each answered where the finger is", .enabled(if: hasGPU, "needs a GPU: the player's own backend draws the evidence"),
+          arguments: ["tap", "longPress", "drag"])
+    func gestures(_ name: String) throws {
+        let book = try ExpressiveProbes.Book()
+        let probe = try #require(book.probes.first { $0.key == "capabilities/interaction.\(name)" })
+        let script = try book.script(probe, "b")
+        #expect(script.interactions.map(\.gesture.rawValue) == [name], "only the gesture it names")
+        for finger in [CGPoint(x: 100, y: 200), CGPoint(x: 300, y: 650)] {
+            let answer = Self.answer(script, at: finger)
+            let frame = try #require(Self.blocks(answer, at: 0.5, backend: EffectFrameImage.playerBackend(answer)))
+            let empty = try #require(Self.blocks(EffectScript(), at: 0.5, backend: EffectFrameImage.playerBackend(EffectScript())))
+            // Blocks are 8 points wide; the sparks have flown for at most 0.3 s at 120 points a second.
+            let width = frame.count / 3 / (Int(ExpressiveProbes.size.height * Self.scale) / Self.block)
+            var lit: [Double] = []
+            for (i, level) in frame.enumerated() where abs(level - empty[i]) > Self.tolerance {
+                let x = (Double(i / 3 % width) + 0.5) * 8, y = (Double(i / 3 / width) + 0.5) * 8
+                lit.append(hypot(x - finger.x, y - finger.y))
+            }
+            #expect(!lit.isEmpty, "\(name) draws nothing")
+            #expect(lit.allSatisfy { $0 < 80 }, "\(name) drew \(lit.max() ?? 0) points from the finger")
+        }
     }
 
     nonisolated static let hasGPU = EffectMetalCompositor.shared != nil
@@ -62,6 +90,11 @@ struct ExpressivePixelTests {
         var found = Unseen()
         for probe in book.probes where sections.contains(probe.section) {
             var drew = false, seen = false
+            // A gesture's answer is not in the show: touch both sides and compare what they answer.
+            if probe.section == "capabilities", let b = try? book.script(probe, "b"), !b.interactions.isEmpty {
+                drew = true
+                seen = try Self.isSeen(Self.answer(try book.script(probe, "a")), Self.answer(b), end: 1.6)
+            }
             for seed in probe.varies ? [7, 8, 9, 10] : [7] as [UInt64] where !seen {
                 let a = try book.script(probe, "a", seed: seed)
                 guard let b = try? book.script(probe, "b", seed: seed), !drawn.isDisjoint(with: ExpressiveProbes.changes(a, b)) else { continue }

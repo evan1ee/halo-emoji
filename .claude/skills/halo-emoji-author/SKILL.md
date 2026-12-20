@@ -64,7 +64,8 @@ report must show no habits.
 Start from the behaviour, not from a module name. `explore_capabilities` with no arguments shows the expressive domains
 and where they are strong, partial or missing; open the `domain` and `family` of each beat, or `query` a verb. Then ask
 for the `ids` you will use: each comes with its parameters, ranges, units, caveats, compatibility, cost, the capabilities
-it is used with, and a valid example. Treat `caveats` as facts: a field marked `none` does nothing.
+it is used with, valid partners no recipe has tried (`untried`), and a valid example. `combine` gives one starting recipe for two ids;
+use it to learn how they fit, and only when the concept needs both. Treat `caveats` as facts: a field marked `none` does nothing.
 `list_capabilities` with `detail: true` shows which catalogue recipes use a capability. Read one or two of those with `get_reference_recipe` to
 learn the *technique* (how a layer, keyframe or track is written), then `get_recipe_schema` with `def` for exact
 fields, enums and ranges. Copy techniques, never compositions.

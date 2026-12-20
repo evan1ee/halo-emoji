@@ -55,8 +55,8 @@ alone equal frames drawn in sequence, and the Mac renderer is as fast as before.
 [all recipes](../quality/evidence/p0/library-before-after.jpg), [the fixed capabilities](../quality/evidence/p0/capabilities-before-after.jpg),
 [the audit's original measurements](../quality/evidence/p0/before).
 
-**Not verified.** Nobody has felt the new haptics: they are checked in the plan only, so the catalog grades every haptic as
-insufficiently tested. Frame rate and memory on an iPhone were not measured again. Both need a device.
+**Since measured.** Frame rate and memory on iPhone 16 are under each later item; what touch does to the phone is in
+[Touch and gestures](#touch-and-gestures). How the new haptics feel is still for a person to say.
 
 ## System by system
 
@@ -73,7 +73,7 @@ insufficiently tested. Frame rate and memory on an iPhone were not measured agai
 | Composition | Planes, depth under the camera, masks (P2), acts, beats, washes | A mask cannot be a glyph's outline |
 | Timeline | Acts, beats, tempo, curves, remap, events from actions, keyframes, FX, landings, captures and waves (P1.6) | Little |
 | Audio | 52 synthesized sounds, 4 rooms, per-send variation; they move, bend, filter and duck (P2) | Left and right only |
-| Haptics | 9 kinds, 5 styles, synchronized; curves (P2) | How it feels is not judged |
+| Haptics | 9 kinds, 5 styles, synchronized; curves (P2) | `light`, `medium` and `rigid` move the phone alike; how it feels is not judged |
 | Character expression | 26 expressions, squash, melt, glow, ghosts | 12 underlying patterns |
 | Multi-emoji | 12 characters, attack/block/dodge/give/hug, and hand-overs (P1.7) | Two-body staging |
 | Recipe schema | 645 documented parameters | Seven are labels that play nothing by design (`stage.loop` only accepts `once`) |
@@ -135,7 +135,7 @@ actions, and six actions between characters ([ADR-0034](../decisions/ADR-0034-la
 |---|---|
 | Physical behaviours | Wide for gas, fire, debris, splashes and ropes; none for soft bodies |
 | Motion languages | Wide, including springs, anticipation, gusts and paths |
-| Temporal structures | Acts and beats; weak rhythm and repetition |
+| Temporal structures | Acts, beats, tempo and repeats (P1.5) |
 | Environmental interaction | Settling, striking surfaces, disturbing water |
 | Materials | Good for light, fire and water, weak for cloth |
 | Emotions | 26 named, 12 distinct movement patterns; context carries the rest |
@@ -149,13 +149,15 @@ actions, and six actions between characters ([ADR-0034](../decisions/ADR-0034-la
 |---|---|---|
 | Discover | A flat list of 312 ids | `explore_capabilities`: domains, families, search |
 | Understand, inspect limits | Schema definitions | Contract, ranges, caveats, "does it play" per parameter |
-| Find combinations | Read whole recipes | Compatibility rules and what the library uses it with |
+| Find combinations | Read whole recipes | Compatibility rules, what the library uses it with, and valid partners no recipe has tried (`untried`, `combine`) |
 | Compose, validate | `patch_recipe`, `validate_recipe` | Also warns about values that will not play |
-| Render, evaluate, refine | `evaluate_recipe`, `compare_recipes` | Unchanged |
+| Render, evaluate, refine | `evaluate_recipe`, `compare_recipes` | A value that will not play lowers the score of the part it was meant for |
 | Know when to stop | Guess | `gaps: true` says what not to fake |
 
-Still needed: `evaluate_recipe` should lower a score for lost values instead of only warning, and discovery should
-suggest combinations that are valid but that no recipe has tried.
+*Implemented* 2026-12-20, the last two items this section asked for. Each kind of lost value is one failed check in
+`tools/spec-check/src/creative-quality.mjs`; a recipe that loses nothing scores as before. `tools/spec-check/src/combine.mjs` puts
+two capabilities' own examples in one recipe and suggests the pair only if the validator accepts it. A suggestion is technically
+valid; whether it is a good idea is not judged.
 
 ## Performance and determinism
 
@@ -168,7 +170,7 @@ suggest combinations that are valid but that no recipe has tried.
   no hitches recorded, 82–170 MB. About 2 ms of headroom, so at most one new full-screen pass per effect.
 - **Sync**: sight, sound, touch and characters share one clock and can all start on the same event.
 - **Reduced motion**: a still frame without flashes or shakes. Masks and growth must look complete at the poster time.
-- **Not measured**: the cost of any proposal. Each needs a prototype on a device before its ADR is accepted.
+- **Cost of what was added since**: measured on the phone, under each item below.
 
 ## Roadmap
 
@@ -335,6 +337,20 @@ Pictures from a Mac: [the six scenes](../quality/evidence/p3/jointed-bodies.jpg)
 
 Left out: cloth and soft bodies, chains that touch each other, a chain that pulls back on its holder, and glyphs that bend.
 
+### Touch and gestures
+
+*Implemented* 2026-12-20. The catalog had 18 capabilities that nothing automatic had observed. Now it has three.
+
+- **Gestures** (3): a tap, a long press and a drag are each drawn and compared, and their answer lies where the finger is
+  (`ExpressivePixelTests`).
+- **Touch** (15): *measured* with the accelerometer of an iPhone 16, six plays each against six of silence
+  ([felt.json](../../spec/conformance/expressive/felt.json)). All nine kinds move the phone in every play. A curve changes when it
+  moves; `heavy` and `soft` differ from `medium`. `light`, `medium` and `rigid` overlap, so they stay "insufficiently tested": the
+  engine gives them equal strength and changes only the sharpness (0.6, 0.5 and 0.9), and 100 samples a second may be too few
+  to show it.
+- A first recording struck each short touch once a show and confirmed 9 of 15. Hits fell between samples, so the recording
+  kept strikes them eight times. The criterion did not change.
+
 ### Not planned
 
 | Item | Value | Cost | Unlocks | After |
@@ -352,9 +368,9 @@ GPU), [expressive-catalog.test.mjs](../../tools/spec-check/test/expressive-catal
 `npm run check`. They fail when a field has no probe, a capability changes behaviour, a generated file is stale, or a library
 recipe loses anything at all.
 
-They do not judge beauty, do not feel haptics, and compare sound by plan, not by ear. They also revealed that the golden plan
-hash cannot see vector values such as pass colours; the new evidence covers those, and the hash should be fixed with the next
-vector update.
+They do not judge beauty or how a touch feels, and compare sound by plan, not by ear. They also revealed that the golden plan
+hash cannot see the colours of passes. *Implemented* 2026-12-20: `PassColorTests` pins them for every effect that has passes, in
+`spec/conformance/golden_pass_colors_v1.json`. It is a file of its own, so no hash recorded for V1 was rewritten.
 
 ## ADRs
 
@@ -363,3 +379,4 @@ vector update.
 - [ADR-0035](../decisions/ADR-0035-scenes-that-attach-repeat-and-react.md): the rest of P1. Proposed; implemented as P1.2–P1.7.
 - [ADR-0036](../decisions/ADR-0036-filled-growth.md): filled growth. Proposed; implemented as P2.1.
 - [ADR-0037](../decisions/ADR-0037-scenes-that-cut-collide-flow-and-change.md): the other seven P2 items. Proposed; implemented as P2.2–P2.8.
+- [ADR-0038](../decisions/ADR-0038-jointed-bodies.md): jointed bodies. Proposed; implemented as P3.

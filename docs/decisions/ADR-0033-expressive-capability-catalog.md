@@ -41,12 +41,21 @@ To record evidence after changing a probe or the runtime:
 npm run catalog && HALO_WRITE_EXPRESSIVE=1 swift test --filter "Expressive" && npm run catalog
 ```
 
+Touch is recorded on a phone, with `-acceptance touches` in [tools/device-harness](../../tools/device-harness/README.md) and then:
+
+```bash
+node tools/spec-check/bin/record-touch.mjs <pulled folder> "<device>" "<os>" <date> && npm run catalog
+```
+
 ## Consequences
 
 - A field that stops working, or starts working, fails a test until its evidence is recorded again and reviewed.
 - "Verified" means *it has the effect it should have on the plan and is visible or synthesised*. It does not mean the result
   is beautiful; that stays a person's judgement (ADR-0032).
-- Haptics are graded from the plan, so none is graded higher than "insufficiently tested". What a hand feels needs a device.
+- Touch is graded from a phone's accelerometer (`spec/conformance/expressive/felt.json`, *implemented* 2026-12-20): a touch is
+  verified when every play moved the phone more than every silence, and, for a style or a curve, when no play overlaps the one
+  it is compared with. A changed probe or plan needs a new recording. This does not say how it feels, or that a person can tell
+  two touches apart.
 - Schema 5 touch now uses the vocabulary Schemas 3 and 4 always had. 29 library recipes feel different, so
   `spec/conformance/plan_vectors_halo_emoji_v1.json` is pinned again; the plans of earlier schemas are unchanged.
 - The validator is stricter: an action without the cast it needs (S19), a second source of motion on a layer a block carries

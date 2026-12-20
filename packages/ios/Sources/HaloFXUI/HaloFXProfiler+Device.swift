@@ -58,7 +58,7 @@ extension HaloFXProfiler {
     @MainActor public static func touch(_ effect: String, seed: UInt64 = 42, size: CGSize = stage, library: EffectLibrary)
         -> (authored: [[String: Any]], cues: [[String: Any]], events: [CHHapticEvent], duration: Double) {
         let script = script(effect, seed: seed, size: size, library: library)
-        return (script.haptics.map { ["t": $0.time, "kind": "\($0.kind)", "intensity": $0.intensity, "duration": $0.duration] },
+        return (script.haptics.map { ["t": $0.time, "kind": "\($0.kind)", "intensity": $0.intensity, "duration": $0.duration, "sharpness": $0.sharpness] },
                 script.cues.map { ["t": $0.time, "kind": "\($0.kind)", "intensity": $0.intensity] },
                 EffectHapticsEngine.events(for: script), script.duration)
     }

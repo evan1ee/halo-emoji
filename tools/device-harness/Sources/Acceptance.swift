@@ -45,7 +45,8 @@ final class Recorder: NSObject {
 
 /// `-acceptance <suite>`: `sweep` (with `-mode both|sound|haptics|none`), `swell`, `toggle`, `replay`, `frames`,
 /// `gpu`, `anchors` (layers attached to a character, against fixed ones), `scenes` (a scene for
-/// each capability since registry 22), `feel` (the same touch with a curve, without, and silence), `senses` (scenes with sound and touch), `output` (sound against its plan, digitally), `speaker` (sound against its plan, physically; needs a loud phone).
+/// each capability since registry 22), `feel` (the same touch with a curve, without, and silence), `senses` (scenes with sound and touch),
+/// `touches` (every kind, style and curve of touch against silence, for the capability catalog), `output` (sound against its plan, digitally), `speaker` (sound against its plan, physically; needs a loud phone).
 /// `-only <ids>` restricts recipes. Raw data goes to Documents/acceptance, one line per result to the console.
 struct AcceptanceView: View {
     static func arg(_ name: String) -> String? {
@@ -54,7 +55,7 @@ struct AcceptanceView: View {
     }
     static let suite = arg("-acceptance") ?? "sweep"
     /// The shipped recipes, and for `anchors` and `scenes` the probe recipes that only those suites play.
-    private static let library: EffectLibrary = suite == "anchors" ? anchorLibrary() : ["scenes", "feel", "senses"].contains(suite) ? sceneLibrary() : .haloEmoji
+    private static let library: EffectLibrary = suite == "anchors" ? anchorLibrary() : suite == "touches" ? touchLibrary() : ["scenes", "feel", "senses"].contains(suite) ? sceneLibrary() : .haloEmoji
     static let mode = arg("-mode") ?? "both"
     static let ids = arg("-only")?.split(separator: ",").map(String.init) ?? EffectLibrary.haloEmoji.ids
 
@@ -95,6 +96,10 @@ struct AcceptanceView: View {
             case "anchors": await probes(Self.anchorProbes)
             case "scenes": await probes(Self.arg("-only") == nil ? Self.sceneProbes : Self.ids)
             case "feel": await feel()
+            case "touches":
+                // Interleaved rounds, so warmth and a nudge of the phone fall on every touch alike.
+                await play(Self.touches[0].id, round: -1, sound: false, haptics: true, name: "warmup")
+                for round in 0..<(Self.arg("-rounds").flatMap(Int.init) ?? 6) { for touch in Self.touches { await play(touch.id, round: round, sound: false, haptics: true, name: "touches\(round)") } }
             case "senses":
                 for round in 0..<3 { for id in Self.arg("-only") == nil ? ["flyby", "splash", "rain", "rebirth"] : Self.ids { await play(id, round: round, sound: true, haptics: true, name: "senses\(round)") } }
             case "replay": for round in 0..<3 { for id in Self.ids { await play(id, round: round, sound: false, haptics: true, name: "replay\(round)") } }
@@ -252,6 +257,41 @@ struct AcceptanceView: View {
             return try! JSONSerialization.data(withJSONObject: recipe)
         }
         return try! HaloFXProfiler.library(.haloEmoji, adding: recipes)
+    }
+
+    /// The executed probes of touch (`spec/conformance/expressive/probes.json`), one recipe for each, and `silence`.
+    /// A hit lasts a few milliseconds and the accelerometer looks every ten, so short touches are struck eight times in a show.
+    private static let touches: [(id: String, recipe: [String: Any])] = {
+        guard let url = Bundle.main.url(forResource: "probes", withExtension: "json"), let data = try? Data(contentsOf: url),
+              let book = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let contexts = book["contexts"] as? [String: [String: Any]],
+              let probes = book["capabilities"] as? [[String: Any]] else { fatalError("the probes are not in the app") }
+        var out: [(id: String, recipe: [String: Any])] = [("silence", contexts["base"]!)]
+        for probe in probes {
+            guard let id = probe["id"] as? String, id.hasPrefix("haptic"), let path = probe["path"] as? String else { continue }
+            var recipe = contexts[probe["context"] as! String]!
+            if path == "/haptics" { recipe["haptics"] = probe["b"] } else {
+                // `/haptics/tracks/0/events/0/<key>`. A curve is also played without, to compare with.
+                if id == "haptics.curves" { out.append(("haptics.curves.without", recipe)) }
+                var haptics = recipe["haptics"] as! [String: Any], tracks = haptics["tracks"] as! [[String: Any]], events = tracks[0]["events"] as! [[String: Any]]
+                events[0][String(path.split(separator: "/").last!)] = probe["b"]
+                tracks[0]["events"] = events; haptics["tracks"] = tracks; recipe["haptics"] = haptics
+            }
+            if id.hasPrefix("haptic.style.") || ["haptic.tap", "haptic.thud", "haptic.impact"].contains(id) {
+                var haptics = recipe["haptics"] as! [String: Any], tracks = haptics["tracks"] as! [[String: Any]], event = (tracks[0]["events"] as! [[String: Any]])[0]
+                tracks[0]["events"] = (0..<8).map { i in event["t"] = 0.4 + 0.22 * Double(i); return event }
+                haptics["tracks"] = tracks; recipe["haptics"] = haptics
+            }
+            out.append((id, recipe))
+        }
+        return out
+    }()
+
+    private static func touchLibrary() -> EffectLibrary {
+        try! HaloFXProfiler.library(.haloEmoji, adding: touches.map { id, recipe in
+            var recipe = recipe
+            recipe["id"] = id
+            return try! JSONSerialization.data(withJSONObject: recipe)
+        })
     }
 
     /// The concept scenes: one for each capability added since registry 22, and `lagoon`, which uses several at once.
