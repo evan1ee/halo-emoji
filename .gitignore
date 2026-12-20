@@ -8,4 +8,4 @@ coverage/
 dist/
 
 # Blind review kits (videos and score sheets; rendered by EffectReviewVideoTests)
-review/
+/review/

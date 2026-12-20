@@ -6,7 +6,8 @@
 
 Every measurement on this phone passes, except the frame budget of a few recipes. Still missing:
 
-1. **The review, which blocks release.** 1 of 10 blind touch questions is answered, 0 of 34 recipes are rated, 0 of 34 are accepted.
+1. **The review, which blocks release.** 3 of 10 blind touch questions are answered, 0 of 34 recipes are rated, 0 of 34 are accepted.
+   The current state is in the [release acceptance](HALO_EMOJI_RELEASE_ACCEPTANCE.md).
 2. **Decisions** on the recipes over the frame budget and on the `ai.battery_bolt` proposal ([list](#outstanding-decisions)).
 
 Evidence: [iphone16_2026-12-19.json](evidence/device/iphone16_2026-12-19.json). How it was measured:
@@ -42,17 +43,18 @@ Evidence: [iphone16_2026-12-19.json](evidence/device/iphone16_2026-12-19.json). 
 | Sound timing, leaving the engine | 34 of 34 recipes within 0.1 ms of plan, no gaps | Pass |
 | Sound timing, leaving the speaker | Test tones heard by the phone's own microphone 1.4 ms before their planned moment (median of 64, 5th to 95th percentile 1.3–1.5 ms early). See the [uncertainty](#sound-timing) | Pass, built-in speaker |
 | Sound by ear | No answers recorded | Not verified |
-| Identity, rhythm, comfort, strength, coherence without sound | Needs a person. 1 blind answer, 0 ratings | **Not done** |
+| Identity, rhythm, comfort, strength, coherence without sound | Needs a person. 3 blind answers, 0 ratings | **Not done** |
 
 Once during the first sweep the phone was moved (`hat_trick`, `disco_dancer`); their touch numbers are not used.
 
 ## Review so far
 
-The answers are kept as they were given: [review_2026-12-19_1759.json](evidence/device/review/review_2026-12-19_1759.json).
+The answers are kept as they were given: [first answer](evidence/device/review/review_2026-12-19_1759.json),
+[all three](evidence/device/review/review_2026-12-20.json). Until 2026-12-20 this page wrongly counted one.
 
-- **Workflow:** works. The answer was saved on the phone and survived reinstalls.
-- **Touch only:** one answer. `lightning_strike` was played and taken for `crying_rain`. One answer says nothing about recognition
-  in general. It was given before the D1 fix, which does not affect this recipe: `lightning_strike` has no swell.
+- **Workflow:** works. The answers were saved on the phone and survived reinstalls.
+- **Touch only:** three answers, none right. `lightning_strike` was taken for `crying_rain`, `laugh_explosion` for `disco_dancer` and
+  `bomb_explosion` for `heart_explosion`. The first came before the D1 fix, which does not affect that recipe. Three are too few to conclude from.
 - **Sound, touch and picture together:** no ratings, so no conclusion about quality.
 
 ## Sound timing
@@ -253,4 +255,4 @@ of touches the sensor could time). "Measured" covers measurements only. No recip
 
 Recipes marked "adjust" in the review get a proposal with before and after, reviewed separately.
 
-No library recipe was changed for this acceptance. [ADR-0033](../decisions/ADR-0033-expressive-capability-catalog.md) stays Proposed.
+No library recipe was changed for this acceptance. [ADR-0033](../decisions/ADR-0033-expressive-capability-catalog.md) was reviewed separately on 2026-12-20.

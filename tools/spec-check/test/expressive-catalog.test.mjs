@@ -6,7 +6,7 @@ import { fieldPaths } from '../src/schema-paths.mjs';
 import { NON_RUNTIME, buildProbes, probeRecipe } from '../src/probes.mjs';
 import { buildCatalog, taxonomyProblems } from '../src/capability-catalog.mjs';
 import { apart, judge, movement } from '../src/felt.mjs';
-import { inertFields, silentDrops, usesOf } from '../src/silent-drops.mjs';
+import { TOUCH_LIMITS, inertFields, silentDrops, usesOf } from '../src/silent-drops.mjs';
 
 const spec = loadSpec();
 const readText = (path) => readFileSync(`${ROOT}/${path}`, 'utf8');
@@ -124,6 +124,18 @@ test('silent drops are found where they are written', () => {
   const again = silentDrops(recipe, broken, taxonomy).map((d) => d.path);
   for (const path of ['/haptics/tracks/0/events/0/style', '/characters/0/start', '/stage/camera/zoom/curve/1/2']) assert.ok(again.includes(path), path);
   assert.deepEqual(usesOf({ a: [{ b: 1 }, {}] }, 'a[].b'), [{ value: 1, at: '/a/0/b' }]);
+});
+
+test('more touches than a show plays are warned about, by the limits the runtime has', () => {
+  const engine = readText('packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift');
+  assert.match(engine, new RegExp(`let limit = ${TOUCH_LIMITS.all}\\b`));
+  assert.match(engine, new RegExp(`let curvedLimit = ${TOUCH_LIMITS.curved}\\b`));
+  const curves = { intensity: { curve: [[0, 0.2], [0.2, 1]] } };
+  const lost = (n, touch) => silentDrops({ haptics: { tracks: [{ events: Array.from({ length: n }, (_, i) => ({ t: i / 4, ...touch })) }] } }, evidence, taxonomy).map((d) => d.path);
+  for (const [most, touch] of [[TOUCH_LIMITS.all, { kind: 'tap' }], [TOUCH_LIMITS.curved, { kind: 'rumble', duration: 0.2, curves }]]) {
+    assert.deepEqual(lost(most, touch), []);
+    assert.deepEqual(lost(most + 1, touch), ['/haptics']);
+  }
 });
 
 /** Every shipped recipe plays all it asks for. */

@@ -374,9 +374,9 @@ hash cannot see the colours of passes. *Implemented* 2026-12-20: `PassColorTests
 
 ## ADRs
 
-- [ADR-0033](../decisions/ADR-0033-expressive-capability-catalog.md): this catalog. Proposed; its P0 fixes are implemented.
-- [ADR-0034](../decisions/ADR-0034-layers-attached-to-characters-and-events.md): attached layers. Proposed; implemented as P1.1.
-- [ADR-0035](../decisions/ADR-0035-scenes-that-attach-repeat-and-react.md): the rest of P1. Proposed; implemented as P1.2–P1.7.
-- [ADR-0036](../decisions/ADR-0036-filled-growth.md): filled growth. Proposed; implemented as P2.1.
-- [ADR-0037](../decisions/ADR-0037-scenes-that-cut-collide-flow-and-change.md): the other seven P2 items. Proposed; implemented as P2.2–P2.8.
-- [ADR-0038](../decisions/ADR-0038-jointed-bodies.md): jointed bodies. Proposed; implemented as P3.
+- [ADR-0033](../decisions/ADR-0033-expressive-capability-catalog.md): this catalog. Accepted; its P0 fixes are implemented.
+- [ADR-0034](../decisions/ADR-0034-layers-attached-to-characters-and-events.md): attached layers. Accepted; implemented as P1.1.
+- [ADR-0035](../decisions/ADR-0035-scenes-that-attach-repeat-and-react.md): the rest of P1. Accepted; implemented as P1.2–P1.7.
+- [ADR-0036](../decisions/ADR-0036-filled-growth.md): filled growth. Accepted; implemented as P2.1.
+- [ADR-0037](../decisions/ADR-0037-scenes-that-cut-collide-flow-and-change.md): the other seven P2 items. Accepted; implemented as P2.2–P2.8.
+- [ADR-0038](../decisions/ADR-0038-jointed-bodies.md): jointed bodies. Accepted; implemented as P3.

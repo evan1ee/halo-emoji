@@ -1,6 +1,6 @@
 # ADR-0034: Layers attached to characters and events
 
-- **Status:** Proposed
+- **Status:** Accepted. [Reviewed](../quality/HALO_EMOJI_RELEASE_ACCEPTANCE.md#architecture-decisions) 2026-12-20
 - **Date:** 2026-12-19
 - **Extends:** [ADR-0003](ADR-0003-precomposed-deterministic-execution-plan.md) (precomposed plan),
   [ADR-0005](ADR-0005-capability-registry.md) (Capability Registry)

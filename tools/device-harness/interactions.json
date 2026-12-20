@@ -1,0 +1,824 @@
+[
+ {
+  "answer": "carry",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.1",
+   "meta": {
+    "name": "Interaction 1",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐻",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐰",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🦊",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.carry",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "target": "b",
+     "to": [
+      0.5,
+      0.8
+     ]
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.carry"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "merge",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.2",
+   "meta": {
+    "name": "Interaction 2",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐻",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐰",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🦊",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.merge",
+     "start": 0.7,
+     "duration": 1.6,
+     "actors": [
+      "a",
+      "b"
+     ],
+     "target": "c"
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.merge"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "shield",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.3",
+   "meta": {
+    "name": "Interaction 3",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐸",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐥",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🐷",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.shield",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "target": "b",
+     "from": "c"
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.shield"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "absorb",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.4",
+   "meta": {
+    "name": "Interaction 4",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐻",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐰",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🦊",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.absorb",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "target": "b"
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.absorb"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "throw",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.5",
+   "meta": {
+    "name": "Interaction 5",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐸",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐥",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🐷",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.throw",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "target": "b",
+     "to": [
+      0.15000000000000002,
+      0.82
+     ]
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.throw"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "split",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.6",
+   "meta": {
+    "name": "Interaction 6",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐻",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐰",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🦊",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.split",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "actors": [
+      "b",
+      "c"
+     ]
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.split"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "merge",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.7",
+   "meta": {
+    "name": "Interaction 7",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐸",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐥",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🐷",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.merge",
+     "start": 0.7,
+     "duration": 1.6,
+     "actors": [
+      "a",
+      "b"
+     ],
+     "target": "c"
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.merge"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "throw",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.8",
+   "meta": {
+    "name": "Interaction 8",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐻",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐰",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🦊",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.throw",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "target": "b",
+     "to": [
+      0.85,
+      0.82
+     ]
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.throw"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "absorb",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.9",
+   "meta": {
+    "name": "Interaction 9",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐸",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐥",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🐷",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.absorb",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "target": "b"
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.absorb"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "carry",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.10",
+   "meta": {
+    "name": "Interaction 10",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐸",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐥",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🐷",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.carry",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "target": "b",
+     "to": [
+      0.5,
+      0.8
+     ]
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.carry"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "split",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.11",
+   "meta": {
+    "name": "Interaction 11",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐸",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐥",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🐷",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.split",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "actors": [
+      "b",
+      "c"
+     ]
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.split"
+    ]
+   }
+  }
+ },
+ {
+  "answer": "shield",
+  "recipe": {
+   "format": "halo-emoji.recipe",
+   "schema": 5,
+   "id": "review.interaction.12",
+   "meta": {
+    "name": "Interaction 12",
+    "origin": "ai"
+   },
+   "characters": [
+    {
+     "id": "a",
+     "emoji": "🐻",
+     "at": [
+      0.3,
+      0.55
+     ],
+     "scale": 2,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "b",
+     "emoji": "🐰",
+     "at": [
+      0.7,
+      0.55
+     ],
+     "scale": 1.6,
+     "start": 0,
+     "duration": 3.4
+    },
+    {
+     "id": "c",
+     "emoji": "🦊",
+     "at": [
+      0.5,
+      0.28
+     ],
+     "scale": 1.7,
+     "start": 0,
+     "duration": 3.4
+    }
+   ],
+   "actions": [
+    {
+     "kind": "interaction.action.shield",
+     "start": 0.7,
+     "duration": 1.6,
+     "actor": "a",
+     "target": "b",
+     "from": "c"
+    }
+   ],
+   "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 25,
+    "capabilities": [
+     "emoji.character",
+     "interaction.action.shield"
+    ]
+   }
+  }
+ }
+]

@@ -1,6 +1,6 @@
 # ADR-0037: Scenes that cut, collide, flow and change
 
-- **Status:** Proposed
+- **Status:** Accepted. [Reviewed](../quality/HALO_EMOJI_RELEASE_ACCEPTANCE.md#architecture-decisions) 2026-12-20
 - **Date:** 2026-12-20
 - **Extends:** [ADR-0003](ADR-0003-precomposed-deterministic-execution-plan.md) (precomposed plan),
   [ADR-0005](ADR-0005-capability-registry.md) (Capability Registry),
@@ -40,9 +40,10 @@ that need one of them need two, so they are decided together.
 - A liquid that refracts copies the picture under it: 20 to 40 MB more while it shows on iPhone 16.
 - Canvas, the fallback renderer, draws round drops that do not join and does not refract. Masks, depth and shadows match.
 - Liquid in front of the characters is also in front of every front layer.
-- Core Haptics curves apply to a whole pattern, so each curved touch has a player of its own, at most eight in a show. A
+- Core Haptics curves apply to a whole pattern, so each curved touch has a player of its own, at most eight in a show; `validate_recipe` warns about more. A
   pattern with five full curves is refused when it starts (measured), so a curve is sent in pieces of 12 points.
-- Rewriting shader source relies on its layout. The rewriter asserts that it found every function, and the pixel tests compare the two sets.
+- Rewriting shader source relies on its layout. Debug builds stop if a function is missing, and the pixel tests compare the two
+  sets. A Release build checks neither.
 
 ## Alternatives considered
 

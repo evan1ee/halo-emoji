@@ -24,6 +24,14 @@ targets:
         buildPhase: resources
       - path: ../../spec/conformance/expressive/probes.json
         buildPhase: resources
+      - path: interactions.json
+        buildPhase: resources
+      - path: ../../docs/quality/evidence/p1/drafts/firecracker_burst_proposal.v5.json
+        buildPhase: resources
+      - path: ../../recipes/drafts/ai.battery_bolt.v5.json
+        buildPhase: resources
+      - path: ../../docs/quality/evidence/device/drafts/battery_bolt_proposal.v5.json
+        buildPhase: resources
     dependencies:
       - package: HaloFX
         product: HaloFX

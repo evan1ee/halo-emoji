@@ -1,6 +1,6 @@
 # ADR-0033: An expressive capability catalog graded by execution
 
-- **Status:** Proposed
+- **Status:** Accepted. [Reviewed](../quality/HALO_EMOJI_RELEASE_ACCEPTANCE.md#architecture-decisions) 2026-12-20
 - **Date:** 2026-12-19
 - **Extends:** [ADR-0005](ADR-0005-capability-registry.md) (Capability Registry),
   [ADR-0032](ADR-0032-creative-direction-diversity-and-evaluated-ai-drafts.md) (creative direction)
@@ -31,7 +31,7 @@ audible or tactile effect, although every one of them validates. All 34 library 
    is warned about. *Implemented:* a test holds every library recipe to zero losses, and the evidence to no field, reference or
    ease that does nothing.
 6. **What exists is made to play before anything is added.** The audit's nine P0 defects are fixed without a new capability,
-   so the registry revision stays 20. *Implemented:* [P0 remediation](../audit/EXPRESSIVE_CAPABILITY_AUDIT.md#p0-remediation),
+   so those fixes left the registry at revision 20. *Implemented:* [P0 remediation](../audit/EXPRESSIVE_CAPABILITY_AUDIT.md#p0-remediation),
    `packages/ios/Tests/HaloFXCoreTests/RuntimeIntegrityTests.swift`,
    `packages/ios/Tests/HaloFXTests/RuntimeIntegrityPixelTests.swift`.
 
@@ -60,7 +60,7 @@ node tools/spec-check/bin/record-touch.mjs <pulled folder> "<device>" "<os>" <da
   `spec/conformance/plan_vectors_halo_emoji_v1.json` is pinned again; the plans of earlier schemas are unchanged.
 - The validator is stricter: an action without the cast it needs (S19), a second source of motion on a layer a block carries
   (S5), and default jitter above the audio bounds (S8) are refused. No library, example or draft recipe did any of these.
-- `catalog.json` is large (about 430 KB). It is a repository file and is not shipped in a package.
+- `catalog.json` is large (about 480 KB). It is a repository file and is not shipped in a package.
 
 ## Alternatives considered
 

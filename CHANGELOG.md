@@ -6,6 +6,17 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added — release acceptance
+
+- The device harness reviews everything a person must judge: looks, animation, sound, touch and emotion of each recipe, the six
+  interactions without names, the P2 and P3 scenes, and proposals side by side. Earlier answers are kept.
+- [Release acceptance](docs/quality/HALO_EMOJI_RELEASE_ACCEPTANCE.md). ADR-0033 to ADR-0038 are accepted.
+
+### Fixed
+
+- `validate_recipe` warns when a recipe asks for more touches than a show plays (28, or 8 with `curves`). The rest were dropped
+  without a word. No shipped recipe or draft reaches either limit.
+
 ### Added — the last open items of the expressive roadmap (ADR-0033)
 
 - `explore_capabilities` suggests partners that are valid and that no recipe has tried (`untried`), and `combine` returns one valid

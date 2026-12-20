@@ -1,6 +1,7 @@
 // Finds where a recipe asks for something the runtime is recorded as not playing (ADR-0033). The facts come from the
 // executed evidence (`spec/conformance/expressive/evidence.json`), never from a hand-kept list.
 import { LABEL_ONLY } from './probes.mjs';
+import { expandTemplates } from './templates.mjs';
 
 /** Values at a schema path such as `visual.layers[].curves`, with their JSON pointers. `*` matches every key. */
 export function usesOf(recipe, path) {
@@ -19,6 +20,9 @@ export function usesOf(recipe, path) {
 
 /** Fields that change nothing in the plan although the schema offers them, labels aside. */
 export const inertFields = (evidence) => Object.entries(evidence.changes.fields).filter(([id, parts]) => !parts.length && !LABEL_ONLY.has(id)).map(([id]) => id).sort();
+
+/** Touches one show plays, and how many of them may follow curves: `limit` and `curvedLimit` in `EffectHapticsEngine.swift`. */
+export const TOUCH_LIMITS = { all: 28, curved: 8 };
 
 export const STRETCHED = new Set(['spark', 'comet', 'shard', 'drop']);
 const isReference = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -61,5 +65,11 @@ export function silentDrops(recipe, evidence, taxonomy) {
   for (const base of ['visual.fields[]', 'visual.forceFields[]', 'visual.environment[].then', 'visual.shapes[].then']) for (const kind of ['vortices', 'attractors']) {
     for (const use of usesOf(recipe, `${base}.${kind}[].radius`)) if (use.value < 4) out.push({ path: use.at, message: `${use.value} is in design points (the stage is 390 wide), so this ${kind === 'vortices' ? 'vortex' : 'attractor'} has almost no reach` });
   }
+  const { haptics } = expandTemplates(recipe).recipe ?? recipe;
+  const touches = [...(haptics?.beats ?? []), ...(haptics?.tracks ?? []).flatMap((track) => track.events ?? [])];
+  const count = (list) => list.reduce((n, touch) => n + (touch.count ?? 1), 0);
+  const all = count(touches.filter((touch) => !touch.curves)), curved = count(touches.filter((touch) => touch.curves));
+  if (all > TOUCH_LIMITS.all) out.push({ path: '/haptics', message: `a show plays at most ${TOUCH_LIMITS.all} touches and this one asks for ${all}; the rest are not felt` });
+  if (curved > TOUCH_LIMITS.curved) out.push({ path: '/haptics', message: `a show plays at most ${TOUCH_LIMITS.curved} touches with \`curves\` and this one asks for ${curved}; the rest are not felt` });
   return out;
 }

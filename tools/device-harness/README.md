@@ -39,4 +39,7 @@ permission, keeps audio in memory only, erases it after each batch and saves tim
 `-acceptance touches` plays every kind, style and curve of touch from the executed probes, and silence, six times each (about six
 minutes). `tools/spec-check/bin/record-touch.mjs` turns the recording into the evidence the capability catalog grades touch from.
 
-`-review`, or the hand button in the playground, opens the person's review: ten effects identified by touch alone, then a rating card per recipe, saved to `Documents/acceptance/review.json`.
+`-review`, or the hand button in the playground, opens the person's review, in five parts and any order: ten effects identified by touch alone, the six
+interactions without names (`interactions.json`), a card per recipe, the P2 and P3 scenes, and proposed changes side by side. Every answer
+is saved at once to `Documents/acceptance/review.json`. `-part touch|interactions|recipes|scenes|proposals` opens one part. Installing over the
+app keeps the answers; deleting the app deletes them.
