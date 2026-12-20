@@ -25,7 +25,10 @@ package enum ExpressiveProbes {
     /// A message rasterised as a solid block: enough to place text particles on any platform.
     struct BlockGlyphs: GlyphRasterizer {
         func rasterize(_ text: String, width: Int, height: Int, maxLines: Int) -> [UInt8]? {
-            (0..<(width * height)).map { i in (height / 3..<height * 2 / 3).contains(i / width) && (width / 5..<width * 4 / 5).contains(i % width) ? 255 : 0 }
+            let rows: Range<Int> = (height / 3)..<(height * 2 / 3), columns: Range<Int> = (width / 5)..<(width * 4 / 5)
+            return (0..<(width * height)).map { (i: Int) -> UInt8 in
+                rows.contains(i / width) && columns.contains(i % width) ? 255 : 0
+            }
         }
     }
 
