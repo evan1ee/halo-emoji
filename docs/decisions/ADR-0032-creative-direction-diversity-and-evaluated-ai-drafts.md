@@ -10,7 +10,7 @@
 ADR-0029 gave Claude Code a Skill and an MCP server that validate, inspect and render recipes. An audit of that
 workflow against the code found five gaps:
 
-1. **Homogenisation had no measure.** The [identity audit](../audit/HALO_EMOJI_RECIPE_IDENTITY_AUDIT.md) found the old
+1. **Homogenisation had no measure.** The recipe identity audit found the old
    catalogue collapsing into a few looks (golden halo, shockwave-ring climax, falling from the top). The tools could not
    tell an AI author that a new recipe repeated one of them, or that it cloned a library recipe with the glyph swapped.
 2. **Quality stopped at technical gates.** `render_recipe` applied the visual gates (Q1, Q2, Q4) and the budget. No
