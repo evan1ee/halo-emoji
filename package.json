@@ -11,7 +11,10 @@
     "check": "npm run check --workspace tools/spec-check",
     "catalog": "node tools/spec-check/bin/build-catalog.mjs",
     "check:mermaid": "npm run mermaid --workspace tools/spec-check",
-    "test:web": "npm test --workspace packages/web/core",
+    "test:web": "npm test --workspace packages/web/core && npm test --workspace packages/web/runtime",
+    "build:web": "npm run build --workspace packages/web/playground",
+    "dev:web": "npm run dev --workspace packages/web/playground",
+    "bench:web": "npm run bench --workspace packages/web/runtime",
     "test:mcp": "npm test --workspace tools/mcp-server"
   },
   "engines": {

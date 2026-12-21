@@ -1,0 +1,20 @@
+{
+  "name": "@halo-fx/web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Halo Emoji Web Runtime: Schema 5 parser, capability gate, deterministic compiler, WebGPU/WebGL2 renderer, and procedural Web Audio synthesizer.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./recipe": "./src/recipe/index.ts",
+    "./audio": "./src/audio/index.ts",
+    "./render": "./src/render/index.ts"
+  },
+  "dependencies": {
+    "@halo-fx/core": "*"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/*.test.ts",
+    "bench": "node --experimental-strip-types --no-warnings=ExperimentalWarning test/benchmark.ts"
+  }
+}

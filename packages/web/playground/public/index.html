@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Halo Emoji — Web Playground</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">✨</span>
+        <div>
+          <h1>Halo Emoji</h1>
+          <span class="subtitle">Schema 5 Web Runtime</span>
+        </div>
+      </div>
+      <div class="topbar-badges">
+        <span id="backend-badge" class="badge badge-gpu">Initializing GPU…</span>
+        <span id="fps-badge" class="badge">60 FPS</span>
+        <span id="coverage-badge" class="badge badge-ok">0 / 0 Playable</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left: Recipe Gallery -->
+      <aside class="panel gallery-panel">
+        <div class="panel-header">
+          <input id="search-input" type="search" placeholder="Search recipes or emoji…" autocomplete="off" />
+          <div class="filter-row">
+            <button class="chip active" data-group="library">Catalogue (34)</button>
+            <button class="chip" data-group="examples">Examples</button>
+            <button class="chip" data-group="drafts">Drafts</button>
+            <button class="chip" data-group="all">All</button>
+          </div>
+        </div>
+        <div id="recipe-list" class="recipe-list" role="listbox" aria-label="Halo Emoji Recipes"></div>
+      </aside>
+
+      <!-- Center: Stage & Playback Controls -->
+      <section class="stage-section">
+        <div class="stage-shell" id="stage-shell">
+          <canvas id="stage-canvas" width="420" height="560" aria-label="Halo Emoji Effect Stage"></canvas>
+          <div id="error-overlay" class="error-overlay hidden" role="alert"></div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="controls-row">
+            <button id="btn-play" class="btn btn-primary" title="Play / Pause">▶ Play</button>
+            <button id="btn-replay" class="btn" title="Replay from 0.00s">↻ Replay</button>
+            <button id="btn-poster" class="btn" title="Jump to poster timestamp">★ Poster</button>
+            <div class="timeline-wrap">
+              <input id="scrubber" type="range" min="0" max="4" step="0.01" value="0" aria-label="Timeline scrubber" />
+              <span id="time-readout" class="mono">0.00s / 0.00s</span>
+            </div>
+          </div>
+
+          <div class="controls-row controls-secondary">
+            <label class="seed-field">
+              <span>Seed</span>
+              <input id="seed-input" type="text" value="42" class="mono" aria-label="Deterministic seed" />
+            </label>
+            <button id="btn-random-seed" class="btn btn-sm" title="Generate new seed">🎲 Random</button>
+            <label class="toggle"><input id="chk-loop" type="checkbox" /> Loop</label>
+            <label class="toggle"><input id="chk-mute" type="checkbox" /> Mute</label>
+            <button id="btn-theme" class="btn btn-sm">☀ Light Stage</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Inspector & Diagnostics -->
+      <aside class="panel inspector-panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="overview">Overview</button>
+          <button class="tab" data-tab="capabilities">Capabilities</button>
+          <button class="tab" data-tab="json">Recipe JSON</button>
+        </div>
+
+        <div id="tab-overview" class="tab-content active">
+          <div class="inspector-title">
+            <span id="detail-emoji" class="detail-emoji">💣</span>
+            <div>
+              <h2 id="detail-name">Loading…</h2>
+              <div id="detail-id" class="mono muted"></div>
+            </div>
+          </div>
+          <p id="detail-summary" class="summary"></p>
+
+          <div class="metrics-grid">
+            <div class="metric"><span class="label">Backend</span><strong id="m-backend">—</strong></div>
+            <div class="metric"><span class="label">Frame Time</span><strong id="m-frame" class="mono">—</strong></div>
+            <div class="metric"><span class="label">Particles</span><strong id="m-particles" class="mono">0</strong></div>
+            <div class="metric"><span class="label">Characters</span><strong id="m-chars" class="mono">0</strong></div>
+            <div class="metric"><span class="label">Lights</span><strong id="m-lights" class="mono">0</strong></div>
+            <div class="metric"><span class="label">Audio Cues</span><strong id="m-audio" class="mono">0</strong></div>
+          </div>
+
+          <div class="section-block">
+            <h3>Active Passes & Space</h3>
+            <div id="detail-passes" class="pill-list"></div>
+          </div>
+        </div>
+
+        <div id="tab-capabilities" class="tab-content">
+          <div id="cap-status" class="cap-status"></div>
+          <div class="section-block">
+            <h3>Supported Required</h3>
+            <div id="cap-supported" class="pill-list"></div>
+          </div>
+          <div class="section-block">
+            <h3>Unsupported Optional (Haptics/Audio)</h3>
+            <div id="cap-optional" class="pill-list"></div>
+          </div>
+          <div class="section-block">
+            <h3>Unsupported Required (Blocking)</h3>
+            <div id="cap-blocking" class="pill-list"></div>
+          </div>
+        </div>
+
+        <div id="tab-json" class="tab-content">
+          <div class="json-actions">
+            <button id="btn-apply-json" class="btn btn-primary btn-sm">Validate &amp; Play JSON</button>
+            <span id="json-status" class="muted"></span>
+          </div>
+          <textarea id="json-editor" class="json-editor mono" spellcheck="false"></textarea>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="/dist/app.js"></script>
+  </body>
+</html>
