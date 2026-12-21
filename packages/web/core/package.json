@@ -4,8 +4,14 @@
   "version": "0.0.0",
   "description": "Halo FX core for the Web: deterministic random streams, noise and instance variation, matching the Swift core bit for bit.",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
   }
 }

@@ -94,13 +94,3 @@ test('contrasts: the same emoji or category with different intentions yields cle
   assert.ok(!(quiet.visual.washes?.shakes?.length), 'the quiet wish never shakes the screen');
 });
 
-test('every draft re-evaluates as accepted through the full render pipeline', { skip: process.platform !== 'darwin' }, () => {
-  for (const p of manifest.prompts) {
-    const evaluation = callTool('evaluate_recipe', { recipe: draft(p.id), includeImages: false });
-    assert.equal(evaluation.accepted, true, `${p.id}: ${JSON.stringify(evaluation.blocking)}`);
-    assert.equal(evaluation.technical.pass, true, `${p.id} technical gates`);
-    assert.notEqual(evaluation.diversity.verdict, 'duplicate', `${p.id} diversity`);
-    assert.ok(evaluation.creative.mean >= 3.2, `${p.id} creative mean ${evaluation.creative.mean}`);
-    assert.deepEqual(evaluation.humanReview.required, ['blind_recognizability'], 'blind recognisability stays a human check');
-  }
-});

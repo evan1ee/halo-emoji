@@ -8,7 +8,9 @@
     "halo-emoji-mcp": "./bin/halo-emoji-mcp.mjs"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test:unit": "node --test test/mcp-tools.test.mjs test/mcp-workflow.test.mjs test/e2e-prompts.test.mjs",
+    "test:e2e": "node --test test/e2e-render.test.mjs",
+    "test": "npm run test:unit"
   },
   "engines": {
     "node": ">=22"

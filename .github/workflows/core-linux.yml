@@ -11,10 +11,13 @@ on:
       - packages/ios/Sources/HaloFXCore/**
       - packages/ios/Sources/HaloFXLibrary/**
       - packages/ios/Sources/HaloFXArchive/**
+      - packages/ios/Sources/HaloFXAudio/**
       - packages/ios/Tests/HaloFXCoreTests/**
       - packages/ios/Tests/HaloFXTestSupport/**
       - spec/conformance/**
       - spec/capabilities/**
+      - spec/recipe/**
+      - recipes/**
       - .github/workflows/core-linux.yml
   pull_request:
     paths:
@@ -22,10 +25,13 @@ on:
       - packages/ios/Sources/HaloFXCore/**
       - packages/ios/Sources/HaloFXLibrary/**
       - packages/ios/Sources/HaloFXArchive/**
+      - packages/ios/Sources/HaloFXAudio/**
       - packages/ios/Tests/HaloFXCoreTests/**
       - packages/ios/Tests/HaloFXTestSupport/**
       - spec/conformance/**
       - spec/capabilities/**
+      - spec/recipe/**
+      - recipes/**
       - .github/workflows/core-linux.yml
   workflow_dispatch:
 

@@ -11,8 +11,10 @@
     "check": "npm run check --workspace tools/spec-check",
     "catalog": "node tools/spec-check/bin/build-catalog.mjs",
     "check:mermaid": "npm run mermaid --workspace tools/spec-check",
-    "test:web": "npm test --workspace packages/web/core",
-    "test:mcp": "npm test --workspace tools/mcp-server"
+    "test:web": "npm run typecheck --workspace packages/web/core && npm test --workspace packages/web/core",
+    "typecheck:web": "npm run typecheck --workspace packages/web/core",
+    "test:mcp": "npm run test:unit --workspace tools/mcp-server",
+    "test:mcp:e2e": "npm run test:e2e --workspace tools/mcp-server"
   },
   "engines": {
     "node": ">=22"

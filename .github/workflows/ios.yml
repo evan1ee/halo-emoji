@@ -11,6 +11,9 @@ on:
       - packages/ios/**
       - spec/conformance/**
       - spec/capabilities/**
+      - spec/recipe/**
+      - recipes/**
+      - tools/mcp-server/**
       - .github/workflows/ios.yml
   pull_request:
     paths:
@@ -18,6 +21,9 @@ on:
       - packages/ios/**
       - spec/conformance/**
       - spec/capabilities/**
+      - spec/recipe/**
+      - recipes/**
+      - tools/mcp-server/**
       - .github/workflows/ios.yml
   workflow_dispatch:
     inputs:
@@ -46,6 +52,10 @@ jobs:
         run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
       - name: Build for macOS
         run: swift build
+      - name: MCP native render E2E tests (macOS)
+        run: |
+          npm ci
+          npm run test:mcp:e2e
       - name: Scheme
         run: |
           scheme=$(xcodebuild -list -json | jq -r '.workspace.schemes[]' | grep -x 'HaloFX-Package' || echo HaloFX)
