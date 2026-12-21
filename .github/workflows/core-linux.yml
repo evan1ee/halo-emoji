@@ -10,7 +10,6 @@ on:
       - Package.swift
       - packages/ios/Sources/HaloFXCore/**
       - packages/ios/Sources/HaloFXLibrary/**
-      - packages/ios/Sources/HaloFXArchive/**
       - packages/ios/Sources/HaloFXAudio/**
       - packages/ios/Tests/HaloFXCoreTests/**
       - packages/ios/Tests/HaloFXTestSupport/**
@@ -24,7 +23,6 @@ on:
       - Package.swift
       - packages/ios/Sources/HaloFXCore/**
       - packages/ios/Sources/HaloFXLibrary/**
-      - packages/ios/Sources/HaloFXArchive/**
       - packages/ios/Sources/HaloFXAudio/**
       - packages/ios/Tests/HaloFXCoreTests/**
       - packages/ios/Tests/HaloFXTestSupport/**

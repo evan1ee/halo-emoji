@@ -2,7 +2,6 @@ import SwiftUI
 import Darwin
 import HaloFX
 @_spi(Profiling) import HaloFXUI
-import HaloFXArchive
 
 /// The M6 device harness. At launch it:
 /// 1. runs the Metal timing (`HaloFXProfiler.metalTiming`), prints `HALO_METAL_TIMING {json}` (read it with
@@ -95,7 +94,7 @@ struct HarnessApp: App {
                 ZStack {
                     Color.black.ignoresSafeArea()
                     if let index = probing, index < Self.probeEffects.count {
-                        HaloFXMetalFallbackProbe(effect: Self.probeEffects[index], library: .complete) { result in
+                        HaloFXMetalFallbackProbe(effect: Self.probeEffects[index], library: .standard) { result in
                             report(result)
                             probing = index + 1
                         }
@@ -104,7 +103,7 @@ struct HarnessApp: App {
                     }
                     if let show = governorShow, show < Self.governorShows {
                         EffectPlayer(effect: Self.governorEffect, seed: UInt64(show + 1), preferences: EffectSensoryPreferences(sound: false, haptics: false),
-                                     library: .complete, configuration: HaloFXConfiguration(renderer: Self.governorRenderer), governor: governor) {
+                                     library: .standard, configuration: HaloFXConfiguration(renderer: Self.governorRenderer), governor: governor) {
                             reportGovernor(show)
                             governorShow = show + 1
                         }
@@ -213,7 +212,7 @@ struct HarnessApp: App {
             return
         }
         if !CommandLine.arguments.contains("-probe-only") {
-            guard let data = HaloFXProfiler.metalTiming(library: .complete, release: .standard) else {
+            guard let data = HaloFXProfiler.metalTiming(library: .standard, release: .standard) else {
                 status = "No Metal device."
                 print("HALO_METAL_TIMING_FAILED no Metal device")
                 return

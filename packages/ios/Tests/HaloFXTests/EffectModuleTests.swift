@@ -5,7 +5,6 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
-@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -107,7 +106,7 @@ struct EffectModuleTests {
     @Test("every shipped effect fits the standard budget")
     func catalogueWithinBudget() {
         var worst = EffectCost()
-        for id in EffectLibrary.complete.ids {
+        for id in EffectLibrary.standard.ids {
             let script = EffectScript(effect: id, seed: 7, size: Self.phone)
             let cost = EffectCost.measure(script, screen: Self.phone)
             #expect(EffectBudget.standard.violations(of: cost).isEmpty, "\(id): \(EffectBudget.standard.violations(of: cost))")

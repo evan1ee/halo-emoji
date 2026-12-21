@@ -4,7 +4,31 @@ import { test } from 'node:test';
 import { loadSpec, readJSON, validateRecipe } from '../src/load.mjs';
 
 const spec = loadSpec();
-const base = () => structuredClone(readJSON('recipes/examples/minimal.v4.json'));
+const base = () => ({
+  format: 'halo-emoji.recipe',
+  schema: 5,
+  id: 'example.minimal_snow',
+  meta: { name: 'Minimal Snow', category: 'nature', revision: 1, origin: 'human' },
+  requires: {
+    registry: 26,
+    capabilities: ['emoji.character', 'shape.flake'],
+    fallback: 'none',
+  },
+  characters: [{ id: 'hero', emoji: '❄️', at: [0.5, 0.5] }],
+  visual: {
+    layers: [{
+      shape: 'flake',
+      layer: 'front',
+      count: 24,
+      colors: ['#ffffff'],
+      emitter: { type: 'area', x: [0, 1], y: [-0.1, 0] },
+      velocity: { x: [-15, 15], y: [40, 80] },
+      timing: { delay: [0, 1], life: 2.5 },
+      size: [6, 12],
+      modifiers: {},
+    }],
+  },
+});
 const rules = (recipe) => validateRecipe(recipe, spec).problems.map((p) => p.rule);
 
 test('the minimal example is valid and playable on iOS only (no Web recipe interpreter yet)', () => {
@@ -41,24 +65,23 @@ test('S2: a shape on a layer that does not draw it is rejected', () => {
 
 test('S3: references to undefined beats, acts and curves are rejected', () => {
   const r = base();
+  r.requires.capabilities.push('pass.lens');
   r.visual.layers[0].timing.start = { at: 'drop' };
   r.visual.passes = [{ kind: 'lens', radius: { ref: 'nope' }, start: { act: 'missing' } }];
   assert.deepEqual(rules(r), ['S3', 'S3', 'S3']);
 });
 
-test('S1/S5: an emblem is addressed by a registered variant', () => {
+test('S1/S5/S18: an emblem is rejected in Schema 5 and unknown variants fail S1/S5', () => {
   const r = base();
   r.visual.layers[0].shape = 'emblem.crown';
-  assert.equal(validateRecipe(r, spec).ok, true, JSON.stringify(validateRecipe(r, spec).problems));
+  assert.ok(rules(r).includes('S18'));
   r.visual.layers[0].shape = 'emblem';
-  assert.deepEqual(rules(r), ['S5']);
+  assert.ok(rules(r).includes('S5'));
   r.visual.layers[0].shape = 'emblem.dragon';
-  assert.deepEqual(rules(r), ['S1']);
-  r.visual.layers[0].shape = 'emblem.crown';
-  r.visual.layers[0].entrance = 'none';
-  assert.equal(validateRecipe(r, spec).ok, true);
+  assert.ok(rules(r).includes('S1') && rules(r).includes('S18'));
   r.visual.layers[0].shape = 'heart';
-  assert.deepEqual(rules(r), ['S5']);
+  r.visual.layers[0].entrance = 'none';
+  assert.ok(rules(r).includes('S5'));
 });
 
 test('S5: emitter/velocity combinations must agree', () => {
@@ -71,6 +94,7 @@ test('S5: emitter/velocity combinations must agree', () => {
 
 test('S5/schema: depth is bounded to 0…1 and only for stage layers', () => {
   const r = base();
+  r.requires.capabilities.push('modifier.depth', 'interaction.tap');
   r.visual.layers[0].modifiers.depth = [0.2, 1];
   assert.deepEqual(rules(r), []);
   r.visual.layers[0].modifiers.depth = [0, 1.5];
@@ -83,12 +107,14 @@ test('S5/schema: depth is bounded to 0…1 and only for stage layers', () => {
 
 test('S8: jitter beyond the recognisability bounds is rejected', () => {
   const r = base();
+  r.requires.capabilities.push('audio.tracks', 'audio.sound.chime');
   r.audio = { tracks: [{ events: [{ t: 0, sound: 'chime', pitch: [0.5, 2], timingJitter: 0.2 }] }] };
   assert.deepEqual(rules(r), ['S8', 'S8']);
 });
 
 test('S9: continuous haptics beyond the comfort budget are rejected unless optional', () => {
   const r = base();
+  r.requires.capabilities.push('haptic.rumble');
   r.haptics = { tracks: [{ events: [{ t: 0, kind: 'rumble', intensity: 1, duration: 2 }] }] };
   assert.deepEqual(rules(r), ['S9']);
   r.haptics.tracks[0].events[0].optional = true;
@@ -97,6 +123,7 @@ test('S9: continuous haptics beyond the comfort budget are rejected unless optio
 
 test('S10: audio tracks cannot be combined with a time remap', () => {
   const r = base();
+  r.requires.capabilities.push('timeline.remap', 'audio.tracks', 'audio.sound.chime');
   r.timeline = { remap: [[0, 0], [2, 1]] };
   r.audio = { tracks: [{ events: [{ t: 0, sound: 'chime' }] }] };
   assert.deepEqual(rules(r), ['S10']);

@@ -5,7 +5,63 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 import { ancestorManifest, blockedBy, blocklistSigningBytes, canonicalJSON, contentHash, signedManifest, verifyBlocklist } from '../src/integrity.mjs';
 import { loadSpec, readJSON } from '../src/load.mjs';
 
-const remix = () => structuredClone(readJSON('recipes/examples/minimal-snow-remix.v4.json'));
+const makeOriginal = () => ({
+  format: 'halo-emoji.recipe',
+  schema: 5,
+  id: 'example.minimal_snow',
+  meta: {
+    name: 'Minimal Snow',
+    summary: 'Soft snowfall behind a native snowflake hero.',
+    category: 'nature',
+    revision: 1,
+    origin: 'human',
+    author: { kind: 'creator', id: 'cr_aaaaaaaaaaaaaaaaaaaaaaaaaa' },
+    sharing: { permission: 'public' },
+  },
+  requires: {
+    registry: 26,
+    capabilities: ['emoji.character', 'shape.flake'],
+    fallback: 'none',
+  },
+  characters: [{ id: 'hero', emoji: '❄️', at: [0.5, 0.5] }],
+  visual: {
+    layers: [{
+      shape: 'flake',
+      layer: 'front',
+      count: 24,
+      colors: ['#ffffff'],
+      emitter: { type: 'area', x: [0, 1], y: [-0.1, 0] },
+      velocity: { x: [-15, 15], y: [40, 80] },
+      timing: { delay: [0, 1], life: 2.5 },
+      size: [6, 12],
+    }],
+  },
+});
+
+const remix = () => {
+  const orig = makeOriginal();
+  const origHash = contentHash(orig);
+  return {
+    ...orig,
+    id: 'example.minimal_snow_remix',
+    meta: {
+      ...orig.meta,
+      name: 'Minimal Snow Remix',
+      revision: 2,
+      author: { kind: 'creator', id: 'cr_bbbbbbbbbbbbbbbbbbbbbbbbbb' },
+      parentHash: origHash,
+      rootHash: origHash,
+      lineage: [{
+        id: orig.id,
+        revision: 1,
+        hash: origHash,
+        author: orig.meta.author,
+        relation: 'remix',
+        permission: 'public',
+      }],
+    },
+  };
+};
 const zeros = (c) => `sha256:${c.repeat(64)}`;
 
 test('canonical JSON sorts keys and drops whitespace', () => {
@@ -17,7 +73,7 @@ test('the content hash ignores key order, $schema and the top-level signature', 
   const h = contentHash(r);
   assert.match(h, /^sha256:[0-9a-f]{64}$/);
   const reordered = Object.fromEntries(Object.entries(r).reverse());
-  reordered.$schema = '../../spec/recipe/v4/recipe.schema.json';
+  reordered.$schema = '../../spec/recipe/v5/recipe.schema.json';
   reordered.signature = { alg: 'Ed25519', keyId: `key_${'a'.repeat(26)}`, value: 'A'.repeat(86) };
   assert.equal(contentHash(reordered), h);
 });
@@ -33,9 +89,8 @@ test('the content hash changes when content or attribution changes', () => {
 });
 
 test('the example lineage hash is the real hash of its original', () => {
-  const original = readJSON('recipes/examples/minimal.v4.json');
+  const original = makeOriginal();
   const r = remix();
-  original.meta = { ...original.meta, revision: 1, author: r.meta.lineage[0].author, sharing: { permission: 'public' } };
   assert.equal(r.meta.lineage[0].hash, contentHash(original));
 });
 

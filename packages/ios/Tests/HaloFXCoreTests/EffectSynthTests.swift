@@ -1,5 +1,4 @@
 import Foundation
-@testable import HaloFXArchive
 @testable import HaloFXAudio
 @testable import HaloFXCore
 @testable import HaloFXLibrary
@@ -9,7 +8,7 @@ import Testing
 @Suite("Sound synthesis")
 struct EffectSynthTests {
     static let phone = CGSize(width: 390, height: 844)
-    static let effects = EffectLibrary.complete.ids
+    static let effects = EffectLibrary.standard.ids
 
     @Test("the synthesised sound is audible, never clips, uses its acoustic space, and is silent before the first cue",
           arguments: effects)

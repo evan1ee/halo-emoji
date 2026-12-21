@@ -5,7 +5,6 @@ import Testing
 @testable import HaloFX
 @testable import HaloFXAudio
 @testable import HaloFXCore
-@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -159,7 +158,7 @@ struct EffectVariationTests {
     // Identity: the whole catalogue, every family.
     @Test("every effect keeps its identity under variation: counts, timing and the message never change, budgets hold")
     func catalogueIdentity() {
-        for id in EffectLibrary.complete.ids {
+        for id in EffectLibrary.standard.ids {
             let neutral = EffectScript(effect: id, seed: 7, size: Self.phone)
             let varied = Self.varied(id, seed: 7)
             #expect(neutral.particleCount == varied.particleCount, "\(id) count")
@@ -176,47 +175,23 @@ struct EffectVariationTests {
             #expect(neutral.characters.map(\.id) == take.characters.map(\.id), "\(id) v2 characters")
             #expect(EffectBudget.standard.violations(of: EffectCost.measure(take, screen: Self.phone)).isEmpty, "\(id) v2 budget")
         }
-        let messaged = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "Hi", glyphs: CoreTextGlyphRasterizer(),
+        let messaged = EffectScript(effect: "firework_burst", seed: 7, size: Self.phone, message: "Hi", glyphs: CoreTextGlyphRasterizer(),
                                     variation: .make(seed: 7, profile: .celebration))
-        let plain = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "Hi", glyphs: CoreTextGlyphRasterizer())
+        let plain = EffectScript(effect: "firework_burst", seed: 7, size: Self.phone, message: "Hi", glyphs: CoreTextGlyphRasterizer())
         #expect(messaged.textParticles.map(\.target) == plain.textParticles.map(\.target), "the message is invariant")
     }
 
-    @Test("families are declared by the definition, never guessed from the id (D6); a recipe can override its profile")
+    @Test("a variation spec clamps overrides to profile ceilings")
     func profiles() throws {
-        #expect(EffectLibrary.complete.definition("aurora")?.family == .cosmic)
-        #expect(EffectLibrary.complete.definition("fire_and_smoke")?.family == .fire)
-        #expect(EffectLibrary.complete.definition("kite_festival")?.family == .standard)
-
-        // The same recipe under a fiery name varies by what its definition declares, not by its id.
-        let recipe = try #require(EffectArchive.recipes.recipe("fire_and_smoke"))
-        #expect(recipe.variation?.profile == nil)
-        var library = EffectLibrary.empty
-        try library.register(recipe, as: "campfire_flames")
-        #expect(library.definition("campfire_flames")?.family == .standard)
-        #expect(EffectVariationProfile.profile(for: "campfire_flames", in: library) == .standard)
-        #expect(EffectVariationProfile.profile(for: "fire_and_smoke", in: .complete) == .fire)
-
         let spec = try JSONDecoder().decode(EffectRecipe.VariationSpec.self,
                                             from: Data(#"{"profile": "cosmic", "hue": 40, "invariant": ["wind"]}"#.utf8))
         let profile = spec.profile(default: .standard)
         #expect(profile.hue == 15 && profile.invariant.contains(.wind) && profile.energy == EffectVariationProfile.cosmic.energy)
     }
 
-    @Test("every release recipe names its variation family; the archive's frozen table names only archived effects")
-    func familyTables() {
-        for recipe in EffectRecipeBook.recipes {
-            #expect(recipe.variation?.profile.flatMap(EffectVariationProfile.Family.init(rawValue:)) != nil, "\(recipe.id)")
-        }
-        #expect(Set(EffectArchive.families.keys).isSubset(of: Set(EffectLibrary.archive.ids)))
-        for definition in EffectLibrary.complete.definitions {
-            #expect(definition.family == EffectArchive.families[definition.id] ?? .standard, "\(definition.id)")
-        }
-    }
-
     @Test("playback is deterministic: an instance replays exactly")
     func replay() {
-        let a = Self.varied("aurora", seed: 77), b = Self.varied("aurora", seed: 77)
+        let a = Self.varied("firework_burst", seed: 77), b = Self.varied("firework_burst", seed: 77)
         #expect((a.back + a.light + a.front).map { "\($0.color)\($0.velocity)" } == (b.back + b.light + b.front).map { "\($0.color)\($0.velocity)" })
         #expect(a.cues == b.cues && a.haptics == b.haptics && a.variation == b.variation)
     }

@@ -57,11 +57,11 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'get_recipe_schema',
-    description: 'Return the recipe JSON Schema (5 by default; 4 is legacy). Pass `def` to get one definition (e.g. layer, character, characterKeyframe, visual, audioEvent, hapticEvent, pass, cameraRig, recipeTemplate) with the names of the definitions it references, or `listDefs: true` for the definition names. The schema is the source of truth for parameters, enums and ranges.',
+    description: 'Return the Schema 5 recipe JSON Schema. Pass `def` to get one definition (e.g. layer, character, characterKeyframe, visual, audioEvent, hapticEvent, pass, cameraRig, recipeTemplate) with the names of the definitions it references, or `listDefs: true` for the definition names. The schema is the source of truth for parameters, enums and ranges.',
     inputSchema: {
       type: 'object',
       properties: {
-        version: { type: 'integer', enum: [4, 5], default: 5 },
+        version: { type: 'integer', enum: [5], default: 5 },
         def: { type: 'string', description: 'Name of one $defs entry to return.' },
         listDefs: { type: 'boolean', default: false, description: 'Return only top-level properties and $defs names.' },
       },

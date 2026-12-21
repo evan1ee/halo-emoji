@@ -91,66 +91,31 @@ const auditRun = spawnSync(process.execPath, [resolve(ROOT, 'tools/spec-check/bi
 if (auditRun.status === 0) ok(auditRun.stdout.trim());
 else fail(`effect audit: ${(auditRun.stdout + auditRun.stderr).trim()}`);
 
-// 6. The official catalogue (ADR-0027, ADR-0030) agrees with the recipes that carry its behaviour.
+// 6. The official catalogue (ADR-0027, ADR-0030) agrees with the Schema 5 recipes that carry its behaviour.
 const catalogue = readJSON('spec/catalogue/v1.json');
-const bundled = readJSON('packages/ios/Sources/HaloFXLibrary/Resources/EffectRecipes.json').recipes;
-const catalogueRecipes = catalogue.recipeSchema === 5
-  ? catalogue.effects.map((e) => (e.recipePath && existsSync(join(ROOT, e.recipePath)) ? readJSON(e.recipePath) : null)).filter(Boolean)
-  : bundled;
+const catalogueRecipes = catalogue.effects.map((e) => (e.recipePath && existsSync(join(ROOT, e.recipePath)) ? readJSON(e.recipePath) : null)).filter(Boolean);
 const catalogueProblems = checkCatalogue(catalogue, catalogueRecipes);
 if (catalogueProblems.length) fail(`catalogue v${catalogue.version}\n${catalogueProblems.map((p) => `       ${p}`).join('\n')}`);
 else {
   const done = catalogue.effects.filter((e) => e.status === 'implemented').length;
-  ok(`catalogue v${catalogue.version} (schema ${catalogue.recipeSchema ?? 3}): ${catalogue.effects.length} effects, ${done} implemented`);
+  ok(`catalogue v${catalogue.version} (schema ${catalogue.recipeSchema ?? 5}): ${catalogue.effects.length} effects, ${done} implemented`);
 }
 
-// 6b. The R1 split: legacy EffectRecipes.json + ArchivedRecipes.json remain disjoint and complete in registryOrder;
-//     when catalogue is Schema 5, HaloFXLibrary/Resources/CatalogueV5 holds every catalogue recipe in sync with recipes/library.
+// 6b. HaloFXLibrary/Resources/CatalogueV5 holds every catalogue recipe in sync with recipes/library.
 {
-  const archivedFile = readJSON('packages/ios/Sources/HaloFXArchive/Resources/ArchivedRecipes.json');
-  const release = bundled.map((r) => r.id);
   const official = catalogue.effects.map((e) => e.id);
-  const archivedIds = archivedFile.recipes.map((r) => r.id);
   const problems = [];
-  if (catalogue.recipeSchema === 5) {
-    const bundleV5Dir = join(ROOT, 'packages/ios/Sources/HaloFXLibrary/Resources/CatalogueV5');
-    for (const e of catalogue.effects) {
-      const libPath = join(ROOT, e.recipePath);
-      const bunPath = join(bundleV5Dir, `${e.id}.v5.json`);
-      if (!existsSync(bunPath)) problems.push(`HaloFXLibrary/Resources/CatalogueV5/${e.id}.v5.json is missing`);
-      else if (readFileSync(libPath, 'utf8') !== readFileSync(bunPath, 'utf8')) {
-        problems.push(`HaloFXLibrary/Resources/CatalogueV5/${e.id}.v5.json differs from ${e.recipePath}`);
-      }
+  const bundleV5Dir = join(ROOT, 'packages/ios/Sources/HaloFXLibrary/Resources/CatalogueV5');
+  for (const e of catalogue.effects) {
+    const libPath = join(ROOT, e.recipePath);
+    const bunPath = join(bundleV5Dir, `${e.id}.v5.json`);
+    if (!existsSync(bunPath)) problems.push(`HaloFXLibrary/Resources/CatalogueV5/${e.id}.v5.json is missing`);
+    else if (readFileSync(libPath, 'utf8') !== readFileSync(bunPath, 'utf8')) {
+      problems.push(`HaloFXLibrary/Resources/CatalogueV5/${e.id}.v5.json differs from ${e.recipePath}`);
     }
-  } else if (release.join() !== official.join()) {
-    problems.push('HaloFXLibrary/Resources/EffectRecipes.json must hold exactly the catalogue effects, in catalogue order');
   }
-  for (const id of archivedIds) if (release.includes(id)) problems.push(`${id} is both released and archived`);
-  const order = archivedFile.registryOrder ?? [];
-  const all = [...release, ...archivedIds];
-  if (order.length !== new Set(order).size || order.length !== all.length || all.some((id) => !order.includes(id))) {
-    problems.push('ArchivedRecipes.json registryOrder must name every release and archived recipe once');
-  }
-  if (problems.length) fail(`release/archive split\n${problems.map((p) => `       ${p}`).join('\n')}`);
-  else ok(`release/archive split: ${official.length} v5 catalogue recipes, ${release.length} legacy release, ${archivedIds.length} archived`);
-}
-
-// 7. Emblem geometry (tools/emblems) and the registry name the same variants in the same `trail` order, and the generated
-//    Swift carries them all; bundled recipes (release and archived) only name registered emblems.
-{
-  const variants = spec.registry.capabilities.filter((c) => c.id.startsWith('shape.emblem.'))
-    .sort((a, b) => a.legacyTrail - b.legacyTrail).map((c) => c.id.slice('shape.emblem.'.length));
-  const designed = Object.keys(readJSON('tools/emblems/emblems.json'));
-  const swift = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXCore/EffectEmblem+Geometry.swift'), 'utf8');
-  const generated = [...swift.matchAll(/^ {8}\.([a-zA-Z]+): \[$/gm)].map((m) => m[1]);
-  const archived = readJSON('packages/ios/Sources/HaloFXArchive/Resources/ArchivedRecipes.json').recipes;
-  const named = [...bundled, ...archived].flatMap((r) => (r.layers ?? []).map((l) => l.emblem)).filter(Boolean);
-  const problems = [];
-  if (variants.some((v, i) => v !== designed[i]) || variants.length !== designed.length) problems.push(`registry ${variants} vs tools/emblems ${designed}`);
-  if (generated.join() !== designed.join()) problems.push('EffectEmblem+Geometry.swift is stale: run python3 -I tools/emblems/emblems.py');
-  for (const n of named) if (!variants.includes(n)) problems.push(`a bundled recipe names unregistered emblem ${n}`);
-  if (problems.length) fail(`emblems\n${problems.map((p) => `       ${p}`).join('\n')}`);
-  else ok(`emblems: ${variants.length} variants agree across registry, geometry and recipes`);
+  if (problems.length) fail(`catalogue bundle sync\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else ok(`catalogue bundle sync: ${official.length} v5 catalogue recipes in sync with HaloFXLibrary/Resources/CatalogueV5`);
 }
 
 // 8. Portable Swift modules import no platform framework (ADR-0015), use only deterministic APIs (AGENTS.md #3),
@@ -204,35 +169,16 @@ else {
   else ok(`mcp-server isolation: ${mcpFiles.length} source(s) make no network calls`);
 }
 
-// 9. Schema 4 in the runtime: the iOS core embeds the schema unchanged, and every shipped legacy recipe the Swift migrator
-//    converted (spec/conformance/migration_v4.json, pinned by RecipeMigrationTests) passes the reference validator.
+// 9. Schema 5 in the runtime: the iOS core embeds spec/recipe/v5/recipe.schema.json unchanged.
 {
-  const spec4 = readFileSync(join(ROOT, 'spec/recipe/v4/recipe.schema.json'), 'utf8');
-  const embedded = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXCore/Resources/recipe.schema.json'), 'utf8');
-  if (spec4 !== embedded) fail('packages/ios/Sources/HaloFXCore/Resources/recipe.schema.json differs from spec/recipe/v4/recipe.schema.json: copy it');
-  else ok('embedded recipe schema matches spec/recipe/v4');
   const spec5 = readFileSync(join(ROOT, 'spec/recipe/v5/recipe.schema.json'), 'utf8');
   const embedded5 = readFileSync(join(ROOT, 'packages/ios/Sources/HaloFXCore/Resources/recipe.v5.schema.json'), 'utf8');
   if (spec5 !== embedded5) fail('packages/ios/Sources/HaloFXCore/Resources/recipe.v5.schema.json differs from spec/recipe/v5/recipe.schema.json: copy it');
   else ok('embedded recipe schema v5 matches spec/recipe/v5');
   const pkgSwift = readFileSync(join(ROOT, 'Package.swift'), 'utf8');
-  if (!pkgSwift.includes('Resources/recipe.schema.json') || !pkgSwift.includes('Resources/recipe.v5.schema.json')) {
-    fail('Package.swift must bundle both Resources/recipe.schema.json and Resources/recipe.v5.schema.json');
-  } else ok('Package.swift bundles v4 and v5 recipe schemas');
-  const golden = readJSON('spec/conformance/migration_v4.json');
-  // Authoring defects already in shipped legacy recipes, which migration carries over faithfully. Fixing them would change
-  // a release effect's plan (AGENTS.md rule 11), so they are pinned here exactly: a new finding fails, and so does a
-  // pinned one that disappears (remove it from the list). Archived recipes leave the release build in R1.
-  const known = new Set(golden.knownFindings ?? []);
-  const found = new Set();
-  for (const recipe of golden.recipes) {
-    for (const p of validateRecipe(recipe, spec).problems ?? []) found.add(`${recipe.id} ${p.rule} ${p.path}`);
-  }
-  const unexpected = [...found].filter((f) => !known.has(f));
-  const fixed = [...known].filter((f) => !found.has(f));
-  if (unexpected.length || fixed.length) {
-    fail(`migrated recipes (Swift migrator vs reference validator)\n${[...unexpected.map((f) => `new: ${f}`), ...fixed.map((f) => `no longer found (unpin): ${f}`)].map((l) => `       ${l}`).join('\n')}`);
-  } else ok(`migrated recipes: all ${golden.recipes.length} pass the reference validator (${known.size} pinned legacy findings)`);
+  if (!pkgSwift.includes('Resources/recipe.v5.schema.json')) {
+    fail('Package.swift must bundle Resources/recipe.v5.schema.json');
+  } else ok('Package.swift bundles v5 recipe schema');
 }
 
 // 10. M6 device timing record (ADR-0028: a measurement, not a selection gate). Every run is well formed; report it.

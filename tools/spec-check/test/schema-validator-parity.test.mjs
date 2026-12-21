@@ -63,7 +63,7 @@ test('RecipeSchemaValidator.swift implements every JSON Schema keyword used by v
   );
 
   const supported = new Set([...META_KEYWORDS, ...SWIFT_VALIDATION_KEYWORDS]);
-  for (const rel of ['spec/recipe/v4/recipe.schema.json', 'spec/recipe/v5/recipe.schema.json']) {
+  for (const rel of ['spec/recipe/v5/recipe.schema.json']) {
     const schema = readJSON(rel);
     const { used, usesArrayType } = collectSchemaKeywords(schema);
     const unsupported = [...used].filter((k) => !supported.has(k));

@@ -1,7 +1,6 @@
 #if canImport(UIKit)
 import SwiftUI
 import Testing
-@testable import HaloFXArchive
 @testable import HaloFXCore
 @testable import HaloFXLibrary
 @testable import HaloFXVisual

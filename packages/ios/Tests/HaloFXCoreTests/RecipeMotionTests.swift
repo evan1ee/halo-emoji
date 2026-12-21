@@ -29,24 +29,25 @@ struct RecipeMotionTests {
             layer["forces"] = ["gravity": gravity]
         }
         return [
-            "format": "halo-fx.recipe",
-            "schema": 4,
+            "format": "halo-emoji.recipe",
+            "schema": 5,
             "id": id,
-            "meta": ["name": "Motion Test \(id)", "origin": "human"],
-            "assets": [],
+            "meta": ["name": "Motion Test \(id)", "category": "reaction", "revision": 1, "origin": "human"],
             "requires": [
                 "runtime": ">=0.2",
                 "registry": EffectCapabilities.registryRevision,
-                "capabilities": ["shape.spark", "audio.space.studio", capability],
+                "capabilities": ["emoji.character", "shape.spark", "audio.space.studio", capability],
+                "fallback": "none",
             ],
             "stage": ["space": "studio"],
+            "characters": [["id": "hero", "emoji": "✨", "at": [0.5, 0.5]]],
             "visual": ["layers": [layer]],
         ]
     }
 
-    private func compile(_ recipe: EffectRecipe, seed: UInt64) -> EffectScript {
-        EffectScript(effect: recipe.id, seed: seed, size: stage, intensity: .normal,
-                     in: EffectLibrary(definitions: [.recipe(recipe, as: recipe.id)]))
+    private func compile(_ definition: EffectDefinition, seed: UInt64) -> EffectScript {
+        EffectScript(effect: definition.id, seed: seed, size: stage, intensity: .normal,
+                     in: EffectLibrary(definitions: [definition]))
     }
 
     @Test("All five motion capabilities are playable from recipes")
@@ -63,7 +64,7 @@ struct RecipeMotionTests {
             capability: "motion.homing",
             motion: ["type": "homing", "to": [0.5, 0.2], "arcHeight": 60]
         )
-        let recipe = try EffectRecipeReader.read(json: json).get()
+        let recipe = try EffectRecipeReader.readAny(json: json).get()
         let script = compile(recipe, seed: 42)
         #expect(script.light.count == 8)
         let scale = min(stage.width, stage.height) / EffectLimits.designWidth
@@ -89,7 +90,7 @@ struct RecipeMotionTests {
             motion: ["type": "bounce", "floor": 0.88, "restitution": 0.65],
             gravity: 600
         )
-        let recipe = try EffectRecipeReader.read(json: json).get()
+        let recipe = try EffectRecipeReader.readAny(json: json).get()
         let script = compile(recipe, seed: 7)
         #expect(script.light.count == 8)
         let floorY = stage.height * 0.88
@@ -113,7 +114,7 @@ struct RecipeMotionTests {
             capability: "motion.figureEight",
             motion: ["type": "figureEight", "center": [0.5, 0.5], "radiusX": 80, "radiusY": 40, "rate": 2.0]
         )
-        let recipe = try EffectRecipeReader.read(json: json).get()
+        let recipe = try EffectRecipeReader.readAny(json: json).get()
         let script = compile(recipe, seed: 11)
         #expect(script.light.count == 8)
         let scale = min(stage.width, stage.height) / EffectLimits.designWidth
@@ -137,7 +138,7 @@ struct RecipeMotionTests {
             capability: "motion.bezier",
             motion: ["type": "bezier", "control1": [0.25, 0.1], "control2": [0.75, 0.9], "to": [0.85, 0.5]]
         )
-        let recipe = try EffectRecipeReader.read(json: json).get()
+        let recipe = try EffectRecipeReader.readAny(json: json).get()
         let script = compile(recipe, seed: 19)
         #expect(script.light.count == 8)
         for p in script.light {
@@ -161,7 +162,7 @@ struct RecipeMotionTests {
             capability: "motion.gust",
             motion: ["type": "gust", "strength": 60, "rate": 1.25, "lag": 0.006]
         )
-        let recipe = try EffectRecipeReader.read(json: json).get()
+        let recipe = try EffectRecipeReader.readAny(json: json).get()
         let script = compile(recipe, seed: 23)
         #expect(script.light.count == 8)
         let scale = min(stage.width, stage.height) / EffectLimits.designWidth
@@ -183,7 +184,7 @@ struct RecipeMotionTests {
             capability: "motion.gust",
             motion: ["type": "gust", "strength": 50, "rate": 1.5]
         )
-        let recipe = try EffectRecipeReader.read(json: json).get()
+        let recipe = try EffectRecipeReader.readAny(json: json).get()
         let a = compile(recipe, seed: 101)
         let b = compile(recipe, seed: 101)
         let c = compile(recipe, seed: 202)
@@ -206,7 +207,7 @@ struct RecipeMotionTests {
             ("bad_homing_arc", "motion.homing", ["type": "homing", "to": [0.5, 0.5], "arcHeight": 5000]),
         ]
         for (id, cap, motion) in badCases {
-            let result = EffectRecipeReader.read(json: makeRecipe(id: id, capability: cap, motion: motion))
+            let result = EffectRecipeReader.readAny(json: makeRecipe(id: id, capability: cap, motion: motion))
             if case .success = result {
                 Issue.record("Expected \(id) to be refused")
             }

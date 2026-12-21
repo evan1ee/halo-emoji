@@ -2,7 +2,6 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import HaloFXArchive
 @testable import HaloFXCore
 @testable import HaloFXLibrary
 @testable import HaloFXVisual
@@ -69,7 +68,7 @@ struct RenderDigestTests {
     }
 
     static var keys: [(effect: String, light: Bool)] {
-        EffectLibrary.complete.ids.flatMap { [($0, false), ($0, true)] }
+        EffectLibrary.standard.ids.flatMap { [($0, false), ($0, true)] }
     }
 
     @Test("the comparison ignores rasteriser noise but catches a real change (a frame thinned to 70 %)")

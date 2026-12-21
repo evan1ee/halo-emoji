@@ -1,10 +1,65 @@
 // Ownership, lineage and sharing (S15-S17, wire rules W1-W2). See docs/studio/RECIPE_SHARING.md and ADR-0021.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkShareable, loadSpec, readJSON, validateRecipe } from '../src/load.mjs';
+import { checkShareable, contentHash, loadSpec, validateRecipe } from '../src/load.mjs';
 
 const spec = loadSpec();
-const remix = () => structuredClone(readJSON('recipes/examples/minimal-snow-remix.v4.json'));
+const makeOriginal = () => ({
+  format: 'halo-emoji.recipe',
+  schema: 5,
+  id: 'example.minimal_snow',
+  meta: {
+    name: 'Minimal Snow',
+    summary: 'Soft snowfall behind a native snowflake hero.',
+    category: 'nature',
+    revision: 1,
+    origin: 'human',
+    author: { kind: 'creator', id: 'cr_aaaaaaaaaaaaaaaaaaaaaaaaaa' },
+    sharing: { permission: 'public' },
+  },
+  requires: {
+    registry: 26,
+    capabilities: ['emoji.character', 'shape.flake'],
+    fallback: 'none',
+  },
+  characters: [{ id: 'hero', emoji: '❄️', at: [0.5, 0.5] }],
+  visual: {
+    layers: [{
+      shape: 'flake',
+      layer: 'front',
+      count: 24,
+      colors: ['#ffffff'],
+      emitter: { type: 'area', x: [0, 1], y: [-0.1, 0] },
+      velocity: { x: [-15, 15], y: [40, 80] },
+      timing: { delay: [0, 1], life: 2.5 },
+      size: [6, 12],
+    }],
+  },
+});
+const remix = () => {
+  const orig = makeOriginal();
+  const origHash = contentHash(orig);
+  return {
+    ...orig,
+    id: 'example.minimal_snow_remix',
+    meta: {
+      ...orig.meta,
+      name: 'Minimal Snow Remix',
+      revision: 2,
+      author: { kind: 'creator', id: 'cr_bbbbbbbbbbbbbbbbbbbbbbbbbb' },
+      parentHash: origHash,
+      rootHash: origHash,
+      lineage: [{
+        id: orig.id,
+        revision: 1,
+        hash: origHash,
+        author: orig.meta.author,
+        relation: 'remix',
+        permission: 'public',
+      }],
+    },
+  };
+};
 const rules = (recipe) => validateRecipe(recipe, spec).problems.map((p) => p.rule);
 
 test('the remix example is valid and shareable', () => {
@@ -60,7 +115,7 @@ test('S15: parentHash and rootHash follow the lineage', () => {
   const s = remix();
   delete s.meta.rootHash;
   assert.ok(rules(s).includes('S15'));
-  const o = readJSON('recipes/examples/minimal.v4.json');
+  const o = makeOriginal();
   o.meta.parentHash = 'sha256:' + '0'.repeat(64);
   assert.ok(rules(o).includes('S15'));
 });

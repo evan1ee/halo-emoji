@@ -1,5 +1,4 @@
 import Foundation
-import HaloFXArchive
 import HaloFXCore
 import HaloFXLibrary
 #if canImport(CoreGraphics)

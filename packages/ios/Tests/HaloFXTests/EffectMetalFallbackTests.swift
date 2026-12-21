@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import HaloFXArchive
 @testable import HaloFXCore
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -83,7 +82,7 @@ struct EffectMetalFallbackTests {
         for script in wrapped {
             #expect(script.passes.contains { $0.kind.stage == .color || $0.kind.stage == .distort })
         }
-        let generators = EffectLibrary.complete.ids.lazy
+        let generators = EffectLibrary.standard.ids.lazy
             .flatMap { (id: String) -> [EffectPass] in EffectScript(effect: id, seed: 42, size: CGSize(width: 390, height: 844)).passes }
             .filter { (pass: EffectPass) -> Bool in pass.kind.stage == .generateBehind || pass.kind.stage == .generateFront }
         let some = Array(generators.prefix(4))

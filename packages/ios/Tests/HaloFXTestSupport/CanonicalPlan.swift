@@ -1,5 +1,4 @@
 import Foundation
-import HaloFXArchive
 import HaloFXCore
 import HaloFXLibrary
 #if canImport(CoreGraphics)
@@ -104,16 +103,12 @@ package enum PlanVectors {
                                                      ("1024x768", CGSize(width: 1024, height: 768))]
     package static let tiers: [EffectTier] = [.mobile, .high]
 
-    package static var releaseIDs: [String] { ((try? EffectRecipeBook.loaded.get()) ?? []).filter(\.problems.isEmpty).map(\.id) }
+    package static var releaseIDs: [String] { HaloEmojiCatalogueBook.orderedIDs }
 
-    /// Every shipped recipe: the release book, then the archive's, each in file order.
-    package static var recipeIDs: [String] {
-        let release = releaseIDs
-        let archived = ((try? EffectArchive.recipes.loaded.get()) ?? []).filter(\.problems.isEmpty).map(\.id)
-        return release + archived
-    }
+    /// Every shipped Schema 5 catalogue recipe, in catalogue order.
+    package static var recipeIDs: [String] { HaloEmojiCatalogueBook.orderedIDs }
 
-    package static func configurations(_ effect: String, in library: EffectLibrary = .complete) -> [(String, () -> EffectScript)] {
+    package static func configurations(_ effect: String, in library: EffectLibrary = .standard) -> [(String, () -> EffectScript)] {
         var out: [(String, () -> EffectScript)] = []
         for seed in seeds {
             for intensity in EffectIntensity.allCases {

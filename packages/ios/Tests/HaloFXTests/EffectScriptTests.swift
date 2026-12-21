@@ -2,7 +2,6 @@ import CoreGraphics
 import Testing
 @testable import HaloFX
 @testable import HaloFXCore
-@testable import HaloFXArchive
 @testable import HaloFXHaptics
 @testable import HaloFXLibrary
 @testable import HaloFXRuntime
@@ -15,7 +14,7 @@ import Testing
 @Suite("Effects engine (D157, D158)")
 struct EffectScriptTests {
     static let phone = CGSize(width: 390, height: 844)
-    static let effects = EffectLibrary.complete.ids
+    static let effects = EffectLibrary.standard.ids
 
     func fingerprint(_ script: EffectScript) -> [Double] {
         (script.back + script.light + script.front).flatMap { [$0.origin.x, $0.origin.y, $0.velocity.dx, $0.velocity.dy, $0.delay, $0.life] }

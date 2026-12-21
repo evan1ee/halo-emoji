@@ -1,12 +1,12 @@
 import Foundation
 
-/// Structural validation of a schema 4 or 5 recipe against the embedded JSON Schema (`Resources/recipe.schema.json` or
-/// `Resources/recipe.v5.schema.json`, copies of `spec/recipe/v4` & `v5` that `npm run check` keeps identical). It
-/// implements the draft 2020-12 keywords those schemas use (type as string or array, $ref, properties,
-/// additionalProperties, required, minProperties, maxProperties, items, prefixItems, minItems, maxItems, uniqueItems,
-/// enum, const, pattern, minimum, maximum, exclusiveMinimum, exclusiveMaximum, minLength, maxLength, oneOf,
-/// propertyNames), so a runtime refuses exactly what the reference validator (`tools/spec-check`, Ajv) refuses. Rule V2
-/// ([RECIPE_VALIDATION](docs/recipes/RECIPE_VALIDATION.md)). Values are `JSONSerialization` objects.
+/// Structural validation of a schema 5 Halo Emoji recipe against the embedded JSON Schema (`Resources/recipe.v5.schema.json`,
+/// a copy of `spec/recipe/v5/recipe.schema.json` that `npm run check` keeps identical). It implements the draft 2020-12
+/// keywords that schema uses (type as string or array, $ref, properties, additionalProperties, required, minProperties,
+/// maxProperties, items, prefixItems, minItems, maxItems, uniqueItems, enum, const, pattern, minimum, maximum,
+/// exclusiveMinimum, exclusiveMaximum, minLength, maxLength, oneOf, propertyNames), so a runtime refuses exactly what
+/// the reference validator (`tools/spec-check`, Ajv) refuses. Rule V2 ([RECIPE_VALIDATION](docs/recipes/RECIPE_VALIDATION.md)).
+/// Values are `JSONSerialization` objects.
 package struct RecipeSchemaValidator: @unchecked Sendable {
     package struct Problem: Sendable, Equatable, CustomStringConvertible {
         /// JSON Pointer to the offending value.
@@ -22,9 +22,6 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
         root = schema
         defs = schema["$defs"] as? [String: Any] ?? [:]
     }
-
-    /// The embedded schema 4 validator.
-    package static let v4: RecipeSchemaValidator = loadEmbedded(resource: "recipe.schema")
 
     /// The embedded schema 5 (Halo Emoji) validator.
     package static let v5: RecipeSchemaValidator = loadEmbedded(resource: "recipe.v5.schema")

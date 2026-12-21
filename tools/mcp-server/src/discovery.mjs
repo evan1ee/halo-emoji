@@ -169,7 +169,8 @@ export function listCapabilities({ kind, platform, ids, detail = false, includeD
 }
 
 export function getRecipeSchema({ version = 5, def, listDefs = false } = {}) {
-  const schema = readJSON(version === 4 ? 'spec/recipe/v4/recipe.schema.json' : 'spec/recipe/v5/recipe.schema.json');
+  if (version !== 5) throw new ToolInputError(`only Schema 5 is supported (got ${version})`);
+  const schema = readJSON('spec/recipe/v5/recipe.schema.json');
   if (listDefs) return { version, properties: Object.keys(schema.properties ?? {}), defs: Object.keys(schema.$defs ?? {}) };
   if (def) {
     const body = schema.$defs?.[def];

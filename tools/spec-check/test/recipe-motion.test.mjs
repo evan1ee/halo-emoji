@@ -6,17 +6,18 @@ const spec = loadSpec();
 
 function makeMotionRecipe(id, capability, motion) {
   return {
-    format: 'halo-fx.recipe',
-    schema: 4,
+    format: 'halo-emoji.recipe',
+    schema: 5,
     id,
-    meta: { name: `Motion ${id}`, origin: 'human' },
-    assets: [],
+    meta: { name: `Motion ${id}`, category: 'reaction', revision: 1, origin: 'human' },
     requires: {
       runtime: '>=0.2',
       registry: spec.registry.registry,
-      capabilities: ['shape.spark', 'audio.space.studio', capability],
+      capabilities: ['emoji.character', 'shape.spark', 'audio.space.studio', capability],
+      fallback: 'none',
     },
     stage: { space: 'studio' },
+    characters: [{ id: 'hero', emoji: '✨', at: [0.5, 0.5] }],
     visual: {
       layers: [
         {

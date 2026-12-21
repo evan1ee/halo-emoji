@@ -6,23 +6,27 @@ import Testing
 /// are unchanged; near particles are larger, faster and opaque, far ones smaller, slower and dimmer, and drawn behind.
 @Suite("Depth")
 struct EffectDepthTests {
-    static func recipe(depth: Any?) throws -> EffectRecipe {
+    static func recipe(depth: Any?) throws -> EffectRecipeV5 {
         var layer: [String: Any] = [
             "shape": "confetti", "layer": "front", "count": 40, "colors": ["#FF8800"],
             "emitter": ["type": "area", "x": [0, 1], "y": [-0.1, 0]], "velocity": ["x": [-20, 20], "y": [80, 120]],
             "timing": ["delay": [0, 0.5], "life": 2], "size": 10,
         ]
-        if let depth { layer["modifiers"] = ["depth": depth] }
+        var caps = ["emoji.character", "shape.confetti"]
+        if let depth { layer["modifiers"] = ["depth": depth]; caps.append("modifier.depth") }
         let json: [String: Any] = [
-            "format": "halo-fx.recipe", "schema": 4, "id": "test.depth", "meta": ["name": "Depth"],
+            "format": "halo-emoji.recipe", "schema": 5, "id": "test.depth",
+            "meta": ["name": "Depth", "category": "reaction", "revision": 1],
+            "requires": ["registry": EffectCapabilities.registryRevision, "capabilities": caps, "fallback": "none"],
+            "characters": [["id": "hero", "emoji": "✨", "at": [0.5, 0.5]]],
             "visual": ["layers": [layer]],
         ]
-        return try EffectRecipeReader.read(json: json).get()
+        return try EffectRecipeReader.readV5(json: json).get()
     }
 
-    static func front(_ recipe: EffectRecipe, seed: UInt64 = 7) -> [EffectScript.Particle] {
+    static func front(_ recipe: EffectRecipeV5, seed: UInt64 = 7) -> [EffectScript.Particle] {
         var stage = EffectStage(seed: seed, size: CGSize(width: 390, height: 844))
-        stage.perform(recipe)
+        recipe.compile(into: &stage)
         return stage.script.front
     }
 
@@ -60,7 +64,10 @@ struct EffectDepthTests {
         #expect((try? Self.recipe(depth: [0, 1.5])) == nil)
         #expect((try? Self.recipe(depth: 0.5)) != nil)
         let json: [String: Any] = [
-            "format": "halo-fx.recipe", "schema": 4, "id": "test.depth.touch", "meta": ["name": "Touch depth"],
+            "format": "halo-emoji.recipe", "schema": 5, "id": "test.depth.touch",
+            "meta": ["name": "Touch depth", "category": "reaction", "revision": 1],
+            "requires": ["registry": EffectCapabilities.registryRevision, "capabilities": ["emoji.character", "shape.spark", "interaction.tap", "modifier.depth"], "fallback": "none"],
+            "characters": [["id": "hero", "emoji": "✨", "at": [0.5, 0.5]]],
             "visual": ["layers": []],
             "interaction": [["on": "tap", "layer": [
                 "shape": "spark", "layer": "light", "count": 5, "colors": ["#FFFFFF"], "emitter": ["type": "touch"],
@@ -68,7 +75,7 @@ struct EffectDepthTests {
                 "modifiers": ["depth": [0, 1]],
             ]]],
         ]
-        guard case let .failure(refusal) = EffectRecipeReader.read(json: json) else { Issue.record("read"); return }
+        guard case let .failure(refusal) = EffectRecipeReader.readV5(json: json) else { Issue.record("read"); return }
         #expect(refusal.problems.contains { $0.contains("depth") }, "\(refusal.problems)")
     }
 }

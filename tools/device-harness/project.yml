@@ -35,8 +35,6 @@ targets:
     dependencies:
       - package: HaloFX
         product: HaloFX
-      - package: HaloFX
-        product: HaloFXArchive
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.halofx.deviceharness

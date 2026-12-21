@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 @_spi(Profiling) @testable import HaloFXUI
-@testable import HaloFXArchive
 @testable import HaloFXLibrary
 
 /// The M6 device timing harness as a test (`HaloFXProfiler.metalTiming`). Runs only when `HALO_METAL_TIMING=1` (pass
@@ -15,7 +14,7 @@ struct EffectMetalTimingTests {
     @Test("measure Metal against Canvas on this device, when asked")
     func measure() throws {
         guard ProcessInfo.processInfo.environment["HALO_METAL_TIMING"] == "1" else { return }
-        let data = try #require(HaloFXProfiler.metalTiming(library: .complete, release: .standard), "no Metal device")
+        let data = try #require(HaloFXProfiler.metalTiming(library: .standard, release: .standard), "no Metal device")
         print("HALO_METAL_TIMING " + String(decoding: data, as: UTF8.self))
         Attachment.record(data, named: "metal_timing.json")
     }

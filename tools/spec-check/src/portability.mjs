@@ -4,7 +4,6 @@
 export const PORTABLE = {
   HaloFXCore: [],
   HaloFXLibrary: ['HaloFXCore'],
-  HaloFXArchive: ['HaloFXCore', 'HaloFXLibrary'],
 };
 
 /** Frameworks forbidden everywhere in Halo Emoji (no AR/RealityKit/WebKit). */

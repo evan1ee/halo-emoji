@@ -2,7 +2,6 @@
 import SwiftUI
 import Testing
 @testable import HaloFXCore
-@testable import HaloFXArchive
 @testable import HaloFXLibrary
 @testable import HaloFXVisual
 

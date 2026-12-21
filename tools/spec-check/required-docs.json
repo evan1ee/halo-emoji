@@ -10,7 +10,6 @@
   "docs/audit/EFFECT_QUALITY_AUDIT.md",
   "docs/audit/effects/EFFECT_SCORES.md",
   "docs/audit/HALO_APP_ARCHITECTURE_AUDIT.md",
-  "spec/recipe/v4/recipe.schema.json",
   "spec/recipe/v5/recipe.schema.json",
   "spec/capabilities/capabilities.schema.json",
   "spec/capabilities/registry.json",
