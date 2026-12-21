@@ -52,8 +52,9 @@ jobs:
         run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
       - name: Build for macOS
         run: swift build
-      - name: MCP native render E2E tests (macOS)
+      - name: MCP native render E2E tests (macOS, release host)
         run: |
+          swift build -c release --product HaloFXRender
           npm ci
           npm run test:mcp:e2e
       - name: Scheme

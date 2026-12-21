@@ -17,7 +17,7 @@ function newestSourceMtime() {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, entry.name);
       if (entry.isDirectory()) walk(p);
-      else if (entry.name.endsWith('.swift')) newest = Math.max(newest, statSync(p).mtimeMs);
+      else if (entry.name.endsWith('.swift') || entry.name.endsWith('.metal')) newest = Math.max(newest, statSync(p).mtimeMs);
     }
   };
   const src = resolve(ROOT, 'packages/ios/Sources');

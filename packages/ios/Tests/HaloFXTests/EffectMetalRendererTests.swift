@@ -59,7 +59,7 @@ struct EffectMetalRendererTests {
         return (Double(total) / Double(a.count), Double(far) / Double(a.count / 4))
     }
 
-    @Test("the runtime-compiled shaders build on this device without the offline Metal Toolchain")
+    @Test("the precompiled soft-fill shaders load from default.metallib on this device")
     func compiles() throws {
         #expect(EffectGPU.shared == nil || EffectMetalRenderer.shared != nil)
     }
