@@ -58,12 +58,13 @@ test('Registry <-> Swift sync passes on current repository and catches missing w
     ...spec.registry,
     capabilities: [
       ...spec.registry.capabilities,
-      { id: 'fx.weather.hypothetical', kind: 'fx', summary: 'test', platforms: { ios: 'recipe', web: 'planned' } },
+      { id: 'fx.weather.hypothetical', kind: 'fx', summary: 'test', platforms: { ios: 'recipe', web: 'planned' }, evidence: ['does/not/exist.ts'] },
     ],
   };
   const problems = checkRegistrySwiftSync(ROOT, fakeReg);
   assert.ok(problems.some((p) => p.includes('FXKind')), `expected FXKind mismatch, got ${problems}`);
   assert.ok(problems.some((p) => p.includes('platforms/web.json')), `expected web.json mismatch, got ${problems}`);
+  assert.ok(problems.some((p) => p.includes('missing evidence path')), `expected missing evidence path error, got ${problems}`);
 });
 
 test('S12 catches event-chained v5 actions exceeding 5.0s cap', () => {

@@ -1,5 +1,5 @@
 // Node-side parity check between spec/capabilities/registry.json and Swift HaloFXCore vocabulary (AGENTS.md #1, #8).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const extractRawStrings = (swiftSource, enumName) => {
@@ -58,6 +58,15 @@ export function checkRegistrySwiftSync(root, registry) {
     const reqBlock = reqEnd === -1 ? fxSrc.slice(reqIdx) : fxSrc.slice(reqIdx, reqEnd);
     for (const m of reqBlock.matchAll(/"([a-z0-9]+(?:\.[a-zA-Z0-9-]+)+)"/g)) {
       if (!capIds.has(m[1])) problems.push(`FXLibrary.requiredPrimitives: unknown capability \`${m[1]}\``);
+    }
+  }
+
+  // 5. Every evidence path in registry.json must name an existing file in this repository.
+  for (const cap of registry.capabilities) {
+    for (const ev of cap.evidence ?? []) {
+      if (!existsSync(join(root, ev))) {
+        problems.push(`registry.json (${cap.id}): missing evidence path \`${ev}\``);
+      }
     }
   }
 

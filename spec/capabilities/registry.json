@@ -3,8 +3,7 @@
   "capabilities" : [
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.spark",
       "kind" : "shape",
@@ -13,7 +12,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Point of added light with an optional trail (seconds of path).",
@@ -21,8 +20,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.comet",
       "kind" : "shape",
@@ -31,7 +29,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Bright head with a long trail (rocket, meteor).",
@@ -39,8 +37,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.flash",
       "kind" : "shape",
@@ -49,7 +46,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Short burst of added light.",
@@ -57,8 +54,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.confetti",
       "kind" : "shape",
@@ -67,7 +63,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Tumbling paper; `trail` selects a sub-shape (see variants).",
@@ -75,8 +71,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.glyph",
       "kind" : "shape",
@@ -85,7 +80,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "An emoji/glyph from `visual.glyphs`.",
@@ -93,8 +88,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.balloon",
       "kind" : "shape",
@@ -103,7 +97,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Rising balloon on a string.",
@@ -111,8 +105,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.flake",
       "kind" : "shape",
@@ -121,7 +114,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Snowflake.",
@@ -129,8 +122,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.star",
       "kind" : "shape",
@@ -140,7 +132,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Four-point twinkle star.",
@@ -148,8 +140,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.smoke",
       "kind" : "shape",
@@ -159,7 +150,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : true,
       "summary" : "Soft drifting smoke puff (soft fill).",
@@ -167,8 +158,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.glow",
       "kind" : "shape",
@@ -178,7 +168,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : true,
       "summary" : "Soft coloured glow (soft fill).",
@@ -186,8 +176,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.heart",
       "kind" : "shape",
@@ -197,7 +186,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Drawn heart with glow.",
@@ -205,8 +194,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.bubble",
       "kind" : "shape",
@@ -215,7 +203,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Soap bubble that pops.",
@@ -223,8 +211,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.butterfly",
       "kind" : "shape",
@@ -233,7 +220,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Flapping wings; `trail` selects butterfly/bat/plume/seed.",
@@ -241,8 +228,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.drop",
       "kind" : "shape",
@@ -251,7 +237,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Rain streak.",
@@ -259,8 +245,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.ring",
       "kind" : "shape",
@@ -270,7 +255,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Expanding shock ring.",
@@ -278,8 +263,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.burst",
       "kind" : "shape",
@@ -288,7 +272,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Comic burst.",
@@ -296,8 +280,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.shard",
       "kind" : "shape",
@@ -307,7 +290,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Crystalline shard.",
@@ -315,8 +298,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.flame",
       "kind" : "shape",
@@ -326,7 +308,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Organic flame.",
@@ -334,8 +316,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.note",
       "kind" : "shape",
@@ -345,7 +326,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Musical note.",
@@ -353,8 +334,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.stroke",
       "kind" : "shape",
@@ -365,7 +345,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Glowing calligraphic trim-path along `stroke.points`.",
@@ -373,8 +353,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.orb",
       "kind" : "shape",
@@ -385,7 +364,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Volumetric sphere; `trail` selects a sub-shape.",
@@ -393,8 +372,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.bokeh",
       "kind" : "shape",
@@ -405,7 +383,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : true,
       "summary" : "Lens bokeh disc (soft fill).",
@@ -413,8 +391,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.pixel",
       "kind" : "shape",
@@ -424,7 +401,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Retro pixel; `trail` selects cube/chevron.",
@@ -432,8 +409,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.hex",
       "kind" : "shape",
@@ -443,7 +419,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Hexagonal force-field tile.",
@@ -451,8 +427,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.bolt",
       "kind" : "shape",
@@ -461,7 +436,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Lightning bolt.",
@@ -469,8 +444,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.ray",
       "kind" : "shape",
@@ -480,7 +454,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : true,
       "summary" : "Sun rays (soft fill).",
@@ -488,8 +462,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.ribbon",
       "kind" : "shape",
@@ -499,7 +472,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : true,
       "summary" : "Aurora curtain (soft fill).",
@@ -507,8 +480,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.beam",
       "kind" : "shape",
@@ -518,7 +490,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : true,
       "summary" : "Directional light beam from a point emitter; `beam.reach`, `beam.lit`.",
@@ -526,8 +498,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift",
-        "web/src/features/effects/effectScript.ts"
+        "packages/ios/Sources/HaloFXCore/EffectScript+Particle.swift"
       ],
       "id" : "shape.arc",
       "kind" : "shape",
@@ -537,7 +508,7 @@
       ],
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "softFill" : false,
       "summary" : "Luminous arc.",
@@ -554,7 +525,7 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.rectangle\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape rectangle (legacy `trail: 0`)."
     },
@@ -569,7 +540,7 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.circle\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape circle (legacy `trail: 1`)."
     },
@@ -584,7 +555,7 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.streamer\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape streamer (legacy `trail: 2`)."
     },
@@ -599,7 +570,7 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.petal\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape petal (legacy `trail: 3`)."
     },
@@ -614,15 +585,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.leaf\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape leaf (legacy `trail: 4`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.clover",
       "kind" : "shape-variant",
@@ -630,15 +600,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.clover\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape clover (legacy `trail: 5`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.coin",
       "kind" : "shape-variant",
@@ -646,15 +615,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.coin\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape coin (legacy `trail: 6`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.banknote",
       "kind" : "shape-variant",
@@ -662,15 +630,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.banknote\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape banknote (legacy `trail: 7`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.candy",
       "kind" : "shape-variant",
@@ -678,15 +645,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.candy\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape candy (legacy `trail: 8`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.miniHeart",
       "kind" : "shape-variant",
@@ -694,15 +660,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.miniHeart\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape miniHeart (legacy `trail: 9`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.diamond",
       "kind" : "shape-variant",
@@ -710,15 +675,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.diamond\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape diamond (legacy `trail: 10`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.sakura",
       "kind" : "shape-variant",
@@ -726,15 +690,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.sakura\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape sakura (legacy `trail: 11`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.popcorn",
       "kind" : "shape-variant",
@@ -742,15 +705,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.popcorn\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape popcorn (legacy `trail: 12`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.goldStar",
       "kind" : "shape-variant",
@@ -758,15 +720,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.goldStar\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape goldStar (legacy `trail: 13`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.confetti.hibiscus",
       "kind" : "shape-variant",
@@ -774,15 +735,14 @@
       "notes" : "Schema 4 names it (`shape: \"confetti.hibiscus\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Confetti sub-shape hibiscus (legacy `trail: 14`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.orb.moon",
       "kind" : "shape-variant",
@@ -790,15 +750,14 @@
       "notes" : "Schema 4 names it (`shape: \"orb.moon\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Orb sub-shape moon (legacy `trail: 0`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.orb.bobaPearl",
       "kind" : "shape-variant",
@@ -806,15 +765,14 @@
       "notes" : "Schema 4 names it (`shape: \"orb.bobaPearl\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Orb sub-shape bobaPearl (legacy `trail: 1`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.orb.blackHole",
       "kind" : "shape-variant",
@@ -822,15 +780,14 @@
       "notes" : "Schema 4 names it (`shape: \"orb.blackHole\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Orb sub-shape blackHole (legacy `trail: 2`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.orb.eclipse",
       "kind" : "shape-variant",
@@ -838,15 +795,14 @@
       "notes" : "Schema 4 names it (`shape: \"orb.eclipse\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Orb sub-shape eclipse (legacy `trail: 3`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.orb.discoBall",
       "kind" : "shape-variant",
@@ -854,15 +810,14 @@
       "notes" : "Schema 4 names it (`shape: \"orb.discoBall\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Orb sub-shape discoBall (legacy `trail: 4`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.orb.skyLantern",
       "kind" : "shape-variant",
@@ -870,15 +825,14 @@
       "notes" : "Schema 4 names it (`shape: \"orb.skyLantern\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Orb sub-shape skyLantern (legacy `trail: 5`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.orb.sunCore",
       "kind" : "shape-variant",
@@ -886,15 +840,14 @@
       "notes" : "Schema 4 names it (`shape: \"orb.sunCore\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Orb sub-shape sunCore (legacy `trail: 6`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.butterfly.butterfly",
       "kind" : "shape-variant",
@@ -902,15 +855,14 @@
       "notes" : "Schema 4 names it (`shape: \"butterfly.butterfly\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Butterfly sub-shape butterfly (legacy `trail: 0`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.butterfly.bat",
       "kind" : "shape-variant",
@@ -918,15 +870,14 @@
       "notes" : "Schema 4 names it (`shape: \"butterfly.bat\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Butterfly sub-shape bat (legacy `trail: 1`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.butterfly.phoenix",
       "kind" : "shape-variant",
@@ -934,15 +885,14 @@
       "notes" : "Schema 4 names it (`shape: \"butterfly.phoenix\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Butterfly sub-shape phoenix (legacy `trail: 2`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.butterfly.seed",
       "kind" : "shape-variant",
@@ -950,15 +900,14 @@
       "notes" : "Schema 4 names it (`shape: \"butterfly.seed\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Butterfly sub-shape seed (legacy `trail: 3`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.pixel.cube",
       "kind" : "shape-variant",
@@ -966,15 +915,14 @@
       "notes" : "Schema 4 names it (`shape: \"pixel.cube\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Pixel sub-shape cube (legacy `trail: 0`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Figures.swift"
       ],
       "id" : "shape.pixel.chevron",
       "kind" : "shape-variant",
@@ -982,15 +930,14 @@
       "notes" : "Schema 4 names it (`shape: \"pixel.chevron\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Pixel sub-shape chevron (legacy `trail: 1`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.flake.dendrite",
       "kind" : "shape-variant",
@@ -998,15 +945,14 @@
       "notes" : "Schema 4 names it (`shape: \"flake.dendrite\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Flake sub-shape dendrite (legacy `trail: 0`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.flake.stellarPlate",
       "kind" : "shape-variant",
@@ -1014,15 +960,14 @@
       "notes" : "Schema 4 names it (`shape: \"flake.stellarPlate\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Flake sub-shape stellarPlate (legacy `trail: 1`)."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectShapeVariants.swift",
-        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift",
-        "web/src/features/effects/effectRenderer.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Paper.swift"
       ],
       "id" : "shape.flake.fern",
       "kind" : "shape-variant",
@@ -1030,7 +975,7 @@
       "notes" : "Schema 4 names it (`shape: \"flake.fern\"`); schema 1–3 recipes select it with the numeric `trail`.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Flake sub-shape fern (legacy `trail: 2`)."
     },
@@ -1282,92 +1227,85 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift",
-        "web/src/features/effects/effectAdvanced.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
       ],
       "id" : "material.combustion",
       "kind" : "material",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Layered flame."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift",
-        "web/src/features/effects/effectAdvanced.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
       ],
       "id" : "material.ember",
       "kind" : "material",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Black-body cooling spark."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift",
-        "web/src/features/effects/effectAdvanced.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
       ],
       "id" : "material.billow",
       "kind" : "material",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Rolling smoke."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift",
-        "web/src/features/effects/effectAdvanced.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
       ],
       "id" : "material.paper",
       "kind" : "material",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Flip-angle shading."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift",
-        "web/src/features/effects/effectAdvanced.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
       ],
       "id" : "material.foil",
       "kind" : "material",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Flip shading with specular glint."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift",
-        "web/src/features/effects/effectAdvanced.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
       ],
       "id" : "material.dust",
       "kind" : "material",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Lit only inside the recipe's light cones (`beam.lit`)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift",
-        "web/src/features/effects/effectAdvanced.ts"
+        "packages/ios/Sources/HaloFXVisual/EffectAdvanced.swift"
       ],
       "id" : "material.defocus",
       "kind" : "material",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Near-lens blurred snowflake."
     },
@@ -1439,7 +1377,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Gravity plus exponential air drag, closed form."
     },
@@ -1451,7 +1389,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Sideways sine along the path; optional `glide` falling plate."
     },
@@ -1463,7 +1401,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Orbit a point with radial drift; inward spirals tighten analytically."
     },
@@ -1475,7 +1413,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Damped spring toward a target."
     },
@@ -1487,7 +1425,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Eased arc to a target."
     },
@@ -1499,7 +1437,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Bounces on a floor with restitution."
     },
@@ -1511,7 +1449,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Figure-eight loop."
     },
@@ -1523,7 +1461,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Cubic Bezier path."
     },
@@ -1535,7 +1473,7 @@
       "kind" : "motion",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Shared one-sided wind gust front."
     },
@@ -1547,7 +1485,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `trail` modifier."
     },
@@ -1559,7 +1497,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `spin` modifier."
     },
@@ -1571,7 +1509,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `flip` modifier."
     },
@@ -1583,7 +1521,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `sway` modifier."
     },
@@ -1595,7 +1533,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `swayRate` modifier."
     },
@@ -1607,7 +1545,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `phase` modifier."
     },
@@ -1619,7 +1557,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `bob` modifier."
     },
@@ -1631,7 +1569,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `twinkle` modifier."
     },
@@ -1643,7 +1581,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `beats` modifier."
     },
@@ -1655,7 +1593,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `orient` modifier."
     },
@@ -1667,7 +1605,7 @@
       "kind" : "modifier",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Per-particle `facing` modifier."
     },
@@ -1691,7 +1629,7 @@
       "kind" : "wash",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Dark veil behind the show."
     },
@@ -1703,7 +1641,7 @@
       "kind" : "wash",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Screen-edge glow."
     },
@@ -1715,7 +1653,7 @@
       "kind" : "wash",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Full-screen wash of light."
     },
@@ -1727,7 +1665,7 @@
       "kind" : "wash",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Damped screen shake."
     },
@@ -2116,729 +2054,673 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.launch",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `launch` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.whistle",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `whistle` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.boom",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `boom` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.crackle",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `crackle` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.pop",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `pop` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.bang",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `bang` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.cannon",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `cannon` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.chime",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `chime` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.heartbeat",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `heartbeat` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.shimmer",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `shimmer` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.swoosh",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `swoosh` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.breeze",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `breeze` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.squeeze",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `squeeze` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.thunder",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `thunder` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.zap",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `zap` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.fizz",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `fizz` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.clap",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `clap` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.boing",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `boing` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.fanfare",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `fanfare` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.rain",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `rain` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.lullaby",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `lullaby` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.clink",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `clink` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.siren",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `siren` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.drumroll",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `drumroll` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.arcade",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `arcade` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.bell",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `bell` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.harp",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `harp` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.splash",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `splash` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.fire",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `fire` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.ice",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `ice` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.vortex",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `vortex` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.applause",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `applause` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.bubblePop",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `bubblePop` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.sparklePing",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `sparklePing` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.honk",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `honk` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.glitch",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `glitch` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.gong",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `gong` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.bassDrop",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `bassDrop` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.windChime",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `windChime` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.notePluck",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `notePluck` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.padSwell",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `padSwell` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.kissPop",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `kissPop` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.snip",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `snip` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.lockClick",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `lockClick` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.steamHiss",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `steamHiss` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.corkPop",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `corkPop` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.laughChime",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `laughChime` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.roar",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `roar` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.flutter",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `flutter` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.discoBeat",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `discoBeat` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.cameraSnap",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `cameraSnap` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.sound.crystalChoir",
       "kind" : "sound",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Synthesised voice `crystalChoir` (no bundled audio)."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.space.intimate",
       "kind" : "acoustic-space",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Room reverb `intimate`."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.space.studio",
       "kind" : "acoustic-space",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Room reverb `studio`."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.space.outdoor",
       "kind" : "acoustic-space",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Room reverb `outdoor`."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift",
-        "web/src/features/effects/effectAudio.ts"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
       ],
       "id" : "audio.space.cathedral",
       "kind" : "acoustic-space",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Room reverb `cathedral`."
     },
@@ -2895,71 +2777,66 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
-        "web/src/features/effects/effectHaptics.ts"
+        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift"
       ],
       "id" : "haptic.tap",
       "kind" : "haptic",
       "notes" : "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Crisp transient."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
-        "web/src/features/effects/effectHaptics.ts"
+        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift"
       ],
       "id" : "haptic.thud",
       "kind" : "haptic",
       "notes" : "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Weighty low transient."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
-        "web/src/features/effects/effectHaptics.ts"
+        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift"
       ],
       "id" : "haptic.swell",
       "kind" : "haptic",
       "notes" : "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Rising continuous crescendo."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
-        "web/src/features/effects/effectHaptics.ts"
+        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift"
       ],
       "id" : "haptic.flutter",
       "kind" : "haptic",
       "notes" : "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Delicate burst of taps."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift",
-        "web/src/features/effects/effectHaptics.ts"
+        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift"
       ],
       "id" : "haptic.pulse",
       "kind" : "haptic",
       "notes" : "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships.",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Continuous pulse."
     },
@@ -3110,7 +2987,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "web/src/features/effects/experienceCore.ts"
+        "packages/web/core/src/experienceCore.ts"
       ],
       "id" : "variation.profile.standard",
       "kind" : "variation-profile",
@@ -3123,7 +3000,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "web/src/features/effects/experienceCore.ts"
+        "packages/web/core/src/experienceCore.ts"
       ],
       "id" : "variation.profile.fire",
       "kind" : "variation-profile",
@@ -3136,7 +3013,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "web/src/features/effects/experienceCore.ts"
+        "packages/web/core/src/experienceCore.ts"
       ],
       "id" : "variation.profile.smoke",
       "kind" : "variation-profile",
@@ -3149,7 +3026,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "web/src/features/effects/experienceCore.ts"
+        "packages/web/core/src/experienceCore.ts"
       ],
       "id" : "variation.profile.cosmic",
       "kind" : "variation-profile",
@@ -3162,7 +3039,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "web/src/features/effects/experienceCore.ts"
+        "packages/web/core/src/experienceCore.ts"
       ],
       "id" : "variation.profile.weather",
       "kind" : "variation-profile",
@@ -3175,7 +3052,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "web/src/features/effects/experienceCore.ts"
+        "packages/web/core/src/experienceCore.ts"
       ],
       "id" : "variation.profile.celebration",
       "kind" : "variation-profile",
@@ -3188,7 +3065,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "web/src/features/effects/experienceCore.ts"
+        "packages/web/core/src/experienceCore.ts"
       ],
       "id" : "variation.profile.symbolic",
       "kind" : "variation-profile",
@@ -3201,7 +3078,7 @@
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "web/src/features/effects/experienceCore.ts"
+        "packages/web/core/src/experienceCore.ts"
       ],
       "id" : "variation.profile.neutral",
       "kind" : "variation-profile",
@@ -3228,14 +3105,13 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectTextFormation.swift",
-        "web/src/features/effects/effectTextFormation.ts"
+        "packages/ios/Sources/HaloFXCore/EffectTextFormation.swift"
       ],
       "id" : "text.formation",
       "kind" : "text",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "planned"
       },
       "summary" : "Optional message formed from the effect's own particles (CoreText/Canvas rasterised)."
     },
@@ -4758,6 +4634,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 25,
+  "registry" : 26,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

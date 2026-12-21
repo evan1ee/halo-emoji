@@ -1,256 +1,139 @@
 {
- "$comment": "The Web column of the Capability Registry, curated from evan1ee/halo@feat/effect-modules (commit 7404580) until the Web runtime exports its own capability list (M3, ADR-0005). The registry generator (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift) merges it with the iOS export. Every capability id must appear here.",
+ "$comment": "The Web column of the Capability Registry, reflecting what ships in this repository (@halo-fx/core implements variation.profile.* and variation.performance primitives; the full Web engine and recipe runner are planned for M3, ADR-0005). Every evidence path must exist in this repository.",
  "format": "halo-fx.capabilities.platform",
  "platform": "web",
  "capabilities": {
   "shape.spark": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.comet": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.flash": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.glyph": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.balloon": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.flake": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.star": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.smoke": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.glow": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.heart": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.bubble": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.butterfly": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.drop": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.ring": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.burst": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.shard": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.flame": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.note": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.stroke": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.orb": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.bokeh": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.pixel": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.hex": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.bolt": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.ray": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.ribbon": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.beam": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.arc": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectScript.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.rectangle": {
-   "status": "engine"
+   "status": "planned"
   },
   "shape.confetti.circle": {
-   "status": "engine"
+   "status": "planned"
   },
   "shape.confetti.streamer": {
-   "status": "engine"
+   "status": "planned"
   },
   "shape.confetti.petal": {
-   "status": "engine"
+   "status": "planned"
   },
   "shape.confetti.leaf": {
-   "status": "engine"
+   "status": "planned"
   },
   "shape.confetti.clover": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.coin": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.banknote": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.candy": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.miniHeart": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.diamond": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.sakura": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.popcorn": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.goldStar": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.confetti.hibiscus": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.emblem": {
    "status": "planned"
@@ -304,121 +187,100 @@
    "status": "planned"
   },
   "material.combustion": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAdvanced.ts"
-   ]
+   "status": "planned"
   },
   "material.ember": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAdvanced.ts"
-   ]
+   "status": "planned"
   },
   "material.billow": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAdvanced.ts"
-   ]
+   "status": "planned"
   },
   "material.paper": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAdvanced.ts"
-   ]
+   "status": "planned"
   },
   "material.foil": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAdvanced.ts"
-   ]
+   "status": "planned"
   },
   "material.dust": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAdvanced.ts"
-   ]
+   "status": "planned"
   },
   "material.defocus": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAdvanced.ts"
-   ]
+   "status": "planned"
   },
   "motion.ballistic": {
-   "status": "engine"
+   "status": "planned"
   },
   "motion.wave": {
-   "status": "engine"
+   "status": "planned"
   },
   "motion.orbit": {
-   "status": "engine"
+   "status": "planned"
   },
   "motion.spring": {
-   "status": "engine"
+   "status": "planned"
   },
   "motion.homing": {
-   "status": "engine"
+   "status": "planned"
   },
   "motion.bounce": {
-   "status": "engine"
+   "status": "planned"
   },
   "motion.figureEight": {
-   "status": "engine"
+   "status": "planned"
   },
   "motion.bezier": {
-   "status": "engine"
+   "status": "planned"
   },
   "motion.gust": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.trail": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.spin": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.flip": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.sway": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.swayRate": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.phase": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.bob": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.twinkle": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.beats": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.orient": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.facing": {
-   "status": "engine"
+   "status": "planned"
   },
   "modifier.depth": {
    "status": "planned"
   },
   "wash.backdrop": {
-   "status": "engine"
+   "status": "planned"
   },
   "wash.vignette": {
-   "status": "engine"
+   "status": "planned"
   },
   "wash.flash": {
-   "status": "engine"
+   "status": "planned"
   },
   "wash.shake": {
-   "status": "engine"
+   "status": "planned"
   },
   "module.field": {
    "status": "planned"
@@ -496,377 +358,194 @@
    "status": "planned"
   },
   "audio.sound.launch": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.whistle": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.boom": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.crackle": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.pop": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.bang": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.cannon": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.chime": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.heartbeat": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.shimmer": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.swoosh": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.breeze": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.squeeze": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.thunder": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.zap": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.fizz": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.clap": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.boing": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.fanfare": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.rain": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.lullaby": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.clink": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.siren": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.drumroll": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.arcade": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.bell": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.harp": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.splash": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.fire": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.ice": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.vortex": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.applause": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.bubblePop": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.sparklePing": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.honk": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.glitch": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.gong": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.bassDrop": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.windChime": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.notePluck": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.padSwell": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.kissPop": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.snip": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.lockClick": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.steamHiss": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.corkPop": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.laughChime": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.roar": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.flutter": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.discoBeat": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.cameraSnap": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.sound.crystalChoir": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.space.intimate": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.space.studio": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.space.outdoor": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.space.cathedral": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectAudio.ts"
-   ]
+   "status": "planned"
   },
   "audio.tracks": {
    "status": "planned"
   },
   "haptic.tap": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectHaptics.ts"
-   ],
+   "status": "planned",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
   },
   "haptic.thud": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectHaptics.ts"
-   ],
+   "status": "planned",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
   },
   "haptic.swell": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectHaptics.ts"
-   ],
+   "status": "planned",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
   },
   "haptic.flutter": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectHaptics.ts"
-   ],
+   "status": "planned",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
   },
   "haptic.pulse": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectHaptics.ts"
-   ],
+   "status": "planned",
    "notes": "Web engine maps these to navigator.vibrate on/off pulses: no intensity or sharpness control, and no vibration at all on iOS Safari. Expect status `degraded` once the Web recipe interpreter ships."
   },
   "haptic.impact": {
@@ -908,56 +587,53 @@
   "variation.profile.standard": {
    "status": "engine",
    "evidence": [
-    "web/src/features/effects/experienceCore.ts"
+    "packages/web/core/src/experienceCore.ts"
    ]
   },
   "variation.profile.fire": {
    "status": "engine",
    "evidence": [
-    "web/src/features/effects/experienceCore.ts"
+    "packages/web/core/src/experienceCore.ts"
    ]
   },
   "variation.profile.smoke": {
    "status": "engine",
    "evidence": [
-    "web/src/features/effects/experienceCore.ts"
+    "packages/web/core/src/experienceCore.ts"
    ]
   },
   "variation.profile.cosmic": {
    "status": "engine",
    "evidence": [
-    "web/src/features/effects/experienceCore.ts"
+    "packages/web/core/src/experienceCore.ts"
    ]
   },
   "variation.profile.weather": {
    "status": "engine",
    "evidence": [
-    "web/src/features/effects/experienceCore.ts"
+    "packages/web/core/src/experienceCore.ts"
    ]
   },
   "variation.profile.celebration": {
    "status": "engine",
    "evidence": [
-    "web/src/features/effects/experienceCore.ts"
+    "packages/web/core/src/experienceCore.ts"
    ]
   },
   "variation.profile.symbolic": {
    "status": "engine",
    "evidence": [
-    "web/src/features/effects/experienceCore.ts"
+    "packages/web/core/src/experienceCore.ts"
    ]
   },
   "variation.profile.neutral": {
    "status": "engine",
    "evidence": [
-    "web/src/features/effects/experienceCore.ts"
+    "packages/web/core/src/experienceCore.ts"
    ]
   },
   "text.formation": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectTextFormation.ts"
-   ]
+   "status": "planned"
   },
   "tier.mobile": {
    "status": "planned"
@@ -981,100 +657,52 @@
    "status": "planned"
   },
   "shape.orb.moon": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.orb.bobaPearl": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.orb.blackHole": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.orb.eclipse": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.orb.discoBall": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.orb.skyLantern": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.orb.sunCore": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.butterfly.butterfly": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.butterfly.bat": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.butterfly.phoenix": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.butterfly.seed": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.pixel.cube": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.pixel.chevron": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.flake.dendrite": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.flake.stellarPlate": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "shape.flake.fern": {
-   "status": "engine",
-   "evidence": [
-    "web/src/features/effects/effectRenderer.ts"
-   ]
+   "status": "planned"
   },
   "emoji.character": {
    "status": "planned",
