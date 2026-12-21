@@ -1,10 +1,11 @@
 import Foundation
 
-/// Structural validation of a schema 4 recipe against the embedded JSON Schema (`Resources/recipe.schema.json`, a copy of
-/// `spec/recipe/v4/recipe.schema.json` that `npm run check` keeps identical). It implements the draft 2020-12 keywords that
-/// schema uses (type, $ref, properties, additionalProperties, required, items, prefixItems, minItems, maxItems,
-/// uniqueItems, enum, const, pattern, minimum, maximum, exclusiveMinimum, minLength, maxLength, oneOf, propertyNames), so
-/// a runtime refuses exactly what the reference validator (`tools/spec-check`, Ajv) refuses. Rule V2
+/// Structural validation of a schema 4 or 5 recipe against the embedded JSON Schema (`Resources/recipe.schema.json` or
+/// `Resources/recipe.v5.schema.json`, copies of `spec/recipe/v4` & `v5` that `npm run check` keeps identical). It
+/// implements the draft 2020-12 keywords those schemas use (type as string or array, $ref, properties,
+/// additionalProperties, required, minProperties, maxProperties, items, prefixItems, minItems, maxItems, uniqueItems,
+/// enum, const, pattern, minimum, maximum, exclusiveMinimum, exclusiveMaximum, minLength, maxLength, oneOf,
+/// propertyNames), so a runtime refuses exactly what the reference validator (`tools/spec-check`, Ajv) refuses. Rule V2
 /// ([RECIPE_VALIDATION](docs/recipes/RECIPE_VALIDATION.md)). Values are `JSONSerialization` objects.
 package struct RecipeSchemaValidator: @unchecked Sendable {
     package struct Problem: Sendable, Equatable, CustomStringConvertible {
@@ -58,8 +59,13 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
     private func check(_ value: Any, against raw: [String: Any], at path: String, into out: inout [Problem]) {
         let schema = resolve(raw)
         if schema["not"] != nil { out.append(.init(path: path, message: "the recipe schema is unavailable")); return }
-        if let type = schema["type"] as? String, !Self.matches(value, type: type) {
-            out.append(.init(path: path, message: "must be \(type)"))
+        if let type = schema["type"] as? String {
+            if !Self.matches(value, type: type) {
+                out.append(.init(path: path, message: "must be \(type)"))
+                return
+            }
+        } else if let types = schema["type"] as? [String], !types.contains(where: { Self.matches(value, type: $0) }) {
+            out.append(.init(path: path, message: "must be one of \(types.joined(separator: ", "))"))
             return
         }
         if let constant = schema["const"], !Self.equal(value, constant) {
@@ -91,6 +97,9 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
             if let bound = (schema["exclusiveMinimum"] as? NSNumber)?.doubleValue, number <= bound {
                 out.append(.init(path: path, message: "must be > \(bound)"))
             }
+            if let bound = (schema["exclusiveMaximum"] as? NSNumber)?.doubleValue, number >= bound {
+                out.append(.init(path: path, message: "must be < \(bound)"))
+            }
         }
         if let text = value as? String {
             let length = text.count
@@ -115,6 +124,12 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
             }
         }
         if let object = value as? [String: Any] {
+            if let min = schema["minProperties"] as? Int, object.count < min {
+                out.append(.init(path: path, message: "needs at least \(min) properties"))
+            }
+            if let max = schema["maxProperties"] as? Int, object.count > max {
+                out.append(.init(path: path, message: "has more than \(max) properties"))
+            }
             let properties = schema["properties"] as? [String: Any] ?? [:]
             for key in schema["required"] as? [String] ?? [] where object[key] == nil {
                 out.append(.init(path: "\(path)/\(key)", message: "is required"))

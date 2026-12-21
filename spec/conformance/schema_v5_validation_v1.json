@@ -1,0 +1,263 @@
+{
+  "$comment": "Shared Schema 5 structural validation fixtures verified identically by Ajv (tools/spec-check) and Swift (HaloFXCore RecipeSchemaValidator.v5).",
+  "version": 1,
+  "cases": [
+    {
+      "id": "valid-minimal",
+      "valid": true,
+      "recipe": {
+        "format": "halo-emoji.recipe",
+        "schema": 5,
+        "id": "fixture.valid_minimal",
+        "meta": {
+          "name": "Valid Minimal",
+          "summary": "Minimal valid Schema 5 fixture.",
+          "category": "reaction",
+          "revision": 1
+        },
+        "requires": {
+          "registry": 25,
+          "capabilities": ["emoji.character"],
+          "fallback": "none"
+        },
+        "characters": [
+          {
+            "id": "hero",
+            "emoji": "😀",
+            "at": [0.5, 0.5]
+          }
+        ]
+      }
+    },
+    {
+      "id": "valid-union-params",
+      "valid": true,
+      "recipe": {
+        "format": "halo-emoji.recipe",
+        "schema": 5,
+        "id": "fixture.valid_union_params",
+        "meta": {
+          "name": "Valid Union Params",
+          "summary": "Tests array type [number, string, boolean] on fx.params.",
+          "category": "reaction",
+          "revision": 1
+        },
+        "requires": {
+          "registry": 25,
+          "capabilities": ["emoji.character", "fx.light.glow"],
+          "fallback": "none"
+        },
+        "characters": [
+          { "id": "hero", "emoji": "😀", "at": [0.5, 0.5] }
+        ],
+        "fx": [
+          {
+            "id": "g1",
+            "fx": "fx.light.glow",
+            "at": [0.5, 0.5],
+            "start": 0,
+            "duration": 1,
+            "params": {
+              "strength": 0.8,
+              "mode": "soft",
+              "pulse": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-fx-params-object",
+      "valid": false,
+      "reason": "fxCue.params.additionalProperties uses type: [number, string, boolean]; nested object must be rejected",
+      "recipe": {
+        "format": "halo-emoji.recipe",
+        "schema": 5,
+        "id": "fixture.invalid_fx_params_object",
+        "meta": {
+          "name": "Invalid FX Params Object",
+          "summary": "Object value inside fx.params must fail type array check.",
+          "category": "reaction",
+          "revision": 1
+        },
+        "requires": {
+          "registry": 25,
+          "capabilities": ["emoji.character", "fx.light.glow"],
+          "fallback": "none"
+        },
+        "characters": [
+          { "id": "hero", "emoji": "😀", "at": [0.5, 0.5] }
+        ],
+        "fx": [
+          {
+            "id": "g1",
+            "fx": "fx.light.glow",
+            "at": [0.5, 0.5],
+            "start": 0,
+            "duration": 1,
+            "params": {
+              "nested": { "bad": 1 }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-action-params-array",
+      "valid": false,
+      "reason": "actionCue.params.additionalProperties uses type: [number, string, boolean]; array must be rejected",
+      "recipe": {
+        "format": "halo-emoji.recipe",
+        "schema": 5,
+        "id": "fixture.invalid_action_params_array",
+        "meta": {
+          "name": "Invalid Action Params Array",
+          "summary": "Array value inside action.params must fail type array check.",
+          "category": "reaction",
+          "revision": 1
+        },
+        "requires": {
+          "registry": 25,
+          "capabilities": ["emoji.character", "interaction.action.attack"],
+          "fallback": "none"
+        },
+        "characters": [
+          { "id": "hero", "emoji": "😀", "at": [0.5, 0.5] }
+        ],
+        "actions": [
+          {
+            "id": "a1",
+            "kind": "interaction.action.attack",
+            "actor": "hero",
+            "start": 0,
+            "duration": 0.5,
+            "params": {
+              "badList": [1, 2]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid-visual-text-empty",
+      "valid": false,
+      "reason": "visual.text requires minProperties: 1",
+      "recipe": {
+        "format": "halo-emoji.recipe",
+        "schema": 5,
+        "id": "fixture.invalid_visual_text_empty",
+        "meta": {
+          "name": "Invalid Empty Visual Text",
+          "summary": "Empty visual.text object violates minProperties: 1.",
+          "category": "reaction",
+          "revision": 1
+        },
+        "requires": {
+          "registry": 25,
+          "capabilities": ["emoji.character"],
+          "fallback": "none"
+        },
+        "characters": [
+          { "id": "hero", "emoji": "😀", "at": [0.5, 0.5] }
+        ],
+        "visual": {
+          "text": {}
+        }
+      }
+    },
+    {
+      "id": "valid-visual-text-nonempty",
+      "valid": true,
+      "recipe": {
+        "format": "halo-emoji.recipe",
+        "schema": 5,
+        "id": "fixture.valid_visual_text_nonempty",
+        "meta": {
+          "name": "Valid Non-Empty Visual Text",
+          "summary": "Non-empty visual.text satisfies minProperties: 1.",
+          "category": "reaction",
+          "revision": 1
+        },
+        "requires": {
+          "registry": 25,
+          "capabilities": ["emoji.character"],
+          "fallback": "none"
+        },
+        "characters": [
+          { "id": "hero", "emoji": "😀", "at": [0.5, 0.5] }
+        ],
+        "visual": {
+          "text": { "position": "top" }
+        }
+      }
+    },
+    {
+      "id": "invalid-templates-too-many",
+      "valid": false,
+      "reason": "templates violates maxProperties: 16",
+      "recipe": {
+        "format": "halo-emoji.recipe",
+        "schema": 5,
+        "id": "fixture.invalid_templates_too_many",
+        "meta": {
+          "name": "Invalid Too Many Templates",
+          "summary": "17 templates exceed maxProperties: 16.",
+          "category": "reaction",
+          "revision": 1
+        },
+        "requires": {
+          "registry": 25,
+          "capabilities": ["emoji.character"],
+          "fallback": "none"
+        },
+        "characters": [
+          { "id": "hero", "emoji": "😀", "at": [0.5, 0.5] }
+        ],
+        "templates": {
+          "t01": { "fx": [] },
+          "t02": { "fx": [] },
+          "t03": { "fx": [] },
+          "t04": { "fx": [] },
+          "t05": { "fx": [] },
+          "t06": { "fx": [] },
+          "t07": { "fx": [] },
+          "t08": { "fx": [] },
+          "t09": { "fx": [] },
+          "t10": { "fx": [] },
+          "t11": { "fx": [] },
+          "t12": { "fx": [] },
+          "t13": { "fx": [] },
+          "t14": { "fx": [] },
+          "t15": { "fx": [] },
+          "t16": { "fx": [] },
+          "t17": { "fx": [] }
+        }
+      }
+    },
+    {
+      "id": "invalid-additional-property",
+      "valid": false,
+      "reason": "unknown top-level property violates additionalProperties: false",
+      "recipe": {
+        "format": "halo-emoji.recipe",
+        "schema": 5,
+        "id": "fixture.invalid_additional_property",
+        "meta": {
+          "name": "Invalid Extra Key",
+          "summary": "Unknown root property must be rejected.",
+          "category": "reaction",
+          "revision": 1
+        },
+        "requires": {
+          "registry": 25,
+          "capabilities": ["emoji.character"],
+          "fallback": "none"
+        },
+        "characters": [
+          { "id": "hero", "emoji": "😀", "at": [0.5, 0.5] }
+        ],
+        "unknownRootField": 123
+      }
+    }
+  ]
+}
