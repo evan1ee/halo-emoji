@@ -1,0 +1,1147 @@
+// Unified Metal HDR compositor, blade, chain, liquid, and scene-mask shaders.
+#include <metal_stdlib>
+using namespace metal;
+
+constant bool haloUseScene [[function_constant(1)]];
+
+
+struct SceneUniforms {
+    float4 place;
+    float4 shape;
+    float4 more;
+    float4 corners[8];
+};
+
+static float2 sceneCorner(constant SceneUniforms &m, uint i) { return i & 1u ? m.corners[i / 2u].zw : m.corners[i / 2u].xy; }
+
+static float sceneCut(float2 p, constant SceneUniforms &m) {
+    float kind = abs(m.more.w);
+    if (kind < 0.5) { return 1.0; }
+    float2 q = p - m.shape.xy;
+    float d;
+    if (kind < 1.5) { d = length(q) - m.shape.z; }
+    else if (kind < 2.5) { d = abs(length(q) - m.shape.z) - m.shape.w; }
+    else if (kind < 3.5) { d = m.shape.z - dot(q, m.more.xy); }
+    else {
+        uint n = uint(m.place.w);
+        float best = 1e12;
+        bool inside = false;
+        float2 b = sceneCorner(m, n - 1u);
+        for (uint i = 0u; i < n; i++) {
+            float2 a = sceneCorner(m, i), e = b - a, w = p - a;
+            float2 r = w - e * saturate(dot(w, e) / max(dot(e, e), 1e-6));
+            best = min(best, dot(r, r));
+            if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) { inside = !inside; }
+            b = a;
+        }
+        d = inside ? -sqrt(best) : sqrt(best);
+    }
+    float left = saturate(0.5 - d / m.more.z);
+    return m.more.w < 0.0 ? 1.0 - left : left;
+}
+
+
+struct Shape {
+    float2 from;
+    float2 to;
+    float radius;
+    float kind;
+    float2 pad;
+    float4 inner;
+    float4 mid;
+    float4 extra;
+};
+
+struct ShapeVarying {
+    float4 position [[position]];
+    float2 pixel;
+    uint shape [[flat]];
+};
+
+struct SpriteUniforms {
+    float2 viewport;
+    float2 center;
+    float2 size;
+    float2 anchor;
+    float2 scale;
+    float rotation;
+    float opacity;
+    float4 tint;
+    float4 uvRect;
+    float4 look0;     // (skewX, skewY, margin, time)
+    float4 look1;     // (tintAmount, glow, blur, wave)
+    float4 look2;     // (melt, -, -, -)
+    float4 tintColor;
+    float4 glowColor;
+};
+
+struct PointLightGPU {
+    float4 posRadius;      // (x, y, radius, falloff)
+    float4 colorIntensity; // (r, g, b, intensity)
+    float4 rimPad;         // (rim, 0, 0, 0)
+};
+
+struct LightUniforms {
+    uint count;
+    uint pad0;
+    uint pad1;
+    uint pad2;
+    PointLightGPU lights[8];
+};
+
+struct SpriteVarying {
+    float4 position [[position]];
+    float2 uv;
+    float2 pixel;
+};
+
+struct FullVarying {
+    float4 position [[position]];
+    float2 uv;
+};
+
+struct PassUniforms {
+    float2 viewport;
+    float2 center;
+    float kind;
+    float radius;
+    float strength;
+    float width;
+    float time;
+    float seed;
+    float scale;
+    float pad0;
+    float4 colorA;
+    float4 colorB;
+};
+
+struct PostUniforms {
+    float2 texelSize;
+    float offset;
+    float threshold;
+    float bloomStrength;
+    float exposure;
+    float camZoom;
+    float camRoll;
+    float2 camPan;
+    float chromaAberration;
+    float pad1;
+};
+
+struct DistortBatchUniforms {
+    uint count;
+    uint pad0;
+    uint pad1;
+    uint pad2;
+    PassUniforms passes[8];
+};
+
+// MARK: Fast Texture-Backed 3D Smooth Value Noise (1 hardware bilinear sample per octave)
+static float haloTexNoise3D(float3 p, float seed, texture2d<float> noiseTex) {
+    constexpr sampler wrapLinear(filter::linear, address::repeat);
+    float3 q = p + float3(seed * 0.37, seed * 0.71, seed * 0.19);
+    float3 i = floor(q);
+    float3 f = q - i;
+    f = f * f * (3.0 - 2.0 * f);
+    float2 uv = (i.xy + float2(37.0, 17.0) * i.z + f.xy + 0.5) / 64.0;
+    float2 rg = noiseTex.sample(wrapLinear, uv).rg;
+    return mix(rg.x, rg.y, f.z) * 2.0 - 1.0;
+}
+
+static float haloTexFbm(float3 p, float seed, texture2d<float> noiseTex) {
+    float sum = 0.5714286 * haloTexNoise3D(p, seed, noiseTex);
+    sum += 0.2857143 * haloTexNoise3D(p * 2.03 + 11.3, seed + 1.0, noiseTex);
+    sum += 0.1428571 * haloTexNoise3D(p * 4.07 + 23.7, seed + 2.0, noiseTex);
+    return sum;
+}
+
+static float haloTexFbm2(float3 p, float seed, texture2d<float> noiseTex) {
+    return 0.6666667 * haloTexNoise3D(p, seed, noiseTex)
+         + 0.3333333 * haloTexNoise3D(p * 2.03 + 11.3, seed + 1.0, noiseTex);
+}
+
+static float segmentDist(float2 p, float2 a, float2 b) {
+    float2 ab = b - a;
+    float h = dot(ab, ab) > 0.0 ? clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0) : 0.0;
+    return length(p - (a + ab * h));
+}
+
+// Whether a pixel at the joint `j` of a-j-b belongs to j-b. Around a corner both are exactly as far, so the side of the joint
+// decides there: both quads then agree whatever the rounding, and no pixel is drawn twice or by neither.
+static bool pastJoint(float2 p, float2 a, float2 j, float2 b) {
+    float before = segmentDist(p, a, j), after = segmentDist(p, j, b);
+    if (abs(before - after) > 0.01) { return after < before; }
+    float2 u = j - a, v = b - j;
+    // Not zero: a symmetric ring puts whole columns of pixels exactly on the joint, where the sign is only rounding.
+    return dot(p - j, u / max(length(u), 1e-4) + v / max(length(v), 1e-4)) >= 0.0137;
+}
+
+// MARK: Instanced Shapes / Particles
+vertex ShapeVarying haloCompShapeVertex(uint vid [[vertex_id]], uint iid [[instance_id]],
+                                        const device Shape *shapes [[buffer(0)]],
+                                        constant float2 &viewport [[buffer(1)]],
+                                        const device float2 *points [[buffer(2)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    Shape s = shapes[iid];
+    float pad = s.radius + 2.0;
+    float2 lo = min(s.from, s.to) - pad, hi = max(s.from, s.to) + pad;
+    float2 corner = float2(vid & 1 ? hi.x : lo.x, vid & 2 ? hi.y : lo.y);
+    // Lines and polygons (kinds 0 to 4 and 9) get a box turned along their longest edge when it is smaller: an upright
+    // box around a slanted beam shades most of the screen for nothing.
+    if (s.kind < 4.5 || (s.kind > 8.5 && s.kind < 9.5)) {
+        uint count = uint(s.pad.y), first = uint(s.pad.x);
+        float2 axis = s.to - s.from;
+        if (count > 1) {
+            axis = float2(0.0);
+            for (uint i = 0; i + 1 < count; i++) {
+                float2 e = points[first + i + 1] - points[first + i];
+                if (dot(e, e) > dot(axis, axis)) { axis = e; }
+            }
+        }
+        float reach = length(axis);
+        if (reach > 1.0) {
+            float2 u = axis / reach, v = float2(-u.y, u.x);
+            float2 a = float2(dot(s.from, u), dot(s.from, v)), b = float2(dot(s.to, u), dot(s.to, v));
+            float2 tlo = min(a, b), thi = max(a, b);
+            if (count > 1) {
+                tlo = float2(1e9); thi = float2(-1e9);
+                for (uint i = 0; i < count; i++) {
+                    float2 q = float2(dot(points[first + i], u), dot(points[first + i], v));
+                    tlo = min(tlo, q); thi = max(thi, q);
+                }
+            }
+            tlo -= pad; thi += pad;
+            float2 tight = thi - tlo, upright = hi - lo;
+            if (tight.x * tight.y < upright.x * upright.y * 0.9) {
+                corner = u * (vid & 1 ? thi.x : tlo.x) + v * (vid & 2 ? thi.y : tlo.y);
+            }
+        }
+    }
+    ShapeVarying out;
+    out.position = float4((haloUseScene ? (corner * scene.place.x + scene.place.yz) : corner) / viewport * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
+    out.pixel = corner;
+    out.shape = iid;
+    return out;
+}
+
+// MARK: 2D Dynamic Lighting Helpers (up to 8 active point lights)
+static float3 evalPointLight(PointLightGPU l, float2 pixel, float3 normal, float thickness) {
+    float2 delta = l.posRadius.xy - pixel;
+    float dist = length(delta);
+    float radius = max(l.posRadius.z, 1.0);
+    if (dist >= radius) { return float3(0.0); }
+    float atten = pow(saturate(1.0 - dist / radius), max(l.posRadius.w, 0.25));
+    float3 ldir = normalize(float3(delta, radius * 0.35));
+    float ndotl = saturate(dot(normal, ldir) * 0.65 + 0.35);
+    float scatter = (1.0 - thickness * 0.45) * 0.55;
+    return l.colorIntensity.rgb * (l.colorIntensity.w * atten * (ndotl + scatter));
+}
+
+static float3 evalDynamicLights(float2 pixel, float3 normal, float thickness, constant LightUniforms &lu) {
+    float3 accum = float3(0.0);
+    for (uint i = 0u; i < min(lu.count, 8u); i++) { accum += evalPointLight(lu.lights[i], pixel, normal, thickness); }
+    return accum;
+}
+
+// An emoji under the lights: an even bounce over its face plus each light's own `rim` along its outline (`edge`, 0...1).
+// 0.65 is the schema's default rim, at which the outline takes 0.75 of the light.
+static float3 evalEmojiLights(float2 pixel, float3 normal, float edge, constant LightUniforms &lu) {
+    float3 accum = float3(0.0);
+    for (uint i = 0u; i < min(lu.count, 8u); i++) {
+        float rim = lu.lights[i].rimPad.x / 0.65;
+        accum += evalPointLight(lu.lights[i], pixel, normal, 0.7) * (0.22 + edge * 0.75 * rim);
+    }
+    return accum;
+}
+
+fragment float4 haloCompElementalFragment(ShapeVarying in [[stage_in]],
+                                          const device Shape *shapes [[buffer(0)]],
+                                          constant LightUniforms &lights [[buffer(2)]],
+                                          texture2d<float> noiseTex [[texture(3)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    Shape s = shapes[in.shape];
+    float gain = max(s.extra.x, 0.0);
+
+    // Kind 10: Stateless Volumetric Domain-Warped Fire / Fireball (material.volumetricFire)
+    if (s.kind > 9.5 && s.kind < 10.5) {
+        float2 q = in.pixel - s.from;
+        float cr = cos(s.pad.x), sr = sin(s.pad.x);
+        float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+        float r = length(p);
+        if (r > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float t = s.pad.y;
+        float seed = s.mid.y;
+        float2 warp = float2(
+            haloTexFbm2(float3(p * 2.4 + float2(0.0, t * 2.6), t * 0.8), seed, noiseTex),
+            haloTexFbm2(float3(p * 2.4 + float2(5.2, t * 2.9), t * 0.8), seed + 7.0, noiseTex)
+        );
+        float f = haloTexFbm(float3((p + warp * 0.42) * 3.0 + float2(0.0, t * 3.4), t * 1.1), seed + 13.0, noiseTex) * 0.5 + 0.5;
+        float mask = smoothstep(1.0, 0.18, r + (f - 0.5) * 0.45);
+        float temp = saturate(mask * (0.65 + 0.75 * f) * (1.15 - s.mid.x * 0.55));
+        // Black-body ramp: deep red -> orange -> gold -> incandescent white HDR core
+        float3 col = mix(float3(0.45, 0.05, 0.01), float3(1.0, 0.36, 0.04), smoothstep(0.08, 0.45, temp));
+        col = mix(col, float3(1.0, 0.86, 0.35), smoothstep(0.45, 0.78, temp));
+        col = mix(col, float3(1.8, 1.75, 1.55), smoothstep(0.78, 1.0, temp));
+        col = mix(col, col * s.inner.rgb * 1.6, 0.25);
+        float a = saturate(mask * smoothstep(0.08, 0.32, temp) * s.inner.a);
+        return haloUseScene ? (float4(col * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(col * gain * a, a));
+    }
+
+    // Kind 11: Stateless Accretion / Plasma Ring (material.plasmaRing)
+    if (s.kind > 10.5 && s.kind < 11.5) {
+        float2 q = in.pixel - s.from;
+        float cr = cos(s.pad.x), sr = sin(s.pad.x);
+        float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+        float r = length(p);
+        if (r > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float angle = atan2(p.y, p.x);
+        float t = s.pad.y;
+        float seed = s.mid.y;
+        float swirl = haloTexFbm(float3(cos(angle * 2.0 + t * 2.4) * 1.8, sin(angle * 2.0 + t * 2.4) * 1.8, r * 4.5 - t * 1.8), seed, noiseTex) * 0.5 + 0.5;
+        float ringDist = abs(r - 0.62);
+        float photonRing = exp(-ringDist * 16.0);
+        float disk = exp(-ringDist * 4.8) * (0.45 + 0.85 * swirl);
+        float doppler = 0.72 + 0.45 * cos(angle - 0.6);
+        float3 warm = s.inner.rgb * float3(1.15, 0.85, 0.55);
+        float3 hot = mix(s.inner.rgb, float3(1.5, 1.6, 1.9), 0.7);
+        float3 col = mix(warm, hot, saturate(photonRing * 1.2 + doppler * 0.35)) * doppler;
+        float a = saturate((disk + photonRing * 1.1) * s.inner.a);
+        return haloUseScene ? (float4(col * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(col * gain * a, a));
+    }
+
+    // Kind 12: Stateless Caustic / Refractive Water (material.causticWater)
+    if (s.kind > 11.5 && s.kind < 12.5) {
+        float2 q = in.pixel - s.from;
+        float cr = cos(s.pad.x), sr = sin(s.pad.x);
+        float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+        float r = length(p);
+        if (r > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float t = s.pad.y, seed = s.mid.y;
+        float n1 = haloTexFbm(float3(p * 3.8 + float2(t * 1.2, -t * 0.9), t * 0.7), seed, noiseTex);
+        float n2 = haloTexFbm(float3(p * 4.6 - float2(t * 1.1, t * 1.4), t * 0.7), seed + 9.0, noiseTex);
+        float caustic = pow(saturate(1.0 - abs(n1 + n2) * 1.7), 3.0);
+        float fresnel = pow(saturate(r), 2.2) * 0.55;
+        float edge = smoothstep(1.0, 0.55, r + n1 * 0.18);
+        float3 col = mix(s.inner.rgb, float3(0.82, 0.98, 1.0), saturate(caustic * 0.85 + fresnel));
+        col += evalDynamicLights(in.pixel, normalize(float3(n1, n2, 0.8)), 0.4, lights) * 0.65;
+        float a = saturate(edge * (0.45 + 0.55 * caustic + fresnel * 0.4) * s.inner.a);
+        return haloUseScene ? (float4(col * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(col * gain * a, a));
+    }
+
+    // Kind 13: Stateless Crystalline Ice / Frost Refraction (material.iceCrystal)
+    if (s.kind > 12.5 && s.kind < 13.5) {
+        float2 q = in.pixel - s.from;
+        float cr = cos(s.pad.x), sr = sin(s.pad.x);
+        float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+        float r = length(p);
+        if (r > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float angle = atan2(p.y, p.x);
+        float hex = abs(cos(angle * 3.0)) * 0.16;
+        float facet = haloTexNoise3D(float3(floor(p * 5.0), 0.0), s.mid.y, noiseTex) * 0.5 + 0.5;
+        float edge = smoothstep(1.0, 0.68, r + hex);
+        float rim = smoothstep(0.55, 0.92, r + hex) * edge;
+        float spec = pow(saturate(facet), 2.5) * 0.85;
+        float3 col = mix(s.inner.rgb, float3(0.92, 0.98, 1.0), saturate(spec + rim * 0.8));
+        col += evalDynamicLights(in.pixel, normalize(float3(p.x, p.y, 0.6)), 0.3, lights) * 0.8;
+        float a = saturate(edge * (0.55 + 0.45 * facet + rim * 0.5) * s.inner.a);
+        return haloUseScene ? (float4(col * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(col * gain * a, a));
+    }
+
+    // Kind 14: Stateless Volumetric Light Shafts (material.lightShaft)
+    if (s.kind > 13.5) {
+        float2 q = in.pixel - s.from;
+        float cr = cos(s.pad.x), sr = sin(s.pad.x);
+        float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+        if (abs(p.x) > 1.0 || abs(p.y) > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float axial = saturate(1.0 - abs(p.y));
+        float widthFade = exp(-abs(p.x) * (3.2 - axial * 1.4));
+        float rays = 0.55 + 0.45 * haloTexFbm(float3(p.x * 7.5, p.y * 1.2 - s.pad.y * 0.4, s.pad.y * 0.25), s.mid.y, noiseTex);
+        float a = saturate(axial * widthFade * rays * s.inner.a);
+        float3 col = mix(s.inner.rgb, float3(1.0), saturate(widthFade * 0.45)) * gain;
+        return haloUseScene ? (float4(col * a, a)) * sceneCut(in.position.xy, scene) : (float4(col * a, a));
+    }
+    return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0));
+}
+
+constant bool haloPuffs [[function_constant(0)]];
+
+fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
+                                      const device Shape *shapes [[buffer(0)]],
+                                      const device float2 *points [[buffer(1)]],
+                                      constant LightUniforms &lights [[buffer(2)]],
+                                      texture2d_array<float> puffs [[texture(0)]],
+                                      texture2d_array<float> flames [[texture(1)]],
+                                      texture2d_array<float> puffNormals [[texture(2)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_zero);
+    Shape s = shapes[in.shape];
+    // The exact pixel centre: the interpolated one rounds differently in differently turned quads, and the two quads that
+    // meet at a joint must agree on whose pixel it is.
+    in.pixel = haloUseScene ? (in.position.xy - scene.place.yz) / scene.place.x : in.position.xy;
+    float gain = max(s.extra.x, 0.0);
+
+    // Kind 5: Puff sprite with tangent-space normal + dynamic 2D point lighting
+    if (haloPuffs) {
+        float2 q = in.pixel - s.from;
+        float cr = cos(s.mid.y), sr = sin(s.mid.y);
+        float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
+        float2 uv = local / max(2.0 * s.radius, 1e-4) + 0.5;
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float4 t = puffs.sample(linear, uv, uint(s.mid.x));
+        if (t.a < 0.002) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float3 dyn = float3(0.0);
+        if (lights.count > 0u) {
+            float4 nSample = puffNormals.sample(linear, uv, uint(s.mid.x));
+            float3 nLocal = nSample.rgb * 2.0 - 1.0;
+            float3 nWorld = normalize(float3(nLocal.x * cr - nLocal.y * sr, nLocal.x * sr + nLocal.y * cr, max(nLocal.z, 0.2)));
+            dyn = evalDynamicLights(in.pixel, nWorld, nSample.a, lights);
+        }
+        float3 litRgb = (t.rgb * s.inner.rgb + dyn * t.a * 0.85) * s.inner.a * gain;
+        return haloUseScene ? (float4(litRgb, t.a * s.inner.a)) * sceneCut(in.position.xy, scene) : (float4(litRgb, t.a * s.inner.a));
+    }
+
+    // Kind 6: Expanding Ring SDF
+    if (s.kind > 5.5 && s.kind < 6.5) {
+        float dist = length(in.pixel - s.from);
+        float ringR = s.pad.x;
+        float halfW = max(s.pad.y * 0.5, 0.75);
+        float d = abs(dist - ringR) - halfW;
+        float core = 1.0 - smoothstep(-0.75, 1.0, d);
+        float glow = exp(-max(d, 0.0) / max(halfW * 2.4, 1.0)) * 0.5;
+        float a = saturate((core + glow) * s.inner.a);
+        float3 rgb = mix(s.inner.rgb, float3(1.0), core * 0.45) * gain;
+        return haloUseScene ? (float4(rgb * a, a)) * sceneCut(in.position.xy, scene) : (float4(rgb * a, a));
+    }
+
+    // Kind 7: 4-point Glowing Star SDF
+    if (s.kind > 6.5 && s.kind < 7.5) {
+        float2 q = in.pixel - s.from;
+        float cr = cos(s.pad.x), sr = sin(s.pad.x);
+        float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+        float spike = max(exp(-abs(p.x) * 7.0) * exp(-abs(p.y) * 1.4),
+                          exp(-abs(p.y) * 7.0) * exp(-abs(p.x) * 1.4));
+        float core = exp(-dot(p, p) * 6.5);
+        float a = saturate((spike * 0.75 + core) * s.inner.a);
+        float3 rgb = mix(s.inner.rgb, float3(1.0), saturate(core * 0.8)) * gain;
+        return haloUseScene ? (float4(rgb * a, a)) * sceneCut(in.position.xy, scene) : (float4(rgb * a, a));
+    }
+
+    // Kind 8: Flame sprite
+    if (s.kind > 7.5 && s.kind < 8.5) {
+        float2 q = in.pixel - s.from;
+        if (s.mid.w > 0.5) {
+            // Combustion: one leaned sprite of the layered flame, `mid` = (width, height, lean, 1).
+            float2 cuv = float2((q.x - s.mid.z * q.y) / max(s.mid.x, 1e-4) + 0.5, q.y / max(s.mid.y, 1e-4) + 0.5);
+            if (cuv.x < 0.0 || cuv.x > 1.0 || cuv.y < 0.0 || cuv.y > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+            float4 c = flames.sample(linear, cuv, uint(s.pad.y) & 15u);
+            return haloUseScene ? (float4(c.rgb * s.inner.rgb * s.inner.a * gain, c.a * s.inner.a)) * sceneCut(in.position.xy, scene) : (float4(c.rgb * s.inner.rgb * s.inner.a * gain, c.a * s.inner.a));
+        }
+        float cr = cos(s.pad.x), sr = sin(s.pad.x);
+        float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
+        float2 uv = float2(local.x / max(s.radius * 1.15, 1e-4) + 0.5,
+                           local.y / max(s.radius * 2.1, 1e-4) + 0.5);
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float4 t = flames.sample(linear, uv, uint(s.pad.y) & 7u);
+        if (t.a < 0.002) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float a = t.a * s.inner.a;
+        return haloUseScene ? (float4(t.rgb * mix(float3(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, a)) * sceneCut(in.position.xy, scene) : (float4(t.rgb * mix(float3(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, a));
+    }
+
+    // Kinds 0..4: Standard soft-fill SDFs (solid, radial, profile, night, polygon, polyline)
+    float d;
+    uint count = uint(s.pad.y);
+    if (count > 0 && s.kind > 3.5) {
+        uint first = uint(s.pad.x);
+        float2 p = in.pixel, v0 = points[first];
+        float nearest = dot(p - v0, p - v0), sign = 1.0;
+        for (uint i = 0, j = count - 1; i < count; j = i, i++) {
+            float2 a = points[first + i], b = points[first + j];
+            float2 e = b - a, w = p - a;
+            float2 q = w - e * clamp(dot(w, e) / max(dot(e, e), 1e-12), 0.0, 1.0);
+            nearest = min(nearest, dot(q, q));
+            bool c1 = p.y >= a.y, c2 = p.y < b.y, c3 = e.x * w.y > e.y * w.x;
+            if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) { sign = -sign; }
+        }
+        d = sign * sqrt(nearest);
+    } else if (count > 0) {
+        uint first = uint(s.pad.x);
+        d = 1e9;
+        for (uint i = 0; i + 1 < count; i++) {
+            d = min(d, segmentDist(in.pixel, points[first + i], points[first + i + 1]));
+        }
+    } else {
+        d = segmentDist(in.pixel, s.from, s.to);
+    }
+
+    if (s.kind > 8.5) {
+        // Kind 9: gradient polygon. Alpha follows a four-stop profile along the ramp axis stored after the outline.
+        float cov = clamp(0.5 - d, 0.0, 1.0);
+        if (cov <= 0.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        uint first = uint(s.pad.x);
+        float2 ra = points[first + count], rb = points[first + count + 1];
+        bool radial = points[first + count + 2].x > 0.5;
+        float2 ab = rb - ra;
+        float t = radial ? length(in.pixel - ra) / max(length(ab), 1e-4)
+                         : dot(in.pixel - ra, ab) / max(dot(ab, ab), 1e-6);
+        t = clamp(t, 0.0, 1.0);
+        float s1 = s.mid.x, a1 = s.mid.y, s2 = s.mid.z, a2 = s.mid.w;
+        float a = t < s1 ? mix(s.inner.a, a1, t / max(s1, 1e-4))
+                : t < s2 ? mix(a1, a2, (t - s1) / max(s2 - s1, 1e-4))
+                : mix(a2, 0.0, (t - s2) / max(1.0 - s2, 1e-4));
+        a *= cov;
+        return haloUseScene ? (float4(s.inner.rgb * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(s.inner.rgb * gain * a, a));
+    }
+    if (s.kind > 3.5) {
+        float cov = clamp(0.5 - d, 0.0, 1.0);
+        if (cov <= 0.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        float3 lit = s.inner.rgb;
+        if (s.extra.z > 0.5 && lights.count > 0u) {
+            float2 q = in.pixel - (s.from + s.to) * 0.5;
+            float reach = max(length(s.to - s.from) * 0.5 + s.radius, 1.0);
+            lit += evalDynamicLights(in.pixel, normalize(float3(q / reach, 0.75)), 0.6, lights) * 0.7;
+        }
+        float a = s.inner.a * cov;
+        return haloUseScene ? (float4(lit * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(lit * gain * a, a));
+    }
+    if (s.kind < 0.5) {
+        float cov = clamp(s.radius - d + 0.5, 0.0, 1.0);
+        if (cov <= 0.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
+        uint links = uint(s.extra.w);
+        if (count > 0 && links > 0u) {
+            uint first = uint(s.pad.x), last = first + count - 1;
+            if ((links & 1u) && segmentDist(in.pixel, points[first - 1], points[first]) <= d + 0.01
+                && !pastJoint(in.pixel, points[first - 1], points[first], points[first + 1])) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+            if ((links & 2u) && segmentDist(in.pixel, points[last], points[last + 1]) <= d + 0.01
+                && pastJoint(in.pixel, points[last - 1], points[last], points[last + 1])) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        }
+        float3 lit = s.inner.rgb;
+        if (s.extra.z > 0.5 && lights.count > 0u) {
+            float2 q = in.pixel - (s.from + s.to) * 0.5;
+            float reach = max(length(s.to - s.from) * 0.5 + s.radius, 1.0);
+            lit += evalDynamicLights(in.pixel, normalize(float3(q / reach, 0.75)), 0.6, lights) * 0.7;
+        }
+        float a = s.inner.a * cov;
+        return haloUseScene ? (float4(lit * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(lit * gain * a, a));
+    }
+    if (d >= s.radius) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+    float t = clamp(d / max(s.radius, 1e-4), 0.0, 1.0);
+    if (s.kind > 2.5) {
+        float s0 = s.mid.w;
+        float a = t < s0 ? s.inner.a
+                : t < 0.42 ? mix(s.inner.a, s.mid.x, (t - s0) / (0.42 - s0))
+                : t < 0.72 ? mix(s.mid.x, s.mid.y, (t - 0.42) / 0.30)
+                : mix(s.mid.y, s.mid.z, (t - 0.72) / 0.28);
+        return haloUseScene ? (float4(s.inner.rgb * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(s.inner.rgb * gain * a, a));
+    }
+    if (s.kind > 1.5) {
+        float s1 = s.mid.x, a1 = s.mid.y, s2 = s.mid.z, a2 = s.mid.w;
+        float a = t < s1 ? mix(s.inner.a, a1, t / max(s1, 1e-4))
+                : t < s2 ? mix(a1, a2, (t - s1) / max(s2 - s1, 1e-4))
+                : mix(a2, 0.0, (t - s2) / max(1.0 - s2, 1e-4));
+        return haloUseScene ? (float4(s.inner.rgb * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(s.inner.rgb * gain * a, a));
+    }
+    float4 c = t < 0.48 ? mix(s.inner, s.mid, t / 0.48) : mix(s.mid, float4(s.mid.rgb, 0.0), (t - 0.48) / 0.52);
+    return haloUseScene ? (float4(c.rgb * gain * c.a, c.a)) * sceneCut(in.position.xy, scene) : (float4(c.rgb * gain * c.a, c.a));
+}
+
+// MARK: Native Emoji Textured Quads with Dynamic Rim & Bounce Lighting
+vertex SpriteVarying haloCompSpriteVertex(uint vid [[vertex_id]], constant SpriteUniforms &u [[buffer(0)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    float m = u.look0.z;
+    float2 quad = float2(vid & 1 ? 1.0 : 0.0, vid & 2 ? 1.0 : 0.0) * (1.0 + 2.0 * m) - m;
+    // Shear about the glyph's middle, in its own box, before scale and turn.
+    float2 box = (quad - u.anchor) * u.size;
+    float2 mid = (float2(0.5) - u.anchor) * u.size;
+    float2 d = box - mid;
+    box = mid + float2(d.x + u.look0.x * d.y, d.y + u.look0.y * d.x);
+    float2 local = box * u.scale;
+    float cr = cos(u.rotation), sr = sin(u.rotation);
+    float2 rotated = float2(local.x * cr - local.y * sr, local.x * sr + local.y * cr);
+    float2 pixel = u.center + rotated;
+    SpriteVarying out;
+    out.position = float4((haloUseScene ? (pixel * scene.place.x + scene.place.yz) : pixel) / u.viewport * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
+    out.uv = mix(u.uvRect.xy, u.uvRect.zw, quad);
+    out.pixel = pixel;
+    return out;
+}
+
+fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
+                                       constant SpriteUniforms &u [[buffer(0)]],
+                                       constant LightUniforms &lights [[buffer(1)]],
+                                       texture2d<float> spriteTex [[texture(0)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_zero);
+    float2 uv = in.uv;
+    float4 tex;
+    float4 aura = float4(0.0);
+    bool looked = any(u.look1 != float4(0.0)) || u.look2.x != 0.0;
+    if (looked) {
+        float tintK = u.look1.x, glow = u.look1.y, blur = u.look1.z, wave = u.look1.w, melt = u.look2.x;
+        // Wave: rows slide sideways. Melt: below 35 % each column stretches down by its own amount.
+        uv.x -= wave * 0.07 * sin(uv.y * 14.0 + u.look0.w * 9.0);
+        if (melt > 0.0) {
+            float sag = melt * 0.08, top = 0.35;
+            uv.y -= sag;
+            float col = floor(saturate(uv.x) * 18.0);
+            float h = fract(sin(col * 12.9898) * 43758.5453);
+            if (uv.y > top) { uv.y = top + (uv.y - top) / (1.0 + melt * (0.35 + 0.9 * h)); }
+        }
+        if (blur > 0.0) {
+            float r = blur * 0.06;
+            tex = spriteTex.sample(linear, uv) * 0.2;
+            for (int i = 0; i < 8; i++) {
+                float a = float(i) * 0.785398;
+                tex += spriteTex.sample(linear, uv + float2(cos(a), sin(a)) * r) * 0.1;
+            }
+        } else {
+            tex = spriteTex.sample(linear, uv);
+        }
+        // The aura's samples are taken only where they can show: not under an opaque glyph, nor beyond their reach.
+        float reach = 0.06 + glow * 0.16;
+        bool near = all(uv > -reach) && all(uv < 1.0 + reach);
+        if (glow > 0.0 && near && tex.a < 0.9995) {
+            // Three rings of 16 taps, each ring turned, weighted toward the glyph: a smooth falloff, no stepped copies.
+            float r = 0.04 + glow * 0.16, acc = 0.0, wsum = 0.0;
+            for (int ring = 1; ring <= 3; ring++) {
+                float rr = r * float(ring) / 3.0, w = 1.0 / float(ring);
+                for (int i = 0; i < 16; i++) {
+                    float a = float(i) * 0.392699 + float(ring) * 0.13;
+                    acc += spriteTex.sample(linear, uv + float2(cos(a), sin(a)) * rr).a * w;
+                    wsum += w;
+                }
+            }
+            float aa = saturate(acc / wsum * 1.8) * min(1.0, glow * 1.3) * u.glowColor.a;
+            aura = float4(u.glowColor.rgb * aa, aa);
+        }
+        if (tintK > 0.0) {
+            float lum = dot(tex.rgb, float3(0.299, 0.587, 0.114));
+            tex.rgb = mix(tex.rgb, u.tintColor.rgb * lum * 1.25, tintK);
+        }
+    } else {
+        tex = spriteTex.sample(linear, uv);
+    }
+    if (tex.a < 0.002 && aura.a < 0.002) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+    float3 rgb = tex.rgb * u.tint.rgb;
+    if (lights.count > 0u) {
+        // Estimate soft 2D surface normal from glyph alpha gradient for directional rim & bounce lighting.
+        float step = 0.015;
+        float ax = spriteTex.sample(linear, uv + float2(step, 0.0)).a - spriteTex.sample(linear, uv - float2(step, 0.0)).a;
+        float ay = spriteTex.sample(linear, uv + float2(0.0, step)).a - spriteTex.sample(linear, uv - float2(0.0, step)).a;
+        float3 n = normalize(float3(-ax * 2.5, -ay * 2.5, 0.65));
+        float edge = saturate(length(float2(ax, ay)) * 2.2);
+        rgb += evalEmojiLights(in.pixel, n, edge, lights) * tex.a;
+    }
+    // The aura sits behind the glyph (premultiplied "over").
+    float4 glyph = float4(rgb, tex.a);
+    float4 outc = glyph + aura * (1.0 - tex.a);
+    return haloUseScene ? (outc * u.opacity) * sceneCut(in.position.xy, scene) : (outc * u.opacity);
+}
+
+// MARK: Fullscreen Triangle-Strip Quad
+vertex FullVarying haloCompFullscreenVertex(uint vid [[vertex_id]]) {
+    float2 uv = float2(vid & 1 ? 1.0 : 0.0, vid & 2 ? 1.0 : 0.0);
+    FullVarying out;
+    out.position = float4(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0);
+    out.uv = uv;
+    return out;
+}
+
+// MARK: Generator Passes (0 fog, 1 ring, 2 sky)
+fragment float4 haloCompGenerateFragment(FullVarying in [[stage_in]],
+                                         constant PassUniforms &u [[buffer(0)]],
+                                         texture2d<float> noiseTex [[texture(0)]]) {
+    float2 pos = in.uv * u.viewport;
+    if (u.kind < 0.5) {
+        float cell = max(u.width, 1.0);
+        float n = haloTexFbm(float3(pos / cell, u.time * 0.25), u.seed, noiseTex) * 0.5 + 0.5;
+        n += 0.35 * haloTexFbm(float3(pos / (cell * 0.45) + 31.0, u.time * 0.4), u.seed, noiseTex);
+        float edge = u.radius > 0.0 ? smoothstep(u.radius, u.radius * 0.35, length(pos - u.center)) : 1.0;
+        float alpha = saturate((n - 0.35) * 1.6) * u.strength * edge * u.colorA.a;
+        return float4(u.colorA.rgb * alpha, alpha);
+    } else if (u.kind < 1.5) {
+        float d = abs(length(pos - u.center) - u.radius) - u.width * 0.5;
+        float core = 1.0 - smoothstep(-1.0, 1.0, d);
+        float glow = exp(-max(d, 0.0) / max(u.width * 1.5, 1.0)) * 0.6;
+        float angle = atan2(pos.y - u.center.y, pos.x - u.center.x);
+        float flicker = 0.75 + 0.25 * haloTexNoise3D(float3(angle * 3.0, u.time * 3.0, 0.0), u.seed, noiseTex);
+        float alpha = saturate((core + glow) * u.strength * flicker) * u.colorA.a;
+        float3 rgb = mix(u.colorA.rgb, float3(1.0), core * 0.6) * (1.0 + core * 1.4);
+        return float4(rgb * alpha, alpha);
+    } else {
+        float y = saturate(in.uv.y);
+        float4 c = mix(u.colorA, u.colorB, y);
+        float alpha = c.a * u.strength;
+        return float4(c.rgb * alpha, alpha);
+    }
+}
+
+// MARK: Batched Distortion Passes (0 swirl, 1 lens, 2 shockwave, 3 ripple, 4 shimmer)
+fragment float4 haloCompDistortFragment(FullVarying in [[stage_in]],
+                                        constant DistortBatchUniforms &batch [[buffer(0)]],
+                                        texture2d<float> src [[texture(0)]],
+                                        texture2d<float> noiseTex [[texture(1)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_edge);
+    uint n = min(batch.count, 8u);
+    float2 viewport = batch.passes[0].viewport;
+    float2 samplePos = in.uv * viewport;
+    for (uint i = 0u; i < n; i++) {
+        PassUniforms u = batch.passes[i];
+        float2 d = samplePos - u.center;
+        float dist = length(d);
+        float2 dir = dist > 1e-3 ? d / dist : float2(0.0);
+        if (u.kind < 0.5) {
+            if (dist < u.radius && u.radius > 0.0) {
+                float k = 1.0 - dist / u.radius;
+                float a = u.strength * 3.14159265 * k * k;
+                float c = cos(a), s = sin(a);
+                samplePos = u.center + float2(d.x * c - d.y * s, d.x * s + d.y * c);
+            }
+        } else if (u.kind < 1.5) {
+            float einstein = u.radius * sqrt(max(u.strength, 0.0));
+            float source = dist - einstein * einstein / max(dist, 1.0);
+            samplePos = u.center + dir * source;
+        } else if (u.kind < 2.5) {
+            float x = (dist - u.radius) / max(u.width, 1.0);
+            float push = exp(-x * x) * x;
+            samplePos = samplePos - dir * push * u.strength * u.width;
+        } else if (u.kind < 3.5) {
+            float phase = (dist - u.time * u.width * 2.0) / max(u.width, 1.0) * 6.2831853;
+            float amp = u.strength * u.scale * exp(-dist / max(u.radius, 1.0));
+            samplePos = samplePos + dir * sin(phase) * amp;
+        } else {
+            float mask = u.radius > 0.0 ? smoothstep(u.radius, u.radius * 0.5, dist) : 1.0;
+            float2 q = samplePos / max(u.width, 1.0);
+            float2 nv = float2(haloTexFbm(float3(q, u.time * 2.0), u.seed, noiseTex),
+                               haloTexFbm(float3(q + 17.0, u.time * 2.0), u.seed, noiseTex));
+            samplePos = samplePos + nv * u.strength * u.scale * mask;
+        }
+    }
+    return src.sample(linear, samplePos / viewport);
+}
+
+// MARK: Color Passes (0 tint, 1 dissolve, 2 grade)
+fragment float4 haloCompColorFragment(FullVarying in [[stage_in]],
+                                      constant PassUniforms &u [[buffer(0)]],
+                                      texture2d<float> src [[texture(0)]],
+                                      texture2d<float> noiseTex [[texture(1)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_edge);
+    float4 col = src.sample(linear, in.uv);
+    if (u.kind < 0.5) {
+        float3 rgb = mix(col.rgb, u.colorA.rgb * col.a, saturate(u.strength));
+        return float4(rgb, col.a);
+    }
+    if (u.kind > 1.5) {
+        float3 w = float3(0.2126, 0.7152, 0.0722);
+        float luma = dot(col.rgb, w);
+        float3 graded = u.colorA.rgb * (luma / max(dot(u.colorA.rgb, w), 1e-3));
+        float3 rgb = mix(col.rgb, min(graded, float3(max(col.a, luma))), saturate(u.strength));
+        return float4(rgb, col.a);
+    }
+    float2 pos = in.uv * u.viewport;
+    float n = haloTexFbm(float3(pos / max(u.width, 1.0), 0.0), u.seed, noiseTex) * 0.5 + 0.5;
+    float edge = n - u.strength;
+    if (edge < 0.0) { return float4(0.0); }
+    float rim = 1.0 - smoothstep(0.0, 0.06, edge);
+    return float4(col.rgb + u.colorA.rgb * rim * 1.8 * col.a, col.a);
+}
+
+// MARK: Separable Kawase HDR Bloom
+fragment float4 haloCompBloomExtract(FullVarying in [[stage_in]],
+                                     constant PostUniforms &u [[buffer(0)]],
+                                     texture2d<float> src [[texture(0)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_edge);
+    float4 c = src.sample(linear, in.uv);
+    float peak = max(c.r, max(c.g, c.b));
+    float knee = 0.25;
+    float soft = clamp(peak - u.threshold + knee, 0.0, 2.0 * knee);
+    soft = (soft * soft) / max(4.0 * knee, 1e-4);
+    float contrib = max(soft, peak - u.threshold) / max(peak, 1e-4);
+    return float4(c.rgb * max(contrib, 0.0), 0.0);
+}
+
+fragment float4 haloCompKawaseDown(FullVarying in [[stage_in]],
+                                   constant PostUniforms &u [[buffer(0)]],
+                                   texture2d<float> src [[texture(0)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_edge);
+    float2 o = u.texelSize * u.offset;
+    float4 sum = src.sample(linear, in.uv) * 4.0;
+    sum += src.sample(linear, in.uv + float2(-o.x, -o.y));
+    sum += src.sample(linear, in.uv + float2( o.x, -o.y));
+    sum += src.sample(linear, in.uv + float2(-o.x,  o.y));
+    sum += src.sample(linear, in.uv + float2( o.x,  o.y));
+    return sum * 0.125;
+}
+
+fragment float4 haloCompKawaseUp(FullVarying in [[stage_in]],
+                                 constant PostUniforms &u [[buffer(0)]],
+                                 texture2d<float> src [[texture(0)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_edge);
+    float2 o = u.texelSize * u.offset;
+    float4 sum = src.sample(linear, in.uv + float2(-o.x * 2.0, 0.0));
+    sum += src.sample(linear, in.uv + float2(-o.x,  o.y)) * 2.0;
+    sum += src.sample(linear, in.uv + float2( 0.0,  o.y * 2.0));
+    sum += src.sample(linear, in.uv + float2( o.x,  o.y)) * 2.0;
+    sum += src.sample(linear, in.uv + float2( o.x * 2.0, 0.0));
+    sum += src.sample(linear, in.uv + float2( o.x, -o.y)) * 2.0;
+    sum += src.sample(linear, in.uv + float2( 0.0, -o.y * 2.0));
+    sum += src.sample(linear, in.uv + float2(-o.x, -o.y)) * 2.0;
+    return sum / 12.0;
+}
+
+// MARK: Final Composite + Highlight-Preserving Filmic Tone Map
+static float3 filmicHighlightRoll(float3 x) {
+    // Linear below 0.85 to keep SDR emoji & UI colors faithful; smooth highlight shoulder above 0.85.
+    float3 linearPart = min(x, float3(0.85));
+    float3 over = max(x - float3(0.85), float3(0.0));
+    // Fast-math tanh overflows to NaN for large arguments, which turned the hottest channels black; it is 1 by 8.
+    float3 shoulder = 0.15 * tanh(min(over / 0.25, float3(8.0)));
+    return clamp(linearPart + shoulder, 0.0, 1.0);
+}
+
+fragment float4 haloCompToneMapFragment(FullVarying in [[stage_in]],
+                                        constant PostUniforms &u [[buffer(0)]],
+                                        texture2d<float> sceneTex [[texture(0)]],
+                                        texture2d<float> bloomTex [[texture(1)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_zero);
+    // Apply deterministic 2D camera rig (zoom, pan, roll) around stage center.
+    float2 centered = in.uv - 0.5;
+    float cr = cos(-u.camRoll), sr = sin(-u.camRoll);
+    // Roll in pixels, not in UV, so a tall stage turns instead of shearing.
+    float2 px = centered / u.texelSize;
+    float2 camUV = float2(px.x * cr - px.y * sr, px.x * sr + px.y * cr) * u.texelSize / max(u.camZoom, 0.25) + 0.5 + u.camPan;
+    float4 scene;
+    if (u.chromaAberration > 0.0005) {
+        float2 dir = (camUV - 0.5) * u.chromaAberration * 0.025;
+        float r = sceneTex.sample(linear, camUV + dir).r;
+        float4 g = sceneTex.sample(linear, camUV);
+        float b = sceneTex.sample(linear, camUV - dir).b;
+        scene = float4(r, g.g, b, g.a);
+    } else {
+        scene = sceneTex.sample(linear, camUV);
+    }
+    float3 bloom = u.bloomStrength > 0.001 ? bloomTex.sample(linear, camUV).rgb * u.bloomStrength : float3(0.0);
+    float3 hdr = scene.rgb * u.exposure + bloom;
+    float3 mapped = filmicHighlightRoll(hdr);
+    float bloomAlpha = saturate(max(bloom.r, max(bloom.g, bloom.b)) * 0.65);
+    float alpha = saturate(max(scene.a, bloomAlpha));
+    return float4(mapped, alpha);
+}
+
+// MARK: - Blades
+
+
+vertex ShapeVarying haloCompBladeVertex(uint vid [[vertex_id]], uint iid [[instance_id]],
+                                        const device Shape *shapes [[buffer(0)]],
+                                        constant float2 &viewport [[buffer(1)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    Shape s = shapes[iid];
+    float2 along = s.to - s.from;
+    float len = max(length(along), 1e-3);
+    along /= len;
+    float2 across = float2(-along.y, along.x);
+    // Room for the soft shadow under the blade, and for a panel's round outer edge.
+    float room = 2.0 + 3.0 * s.extra.w;
+    float lo = min(s.pad.x, 0.0) - s.radius - room, hi = max(s.pad.x, 0.0) + s.radius + room;
+    float2 corner = s.from + along * (vid & 1 ? len + room : -room) + across * (vid & 2 ? hi : lo);
+    ShapeVarying out;
+    out.position = float4((haloUseScene ? (corner * scene.place.x + scene.place.yz) : corner) / viewport * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
+    out.pixel = corner;
+    out.shape = iid;
+    return out;
+}
+
+// Half the breadth at `u`, 1 at its widest (`EffectScript.Particle.Blade.Form.profile`).
+static float bladeProfile(float u, float form) {
+    if (form < 0.5) { return 1.5 * pow(u, 0.7) * sqrt(max(0.0, 1.0 - pow(u, 3.5))); }
+    if (form < 1.5) { return pow(max(0.0, sin(M_PI_F * pow(u, 0.78))), 1.15); }
+    if (form < 2.5) { return (0.12 + 0.88 * smoothstep(0.02, 0.28, u)) * sqrt(max(0.0, 1.0 - pow(u, 7.0))); }
+    return u;
+}
+
+fragment float4 haloCompBladeFragment(ShapeVarying in [[stage_in]],
+                                      const device Shape *shapes [[buffer(0)]],
+                                      constant LightUniforms &lights [[buffer(2)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    Shape s = shapes[in.shape];
+    float form = s.pad.y, unit = max(s.extra.w, 0.5), hw = max(s.radius, 0.5);
+    float2 along = s.to - s.from;
+    float len = max(length(along), 1e-3);
+    along /= len;
+    float2 across = float2(-along.y, along.x), q = in.pixel - s.from;
+    float x = dot(q, along), raw = x / len, u = saturate(raw);
+    float v = dot(q, across) - 4.0 * s.pad.x * u * (1.0 - u), side = abs(v);
+    float breadth, d;
+    if (form > 3.5) {
+        // An ice arm: a tapering needle with side branches at sixty degrees.
+        breadth = hw * 0.16 * (1.0 - 0.75 * u);
+        d = max(side - breadth, max(-x, x - len));
+        for (int i = 0; i < 4; i++) {
+            float at = 0.3 + 0.18 * float(i), reach = hw * (1.0 - 0.75 * abs(at - 0.48) / 0.52);
+            float2 root = float2(at * len, 0.0);
+            d = min(d, segmentDist(float2(x, side), root, root + float2(0.58, 1.0) * reach) - hw * 0.075);
+        }
+        breadth = hw * 0.16;
+    } else {
+        breadth = max(hw * bladeProfile(u, form), 1e-3);
+        d = max(side - breadth, form > 2.5 ? max(length(q) - len, -x) : max(-x, x - len));
+    }
+    float pixel = max(fwidth(d), 1e-3);
+    float cover = saturate(0.5 - d / pixel);
+    // The shadow keeps blades of one colour apart.
+    float shade = s.extra.z > 0.5 ? 0.0 : 0.32 * exp(-max(d, 0.0) / (1.3 * unit)) * smoothstep(3.0 * unit + 1.0, 0.0, d);
+    if (cover <= 0.0 && shade < 0.004) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+
+    float w = clamp(v / breadth, -1.0, 1.0), aw = abs(w), inside = max(-d, 0.0);
+    float3 col = mix(s.inner.rgb, s.mid.rgb, smoothstep(0.02, 0.95, u));
+    float cup = 0.55, mark = 1.0, glint = 0.0;
+    // Detail finer than about three pixels is left out, so nothing shimmers.
+    if (form < 0.5) {
+        float fine = smoothstep(3.0, 6.0, hw * 0.3);
+        mark = 1.0 - 0.07 * fine * (0.5 + 0.5 * cos(w * 19.0)) * (1.0 - u * 0.7);
+        mark *= 1.0 - 0.1 * exp(-side / (hw * 0.05 + 0.4));
+    } else if (form < 1.5) {
+        float vein = abs(fract(u * 7.0 - aw * 1.1) - 0.5) * len / 7.0;
+        mark = 1.0 + 0.16 * exp(-side / (hw * 0.05 + 0.5)) + 0.07 * exp(-vein / (0.6 * unit)) * step(0.05, u);
+        cup = 0.4;
+    } else if (form < 2.5) {
+        float gap = 2.6 * unit, fine = smoothstep(2.5, 5.0, gap);
+        mark = 0.96 + 0.06 * fine * cos((x - side * 1.5) * 6.2832 / gap);
+        mark *= v > 0.0 ? 1.0 : 0.93;
+        glint = 0.4 * exp(-side / (hw * 0.05 + 0.35)) * (1.0 - u);
+        cup = 0.35;
+    } else if (form < 3.5) {
+        // A pleat: one half of the panel faces the light.
+        mark = v > 0.0 ? 1.06 : 0.84;
+        glint = 0.25 * exp(-max(breadth - side, 0.0) / (0.5 * unit)) + 0.18 * exp(-max(len - length(q), 0.0) / (1.2 * unit));
+        cup = 0.0;
+    } else {
+        mark = v > 0.0 ? 1.1 : 0.82;
+        glint = 0.55 * exp(-side / (breadth * 0.35 + 0.3)) + 0.2 * exp(-inside / (0.7 * unit));
+        cup = 0.2;
+    }
+    float3 normal = normalize(float3(across * (w * cup) + along * (u - 0.45) * 0.5, 1.0));
+    float key = dot(normal, normalize(float3(-0.45, -0.65, 0.75)));
+    float light = 0.66 + 0.5 * max(key, 0.0);
+    // Deep in the middle little light arrives.
+    light *= form > 2.5 ? 1.0 : mix(0.72, 1.0, smoothstep(0.0, 0.45, u));
+    light *= mix(0.86, 1.0, saturate(s.extra.y));
+    float rim = 1.0 - 0.16 * exp(-inside / (0.8 * unit));
+    float3 rgb = col * light * mark * rim;
+    rgb += (form > 3.5 ? float3(1.0) : mix(col, float3(1.0), 0.6)) * glint * 0.6;
+    rgb += pow(max(key, 0.0), 14.0) * 0.1;
+    if (lights.count > 0u) { rgb += col * evalDynamicLights(in.pixel, normal, 0.6, lights) * 0.85; }
+    float body = cover * (form > 3.5 ? 0.92 : 1.0) * s.inner.a;
+    float under = shade * s.inner.a * (1.0 - body);
+    return haloUseScene ? (float4(rgb * body * max(s.extra.x, 0.0), body + under)) * sceneCut(in.position.xy, scene) : (float4(rgb * body * max(s.extra.x, 0.0), body + under));
+}
+
+// MARK: - Chains
+
+
+vertex ShapeVarying haloCompChainVertex(uint vid [[vertex_id]], uint iid [[instance_id]],
+                                        const device Shape *shapes [[buffer(0)]],
+                                        constant float2 &viewport [[buffer(1)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    Shape s = shapes[iid];
+    bool far = (vid & 1) != 0;
+    float2 d = s.to - s.from;
+    float len = length(d);
+    d = len > 1e-4 ? d / len : float2(0.0, 1.0);
+    float way = far ? s.pad.y : s.pad.x;
+    float2 along = float2(cos(way), sin(way)), across = float2(-along.y, along.x);
+    // Neighbouring tiles meet on one edge, so nothing is drawn twice and nothing is left open.
+    float reach = ((far ? s.extra.w : s.extra.z) + 1.5) / max(0.5, dot(across, float2(-d.y, d.x)));
+    float ends = fract(s.kind);
+    bool cap = far ? ends > 0.4 : (ends > 0.2 && ends < 0.3) || ends > 0.7;
+    float2 corner = (far ? s.to : s.from) + across * (vid & 2 ? reach : -reach);
+    if (cap) { corner += along * ((far ? s.extra.w : -s.extra.z) + (far ? 1.5 : -1.5)); }
+    ShapeVarying out;
+    out.position = float4((haloUseScene ? (corner * scene.place.x + scene.place.yz) : corner) / viewport * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
+    out.pixel = corner;
+    out.shape = iid;
+    return out;
+}
+
+fragment float4 haloCompChainFragment(ShapeVarying in [[stage_in]],
+                                      const device Shape *shapes [[buffer(0)]],
+                                      constant LightUniforms &lights [[buffer(2)]],
+                                          constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
+    Shape s = shapes[in.shape];
+    float look = s.extra.y, ends = fract(s.kind);
+    bool first = (ends > 0.2 && ends < 0.3) || ends > 0.7, last = ends > 0.4;
+    float2 along = s.to - s.from;
+    float len = max(length(along), 1e-3);
+    along /= len;
+    float2 across = float2(-along.y, along.x), q = in.pixel - s.from;
+    float x = dot(q, along), v = dot(q, across), u = saturate(x / len);
+    float hw = max(mix(s.extra.z, s.extra.w, u), 0.35), d = abs(v) - hw, w = clamp(v / hw, -1.0, 1.0), far = s.mid.a + x;
+    float3 col = mix(s.inner.rgb, s.mid.rgb, u), normal = float3(across * w * 0.9, sqrt(max(0.0, 1.0 - w * w * 0.81)));
+    float mark = 1.0, glint = 0.0;
+    if (look > 2.5 && look < 3.8) {
+        // A link of metal: a loop seen from the front, then one seen edge on, through it.
+        float wire = hw * 0.3, loop = look < 3.25 ? hw - wire : 0.0, reach = hw * 0.42 + wire;
+        float2 p = float2(clamp(x, loop - reach, max(len - loop + reach, loop - reach)), 0.0);
+        float2 off = float2(x, v) - p;
+        float away = length(off) - loop;
+        d = abs(away) - wire;
+        float2 side = length(off) > 1e-4 ? off / length(off) : float2(0.0, 1.0);
+        float t = clamp(away / wire, -1.0, 1.0);
+        normal = normalize(float3((along * side.x + across * side.y) * t, sqrt(max(0.02, 1.0 - t * t))));
+        glint = 0.9 * pow(max(dot(normal, normalize(float3(-0.4, -0.6, 0.7))), 0.0), 9.0);
+        mark = look < 3.25 ? 1.0 : 0.88;
+    } else {
+        if (first && x < 0.0) { d = look > 1.5 && look < 2.5 ? max(d, -x) : length(q) - hw; }
+        if (last && x > len) { d = look > 1.5 && look < 2.5 ? max(d, x - len - hw * abs(w)) : length(in.pixel - s.to) - hw; }
+        if (look > 0.5 && look < 1.5) {
+            // Twisted strands.
+            float lay = far / (hw * 1.5) + w * 0.75, strand = abs(fract(lay) - 0.5) * 2.0, fine = smoothstep(1.2, 2.5, hw);
+            mark = mix(1.0, 0.68 + 0.42 * sqrt(1.0 - strand * strand), fine);
+        } else if (look > 1.5 && look < 2.5) {
+            // Satin catches the light where it faces it, and is hemmed.
+            float face = dot(along, normalize(float2(0.8, 0.6)));
+            normal = normalize(float3(along * face * 0.7, 1.0));
+            mark = 0.8 + 0.32 * face * face - 0.14 * smoothstep(0.72, 0.8, abs(w)) * (1.0 - smoothstep(0.86, 0.94, abs(w)));
+            glint = 0.28 * pow(abs(face), 6.0) * exp(-pow((w + 0.25) * 2.2, 2.0));
+        } else if (look > 3.5) {
+            // Hair, lying toward the tip.
+            float fine = smoothstep(1.5, 4.0, hw), hair = sin(w * 13.0 + sin(far / hw * 1.7) * 1.3) * 0.5 + sin(w * 29.0 - far / hw * 2.3) * 0.5;
+            mark = 1.0 + 0.1 * fine * hair;
+            d += fine * hw * 0.05 * hair;
+        }
+    }
+    float cover = saturate(0.5 - d / max(fwidth(d), 1e-3));
+    float key = max(dot(normal, normalize(float3(-0.45, -0.65, 0.75))), 0.0);
+    float3 rgb = col * (0.62 + 0.52 * key) * mark + mix(col, float3(1.0), 0.7) * glint;
+    if (lights.count > 0u) { rgb += col * evalDynamicLights(in.pixel, normal, 0.6, lights) * 0.85; }
+    float a = cover * s.inner.a;
+    return haloUseScene ? (float4(rgb * max(s.extra.x, 0.0) * a, a)) * sceneCut(in.position.xy, scene) : (float4(rgb * max(s.extra.x, 0.0) * a, a));
+}
+
+// MARK: - Liquids
+
+
+struct LiquidUniforms {
+    float2 viewport;
+    float2 span;
+    float2 counts;
+    float2 join;
+    float4 look;
+    float4 body;
+    float4 edge;
+};
+
+struct LiquidVarying { float4 position [[position]]; };
+
+vertex LiquidVarying haloLiquidVertex(uint vid [[vertex_id]]) {
+    LiquidVarying out;
+    out.position = float4(vid & 1 ? 3.0 : -1.0, vid & 2 ? 3.0 : -1.0, 0.0, 1.0);
+    return out;
+}
+
+// Distance to a drop drawn out behind itself: wide at the head `a`, a third as wide at the tail `b`. Gradient in yz.
+static float3 liquidDrop(float2 p, float2 a, float2 b, float r) {
+    float2 e = b - a, w = p - a;
+    float h = saturate(dot(w, e) / max(dot(e, e), 1e-4));
+    float2 q = w - e * h;
+    float len = max(length(q), 1e-4);
+    return float3(len - r * (1.0 - 0.66 * h), q / len);
+}
+
+fragment float4 haloLiquidFragment(LiquidVarying in [[stage_in]],
+                                   constant LiquidUniforms &u [[buffer(0)]],
+                                   constant float *tops [[buffer(1)]],
+                                   constant float4 *drops [[buffer(2)]],
+                                   constant LightUniforms &lights [[buffer(3)]],
+                                   constant SceneUniforms &scene [[buffer(5)]],
+                                   texture2d<float> behind [[texture(0)]]) {
+    float2 p = in.position.xy;
+    float px = u.join.y, k = u.join.x;
+    bool bends = u.look.z > 0.5;
+    float left = sceneCut(p, scene);
+    if (left < 0.002) { return bends ? behind.read(uint2(p)) : float4(0.0); }
+    uint heights = uint(u.counts.x), count = uint(u.counts.y);
+
+    // Everything liquid as one soft union: the nearer a part, the more it says about the distance and its direction.
+    float nearest = 1e9, pool = 1e9;
+    float2 poolSlope = float2(0.0, -1.0);
+    if (heights > 1u) {
+        float s = clamp((p.x - u.span.x) / max(u.span.y - u.span.x, 1.0), 0.0, 1.0) * float(heights - 1u);
+        uint i = min(uint(s), heights - 2u);
+        float y = mix(tops[i], tops[i + 1u], s - float(i));
+        float before = tops[i] - tops[max(i, 1u) - 1u], here = tops[i + 1u] - tops[i];
+        float after = tops[min(i + 2u, heights - 1u)] - tops[i + 1u], f = s - float(i);
+        float step = (u.span.y - u.span.x) / float(heights - 1u);
+        float slope = (f < 0.5 ? mix((before + here) * 0.5, here, f * 2.0) : mix(here, (here + after) * 0.5, f * 2.0 - 1.0)) / step;
+        float turn = 1.0 / sqrt(1.0 + slope * slope);
+        // Across the surface near it, straight down further in, where the waves no longer tell.
+        pool = (y - p.y) * mix(turn, 1.0, saturate((p.y - y) / (36.0 * px)));
+        poolSlope = float2(slope, -1.0) * turn;
+        float side = max(u.span.x - p.x, p.x - u.span.y);
+        if (side > pool) { pool = side; poolSlope = float2(p.x < u.span.x ? -1.0 : 1.0, 0.0); }
+        nearest = pool;
+    }
+    // Deep under the surface no drop tells any more, and elsewhere only the near ones do.
+    float3 parts[24];
+    uint near = 0u;
+    for (uint i = 0u; i < count && pool > -(drops[1].x * 3.0 + k * 8.0); i++) {
+        float4 ends = drops[i * 2u];
+        float4 drop = drops[i * 2u + 1u];
+        float2 away = p - ends.xy;
+        if (dot(away, away) > drop.y) { continue; }
+        parts[near] = liquidDrop(p, ends.xy, ends.zw, drop.x);
+        nearest = min(nearest, parts[near].x);
+        near++;
+    }
+    float4 under = bends ? behind.read(uint2(p)) : float4(0.0);
+    if (nearest > k * 2.0 + 2.0) { return under; }
+    float weight = exp((nearest - pool) / k), sum = weight;
+    float2 slope = poolSlope * weight;
+    for (uint i = 0u; i < near; i++) {
+        float w = exp((nearest - parts[i].x) / k);
+        sum += w;
+        slope += parts[i].yz * w;
+    }
+    float d = nearest - k * log(sum);
+    slope /= sum;
+    float cover = saturate(0.5 - d) * left;
+    if (cover < 0.002) { return under; }
+
+    // It bulges toward the viewer near its edge, and lies flat inside.
+    float inside = max(0.0, -d), rim = 15.0 * px;
+    float bulge = saturate(1.0 - inside / rim);
+    float3 n = normalize(float3(slope * bulge * bulge * 1.5, 1.0));
+    // Slow light moving in the body.
+    float t = u.look.w;
+    float2 g = p / px * 0.030;
+    float sway = sin(g.x * 1.3 + sin(g.y * 1.7 + t * 0.9) * 1.3 + t * 0.6) * sin(g.y * 1.1 - sin(g.x * 1.5 - t * 0.7) * 1.2);
+    float caustic = pow(saturate(1.0 - abs(sway)), 7.0);
+
+    float deep = 1.0 - exp(-inside / (70.0 * px));
+    float3 body = mix(mix(u.body.rgb, u.edge.rgb, 0.42), u.body.rgb * 0.72, deep);
+    body += u.edge.rgb * caustic * 0.20 * (1.0 - deep) * saturate(inside / rim);
+    float facing = saturate(dot(n, normalize(float3(-0.35, -0.6, 0.72))));
+    body *= 0.72 + 0.42 * facing;
+    float3 lit = float3(0.0);
+    for (uint i = 0u; i < min(lights.count, 8u); i++) { lit += evalPointLight(lights.lights[i], p, n, 0.5); }
+    body += lit * (0.25 + 0.5 * u.body.rgb);
+
+    // A bright line just inside the edge, and the light of a window on what faces it.
+    float line = smoothstep(0.0, 1.2 * px, inside) * (1.0 - smoothstep(1.2 * px, 4.2 * px, inside));
+    float up = saturate(-n.y * 0.9 + 0.35);
+    float3 shine = u.edge.rgb * line * (0.35 + 0.75 * up);
+    float spec = pow(saturate(dot(n, normalize(float3(-0.42, -0.62, 0.66)))), 42.0);
+    shine += float3(1.0) * spec * 1.25 * smoothstep(0.02, 0.2, bulge);
+
+    float opacity = u.look.x * u.body.a;
+    float dense = saturate(opacity + (1.0 - opacity) * bulge * 0.35);
+    float3 rgb = body * dense + shine;
+    float alpha = saturate(dense + max(max(shine.r, shine.g), shine.b) * 0.6);
+    if (!bends) { return float4(rgb, alpha) * cover; }
+    constexpr sampler linear(filter::linear, address::clamp_to_edge);
+    float2 bend = -n.xy * u.look.y * 30.0 * px + float2(sway, -sway) * u.look.y * 1.6 * px * saturate(inside / rim);
+    float4 seen = behind.sample(linear, (p + bend) / u.viewport);
+    seen.rgb *= mix(float3(1.0), u.body.rgb + 0.25, 0.45);
+    float4 mixed = float4(rgb + seen.rgb * (1.0 - dense), alpha + seen.a * (1.0 - alpha));
+    return mix(under, mixed, cover);
+}
