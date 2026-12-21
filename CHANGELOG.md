@@ -6,6 +6,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
 ### Added — release acceptance
 
 - The device harness reviews everything a person must judge: looks, animation, sound, touch and emotion of each recipe, the six
