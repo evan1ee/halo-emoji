@@ -88,6 +88,7 @@ struct CapabilityRegistryTests {
             }
             return nil
         }
+        if a is NSNull, b is NSNull { return nil }
         if let x = a as? String, let y = b as? String { return x == y ? nil : "\(path): \(x) vs \(y)" }
         if let x = number(a), let y = number(b) {
             return abs(x - y) <= 1e-12 * max(1, abs(x), abs(y)) ? nil : "\(path): \(x) vs \(y)"

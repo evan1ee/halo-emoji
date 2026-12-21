@@ -358,8 +358,9 @@ struct PerSendSeedTests {
             try (computed + Data("\n".utf8)).write(to: Self.vectorsURL)
             return
         }
-        let stored = try JSONSerialization.jsonObject(with: Data(contentsOf: Self.vectorsURL)) as? NSDictionary
-        let fresh = try JSONSerialization.jsonObject(with: computed) as? NSDictionary
-        #expect(stored != nil && stored == fresh, "send_seed_v1.json differs from the runtime")
+        let stored = try JSONSerialization.jsonObject(with: Data(contentsOf: Self.vectorsURL))
+        let fresh = try JSONSerialization.jsonObject(with: computed)
+        let difference = CapabilityRegistryTests.difference(stored, fresh)
+        #expect(difference == nil, "send_seed_v1.json differs from the runtime at \(difference ?? "")")
     }
 }
