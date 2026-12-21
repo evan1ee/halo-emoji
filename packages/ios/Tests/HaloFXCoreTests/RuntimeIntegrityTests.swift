@@ -116,7 +116,7 @@ struct RuntimeIntegrityTests {
             return host == "interaction" ? layer.replacingOccurrences(of: #"{"type": "point", "at": [0.5, 0.5]}"#, with: #"{"type": "touch"}"#) : layer
         }
         let shaped = try particles(own(#""curves": {"sizeOverLife": [[0, 0.2], [1, 3]]}, "stretch": 3"#))
-        #expect(!shaped.all.isEmpty && shaped.all.allSatisfy { $0.sizeCurve != nil && $0.stretch == 3 })
+        #expect(!shaped.all.isEmpty && shaped.all.allSatisfy { !$0.sizeCurve.isEmpty && $0.stretch == 3 })
         let glyphs = try particles(own(#""glyphs": ["🌸", "🍀"]"#).replacingOccurrences(of: "spark", with: "glyph").replacingOccurrences(of: #""layer": "light""#, with: #""layer": "front""#))
         #expect(glyphs.script.glyphs.suffix(2) == ["🌸", "🍀"])
         #expect(glyphs.all.allSatisfy { $0.kind == .glyph && glyphs.script.glyphs.indices.contains(Int($0.trail)) })
