@@ -1,0 +1,225 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.splash",
+ "meta": {
+  "name": "Splash",
+  "origin": "ai",
+  "summary": "A duck drops into water: the hardest liquid the current primitives can make."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#04182c"
+  }
+ },
+ "characters": [
+  {
+   "id": "duck",
+   "emoji": "🦆",
+   "at": [
+    0.5,
+    -0.05
+   ],
+   "scale": 1.6,
+   "start": 0,
+   "duration": 2.8,
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 0.6,
+     "at": [
+      0.5,
+      0.66
+     ],
+     "ease": "easeIn"
+    },
+    {
+     "t": 0.75,
+     "at": [
+      0.5,
+      0.72
+     ],
+     "scaleX": 1.2,
+     "scaleY": 0.7,
+     "ease": "easeOut"
+    },
+    {
+     "t": 1.2,
+     "at": [
+      0.5,
+      0.6
+     ],
+     "ease": "outBack"
+    },
+    {
+     "t": 2.6,
+     "at": [
+      0.5,
+      0.63
+     ]
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "layers": [
+   {
+    "shape": "drop",
+    "layer": "front",
+    "count": 46,
+    "colors": [
+     "#9fdcff",
+     "#5cb8f0",
+     "#ffffff"
+    ],
+    "emitter": {
+     "type": "point",
+     "at": [
+      0.5,
+      0.68
+     ]
+    },
+    "timing": {
+     "delay": [
+      0.6,
+      0.68
+     ],
+     "life": [
+      0.9,
+      1.3
+     ]
+    },
+    "size": [
+     5,
+     14
+    ],
+    "velocity": {
+     "speed": [
+      180,
+      420
+     ],
+     "angle": [
+      -2.3,
+      -0.85
+     ]
+    },
+    "forces": {
+     "gravity": 900,
+     "drag": 0.3
+    },
+    "stretch": 3,
+    "subEmitters": [
+     {
+      "trigger": "onDeath",
+      "count": 3,
+      "shape": "drop",
+      "layer": "front",
+      "size": [
+       2,
+       3
+      ],
+      "speed": [
+       30,
+       80
+      ]
+     }
+    ]
+   },
+   {
+    "shape": "drop",
+    "layer": "front",
+    "count": 24,
+    "colors": [
+     "#c8efff"
+    ],
+    "emitter": {
+     "type": "point",
+     "at": [
+      0.5,
+      0.68
+     ]
+    },
+    "timing": {
+     "delay": [
+      0.62,
+      0.66
+     ],
+     "life": [
+      0.5,
+      0.8
+     ]
+    },
+    "size": [
+     14,
+     24
+    ],
+    "velocity": {
+     "speed": [
+      120,
+      260
+     ],
+     "angle": [
+      -2.6,
+      -0.55
+     ]
+    },
+    "forces": {
+     "gravity": 800
+    },
+    "material": "causticWater"
+   },
+   {
+    "shape": "ring",
+    "layer": "light",
+    "count": 3,
+    "colors": [
+     "#8fd4ff"
+    ],
+    "emitter": {
+     "type": "point",
+     "at": [
+      0.5,
+      0.7
+     ]
+    },
+    "timing": {
+     "delay": [
+      0.62,
+      1
+     ],
+     "life": [
+      1,
+      1.4
+     ]
+    },
+    "size": [
+     90,
+     190
+    ],
+    "velocity": {
+     "speed": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "passes": [
+   {
+    "kind": "ripple",
+    "at": [
+     0.5,
+     0.7
+    ],
+    "radius": 260,
+    "strength": 0.8,
+    "width": 40,
+    "start": 0.6,
+    "end": 1.8
+   }
+  ]
+ }
+}

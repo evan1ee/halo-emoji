@@ -21,6 +21,7 @@ struct HaloEmojiPlaygroundView: View {
     @State private var soundOn = true
     @State private var hapticsOn = true
     @State private var errorMessage: String?
+    @State private var reviewing = false
 
     var body: some View {
         ZStack {
@@ -45,6 +46,7 @@ struct HaloEmojiPlaygroundView: View {
             }
         }
         .preferredColorScheme(lightMode ? .light : .dark)
+        .fullScreenCover(isPresented: $reviewing) { ReviewView() }
         .onAppear {
             if items.isEmpty {
                 items = Self.loadBundledRecipes()
@@ -66,6 +68,12 @@ struct HaloEmojiPlaygroundView: View {
                 }
             }
             Spacer()
+            Button {
+                engine.stop()
+                reviewing = true
+            } label: {
+                Image(systemName: "hand.tap")
+            }
             Button {
                 soundOn.toggle()
             } label: {

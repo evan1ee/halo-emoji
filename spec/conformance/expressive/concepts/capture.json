@@ -1,0 +1,173 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.capture",
+ "meta": {
+  "name": "Capture",
+  "origin": "ai",
+  "summary": "Dust spirals into a black hole and is swallowed; the first grain to go in wakes the hole."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#020208"
+  }
+ },
+ "characters": [
+  {
+   "id": "hole",
+   "emoji": "🕳️",
+   "at": [
+    0.5,
+    0.5
+   ],
+   "scale": 1.6,
+   "start": 0,
+   "duration": 3.6,
+   "keyframes": [
+    {
+     "t": {
+      "on": "fed"
+     }
+    },
+    {
+     "t": {
+      "on": "fed",
+      "offset": 0.18
+     },
+     "scale": 2,
+     "ease": "easeOut"
+    },
+    {
+     "t": {
+      "on": "fed",
+      "offset": 0.5
+     },
+     "scale": 1.7,
+     "ease": "easeInOut"
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "forceFields": [
+   {
+    "id": "well",
+    "anchor": [
+     0.5,
+     0.5
+    ],
+    "strength": 1,
+    "vortices": [
+     {
+      "at": [
+       0.5,
+       0.5
+      ],
+      "strength": 220,
+      "radius": 60,
+      "inflow": 0.6
+     }
+    ],
+    "attractors": [
+     {
+      "at": [
+       0.5,
+       0.5
+      ],
+      "strength": 500,
+      "radius": 200,
+      "capture": 62,
+      "emits": "fed"
+     }
+    ]
+   }
+  ],
+  "layers": [
+   {
+    "shape": "comet",
+    "layer": "light",
+    "count": 70,
+    "colors": [
+     "#ffd9a0",
+     "#ff9a5a",
+     "#b0c0ff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0,
+      1
+     ],
+     "y": [
+      0.2,
+      0.8
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      1.2
+     ],
+     "life": [
+      1.6,
+      2.4
+     ]
+    },
+    "size": [
+     2,
+     4
+    ],
+    "velocity": {
+     "x": [
+      -10,
+      10
+     ],
+     "y": [
+      -10,
+      10
+     ]
+    },
+    "modifiers": {
+     "trail": [
+      0.2,
+      0.3
+     ]
+    },
+    "forceField": "well",
+    "subEmitters": [
+     {
+      "trigger": "onCapture",
+      "count": 2,
+      "shape": "spark",
+      "life": [
+       0.18,
+       0.3
+      ],
+      "size": [
+       2,
+       3
+      ],
+      "speed": [
+       60,
+       120
+      ]
+     }
+    ]
+   }
+  ],
+  "passes": [
+   {
+    "kind": "lens",
+    "at": [
+     0.5,
+     0.5
+    ],
+    "radius": 110,
+    "strength": 0.3,
+    "start": 0,
+    "end": 3.4
+   }
+  ]
+ }
+}

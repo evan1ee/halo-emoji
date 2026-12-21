@@ -29,8 +29,15 @@ package enum InteractionActionKind: String, CaseIterable, Codable, Sendable, Equ
     case fxDissolve = "interaction.fx.dissolve"
     case fxIgnite = "interaction.fx.ignite"
     case fxFreeze = "interaction.fx.freeze"
+    case fxAssemble = "interaction.fx.assemble"
     case forceImpulse = "interaction.force.impulse"
     case moveLaunch = "interaction.move.launch"
+    case actionAbsorb = "interaction.action.absorb"
+    case actionMerge = "interaction.action.merge"
+    case actionSplit = "interaction.action.split"
+    case actionShield = "interaction.action.shield"
+    case actionCarry = "interaction.action.carry"
+    case actionThrow = "interaction.action.throw"
 }
 
 /// Unified time reference supporting absolute seconds, timeline beats (`{ "at": id, "offset": s }`),
@@ -53,6 +60,21 @@ package enum RecipeTimeRef: Sendable, Equatable {
         case let .event(id, offset):
             guard let ev = events[id] else { return nil }
             return max(0, ev.time + offset)
+        }
+    }
+}
+
+extension RecipeTimeRef: ExpressibleByFloatLiteral, ExpressibleByIntegerLiteral {
+    package init(floatLiteral value: Double) { self = .seconds(value) }
+    package init(integerLiteral value: Int) { self = .seconds(Double(value)) }
+
+    /// The same reference in its solver form.
+    package init(_ ref: EffectTimeRef) {
+        self = switch ref {
+        case let .seconds(t): .seconds(t)
+        case let .beat(id, offset): .beat(id: id, offset: offset)
+        case let .act(id, u): .act(id: id, u: u)
+        case let .event(id, offset): .event(id: id, offset: offset)
         }
     }
 }
@@ -133,7 +155,7 @@ package enum InteractionSolver {
     /// Fixed deterministic simulation rate (60 Hz).
     package static let sampleRate: Double = 60.0
 
-    private struct ResolvedAction {
+    struct ResolvedAction {
         let spec: ActionSpec
         let kind: InteractionActionKind
         let start: Double
@@ -141,7 +163,7 @@ package enum InteractionSolver {
         let end: Double
     }
 
-    private struct SimState {
+    struct SimState {
         var x: Double
         var y: Double
         var scaleX: Double
@@ -152,28 +174,47 @@ package enum InteractionSolver {
         var emoji: String
     }
 
-    /// Deterministically solves all multi-character `actions` at 60 Hz, returning baked `CharacterTrack`s
-    /// and the resolved `EventTable` (with exact contact timestamps and stage-fraction coordinates).
-    package static func solve(
-        tracks: [CharacterTrack],
-        actions: [ActionSpec],
-        timeline: EffectTimeline = EffectTimeline()
-    ) -> (tracks: [CharacterTrack], events: [String: InteractionEvent]) {
-        guard !tracks.isEmpty, !actions.isEmpty else {
-            return (tracks, [:])
+    /// The cast an action cannot do without (S19), or nil. Mirrors `missingCast` in `tools/spec-check/src/semantic.mjs`.
+    package static func missingCast(_ act: ActionSpec) -> String? {
+        guard let kind = InteractionActionKind(rawValue: act.kind) else { return nil }
+        let group: Set<InteractionActionKind> = [.actionHug, .moveApproach, .relationAttract, .relationRepel]
+        switch kind {
+        case .relationFaceEachOther, .relationGroup: return act.actors.count >= 2 ? nil : "two or more `actors`"
+        case .forceImpulse: return act.actor != nil || !act.actors.isEmpty ? nil : "an `actor` or `actors`"
+        case _ where group.contains(kind): return act.actor != nil || act.actors.count >= 2 ? nil : "an `actor` or two `actors`"
+        case _ where kind.isHandover: return kind.missingHandoverCast(act)
+        default: return act.actor != nil ? nil : "an `actor`"
         }
+    }
 
-        // 1. Resolve action timestamps iteratively in DAG order (max depth 8).
-        var events: [String: InteractionEvent] = [:]
+    /// When every action runs and every event fires. This needs no characters, so a character's own times (`start`, keyframe
+    /// `t`) can name an event: the solver then only adds where each event happened.
+    /// An event whose time the recipe alone gives: a character's key or a moment of an FX cue.
+    package struct TimedEvent: Sendable {
+        package let id: String
+        package let start: RecipeTimeRef
+        package let delay: Double
+        package let at: FXAnchor
+    }
+
+    private static func schedule(
+        _ actions: [ActionSpec], timed: [TimedEvent], observed: [String: InteractionEvent], timeline: EffectTimeline
+    ) -> (resolved: [Int: ResolvedAction], events: [String: InteractionEvent]) {
+        // Timestamps resolve iteratively in DAG order, until nothing more can be timed.
+        var events = observed
         var resolved: [Int: ResolvedAction] = [:]
-        for _ in 0..<9 {
+        while true {
             var progressed = false
+            for event in timed where events[event.id] == nil {
+                guard let start = event.start.resolve(events: events, timeline: timeline) else { continue }
+                events[event.id] = InteractionEvent(id: event.id, time: min(start + event.delay, EffectLimits.maximumDuration), x: 0.5, y: 0.5)
+                progressed = true
+            }
             for (idx, spec) in actions.enumerated() where resolved[idx] == nil {
                 guard let kind = InteractionActionKind(rawValue: spec.kind),
                       let startT = spec.start.resolve(events: events, timeline: timeline) else { continue }
                 let endT = min(startT + spec.duration, EffectLimits.maximumDuration)
-                let phase = min(max(spec.emitsAt ?? 0.5, 0.0), 1.0)
-                let peakT = startT + (endT - startT) * phase
+                let peakT = startT + (endT - startT) * kind.phase(spec)
                 resolved[idx] = ResolvedAction(spec: spec, kind: kind, start: startT, peak: peakT, end: endT)
                 if let aid = spec.id {
                     events["\(aid).start"] = InteractionEvent(id: "\(aid).start", time: startT, x: 0.5, y: 0.5)
@@ -187,12 +228,47 @@ package enum InteractionSolver {
             }
             if !progressed { break }
         }
+        return (resolved, events)
+    }
+
+    /// The events of `actions` at their times (their places are only known once the characters are solved).
+    package static func eventTimes(
+        _ actions: [ActionSpec], timed: [TimedEvent] = [], observed: [String: InteractionEvent] = [:], timeline: EffectTimeline
+    ) -> [String: InteractionEvent] {
+        schedule(actions, timed: timed, observed: observed, timeline: timeline).events
+    }
+
+    /// Deterministically solves all multi-character `actions` at 60 Hz, returning baked `CharacterTrack`s
+    /// and the resolved `EventTable` (with exact contact timestamps and stage-fraction coordinates).
+    package static func solve(
+        tracks: [CharacterTrack],
+        actions: [ActionSpec],
+        timed: [TimedEvent] = [],
+        observed: [String: InteractionEvent] = [:],
+        timeline: EffectTimeline = EffectTimeline()
+    ) -> (tracks: [CharacterTrack], events: [String: InteractionEvent]) {
+        guard !tracks.isEmpty, !actions.isEmpty else {
+            return (tracks, schedule(tracks.isEmpty ? [] : actions, timed: timed, observed: observed, timeline: timeline).events)
+        }
+
+        // 1. Action and event times.
+        let scheduled = schedule(actions, timed: timed, observed: observed, timeline: timeline)
+        let resolved = scheduled.resolved
+        var events = scheduled.events
 
         let orderedActions = (0..<actions.count).compactMap { resolved[$0] }
         let maxEnd = min(
             EffectLimits.maximumDuration,
             max(tracks.map(\.end).max() ?? 0, orderedActions.map(\.end).max() ?? 0)
         )
+        let assemblies = orderedActions.filter { $0.kind == .fxAssemble }
+        /// Whether `id` came apart before `time`, and whether its pieces have met again since.
+        func gone(_ id: String, by time: Double) -> Bool {
+            orderedActions.contains { ($0.kind == .fxShatter || $0.kind == .fxDissolve) && $0.spec.actor == id && $0.start < time }
+        }
+        func whole(_ id: String?, again t: Double, since start: Double) -> Bool {
+            assemblies.contains { $0.spec.actor == id && $0.start >= start && $0.end <= t }
+        }
         let dt = 1.0 / sampleRate
         let steps = max(1, Int((maxEnd * sampleRate).rounded(.up)))
 
@@ -266,7 +342,21 @@ package enum InteractionSolver {
                     guard applies else { continue }
                     let ease = (s.ease ?? .easeOut).evaluate(active ? u : 1.0)
                     let push = (s.distance ?? 0.18) * intensity * ease
-                    if let aid = s.actor, var a = state[aid] {
+                    if act.kind == .relationRepel, s.actors.count >= 2 {
+                        // A group springs apart from its own centre; characters on the same spot split left and right.
+                        let group = s.actors.compactMap { id in state[id].map { (id: id, pose: $0) } }
+                        let cx = group.map(\.pose.x).reduce(0, +) / Double(max(group.count, 1))
+                        let cy = group.map(\.pose.y).reduce(0, +) / Double(max(group.count, 1))
+                        for (index, member) in group.enumerated() {
+                            var c = member.pose
+                            let dx = c.x - cx, dy = c.y - cy, dist = hypot(dx, dy)
+                            let away = dist > 1e-4 ? (x: dx / dist, y: dy / dist) : (x: index % 2 == 0 ? -1.0 : 1.0, y: 0.0)
+                            // Held on the stage, except that a character already nearer an edge than that is never pulled back in.
+                            c.x = min(max(c.x + away.x * push, min(c.x, 0.08)), max(c.x, 0.92))
+                            c.y = min(max(c.y + away.y * push, min(c.y, 0.08)), max(c.y, 0.92))
+                            state[member.id] = c
+                        }
+                    } else if let aid = s.actor, var a = state[aid] {
                         let fx = s.from.flatMap { state[$0]?.x } ?? 0.5
                         let dir = a.x >= fx ? 1.0 : -1.0
                         a.x = min(max(a.x + dir * push, 0.08), 0.92)
@@ -348,8 +438,19 @@ package enum InteractionSolver {
                         state[cid] = c
                     }
 
+                case .fxAssemble:
+                    // Its pieces are on their way: the characters themselves are only there before and after.
+                    if t <= act.end, let aid = s.actor, var a = state[aid], active || !gone(aid, by: act.start) {
+                        a.opacity = 0
+                        state[aid] = a
+                    }
+                    if t >= act.start, let source = s.from, var b = state[source] {
+                        b.opacity = 0
+                        state[source] = b
+                    }
+
                 case .fxShatter:
-                    guard (active || afterEnd), let aid = s.actor, var a = state[aid] else { continue }
+                    guard (active || afterEnd), !whole(s.actor, again: t, since: act.start), let aid = s.actor, var a = state[aid] else { continue }
                     if active && u < 0.18 {
                         let swell = u / 0.18
                         a.scaleX *= 1 + 0.14 * swell * intensity
@@ -360,7 +461,7 @@ package enum InteractionSolver {
                     state[aid] = a
 
                 case .fxDissolve:
-                    guard (active || afterEnd), let aid = s.actor, var a = state[aid] else { continue }
+                    guard (active || afterEnd), !whole(s.actor, again: t, since: act.start), let aid = s.actor, var a = state[aid] else { continue }
                     let fade = active ? (1 - CharacterEase.easeIn.evaluate(u)) : 0
                     a.opacity *= fade
                     if active {
@@ -494,6 +595,9 @@ package enum InteractionSolver {
                     a.scaleX *= 1 + 0.12 * hop * intensity
                     a.scaleY *= 1 + 0.12 * hop * intensity
                     state[aid] = a
+
+                case .actionAbsorb, .actionMerge, .actionSplit, .actionShield, .actionCarry, .actionThrow:
+                    handOver(act, at: t, state: &state)
                 }
 
                 // Stamp exact event coordinates when passing start / peak / end.

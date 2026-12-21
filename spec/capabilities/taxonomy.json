@@ -1,0 +1,1828 @@
+{
+ "params": {
+  "fx.impact.explosion": {
+   "coreSize": {
+    "type": "number",
+    "default": 88,
+    "meaning": "Hot core diameter, design points."
+   },
+   "starCount": {
+    "type": "integer",
+    "default": 3,
+    "min": 0,
+    "max": 8,
+    "meaning": "Star glints in the core."
+   },
+   "shockwave": {
+    "type": "boolean",
+    "default": true,
+    "meaning": "Draw the pressure ring."
+   },
+   "shockwaveRadius": {
+    "type": "number",
+    "default": 140,
+    "meaning": "Pressure ring radius, design points."
+   },
+   "flameCount": {
+    "type": "integer",
+    "default": 18,
+    "min": 0,
+    "probe": [
+     2,
+     40
+    ],
+    "meaning": "Fireball flames; default scales with intensity."
+   },
+   "sparkCount": {
+    "type": "integer",
+    "default": 36,
+    "min": 0,
+    "probe": [
+     4,
+     60
+    ],
+    "meaning": "Ejected sparks; default scales with intensity."
+   },
+   "smokeCount": {
+    "type": "integer",
+    "default": 0,
+    "min": 0,
+    "probe": [
+     0,
+     12
+    ],
+    "meaning": "Trailing smoke puffs."
+   },
+   "paperCount": {
+    "type": "integer",
+    "default": 0,
+    "min": 0,
+    "probe": [
+     0,
+     20
+    ],
+    "meaning": "Paper shreds (a firecracker wrapper)."
+   },
+   "speedScale": {
+    "type": "number",
+    "default": 1,
+    "meaning": "Multiplies ejecta speed."
+   },
+   "gravity": {
+    "type": "number",
+    "default": -40,
+    "probe": [
+     -200,
+     300
+    ],
+    "meaning": "Flame gravity, points/s²; negative rises."
+   },
+   "drag": {
+    "type": "number",
+    "default": 2.6,
+    "meaning": "Flame drag."
+   },
+   "trail": {
+    "type": "number",
+    "default": 0.09,
+    "meaning": "Spark trail, seconds."
+   }
+  },
+  "fx.impact.shockwave": {
+   "rings": {
+    "type": "integer",
+    "default": 1,
+    "min": 1,
+    "max": 6,
+    "meaning": "Concentric rings; 2 by default above intensity 0.7."
+   },
+   "radius": {
+    "type": "number",
+    "default": 150,
+    "meaning": "Final radius, design points."
+   },
+   "stagger": {
+    "type": "number",
+    "default": 0.07,
+    "meaning": "Seconds between rings.",
+    "with": {
+     "params": {
+      "rings": 4
+     }
+    }
+   }
+  },
+  "fx.impact.sparks": {
+   "count": {
+    "type": "integer",
+    "default": 32,
+    "min": 4,
+    "probe": [
+     6,
+     40
+    ],
+    "meaning": "Particle count before tier and intensity scaling; default scales with intensity."
+   },
+   "spread": {
+    "type": "number",
+    "default": 0.55,
+    "meaning": "Half-angle of the fan around `direction`, radians.",
+    "with": {
+     "direction": 1
+    }
+   },
+   "speedScale": {
+    "type": "number",
+    "default": 1,
+    "meaning": "Multiplies speed."
+   },
+   "gravity": {
+    "type": "number",
+    "default": 280,
+    "meaning": "Points/s²."
+   },
+   "drag": {
+    "type": "number",
+    "default": 1.6,
+    "meaning": "Air drag."
+   },
+   "trail": {
+    "type": "number",
+    "default": 0.08,
+    "meaning": "Trail, seconds."
+   },
+   "twinkle": {
+    "type": "boolean",
+    "default": false,
+    "meaning": "Sparks flicker."
+   },
+   "window": {
+    "type": "number",
+    "default": 0.65,
+    "probe": [
+     0.05,
+     1
+    ],
+    "meaning": "Share of the duration over which sparks are emitted."
+   },
+   "emberCore": {
+    "type": "boolean",
+    "default": false,
+    "meaning": "Glowing ember at the source (a burning fuse)."
+   }
+  },
+  "fx.impact.flash": {
+   "strength": {
+    "type": "number",
+    "default": 0.65,
+    "probe": [
+     0.1,
+     0.9
+    ],
+    "meaning": "Flash opacity 0.02…1; default scales with intensity."
+   },
+   "shake": {
+    "type": "boolean",
+    "default": true,
+    "meaning": "Shake the stage; on by default from intensity 0.5."
+   },
+   "shakeAmplitude": {
+    "type": "number",
+    "default": 11,
+    "meaning": "Shake, design points."
+   },
+   "starCount": {
+    "type": "integer",
+    "default": 0,
+    "min": 0,
+    "probe": [
+     0,
+     6
+    ],
+    "meaning": "Star glints."
+   }
+  },
+  "fx.impact.debris": {
+   "paper": {
+    "type": "boolean",
+    "default": false,
+    "meaning": "Paper shreds instead of shards; then only `count` applies."
+   },
+   "count": {
+    "type": "integer",
+    "default": 20,
+    "min": 4,
+    "probe": [
+     6,
+     40
+    ],
+    "meaning": "Particle count before tier and intensity scaling; default scales with intensity."
+   },
+   "spread": {
+    "type": "number",
+    "default": 0.9,
+    "meaning": "Half-angle of the fan around `direction`, radians.",
+    "with": {
+     "direction": 1
+    }
+   },
+   "gravity": {
+    "type": "number",
+    "default": 540,
+    "meaning": "Points/s²."
+   },
+   "drag": {
+    "type": "number",
+    "default": 0.7,
+    "meaning": "Air drag."
+   },
+   "speedScale": {
+    "type": "number",
+    "default": 1,
+    "meaning": "Multiplies speed."
+   }
+  },
+  "fx.fire.flames": {
+   "count": {
+    "type": "integer",
+    "default": 24,
+    "min": 4,
+    "probe": [
+     6,
+     40
+    ],
+    "meaning": "Particle count before tier and intensity scaling; default scales with intensity."
+   },
+   "drag": {
+    "type": "number",
+    "default": 1.1,
+    "meaning": "Air drag."
+   },
+   "gravity": {
+    "type": "number",
+    "default": -45,
+    "probe": [
+     -200,
+     100
+    ],
+    "meaning": "Points/s²; only without `direction`."
+   },
+   "spread": {
+    "type": "number",
+    "default": 0.22,
+    "meaning": "Cone half-angle, radians; only with `direction`.",
+    "with": {
+     "direction": 1
+    }
+   },
+   "speedScale": {
+    "type": "number",
+    "default": 1,
+    "meaning": "Multiplies jet speed; only with `direction`.",
+    "with": {
+     "direction": 1
+    }
+   }
+  },
+  "fx.fire.smoke": {
+   "count": {
+    "type": "integer",
+    "default": 16,
+    "min": 3,
+    "probe": [
+     6,
+     40
+    ],
+    "meaning": "Particle count before tier and intensity scaling; default scales with intensity."
+   },
+   "buoyancy": {
+    "type": "number",
+    "default": -18,
+    "probe": [
+     -120,
+     60
+    ],
+    "meaning": "Points/s²; negative rises."
+   },
+   "drag": {
+    "type": "number",
+    "default": 1.4,
+    "meaning": "Air drag."
+   },
+   "spread": {
+    "type": "number",
+    "default": 0.65,
+    "meaning": "Cone half-angle, radians; only with `direction`.",
+    "with": {
+     "direction": 1
+    }
+   }
+  },
+  "fx.celebration.confetti": {
+   "count": {
+    "type": "integer",
+    "default": 48,
+    "min": 6,
+    "probe": [
+     6,
+     40
+    ],
+    "meaning": "Particle count before tier and intensity scaling; default scales with intensity."
+   },
+   "spread": {
+    "type": "number",
+    "default": 0.75,
+    "meaning": "Cannon half-angle, radians.",
+    "with": {
+     "direction": 4.7
+    }
+   },
+   "gravity": {
+    "type": "number",
+    "default": 240,
+    "meaning": "Points/s²."
+   },
+   "drag": {
+    "type": "number",
+    "default": 1.35,
+    "meaning": "Air drag."
+   }
+  },
+  "fx.energy.lightning": {
+   "generations": {
+    "type": "integer",
+    "default": 2,
+    "min": 0,
+    "max": 3,
+    "meaning": "Branch generations."
+   },
+   "kinks": {
+    "type": "integer",
+    "default": 8,
+    "min": 4,
+    "max": 14,
+    "meaning": "Bends in the main channel."
+   },
+   "jitter": {
+    "type": "number",
+    "default": 24,
+    "meaning": "Sideways wander, design points."
+   },
+   "spread": {
+    "type": "number",
+    "default": 0.55,
+    "meaning": "Branch angle, radians.",
+    "with": {
+     "params": {
+      "generations": 3
+     }
+    }
+   },
+   "flicker": {
+    "type": "integer",
+    "default": 2,
+    "min": 1,
+    "max": 4,
+    "meaning": "Return strokes; 1 below intensity 0.6."
+   },
+   "leaderStep": {
+    "type": "number",
+    "default": 0.025,
+    "probe": [
+     0,
+     0.12
+    ],
+    "meaning": "Seconds each generation waits for its parent."
+   },
+   "width": {
+    "type": "number",
+    "default": 3.8,
+    "meaning": "Main channel width, design points."
+   },
+   "reach": {
+    "type": "number",
+    "default": 175,
+    "meaning": "Length without a `target`, design points."
+   },
+   "sparks": {
+    "type": "integer",
+    "default": 12,
+    "min": 0,
+    "probe": [
+     0,
+     30
+    ],
+    "meaning": "Corona sparks at the strike."
+   }
+  },
+  "fx.light.glow": {
+   "follow": {
+    "type": "boolean",
+    "default": false,
+    "meaning": "Follow a moving anchor."
+   },
+   "pulses": {
+    "type": "integer",
+    "default": 2,
+    "min": 1,
+    "max": 12,
+    "meaning": "Pulses over the duration; 6 when following."
+   },
+   "radius": {
+    "type": "number",
+    "default": 115,
+    "meaning": "Radius, design points."
+   }
+  },
+  "fx.motion.trail": {
+   "samples": {
+    "type": "integer",
+    "default": 22,
+    "min": 4,
+    "probe": [
+     5,
+     40
+    ],
+    "meaning": "Points sampled along the anchor’s path."
+   },
+   "drag": {
+    "type": "number",
+    "default": 3,
+    "meaning": "Air drag."
+   },
+   "trail": {
+    "type": "number",
+    "default": 0.14,
+    "meaning": "Trail, seconds."
+   }
+  },
+  "fx.magic.sparkles": {
+   "count": {
+    "type": "integer",
+    "default": 28,
+    "min": 4,
+    "probe": [
+     6,
+     40
+    ],
+    "meaning": "Particle count before tier and intensity scaling; default scales with intensity."
+   },
+   "radius": {
+    "type": "number",
+    "default": 85,
+    "meaning": "Cloud radius, design points."
+   },
+   "twinkle": {
+    "type": "boolean",
+    "default": true,
+    "meaning": "Sparkles flicker."
+   }
+  },
+  "interaction.fx.shatter": {
+   "grid": {
+    "type": "integer",
+    "default": 4,
+    "min": 2,
+    "max": 6,
+    "meaning": "Fragments per side of the glyph."
+   },
+   "speed": {
+    "type": "number",
+    "default": 210,
+    "meaning": "Burst speed, design points/s."
+   },
+   "gravity": {
+    "type": "number",
+    "default": 520,
+    "meaning": "Points/s²."
+   }
+  },
+  "interaction.move.launch": {
+   "exponent": {
+    "type": "number",
+    "default": 2.2,
+    "meaning": "Thrust curve; higher holds back longer.",
+    "with": {
+     "to": [
+      0.5,
+      0.1
+     ]
+    }
+   }
+  },
+  "interaction.force.impulse": {
+   "strength": {
+    "type": "number",
+    "default": 0.25,
+    "probe": [
+     -0.3,
+     0.3
+    ],
+    "meaning": "Push in stage widths; negative pulls. Falls back to `distance`.",
+    "with": {
+     "target": "friend"
+    }
+   }
+  },
+  "interaction.fx.assemble": {
+   "grid": {
+    "type": "integer",
+    "default": 4,
+    "min": 2,
+    "max": 6,
+    "meaning": "Pieces per side of the glyph."
+   },
+   "speed": {
+    "type": "number",
+    "default": 260,
+    "meaning": "How far out the pieces come from, as design points/s; not used with `from`."
+   },
+   "gravity": {
+    "type": "number",
+    "default": 320,
+    "meaning": "Points/s²: how much their ways curve."
+   }
+  }
+ },
+ "domains": [
+  {
+   "id": "actions",
+   "letter": "A",
+   "name": "Primitive & compound actions",
+   "families": [
+    {
+     "name": "movement",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.move.*",
+      "emoji.keyframes",
+      "emoji.smooth-path"
+     ]
+    },
+    {
+     "name": "rotation",
+     "coverage": "strong",
+     "capabilities": [
+      "emoji.keyframes",
+      "modifier.spin",
+      "modifier.flip",
+      "motion.orbit"
+     ]
+    },
+    {
+     "name": "transformation",
+     "coverage": "partial",
+     "capabilities": [
+      "emoji.glyph-swap",
+      "emoji.glyph-blend",
+      "module.shapes.morph",
+      "module.shapes.bloom",
+      "module.shapes.unfold"
+     ],
+     "note": "Glyph dissolve, outline morph, and buds, wings and fans that open and close; no shape-to-shape change with filled artwork."
+    },
+    {
+     "name": "oscillation",
+     "coverage": "strong",
+     "capabilities": [
+      "motion.wave",
+      "modifier.sway",
+      "modifier.bob",
+      "motion.gust",
+      "emoji.wobble",
+      "motion.figureEight"
+     ]
+    },
+    {
+     "name": "emission",
+     "coverage": "strong",
+     "capabilities": [
+      "visual.subEmitters",
+      "visual.layerAnchors",
+      "fx.impact.*",
+      "emoji.particle-glyphs",
+      "visual.generations"
+     ],
+     "note": "Up to three generations, refused over 500 live particles."
+    },
+    {
+     "name": "attraction",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.relation.attract",
+      "motion.homing",
+      "motion.spring",
+      "visual.forceFields",
+      "visual.capture"
+     ],
+     "note": "Pulls, and swallows what comes inside a `capture` radius."
+    },
+    {
+     "name": "repulsion",
+     "coverage": "partial",
+     "capabilities": [
+      "interaction.relation.repel",
+      "visual.forceFields",
+      "interaction.force.impulse"
+     ],
+     "note": "`repel`, `impulse` and force fields push; nothing reacts to who comes near."
+    },
+    {
+     "name": "collision",
+     "coverage": "strong",
+     "capabilities": [
+      "motion.bounce",
+      "module.environment.accumulate",
+      "visual.colliders"
+     ],
+     "note": "Floors, circles, capsules and slopes, which may move with a character; particles do not touch each other."
+    },
+    {
+     "name": "deformation",
+     "coverage": "strong",
+     "capabilities": [
+      "emoji.look",
+      "emoji.wobble",
+      "modifier.beats"
+     ]
+    },
+    {
+     "name": "fluid",
+     "coverage": "strong",
+     "capabilities": [
+      "visual.liquid",
+      "visual.colliders"
+     ],
+     "note": "Drops that join, part, fall in and strike waves; one body has one surface, and it does not fill a container."
+    },
+    {
+     "name": "combustion",
+     "coverage": "strong",
+     "capabilities": [
+      "fx.fire.*",
+      "interaction.fx.ignite",
+      "material.combustion",
+      "material.volumetricFire"
+     ]
+    },
+    {
+     "name": "dissipation",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.fx.dissolve",
+      "pass.dissolve",
+      "fx.fire.smoke",
+      "material.billow"
+     ]
+    },
+    {
+     "name": "interaction",
+     "coverage": "partial",
+     "capabilities": [
+      "interaction.action.*",
+      "interaction.relation.*"
+     ],
+     "note": "Two-body staging and six hand-overs; whether people tell those apart awaits a blind review."
+    },
+    {
+     "name": "reaction",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.action.recoil",
+      "interaction.action.hit",
+      "expression.*"
+     ]
+    },
+    {
+     "name": "synchronization",
+     "coverage": "strong",
+     "capabilities": [
+      "timeline.beats",
+      "timeline.acts",
+      "timeline.tempo",
+      "timeline.events",
+      "recipe.repeat"
+     ],
+     "note": "Beats, a tempo, and events from actions, keyframes, FX, landings, captures and waves."
+    }
+   ]
+  },
+  {
+   "id": "fx",
+   "letter": "B",
+   "name": "FX domains",
+   "families": [
+    {
+     "name": "particles",
+     "coverage": "strong",
+     "capabilities": [
+      "shape.*",
+      "motion.*",
+      "modifier.*"
+     ]
+    },
+    {
+     "name": "explosion",
+     "coverage": "strong",
+     "capabilities": [
+      "fx.impact.*",
+      "module.shapes.fragments",
+      "interaction.fx.shatter"
+     ]
+    },
+    {
+     "name": "fire",
+     "coverage": "strong",
+     "capabilities": [
+      "fx.fire.flames",
+      "material.volumetricFire",
+      "material.combustion",
+      "shape.flame"
+     ]
+    },
+    {
+     "name": "smoke",
+     "coverage": "strong",
+     "capabilities": [
+      "fx.fire.smoke",
+      "material.billow",
+      "shape.smoke",
+      "pass.fog"
+     ]
+    },
+    {
+     "name": "fluid",
+     "coverage": "strong",
+     "capabilities": [
+      "shape.drop",
+      "material.causticWater",
+      "pass.ripple",
+      "visual.liquid"
+     ],
+     "note": "A shaded body with refraction, besides separate droplets, a water texture and a screen ripple."
+    },
+    {
+     "name": "weather",
+     "coverage": "strong",
+     "capabilities": [
+      "shape.flake",
+      "shape.drop",
+      "shape.confetti.leaf",
+      "module.environment.accumulate",
+      "module.environment.frost"
+     ]
+    },
+    {
+     "name": "atmosphere",
+     "coverage": "strong",
+     "capabilities": [
+      "pass.sky",
+      "pass.fog",
+      "wash.*",
+      "module.environment.sky",
+      "material.dust"
+     ]
+    },
+    {
+     "name": "lighting",
+     "coverage": "partial",
+     "capabilities": [
+      "visual.lights",
+      "shape.beam",
+      "shape.ray",
+      "fx.light.glow",
+      "material.lightShaft",
+      "pass.bloom"
+     ],
+     "note": "Eight moving point lights with a rim on emoji; nothing casts a shadow from a light."
+    },
+    {
+     "name": "energy",
+     "coverage": "strong",
+     "capabilities": [
+      "fx.energy.lightning",
+      "module.shapes.branch",
+      "material.plasmaRing",
+      "shape.arc"
+     ]
+    },
+    {
+     "name": "organic",
+     "coverage": "strong",
+     "capabilities": [
+      "module.shapes.bloom",
+      "module.shapes.unfold",
+      "shape.confetti.petal",
+      "shape.butterfly",
+      "shape.confetti.leaf"
+     ],
+     "note": "Flowers, leaves, wings and ice open filled and shaded; petals and butterflies as particles."
+    },
+    {
+     "name": "biological",
+     "coverage": "strong",
+     "capabilities": [
+      "expression.*",
+      "modifier.beats",
+      "emoji.wobble",
+      "visual.chains"
+     ],
+     "note": "Breathing and heartbeat on characters, and tails that trail and wag; a glyph's own limbs do not bend."
+    },
+    {
+     "name": "magic",
+     "coverage": "strong",
+     "capabilities": [
+      "fx.magic.sparkles",
+      "module.shapes.helix",
+      "pass.swirl",
+      "shape.ribbon"
+     ]
+    },
+    {
+     "name": "cosmic",
+     "coverage": "strong",
+     "capabilities": [
+      "pass.lens",
+      "shape.orb.*",
+      "motion.orbit",
+      "visual.forceFields",
+      "visual.capture",
+      "visual.sceneAnchors"
+     ],
+     "note": "Radii are design points."
+    },
+    {
+     "name": "optical distortion",
+     "coverage": "strong",
+     "capabilities": [
+      "pass.lens",
+      "pass.swirl",
+      "pass.shockwave",
+      "pass.ripple",
+      "pass.shimmer"
+     ]
+    },
+    {
+     "name": "materials",
+     "coverage": "partial",
+     "capabilities": [
+      "material.*"
+     ],
+     "note": "Twelve, each bound to a few shapes; none applies to a character."
+    },
+    {
+     "name": "geometric graphics",
+     "coverage": "partial",
+     "capabilities": [
+      "shape.hex",
+      "shape.pixel",
+      "shape.ring",
+      "shape.arc",
+      "shape.stroke",
+      "module.shapes.ring",
+      "module.shapes.unfold"
+     ],
+     "note": "Outlines, fixed figures and filled fans; no free filled path or boolean."
+    },
+    {
+     "name": "motion graphics",
+     "coverage": "strong",
+     "capabilities": [
+      "module.shapes.*",
+      "shape.stroke",
+      "text.formation",
+      "recipe.repeat",
+      "visual.masks"
+     ],
+     "note": "Draw-on strokes, morphs, repeats and animated masks; no trim of a drawn path."
+    },
+    {
+     "name": "camera",
+     "coverage": "strong",
+     "capabilities": [
+      "stage.camera",
+      "wash.shake",
+      "stage.camera-depth"
+     ],
+     "note": "Zoom, pan, roll and fringe, nearer things moving more; no tilt and no focus."
+    },
+    {
+     "name": "shadow",
+     "coverage": "strong",
+     "capabilities": [
+      "emoji.shadow",
+      "visual.light-shadows"
+     ],
+     "note": "Contact shadows, and silhouettes thrown on the ground by a light; nothing shades another character."
+    },
+    {
+     "name": "depth",
+     "coverage": "strong",
+     "capabilities": [
+      "modifier.depth",
+      "emoji.character",
+      "stage.camera-depth"
+     ],
+     "note": "Particles sort and scale by depth, and layers and characters part as the camera moves; flat pictures, not solids."
+    },
+    {
+     "name": "temporal",
+     "coverage": "strong",
+     "capabilities": [
+      "timeline.*",
+      "emoji.ghost",
+      "modifier.trail",
+      "fx.motion.trail"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "motion",
+   "letter": "C",
+   "name": "Motion & physics",
+   "families": [
+    {
+     "name": "kinematics",
+     "coverage": "strong",
+     "capabilities": [
+      "motion.ballistic",
+      "motion.bezier",
+      "emoji.keyframes",
+      "emoji.extended-ease"
+     ]
+    },
+    {
+     "name": "forces",
+     "coverage": "strong",
+     "capabilities": [
+      "visual.forceFields",
+      "module.field",
+      "motion.gust",
+      "interaction.force.impulse"
+     ]
+    },
+    {
+     "name": "gravity",
+     "coverage": "strong",
+     "capabilities": [
+      "motion.ballistic",
+      "interaction.move.jump"
+     ]
+    },
+    {
+     "name": "inertia",
+     "coverage": "strong",
+     "capabilities": [
+      "motion.ballistic",
+      "interaction.action.recoil"
+     ]
+    },
+    {
+     "name": "drag",
+     "coverage": "strong",
+     "capabilities": [
+      "motion.ballistic",
+      "visual.forceFields"
+     ],
+     "note": "`forces.drag` and force-field `coupling`."
+    },
+    {
+     "name": "turbulence",
+     "coverage": "strong",
+     "capabilities": [
+      "module.field",
+      "visual.forceFields",
+      "motion.gust"
+     ],
+     "note": "Curl noise; the recipe must leave closed-form motion to use it."
+    },
+    {
+     "name": "springs",
+     "coverage": "strong",
+     "capabilities": [
+      "motion.spring",
+      "emoji.wobble",
+      "emoji.extended-ease",
+      "visual.chains"
+     ],
+     "note": "Single bodies, and rows of joints that hang, swing and carry a character; no cloth."
+    },
+    {
+     "name": "collisions",
+     "coverage": "strong",
+     "capabilities": [
+      "motion.bounce",
+      "module.environment.accumulate",
+      "visual.colliders"
+     ],
+     "note": "Against floors, circles, capsules and slopes; not between particles."
+    },
+    {
+     "name": "fluid behavior",
+     "coverage": "strong",
+     "capabilities": [
+      "visual.liquid"
+     ],
+     "note": "Joining, falling in and waves, in closed form; no pressure or flow."
+    },
+    {
+     "name": "fragmentation",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.fx.shatter",
+      "module.shapes.fragments",
+      "interaction.fx.assemble"
+     ],
+     "note": "Breaks apart, and comes together again or as another character."
+    },
+    {
+     "name": "wave propagation",
+     "coverage": "partial",
+     "capabilities": [
+      "pass.ripple",
+      "pass.shockwave",
+      "fx.impact.shockwave",
+      "timeline.events"
+     ],
+     "note": "A wave tells each character when it arrives; it does not push particles."
+    }
+   ]
+  },
+  {
+   "id": "composition",
+   "letter": "D",
+   "name": "Composition",
+   "families": [
+    {
+     "name": "sequencing",
+     "coverage": "strong",
+     "capabilities": [
+      "timeline.acts",
+      "timeline.beats"
+     ]
+    },
+    {
+     "name": "parallelism",
+     "coverage": "strong",
+     "capabilities": [
+      "recipe.templates",
+      "emoji.character"
+     ]
+    },
+    {
+     "name": "choreography",
+     "coverage": "strong",
+     "capabilities": [
+      "recipe.templates",
+      "timeline.beats",
+      "recipe.scenes",
+      "recipe.repeat",
+      "timeline.tempo"
+     ],
+     "note": "Templates of whole scenes, repeated and staggered; they do not nest."
+    },
+    {
+     "name": "layering",
+     "coverage": "strong",
+     "capabilities": [
+      "shape.*",
+      "emoji.character"
+     ],
+     "note": "Three particle planes and character z-order."
+    },
+    {
+     "name": "anticipation",
+     "coverage": "strong",
+     "capabilities": [
+      "emoji.extended-ease",
+      "interaction.action.attack",
+      "interaction.move.launch",
+      "expression.*"
+     ]
+    },
+    {
+     "name": "escalation",
+     "coverage": "strong",
+     "capabilities": [
+      "timeline.curves",
+      "visual.lights",
+      "visual.subEmitters",
+      "visual.layerAnchors"
+     ]
+    },
+    {
+     "name": "climax",
+     "coverage": "strong",
+     "capabilities": [
+      "wash.flash",
+      "wash.shake",
+      "pass.bloom",
+      "stage.camera"
+     ]
+    },
+    {
+     "name": "resolution",
+     "coverage": "strong",
+     "capabilities": [
+      "timeline.curves",
+      "pass.grade",
+      "wash.backdrop"
+     ]
+    },
+    {
+     "name": "synchronization",
+     "coverage": "strong",
+     "capabilities": [
+      "timeline.beats",
+      "audio.tracks",
+      "haptic.*",
+      "timeline.events"
+     ],
+     "note": "One event drives sight, sound, touch and characters."
+    },
+    {
+     "name": "transitions",
+     "coverage": "strong",
+     "capabilities": [
+      "pass.dissolve",
+      "emoji.glyph-blend",
+      "visual.masks",
+      "interaction.fx.assemble"
+     ],
+     "note": "Dissolves, glyph blends, wipes and irises by mask, and pieces that change picture on the way."
+    },
+    {
+     "name": "looping",
+     "coverage": "missing",
+     "capabilities": [],
+     "note": "`stage.loop` accepts only `once`, by design (one send, one performance)."
+    },
+    {
+     "name": "variation",
+     "coverage": "strong",
+     "capabilities": [
+      "variation.performance",
+      "variation.profile.*",
+      "audio.tracks"
+     ]
+    },
+    {
+     "name": "interaction",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.tap",
+      "interaction.longPress",
+      "interaction.drag"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sensory",
+   "letter": "E",
+   "name": "Sensory experience",
+   "families": [
+    {
+     "name": "audio",
+     "coverage": "strong",
+     "capabilities": [
+      "audio.sound.*",
+      "audio.tracks"
+     ]
+    },
+    {
+     "name": "sound layering",
+     "coverage": "strong",
+     "capabilities": [
+      "audio.tracks"
+     ]
+    },
+    {
+     "name": "spatial audio",
+     "coverage": "strong",
+     "capabilities": [
+      "audio.space.*",
+      "audio.motion"
+     ],
+     "note": "Four rooms, and a place that moves by a curve or with a character; left and right only."
+    },
+    {
+     "name": "dynamic mixing",
+     "coverage": "strong",
+     "capabilities": [
+      "audio.ducking",
+      "audio.motion"
+     ],
+     "note": "Loudness, pitch and a low-pass by curves, and ducking under impacts; no buses."
+    },
+    {
+     "name": "haptic patterns",
+     "coverage": "strong",
+     "capabilities": [
+      "haptic.*",
+      "haptics.curves"
+     ],
+     "note": "Nine kinds, five styles, tapering repeats, and strength and sharpness by curves. Never felt by an automated test."
+    },
+    {
+     "name": "audio-haptic synchronization",
+     "coverage": "strong",
+     "capabilities": [
+      "audio.tracks",
+      "haptic.*",
+      "timeline.beats"
+     ]
+    },
+    {
+     "name": "independent user controls",
+     "coverage": "strong",
+     "capabilities": [
+      "audio.tracks",
+      "haptic.*"
+     ],
+     "note": "Sound and haptics resolve separately from reader and system settings (`ExperiencePreferences`)."
+    }
+   ]
+  },
+  {
+   "id": "character",
+   "letter": "F",
+   "name": "Character expression",
+   "families": [
+    {
+     "name": "presence",
+     "coverage": "strong",
+     "capabilities": [
+      "emoji.character",
+      "emoji.look",
+      "emoji.shadow"
+     ]
+    },
+    {
+     "name": "anticipation",
+     "coverage": "strong",
+     "capabilities": [
+      "emoji.extended-ease",
+      "expression.*"
+     ]
+    },
+    {
+     "name": "pulse",
+     "coverage": "strong",
+     "capabilities": [
+      "modifier.beats",
+      "expression.love.*",
+      "fx.light.glow"
+     ]
+    },
+    {
+     "name": "reaction",
+     "coverage": "strong",
+     "capabilities": [
+      "expression.surprise.*",
+      "expression.pain.*",
+      "interaction.action.hit"
+     ]
+    },
+    {
+     "name": "recoil",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.action.recoil"
+     ]
+    },
+    {
+     "name": "attraction",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.relation.attract",
+      "expression.love.*"
+     ]
+    },
+    {
+     "name": "interaction",
+     "coverage": "partial",
+     "capabilities": [
+      "interaction.action.*"
+     ],
+     "note": "Including absorb, merge, split, shield, carry and throw; their blind review is pending."
+    },
+    {
+     "name": "protection",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.action.block",
+      "interaction.action.shield",
+      "visual.colliders"
+     ],
+     "note": "`shield` steps in and takes the blow, and a collider on the actor stops the particles."
+    },
+    {
+     "name": "empowerment",
+     "coverage": "strong",
+     "capabilities": [
+      "visual.layerAnchors",
+      "emoji.look",
+      "visual.lights",
+      "module.shapes.helix",
+      "visual.sceneAnchors"
+     ],
+     "note": "Particles, passes and helices follow a moving character."
+    },
+    {
+     "name": "emotion through surrounding FX",
+     "coverage": "partial",
+     "capabilities": [
+      "expression.*",
+      "fx.*",
+      "visual.layerAnchors",
+      "visual.sceneAnchors"
+     ],
+     "note": "26 expressions over 12 motion patterns."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "letter": "G",
+   "name": "Advanced interactions",
+   "families": [
+    {
+     "name": "multi-emoji interactions",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.relation.*",
+      "interaction.action.*"
+     ],
+     "note": "Up to 12 characters, mostly moved two at a time."
+    },
+    {
+     "name": "cooperative actions",
+     "coverage": "partial",
+     "capabilities": [
+      "interaction.action.give",
+      "interaction.action.receive",
+      "interaction.action.hug",
+      "interaction.relation.group",
+      "interaction.action.carry",
+      "interaction.action.throw"
+     ],
+     "note": "Give, receive, carry and throw; no shared load."
+    },
+    {
+     "name": "conflicts",
+     "coverage": "strong",
+     "capabilities": [
+      "interaction.action.attack",
+      "interaction.action.block",
+      "interaction.action.dodge"
+     ]
+    },
+    {
+     "name": "transformation",
+     "coverage": "partial",
+     "capabilities": [
+      "emoji.glyph-blend",
+      "interaction.fx.*",
+      "module.shapes.bloom",
+      "module.shapes.unfold"
+     ],
+     "note": "One glyph into another, and things that open; filled artwork does not change into other artwork."
+    },
+    {
+     "name": "merging",
+     "coverage": "partial",
+     "capabilities": [
+      "interaction.action.merge",
+      "interaction.action.absorb"
+     ],
+     "note": "Between declared characters; artwork does not blend. The blind review is pending."
+    },
+    {
+     "name": "splitting",
+     "coverage": "partial",
+     "capabilities": [
+      "interaction.fx.shatter",
+      "interaction.action.split"
+     ],
+     "note": "Into debris or into declared characters. The blind review is pending."
+    },
+    {
+     "name": "environmental interaction",
+     "coverage": "strong",
+     "capabilities": [
+      "module.environment.accumulate",
+      "emoji.shadow",
+      "timeline.events",
+      "visual.colliders",
+      "visual.liquid"
+     ],
+     "note": "Settling on a floor, landings that set things off, surfaces that stop or shed things, and water that answers."
+    }
+   ]
+  }
+ ],
+ "kinds": {
+  "shape": {
+   "input": "`visual.layers[]` with an emitter, timing and size",
+   "output": "Particles on the `back`, `light` or `front` plane",
+   "dependencies": [],
+   "compatibility": [
+    "Only on the planes the registry lists (S2)",
+    "Point and touch emitters take `speed`/`angle`; area emitters take `x`/`y` (S5)"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "low",
+   "costNote": "Counts against 500 live particles; `smoke`, `glow`, `flame` also against 12 screens of soft fill.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectScriptTests.swift"
+   ]
+  },
+  "shape-variant": {
+   "input": "`shape: \"kind.variant\"`",
+   "output": "The same particle with other artwork",
+   "dependencies": [
+    "its shape"
+   ],
+   "compatibility": [
+    "Do not also set `modifiers.trail`: the variant uses it"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "low",
+   "costNote": "As its shape.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectScriptTests.swift"
+   ]
+  },
+  "material": {
+   "input": "`visual.layers[].material`",
+   "output": "Another surface for a particle",
+   "dependencies": [
+    "a shape it dresses"
+   ],
+   "compatibility": [
+    "Each material dresses a few shapes and is ignored on others"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "low",
+   "costNote": "`billow` and `volumetricFire` add overdraw.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectAdvancedTests.swift"
+   ]
+  },
+  "motion": {
+   "input": "`visual.layers[].motion`",
+   "output": "A path for each particle",
+   "dependencies": [],
+   "compatibility": [
+    "One motion per layer; a `forceField` replaces it",
+    "Refused on layers inside `fields` and `environment`, which the block itself carries (S5)"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "low",
+   "costNote": "Arithmetic per particle.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/RecipeMotionTests.swift"
+   ]
+  },
+  "modifier": {
+   "input": "`visual.layers[].modifiers`",
+   "output": "Secondary motion or appearance",
+   "dependencies": [],
+   "compatibility": [
+    "Combines freely with any motion; `facing` is for glyphs"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "low",
+   "costNote": "Arithmetic per particle; long trails add fill.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectScriptTests.swift"
+   ]
+  },
+  "wash": {
+   "input": "`stage.backdrop` or `visual.washes`",
+   "output": "Full-screen light, colour or shake",
+   "dependencies": [],
+   "compatibility": [
+    "Reduce Motion removes flashes and shakes"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "low",
+   "costNote": "One quad each.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectScriptTests.swift"
+   ]
+  },
+  "module": {
+   "input": "`visual.fields`, `visual.shapes` or `visual.environment`",
+   "output": "Particles, strokes or passes the module grows",
+   "dependencies": [],
+   "compatibility": [
+    "`field` and `accumulate` carry their layer themselves: its `curves`, `stretch`, `subEmitters` and `glyphs` apply, `motion` and `forceField` are refused (S5)"
+   ],
+   "determinism": "baked: tracks are integrated once per send, then sampled at any time (shapes: closed-form: any time can be drawn directly)",
+   "cost": "medium",
+   "costNote": "Baked tracks count against 60,000 samples.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectModuleTests.swift"
+   ]
+  },
+  "pass": {
+   "input": "`visual.passes[]`",
+   "output": "A full-screen shader over the finished frame",
+   "dependencies": [
+    "Metal shaders"
+   ],
+   "compatibility": [
+    "Slots by tier: mobile 1, high 2, experimental 3 (bloom is free); mark the one that matters `identity`",
+    "`at` is a fixed point: passes cannot follow a character"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "high",
+   "costNote": "A full-screen pass each.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectMetalCompositorTests.swift"
+   ]
+  },
+  "timeline": {
+   "input": "`timeline` and time references",
+   "output": "Shared moments for every block",
+   "dependencies": [],
+   "compatibility": [
+    "`remap` cannot be combined with sound or haptics (S10)"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "none",
+   "costNote": "Resolved while compiling.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/RecipeV5CinematicTests.swift"
+   ]
+  },
+  "sound": {
+   "input": "`audio.tracks[].events[].sound`",
+   "output": "A synthesized voice",
+   "dependencies": [
+    "`audio.tracks`"
+   ],
+   "compatibility": [
+    "Always optional: never the only carrier of meaning"
+   ],
+   "determinism": "closed-form per cue variation",
+   "cost": "low",
+   "costNote": "A few milliseconds per cue, off the main thread.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/EffectSynthTests.swift"
+   ]
+  },
+  "acoustic-space": {
+   "input": "`stage.space`",
+   "output": "Echo on the whole mix",
+   "dependencies": [],
+   "compatibility": [
+    "One room per show"
+   ],
+   "determinism": "closed-form",
+   "cost": "low",
+   "costNote": "Four echo taps.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/EffectSynthTests.swift"
+   ]
+  },
+  "audio": {
+   "input": "`audio.tracks[]`",
+   "output": "Cues with per-send pitch, gain and timing",
+   "dependencies": [],
+   "compatibility": [
+    "Pitch 0.25–4; jitter is capped"
+   ],
+   "determinism": "drawn per seed from its own stream",
+   "cost": "low",
+   "costNote": "Synthesized before playback.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/EffectSynthTests.swift"
+   ]
+  },
+  "haptic": {
+   "input": "`haptics.tracks[].events[]`",
+   "output": "A Core Haptics pattern",
+   "dependencies": [
+    "a haptics-capable iPhone"
+   ],
+   "compatibility": [
+    "At most 28 events, 0.045 s apart; always optional"
+   ],
+   "determinism": "closed-form",
+   "cost": "low",
+   "costNote": "No drawing.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectCuePlayerTests.swift"
+   ]
+  },
+  "haptic-style": {
+   "input": "`haptics.tracks[].events[].style`",
+   "output": "The feel of an impact",
+   "dependencies": [
+    "haptic.impact"
+   ],
+   "compatibility": [
+    "On `impact`, the whole preset; on `tap` and `thud`, its sharpness"
+   ],
+   "determinism": "closed-form",
+   "cost": "none",
+   "costNote": "",
+   "tests": []
+  },
+  "interaction": {
+   "input": "`interaction[]`",
+   "output": "A response where the reader touches",
+   "dependencies": [],
+   "compatibility": [
+    "At most 48 responses per gesture; the layer takes a `touch` emitter and no force field or sub-emitter"
+   ],
+   "determinism": "seeded by the touch order",
+   "cost": "low",
+   "costNote": "Adds particles while touched.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/ExperienceEngineTests.swift"
+   ]
+  },
+  "variation-profile": {
+   "input": "`variation.profile`",
+   "output": "How far one send may differ from another",
+   "dependencies": [],
+   "compatibility": [
+    "Seeded; version 2 sends only"
+   ],
+   "determinism": "drawn per seed",
+   "cost": "none",
+   "costNote": "Applied while compiling.",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectVariationTests.swift"
+   ]
+  },
+  "variation": {
+   "input": "`variation.performance`",
+   "output": "Different turns, tempo and mirroring per send",
+   "dependencies": [],
+   "compatibility": [
+    "Hard ceilings apply"
+   ],
+   "determinism": "drawn per seed",
+   "cost": "none",
+   "costNote": "Applied while compiling.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/PerSendSeedTests.swift"
+   ]
+  },
+  "text": {
+   "input": "`visual.text` and the message",
+   "output": "The message as a particle formation",
+   "dependencies": [
+    "a message"
+   ],
+   "compatibility": [
+    "Grid size follows the length; 200 characters at most"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "medium",
+   "costNote": "Up to a few hundred particles.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/RecipeV5TextTests.swift"
+   ]
+  },
+  "quality-tier": {
+   "input": "The device",
+   "output": "Particle, fill and pass budgets",
+   "dependencies": [],
+   "compatibility": [
+    "Chosen by the runtime; a recipe can only refuse a tier below `quality.minimumTier`, where its `requires.fallback` plays instead"
+   ],
+   "determinism": "the same plan for the same tier",
+   "cost": "none",
+   "costNote": "",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectQualityGovernorTests.swift"
+   ]
+  },
+  "emoji": {
+   "input": "`characters[]`",
+   "output": "A native emoji on stage",
+   "dependencies": [],
+   "compatibility": [
+    "One glyph per character, at most 12; `start` and keyframe `t` take seconds, beats, acts and events"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "low",
+   "costNote": "One textured quad, plus one per ghost; `blur` and `glow` add passes.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/EmojiFoundationTests.swift",
+    "packages/ios/Tests/HaloFXCoreTests/EmojiLookTests.swift"
+   ]
+  },
+  "expression": {
+   "input": "`expressions[]`",
+   "output": "Acting layered on a character",
+   "dependencies": [
+    "emoji.character"
+   ],
+   "compatibility": [
+    "Adds to keyframes and actions"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "low",
+   "costNote": "Arithmetic per character.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/ExpressionFoundationTests.swift"
+   ]
+  },
+  "fx": {
+   "input": "`fx[]` at a point, a character or an event",
+   "output": "A ready-made burst of particles",
+   "dependencies": [],
+   "compatibility": [
+    "`colors`, `direction`, `intensity`, `scale` and `layer` apply to every FX; the rest is in `params`"
+   ],
+   "determinism": "closed-form: any time can be drawn directly",
+   "cost": "medium",
+   "costNote": "Counts as the particles it makes.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/FXLibraryTests.swift"
+   ]
+  },
+  "interaction-action": {
+   "input": "`actions[]`",
+   "output": "Choreographed movement, and an event others can start on",
+   "dependencies": [
+    "emoji.character"
+   ],
+   "compatibility": [
+    "Each action reads only some of `actor`, `actors`, `target`, `from`, `to`, `distance` (see `parameters`); without the cast it needs it is refused (S19)"
+   ],
+   "determinism": "baked: solved once at 60 Hz, then sampled at any time",
+   "cost": "low",
+   "costNote": "One 60 Hz solve per send.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/InteractionSolverTests.swift"
+   ]
+  },
+  "renderer": {
+   "input": "The finished plan",
+   "output": "Frames",
+   "dependencies": [],
+   "compatibility": [],
+   "determinism": "the same frame for the same plan and time, within rasteriser noise",
+   "cost": "none",
+   "costNote": "",
+   "tests": [
+    "packages/ios/Tests/HaloFXTests/EffectMetalCompositorTests.swift",
+    "packages/ios/Tests/HaloFXTests/EffectBackendTests.swift"
+   ]
+  },
+  "cinematic": {
+   "input": "`visual.lights`, `visual.forceFields`, `subEmitters`, layer anchors, `stage.camera` or `templates`",
+   "output": "Staging shared by several blocks",
+   "dependencies": [],
+   "compatibility": [
+    "Force fields, sub-emitters and layer anchors work on `visual.layers` only",
+    "Curves take every ease",
+    "`emitter.follow` needs a character and a motion that names no place on the stage; a layer cannot both follow and be carried by a `forceField` (S5)"
+   ],
+   "determinism": "closed-form: any time can be drawn directly (force fields: baked: tracks are integrated once per send, then sampled at any time)",
+   "cost": "medium",
+   "costNote": "At most 8 lights; children count as particles.",
+   "tests": [
+    "packages/ios/Tests/HaloFXCoreTests/RecipeV5CinematicTests.swift",
+    "packages/ios/Tests/HaloFXCoreTests/LayerAnchorTests.swift",
+    "packages/ios/Tests/HaloFXTests/Phase4ActionsTemplatesCameraTests.swift"
+   ]
+  },
+  "simulation": {
+   "input": "—",
+   "output": "—",
+   "dependencies": [],
+   "compatibility": [],
+   "determinism": "not reproducible at any time: needs fixed steps and checkpoints",
+   "cost": "high",
+   "costNote": "",
+   "tests": []
+  }
+ },
+ "gaps": [
+  {
+   "id": "gap.live",
+   "title": "Live GPU simulation",
+   "type": "primitive",
+   "phase": "not planned",
+   "value": 1,
+   "cost": "L",
+   "today": "`simulation.gpu-live` is designed only.",
+   "proposal": "Keep it out until a wanted effect cannot be built from closed-form or baked parts.",
+   "determinism": "not random-access: needs checkpoints for scrubbing and Reduce Motion stills",
+   "performance": "unbounded on older iPhones",
+   "unlocks": "Nothing above needs it."
+  }
+ ],
+ "defects": {}
+}

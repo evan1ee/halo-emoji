@@ -38,11 +38,18 @@ struct EffectBackendTests {
         return out
     }
 
-    private func energy(_ px: [UInt8]) -> Int { stride(from: 0, to: px.count, by: 4).reduce(0) { $0 + Int(px[$1]) + Int(px[$1 + 1]) + Int(px[$1 + 2]) } }
+    private func energy(_ px: [UInt8]) -> Int {
+        var total = 0
+        for i in stride(from: 0, to: px.count, by: 4) { total += Int(px[i]) + Int(px[i + 1]) + Int(px[i + 2]) }
+        return total
+    }
 
     /// Pixels clearly lit, as a mask.
     private func mask(_ px: [UInt8], above: Int = 110) -> [Bool] {
-        stride(from: 0, to: px.count, by: 4).map { Int(px[$0]) + Int(px[$0 + 1]) + Int(px[$0 + 2]) > above }
+        stride(from: 0, to: px.count, by: 4).map { (i: Int) -> Bool in
+            let sum: Int = Int(px[i]) + Int(px[i + 1]) + Int(px[i + 2])
+            return sum > above
+        }
     }
 
     /// Centre of light, in points.

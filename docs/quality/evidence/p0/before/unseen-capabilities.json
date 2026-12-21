@@ -1,0 +1,9 @@
+{
+  "$comment" : "Recorded by ExpressivePixelTests (HALO_WRITE_EXPRESSIVE=1); do not edit. Probes that change drawn parts of the plan but no frame.",
+  "sampled" : 293,
+  "unseen" : [
+    "capabilities/material.combustion",
+    "capabilities/shape.bolt",
+    "params/fx.impact.sparks colors"
+  ]
+}

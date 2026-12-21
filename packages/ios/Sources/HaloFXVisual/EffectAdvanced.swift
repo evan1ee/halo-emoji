@@ -104,6 +104,49 @@ package enum EffectAdvanced {
         return path
     }
 
+    /// One sprite of a combustion flame, about the flame's root: `x` leans by `lean` × `y`.
+    package struct CombustionSprite: Sendable {
+        package var rect: CGRect
+        package var lean: Double
+        package var frame: Int
+        /// The pale core (baked colour), else the envelope (multiplied by the flame's colour).
+        package var isCore: Bool
+        package var opacity: Double
+    }
+
+    /// The same flame as `drawCombustionFlame`, for the compositor: cross-faded envelopes and cores, then the flamelet a dying
+    /// tongue sheds (drawn here with the envelope sprite instead of a path).
+    package static func combustionSprites(_ particle: EffectScript.Particle, age: Double, progress: Double) -> [CombustionSprite] {
+        let side = particle.size
+        let n1 = harmonicNoise(age, particle.phase)
+        let n2 = harmonicNoise(age * 0.83 + 3.1, particle.phase * 1.3)
+        let grow = min(1, age / 0.14)
+        let h = side * (2.25 + 0.42 * n1) * grow * (1 - 0.45 * progress)
+        let w = side * (0.8 + 0.1 * n2) * (1 - 0.3 * progress)
+        guard h > 0.5 else { return [] }
+        let opacity = min(1, age / 0.08) * (progress < 0.7 ? 1 : (1 - progress) / 0.3)
+        let tipX = side * 0.55 * n2, midX = side * 0.22 * n1
+        let lean = -(tipX + midX) / max(h, 1e-3)
+        let clock = age * 7 + particle.phase * 3
+        let frame = Int(floor(clock)), blend = clock - floor(clock), count = EffectFlameSprites.frames
+        let rect = CGRect(x: -w * 1.15, y: -h * 0.9, width: w * 2.3, height: h * 1.18)
+        var out: [CombustionSprite] = []
+        for (k, weight) in [(frame, 1 - blend), (frame + 1, blend)] where weight > 0.01 {
+            let sprite = ((k % count) + count) % count
+            out.append(.init(rect: rect, lean: lean, frame: sprite, isCore: false, opacity: opacity * weight * 0.95 * (1 - 0.6 * progress)))
+            out.append(.init(rect: rect.insetBy(dx: w * 0.12, dy: 0).offsetBy(dx: 0, dy: h * 0.06), lean: lean, frame: sprite, isCore: true,
+                             opacity: opacity * weight))
+        }
+        if progress > 0.45 {
+            let shed = (progress - 0.45) / 0.55, fr = side * 0.26 * (1 - shed)
+            if fr > 0.3 {
+                out.append(.init(rect: CGRect(x: tipX * 1.2 - fr, y: -h * 0.78 - side * 0.9 * shed - fr * 1.87, width: fr * 2, height: fr * 2.4),
+                                 lean: 0, frame: ((frame % count) + count) % count, isCore: false, opacity: opacity * 0.6 * (1 - shed)))
+            }
+        }
+        return out
+    }
+
     /// A combustion flame: an outer envelope, an orange mid flame and a base-anchored pale core, each feathered to
     /// transparent at its tip, so flames merge into one burning body and stacked additive flames don't clip to white.
     package static func drawCombustionFlame(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {

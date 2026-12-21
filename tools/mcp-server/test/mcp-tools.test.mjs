@@ -23,6 +23,7 @@ test('MCP server exposes one coherent tool per workflow capability: discover, au
     TOOL_DEFINITIONS.map((t) => t.name),
     [
       'list_capabilities',
+      'explore_capabilities',
       'get_recipe_schema',
       'list_showcase_examples',
       'get_reference_recipe',
@@ -57,7 +58,7 @@ test('list_capabilities dynamically queries the registry and excludes deprecated
   assert.equal(fx.count, 12);
 
   const actions = listCapabilities({ kind: 'interaction-action', platform: 'ios' });
-  assert.equal(actions.count, 26);
+  assert.equal(actions.count, 33);
 });
 
 test('get_recipe_schema returns Schema 5 by default', () => {

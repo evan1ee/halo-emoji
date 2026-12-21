@@ -1,0 +1,407 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.portal",
+ "meta": {
+  "name": "Portal",
+  "origin": "ai",
+  "summary": "A rabbit walks into one portal and out of another, hidden in between."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.94,
+   "color": "#0c0a1e"
+  }
+ },
+ "characters": [
+  {
+   "id": "in",
+   "emoji": "🐇",
+   "at": [
+    0.06,
+    0.55
+   ],
+   "scale": 1.7,
+   "facing": "left",
+   "mask": "left",
+   "start": 0,
+   "duration": 1.8,
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 1.5,
+     "at": [
+      0.62,
+      0.55
+     ],
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "out",
+   "emoji": "🐇",
+   "at": [
+    0.4,
+    0.55
+   ],
+   "scale": 1.7,
+   "facing": "left",
+   "mask": "right",
+   "start": 1.2,
+   "duration": 1.7,
+   "keyframes": [
+    {
+     "t": 1.2
+    },
+    {
+     "t": 2.7,
+     "at": [
+      0.93,
+      0.55
+     ],
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "masks": [
+   {
+    "id": "left",
+    "kind": "edge",
+    "at": [
+     0.34,
+     0.5
+    ],
+    "radius": 0,
+    "angle": 3.1416,
+    "soft": 6
+   },
+   {
+    "id": "right",
+    "kind": "edge",
+    "at": [
+     0.66,
+     0.5
+    ],
+    "radius": 0,
+    "angle": 0,
+    "soft": 6
+   },
+   {
+    "id": "hole",
+    "kind": "path",
+    "at": [
+     0.34,
+     0.52
+    ],
+    "radius": {
+     "curve": [
+      [
+       0.1,
+       0
+      ],
+      [
+       0.5,
+       80,
+       "outBack"
+      ],
+      [
+       2.4,
+       80
+      ],
+      [
+       2.7,
+       0,
+       "easeIn"
+      ]
+     ]
+    },
+    "angle": {
+     "curve": [
+      [
+       0,
+       0
+      ],
+      [
+       2.9,
+       1.4
+      ]
+     ]
+    },
+    "points": [
+     [
+      0,
+      -1
+     ],
+     [
+      0.95,
+      -0.31
+     ],
+     [
+      0.59,
+      0.81
+     ],
+     [
+      -0.59,
+      0.81
+     ],
+     [
+      -0.95,
+      -0.31
+     ]
+    ],
+    "soft": 4
+   },
+   {
+    "id": "exit",
+    "kind": "path",
+    "at": [
+     0.66,
+     0.52
+    ],
+    "radius": {
+     "curve": [
+      [
+       0.1,
+       0
+      ],
+      [
+       0.5,
+       80,
+       "outBack"
+      ],
+      [
+       2.4,
+       80
+      ],
+      [
+       2.7,
+       0,
+       "easeIn"
+      ]
+     ]
+    },
+    "angle": {
+     "curve": [
+      [
+       0,
+       0
+      ],
+      [
+       2.9,
+       -1.4
+      ]
+     ]
+    },
+    "points": [
+     [
+      0,
+      -1
+     ],
+     [
+      0.95,
+      -0.31
+     ],
+     [
+      0.59,
+      0.81
+     ],
+     [
+      -0.59,
+      0.81
+     ],
+     [
+      -0.95,
+      -0.31
+     ]
+    ],
+    "soft": 4
+   }
+  ],
+  "layers": [
+   {
+    "shape": "star",
+    "layer": "light",
+    "count": 80,
+    "colors": [
+     "#ffffff",
+     "#9fd0ff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0.08,
+      0.6
+     ],
+     "y": [
+      0.35,
+      0.7
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0.5
+     ],
+     "life": [
+      2.2,
+      2.6
+     ]
+    },
+    "size": [
+     4,
+     9
+    ],
+    "velocity": {
+     "x": [
+      -10,
+      10
+     ],
+     "y": [
+      -10,
+      10
+     ]
+    },
+    "mask": "hole"
+   },
+   {
+    "shape": "glow",
+    "layer": "back",
+    "count": 12,
+    "colors": [
+     "#3a5cff",
+     "#7a2cff"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0.15,
+      0.5
+     ],
+     "y": [
+      0.4,
+      0.62
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0.1
+     ],
+     "life": [
+      2.7,
+      2.9
+     ]
+    },
+    "size": [
+     70,
+     110
+    ],
+    "velocity": {
+     "x": [
+      -8,
+      8
+     ],
+     "y": [
+      -8,
+      8
+     ]
+    },
+    "mask": "hole"
+   },
+   {
+    "shape": "glow",
+    "layer": "back",
+    "count": 12,
+    "colors": [
+     "#ff8a2c",
+     "#ff3c6a"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0.5,
+      0.85
+     ],
+     "y": [
+      0.4,
+      0.62
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0.1
+     ],
+     "life": [
+      2.7,
+      2.9
+     ]
+    },
+    "size": [
+     70,
+     110
+    ],
+    "velocity": {
+     "x": [
+      -8,
+      8
+     ],
+     "y": [
+      -8,
+      8
+     ]
+    },
+    "mask": "exit"
+   },
+   {
+    "shape": "spark",
+    "layer": "light",
+    "count": 60,
+    "colors": [
+     "#ffe2a0"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0.45,
+      0.9
+     ],
+     "y": [
+      0.38,
+      0.68
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      1.4
+     ],
+     "life": [
+      0.8,
+      1.2
+     ]
+    },
+    "size": [
+     3,
+     6
+    ],
+    "velocity": {
+     "x": [
+      -10,
+      10
+     ],
+     "y": [
+      -60,
+      -20
+     ]
+    },
+    "mask": "exit"
+   }
+  ]
+ }
+}

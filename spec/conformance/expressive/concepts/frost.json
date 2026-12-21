@@ -1,0 +1,100 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.frost",
+ "meta": {
+  "name": "Frost",
+  "origin": "ai",
+  "summary": "Snowflake arms grow from a cold breath."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#0a1626"
+  }
+ },
+ "characters": [
+  {
+   "id": "cold",
+   "emoji": "🥶",
+   "at": [
+    0.5,
+    0.74
+   ],
+   "scale": 1.2,
+   "start": 0,
+   "duration": 3.2
+  }
+ ],
+ "visual": {
+  "shapes": [
+   {
+    "shape": "bloom",
+    "blade": "crystal",
+    "at": [
+     0.5,
+     0.38
+    ],
+    "whorls": 1,
+    "count": 6,
+    "radius": 125,
+    "stagger": 0,
+    "open": {
+     "curve": [
+      [
+       0.2,
+       0.3
+      ],
+      [
+       1.4,
+       1,
+       "easeOut"
+      ]
+     ]
+    },
+    "colors": [
+     "#eaf8ff",
+     "#8fd0ff"
+    ],
+    "delay": 0.2,
+    "life": 3
+   },
+   {
+    "shape": "bloom",
+    "blade": "crystal",
+    "at": [
+     0.2,
+     0.22
+    ],
+    "whorls": 1,
+    "count": 6,
+    "radius": 48,
+    "angle": 0.2,
+    "colors": [
+     "#eaf8ff",
+     "#8fd0ff"
+    ],
+    "delay": 0.7,
+    "life": 2.5
+   },
+   {
+    "shape": "bloom",
+    "blade": "crystal",
+    "at": [
+     0.8,
+     0.55
+    ],
+    "whorls": 1,
+    "count": 6,
+    "radius": 58,
+    "angle": 0.5,
+    "colors": [
+     "#eaf8ff",
+     "#8fd0ff"
+    ],
+    "delay": 1.0,
+    "life": 2.2
+   }
+  ]
+ }
+}

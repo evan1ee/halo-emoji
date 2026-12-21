@@ -45,6 +45,26 @@ test('a catalogue recipe with passing evidence is accepted and scored on every d
   assert.deepEqual(e.humanReview.required, ['blind_recognizability']);
 });
 
+test('a value that will not play lowers the dimension it was meant for, and nothing else', () => {
+  const clean = evaluateLibrary('meteor_impact');
+  const losses = [
+    { message: 'a vortex has almost no reach', paths: ['/visual/fields/0/vortices/0/radius'] },
+    { message: '`fx.fire.smoke` has no parameter `wind`', paths: ['/fx/0/params/wind', '/fx/1/params/wind'] },
+    { message: 'curves here do not follow events', paths: ['/haptics/tracks/0/events/0/curves/intensity/curve/0/0'] },
+  ];
+  const score = (e, d) => e.creative.dimensions[d].score;
+  const lossy = evaluateLibrary('meteor_impact', { evidence: { losses } });
+  for (const d of ['motion', 'visual_impact', 'sensory']) assert.ok(score(lossy, d) < score(clean, d), `${d} ${score(clean, d)} -> ${score(lossy, d)}`);
+  for (const d of ['emoji_identity', 'temporal_arc', 'composition', 'originality']) assert.equal(score(lossy, d), score(clean, d), d);
+  assert.ok(lossy.creative.mean < clean.creative.mean);
+  const found = lossy.weakest.flatMap((w) => w.findings).filter((f) => f.strategy === 'plays-as-written');
+  assert.deepEqual(found.map((f) => f.paths).sort(), losses.map((l) => l.paths).sort(), 'each finding names the values to change');
+  // Every further kind of loss costs more, so fixing one always shows.
+  const worse = evaluateLibrary('meteor_impact', { evidence: { losses: [...losses, { message: 'another', paths: ['/visual/layers/0/stretch'] }] } });
+  assert.ok(score(worse, 'motion') < score(lossy, 'motion'));
+  assert.deepEqual(evaluateLibrary('meteor_impact', { evidence: { losses: [] } }).creative, clean.creative);
+});
+
 test('a technical failure blocks acceptance however high the creative scores are', () => {
   const unsynced = evaluateLibrary('meteor_impact', { plan: { audioCues: [{ t: 0.3 }, { t: 2.4 }] } });
   assert.equal(unsynced.accepted, false);

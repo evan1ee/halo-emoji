@@ -84,8 +84,8 @@ struct EffectMetalFallbackTests {
             #expect(script.passes.contains { $0.kind.stage == .color || $0.kind.stage == .distort })
         }
         let generators = EffectLibrary.complete.ids.lazy
-            .flatMap { EffectScript(effect: $0, seed: 42, size: CGSize(width: 390, height: 844)).passes }
-            .filter { $0.kind.stage == .generateBehind || $0.kind.stage == .generateFront }
+            .flatMap { (id: String) -> [EffectPass] in EffectScript(effect: id, seed: 42, size: CGSize(width: 390, height: 844)).passes }
+            .filter { (pass: EffectPass) -> Bool in pass.kind.stage == .generateBehind || pass.kind.stage == .generateFront }
         let some = Array(generators.prefix(4))
         #expect(!some.isEmpty)
         #expect(!EffectPassLayer<Never>.wrapsContent(some), "fog, sky and rings are separate views, not wrappers")

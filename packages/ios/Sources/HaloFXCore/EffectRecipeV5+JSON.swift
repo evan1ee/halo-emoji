@@ -20,17 +20,17 @@ extension EffectRecipeV5 {
         let fx = (json["fx"] as? [[String: Any]] ?? []).compactMap(parseFX)
         let visualDict = json["visual"] as? [String: Any]
         let parsedLayers = parseVisualLayers(visualDict, timeline: timelineDict)
-        let visualFields = parseVisualFields(visualDict, timeline: timelineDict)
+        let fields = parseNested(visualDict?["fields"], at: "/visual/fields", timeline: timelineDict, as: FlowFieldModule.Block.self)
         let visualForceFields = parseVisualForceFields(visualDict)
         let visualShapes = parseVisualShapes(visualDict)
-        let visualEnvironment = parseVisualEnvironment(visualDict, timeline: timelineDict)
+        let environment = parseNested(visualDict?["environment"], at: "/visual/environment", timeline: timelineDict, as: EnvironmentModule.Block.self)
         let visualPasses = parseVisualPasses(visualDict)
         let visualLights = parseVisualLights(visualDict)
         let visualWashes = parseVisualWashes(visualDict?["washes"] as? [String: Any])
         let visualText = parseVisualText(visualDict?["text"] as? [String: Any])
-        let audioCues = parseAudio(json["audio"] as? [String: Any])
-        let hapticCues = parseHaptics(json["haptics"] as? [String: Any])
         let variation: EffectRecipe.VariationSpec? = decodeJSON(json["variation"])
+        let audioCues = parseAudio(json["audio"] as? [String: Any], defaults: variation)
+        let hapticEvents = parseHaptics(json["haptics"] as? [String: Any], defaults: variation)
         let interaction = parseInteraction(json["interaction"], timeline: timelineDict)
         var recipe = EffectRecipeV5(
             id: id,
@@ -46,21 +46,35 @@ extension EffectRecipeV5 {
             visualLayerDepths: parsedLayers.depths,
             visualLayerEventStarts: parsedLayers.eventStarts,
             visualLayerExtras: parsedLayers.extras,
-            visualFields: visualFields,
+            visualFields: fields.blocks,
             visualForceFields: visualForceFields,
-            visualShapes: visualShapes,
-            visualEnvironment: visualEnvironment,
-            visualPasses: visualPasses,
+            visualShapes: visualShapes.map(\.block),
+            visualEnvironment: environment.blocks,
+            visualPasses: visualPasses.map(\.spec),
             visualLights: visualLights,
             visualWashes: visualWashes,
             visualText: visualText,
             audioCues: audioCues,
-            hapticCues: hapticCues,
+            hapticEvents: hapticEvents,
             variation: variation,
-            interaction: interaction,
+            interaction: interaction.rules,
             poster: ((json["quality"] as? [String: Any])?["poster"]).map(timeRef)
         )
-        recipe.parseProblems = templateProblems(in: rawJSON, expanded: json)
+        let graph = EventGraph(json)
+        recipe.observedEvents = graph.observed
+        recipe.parseProblems = templateProblems(in: rawJSON, expanded: json) + graph.problems
+        recipe.visualShapeAnchors = visualShapes.map(\.anchors)
+        recipe.visualPassAnchors = visualPasses.map(\.anchors)
+        recipe.scene = parseScene(json)
+        recipe.visualFieldHosts = fields.hosts
+        recipe.visualEnvironmentHosts = environment.hosts
+        recipe.interactionExtras = interaction.extras
+        recipe.mix = ExperienceDefaults(soundGain: num((json["audio"] as? [String: Any])?["gain"]) ?? 1,
+                                        hapticGain: num((json["haptics"] as? [String: Any])?["gain"]) ?? 1)
+        recipe.parseProblems += fields.problems + environment.problems
+        for (key, param) in stageCamera?.params ?? [] where param == nil && (stageDict?["camera"] as? [String: Any])?[key] != nil {
+            recipe.parseProblems.append("/stage/camera/\(key): cannot be read")
+        }
         recipe.visualGlyphs = (visualDict?["glyphs"] as? [String] ?? []).filter { !$0.isEmpty }
         // Every visual block must survive parsing: one that cannot be read would leave part of the show missing.
         func expect(_ path: String, _ parsed: Int) {
@@ -69,15 +83,20 @@ extension EffectRecipeV5 {
         }
         expect("/fx", fx.count)
         expect("/visual/layers", parsedLayers.layers.count)
-        expect("/visual/fields", visualFields.count)
+        expect("/visual/fields", fields.blocks.count)
         expect("/visual/forceFields", visualForceFields.count)
         expect("/visual/shapes", visualShapes.count)
-        expect("/visual/environment", visualEnvironment.count)
+        expect("/visual/environment", environment.blocks.count)
         expect("/visual/passes", visualPasses.count)
         expect("/visual/lights", visualLights.count)
+        expect("/visual/colliders", recipe.scene.colliders.count)
+        expect("/visual/masks", recipe.scene.masks.count)
+        expect("/visual/liquids", recipe.scene.liquids.count)
+        expect("/visual/chains", recipe.scene.chains.count)
         expect("/visual/washes/vignettes", visualWashes?.vignettes.count ?? 0)
         expect("/visual/washes/flashes", visualWashes?.flashes.count ?? 0)
         expect("/visual/washes/shakes", visualWashes?.shakes.count ?? 0)
+        expect("/interaction", interaction.rules.count)
         return recipe
     }
 
@@ -104,7 +123,8 @@ extension EffectRecipeV5 {
             panX: param("panX"),
             panY: param("panY"),
             roll: param("roll"),
-            chromaticAberration: param("chromaticAberration")
+            chromaticAberration: param("chromaticAberration"),
+            depth: param("depth")
         )
     }
 
@@ -162,20 +182,16 @@ extension EffectRecipeV5 {
         var extras: [LayerExtrasSpec] = []
         for (index, rawOrig) in rawLayers.enumerated() {
             var raw = rawOrig
-            var eventStart: RecipeTimeRef?
-            if var timing = raw["timing"] as? [String: Any],
-               let startDict = timing["start"] as? [String: Any],
-               startDict["on"] is String {
-                eventStart = timeRef(startDict)
-                timing.removeValue(forKey: "start")
-                raw["timing"] = timing
-            }
-            let layerExtra = parseLayerExtras(raw)
+            let eventStart = takeEventStart(&raw)
+            var layerExtra = parseLayerExtras(raw)
+            layerExtra.anchors = takeAnchors(&raw)
             raw.removeValue(forKey: "curves")
             raw.removeValue(forKey: "stretch")
             raw.removeValue(forKey: "forceField")
             raw.removeValue(forKey: "subEmitters")
             raw.removeValue(forKey: "glyphs")
+            raw.removeValue(forKey: "mask")
+            raw.removeValue(forKey: "collides")
             guard let lowered = try? EffectRecipeMigration.lower(layer: raw, at: "/visual/layers/\(index)", timeline: timeline),
                   let data = try? JSONSerialization.data(withJSONObject: lowered),
                   let layer = try? decoder.decode(EffectRecipe.Layer.self, from: data)
@@ -194,7 +210,7 @@ extension EffectRecipeV5 {
         return (out, hasDepth ? depths : nil, eventStarts, extras)
     }
 
-    private static func parseSpan(_ raw: Any?, default fallback: EffectRecipe.Span) -> EffectRecipe.Span {
+    static func parseSpan(_ raw: Any?, default fallback: EffectRecipe.Span) -> EffectRecipe.Span {
         if let v = num(raw) { return EffectRecipe.Span(v, v) }
         if let arr = raw as? [Any], arr.count == 2, let lo = num(arr[0]), let hi = num(arr[1]) {
             return EffectRecipe.Span(lo, hi)
@@ -207,30 +223,40 @@ extension EffectRecipeV5 {
         if let s = num(raw["stretch"]) { extra.stretch = max(0, min(8, s)) }
         extra.forceField = raw["forceField"] as? String
         extra.glyphs = (raw["glyphs"] as? [String] ?? []).filter(EmojiLibrary.isSingleNativeEmoji)
-        if let cDict = raw["curves"] as? [String: Any] {
-            var curves = LayerCurvesSpec()
-            func parseNumCurve(_ key: String) -> [EffectScript.Particle.CurveKey] {
-                (cDict[key] as? [[Any]] ?? []).compactMap { pair in
-                    guard pair.count == 2, let x = num(pair[0]), let y = num(pair[1]) else { return nil }
-                    return EffectScript.Particle.CurveKey(t: x, value: y)
-                }.sorted { $0.t < $1.t }
-            }
-            curves.sizeOverLife = parseNumCurve("sizeOverLife")
-            curves.opacityOverLife = parseNumCurve("opacityOverLife")
-            curves.emissionRate = parseNumCurve("emissionRate")
-            curves.colorOverLife = (cDict["colorOverLife"] as? [[Any]] ?? []).compactMap { pair in
-                guard pair.count == 2, let t = num(pair[0]), let col = parseColor(pair[1]) else { return nil }
-                return EffectScript.Particle.ColorKey(t: t, color: col)
+        extra.curves = parseCurves(raw["curves"])
+        extra.subEmitters = parseSubEmitters(raw["subEmitters"])
+        extra.mask = raw["mask"] as? String
+        extra.collides = raw["collides"] as? [String] ?? []
+        return extra
+    }
+
+    private static func parseCurves(_ raw: Any?) -> LayerCurvesSpec? {
+        guard let cDict = raw as? [String: Any] else { return nil }
+        var curves = LayerCurvesSpec()
+        func parseNumCurve(_ key: String) -> [EffectScript.Particle.CurveKey] {
+            (cDict[key] as? [[Any]] ?? []).compactMap { pair in
+                guard pair.count == 2, let x = num(pair[0]), let y = num(pair[1]) else { return nil }
+                return EffectScript.Particle.CurveKey(t: x, value: y)
             }.sorted { $0.t < $1.t }
-            extra.curves = curves
         }
-        extra.subEmitters = (raw["subEmitters"] as? [[String: Any]] ?? []).compactMap { d in
+        curves.sizeOverLife = parseNumCurve("sizeOverLife")
+        curves.opacityOverLife = parseNumCurve("opacityOverLife")
+        curves.emissionRate = parseNumCurve("emissionRate")
+        curves.colorOverLife = (cDict["colorOverLife"] as? [[Any]] ?? []).compactMap { pair in
+            guard pair.count == 2, let t = num(pair[0]), let col = parseColor(pair[1]) else { return nil }
+            return EffectScript.Particle.ColorKey(t: t, color: col)
+        }.sorted { $0.t < $1.t }
+        return curves
+    }
+
+    private static func parseSubEmitters(_ raw: Any?) -> [SubEmitterSpec] {
+        (raw as? [[String: Any]] ?? []).compactMap { d in
             guard let trigStr = d["trigger"] as? String,
                   let trigger = SubEmitterSpec.Trigger(rawValue: trigStr),
                   let shape = d["shape"] as? String,
                   let count = (d["count"] as? NSNumber)?.intValue else { return nil }
             let colors = (d["colors"] as? [Any] ?? []).compactMap(parseColor)
-            return SubEmitterSpec(
+            var sub = SubEmitterSpec(
                 trigger: trigger,
                 interval: num(d["interval"]) ?? 0.12,
                 count: max(1, min(32, count)),
@@ -247,8 +273,13 @@ extension EffectRecipeV5 {
                 material: d["material"] as? String,
                 stretch: num(d["stretch"]) ?? 0
             )
+            sub.curves = parseCurves(d["curves"])
+            sub.glyphs = (d["glyphs"] as? [String] ?? []).filter(EmojiLibrary.isSingleNativeEmoji)
+            sub.forceField = d["forceField"] as? String
+            sub.subEmitters = parseSubEmitters(d["subEmitters"])
+            sub.collides = d["collides"] as? [String] ?? []
+            return sub
         }
-        return extra
     }
 
     private static func parseVisualLights(_ visual: [String: Any]?) -> [PointLightSpec] {
@@ -268,7 +299,8 @@ extension EffectRecipeV5 {
                 start: timeRef(d["start"]),
                 end: d["end"].map(timeRef),
                 falloff: num(d["falloff"]) ?? 1.6,
-                rim: num(d["rim"]) ?? 0.65
+                rim: num(d["rim"]) ?? 0.65,
+                casts: d["casts"] as? Bool ?? false
             )
         }
     }
@@ -284,60 +316,98 @@ extension EffectRecipeV5 {
         }
     }
 
-    private static func parseVisualFields(_ visual: [String: Any]?, timeline: [String: Any]) -> [FlowFieldModule.Block] {
-        guard let rawFields = visual?["fields"] as? [[String: Any]], !rawFields.isEmpty else { return [] }
-        return rawFields.enumerated().compactMap { index, block in
-            guard let lowered = try? EffectRecipeMigration.lower(nested: block, at: "/visual/fields/\(index)", timeline: timeline) else { return nil }
-            return decodeJSON(lowered)
+    /// The blocks of `visual.fields` or `visual.environment`, what each block's own layer asks for beyond a plain one, and what
+    /// it asks for that a layer carried by a module cannot have.
+    private static func parseNested<Block: Decodable>(
+        _ raw: Any?, at path: String, timeline: [String: Any], as _: Block.Type
+    ) -> (blocks: [Block], hosts: [NestedLayerSpec], problems: [String]) {
+        var blocks: [Block] = [], hosts: [NestedLayerSpec] = [], problems: [String] = []
+        for (index, rawBlock) in (raw as? [[String: Any]] ?? []).enumerated() {
+            var block = rawBlock, host = NestedLayerSpec()
+            if var layer = block["layer"] as? [String: Any] {
+                let here = "\(path)/\(index)/layer"
+                host.extras = parseLayerExtras(layer)
+                host.extras.anchors = takeAnchors(&layer)
+                host.start = takeEventStart(&layer)
+                // The module bakes the path, so a second source of motion would have no effect (S5).
+                if let motion = (layer["motion"] as? [String: Any])?["type"] as? String, motion != "ballistic" {
+                    problems.append("\(here)/motion: these particles are carried by the block, so `\(motion)` cannot move them (S5)")
+                }
+                if layer["forceField"] != nil {
+                    problems.append("\(here)/forceField: these particles are carried by the block's own forces (S5)")
+                }
+                if path == "/visual/fields", let shape = layer["shape"] as? String, ["stroke", "beam", "bolt"].contains(shape) {
+                    problems.append("\(here)/shape: `\(shape)` cannot be carried (S5)")
+                }
+                block["layer"] = layer
+            }
+            guard let lowered = try? EffectRecipeMigration.lower(nested: block, at: "\(path)/\(index)", timeline: timeline),
+                  let parsed: Block = decodeJSON(lowered) else { continue }
+            blocks.append(parsed)
+            hosts.append(host)
+        }
+        return (blocks, hosts, problems)
+    }
+
+    /// Removes `timing.start` from `layer` when it names an event, which is only known once the actions are timed.
+    private static func takeEventStart(_ layer: inout [String: Any]) -> RecipeTimeRef? {
+        guard var timing = layer["timing"] as? [String: Any], let start = timing["start"] as? [String: Any], start["on"] is String else { return nil }
+        timing.removeValue(forKey: "start")
+        layer["timing"] = timing
+        return timeRef(start)
+    }
+
+    private static func parseVisualShapes(_ visual: [String: Any]?) -> [(block: ShapeGrowthModule.Block, anchors: SceneAnchorSpec)] {
+        (visual?["shapes"] as? [[String: Any]] ?? []).compactMap { raw in
+            var raw = raw
+            let anchors = takeSceneAnchors(&raw)
+            let block: ShapeGrowthModule.Block? = decodeJSON(EffectRecipeMigration.colors(raw))
+            return block.map { ($0, anchors) }
         }
     }
 
-    private static func parseVisualShapes(_ visual: [String: Any]?) -> [ShapeGrowthModule.Block] {
-        guard let rawShapes = visual?["shapes"] as? [[String: Any]], !rawShapes.isEmpty else { return [] }
-        return rawShapes.compactMap { decodeJSON(EffectRecipeMigration.colors($0)) }
-    }
-
-    private static func parseVisualEnvironment(_ visual: [String: Any]?, timeline: [String: Any]) -> [EnvironmentModule.Block] {
-        guard let rawEnv = visual?["environment"] as? [[String: Any]], !rawEnv.isEmpty else { return [] }
-        return rawEnv.enumerated().compactMap { index, block in
-            guard let lowered = try? EffectRecipeMigration.lower(nested: block, at: "/visual/environment/\(index)", timeline: timeline) else { return nil }
-            return decodeJSON(lowered)
-        }
-    }
-
-    private static func parseVisualPasses(_ visual: [String: Any]?) -> [EffectPassSpec] {
-        guard let rawPasses = visual?["passes"] as? [[String: Any]], !rawPasses.isEmpty else { return [] }
-        return rawPasses.compactMap { raw in
+    private static func parseVisualPasses(_ visual: [String: Any]?) -> [(spec: EffectPassSpec, anchors: SceneAnchorSpec)] {
+        (visual?["passes"] as? [[String: Any]] ?? []).compactMap { raw in
             var obj = EffectRecipeMigration.colors(raw) as? [String: Any] ?? raw
+            let anchors = takeSceneAnchors(&obj)
             if let kind = obj.removeValue(forKey: "kind") { obj["pass"] = kind }
-            return decodeJSON(obj)
+            let spec: EffectPassSpec? = decodeJSON(obj)
+            return spec.map { ($0, anchors) }
         }
     }
 
-    private static func parseInteraction(_ raw: Any?, timeline: [String: Any]) -> [EffectRecipe.InteractionSpec] {
-        guard let rawRules = raw as? [[String: Any]], !rawRules.isEmpty else { return [] }
-        return rawRules.enumerated().compactMap { index, ruleOrig in
-            var rule = ruleOrig
-            if let layer = rule["layer"] as? [String: Any] {
-                guard let lowered = try? EffectRecipeMigration.lower(layer: layer, at: "/interaction/\(index)/layer", timeline: timeline) else { return nil }
+    private static func parseInteraction(
+        _ raw: Any?, timeline: [String: Any]
+    ) -> (rules: [EffectRecipe.InteractionSpec], extras: [LayerExtrasSpec]) {
+        var rules: [EffectRecipe.InteractionSpec] = [], extras: [LayerExtrasSpec] = []
+        for (index, ruleOrig) in (raw as? [[String: Any]] ?? []).enumerated() {
+            var rule = ruleOrig, extra = LayerExtrasSpec()
+            if var layer = rule["layer"] as? [String: Any] {
+                let anchors = takeAnchors(&layer)
+                guard let lowered = try? EffectRecipeMigration.lower(layer: layer, at: "/interaction/\(index)/layer", timeline: timeline) else { continue }
+                extra = parseLayerExtras(layer)
+                extra.anchors = anchors
                 rule["layer"] = lowered
             }
-            return decodeJSON(rule)
+            guard let parsed: EffectRecipe.InteractionSpec = decodeJSON(rule) else { continue }
+            rules.append(parsed)
+            extras.append(extra)
         }
+        return (rules, extras)
     }
 
-    private static func num(_ any: Any?) -> Double? {
+    static func num(_ any: Any?) -> Double? {
         if let d = any as? Double { return d }
         if let n = any as? NSNumber { return n.doubleValue }
         return nil
     }
 
-    private static func point(_ any: Any?) -> [Double]? {
+    static func point(_ any: Any?) -> [Double]? {
         guard let arr = any as? [Any], arr.count == 2, let x = num(arr[0]), let y = num(arr[1]) else { return nil }
         return [x, y]
     }
 
-    private static func timeRef(_ any: Any?) -> RecipeTimeRef {
+    static func timeRef(_ any: Any?) -> RecipeTimeRef {
         if let t = num(any) { return .seconds(t) }
         if let dict = any as? [String: Any] {
             if let on = dict["on"] as? String {
@@ -353,7 +423,7 @@ extension EffectRecipeV5 {
         return .seconds(0)
     }
 
-    private static func anchor(_ any: Any?) -> FXAnchor? {
+    static func anchor(_ any: Any?) -> FXAnchor? {
         if let pt = point(any) { return .point(x: pt[0], y: pt[1]) }
         if let dict = any as? [String: Any] {
             let off = point(dict["offset"]) ?? [0, 0]
@@ -363,7 +433,7 @@ extension EffectRecipeV5 {
         return nil
     }
 
-    private static func parseColor(_ any: Any?) -> EffectColor? {
+    static func parseColor(_ any: Any?) -> EffectColor? {
         if let arr = any as? [Any], arr.count >= 3, let r = num(arr[0]), let g = num(arr[1]), let b = num(arr[2]) {
             return EffectColor(red: r, green: g, blue: b, opacity: arr.count >= 4 ? (num(arr[3]) ?? 1) : 1)
         }
@@ -397,9 +467,9 @@ extension EffectRecipeV5 {
     private static func parseCharacter(_ d: [String: Any]) -> CharacterSpec? {
         guard let id = d["id"] as? String, let emoji = d["emoji"] as? String, let at = point(d["at"]) else { return nil }
         let keyframes: [Keyframe]? = (d["keyframes"] as? [[String: Any]])?.compactMap { kf in
-            guard let t = num(kf["t"]) else { return nil }
+            guard kf["t"] != nil else { return nil }
             return Keyframe(
-                t: t,
+                t: timeRef(kf["t"]),
                 at: point(kf["at"]),
                 scale: num(kf["scale"]),
                 scaleX: num(kf["scaleX"]),
@@ -419,7 +489,8 @@ extension EffectRecipeV5 {
                 wave: num(kf["wave"]),
                 melt: num(kf["melt"]),
                 wobble: num(kf["wobble"]),
-                swap: kf["swap"] as? String
+                swap: kf["swap"] as? String,
+                emits: kf["emits"] as? String
             )
         }
         return CharacterSpec(
@@ -433,7 +504,7 @@ extension EffectRecipeV5 {
             zIndex: (d["zIndex"] as? NSNumber)?.intValue,
             facing: (d["facing"] as? String).flatMap(CharacterFacing.init(rawValue:)),
             anchor: point(d["anchor"]),
-            start: num(d["start"]),
+            start: d["start"].map(timeRef),
             duration: num(d["duration"]),
             enter: parseTransition(d["enter"]),
             exit: parseTransition(d["exit"]),
@@ -443,7 +514,9 @@ extension EffectRecipeV5 {
                 GhostSpec(count: ($0["count"] as? NSNumber)?.intValue, spacing: num($0["spacing"]), opacity: num($0["opacity"]),
                           tint: rgba($0["tint"]))
             },
-            shadow: (d["shadow"] as? [String: Any]).map { ShadowSpec(ground: num($0["ground"]), opacity: num($0["opacity"])) }
+            shadow: (d["shadow"] as? [String: Any]).map { ShadowSpec(ground: num($0["ground"]), opacity: num($0["opacity"])) },
+            mask: d["mask"] as? String,
+            depth: num(d["depth"])
         )
     }
 
@@ -513,7 +586,7 @@ extension EffectRecipeV5 {
               let duration = num(d["duration"]) else { return nil }
         let colors = (d["colors"] as? [Any] ?? []).compactMap(parseColor)
         let layer = (d["layer"] as? String).flatMap(FXLayerOverride.init(rawValue:))
-        return FXSpec(
+        var spec = FXSpec(
             id: d["id"] as? String,
             fx: fx,
             at: at,
@@ -527,10 +600,14 @@ extension EffectRecipeV5 {
             layer: layer,
             params: parseFXParams(d["params"])
         )
+        (spec.emits, spec.emitsAt) = (d["emits"] as? String, num(d["emitsAt"]))
+        return spec
     }
 
-    private static func parseAudio(_ audio: [String: Any]?) -> [AudioCueSpec] {
+    /// `defaults` is the recipe's `variation`: the pitch, gain and timing jitter of events that do not state their own.
+    private static func parseAudio(_ audio: [String: Any]?, defaults: EffectRecipe.VariationSpec?) -> [AudioCueSpec] {
         guard let audio else { return [] }
+        let pitchJitter = min(max(defaults?.pitch ?? 0, 0), EffectRecipe.maxPitchJitter)
         var out: [AudioCueSpec] = []
         for cue in audio["cues"] as? [[String: Any]] ?? [] {
             guard let name = cue["sound"] as? String, let kind = EffectRecipe.cueKinds[name] else { continue }
@@ -541,6 +618,15 @@ extension EffectRecipeV5 {
                 x: num(cue["x"]),
                 pitch: num(cue["pitch"]) ?? 1.0
             ))
+        }
+        for motif in audio["motifs"] as? [[String: Any]] ?? [] {
+            guard let name = motif["sound"] as? String, let kind = EffectRecipe.cueKinds[name] else { continue }
+            let notes = (motif["notes"] as? [[Any]] ?? []).compactMap { $0.count == 3 ? $0.compactMap(num) : nil }.filter { $0.count == 3 }
+            // `[time, pitch, intensity]`; a motif without an `x` walks across the stage, as `EffectStage.motif` does.
+            for (index, note) in notes.enumerated() {
+                out.append(AudioCueSpec(t: .seconds(note[0]), kind: kind, intensity: note[2],
+                                        x: num(motif["x"]) ?? 0.25 + 0.5 * Double(index) / Double(max(1, notes.count - 1)), pitch: note[1]))
+            }
         }
         for track in audio["tracks"] as? [[String: Any]] ?? [] {
             for ev in track["events"] as? [[String: Any]] ?? [] {
@@ -557,9 +643,10 @@ extension EffectRecipeV5 {
                 } else if let arr = ev["pitch"] as? [Any], arr.count == 2, let lo = num(arr[0]), let hi = num(arr[1]) {
                     (pitch, pitchHigh) = (lo, hi)
                 }
+                if pitchHigh == nil, pitchJitter > 0 { (pitch, pitchHigh) = (pitch * (1 - pitchJitter), pitch * (1 + pitchJitter)) }
                 let envelope = (ev["envelope"] as? [String: Any]).map { (attack: num($0["attack"]) ?? 0, release: num($0["release"]) ?? 0) }
                 let loop = ev["loop"] as? [String: Any]
-                out.append(AudioCueSpec(
+                var cue = AudioCueSpec(
                     t: timeRef(ev["t"]),
                     kind: kind,
                     intensity: num(ev["gain"]) ?? 0.8,
@@ -567,57 +654,32 @@ extension EffectRecipeV5 {
                     pitch: pitch,
                     pitchHigh: pitchHigh,
                     variants: variants,
-                    gainJitter: num(ev["gainJitter"]) ?? 0,
-                    timingJitter: num(ev["timingJitter"]) ?? 0,
+                    gainJitter: num(ev["gainJitter"]) ?? defaults?.gain ?? 0,
+                    timingJitter: num(ev["timingJitter"]) ?? defaults?.timing ?? 0,
                     varies: true,
                     envelope: envelope,
                     loopUntil: loop.map { timeRef($0["until"]) },
                     crossfade: loop.flatMap { num($0["crossfade"]) } ?? 0.02
-                ))
+                )
+                cue.impact = track["role"] as? String == "impact"
+                cue.at = anchor(ev["at"])
+                if let curves = ev["curves"] as? [String: Any] {
+                    cue.changes = .init(gain: param(curves["gain"]), pan: param(curves["pan"]), pitch: param(curves["pitch"]), cutoff: param(curves["cutoff"]))
+                }
+                out.append(cue)
             }
         }
         return out
     }
 
-    private static func parseHaptics(_ haptics: [String: Any]?) -> [HapticCueSpec] {
-        guard let haptics else { return [] }
-        var out: [HapticCueSpec] = []
-        let mapKind: (String) -> EffectScript.Haptic.Kind = { name in
-            switch name {
-            case "tap": return .tap
-            case "thud", "impact": return .thud
-            case "swell", "ramp": return .swell
-            case "flutter", "pattern": return .flutter
-            case "pulse", "rumble": return .pulse
-            default: return .tap
-            }
+    /// Every touch event as written: `EffectStage.performTouch` gives each kind, preset and rhythm its meaning.
+    private static func parseHaptics(_ haptics: [String: Any]?, defaults: EffectRecipe.VariationSpec?) -> [EffectRecipe.HapticEvent] {
+        let beats = haptics?["beats"] as? [[String: Any]] ?? []
+        let tracks = (haptics?["tracks"] as? [[String: Any]] ?? []).flatMap { $0["events"] as? [[String: Any]] ?? [] }
+        return beats.compactMap { decodeJSON($0) } + tracks.compactMap { raw in
+            var event: EffectRecipe.HapticEvent? = decodeJSON(raw)
+            if event?.timingJitter == nil { event?.timingJitter = defaults?.timing }
+            return event
         }
-        for beat in haptics["beats"] as? [[String: Any]] ?? [] {
-            guard let k = beat["kind"] as? String else { continue }
-            out.append(HapticCueSpec(
-                t: timeRef(beat["t"]),
-                kind: mapKind(k),
-                intensity: num(beat["intensity"]) ?? 0.8,
-                sharpness: num(beat["sharpness"]) ?? 0.6,
-                duration: num(beat["duration"]) ?? 0.08
-            ))
-        }
-        for track in haptics["tracks"] as? [[String: Any]] ?? [] {
-            for ev in track["events"] as? [[String: Any]] ?? [] {
-                guard let k = ev["kind"] as? String else { continue }
-                let intensity: Double
-                if let v = num(ev["intensity"]) { intensity = v }
-                else if let arr = ev["intensity"] as? [Any], let first = num(arr.first) { intensity = first }
-                else { intensity = 0.8 }
-                out.append(HapticCueSpec(
-                    t: timeRef(ev["t"]),
-                    kind: mapKind(k),
-                    intensity: intensity,
-                    sharpness: num(ev["sharpness"]) ?? 0.6,
-                    duration: num(ev["duration"]) ?? 0.08
-                ))
-            }
-        }
-        return out
     }
 }

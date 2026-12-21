@@ -18,6 +18,9 @@ import {
 } from '../../spec-check/src/load.mjs';
 import { evaluateEffect, evaluateHaloEmojiEffect } from '../../spec-check/src/visual-gates.mjs';
 import { DIVERSITY, collectionReport, compareFingerprints, diversityReport, fingerprintRecipe } from '../../spec-check/src/fingerprint.mjs';
+import { silentDrops } from '../../spec-check/src/silent-drops.mjs';
+import { exampleRecipe } from '../../spec-check/src/capability-catalog.mjs';
+import { combine, untried } from '../../spec-check/src/combine.mjs';
 import { compareEvaluations, evaluateQuality } from '../../spec-check/src/creative-quality.mjs';
 
 let cachedSpec;
@@ -58,6 +61,23 @@ export const TOOL_DEFINITIONS = [
         ids: { type: 'array', items: { type: 'string' }, maxItems: 64, description: 'Exact capability ids to describe.' },
         detail: { type: 'boolean', default: false, description: 'Add notes, evidence paths and the catalogue recipes that use each capability.' },
         includeDeprecated: { type: 'boolean', default: false, description: 'Include deprecated capabilities.' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'explore_capabilities',
+    description: 'Understand what the engine can express, from executed evidence (ADR-0033). No arguments: the seven domains and their families with coverage, so you can see strengths and gaps. `domain` (optionally `family`): what it is built from, what is missing. `query`: search ids, names, descriptions and families. `ids`: the full contract of up to 12 capabilities: status, caveats, every parameter with type, range, unit notes and whether it really plays, compatibility, determinism, cost, capabilities it is used with, valid partners no recipe has tried yet (`untried`), and a complete valid example recipe. `combine`: two ids, for one valid recipe that uses both. `gaps: true`: what the engine cannot do yet, so you choose another idea instead of faking it.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        domain: { type: 'string', enum: ['actions', 'fx', 'motion', 'composition', 'sensory', 'character', 'advanced'] },
+        family: { type: 'string', description: 'A family of `domain`, e.g. "combustion" or "anticipation".' },
+        query: { type: 'string', minLength: 2, description: 'Words to find, e.g. "swirl" or "recoil".' },
+        ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 12 },
+        combine: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 2, description: 'Two capability ids to see together in one valid starting recipe, e.g. an `untried` partner.' },
+        status: { type: 'string', enum: ['verified', 'undertested', 'partial', 'planned', 'unsupported'], description: 'Only capabilities with this status.' },
+        gaps: { type: 'boolean', default: false },
       },
       additionalProperties: false,
     },
@@ -129,7 +149,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'validate_recipe',
-    description: 'Validate a recipe against Schema 5, the Capability Registry and semantic rules S1–S21 (emoji graphemes, emblem ban, event DAG, duration, declared capabilities), plus wire rules W1/W2 with share: true. Returns problems with JSON paths, advisory warnings, used capabilities and playability.',
+    description: 'Validate a recipe against Schema 5, the Capability Registry and semantic rules S1–S22 (emoji graphemes, emblem ban, event DAG, duration, declared capabilities), plus wire rules W1/W2 with share: true. Returns problems with JSON paths, advisory warnings, used capabilities and playability.',
     inputSchema: {
       type: 'object',
       required: ['recipe'],
@@ -385,6 +405,76 @@ function diversityFor(recipe, fingerprint, { against = [], corpus = true, top = 
 // ---------------------------------------------------------------------------------------------------------------
 // Discovery
 
+const cached = (path) => { let value; return () => (value ??= readJSON(path)); };
+const catalogFile = cached('spec/capabilities/catalog.json');
+const taxonomyFile = cached('spec/capabilities/taxonomy.json');
+const evidenceFile = cached('spec/conformance/expressive/evidence.json');
+const probesFile = cached('spec/conformance/expressive/probes.json');
+
+/** Capabilities that library recipes use together with `id`, most often first, leaving out those nearly every recipe has. */
+function usedWith(id) {
+  const uses = readdirSync(join(ROOT, 'recipes/library')).filter((f) => f.endsWith('.v5.json')).map((f) => readJSON(`recipes/library/${f}`).requires?.capabilities ?? []);
+  const total = new Map(), together = new Map();
+  for (const list of uses) for (const other of list) {
+    total.set(other, (total.get(other) ?? 0) + 1);
+    if (other !== id && list.includes(id)) together.set(other, (together.get(other) ?? 0) + 1);
+  }
+  return [...together].filter(([other]) => total.get(other) < uses.length * 0.7).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(([other, recipes]) => ({ id: other, recipes }));
+}
+
+const combining = () => ({ sync: (recipe) => syncRequires(recipe).recipe, validate: (recipe) => validateRecipe(recipe, getSpec()) });
+
+export function exploreCapabilities({ domain, family, query, ids, combine: pair, status, gaps = false } = {}) {
+  const catalog = catalogFile();
+  const known = (list) => {
+    const unknown = list.filter((id) => !catalog.capabilities.some((c) => c.id === id));
+    if (unknown.length) throw new ToolInputError(`unknown capability id(s): ${unknown.join(', ')}. Find ids with \`query\` or \`domain\`.`);
+  };
+  const brief = (c) => ({ id: c.id, status: c.status, description: c.description, cost: catalog.contracts[c.category].cost, ...(c.caveats ? { caveats: c.caveats } : {}) });
+  if (family && !domain) throw new ToolInputError('`family` needs its `domain`.');
+  if (ids?.length) {
+    known(ids);
+    const corpus = readCorpus().map(({ recipe }) => recipe.requires?.capabilities ?? []);
+    return {
+      statuses: catalog.statuses,
+      capabilities: ids.map((id) => {
+        const { example, parameters, category, ...c } = catalog.capabilities.find((x) => x.id === id);
+        const recipe = exampleRecipe(probesFile(), id);
+        return { ...c, category, contract: catalog.contracts[category], parameters: Object.fromEntries(parameters.map((p) => [p, catalog.parameters[p]])), usedWith: usedWith(id), untried: untried({ id, catalog, corpus, probes: probesFile(), tools: combining() }), ...(recipe ? { example: { at: example.at, recipe } } : {}) };
+      }),
+    };
+  }
+  if (pair) {
+    known(pair);
+    const made = combine(probesFile(), pair, combining());
+    return made.ok ? { combine: pair, ...made, next: 'A technical starting point, not an idea: give it a story, then validate_recipe and evaluate_recipe.' } : { combine: pair, ...made };
+  }
+  let found = catalog.capabilities;
+  if (domain) {
+    const d = catalog.domains.find((x) => x.id === domain);
+    const families = family ? d.families.filter((f) => f.name === family) : d.families;
+    if (!families.length) throw new ToolInputError(`\`${domain}\` has no family \`${family}\`. Families: ${d.families.map((f) => f.name).join(', ')}`);
+    const named = new Set(families.flatMap((f) => f.gaps ?? []));
+    const of = (f) => found.filter((c) => c.domains.includes(`${d.id}/${f.name}`) && (!status || c.status === status));
+    return {
+      domain: d.name,
+      families: families.map((f) => ({ name: f.name, coverage: f.coverage, ...(f.note ? { note: f.note } : {}), ...(f.gaps ? { gaps: f.gaps } : {}), capabilities: family ? of(f).map(brief) : of(f).map((c) => c.id) })),
+      gaps: catalog.gaps.filter((g) => named.has(g.id)).map(({ id, title, today }) => ({ id, title, today })),
+    };
+  }
+  if (gaps) return { note: 'None of this is available. Do not imitate it with another capability: choose a different idea, or tell the user what is missing.', gaps: catalog.gaps.map(({ id, title, type, phase, today, unlocks }) => ({ id, title, type, phase, today, unlocks })) };
+  if (query || status) {
+    const words = (query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+    found = found.filter((c) => (!status || c.status === status) && words.every((w) => `${c.id} ${c.name} ${c.description} ${c.domains.join(' ')}`.toLowerCase().includes(w)));
+    return { count: found.length, capabilities: found.slice(0, 40).map(brief), ...(found.length > 40 ? { more: `${found.length - 40} more: narrow the query` } : {}), ...(found.length ? {} : { hint: 'Nothing matches. See `gaps: true` for what the engine cannot do.' }) };
+  }
+  return {
+    registry: catalog.registry, tally: catalog.tally, statuses: catalog.statuses,
+    domains: catalog.domains.map((d) => ({ id: d.id, name: d.name, ...Object.fromEntries(['strong', 'partial', 'missing'].map((level) => [level, d.families.filter((f) => f.coverage === level).map((f) => f.name)])) })),
+    next: 'Open a `domain` (and `family`), or `query` a behaviour; then ask for the `ids` you will use.',
+  };
+}
+
 export function listCapabilities({ kind, platform, ids, detail = false, includeDeprecated = false } = {}) {
   const { registry } = getSpec();
   let items = registry.capabilities;
@@ -470,6 +560,14 @@ export function getReferenceRecipe({ id, file } = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 // Authoring
 
+/** `[{ message, paths }]`: what a Schema 5 recipe asks for that the recorded evidence says will not play. */
+function lostValues(recipe) {
+  if (recipe?.schema !== 5) return [];
+  const losses = new Map();
+  for (const { path, message } of silentDrops(recipe, evidenceFile(), taxonomyFile())) losses.set(message, [...(losses.get(message) ?? []), path]);
+  return [...losses].map(([message, paths]) => ({ message, paths }));
+}
+
 export function validateRecipeTool({ recipe, share = false }) {
   const spec = getSpec();
   const res = validateRecipe(recipe, spec);
@@ -483,6 +581,10 @@ export function validateRecipeTool({ recipe, share = false }) {
     } else if (text.position === undefined && text.anchorY === undefined) {
       warnings.push('Specify `visual.text.position` ("top" | "center" | "bottom") or `anchorY` (0.18–0.82) so optional messages appear in clean negative space without colliding with hero characters or peak FX.');
     }
+  }
+  // What the recipe asks for and the runtime is known not to play (ADR-0033), one line per kind of loss.
+  for (const { message, paths } of lostValues(recipe)) {
+    warnings.push(`Will not play as written: ${message} (${paths.slice(0, 3).join(', ')}${paths.length > 3 ? ` and ${paths.length - 3} more` : ''}).`);
   }
   return {
     ok: problems.length === 0,
@@ -701,7 +803,7 @@ export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light
 
   const fingerprint = validation.ok ? fingerprintRecipe(recipe, { metrics: renders.dark?.metrics ?? null }) : null;
   const diversity = fingerprint ? diversityFor(recipe, fingerprint, { against }) : null;
-  const evaluation = evaluateQuality({ recipe, validation, share, plan, planRepeat, variants, renders, renderRepeat, gates, fingerprint, diversity });
+  const evaluation = evaluateQuality({ recipe, validation, share, plan, planRepeat, variants, renders, renderRepeat, gates, fingerprint, diversity, losses: validation.ok ? lostValues(recipe) : [] });
   const batch = fingerprint && against.length ? batchReport(recipe, fingerprint, against) : null;
 
   const record = {
@@ -877,6 +979,7 @@ export function clearRenderReceiptsForTest() {
 
 const HANDLERS = {
   list_capabilities: listCapabilities,
+  explore_capabilities: exploreCapabilities,
   get_recipe_schema: getRecipeSchema,
   list_showcase_examples: listShowcaseExamples,
   get_reference_recipe: getReferenceRecipe,

@@ -219,6 +219,8 @@ package enum FXLibrary {
     ) {
         var rng = SplitMix(seed: cue.seed)
         let palette = cue.colors.isEmpty ? defaultPalette(for: cue.kind) : cue.colors
+        // Embers take their colour from their heat, so sparks given colours of their own are plain sparks.
+        let sparkMaterial: EffectScript.Particle.Material? = cue.colors.isEmpty ? .ember : nil
         let s = stage.scale * cue.scale
         let origin = cue.at.resolve(at: cue.start, characters: characters, events: events, width: stage.width, height: stage.height)
         let layerOverride = cue.layer
@@ -284,7 +286,7 @@ package enum FXLibrary {
                     life: range(&rng, 0.35, min(cue.duration, 1.1)),
                     size: range(&rng, 3.0, 6.5) * s,
                     trail: num("trail") ?? 0.09,
-                    material: .ember
+                    material: sparkMaterial
                 ), defaultLayer: "light", override: layerOverride, into: &stage)
             }
             // Optional PyroFXModules-style smoke & paper shreds when requested via `params`.
@@ -346,7 +348,7 @@ package enum FXLibrary {
                     size: range(&rng, 2.8, 5.5) * s,
                     trail: trail,
                     twinkle: twinkle,
-                    material: .ember
+                    material: sparkMaterial
                 ), defaultLayer: "light", override: layerOverride, into: &stage)
             }
             if flag("emberCore") == true {

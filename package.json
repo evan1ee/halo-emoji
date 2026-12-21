@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "check": "npm run check --workspace tools/spec-check",
+    "catalog": "node tools/spec-check/bin/build-catalog.mjs",
     "check:mermaid": "npm run mermaid --workspace tools/spec-check",
     "test:web": "npm test --workspace packages/web/core",
     "test:mcp": "npm test --workspace tools/mcp-server"

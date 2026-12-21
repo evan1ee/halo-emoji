@@ -21,16 +21,18 @@ extension EffectRenderer {
         for light in script.pointLights where light.isActive(at: time) {
             let intensity = light.intensity.value(at: time), radius = light.radius.value(at: time)
             guard intensity > 0.002, radius > 0.5 else { continue }
-            var center = light.position
-            if let id = light.anchorCharacter, let track = script.characters.first(where: { $0.id == id }),
-               let pose = track.pose(at: min(max(time, track.start), track.end)) {
-                center = CGPoint(x: (pose.x + light.offsetX) * size.width, y: (pose.y + light.offsetY) * size.height)
-            }
+            let center = center(of: light, script, at: time, size: size)
             active.append(ActiveLight(center: center, radius: radius, intensity: intensity, falloff: light.falloff, rim: light.rim,
                                       color: light.color))
             if active.count == 8 { break }
         }
         return active
+    }
+
+    static func center(of light: EffectScript.PointLight, _ script: EffectScript, at time: TimeInterval, size: CGSize) -> CGPoint {
+        guard let id = light.anchorCharacter, let track = script.characters.first(where: { $0.id == id }),
+              let pose = track.pose(at: min(max(time, track.start), track.end)) else { return light.position }
+        return CGPoint(x: (pose.x + light.offsetX) * size.width, y: (pose.y + light.offsetY) * size.height)
     }
 
     /// The light reaching a camera-facing surface at `point` (the compositor's `evalDynamicLights` with a flat normal).
@@ -230,7 +232,8 @@ extension EffectRenderer {
     }
 
     /// The pieces of a shattered emoji: each shows its own part of the glyph.
-    static func drawFragments(_ script: EffectScript, at time: TimeInterval, lights: [ActiveLight], in context: GraphicsContext) {
+    static func drawFragments(_ script: EffectScript, at time: TimeInterval, lights: [ActiveLight], in stage: GraphicsContext,
+                              size: CGSize = .zero, scene: EffectScene? = nil) {
         #if canImport(CoreText) && canImport(CoreGraphics)
         for piece in script.emojiFragments {
             let age = time - piece.delay
@@ -239,13 +242,14 @@ extension EffectRenderer {
             let part = CGRect(x: Double(piece.uvMin.x) * w, y: Double(piece.uvMin.y) * h,
                               width: Double(piece.uvMax.x - piece.uvMin.x) * w, height: Double(piece.uvMax.y - piece.uvMin.y) * h)
             guard let cropped = glyph.cropping(to: part) else { continue }
-            let center = piece.position(at: age)
-            var fading = context
-            fading.opacity = 1 - pow(age / piece.life, 2)
+            let (center, turn, shown) = piece.state(at: age)
+            var fading = scene?.context(.init(piece), in: stage, size: size) ?? stage
+            fading.opacity = shown
             drawLit(lights, center: center, side: piece.size, in: fading) { target in
                 var local = target
                 local.translateBy(x: center.x, y: center.y)
-                local.rotate(by: .radians(piece.rotation + piece.spin * age))
+                local.rotate(by: .radians(turn))
+                if piece.assembly?.flipX == true { local.scaleBy(x: -1, y: 1) }
                 local.draw(Image(decorative: cropped, scale: 1), in: CGRect(x: -piece.size / 2, y: -piece.size / 2, width: piece.size, height: piece.size))
             }
         }

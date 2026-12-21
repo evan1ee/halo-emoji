@@ -1,0 +1,150 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.bloom",
+ "meta": {
+  "name": "Bloom",
+  "origin": "ai",
+  "summary": "A bud on a stem opens into a full flower, petal after petal."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#0c1410"
+  }
+ },
+ "characters": [
+  {
+   "id": "bee",
+   "emoji": "🐝",
+   "at": [
+    0.5,
+    0.43
+   ],
+   "scale": 0.75,
+   "start": 0,
+   "duration": 3.2,
+   "keyframes": [
+    {
+     "t": 0,
+     "at": [
+      1.1,
+      0.2
+     ]
+    },
+    {
+     "t": 1.4,
+     "at": [
+      1.1,
+      0.2
+     ]
+    },
+    {
+     "t": 2.2,
+     "at": [
+      0.5,
+      0.43
+     ],
+     "ease": "easeOut"
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "shapes": [
+   {
+    "shape": "morph",
+    "points": [
+     [
+      0.5,
+      0.86
+     ],
+     [
+      0.49,
+      0.7
+     ],
+     [
+      0.5,
+      0.45
+     ]
+    ],
+    "target": [
+     [
+      0.5,
+      0.86
+     ],
+     [
+      0.49,
+      0.7
+     ],
+     [
+      0.5,
+      0.45
+     ]
+    ],
+    "colors": [
+     "#3c8a4a"
+    ],
+    "layer": "back",
+    "width": 7,
+    "delay": 0,
+    "life": 3.2
+   },
+   {
+    "shape": "unfold",
+    "blade": "leaf",
+    "at": [
+     0.493,
+     0.72
+    ],
+    "count": 1,
+    "mirror": true,
+    "angle": -0.5,
+    "spread": 1.0,
+    "radius": 80,
+    "width": 36,
+    "colors": [
+     "#2f7a41",
+     "#7fc36a"
+    ],
+    "layer": "back",
+    "delay": 0.1,
+    "life": 3.1
+   },
+   {
+    "shape": "bloom",
+    "at": [
+     0.5,
+     0.45
+    ],
+    "count": 26,
+    "radius": 118,
+    "tilt": 0.45,
+    "stagger": 0.5,
+    "open": {
+     "curve": [
+      [
+       0,
+       0
+      ],
+      [
+       0.4,
+       0.05
+      ],
+      [
+       1.9,
+       1,
+       "easeInOut"
+      ]
+     ]
+    },
+    "colors": [
+     "#d81e62",
+     "#ffb3cf"
+    ],
+    "delay": 0,
+    "life": 3.2
+   }
+  ]
+ }
+}

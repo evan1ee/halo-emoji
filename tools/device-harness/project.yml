@@ -19,6 +19,19 @@ targets:
       - path: ../../recipes/examples
         type: folder
         buildPhase: resources
+      - path: ../../spec/conformance/expressive/concepts
+        type: folder
+        buildPhase: resources
+      - path: ../../spec/conformance/expressive/probes.json
+        buildPhase: resources
+      - path: interactions.json
+        buildPhase: resources
+      - path: ../../docs/quality/evidence/p1/drafts/firecracker_burst_proposal.v5.json
+        buildPhase: resources
+      - path: ../../recipes/drafts/ai.battery_bolt.v5.json
+        buildPhase: resources
+      - path: ../../docs/quality/evidence/device/drafts/battery_bolt_proposal.v5.json
+        buildPhase: resources
     dependencies:
       - package: HaloFX
         product: HaloFX
@@ -29,6 +42,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.halofx.deviceharness
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Measures when test tones leave the speaker. The audio is never saved or sent.
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "6.0"
         MARKETING_VERSION: "1.0"

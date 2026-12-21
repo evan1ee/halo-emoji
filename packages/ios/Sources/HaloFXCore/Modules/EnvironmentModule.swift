@@ -68,8 +68,11 @@ package enum EnvironmentModule: EffectCapabilityModule {
                         return p
                     }
                     baked.motion = .track(ParticleTrack(step: track.step, points: points))
+                    // What has landed lies still, out of the field's reach.
+                    if landed != nil { (baked.life, baked.captured) = (particles[index].life, nil) }
                     particles[index] = baked
                 }
+                FlowFieldModule.Field.removeStillborn(&particles, from: start)
             }
             settle(&stage.script.back, from: before.0)
             settle(&stage.script.light, from: before.1)

@@ -34,6 +34,15 @@ public struct EffectLibrary: Sendable {
 
     package func definition(_ id: String) -> EffectDefinition? { index[id].map { definitions[$0] } }
 
+    /// What plays for `id` at `tier`: the effect itself, its fallback when it needs a higher tier (`quality.minimumTier`), or
+    /// nil when this library has nothing that may play.
+    package func playable(_ id: String, at tier: EffectTier) -> EffectDefinition? {
+        guard let wanted = definition(id) else { return nil }
+        if tier >= wanted.minimumTier ?? .mobile { return wanted }
+        guard let fallback = wanted.fallback.flatMap(definition), tier >= fallback.minimumTier ?? .mobile else { return nil }
+        return fallback
+    }
+
     /// The recipe behind `id`, when that effect plays a recipe.
     package func recipe(_ id: String) -> EffectRecipe? { definition(id)?.recipe }
 
@@ -52,7 +61,7 @@ public struct EffectLibrary: Sendable {
     package mutating func register(_ definition: EffectDefinition, as id: String? = nil) throws(RegistrationError) {
         let targetId = id ?? definition.id
         if contains(targetId) { throw RegistrationError(id: targetId, problems: ["id \(targetId) is already in this library"]) }
-        let stored = targetId == definition.id ? definition : EffectDefinition(id: targetId, recipe: definition.recipe, compose: definition.compose)
+        let stored = targetId == definition.id ? definition : definition.named(targetId)
         index[targetId] = definitions.count
         definitions.append(stored)
     }

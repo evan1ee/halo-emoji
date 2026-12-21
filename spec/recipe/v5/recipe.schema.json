@@ -201,7 +201,7 @@
       "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,31}$"
     },
     "timeRef": {
-      "description": "Seconds, `{ \"at\": beatOrAct, \"offset\": s }`, `{ \"act\": id, \"u\": 0...1 }`, or `{ \"on\": eventId, \"offset\": s }`.",
+      "description": "Seconds, `{ \"at\": beatOrAct, \"offset\": s }`, `{ \"act\": id, \"u\": 0...1 }`, `{ \"on\": eventId, \"offset\": s }`, or `{ \"beat\": n, \"offset\": s }` counted by `timeline.tempo` (in a template, from the start of its copy).",
       "oneOf": [
         {
           "type": "number",
@@ -246,6 +246,21 @@
           "properties": {
             "on": {
               "$ref": "#/$defs/eventLabel"
+            },
+            "offset": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "beat"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "beat": {
+              "type": "number"
             },
             "offset": {
               "type": "number"
@@ -657,6 +672,25 @@
           "items": {
             "$ref": "#/$defs/vector"
           }
+        },
+        "tempo": {
+          "type": "object",
+          "required": [
+            "bpm"
+          ],
+          "additionalProperties": false,
+          "description": "Beats to count in: `{ \"beat\": 0 }` is at `offset` seconds. Counted out to seconds before anything plays.",
+          "properties": {
+            "bpm": {
+              "type": "number",
+              "minimum": 30,
+              "maximum": 300
+            },
+            "offset": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -887,6 +921,38 @@
               }
             }
           }
+        },
+        "colliders": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Solid shapes that particles and liquids with `collides` bounce off, slide along or end on.",
+          "items": {
+            "$ref": "#/$defs/collider"
+          }
+        },
+        "masks": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Shapes that whatever names them in `mask` is cut to.",
+          "items": {
+            "$ref": "#/$defs/mask"
+          }
+        },
+        "liquids": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "Bodies of liquid: a surface, drops, or both, drawn as one smooth shape that bends the light behind it.",
+          "items": {
+            "$ref": "#/$defs/liquid"
+          }
+        },
+        "chains": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Jointed bodies: ropes, tails, ribbons, balloon strings, pendulums. Each is worked out once while the show is built.",
+          "items": {
+            "$ref": "#/$defs/chain"
+          }
         }
       }
     },
@@ -997,7 +1063,12 @@
                   "const": "point"
                 },
                 "at": {
-                  "$ref": "#/$defs/point"
+                  "$ref": "#/$defs/anchorPoint",
+                  "description": "Where the particles are born. At a character: where it is at each particle's birth."
+                },
+                "follow": {
+                  "type": "boolean",
+                  "description": "Only with `at: { character }`. true: the particles move with the character all their life (an aura). false (default): they stay where they were born (a trail)."
                 },
                 "offsetX": {
                   "$ref": "#/$defs/span"
@@ -1169,7 +1240,8 @@
                   "const": "spring"
                 },
                 "to": {
-                  "$ref": "#/$defs/point"
+                  "$ref": "#/$defs/anchorPoint",
+                  "description": "Where the particles are drawn to. A character is tracked as it moves."
                 },
                 "stiffness": {
                   "type": "number",
@@ -1193,7 +1265,8 @@
                   "const": "homing"
                 },
                 "to": {
-                  "$ref": "#/$defs/point"
+                  "$ref": "#/$defs/anchorPoint",
+                  "description": "Where the particles are drawn to. A character is tracked as it moves."
                 },
                 "arcHeight": {
                   "type": "number",
@@ -1223,6 +1296,10 @@
                   "type": "number",
                   "minimum": 0,
                   "maximum": 0.92
+                },
+                "emits": {
+                  "$ref": "#/$defs/eventLabel",
+                  "description": "Event that fires when the first particle lands. When depends on the show's seed; if none lands it fires as the last one dies."
                 }
               }
             },
@@ -1279,7 +1356,8 @@
                   "$ref": "#/$defs/point"
                 },
                 "to": {
-                  "$ref": "#/$defs/point"
+                  "$ref": "#/$defs/anchorPoint",
+                  "description": "Where the particles are drawn to. A character is tracked as it moves."
                 }
               }
             },
@@ -1297,6 +1375,7 @@
                 },
                 "strength": {
                   "type": "number",
+                  "description": "Speed of the swirl, in design points per second.",
                   "minimum": -2000,
                   "maximum": 2000
                 },
@@ -1388,6 +1467,7 @@
           "properties": {
             "reach": {
               "type": "number",
+              "description": "Length in stage heights: 1 is the full height of the stage.",
               "minimum": 0
             },
             "lit": {
@@ -1424,9 +1504,9 @@
         },
         "stretch": {
           "type": "number",
+          "description": "Streaks along the motion. Drawn for spark, comet, shard and drop.",
           "minimum": 0,
-          "maximum": 8,
-          "description": "Velocity-aligned motion-blur stretch factor."
+          "maximum": 8
         },
         "forceField": {
           "$ref": "#/$defs/label",
@@ -1450,6 +1530,20 @@
             "maxLength": 16
           },
           "description": "A `glyph` layer's own native emoji; each particle picks one, seeded (`emoji.particle-glyphs`)."
+        },
+        "mask": {
+          "$ref": "#/$defs/label",
+          "description": "The `visual.masks` shape this is cut to (`visual.masks`)."
+        },
+        "collides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/label"
+          },
+          "description": "The `visual.colliders` these particles cannot pass through (`visual.colliders`)."
         }
       }
     },
@@ -1467,10 +1561,12 @@
           "properties": {
             "scale": {
               "type": "number",
+              "description": "Size of one swirl, in design points (the stage is 390 wide).",
               "exclusiveMinimum": 0
             },
             "strength": {
-              "type": "number"
+              "type": "number",
+              "description": "Turning speed in design points per second (negative turns the other way)."
             },
             "evolve": {
               "type": "number",
@@ -1494,10 +1590,12 @@
                 "$ref": "#/$defs/point"
               },
               "strength": {
-                "type": "number"
+                "type": "number",
+                "description": "Pull toward the point, in design points per second (negative pushes away)."
               },
               "radius": {
                 "type": "number",
+                "description": "Reach in design points (the stage is 390 wide): 120 is about a third of its width. Not a fraction.",
                 "exclusiveMinimum": 0
               },
               "inflow": {
@@ -1526,7 +1624,17 @@
               },
               "radius": {
                 "type": "number",
+                "description": "Reach in design points (the stage is 390 wide): 120 is about a third of its width. Not a fraction.",
                 "exclusiveMinimum": 0
+              },
+              "capture": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "A particle that comes this near, in design points, is consumed: its life ends there and `onCapture` children are born."
+              },
+              "emits": {
+                "$ref": "#/$defs/eventLabel",
+                "description": "Event that fires when `capture` first consumes a particle. When depends on the show's seed; if nothing is consumed it fires as the last particle dies."
               }
             }
           }
@@ -1583,20 +1691,22 @@
       "properties": {
         "shape": {
           "type": "string",
-          "description": "Registry `module.shapes.*` operator: branch, fragments, morph, helix, ring."
+          "description": "Registry `module.shapes.*` operator: branch, fragments, morph, helix, ring, bloom, unfold."
         },
         "name": {
           "$ref": "#/$defs/label"
         },
         "colors": {
-          "$ref": "#/$defs/palette"
+          "$ref": "#/$defs/palette",
+          "description": "For `bloom` and `unfold` at most two: at the hinge and at the tip of each blade."
         },
         "layer": {
           "enum": [
             "back",
             "light",
             "front"
-          ]
+          ],
+          "description": "Default `light` (added light); `back` for `bloom` and `unfold`, so they open behind their character."
         },
         "delay": {
           "$ref": "#/$defs/timeRef"
@@ -1607,13 +1717,16 @@
         },
         "width": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "description": "Design points: line width, ring thickness, or the breadth of a blade."
         },
         "from": {
-          "$ref": "#/$defs/point"
+          "$ref": "#/$defs/anchorPoint",
+          "description": "Where a `branch` or `helix` starts. On a character: where it is when the shape appears."
         },
         "to": {
-          "$ref": "#/$defs/point"
+          "$ref": "#/$defs/anchorPoint",
+          "description": "Where a `branch` or `helix` ends. On a character: where it is when the shape appears."
         },
         "generations": {
           "type": "integer",
@@ -1629,7 +1742,8 @@
           "minimum": 0
         },
         "spread": {
-          "type": "number"
+          "type": "number",
+          "description": "Radians: how far a `branch` forks, or the angle an `unfold` opens over, clockwise from `angle` (default 1.5)."
         },
         "draw": {
           "enum": [
@@ -1638,11 +1752,13 @@
           ]
         },
         "at": {
-          "$ref": "#/$defs/point"
+          "$ref": "#/$defs/anchorPoint",
+          "description": "Centre of `fragments`, `ring` and `bloom`, hinge of `unfold`. On a character, a ring, a bloom and an unfold stay there as it moves; fragments start where it is when they are released."
         },
         "radius": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "description": "Design points: the disc of `fragments`, or the length of a `bloom`'s or `unfold`'s longest blade (default 90)."
         },
         "cells": {
           "type": "integer",
@@ -1692,6 +1808,68 @@
         },
         "identity": {
           "type": "boolean"
+        },
+        "blade": {
+          "enum": [
+            "petal",
+            "leaf",
+            "feather",
+            "panel",
+            "crystal"
+          ],
+          "description": "What a `bloom` (default `petal`) or `unfold` (default `feather`) is made of. Feathers sit along an arm, as a wing's do; the others share one hinge."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "Blades of a `bloom` (default 24) or on each side of an `unfold` (default 9)."
+        },
+        "whorls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Set a `bloom` in this many even rings instead of a spiral; 1 for a star, a snowflake or five plain petals."
+        },
+        "open": {
+          "$ref": "#/$defs/param",
+          "description": "How far open: 0 closed, 1 open, a little more to overshoot; a curve in show time also closes it again. By default it opens once as it appears."
+        },
+        "stagger": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Seconds between the first blade to open (outermost, or leading) and the last (default 0.25)."
+        },
+        "tilt": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.5708,
+          "description": "Radians a `bloom` is seen from the side: 0 from straight above, 1.2 like a lotus on water."
+        },
+        "angle": {
+          "type": "number",
+          "description": "Radians, 0 right and -1.57 up: where an open `unfold`'s leading blade points (default -1.1), or a `bloom`'s first petal (default up)."
+        },
+        "mirror": {
+          "type": "boolean",
+          "description": "An `unfold` on both sides: a pair of wings."
+        },
+        "flap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.2,
+          "description": "Radians each way that open blades beat: 0.05 trembles, 0.4 flies. Default 0."
+        },
+        "flapRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 12,
+          "description": "Beats per second of `flap` (default 2)."
+        },
+        "mask": {
+          "$ref": "#/$defs/label",
+          "description": "The `visual.masks` shape this is cut to (`visual.masks`)."
         }
       }
     },
@@ -1729,7 +1907,8 @@
         },
         "reach": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "description": "How far growth reaches in from its edge, as a fraction of the stage."
         },
         "density": {
           "type": "integer",
@@ -1769,10 +1948,12 @@
           ]
         },
         "at": {
-          "$ref": "#/$defs/point"
+          "$ref": "#/$defs/anchorPoint",
+          "description": "The centre. On a character it stays there as the character moves. `sky`, `tint`, `dissolve`, `grade` and `bloom` cover the whole stage and have none."
         },
         "radius": {
-          "$ref": "#/$defs/param"
+          "$ref": "#/$defs/param",
+          "description": "Design points (the stage is 390 wide)."
         },
         "strength": {
           "$ref": "#/$defs/param"
@@ -1802,6 +1983,10 @@
         },
         "name": {
           "$ref": "#/$defs/label"
+        },
+        "emits": {
+          "$ref": "#/$defs/eventLabel",
+          "description": "Events that fire as the radius reaches each character: `wave` gives `wave.hero` for the character `hero`. One it never reaches gets its event when the pass ends."
         }
       }
     },
@@ -1908,6 +2093,31 @@
               }
             }
           }
+        },
+        "duck": {
+          "type": "object",
+          "description": "While a track with `role: \"impact\"` sounds, the other tracks make room for it.",
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How much quieter the rest gets under an `impact` track (default 0.6)."
+            },
+            "attack": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.5,
+              "description": "Seconds to dip (default 0.03)."
+            },
+            "release": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 2,
+              "description": "Seconds to come back (default 0.35)."
+            }
+          }
         }
       }
     },
@@ -1989,6 +2199,33 @@
             "crossfade": {
               "type": "number",
               "minimum": 0
+            }
+          }
+        },
+        "at": {
+          "$ref": "#/$defs/anchorPoint",
+          "description": "Where the sound is, instead of `x`: on a character, it is heard where the character is as it moves."
+        },
+        "curves": {
+          "type": "object",
+          "description": "How the sound changes while it plays, in show time.",
+          "additionalProperties": false,
+          "properties": {
+            "gain": {
+              "$ref": "#/$defs/param",
+              "description": "0 to 2, multiplies `gain`."
+            },
+            "pan": {
+              "$ref": "#/$defs/param",
+              "description": "0 left to 1 right, instead of `x`."
+            },
+            "pitch": {
+              "$ref": "#/$defs/param",
+              "description": "0.25 to 4, multiplies `pitch`."
+            },
+            "cutoff": {
+              "$ref": "#/$defs/param",
+              "description": "Hertz, 80 to 16000: what is above it is muffled."
             }
           }
         }
@@ -2097,6 +2334,21 @@
         },
         "optional": {
           "type": "boolean"
+        },
+        "curves": {
+          "type": "object",
+          "description": "How a continuous touch (`swell`, `pulse`, `rumble`, `ramp`) changes while it lasts, in show time.",
+          "additionalProperties": false,
+          "properties": {
+            "intensity": {
+              "$ref": "#/$defs/param",
+              "description": "0 to 1, multiplies `intensity`."
+            },
+            "sharpness": {
+              "$ref": "#/$defs/param",
+              "description": "0 to 1, instead of `sharpness`."
+            }
+          }
         }
       }
     },
@@ -2403,6 +2655,10 @@
             "blend"
           ],
           "description": "How this key's `emoji` arrives: `cut` (default) or a dissolve across the segment (`emoji.glyph-blend`)."
+        },
+        "emits": {
+          "$ref": "#/$defs/eventLabel",
+          "description": "Event that fires when the character reaches this key."
         }
       }
     },
@@ -2551,6 +2807,14 @@
               "$ref": "#/$defs/unit"
             }
           }
+        },
+        "mask": {
+          "$ref": "#/$defs/label",
+          "description": "The `visual.masks` shape this is cut to (`visual.masks`)."
+        },
+        "depth": {
+          "$ref": "#/$defs/unit",
+          "description": "0 far, 0.5 on the stage plane (default), 1 near: how much `stage.camera.depth` moves it."
         }
       }
     },
@@ -2748,6 +3012,18 @@
               "boolean"
             ]
           }
+        },
+        "emits": {
+          "$ref": "#/$defs/eventLabel",
+          "description": "Event that fires during this FX, at `emitsAt`."
+        },
+        "emitsAt": {
+          "$ref": "#/$defs/unit",
+          "description": "Normalized phase (0...1, default 0: as it starts) at which `emits` fires."
+        },
+        "mask": {
+          "$ref": "#/$defs/label",
+          "description": "The `visual.masks` shape this is cut to (`visual.masks`)."
         }
       }
     },
@@ -2775,7 +3051,8 @@
           "$ref": "#/$defs/param"
         },
         "radius": {
-          "$ref": "#/$defs/param"
+          "$ref": "#/$defs/param",
+          "description": "How far the light reaches, in design points (the stage is 390 wide)."
         },
         "start": {
           "$ref": "#/$defs/timeRef"
@@ -2792,6 +3069,10 @@
           "type": "number",
           "minimum": 0,
           "maximum": 2
+        },
+        "casts": {
+          "type": "boolean",
+          "description": "true: characters throw a shadow away from this light."
         }
       }
     },
@@ -2902,7 +3183,8 @@
             "onDeath",
             "onBounce",
             "onInterval",
-            "pathHead"
+            "pathHead",
+            "onCapture"
           ]
         },
         "interval": {
@@ -2954,8 +3236,46 @@
         },
         "stretch": {
           "type": "number",
+          "description": "Streaks along the motion. Drawn for spark, comet, shard and drop.",
           "minimum": 0,
           "maximum": 8
+        },
+        "curves": {
+          "$ref": "#/$defs/layerCurves",
+          "description": "Over each child's life. `emissionRate` is refused: the trigger decides when children are born."
+        },
+        "glyphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "description": "A `glyph` layer's own native emoji; each particle picks one, seeded (`emoji.particle-glyphs`)."
+        },
+        "forceField": {
+          "$ref": "#/$defs/label",
+          "description": "The `visual.forceFields` field that carries the children."
+        },
+        "subEmitters": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "Children of these children. At most three generations follow a layer, and a layer with all its generations stays within 500 live particles (S22).",
+          "items": {
+            "$ref": "#/$defs/subEmitter"
+          }
+        },
+        "collides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/label"
+          },
+          "description": "The `visual.colliders` these particles cannot pass through (`visual.colliders`)."
         }
       }
     },
@@ -2978,6 +3298,10 @@
         },
         "chromaticAberration": {
           "$ref": "#/$defs/param"
+        },
+        "depth": {
+          "$ref": "#/$defs/param",
+          "description": "0 to 1: how much pan and zoom differ between near and far things (`modifiers.depth`, `characters[].depth`). 0 (default) moves everything as one flat plane."
         }
       }
     },
@@ -3065,6 +3389,46 @@
           "items": {
             "$ref": "#/$defs/hapticEvent"
           }
+        },
+        "characters": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/character"
+          },
+          "description": "The template's own characters, drawn around the middle of the stage. The first copy keeps their names; later copies are `hero_2`, `hero_3`, …, and so are the events they cause."
+        },
+        "expressions": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/expressionCue"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/actionCue"
+          }
+        },
+        "shapes": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/shapeBlock"
+          }
+        },
+        "passes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/pass"
+          }
+        },
+        "camera": {
+          "$ref": "#/$defs/cameraRig",
+          "description": "Camera moves as curves timed from the copy's start, added to `stage.camera`."
         }
       }
     },
@@ -3095,6 +3459,558 @@
         },
         "colors": {
           "$ref": "#/$defs/palette"
+        },
+        "repeat": {
+          "type": "object",
+          "required": [
+            "count",
+            "every"
+          ],
+          "additionalProperties": false,
+          "description": "Plays the template `count` times: each copy starts `every` later than the one before.",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 24
+            },
+            "every": {
+              "description": "Seconds, or `{ \"beats\": n }` of `timeline.tempo`.",
+              "oneOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "beats"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "beats": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              ]
+            },
+            "gapScale": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 4,
+              "description": "Each gap is this times the one before: below 1 the copies come faster and faster."
+            },
+            "stagger": {
+              "$ref": "#/$defs/vector",
+              "description": "How far each copy moves on from the one before, in stage units."
+            }
+          }
+        }
+      }
+    },
+    "collider": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "kind": {
+          "enum": [
+            "circle",
+            "capsule",
+            "slope"
+          ],
+          "description": "`slope`: solid everywhere below the line through `at`, tilted by `angle`."
+        },
+        "at": {
+          "$ref": "#/$defs/anchorPoint",
+          "description": "Centre, or one end of a capsule. On a character it moves with it."
+        },
+        "to": {
+          "$ref": "#/$defs/anchorPoint",
+          "description": "A capsule's other end."
+        },
+        "radius": {
+          "$ref": "#/$defs/param",
+          "description": "Design points (circle and capsule, at least 4)."
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -1.4,
+          "maximum": 1.4,
+          "description": "Radians a `slope` is tilted; positive runs down to the right."
+        },
+        "bounce": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of the speed into the surface that comes back (default 0.4)."
+        },
+        "friction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of the speed along the surface that is lost at each touch (default 0.1)."
+        },
+        "absorb": {
+          "type": "boolean",
+          "description": "true: what touches it is gone."
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "end": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "emits": {
+          "$ref": "#/$defs/eventLabel",
+          "description": "Event that fires where and when something first touches it."
+        }
+      }
+    },
+    "mask": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "at",
+        "radius"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "kind": {
+          "enum": [
+            "circle",
+            "ring",
+            "edge",
+            "path"
+          ],
+          "description": "`edge`: everything on the far side of a straight line; `path`: a closed outline."
+        },
+        "at": {
+          "$ref": "#/$defs/anchorPoint",
+          "description": "Centre, or a point of the `edge`. On a character it moves with it."
+        },
+        "radius": {
+          "$ref": "#/$defs/param",
+          "description": "Design points. For an `edge`, how far the line has moved along `angle`; for a `path`, what 1 in `points` measures."
+        },
+        "width": {
+          "$ref": "#/$defs/param",
+          "description": "Design points: thickness of a `ring`."
+        },
+        "angle": {
+          "$ref": "#/$defs/param",
+          "description": "Radians: turns a `path`; for an `edge`, where the shown side lies (0 right, 1.57 down)."
+        },
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/vector"
+          },
+          "description": "A `path`'s corners around `at`, in units of `radius`."
+        },
+        "soft": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Design points over which the edge fades (default 2)."
+        },
+        "keep": {
+          "enum": [
+            "inside",
+            "outside"
+          ],
+          "description": "Which side stays visible (default `inside`)."
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef",
+          "description": "Nothing is cut before this."
+        },
+        "end": {
+          "$ref": "#/$defs/timeRef",
+          "description": "Nothing is cut after this."
+        }
+      }
+    },
+    "liquid": {
+      "type": "object",
+      "required": [
+        "colors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/label"
+        },
+        "colors": {
+          "$ref": "#/$defs/palette",
+          "description": "At most two: the body, and the light through its edge."
+        },
+        "opacity": {
+          "$ref": "#/$defs/unit",
+          "description": "Of the body (default 0.85)."
+        },
+        "refraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much it bends what is behind it (default 0.5)."
+        },
+        "thickness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 thin as water: drops separate and waves run on. 1 thick as slime: drops cling together and waves die at once (default 0.2)."
+        },
+        "surface": {
+          "type": "object",
+          "required": [
+            "level"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "$ref": "#/$defs/param",
+              "description": "Stage height fraction of the surface at rest; what is below it is liquid."
+            },
+            "x": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/unit"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "Stage fractions it lies between (default all)."
+            },
+            "amplitude": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60,
+              "description": "Design points of its own idle waves (default 3)."
+            },
+            "wavelength": {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 800,
+              "description": "Design points (default 160)."
+            }
+          }
+        },
+        "blobs": {
+          "type": "object",
+          "required": [
+            "count",
+            "at",
+            "size"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 24
+            },
+            "at": {
+              "$ref": "#/$defs/anchorPoint",
+              "description": "Where they leave. On a character: where it is as each one leaves."
+            },
+            "spread": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "description": "Design points around `at` (default 6)."
+            },
+            "speed": {
+              "$ref": "#/$defs/span"
+            },
+            "angle": {
+              "$ref": "#/$defs/span"
+            },
+            "size": {
+              "$ref": "#/$defs/span",
+              "description": "Radius in design points."
+            },
+            "gravity": {
+              "type": "number",
+              "description": "Design points per second squared (default 700)."
+            },
+            "drag": {
+              "type": "number",
+              "minimum": 0
+            },
+            "start": {
+              "$ref": "#/$defs/timeRef"
+            },
+            "over": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5,
+              "description": "Seconds over which they leave: 0 a splash, longer a pour (default 0)."
+            },
+            "life": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5,
+              "description": "Seconds before one that never falls in is gone (default 2)."
+            }
+          }
+        },
+        "impacts": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Ripples struck into the surface.",
+          "items": {
+            "type": "object",
+            "required": [
+              "t",
+              "at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "t": {
+                "$ref": "#/$defs/timeRef"
+              },
+              "at": {
+                "$ref": "#/$defs/anchorPoint",
+                "description": "Only its place across the stage matters."
+              },
+              "strength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 80,
+                "description": "Design points of the first wave (default 14)."
+              }
+            }
+          }
+        },
+        "layer": {
+          "enum": [
+            "back",
+            "front"
+          ],
+          "description": "Behind the characters or over them (default `front`)."
+        },
+        "collides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/label"
+          },
+          "description": "The `visual.colliders` these particles cannot pass through (`visual.colliders`)."
+        },
+        "mask": {
+          "$ref": "#/$defs/label",
+          "description": "The `visual.masks` shape this is cut to (`visual.masks`)."
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef"
+        },
+        "end": {
+          "$ref": "#/$defs/timeRef"
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "required": [
+        "at",
+        "length",
+        "look"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "look": {
+          "enum": [
+            "string",
+            "rope",
+            "ribbon",
+            "links",
+            "tail"
+          ],
+          "description": "What it is drawn as. `links` is a metal chain."
+        },
+        "at": {
+          "$ref": "#/$defs/anchorPoint",
+          "description": "The held end. On a character the place turns, mirrors and grows with it."
+        },
+        "to": {
+          "$ref": "#/$defs/anchorPoint",
+          "description": "A second held end. Pulled further apart than `length`, it stretches."
+        },
+        "carries": {
+          "type": "object",
+          "required": [
+            "character"
+          ],
+          "additionalProperties": false,
+          "description": "The character on the free end. It swings with the chain; its own `at` and `rotation` no longer place it, but actions still move it from there.",
+          "properties": {
+            "character": {
+              "$ref": "#/$defs/label"
+            },
+            "offset": {
+              "$ref": "#/$defs/vector",
+              "description": "Where it is held, stage fractions from its middle (default its top, or its bottom when `gravity` is negative). [0, 0] holds it by the middle, so it does not turn."
+            }
+          }
+        },
+        "length": {
+          "$ref": "#/$defs/param",
+          "description": "Design points, at least 8. A curve pays it out or reels it in."
+        },
+        "links": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 32,
+          "description": "Joints it can bend at (default 12)."
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -6.3,
+          "maximum": 6.3,
+          "description": "Radians it points at first (0 right, 1.57 down), to swing from there. A stiff chain keeps this heading. Without it, it starts at rest."
+        },
+        "gravity": {
+          "type": "number",
+          "minimum": -1500,
+          "maximum": 1500,
+          "description": "Design points per second squared (default 700). Negative rises, like a balloon."
+        },
+        "drag": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Share of the speed lost a second (default 0.6)."
+        },
+        "stiffness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 hangs loose, 1 holds straight out along `angle` from the character that holds it (default 0)."
+        },
+        "wag": {
+          "type": "object",
+          "required": [
+            "amplitude",
+            "rate"
+          ],
+          "additionalProperties": false,
+          "description": "A stiff chain beats from side to side, the tip last.",
+          "properties": {
+            "amplitude": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.6,
+              "description": "Radians either way at the tip."
+            },
+            "rate": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 8,
+              "description": "Beats a second."
+            }
+          }
+        },
+        "pushes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Blows that set it swinging.",
+          "items": {
+            "type": "object",
+            "required": [
+              "t",
+              "angle",
+              "speed"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "t": {
+                "$ref": "#/$defs/timeRef"
+              },
+              "angle": {
+                "type": "number",
+                "minimum": -6.3,
+                "maximum": 6.3,
+                "description": "Radians (0 right, 1.57 down)."
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 1500,
+                "description": "Design points per second, at the free end."
+              }
+            }
+          }
+        },
+        "release": {
+          "$ref": "#/$defs/timeRef",
+          "description": "The held end (`at`) is let go."
+        },
+        "forceField": {
+          "$ref": "#/$defs/label",
+          "description": "The `visual.forceFields` wind that carries it."
+        },
+        "collides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/label"
+          },
+          "description": "The `visual.colliders` it lies against."
+        },
+        "colors": {
+          "$ref": "#/$defs/palette",
+          "description": "At most two: at the held end, and at the free one."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 60,
+          "description": "Design points (default by `look`)."
+        },
+        "taper": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Width at the free end as a share of `width` (default 1; a `tail` 0.25)."
+        },
+        "layer": {
+          "enum": [
+            "back",
+            "front"
+          ],
+          "description": "Behind the characters or over them (default `back`)."
+        },
+        "mask": {
+          "$ref": "#/$defs/label",
+          "description": "The `visual.masks` shape this is cut to."
+        },
+        "start": {
+          "$ref": "#/$defs/timeRef",
+          "description": "Default: when the character that holds it appears."
+        },
+        "end": {
+          "$ref": "#/$defs/timeRef",
+          "description": "Default: when the last character leaves, or 3 s after `start` without one."
         }
       }
     }

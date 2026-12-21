@@ -1,0 +1,240 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.flyby",
+ "meta": {
+  "name": "Flyby",
+  "origin": "ai",
+  "summary": "A rocket goes by: its roar crosses with it, falls as it passes, and gives way to the blast that follows."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.95,
+   "color": "#070a18"
+  }
+ },
+ "characters": [
+  {
+   "id": "rocket",
+   "emoji": "🚀",
+   "at": [
+    -0.15,
+    0.62
+   ],
+   "rotation": 20,
+   "scale": 1.8,
+   "start": 0,
+   "duration": 2,
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 1.8,
+     "at": [
+      1.2,
+      0.3
+     ],
+     "ease": "linear"
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "layers": [
+   {
+    "shape": "spark",
+    "layer": "light",
+    "count": 90,
+    "colors": [
+     "#ffd070",
+     "#ff7030"
+    ],
+    "emitter": {
+     "type": "point",
+     "at": {
+      "character": "rocket"
+     }
+    },
+    "timing": {
+     "delay": [
+      0,
+      1.6
+     ],
+     "life": [
+      0.4,
+      0.8
+     ]
+    },
+    "size": [
+     3,
+     8
+    ],
+    "velocity": {
+     "speed": [
+      20,
+      90
+     ],
+     "angle": [
+      2.4,
+      3.1
+     ]
+    }
+   }
+  ]
+ },
+ "fx": [
+  {
+   "fx": "fx.impact.explosion",
+   "at": [
+    0.75,
+    0.35
+   ],
+   "start": 1.9,
+   "duration": 0.9
+  }
+ ],
+ "audio": {
+  "duck": {
+   "amount": 0.8
+  },
+  "tracks": [
+   {
+    "role": "ambient",
+    "events": [
+     {
+      "t": 0,
+      "sound": "fire",
+      "gain": 0.9,
+      "loop": {
+       "until": 2.9
+      },
+      "envelope": {
+       "attack": 0.2,
+       "release": 0.3
+      },
+      "at": {
+       "character": "rocket"
+      },
+      "curves": {
+       "gain": {
+        "curve": [
+         [
+          0,
+          0.2
+         ],
+         [
+          0.9,
+          1.4
+         ],
+         [
+          1.8,
+          0.3
+         ]
+        ]
+       },
+       "pitch": {
+        "curve": [
+         [
+          0,
+          1.35
+         ],
+         [
+          0.7,
+          1.3
+         ],
+         [
+          1.15,
+          0.75
+         ],
+         [
+          2.8,
+          0.65
+         ]
+        ]
+       },
+       "cutoff": {
+        "curve": [
+         [
+          0,
+          900
+         ],
+         [
+          0.9,
+          9000
+         ],
+         [
+          1.8,
+          700
+         ]
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "role": "impact",
+    "events": [
+     {
+      "t": 1.9,
+      "sound": "boom"
+     }
+    ]
+   }
+  ]
+ },
+ "haptics": {
+  "tracks": [
+   {
+    "events": [
+     {
+      "t": 0,
+      "kind": "rumble",
+      "intensity": 0.5,
+      "duration": 1.8,
+      "curves": {
+       "intensity": {
+        "curve": [
+         [
+          0,
+          0.1
+         ],
+         [
+          0.9,
+          1
+         ],
+         [
+          1.8,
+          0.1
+         ]
+        ]
+       },
+       "sharpness": {
+        "curve": [
+         [
+          0,
+          0.1
+         ],
+         [
+          0.9,
+          0.7
+         ],
+         [
+          1.8,
+          0.1
+         ]
+        ]
+       }
+      }
+     },
+     {
+      "t": 1.9,
+      "kind": "thud",
+      "intensity": 1
+     }
+    ]
+   }
+  ]
+ }
+}

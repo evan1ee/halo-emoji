@@ -32,10 +32,15 @@ package enum EffectRecipeReader {
     package static func readAny(json: [String: Any]) -> Result<EffectDefinition, Refusal> {
         let format = json["format"] as? String
         let schema = (json["schema"] as? NSNumber)?.intValue
-        if format == "halo-emoji.recipe" || schema == 5 {
-            return readV5(json: json).map { EffectDefinition.recipeV5($0, as: $0.id) }
+        let definition = format == "halo-emoji.recipe" || schema == 5
+            ? readV5(json: json).map { EffectDefinition.recipeV5($0, as: $0.id) }
+            : read(json: json).map { EffectDefinition.recipe($0, as: $0.id) }
+        return definition.map {
+            var definition = $0
+            definition.minimumTier = ((json["quality"] as? [String: Any])?["minimumTier"] as? String).flatMap(EffectTier.init(named:))
+            definition.fallback = (json["requires"] as? [String: Any])?["fallback"] as? String
+            return definition
         }
-        return read(json: json).map { EffectDefinition.recipe($0, as: $0.id) }
     }
 
     package static func readV5(json: [String: Any]) -> Result<EffectRecipeV5, Refusal> {
@@ -165,7 +170,7 @@ package enum HaloFXVersion {
 extension EffectCapabilities {
     /// The Capability Registry revision this runtime's export corresponds to (`registry` in the generated file; the
     /// registry test checks they agree).
-    package static let registryRevision = 20
+    package static let registryRevision = 25
 
     /// Capability ids a recipe may require here: those with iOS status `recipe` or `degraded`.
     package static let playable: Set<String> = Set(entries.filter { $0.ios == "recipe" || $0.ios == "degraded" }.map(\.id))

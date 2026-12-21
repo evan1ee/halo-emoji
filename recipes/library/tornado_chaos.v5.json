@@ -390,7 +390,7 @@
           {
             "at": [0.48, 0.58],
             "strength": 7,
-            "radius": 0.32,
+            "radius": 125,
             "inflow": 0.6
           }
         ],
@@ -424,7 +424,7 @@
           {
             "at": [0.48, 0.55],
             "strength": 9,
-            "radius": 0.4,
+            "radius": 156,
             "inflow": 0.7
           }
         ],

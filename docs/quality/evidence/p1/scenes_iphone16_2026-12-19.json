@@ -1,0 +1,154 @@
+{
+ "date": "2026-12-19",
+ "device": "iPhone 16",
+ "hardware": "iPhone17,3",
+ "os": "27.2.1",
+ "build": "Release, working tree on 7c79067 (P0 and P1 uncommitted)",
+ "note": "Frame times are the governor's p95 per show, ms. Scenes: spec/conformance/expressive/concepts. Library: one sweep each, sound and haptics on.",
+ "scenes": {
+  "lens": {
+   "shows": 11,
+   "p95MedianMs": 2.78,
+   "p95MaxMs": 3.87,
+   "worstFrameMs": 3.89,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.59,
+   "liveParticles": 67,
+   "sameInAnyOrder": true
+  },
+  "capture": {
+   "shows": 11,
+   "p95MedianMs": 1.84,
+   "p95MaxMs": 1.85,
+   "worstFrameMs": 1.85,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 1.42,
+   "liveParticles": 68,
+   "sameInAnyOrder": true
+  },
+  "generations": {
+   "shows": 11,
+   "p95MedianMs": 1.5,
+   "p95MaxMs": 2.14,
+   "worstFrameMs": 2.15,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.13,
+   "liveParticles": 142,
+   "sameInAnyOrder": true
+  },
+  "events": {
+   "shows": 11,
+   "p95MedianMs": 2.4,
+   "p95MaxMs": 2.4,
+   "worstFrameMs": 2.4,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.5,
+   "liveParticles": 1,
+   "sameInAnyOrder": true
+  },
+  "repeat": {
+   "shows": 11,
+   "p95MedianMs": 2.37,
+   "p95MaxMs": 2.99,
+   "worstFrameMs": 2.99,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.36,
+   "liveParticles": 9,
+   "sameInAnyOrder": true
+  },
+  "handover": {
+   "shows": 11,
+   "p95MedianMs": 1.67,
+   "p95MaxMs": 2.32,
+   "worstFrameMs": 2.33,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.86,
+   "liveParticles": 23,
+   "sameInAnyOrder": true
+  }
+ },
+ "endurance": {
+  "shows": 66,
+  "playedSeconds": 263,
+  "thermalMax": 0,
+  "memoryFirstFiveMB": [
+   107.9,
+   106.1,
+   105.1,
+   105.1,
+   105.0
+  ],
+  "memoryLastFiveMB": [
+   105.2,
+   105.2,
+   105.2,
+   105.2,
+   99.9
+  ],
+  "memoryMaxMB": 107.9,
+  "p95FirstQuarterMs": 2.36,
+  "p95LastQuarterMs": 2.11
+ },
+ "library": {
+  "v1": {
+   "recipes": 34,
+   "minFPS": 60.08,
+   "hitches": 0,
+   "lateFrames": 0,
+   "worstFrameMs": 10.86,
+   "p95MedianMs": 4.34,
+   "over8ms": [
+    "bomb_explosion",
+    "fire_and_ice_fight",
+    "frost_explosion",
+    "lightning_strike",
+    "meteor_impact",
+    "mind_blown",
+    "rocket_launch",
+    "tidal_wave"
+   ],
+   "memoryMB": [
+    75,
+    147
+   ],
+   "thermalMax": 0,
+   "startMs": 246
+  },
+  "p1": {
+   "recipes": 34,
+   "minFPS": 60.09,
+   "hitches": 0,
+   "lateFrames": 0,
+   "worstFrameMs": 11.8,
+   "p95MedianMs": 4.1,
+   "over8ms": [
+    "bomb_explosion",
+    "fire_and_ice_fight",
+    "frost_explosion",
+    "lightning_strike",
+    "meteor_impact",
+    "mind_blown",
+    "rocket_launch"
+   ],
+   "memoryMB": [
+    75,
+    147
+   ],
+   "thermalMax": 0,
+   "startMs": 248
+  },
+  "identicalFrames": "34 of 34, 8 moments each, also in shuffled order"
+ }
+}

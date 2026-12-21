@@ -3,7 +3,7 @@
 *Status: normative threat model & non-guarantees. Enforceable limits live in `spec/recipe/*/recipe.schema.json`, `tools/spec-check/src/load.mjs`, `semantic.mjs`, `integrity.mjs`, and `EffectRecipeReader.swift`.*
 
 ## Trust Boundaries
-- **Validate everywhere:** Studio, the local MCP server (`tools/mcp-server`), and every runtime validate recipes independently (`V0–V5`, `S1–S21`, `W1–W2`). Never trust upstream diagnostics.
+- **Validate everywhere:** Studio, the local MCP server (`tools/mcp-server`), and every runtime validate recipes independently (`V0–V5`, `S1–S22`, `W1–W2`). Never trust upstream diagnostics.
 - **Data only:** Recipes carry no executable code, shaders, scripts, URLs, file paths, or custom assets (`assets: []`).
 - **Offline MCP:** `tools/mcp-server` makes zero network or model calls (enforced by `check-all.mjs`).
 - **Pseudonymous identity:** Creators appear only as pseudonymous `cr_<26 base32>` IDs (`ADR-0021`), never emails, Matrix IDs, phone numbers, or display names.

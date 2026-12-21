@@ -1,0 +1,149 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.generations",
+ "meta": {
+  "name": "Generations",
+  "origin": "ai",
+  "summary": "One entry: three shells rise, break into stars, and every star crackles."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#04040c"
+  }
+ },
+ "characters": [
+  {
+   "id": "city",
+   "emoji": "🌃",
+   "at": [
+    0.5,
+    0.86
+   ],
+   "scale": 1.6,
+   "start": 0,
+   "duration": 3.8
+  }
+ ],
+ "visual": {
+  "layers": [
+   {
+    "shape": "comet",
+    "layer": "light",
+    "count": 3,
+    "fixedCount": true,
+    "colors": [
+     "#ffe9b0"
+    ],
+    "emitter": {
+     "type": "area",
+     "x": [
+      0.25,
+      0.75
+     ],
+     "y": [
+      0.8,
+      0.82
+     ]
+    },
+    "timing": {
+     "delay": [
+      0,
+      0.7
+     ],
+     "life": [
+      0.9,
+      1
+     ]
+    },
+    "size": [
+     4,
+     5
+    ],
+    "velocity": {
+     "x": [
+      -30,
+      30
+     ],
+     "y": [
+      -460,
+      -400
+     ]
+    },
+    "forces": {
+     "gravity": 120
+    },
+    "modifiers": {
+     "trail": [
+      0.2,
+      0.3
+     ]
+    },
+    "subEmitters": [
+     {
+      "trigger": "onDeath",
+      "count": 16,
+      "shape": "comet",
+      "life": [
+       0.55,
+       0.8
+      ],
+      "size": [
+       3,
+       4.5
+      ],
+      "colors": [
+       "#ff5a7a",
+       "#ffd166",
+       "#7ad7ff"
+      ],
+      "gravity": 90,
+      "curves": {
+       "opacityOverLife": [
+        [
+         0,
+         1
+        ],
+        [
+         0.7,
+         1
+        ],
+        [
+         1,
+         0.4
+        ]
+       ]
+      },
+      "subEmitters": [
+       {
+        "trigger": "onDeath",
+        "count": 5,
+        "shape": "spark",
+        "life": [
+         0.18,
+         0.34
+        ],
+        "size": [
+         2,
+         3.2
+        ],
+        "colors": [
+         "#fff6d8"
+        ],
+        "speed": [
+         40,
+         90
+        ]
+       }
+      ],
+      "speed": [
+       110,
+       190
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

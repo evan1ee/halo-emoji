@@ -12,6 +12,7 @@ import { checkWebCoreSource } from '../src/web-core.mjs';
 import { evaluateFrameMetrics, evaluateHaloEmojiFrameMetrics, staleEvidence } from '../src/visual-gates.mjs';
 import { collectionReport, diversityReport, fingerprintRecipe } from '../src/fingerprint.mjs';
 import { contentHash } from '../src/integrity.mjs';
+import { generated, staleEvidence as staleProbes, staleTouches, taxonomyProblemsNow } from '../src/catalog-files.mjs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log(`FAIL ${msg}`); };
@@ -322,6 +323,25 @@ else {
   for (const h of batch.habits) problems.push(`drafts habit ${h.id}: ${h.message}`);
   if (problems.length) fail(`creative diversity (ADR-0032)\n${problems.map((p) => `       ${p}`).join('\n')}`);
   else ok(`creative diversity: ${library.length} catalogue recipes, nearest pair ${catalogue.maxPair?.composition ?? '-'} (${catalogue.maxPair?.a} / ${catalogue.maxPair?.b}), no habits; ${drafts.length} AI drafts valid, reported and distinct`);
+}
+
+// 15. Expressive capability catalog (ADR-0033): the generated files are current, the curated taxonomy covers the registry, and
+//     the executed evidence was recorded for exactly these probes.
+{
+  const problems = taxonomyProblemsNow();
+  const files = problems.length ? {} : generated();
+  for (const [path, text] of Object.entries(files)) {
+    if (!existsSync(join(ROOT, path)) || readFileSync(join(ROOT, path), 'utf8') !== text) problems.push(`${path} is out of date: run \`npm run catalog\``);
+  }
+  const stale = staleProbes();
+  if (stale.length) problems.push(`evidence not recorded for ${stale.slice(0, 5).join(', ')}${stale.length > 5 ? ` and ${stale.length - 5} more` : ''} (HALO_WRITE_EXPRESSIVE=1, ADR-0033)`);
+  const touches = staleTouches();
+  if (touches.length) problems.push(`touch recorded for another probe of ${touches.join(', ')}: measure it again (-acceptance touches in tools/device-harness)`);
+  if (problems.length) fail(`expressive capability catalog (ADR-0033)\n${problems.map((p) => `       ${p}`).join('\n')}`);
+  else {
+    const { tally } = readJSON('spec/capabilities/catalog.json');
+    ok(`expressive capability catalog: ${Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(', ')}`);
+  }
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');

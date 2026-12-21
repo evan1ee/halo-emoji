@@ -165,7 +165,7 @@ struct EffectMetalRendererTests {
 
     @Test("rendering returns every borrowed resource to the shared pools")
     func noLeaks() throws {
-        let gpu = try #require(EffectMetalRenderer.shared)
+        let gpu = try #require(EffectGPU().flatMap { EffectMetalRenderer(gpu: $0) })
         let plan = EffectFramePlan.build(EffectScript(effect: "fireworks", seed: 1, size: Self.size), at: 1, size: Self.size)
         for _ in 0..<20 { _ = gpu.renderPixels(plan, width: 195, height: 422, scale: 0.5) }
         #expect(gpu.gpu.buffers.outstanding == 0 && gpu.gpu.textures.outstanding == 0)

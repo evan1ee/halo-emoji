@@ -46,5 +46,11 @@
   "docs/decisions/ADR-0028-metal-soft-fill-on-by-default.md",
   "docs/decisions/ADR-0029-claude-code-authoring-skill-and-mcp.md",
   "docs/decisions/ADR-0030-halo-emoji-product-direction.md",
-  "docs/decisions/ADR-0031-per-send-seed-and-performance-variation.md"
+  "docs/decisions/ADR-0031-per-send-seed-and-performance-variation.md",
+  "docs/decisions/ADR-0032-creative-direction-diversity-and-evaluated-ai-drafts.md",
+  "docs/decisions/ADR-0033-expressive-capability-catalog.md",
+  "docs/audit/EXPRESSIVE_CAPABILITY_AUDIT.md",
+  "docs/audit/EXPRESSIVE_CAPABILITY_MATRIX.md",
+  "spec/capabilities/taxonomy.json",
+  "spec/capabilities/catalog.json"
 ]

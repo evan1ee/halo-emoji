@@ -1,0 +1,160 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.repeat",
+ "meta": {
+  "name": "Repeat",
+  "origin": "ai",
+  "summary": "One little scene, a bird that hops in and sings, played four times to a beat that quickens across the stage."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#23324a"
+  }
+ },
+ "timeline": {
+  "tempo": {
+   "bpm": 120
+  }
+ },
+ "templates": {
+  "sing": {
+   "characters": [
+    {
+     "id": "bird",
+     "emoji": "🐦",
+     "at": [
+      0.5,
+      0.5
+     ],
+     "scale": 1.2,
+     "duration": 2.4,
+     "enter": {
+      "style": "pop",
+      "duration": 0.15
+     }
+    }
+   ],
+   "actions": [
+    {
+     "id": "hop",
+     "kind": "interaction.move.jump",
+     "actor": "bird",
+     "start": 0.15,
+     "duration": 0.45
+    }
+   ],
+   "layers": [
+    {
+     "shape": "glyph",
+     "layer": "front",
+     "glyphs": [
+      "💛",
+      "✨"
+     ],
+     "count": 4,
+     "fixedCount": true,
+     "colors": [
+      "#ffffff"
+     ],
+     "emitter": {
+      "type": "point",
+      "at": {
+       "character": "bird"
+      }
+     },
+     "timing": {
+      "start": {
+       "on": "hop.peak"
+      },
+      "delay": [
+       0,
+       0.1
+      ],
+      "life": [
+       0.7,
+       1
+      ]
+     },
+     "size": [
+      20,
+      26
+     ],
+     "velocity": {
+      "speed": [
+       70,
+       120
+      ],
+      "angle": [
+       -2.1,
+       -1.0
+      ]
+     }
+    }
+   ],
+   "passes": [
+    {
+     "kind": "ring",
+     "at": {
+      "character": "bird"
+     },
+     "radius": {
+      "curve": [
+       [
+        0.35,
+        20
+       ],
+       [
+        0.9,
+        90
+       ]
+      ]
+     },
+     "strength": {
+      "curve": [
+       [
+        0.35,
+        0.8
+       ],
+       [
+        0.9,
+        0
+       ]
+      ]
+     },
+     "width": 4,
+     "colors": [
+      "#ffe08a",
+      "#ff9f5a"
+     ],
+     "start": 0.35,
+     "end": 0.9
+    }
+   ]
+  }
+ },
+ "instances": [
+  {
+   "template": "sing",
+   "start": {
+    "beat": 0.5
+   },
+   "at": [
+    0.2,
+    0.66
+   ],
+   "repeat": {
+    "count": 4,
+    "every": {
+     "beats": 1.2
+    },
+    "gapScale": 0.8,
+    "stagger": [
+     0.2,
+     -0.1
+    ]
+   }
+  }
+ ]
+}

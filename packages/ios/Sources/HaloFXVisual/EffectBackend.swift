@@ -57,10 +57,13 @@ extension EffectScript.Particle.Material {
 }
 
 extension EffectScript {
+    /// Whether the show has masks, liquid, or a camera that tells near from far.
+    package var usesScene: Bool { !masks.isEmpty || !liquids.isEmpty || camera?.parallax != nil }
+
     /// Whether the show uses a feature the soft-fill plan (`EffectFramePlan`) does not know: a camera, dynamic lights,
     /// emoji fragments, life curves, stretch or an elemental material.
     package var isCinematic: Bool {
-        if camera != nil || !pointLights.isEmpty || !emojiFragments.isEmpty { return true }
+        if camera != nil || !pointLights.isEmpty || !emojiFragments.isEmpty || usesScene { return true }
         return [back, light, front].contains { layer in
             layer.contains {
                 $0.stretch > 0 || !$0.sizeCurve.isEmpty || !$0.opacityCurve.isEmpty || !$0.colorCurve.isEmpty

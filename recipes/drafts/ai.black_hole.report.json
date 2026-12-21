@@ -1,7 +1,7 @@
 {
   "format": "halo-emoji.generation-report",
   "id": "ai.black_hole",
-  "contentHash": "sha256:17ad2811657d8f7f81cde4c3e0272c6043bbb2cf0c1789fc473abb06d9fad1e1",
+  "contentHash": "sha256:615cef0c811de4bf5f0e2b7f85f5ac315b8a1a0334fe44964ad2b44187fd27b3",
   "prompt": "A black hole.",
   "accepted": true,
   "renderer": {
@@ -99,28 +99,28 @@
         ]
       },
       {
+        "id": "wilting_rose",
+        "composition": 0.463,
+        "shared": []
+      },
+      {
         "id": "energy_shield",
         "composition": 0.46,
         "shared": [
           "spatial"
         ]
-      },
-      {
-        "id": "diamond_glory",
-        "composition": 0.445,
-        "shared": []
       }
     ]
   },
   "archetypes": [],
   "rendered": {
     "duration": 4.7498,
-    "peakEnergy": 0.1006,
+    "peakEnergy": 0.1025,
     "peakTime": 2.1,
-    "peakLit": 0.215,
-    "startRatio": 0.239,
+    "peakLit": 0.2146,
+    "startRatio": 0.236,
     "endRatio": 0.003,
-    "bodyMotion": 0.0229,
+    "bodyMotion": 0.0232,
     "maxEmojiPx": 201.6,
     "emojiAtPeak": 164
   },

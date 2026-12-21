@@ -21,16 +21,18 @@ package enum PlanHash {
         var hex: String { let s = String(value, radix: 16); return String(repeating: "0", count: 16 - s.count) + s }
     }
 
-    package static func hash(_ value: Any) -> String {
+    /// `colors` also reads the colours of passes (`SIMD4<Float>`). Without it they are opaque, as they were when
+    /// `golden_plans_v2.json` and the plan vectors were recorded; `PassColorTests` pins them in a file of their own.
+    package static func hash(_ value: Any, colors: Bool = false) -> String {
         var fnv = FNV()
-        walk(value, label: "root", into: &fnv, depth: 0)
+        walk(value, label: "root", into: &fnv, depth: 0, colors: colors)
         return fnv.hex
     }
 
     /// The canonical text of a value (used for sorting dictionary and set entries).
-    package static func text(_ value: Any) -> String {
+    package static func text(_ value: Any, colors: Bool = false) -> String {
         var fnv = FNV()
-        walk(value, label: "", into: &fnv, depth: 0)
+        walk(value, label: "", into: &fnv, depth: 0, colors: colors)
         return fnv.hex
     }
 
@@ -47,7 +49,8 @@ package enum PlanHash {
     package static let omittedWhenNil: Set<String> = [
         "customTextProfile", "homing", "bounce", "figureEight", "bezier", "gust",
         "camera", "events", "pointLights", "emojiFragments", "stretch", "sizeCurve", "opacityCurve", "colorCurve",
-        "performance",
+        "performance", "layerExtras", "glyphTable", "centerPath", "captured", "blade", "chain",
+        "hits", "maskIndex", "planeDepth", "masks", "liquids", "assembly", "casts", "parallax", "changes", "feel",
     ]
 
     /// Extra leaf types a caller can teach the hasher (the RGBA colour type after D1 registers itself here).
@@ -59,6 +62,8 @@ package enum PlanHash {
         case let v as Double: return "d\(String(v.bitPattern, radix: 16))"
         case let v as Float: return "f\(String(v.bitPattern, radix: 16))"
         case let v as CGFloat: return "d\(String(Double(v).bitPattern, radix: 16))"
+        // A vector has no children to walk.
+        case let v as SIMD2<Float>: return "f\(String(v.x.bitPattern, radix: 16)),\(String(v.y.bitPattern, radix: 16))"
         case let v as Bool: return v ? "T" : "F"
         case let v as String: return "s\(v.utf8.count):\(v)"
         case let v as Int: return "i\(v)"
@@ -98,29 +103,33 @@ package enum PlanHash {
         }
     }
 
-    private static func walk(_ value: Any, label: String, into fnv: inout FNV, depth: Int) {
+    private static func walk(_ value: Any, label: String, into fnv: inout FNV, depth: Int, colors: Bool) {
         fnv.feed(label)
+        if colors, let v = value as? SIMD4<Float> {
+            fnv.feed("f" + (0..<4).map { String(v[$0].bitPattern, radix: 16) }.joined(separator: ","))
+            return
+        }
         if let token = leaf(value) { fnv.feed(token); return }
         precondition(depth < 64, "PlanHash: value nested too deeply (a cycle?) at \(label)")
         let mirror = Mirror(reflecting: value)
         switch mirror.displayStyle {
         case .optional:
-            if let child = mirror.children.first { walk(child.value, label: "?", into: &fnv, depth: depth + 1) }
+            if let child = mirror.children.first { walk(child.value, label: "?", into: &fnv, depth: depth + 1, colors: colors) }
             else { fnv.feed("nil") }
         case .enum:
             if mirror.children.isEmpty { fnv.feed("e:\(value)") }
-            for child in mirror.children { walk(child.value, label: "e:\(child.label ?? "_")", into: &fnv, depth: depth + 1) }
+            for child in mirror.children { walk(child.value, label: "e:\(child.label ?? "_")", into: &fnv, depth: depth + 1, colors: colors) }
         case .dictionary, .set:
-            let entries = mirror.children.map { text($0.value) }.sorted()
+            let entries = mirror.children.map { text($0.value, colors: colors) }.sorted()
             fnv.feed("n\(entries.count)")
             for entry in entries { fnv.feed(entry) }
         case .collection:
             fnv.feed("n\(mirror.children.count)")
-            for child in mirror.children { walk(child.value, label: "", into: &fnv, depth: depth + 1) }
+            for child in mirror.children { walk(child.value, label: "", into: &fnv, depth: depth + 1, colors: colors) }
         default:
             if mirror.children.isEmpty { fnv.feed("v") }  // opaque leaf (a closure, an empty struct): no type names
             for child in mirror.children where !isOmitted(label: child.label, value: child.value) {
-                walk(child.value, label: child.label ?? "_", into: &fnv, depth: depth + 1)
+                walk(child.value, label: child.label ?? "_", into: &fnv, depth: depth + 1, colors: colors)
             }
         }
     }

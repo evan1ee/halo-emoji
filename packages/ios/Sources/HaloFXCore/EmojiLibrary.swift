@@ -175,6 +175,8 @@ package struct CharacterTrack: Sendable, Equatable {
     package var smoothPath = false
     package var ghost: CharacterGhost?
     package var shadow: CharacterShadow?
+    package var maskIndex: Int?
+    package var planeDepth: Double?
 
     package init(
         id: String,

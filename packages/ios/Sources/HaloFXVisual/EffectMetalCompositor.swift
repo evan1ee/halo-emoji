@@ -132,6 +132,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
     private let shapePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     private let elementalPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
+    private let puffPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
+    private let bladePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
+    private let chainPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     private let spritePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     private let generateNormal: any MTLRenderPipelineState
     private let generateAdditive: any MTLRenderPipelineState
@@ -141,6 +144,17 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     private let kawaseDownPipeline: any MTLRenderPipelineState
     private let kawaseUpPipeline: any MTLRenderPipelineState
     private let toneMapPipeline: any MTLRenderPipelineState
+
+    /// The pipelines of a show with masks, depth or liquid, made when the first one is prepared.
+    private let sceneLock = NSLock()
+    private var scenePipelines: ScenePipelines?
+
+    /// The same four families as above, placed and cut; and the liquid.
+    private struct ScenePipelines {
+        var shapes: [EffectCompositorBlendMode: [any MTLRenderPipelineState]]
+        var sprite: any MTLRenderPipelineState
+        var liquid: (bending: any MTLRenderPipelineState, plain: any MTLRenderPipelineState)
+    }
 
     private let puffs: any MTLTexture
     private let puffNormals: any MTLTexture
@@ -175,7 +189,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var from: SIMD2<Float>
         package var to: SIMD2<Float>
         package var radius: Float
-        package var kind: Float       // 0 solid, 1 radial, 2 profile, 3 night, 4 polygon, 5 puff, 6 ring, 7 star, 8 flame, 9 gradient polygon, 10–14 elemental materials
+        package var kind: Float       // 0 solid, 1 radial, 2 profile, 3 night, 4 polygon, 5 puff, 6 ring, 7 star, 8 flame, 9 gradient polygon, 10–14 elemental materials, 15 blade, 16 chain
         package var pad: SIMD2<Float> // polyline (start, count) OR (rotation, aspect/frame)
         package var inner: SIMD4<Float>
         package var mid: SIMD4<Float>
@@ -275,12 +289,63 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         }
     }
 
+    /// The shape shader without the smoke branch, or only that branch: smoke covers the screen many times over, and the code of
+    /// every other shape made each of those pixels dearer.
+    private static func shapeFragment(_ library: any MTLLibrary, puffs: Bool) -> (any MTLFunction)? {
+        let constants = MTLFunctionConstantValues()
+        var only = puffs
+        constants.setConstantValue(&only, type: .bool, index: 0)
+        return try? library.makeFunction(name: "haloCompShapeFragment", constantValues: constants)
+    }
+
+    private static func pipeline(_ device: any MTLDevice, vertex: any MTLFunction, fragment: any MTLFunction, format: MTLPixelFormat,
+                                 blend: EffectCompositorBlendMode?) -> (any MTLRenderPipelineState)? {
+        let desc = MTLRenderPipelineDescriptor()
+        desc.vertexFunction = vertex
+        desc.fragmentFunction = fragment
+        desc.colorAttachments[0].pixelFormat = format
+        if let blend { blend.configure(desc.colorAttachments[0]) }
+        return try? device.makeRenderPipelineState(descriptor: desc)
+    }
+
+    /// Compiles what `script` needs beyond the plain shaders, ahead of its first frame.
+    package func prewarm(_ script: EffectScript) { if script.usesScene { _ = sceneStates() } }
+
+    private func sceneStates() -> ScenePipelines? {
+        sceneLock.lock()
+        defer { sceneLock.unlock() }
+        if let scenePipelines { return scenePipelines }
+        let source = EffectScene.shaderSource(from: Self.shaderSource + EffectBlades.shaderSource + EffectChains.shaderSource) + EffectLiquids.shaderSource
+        guard let library = try? gpu.device.makeLibrary(source: source, options: nil),
+              let shapeV = library.makeFunction(name: "haloCompShapeVertex"), let shapeF = Self.shapeFragment(library, puffs: false),
+              let puffF = Self.shapeFragment(library, puffs: true), let elemF = library.makeFunction(name: "haloCompElementalFragment"),
+              let bladeV = library.makeFunction(name: "haloCompBladeVertex"), let bladeF = library.makeFunction(name: "haloCompBladeFragment"),
+              let chainV = library.makeFunction(name: "haloCompChainVertex"), let chainF = library.makeFunction(name: "haloCompChainFragment"),
+              let spriteV = library.makeFunction(name: "haloCompSpriteVertex"), let spriteF = library.makeFunction(name: "haloCompSpriteFragment")
+        else { return nil }
+        func make(_ vertex: any MTLFunction, _ fragment: any MTLFunction, _ blend: EffectCompositorBlendMode?) -> (any MTLRenderPipelineState)? {
+            Self.pipeline(gpu.device, vertex: vertex, fragment: fragment, format: Self.hdrFormat, blend: blend)
+        }
+        var shapes: [EffectCompositorBlendMode: [any MTLRenderPipelineState]] = [:]
+        for mode in [EffectCompositorBlendMode.normal, .plusLighter] {
+            // In the order of `family` in `drawShapes`.
+            let states = [(shapeV, shapeF), (shapeV, puffF), (shapeV, elemF), (bladeV, bladeF), (chainV, chainF)].compactMap { make($0.0, $0.1, mode) }
+            guard states.count == 5 else { return nil }
+            shapes[mode] = states
+        }
+        guard let sprite = make(spriteV, spriteF, .normal), let liquid = EffectLiquids.pipelines(library, make) else { return nil }
+        scenePipelines = ScenePipelines(shapes: shapes, sprite: sprite, liquid: liquid)
+        return scenePipelines
+    }
+
     package init?(gpu: EffectGPU) {
         self.gpu = gpu
-        guard let library = try? gpu.device.makeLibrary(source: Self.shaderSource, options: nil),
+        guard let library = try? gpu.device.makeLibrary(source: Self.shaderSource + EffectBlades.shaderSource + EffectChains.shaderSource, options: nil),
               let shapeV = library.makeFunction(name: "haloCompShapeVertex"),
-              let shapeF = library.makeFunction(name: "haloCompShapeFragment"),
+              let shapeF = Self.shapeFragment(library, puffs: false), let puffF = Self.shapeFragment(library, puffs: true),
               let elemF = library.makeFunction(name: "haloCompElementalFragment"),
+              let bladeV = library.makeFunction(name: "haloCompBladeVertex"), let bladeF = library.makeFunction(name: "haloCompBladeFragment"),
+              let chainV = library.makeFunction(name: "haloCompChainVertex"), let chainF = library.makeFunction(name: "haloCompChainFragment"),
               let spriteV = library.makeFunction(name: "haloCompSpriteVertex"),
               let spriteF = library.makeFunction(name: "haloCompSpriteFragment"),
               let fullV = library.makeFunction(name: "haloCompFullscreenVertex"),
@@ -294,24 +359,28 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         else { return nil }
 
         func makePipeline(vertex: any MTLFunction, fragment: any MTLFunction, format: MTLPixelFormat, blend: EffectCompositorBlendMode?) -> (any MTLRenderPipelineState)? {
-            let desc = MTLRenderPipelineDescriptor()
-            desc.vertexFunction = vertex
-            desc.fragmentFunction = fragment
-            desc.colorAttachments[0].pixelFormat = format
-            if let blend { blend.configure(desc.colorAttachments[0]) }
-            return try? gpu.device.makeRenderPipelineState(descriptor: desc)
+            Self.pipeline(gpu.device, vertex: vertex, fragment: fragment, format: format, blend: blend)
         }
 
         var sPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         var elPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
+        var pPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
+        var bPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
+        var cPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         var ePipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         for mode in EffectCompositorBlendMode.allCases {
             guard let sp = makePipeline(vertex: shapeV, fragment: shapeF, format: Self.hdrFormat, blend: mode),
+                  let pp = makePipeline(vertex: shapeV, fragment: puffF, format: Self.hdrFormat, blend: mode),
                   let elp = makePipeline(vertex: shapeV, fragment: elemF, format: Self.hdrFormat, blend: mode),
+                  let bp = makePipeline(vertex: bladeV, fragment: bladeF, format: Self.hdrFormat, blend: mode),
+                  let cp = makePipeline(vertex: chainV, fragment: chainF, format: Self.hdrFormat, blend: mode),
                   let ep = makePipeline(vertex: spriteV, fragment: spriteF, format: Self.hdrFormat, blend: mode)
             else { return nil }
             sPipes[mode] = sp
             elPipes[mode] = elp
+            pPipes[mode] = pp
+            bPipes[mode] = bp
+            cPipes[mode] = cp
             ePipes[mode] = ep
         }
 
@@ -369,6 +438,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         self.noiseTexture = noiseTex
         self.shapePipelines = sPipes
         self.elementalPipelines = elPipes
+        self.puffPipelines = pPipes
+        self.bladePipelines = bPipes
+        self.chainPipelines = cPipes
         self.spritePipelines = ePipes
         self.generateNormal = genN
         self.generateAdditive = genA
@@ -428,14 +500,17 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         desc.pixelFormat = .rgba8Unorm
         desc.width = w
         desc.height = h
-        desc.arrayLength = count
+        desc.arrayLength = count * 2
         desc.usage = .shaderRead
         guard let tex = device.makeTexture(descriptor: desc) else { return nil }
+        // Slices 0–7: the hot cores; 8–15: the envelopes combustion flames wear around them.
         for frame in 0..<count {
-            EffectFlameSprites.rawFrames[frame].core.withUnsafeBytes { raw in
-                if let base = raw.baseAddress {
-                    tex.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, slice: frame,
-                                withBytes: base, bytesPerRow: w * 4, bytesPerImage: w * h * 4)
+            for (slice, pixels) in [(frame, EffectFlameSprites.rawFrames[frame].core), (count + frame, EffectFlameSprites.rawFrames[frame].envelope)] {
+                pixels.withUnsafeBytes { raw in
+                    if let base = raw.baseAddress {
+                        tex.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, slice: slice,
+                                    withBytes: base, bytesPerRow: w * 4, bytesPerImage: w * h * 4)
+                    }
                 }
             }
         }
@@ -479,22 +554,37 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         let activePasses = script.passes.filter { $0.target == .effect && $0.isActive(at: time) && ($0.identity || optionalPasses) }
         let behindGens = activePasses.filter { $0.kind.stage == .generateBehind }
         let frontGens = activePasses.filter { $0.kind.stage == .generateFront }
-        let postPasses = activePasses.filter { $0.kind.stage == .distort || $0.kind.stage == .color }
+            .map { EffectScript.Parallax(script.camera, at: time, size: size)?.placed($0, at: time) ?? $0 }
+        let parallax = EffectScript.Parallax(script.camera, at: time, size: size)
+        let postPasses = activePasses.filter { $0.kind.stage == .distort || $0.kind.stage == .color }.map { parallax?.placed($0, at: time) ?? $0 }
         let activeBloom = activePasses.first { $0.kind == .bloom }
 
         // Build scene instances for all layers in one deterministic pass.
         let shake = EffectRenderer.shakeOffset(script, at: time)
+        let scene = script.usesScene ? EffectScene(script, at: time, size: size, shake: shake) : nil
         var lightUniforms = buildLightUniforms(script, at: time, size: size, offset: shake, scale: scale)
         let belowShapes = EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode)
         var points: [SIMD2<Float>] = []
         let belowItems = convertSoftShapes(belowShapes, offset: .zero, scale: scale, hdrGain: 1.0, points: &points)
         var glyphSprites: [GlyphSprite] = []
-        let backItems = buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites)
-        let lightItems = buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites)
-        let frontItems = buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites)
+        var backTags: [EffectScene.Tag] = []
+        let backItems = buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene, tags: &backTags)
+        var lightTags: [EffectScene.Tag] = []
+        let lightItems = buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene, tags: &lightTags)
+        var frontTags: [EffectScene.Tag] = []
+        let frontItems = buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene, tags: &frontTags)
         let vignetteItems = buildVignettes(script, at: time, size: size, scale: scale)
-        let shadowItems = convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
+        var shadowItems: [ShapeInstance] = [], shadowTags: [EffectScene.Tag] = []
+        if scene == nil {
+            shadowItems = convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
                                             hdrGain: 1.0, points: &points)
+        } else {
+            for track in script.characters {
+                let own = convertSoftShapes(EffectSoftShape.characterShadows([track], at: time, size: size), offset: shake, scale: scale, hdrGain: 1.0, points: &points)
+                shadowItems += own
+                shadowTags += Array(repeating: .init(track), count: own.count)
+            }
+        }
 
         // Upload shared polyline point buffer (if any).
         var pointBuffer: (any MTLBuffer)?
@@ -516,7 +606,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         scenePass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         scenePass.colorAttachments[0].storeAction = .store
 
-        if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: scenePass) {
+        if var enc = commandBuffer.makeRenderCommandEncoder(descriptor: scenePass) {
             var viewport = SIMD2<Float>(Float(width), Float(height))
 
             // 1a. Generator passes behind (`fog`, `sky`)
@@ -528,20 +618,30 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             drawShapes(belowItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1c. Back FX
-            drawShapes(backItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(backItems, mode: .normal, scene: scene, tags: backTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1d. Light FX (additive HDR)
-            drawShapes(lightItems, mode: .plusLighter, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(lightItems, mode: .plusLighter, scene: scene, tags: lightTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+
+            // 1d'. Liquid behind the characters. It reads the picture so far, so the pass is interrupted.
+            if script.liquids.contains(where: { $0.behind && time >= $0.start && time <= $0.end }) {
+                enc.endEncoding()
+                drawLiquids(script, behind: true, at: time, size: size, scale: scale, bends: optionalPasses, scene: scene, lights: &lightUniforms,
+                            target: hdrA, commandBuffer: commandBuffer, resources: &res)
+                scenePass.colorAttachments[0].loadAction = .load
+                guard let next = commandBuffer.makeRenderCommandEncoder(descriptor: scenePass) else { return res }
+                enc = next
+            }
 
             // 1e. Native Emoji Characters + Expression Overlays (sorted by zIndex, dynamically lit), over their contact shadows
-            drawShapes(shadowItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
-            drawCharacters(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport, lights: &lightUniforms, encoder: enc)
+            drawShapes(shadowItems, mode: .normal, scene: scene, tags: shadowTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawCharacters(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport, lights: &lightUniforms, scene: scene, encoder: enc)
 
             // 1f. Front FX
-            drawShapes(frontItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(frontItems, mode: .normal, scene: scene, tags: frontTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1f'. Emoji glyph particles (rising 💖, tumbling 🍀 …) as lit textured quads above the front layer.
-            drawGlyphSprites(glyphSprites, viewport: viewport, lights: &lightUniforms, encoder: enc)
+            drawGlyphSprites(glyphSprites, viewport: viewport, lights: &lightUniforms, scene: scene, scale: scale, encoder: enc)
 
             // 1g. Generator passes in front (`ring` plasma SDF — additive HDR)
             for pass in frontGens {
@@ -553,6 +653,10 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
             enc.endEncoding()
         }
+
+        // 1i. Liquid in front, before the passes, so a lens bends it too.
+        drawLiquids(script, behind: false, at: time, size: size, scale: scale, bends: optionalPasses, scene: scene, lights: &lightUniforms,
+                    target: hdrA, commandBuffer: commandBuffer, resources: &res)
 
         // 2. Ping-pong distortion & color pass graph (batching up to 8 consecutive distortions into 1 fullscreen pass).
         var currentHDR: any MTLTexture = hdrA
@@ -736,9 +840,10 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     }
 
     private func passUniforms(_ pass: EffectPass, at time: Double, viewport: SIMD2<Float>, scale: Float) -> PassUniforms {
-        PassUniforms(
+        let center = pass.center(at: time)
+        return PassUniforms(
             viewport: viewport,
-            center: SIMD2(Float(pass.center.x) * scale, Float(pass.center.y) * scale),
+            center: SIMD2(Float(center.x) * scale, Float(center.y) * scale),
             kind: pass.kind.shaderIndex,
             radius: Float(pass.radius.value(at: time)) * scale,
             strength: Float(pass.strength.value(at: time)),
@@ -798,13 +903,17 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     private func drawShapes(
         _ items: [ShapeInstance],
         mode: EffectCompositorBlendMode,
+        scene: EffectScene? = nil,
+        tags: [EffectScene.Tag] = [],
+        scale: Double = 1,
         viewport: inout SIMD2<Float>,
         lights: inout LightUniforms,
         pointBuffer: (any MTLBuffer)?,
         encoder: any MTLRenderCommandEncoder,
         resources: inout FrameResources
     ) {
-        guard !items.isEmpty, let shapePipe = shapePipelines[mode], let elemPipe = elementalPipelines[mode] else { return }
+        guard !items.isEmpty, let shapePipe = shapePipelines[mode], let elemPipe = elementalPipelines[mode],
+              let puffPipe = puffPipelines[mode], let bladePipe = bladePipelines[mode], let chainPipe = chainPipelines[mode] else { return }
         let length = items.count * MemoryLayout<ShapeInstance>.stride
         guard let buf = gpu.buffer(length: length) else { return }
         items.withUnsafeBytes { raw in
@@ -815,9 +924,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         encoder.setVertexBytes(&viewport, length: MemoryLayout<SIMD2<Float>>.stride, index: 1)
         encoder.setFragmentBuffer(buf, offset: 0, index: 0)
         if let pointBuffer {
+            encoder.setVertexBuffer(pointBuffer, offset: 0, index: 2)
             encoder.setFragmentBuffer(pointBuffer, offset: 0, index: 1)
         } else {
             var zero = SIMD2<Float>.zero
+            encoder.setVertexBytes(&zero, length: MemoryLayout<SIMD2<Float>>.stride, index: 2)
             encoder.setFragmentBytes(&zero, length: MemoryLayout<SIMD2<Float>>.stride, index: 1)
         }
         encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 2)
@@ -826,27 +937,46 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         encoder.setFragmentTexture(puffNormals, index: 2)
         encoder.setFragmentTexture(noiseTexture, index: 3)
 
-        // Dispatch contiguous runs of standard shapes vs. elemental shaders to keep standard shape register pressure low.
+        // Dispatch contiguous runs of standard shapes, smoke and elemental shaders to keep each one's register pressure low.
+        func family(_ item: ShapeInstance) -> Int { item.kind > 15.5 ? 4 : item.kind > 14.5 ? 3 : item.kind > 9.5 ? 2 : item.kind > 4.5 && item.kind < 5.5 ? 1 : 0 }
+        let placed = scene != nil && tags.count == items.count ? sceneStates()?.shapes[mode] : nil
         var runStart = 0
         while runStart < items.count {
-            let isElem = items[runStart].kind > 9.5
+            let kind = family(items[runStart])
             var runEnd = runStart + 1
-            while runEnd < items.count && (items[runEnd].kind > 9.5) == isElem { runEnd += 1 }
-            encoder.setRenderPipelineState(isElem ? elemPipe : shapePipe)
+            while runEnd < items.count && family(items[runEnd]) == kind && (placed == nil || tags[runEnd] == tags[runStart]) { runEnd += 1 }
+            if let placed, var place = scene?.uniforms(tags[runStart], scale: scale) {
+                encoder.setRenderPipelineState(placed[kind])
+                window(scene, tags[runStart], scale: scale, viewport, encoder)
+                encoder.setVertexBytes(&place, length: MemoryLayout<EffectScene.Uniforms>.stride, index: 5)
+                encoder.setFragmentBytes(&place, length: MemoryLayout<EffectScene.Uniforms>.stride, index: 5)
+            } else {
+                encoder.setRenderPipelineState(kind == 4 ? chainPipe : kind == 3 ? bladePipe : kind == 2 ? elemPipe : kind == 1 ? puffPipe : shapePipe)
+                if placed != nil { window(nil, .plain, scale: scale, viewport, encoder) }
+            }
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4,
                                    instanceCount: runEnd - runStart, baseInstance: runStart)
             runStart = runEnd
         }
+        if placed != nil { window(nil, .plain, scale: scale, viewport, encoder) }
+    }
+
+    /// Shades only where the mask of `tag` leaves something; everywhere without one.
+    private func window(_ scene: EffectScene?, _ tag: EffectScene.Tag, scale: Double, _ viewport: SIMD2<Float>, _ encoder: any MTLRenderCommandEncoder) {
+        let width = Int(viewport.x), height = Int(viewport.y)
+        let w = scene?.window(tag, scale: scale, width: width, height: height) ?? (x: 0, y: 0, width: width, height: height)
+        encoder.setScissorRect(MTLScissorRect(x: w.x, y: w.y, width: w.width, height: w.height))
     }
 
     /// Draws emoji glyph particles as lit textured quads (the sprite pipeline the characters use).
     private func drawGlyphSprites(_ sprites: [GlyphSprite], viewport: SIMD2<Float>, lights: inout LightUniforms,
-                                  encoder: any MTLRenderCommandEncoder) {
+                                  scene: EffectScene? = nil, scale: Double = 1, encoder: any MTLRenderCommandEncoder) {
         guard !sprites.isEmpty, let pipeline = spritePipelines[.normal] else { return }
         encoder.setRenderPipelineState(pipeline)
         encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 1)
         for sprite in sprites {
             guard let tex = emojiTextures.texture(for: sprite.emoji, device: gpu.device) else { continue }
+            if let scene { setSprites(scene, sprite.tag, scale: scale, viewport, plain: pipeline, encoder) }
             var u = SpriteUniforms(viewport: viewport, center: sprite.center, size: SIMD2(sprite.side, sprite.side),
                                    anchor: SIMD2(0.5, 0.5), scale: SIMD2(sprite.flip ? -1 : 1, 1), rotation: sprite.rotation,
                                    opacity: sprite.opacity, tint: SIMD4(1, 1, 1, 1), uvRect: SIMD4(0, 0, 1, 1))
@@ -854,6 +984,77 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             encoder.setFragmentBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
             encoder.setFragmentTexture(tex, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        }
+        if scene != nil { window(nil, .plain, scale: scale, viewport, encoder) }
+    }
+
+    /// The sprite pipeline for things with `tag`: the plain one unless they are cut or moved now.
+    private func setSprites(_ scene: EffectScene, _ tag: EffectScene.Tag, scale: Double, _ viewport: SIMD2<Float>, plain: any MTLRenderPipelineState, _ encoder: any MTLRenderCommandEncoder) {
+        window(scene, tag, scale: scale, viewport, encoder)
+        guard var place = scene.uniforms(tag, scale: scale), let state = sceneStates()?.sprite else { return encoder.setRenderPipelineState(plain) }
+        encoder.setRenderPipelineState(state)
+        encoder.setVertexBytes(&place, length: MemoryLayout<EffectScene.Uniforms>.stride, index: 5)
+        encoder.setFragmentBytes(&place, length: MemoryLayout<EffectScene.Uniforms>.stride, index: 5)
+    }
+
+    /// Draws the liquids of one side over `target`, each reading what is under it from a copy of just its own part.
+    private func drawLiquids(
+        _ script: EffectScript, behind: Bool, at time: Double, size: CGSize, scale: Double, bends: Bool, scene: EffectScene?,
+        lights: inout LightUniforms, target: any MTLTexture, commandBuffer: any MTLCommandBuffer, resources: inout FrameResources
+    ) {
+        for liquid in script.liquids where liquid.behind == behind {
+            guard let pose = EffectLiquids.pose(liquid, at: time, size: size, shake: EffectRenderer.shakeOffset(script, at: time)), let states = sceneStates()?.liquid else { continue }
+            let full = CGRect(x: 0, y: 0, width: target.width, height: target.height)
+            let area = CGRect(x: pose.bounds.minX * scale, y: pose.bounds.minY * scale, width: pose.bounds.width * scale, height: pose.bounds.height * scale)
+                .integral.intersection(full)
+                .intersection(scene.map { let w = $0.window(.init(liquid.maskIndex, nil), scale: scale, width: target.width, height: target.height)
+                                          return CGRect(x: w.x, y: w.y, width: w.width, height: w.height) } ?? full)
+            guard !area.isNull, area.width >= 1, area.height >= 1 else { continue }
+            var copy: (any MTLTexture)?
+            if bends, liquid.refraction > 0.01, let texture = gpu.texture(width: target.width, height: target.height, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
+                resources.textures.append(texture)
+                // Room for what it bends in from beside it.
+                let wide = area.insetBy(dx: -34 * liquid.scale * scale, dy: -34 * liquid.scale * scale).integral.intersection(full)
+                let origin = MTLOrigin(x: Int(wide.minX), y: Int(wide.minY), z: 0)
+                if let blit = commandBuffer.makeBlitCommandEncoder() {
+                    blit.copy(from: target, sourceSlice: 0, sourceLevel: 0, sourceOrigin: origin, sourceSize: MTLSize(width: Int(wide.width), height: Int(wide.height), depth: 1),
+                              to: texture, destinationSlice: 0, destinationLevel: 0, destinationOrigin: origin)
+                    blit.endEncoding()
+                    copy = texture
+                }
+            }
+            let pass = MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture = target
+            pass.colorAttachments[0].loadAction = .load
+            pass.colorAttachments[0].storeAction = .store
+            guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: pass) else { return }
+            let body = liquid.colors[0], edge = liquid.colors.last ?? body
+            var u = EffectLiquids.Uniforms(
+                viewport: SIMD2(Float(target.width), Float(target.height)), span: SIMD2(Float(pose.left * scale), Float(pose.right * scale)),
+                counts: SIMD2(Float(pose.tops.count), Float(pose.drops.count)), join: SIMD2(Float(liquid.joining * 0.45 * scale), Float(liquid.scale * scale)),
+                look: SIMD4(Float(liquid.opacity), Float(liquid.refraction), copy == nil ? 0 : 1, Float(time)),
+                body: SIMD4(Float(body.red), Float(body.green), Float(body.blue), Float(body.opacity)),
+                edge: SIMD4(Float(edge.red), Float(edge.green), Float(edge.blue), Float(edge.opacity)))
+            var tops = pose.tops.isEmpty ? [0] : pose.tops.map { Float($0 * scale) }
+            // Two entries a drop: (head, tail), then (radius, how far from the head it can still matter, squared).
+            var drops: [SIMD4<Float>] = pose.drops.isEmpty ? [.zero, .zero] : []
+            for drop in pose.drops {
+                let long = hypot(drop.head.x - drop.tail.x, drop.head.y - drop.tail.y)
+                let reach = Float((long + drop.radius + liquid.joining * 0.45 * 8) * scale + 4)
+                drops.append(SIMD4(Float(drop.head.x * scale), Float(drop.head.y * scale), Float(drop.tail.x * scale), Float(drop.tail.y * scale)))
+                drops.append(SIMD4(Float(drop.radius * scale), reach * reach, 0, 0))
+            }
+            var place = scene?.uniforms(.init(liquid.maskIndex, nil), scale: scale) ?? .init()
+            encoder.setScissorRect(MTLScissorRect(x: Int(area.minX), y: Int(area.minY), width: Int(area.width), height: Int(area.height)))
+            encoder.setRenderPipelineState(copy == nil ? states.plain : states.bending)
+            encoder.setFragmentBytes(&u, length: MemoryLayout<EffectLiquids.Uniforms>.stride, index: 0)
+            encoder.setFragmentBytes(&tops, length: tops.count * MemoryLayout<Float>.stride, index: 1)
+            encoder.setFragmentBytes(&drops, length: drops.count * MemoryLayout<SIMD4<Float>>.stride, index: 2)
+            encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 3)
+            encoder.setFragmentBytes(&place, length: MemoryLayout<EffectScene.Uniforms>.stride, index: 5)
+            encoder.setFragmentTexture(copy ?? puffs, index: 0)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            encoder.endEncoding()
         }
     }
 
@@ -865,6 +1066,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         scale: Double,
         viewport: SIMD2<Float>,
         lights: inout LightUniforms,
+        scene: EffectScene? = nil,
         encoder: any MTLRenderCommandEncoder
     ) {
         guard (!script.characters.isEmpty || !script.emojiFragments.isEmpty), let pipeline = spritePipelines[.normal] else { return }
@@ -901,8 +1103,38 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             }
         }
 
+        // Shadows thrown by lights, under every character.
+        let cast = EffectRenderer.castShadows(script, at: time, size: size)
+        if !cast.isEmpty {
+            var dark = LightUniforms()
+            encoder.setFragmentBytes(&dark, length: MemoryLayout<LightUniforms>.stride, index: 1)
+            for shadow in cast {
+                guard let tex = emojiTextures.texture(for: shadow.emoji, device: gpu.device) else { continue }
+                if let scene { setSprites(scene, shadow.tag, scale: scale, viewport, plain: pipeline, encoder) }
+                // The shader shears about the glyph's middle, so its feet are put back where they stand.
+                let shear = -shadow.shear / shadow.width
+                let slip = shear * (EffectRenderer.CastShadow.feet - 0.5) * Double(baseSide) * shadow.width
+                var u = SpriteUniforms(
+                    viewport: viewport,
+                    center: SIMD2(Float((shadow.feet.x + offset.dx) * scale - slip), Float((shadow.feet.y + offset.dy) * scale)),
+                    size: SIMD2(baseSide, baseSide), anchor: SIMD2(0.5, Float(EffectRenderer.CastShadow.feet)),
+                    scale: SIMD2(Float(shadow.width), Float(-shadow.length)), rotation: 0, opacity: Float(shadow.opacity),
+                    tint: SIMD4(1, 1, 1, 1), uvRect: SIMD4(0, 0, 1, 1))
+                u.look0 = SIMD4(Float(shear), 0, 0.12, 0)
+                u.look1 = SIMD4(1, 0, Float(shadow.blur), 0)
+                u.tintColor = SIMD4(0, 0, 0, 1)
+                encoder.setVertexBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
+                encoder.setFragmentBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
+                encoder.setFragmentTexture(tex, index: 0)
+                encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+            }
+            encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 1)
+            encoder.setRenderPipelineState(pipeline)
+        }
+
         for track in script.characters {
             guard let pose = track.pose(at: time), pose.opacity > 0.002 else { continue }
+            if let scene { setSprites(scene, .init(track), scale: scale, viewport, plain: pipeline, encoder) }
             if let ghost = track.ghost {
                 for i in stride(from: ghost.count, through: 1, by: -1) {
                     guard var echo = track.pose(at: time - Double(i) * ghost.spacing) else { continue }
@@ -941,18 +1173,17 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             let age = time - frag.delay
             guard age >= 0, age <= frag.life else { continue }
             guard let tex = emojiTextures.texture(for: frag.emoji, device: gpu.device) else { continue }
-            let progress = age / frag.life
-            let alpha = Float(1.0 - pow(progress, 2.0))
-            let pos = frag.position(at: age)
+            let (pos, turn, shown) = frag.state(at: age)
+            if let scene { setSprites(scene, .init(frag), scale: scale, viewport, plain: pipeline, encoder) }
             let side = Float(frag.size * scale)
             var u = SpriteUniforms(
                 viewport: viewport,
                 center: SIMD2(Float((pos.x + offset.dx) * scale), Float((pos.y + offset.dy) * scale)),
                 size: SIMD2(side, side),
                 anchor: SIMD2(0.5, 0.5),
-                scale: SIMD2(1, 1),
-                rotation: Float(frag.rotation + frag.spin * age),
-                opacity: alpha,
+                scale: SIMD2(frag.assembly?.flipX == true ? -1 : 1, 1),
+                rotation: Float(turn),
+                opacity: Float(shown),
                 tint: SIMD4(1, 1, 1, 1),
                 uvRect: SIMD4(frag.uvMin.x, frag.uvMin.y, frag.uvMax.x, frag.uvMax.y)
             )
@@ -961,6 +1192,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             encoder.setFragmentTexture(tex, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         }
+        if scene != nil { window(nil, .plain, scale: scale, viewport, encoder) }
     }
 
     // MARK: - Instance Builders
@@ -997,22 +1229,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             }
             // Chunk long open polylines (lightning, fuses, trails) into 3-segment quads so the GPU never shades a giant screen-spanning AABB.
             if !shape.closed, shape.points.count > 4, case let .solid(stop) = shape.fill {
-                let mapped = shape.points.map(pt)
-                let c = EffectMetalRenderer.components(stop)
-                let rad = Float(shape.radius * scale)
-                var i = 0
-                while i + 1 < mapped.count {
-                    let end = min(i + 4, mapped.count)
-                    let slice = mapped[i..<end]
-                    let lo = slice.reduce(slice.first!) { pointwiseMin($0, $1) }
-                    let hi = slice.reduce(slice.first!) { pointwiseMax($0, $1) }
-                    let firstIdx = Float(points.count)
-                    points.append(contentsOf: slice)
-                    out.append(ShapeInstance(from: lo, to: hi, radius: rad, kind: 0,
-                                             pad: SIMD2(firstIdx, Float(slice.count)), inner: c, mid: c,
-                                             extra: SIMD4(hdrGain, 1, lit ? 1 : 0, 0)))
-                    i = end - 1
-                }
+                out += Self.polyline(shape.points.map(pt), radius: Float(shape.radius * scale), color: EffectMetalRenderer.components(stop),
+                                     hdrGain: hdrGain, lit: lit, points: &points)
             } else {
                 passthrough.append(shape)
             }
@@ -1023,6 +1241,32 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                 out.append(ShapeInstance(from: item.from, to: item.to, radius: item.radius, kind: item.radial,
                                          pad: item.pad, inner: item.inner, mid: item.mid, extra: SIMD4(hdrGain, 1, lit ? 1 : 0, 0)))
             }
+        }
+        return out
+    }
+
+    /// An open polyline as quads of at most three segments. Each quad knows its neighbours' nearest segments and leaves them the
+    /// pixels that are closer to them, so a translucent line has one even opacity instead of a bead at every joint. A line that
+    /// ends where it starts (a ring) is joined there too.
+    private static func polyline(_ path: [SIMD2<Float>], radius: Float, color: SIMD4<Float>, hdrGain: Float, lit: Bool,
+                                 points: inout [SIMD2<Float>]) -> [ShapeInstance] {
+        guard let start = path.first, let finish = path.last, path.count >= 2 else { return [] }
+        let gap = start - finish
+        let closes = path.count > 3 && (gap * gap).sum() < 0.01
+        if closes { points.append(path[path.count - 2]) }
+        let base = points.count
+        points += path
+        if closes { points.append(path[1]) }
+        var out: [ShapeInstance] = []
+        var i = 0
+        while i + 1 < path.count {
+            let end = min(i + 4, path.count)
+            let slice = path[i..<end]
+            let lo = slice.reduce(slice[i]) { pointwiseMin($0, $1) }, hi = slice.reduce(slice[i]) { pointwiseMax($0, $1) }
+            let links: Float = (i > 0 || closes ? 1 : 0) + (end < path.count || closes ? 2 : 0)
+            out.append(ShapeInstance(from: lo, to: hi, radius: radius, kind: 0, pad: SIMD2(Float(base + i), Float(slice.count)),
+                                     inner: color, mid: color, extra: SIMD4(hdrGain, 1, lit ? 1 : 0, links)))
+            i = end - 1
         }
         return out
     }
@@ -1043,7 +1287,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         lightMode: Bool,
         density: Double,
         points: inout [SIMD2<Float>],
-        glyphs: inout [GlyphSprite]
+        glyphs: inout [GlyphSprite],
+        scene: EffectScene?,
+        tags: inout [EffectScene.Tag]
     ) -> [ShapeInstance] {
         var out: [ShapeInstance] = []
         out.reserveCapacity(particles.count)
@@ -1054,6 +1300,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             var p = EffectRenderer.organic(raw, index: baseIndex + index, at: time, variation: script.variation)
             let age = time - p.delay
             guard age >= 0, age <= p.life else { continue }
+            defer { if scene != nil, out.count > tags.count { tags += Array(repeating: .init(raw), count: out.count - tags.count) } }
             let progress = age / p.life
             let center = p.position(at: age)
 
@@ -1126,7 +1373,10 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                 let alpha = (1 - progress) * min(1, progress * 8)
                 let thickness = Float(max(1.5, p.size * 0.06 * (1 - progress * 0.6) * scale))
                 let pos = pt(center)
-                out.append(ShapeInstance(from: pos, to: pos, radius: r + thickness, kind: 6,
+                // The tile reaches to where the shader's glow has faded out (about six strokes), not to the stroke's edge, which
+                // cut the glow off in a square.
+                let halo = thickness * 0.5 + 4.8 * max(thickness * 1.2, 1)
+                out.append(ShapeInstance(from: pos, to: pos, radius: r + halo, kind: 6,
                                          pad: SIMD2(r, thickness),
                                          inner: rgba(p.color, alpha: alpha), mid: SIMD4(1, 1, 1, Float(alpha)),
                                          extra: SIMD4(isLight ? 2.1 : 1.3, 1, 0, 0)))
@@ -1138,21 +1388,18 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                 // Outer colored halo + inner hot white HDR core, chunked into 3-segment quads for tight GPU AABBs.
                 let haloC = rgba(p.color, alpha: alpha * 0.65)
                 let coreC = SIMD4<Float>(1, 1, 1, Float(alpha))
-                var i = 0
-                while i + 1 < mapped.count {
-                    let end = min(i + 4, mapped.count)
-                    let slice = mapped[i..<end]
-                    let lo = slice.reduce(slice.first!) { pointwiseMin($0, $1) }
-                    let hi = slice.reduce(slice.first!) { pointwiseMax($0, $1) }
-                    let firstIdx = Float(points.count)
-                    points.append(contentsOf: slice)
-                    out.append(ShapeInstance(from: lo, to: hi, radius: Float(p.size * 2.2 * scale), kind: 0,
-                                             pad: SIMD2(firstIdx, Float(slice.count)), inner: haloC, mid: haloC,
-                                             extra: SIMD4(2.0, 1, 0, 0)))
-                    out.append(ShapeInstance(from: lo, to: hi, radius: Float(p.size * 0.75 * scale), kind: 0,
-                                             pad: SIMD2(firstIdx, Float(slice.count)), inner: coreC, mid: coreC,
-                                             extra: SIMD4(2.8, 1, 0, 0)))
-                    i = end - 1
+                out += Self.polyline(mapped, radius: Float(p.size * 2.2 * scale), color: haloC, hdrGain: 2.0, lit: false, points: &points)
+                out += Self.polyline(mapped, radius: Float(p.size * 0.75 * scale), color: coreC, hdrGain: 2.8, lit: false, points: &points)
+            case .flame where p.material == .combustion:
+                for sprite in EffectAdvanced.combustionSprites(p, age: age, progress: progress) {
+                    let middle = CGPoint(x: center.x + sprite.rect.midX + sprite.lean * sprite.rect.midY, y: center.y + sprite.rect.midY)
+                    let w = Float(sprite.rect.width * scale), h = Float(sprite.rect.height * scale)
+                    let pos = pt(middle)
+                    let slice = Float(sprite.frame + (sprite.isCore ? 0 : EffectFlameSprites.frames))
+                    out.append(ShapeInstance(from: pos, to: pos, radius: (max(w, h) + abs(Float(sprite.lean)) * h) / 2, kind: 8,
+                                             pad: SIMD2(0, slice),
+                                             inner: rgba(sprite.isCore ? .white : p.color, alpha: sprite.opacity), mid: SIMD4(w, h, Float(sprite.lean), 1),
+                                             extra: SIMD4(isLight ? 1.9 : 1.3, 1, 0, 0)))
                 }
             case .flame:
                 let alpha = sin(min(1, progress) * .pi)
@@ -1172,9 +1419,14 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                 let shapes = EffectSoftShape.light(p, age: age, progress: progress, center: center, width: stageWidth)
                 out += convertSoftShapes(shapes, offset: offset, scale: scale, hdrGain: isLight ? 1.6 : 1.0, points: &points)
             case .glyph:
-                guard let sprite = GlyphSprite(p, glyphs: script.glyphs, age: age, progress: progress, center: center, offset: offset,
+                guard var sprite = GlyphSprite(p, glyphs: script.glyphs, age: age, progress: progress, center: center, offset: offset,
                                                scale: scale) else { continue }
+                sprite.tag = .init(raw)
                 glyphs.append(sprite)
+            case .blade:
+                if let blade = EffectBlades.instance(p, age: age, center: center, offset: offset, scale: scale, isLight: isLight) { out.append(blade) }
+            case .chain:
+                EffectChains.instances(p, age: age, offset: offset, scale: scale, isLight: isLight, into: &out)
             case .emblem:
                 // Clip-art emblems stay Canvas-only (the visual gates refuse them in Halo Emoji recipes).
                 continue
@@ -1365,14 +1617,56 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         return length(p - (a + ab * h));
     }
 
+    // Whether a pixel at the joint `j` of a-j-b belongs to j-b. Around a corner both are exactly as far, so the side of the joint
+    // decides there: both quads then agree whatever the rounding, and no pixel is drawn twice or by neither.
+    static bool pastJoint(float2 p, float2 a, float2 j, float2 b) {
+        float before = segmentDist(p, a, j), after = segmentDist(p, j, b);
+        if (abs(before - after) > 0.01) { return after < before; }
+        float2 u = j - a, v = b - j;
+        // Not zero: a symmetric ring puts whole columns of pixels exactly on the joint, where the sign is only rounding.
+        return dot(p - j, u / max(length(u), 1e-4) + v / max(length(v), 1e-4)) >= 0.0137;
+    }
+
     // MARK: Instanced Shapes / Particles
     vertex ShapeVarying haloCompShapeVertex(uint vid [[vertex_id]], uint iid [[instance_id]],
                                             const device Shape *shapes [[buffer(0)]],
-                                            constant float2 &viewport [[buffer(1)]]) {
+                                            constant float2 &viewport [[buffer(1)]],
+                                            const device float2 *points [[buffer(2)]]) {
         Shape s = shapes[iid];
         float pad = s.radius + 2.0;
         float2 lo = min(s.from, s.to) - pad, hi = max(s.from, s.to) + pad;
         float2 corner = float2(vid & 1 ? hi.x : lo.x, vid & 2 ? hi.y : lo.y);
+        // Lines and polygons (kinds 0 to 4 and 9) get a box turned along their longest edge when it is smaller: an upright
+        // box around a slanted beam shades most of the screen for nothing.
+        if (s.kind < 4.5 || (s.kind > 8.5 && s.kind < 9.5)) {
+            uint count = uint(s.pad.y), first = uint(s.pad.x);
+            float2 axis = s.to - s.from;
+            if (count > 1) {
+                axis = float2(0.0);
+                for (uint i = 0; i + 1 < count; i++) {
+                    float2 e = points[first + i + 1] - points[first + i];
+                    if (dot(e, e) > dot(axis, axis)) { axis = e; }
+                }
+            }
+            float reach = length(axis);
+            if (reach > 1.0) {
+                float2 u = axis / reach, v = float2(-u.y, u.x);
+                float2 a = float2(dot(s.from, u), dot(s.from, v)), b = float2(dot(s.to, u), dot(s.to, v));
+                float2 tlo = min(a, b), thi = max(a, b);
+                if (count > 1) {
+                    tlo = float2(1e9); thi = float2(-1e9);
+                    for (uint i = 0; i < count; i++) {
+                        float2 q = float2(dot(points[first + i], u), dot(points[first + i], v));
+                        tlo = min(tlo, q); thi = max(thi, q);
+                    }
+                }
+                tlo -= pad; thi += pad;
+                float2 tight = thi - tlo, upright = hi - lo;
+                if (tight.x * tight.y < upright.x * upright.y * 0.9) {
+                    corner = u * (vid & 1 ? thi.x : tlo.x) + v * (vid & 2 ? thi.y : tlo.y);
+                }
+            }
+        }
         ShapeVarying out;
         out.position = float4(corner / viewport * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
         out.pixel = corner;
@@ -1380,22 +1674,32 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         return out;
     }
 
-    // MARK: 2D Dynamic Lighting Helper (up to 8 active point lights)
+    // MARK: 2D Dynamic Lighting Helpers (up to 8 active point lights)
+    static float3 evalPointLight(PointLightGPU l, float2 pixel, float3 normal, float thickness) {
+        float2 delta = l.posRadius.xy - pixel;
+        float dist = length(delta);
+        float radius = max(l.posRadius.z, 1.0);
+        if (dist >= radius) { return float3(0.0); }
+        float atten = pow(saturate(1.0 - dist / radius), max(l.posRadius.w, 0.25));
+        float3 ldir = normalize(float3(delta, radius * 0.35));
+        float ndotl = saturate(dot(normal, ldir) * 0.65 + 0.35);
+        float scatter = (1.0 - thickness * 0.45) * 0.55;
+        return l.colorIntensity.rgb * (l.colorIntensity.w * atten * (ndotl + scatter));
+    }
+
     static float3 evalDynamicLights(float2 pixel, float3 normal, float thickness, constant LightUniforms &lu) {
-        if (lu.count == 0u) { return float3(0.0); }
         float3 accum = float3(0.0);
-        uint n = min(lu.count, 8u);
-        for (uint i = 0u; i < n; i++) {
-            PointLightGPU l = lu.lights[i];
-            float2 delta = l.posRadius.xy - pixel;
-            float dist = length(delta);
-            float radius = max(l.posRadius.z, 1.0);
-            if (dist >= radius) { continue; }
-            float atten = pow(saturate(1.0 - dist / radius), max(l.posRadius.w, 0.25));
-            float3 ldir = normalize(float3(delta, radius * 0.35));
-            float ndotl = saturate(dot(normal, ldir) * 0.65 + 0.35);
-            float scatter = (1.0 - thickness * 0.45) * 0.55;
-            accum += l.colorIntensity.rgb * (l.colorIntensity.w * atten * (ndotl + scatter));
+        for (uint i = 0u; i < min(lu.count, 8u); i++) { accum += evalPointLight(lu.lights[i], pixel, normal, thickness); }
+        return accum;
+    }
+
+    // An emoji under the lights: an even bounce over its face plus each light's own `rim` along its outline (`edge`, 0...1).
+    // 0.65 is the schema's default rim, at which the outline takes 0.75 of the light.
+    static float3 evalEmojiLights(float2 pixel, float3 normal, float edge, constant LightUniforms &lu) {
+        float3 accum = float3(0.0);
+        for (uint i = 0u; i < min(lu.count, 8u); i++) {
+            float rim = lu.lights[i].rimPad.x / 0.65;
+            accum += evalPointLight(lu.lights[i], pixel, normal, 0.7) * (0.22 + edge * 0.75 * rim);
         }
         return accum;
     }
@@ -1508,6 +1812,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         return float4(0.0);
     }
 
+    constant bool haloPuffs [[function_constant(0)]];
+
     fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
                                           const device Shape *shapes [[buffer(0)]],
                                           const device float2 *points [[buffer(1)]],
@@ -1517,10 +1823,13 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                                           texture2d_array<float> puffNormals [[texture(2)]]) {
         constexpr sampler linear(filter::linear, address::clamp_to_zero);
         Shape s = shapes[in.shape];
+        // The exact pixel centre: the interpolated one rounds differently in differently turned quads, and the two quads that
+        // meet at a joint must agree on whose pixel it is.
+        in.pixel = in.position.xy;
         float gain = max(s.extra.x, 0.0);
 
         // Kind 5: Puff sprite with tangent-space normal + dynamic 2D point lighting
-        if (s.kind > 4.5 && s.kind < 5.5) {
+        if (haloPuffs) {
             float2 q = in.pixel - s.from;
             float cr = cos(s.mid.y), sr = sin(s.mid.y);
             float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
@@ -1568,6 +1877,13 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         // Kind 8: Flame sprite
         if (s.kind > 7.5 && s.kind < 8.5) {
             float2 q = in.pixel - s.from;
+            if (s.mid.w > 0.5) {
+                // Combustion: one leaned sprite of the layered flame, `mid` = (width, height, lean, 1).
+                float2 cuv = float2((q.x - s.mid.z * q.y) / max(s.mid.x, 1e-4) + 0.5, q.y / max(s.mid.y, 1e-4) + 0.5);
+                if (cuv.x < 0.0 || cuv.x > 1.0 || cuv.y < 0.0 || cuv.y > 1.0) { return float4(0.0); }
+                float4 c = flames.sample(linear, cuv, uint(s.pad.y) & 15u);
+                return float4(c.rgb * s.inner.rgb * s.inner.a * gain, c.a * s.inner.a);
+            }
             float cr = cos(s.pad.x), sr = sin(s.pad.x);
             float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
             float2 uv = float2(local.x / max(s.radius * 1.15, 1e-4) + 0.5,
@@ -1638,6 +1954,15 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         if (s.kind < 0.5) {
             float cov = clamp(s.radius - d + 0.5, 0.0, 1.0);
             if (cov <= 0.0) { return float4(0.0); }
+            // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
+            uint links = uint(s.extra.w);
+            if (count > 0 && links > 0u) {
+                uint first = uint(s.pad.x), last = first + count - 1;
+                if ((links & 1u) && segmentDist(in.pixel, points[first - 1], points[first]) <= d + 0.01
+                    && !pastJoint(in.pixel, points[first - 1], points[first], points[first + 1])) { return float4(0.0); }
+                if ((links & 2u) && segmentDist(in.pixel, points[last], points[last + 1]) <= d + 0.01
+                    && pastJoint(in.pixel, points[last - 1], points[last], points[last + 1])) { return float4(0.0); }
+            }
             float3 lit = s.inner.rgb;
             if (s.extra.z > 0.5 && lights.count > 0u) {
                 float2 q = in.pixel - (s.from + s.to) * 0.5;
@@ -1718,7 +2043,10 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             } else {
                 tex = spriteTex.sample(linear, uv);
             }
-            if (glow > 0.0) {
+            // The aura's samples are taken only where they can show: not under an opaque glyph, nor beyond their reach.
+            float reach = 0.06 + glow * 0.16;
+            bool near = all(uv > -reach) && all(uv < 1.0 + reach);
+            if (glow > 0.0 && near && tex.a < 0.9995) {
                 // Three rings of 16 taps, each ring turned, weighted toward the glyph: a smooth falloff, no stepped copies.
                 float r = 0.04 + glow * 0.16, acc = 0.0, wsum = 0.0;
                 for (int ring = 1; ring <= 3; ring++) {
@@ -1748,8 +2076,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             float ay = spriteTex.sample(linear, uv + float2(0.0, step)).a - spriteTex.sample(linear, uv - float2(0.0, step)).a;
             float3 n = normalize(float3(-ax * 2.5, -ay * 2.5, 0.65));
             float edge = saturate(length(float2(ax, ay)) * 2.2);
-            float3 dyn = evalDynamicLights(in.pixel, n, 0.7, lights);
-            rgb += dyn * (0.22 + edge * 0.75) * tex.a;
+            rgb += evalEmojiLights(in.pixel, n, edge, lights) * tex.a;
         }
         // The aura sits behind the glyph (premultiplied "over").
         float4 glyph = float4(rgb, tex.a);
@@ -2189,6 +2516,7 @@ package struct GlyphSprite {
     package var rotation: Float
     package var opacity: Float
     package var flip: Bool
+    package var tag = EffectScene.Tag.plain
 
     /// Nil when the glyph is lettering rather than an emoji (lettering stays on Canvas, `EffectBackend.isComposited`).
     package init?(_ p: EffectScript.Particle, glyphs: [String], age: Double, progress: Double, center: CGPoint, offset: CGVector,

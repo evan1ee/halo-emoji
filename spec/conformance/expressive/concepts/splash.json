@@ -1,0 +1,172 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.splash",
+ "meta": {
+  "name": "Splash",
+  "origin": "ai",
+  "summary": "A duck drops into water, which rises, throws drops, and rocks until it is calm."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.92,
+   "color": "#04182c"
+  }
+ },
+ "characters": [
+  {
+   "id": "duck",
+   "emoji": "🦆",
+   "at": [
+    0.5,
+    -0.05
+   ],
+   "scale": 1.6,
+   "start": 0,
+   "duration": 2.9,
+   "keyframes": [
+    {
+     "t": 0
+    },
+    {
+     "t": 0.6,
+     "at": [
+      0.5,
+      0.66
+     ],
+     "ease": "easeIn",
+     "emits": "hit"
+    },
+    {
+     "t": 0.75,
+     "at": [
+      0.5,
+      0.73
+     ],
+     "scaleX": 1.2,
+     "scaleY": 0.7,
+     "ease": "easeOut"
+    },
+    {
+     "t": 1.2,
+     "at": [
+      0.5,
+      0.625
+     ],
+     "scaleX": 1,
+     "scaleY": 1,
+     "ease": "outBack"
+    },
+    {
+     "t": 2.8,
+     "at": [
+      0.5,
+      0.65
+     ]
+    }
+   ]
+  }
+ ],
+ "visual": {
+  "liquids": [
+   {
+    "colors": [
+     "#1574d8",
+     "#b8f0ff"
+    ],
+    "opacity": 0.62,
+    "surface": {
+     "level": 0.68,
+     "amplitude": 4,
+     "wavelength": 210
+    },
+    "blobs": {
+     "count": 22,
+     "at": [
+      0.5,
+      0.67
+     ],
+     "spread": 34,
+     "speed": [
+      240,
+      560
+     ],
+     "angle": [
+      -2.25,
+      -0.9
+     ],
+     "size": [
+      6,
+      17
+     ],
+     "gravity": 950,
+     "start": {
+      "on": "hit"
+     },
+     "over": 0.12,
+     "life": 2.2
+    },
+    "impacts": [
+     {
+      "t": {
+       "on": "hit"
+      },
+      "at": {
+       "character": "duck"
+      },
+      "strength": 44
+     },
+     {
+      "t": {
+       "on": "hit",
+       "offset": 0.6
+      },
+      "at": {
+       "character": "duck"
+      },
+      "strength": 16
+     }
+    ]
+   }
+  ],
+  "passes": [
+   {
+    "kind": "bloom",
+    "radius": 14,
+    "strength": 0.35,
+    "start": 0,
+    "end": 2.9
+   }
+  ]
+ },
+ "audio": {
+  "tracks": [
+   {
+    "events": [
+     {
+      "t": {
+       "on": "hit"
+      },
+      "sound": "splash",
+      "gain": 0.9
+     }
+    ]
+   }
+  ]
+ },
+ "haptics": {
+  "tracks": [
+   {
+    "events": [
+     {
+      "t": {
+       "on": "hit"
+      },
+      "kind": "thud",
+      "intensity": 0.8
+     }
+    ]
+   }
+  ]
+ }
+}

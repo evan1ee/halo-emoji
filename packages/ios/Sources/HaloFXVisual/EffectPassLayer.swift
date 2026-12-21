@@ -33,7 +33,7 @@ package enum EffectShaders {
 
     package static func generatorShader(_ pass: EffectPass, at time: Double, size: CGSize) -> Shader {
         library.haloGenerate(
-            .float(pass.kind.shaderIndex), .float2(pass.center), .float(pass.radius.value(at: time)),
+            .float(pass.kind.shaderIndex), .float2(pass.center(at: time)), .float(pass.radius.value(at: time)),
             .float(pass.strength.value(at: time)), .float(pass.width), .float(time), .float(pass.seed),
             .color(color(pass.colorA)), .color(color(pass.colorB)), .float2(size))
     }
@@ -90,7 +90,11 @@ package struct EffectPassLayer<Content: View>: View {
         }
     }
 
-    private var active: [EffectPass] { passes.filter { $0.target == .effect && $0.isActive(at: time) } }
+    private var active: [EffectPass] {
+        let live = passes.filter { $0.target == .effect && $0.isActive(at: time) }
+        guard let parallax = EffectScript.Parallax(camera, at: time, size: size) else { return live }
+        return live.map { parallax.placed($0, at: time) }
+    }
     private var colors: [EffectPass] { active.filter { $0.kind.stage == .color } }
     private var distorts: [EffectPass] { active.filter { $0.kind.stage == .distort } }
 
@@ -125,7 +129,7 @@ package struct DistortSlot: ViewModifier {
     package static func shader(_ pass: EffectPass?, at time: Double) -> Shader {
         guard let pass else { return EffectShaders.library.haloDistort(.float(0), .float2(CGPoint.zero), .float(0), .float(0), .float(1), .float(0), .float(0)) }
         return EffectShaders.library.haloDistort(
-            .float(pass.kind.shaderIndex), .float2(pass.center), .float(pass.radius.value(at: time)),
+            .float(pass.kind.shaderIndex), .float2(pass.center(at: time)), .float(pass.radius.value(at: time)),
             .float(pass.strength.value(at: time)), .float(pass.width), .float(time), .float(pass.seed))
     }
 

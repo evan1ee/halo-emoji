@@ -350,6 +350,8 @@ public final class HaloFXEngine {
             do { try playing.register(definition) } catch {
                 return .failure(RecipeProblems(problems: error.problems, fallback: nil))
             }
+            // The fallback travels with it, for a device below the recipe's `quality.minimumTier`.
+            if let fallback = definition.fallback.flatMap(library.definition), !playing.contains(fallback.id) { try? playing.register(fallback) }
             return .success((definition, playing))
         }
     }

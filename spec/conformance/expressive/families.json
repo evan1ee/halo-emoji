@@ -1,0 +1,17 @@
+{
+  "$comment": "S22: how many particles a layer and its generations have, at the busiest moment (`live`) and altogether (`total`). Both validators must agree (GenerationTests.swift, v5-cinematic-semantic.test.mjs).",
+  "cases": [
+    { "name": "shell, stars, crackle", "live": 432, "total": 438,
+      "layer": { "count": 6, "timing": { "delay": [0, 0], "life": [0.8, 0.8] },
+                 "subEmitters": [ { "trigger": "onDeath", "count": 12, "shape": "spark", "life": [0.5, 0.5],
+                                    "subEmitters": [ { "trigger": "onDeath", "count": 5, "shape": "star", "life": [0.3, 0.3] } ] } ] } },
+    { "name": "too many at once", "live": 1100, "total": 1110, "refused": true,
+      "layer": { "count": 10, "timing": { "delay": [0, 0], "life": [0.5, 0.5] },
+                 "subEmitters": [ { "trigger": "onDeath", "count": 10, "shape": "spark", "life": [0.5, 0.5],
+                                    "subEmitters": [ { "trigger": "onDeath", "count": 10, "shape": "star", "life": [0.3, 0.3] } ] } ] } },
+    { "name": "a trail of crackling sparks", "live": 88, "total": 328,
+      "layer": { "count": 8, "timing": { "delay": [0, 1], "life": [0.9, 1.1] },
+                 "subEmitters": [ { "trigger": "onInterval", "interval": 0.2, "count": 2, "shape": "spark", "life": [0.2, 0.4],
+                                    "subEmitters": [ { "trigger": "onDeath", "count": 3, "shape": "star" } ] } ] } }
+  ]
+}

@@ -53,6 +53,10 @@ package struct EffectPass: Sendable, Equatable {
     package var kind: Kind
     package var target: Target = .effect
     package var center: CGPoint
+    /// Where the centre is while the pass runs, from `start`, when it is attached to something that moves; `nil` stays at
+    /// `center` (`visual.sceneAnchors`).
+    package var centerPath: ParticleTrack?
+    package var planeDepth: Double?
     /// Points: swirl/lens/shimmer extent, shockwave front, ring radius, fog region (0 = whole stage).
     package var radius: EffectCurve
     /// 0…1 typical: swirl turns (×π), lens mass, shockwave push, fog density, ring brightness, dissolve progress.
@@ -75,6 +79,8 @@ package struct EffectPass: Sendable, Equatable {
     }
 
     package func isActive(at t: Double) -> Bool { t >= start && t <= end }
+
+    package func center(at t: Double) -> CGPoint { centerPath?.point(at: t - start) ?? center }
 
     /// How far the shader may sample from a pixel (SwiftUI needs a bound for distortion passes).
     package func maxSampleOffset(at t: Double) -> CGFloat {
@@ -106,6 +112,8 @@ package struct EffectPassSpec: Sendable, Decodable {
     package var substitute: EffectPass.Substitute?
     /// Registers `radius` under this name so other blocks can `ref` it.
     package var name: String?
+    /// Names the events that fire as the radius reaches each character: `<emits>.<character>` (`timeline.events`).
+    package var emits: String?
 }
 
 extension EffectStage {
@@ -157,9 +165,14 @@ extension EffectScript {
             let c = EffectColor(red: Double(pass.colorA.x), green: Double(pass.colorA.y), blue: Double(pass.colorA.z))
             let r = max(12, pass.radius.value(at: (pass.start + pass.end) / 2))
             for k in 0..<3 {
-                light.append(.init(kind: .ring, color: c, origin: pass.center, velocity: .zero,
-                                   delay: pass.start + Double(k) * 0.12, life: max(0.3, min(1.2, pass.end - pass.start)),
-                                   size: r * (1 + 0.25 * Double(k))))
+                let delay = pass.start + Double(k) * 0.12, life = max(0.3, min(1.2, pass.end - pass.start))
+                var ring = Particle(kind: .ring, color: c, origin: pass.center, velocity: .zero, delay: delay, life: life,
+                                    size: r * (1 + 0.25 * Double(k)))
+                if let path = pass.centerPath {
+                    let samples = Int((life / path.step).rounded(.up))
+                    ring.motion = .track(ParticleTrack(step: path.step, points: (0...samples).map { pass.center(at: delay + Double($0) * path.step) }))
+                }
+                light.append(ring)
             }
         }
         passes = passes.enumerated().filter { kept.contains($0.offset) }.map(\.element)

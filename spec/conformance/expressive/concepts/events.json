@@ -1,0 +1,218 @@
+{
+ "format": "halo-emoji.recipe",
+ "schema": 5,
+ "id": "probe.events",
+ "meta": {
+  "name": "Events",
+  "origin": "ai",
+  "summary": "A pebble drops; the moment it lands sends out a wave, and each duck hops as the wave reaches it."
+ },
+ "stage": {
+  "backdrop": {
+   "opacity": 0.9,
+   "color": "#0c2a44"
+  }
+ },
+ "characters": [
+  {
+   "id": "near",
+   "emoji": "🦆",
+   "at": [
+    0.62,
+    0.6
+   ],
+   "scale": 1.4,
+   "start": 0,
+   "duration": 3.8
+  },
+  {
+   "id": "mid",
+   "emoji": "🦆",
+   "at": [
+    0.22,
+    0.52
+   ],
+   "scale": 1.4,
+   "start": 0,
+   "duration": 3.8
+  },
+  {
+   "id": "far",
+   "emoji": "🦆",
+   "at": [
+    0.8,
+    0.3
+   ],
+   "scale": 1.4,
+   "start": 0,
+   "duration": 3.8
+  }
+ ],
+ "actions": [
+  {
+   "kind": "interaction.move.jump",
+   "actor": "near",
+   "start": {
+    "on": "wave.near"
+   },
+   "duration": 0.5,
+   "intensity": 1
+  },
+  {
+   "kind": "interaction.move.jump",
+   "actor": "mid",
+   "start": {
+    "on": "wave.mid"
+   },
+   "duration": 0.5,
+   "intensity": 1
+  },
+  {
+   "kind": "interaction.move.jump",
+   "actor": "far",
+   "start": {
+    "on": "wave.far"
+   },
+   "duration": 0.5,
+   "intensity": 1
+  }
+ ],
+ "visual": {
+  "layers": [
+   {
+    "shape": "spark",
+    "layer": "light",
+    "count": 1,
+    "fixedCount": true,
+    "colors": [
+     "#e8eef5"
+    ],
+    "emitter": {
+     "type": "point",
+     "at": [
+      0.45,
+      0.02
+     ]
+    },
+    "timing": {
+     "delay": 0.3,
+     "life": 1.1
+    },
+    "size": 12,
+    "velocity": {
+     "speed": [
+      60,
+      80
+     ],
+     "angle": [
+      1.571,
+      1.571
+     ]
+    },
+    "forces": {
+     "gravity": 1500
+    },
+    "motion": {
+     "type": "bounce",
+     "floor": 0.66,
+     "restitution": 0.1,
+     "emits": "plop"
+    }
+   }
+  ],
+  "passes": [
+   {
+    "kind": "ripple",
+    "at": {
+     "event": "plop"
+    },
+    "radius": 240,
+    "strength": {
+     "curve": [
+      [
+       {
+        "on": "plop"
+       },
+       0
+      ],
+      [
+       {
+        "on": "plop",
+        "offset": 0.1
+       },
+       9
+      ],
+      [
+       {
+        "on": "plop",
+        "offset": 1.5
+       },
+       0
+      ]
+     ]
+    },
+    "width": 34,
+    "start": {
+     "on": "plop"
+    },
+    "end": {
+     "on": "plop",
+     "offset": 1.5
+    }
+   },
+   {
+    "kind": "ring",
+    "at": {
+     "event": "plop"
+    },
+    "radius": {
+     "curve": [
+      [
+       {
+        "on": "plop"
+       },
+       4
+      ],
+      [
+       {
+        "on": "plop",
+        "offset": 1.5
+       },
+       420
+      ]
+     ]
+    },
+    "strength": {
+     "curve": [
+      [
+       {
+        "on": "plop"
+       },
+       0.9
+      ],
+      [
+       {
+        "on": "plop",
+        "offset": 1.5
+       },
+       0
+      ]
+     ]
+    },
+    "width": 7,
+    "colors": [
+     "#bfe8ff",
+     "#4aa8e0"
+    ],
+    "start": {
+     "on": "plop"
+    },
+    "end": {
+     "on": "plop",
+     "offset": 1.5
+    },
+    "emits": "wave"
+   }
+  ]
+ }
+}

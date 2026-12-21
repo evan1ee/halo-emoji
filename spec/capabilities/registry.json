@@ -1811,6 +1811,32 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/Modules/ShapeGrowthModule+Blades.swift"
+      ],
+      "id" : "module.shapes.bloom",
+      "kind" : "module",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "schemaVersion" : 1,
+      "summary" : "Filled, shaded blades (petals, leaves, crystals) opening around a centre, in a spiral or in rings, seen from above or from the side."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/Modules/ShapeGrowthModule+Blades.swift"
+      ],
+      "id" : "module.shapes.unfold",
+      "kind" : "module",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "schemaVersion" : 1,
+      "summary" : "Filled, shaded blades (feathers, panels, leaves) swinging open from a hinge; mirrored, a pair of wings that can beat."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/Modules/EnvironmentModule.swift"
       ],
       "id" : "module.environment.accumulate",
@@ -2039,6 +2065,30 @@
         "web" : "planned"
       },
       "summary" : "Named beats; time references `{at, offset}`."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/Modules/EffectChoreography.swift"
+      ],
+      "id" : "timeline.tempo",
+      "kind" : "timeline",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "A tempo to count in: time references `{beat, offset}` and repeats every so many beats."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/Modules/EffectChoreography.swift"
+      ],
+      "id" : "timeline.events",
+      "kind" : "timeline",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Events from more than actions: a character's key, a moment of an FX cue, the first landing or capture of a layer, and a pass reaching each character."
     },
     {
       "evidence" : [
@@ -2803,6 +2853,45 @@
         "web" : "planned"
       },
       "summary" : "Schema 3 audio tracks: variants, pitch/gain/timing jitter, envelopes, loops on the timeline."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Scene.swift",
+        "packages/ios/Sources/HaloFXAudio/EffectSynth+Motion.swift"
+      ],
+      "id" : "audio.motion",
+      "kind" : "audio",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "A sound that changes while it lasts: loudness, place, pitch and brightness over time (`curves`), or a place that follows a character (`at`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Scene.swift",
+        "packages/ios/Sources/HaloFXAudio/EffectSynth+Motion.swift"
+      ],
+      "id" : "audio.ducking",
+      "kind" : "audio",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Other sounds make room for those on a track whose role is `impact` (`audio.duck`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectScript+Scene.swift",
+        "packages/ios/Sources/HaloFXHaptics/EffectHapticsEngine.swift"
+      ],
+      "id" : "haptics.curves",
+      "kind" : "haptic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "A lasting touch whose strength and sharpness follow curves."
     },
     {
       "evidence" : [
@@ -4202,6 +4291,18 @@
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
       ],
+      "id" : "interaction.fx.assemble",
+      "kind" : "interaction-action",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Pieces fly together into the `actor`, which is hidden until they meet; with `from`, they leave from that character's place and turn into the actor on the way."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
       "id" : "interaction.force.impulse",
       "kind" : "interaction-action",
       "notes" : "Scheduled for M3 Web runtime.",
@@ -4223,6 +4324,78 @@
         "web" : "planned"
       },
       "summary" : "Accelerating ballistic/thrust launch with squash-stretch and velocity-aligned rotation."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.action.absorb",
+      "kind" : "interaction-action",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Draws the `target` in on a tightening turn and swallows it: it is gone from the hand-over (`emitsAt`) on, and the actor stays a little bigger."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.action.merge",
+      "kind" : "interaction-action",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Two or more `actors` rush together and become the `target`, which is hidden until the hand-over."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.action.split",
+      "kind" : "interaction-action",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "The `actor` shakes apart into its `actors`, hidden until the hand-over, which fly out to their own places."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.action.shield",
+      "kind" : "interaction-action",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "The actor steps between the `target` and the threat (`from`), takes the blow at the hand-over and steps back."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.action.carry",
+      "kind" : "interaction-action",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "The actor fetches the `target`, lifts it at the hand-over, walks it to `to` and sets it down."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/InteractionLibrary.swift"
+      ],
+      "id" : "interaction.action.throw",
+      "kind" : "interaction-action",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "The actor winds up with the `target`, lets go at the hand-over, and it spins in an arc to land at `to` as the action ends."
     },
     {
       "evidence" : [
@@ -4288,6 +4461,55 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Anchors.swift"
+      ],
+      "id" : "visual.layerAnchors",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Layers born at a character or an event, carried along by a character (`emitter.follow`), or drawn to one as it moves (`motion.to`)."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Cinematic.swift"
+      ],
+      "id" : "visual.generations",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Sub-emitters whose children have `curves`, `glyphs`, a `forceField` and sub-emitters of their own, up to three generations, within a particle budget checked before playing."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/Modules/FlowFieldModule.swift"
+      ],
+      "id" : "visual.capture",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Attractors that consume: a particle's life ends when it comes within `capture`, and `onCapture` children are born there."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Anchors.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectMetalCompositor.swift"
+      ],
+      "id" : "visual.sceneAnchors",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Passes and rings centred on a character as it moves, and branches, helices and fragments grown from a character or an event (`at`, `from`, `to`)."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectScript.swift",
         "packages/ios/Sources/HaloFXVisual/EffectMetalCompositor.swift"
       ],
@@ -4298,6 +4520,108 @@
         "web" : "planned"
       },
       "summary" : "Deterministic 2D camera rig (`zoom`, `panX`, `panY`, `roll`, `chromaticAberration`) applied to the whole picture."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectScript+Scene.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectMetalCompositor.swift"
+      ],
+      "id" : "stage.camera-depth",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "The camera tells near from far (`stage.camera.depth`): nearer layers and characters zoom and pan more."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/Modules/CollisionModule.swift"
+      ],
+      "id" : "visual.colliders",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Circles, capsules and slopes that particles bounce off, slide along or end on (`collides`), fixed or moving with a character; the first touch can be an event."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Scene.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectMasks.swift"
+      ],
+      "id" : "visual.masks",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Circles, rings, edges and paths that layers, shapes, cues, characters and liquids are cut to (`mask`), keeping the inside or the outside, over time."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/Modules/ChainModule.swift",
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Chains.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectChains.swift"
+      ],
+      "id" : "visual.chains",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Jointed bodies: strings, ropes, ribbons, metal chains and tails that hang, swing, trail, wag, lie on colliders and blow in the wind, held at one end or two, and may carry a character."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Scene.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectLiquids.swift"
+      ],
+      "id" : "visual.liquid",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Bodies of liquid: a rippling surface and drops that join, part, fall in and strike waves, refracting what is behind."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Cinematic.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+EmojiLook.swift"
+      ],
+      "id" : "visual.light-shadows",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Characters throw a shadow away from a light that `casts`, longer and fainter as the light moves off."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Templates.swift"
+      ],
+      "id" : "recipe.scenes",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Templates that carry characters, expressions, actions, grown shapes, passes and camera moves; each copy has its own names (`hero`, `hero_2`) and is placed, scaled and dimmed as one."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Templates.swift"
+      ],
+      "id" : "recipe.repeat",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Instances played several times: `count` copies `every` so many seconds or beats, with gaps that shrink or grow (`gapScale`) and a `stagger` across the stage."
     },
     {
       "evidence" : [
@@ -4434,6 +4758,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 20,
+  "registry" : 25,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

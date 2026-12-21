@@ -1,5 +1,7 @@
 # Halo Emoji — Cinematic FX Architecture Roadmap
 
+> Superseded on 2026-12-19 by [EXPRESSIVE_CAPABILITY_AUDIT.md](EXPRESSIVE_CAPABILITY_AUDIT.md). Kept as a record of registry revision 15.
+
 *Date: 2026-12-17 · Companion to [HALO_EMOJI_CINEMATIC_CAPABILITY_AUDIT.md](./HALO_EMOJI_CINEMATIC_CAPABILITY_AUDIT.md) and [HALO_EMOJI_CINEMATIC_GAP_ANALYSIS.md](./HALO_EMOJI_CINEMATIC_GAP_ANALYSIS.md).*
 
 **Objective:** Establish the minimum sufficient foundational architecture to produce **~30 exceptionally good, film-quality cinematic emoji effects** that run deterministically at 60 FPS (≤8 ms p95, 0 hitches) on iPhone 16, stay under 32 KB on the wire, and remain extensible to WebGPU and future 3D depth.

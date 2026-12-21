@@ -39,6 +39,13 @@ function dimension(checks) {
   };
 }
 
+/** The creative dimension a lost value belongs to, from the first part of its JSON pointer. */
+const DIMENSION_OF = [
+  [/^\/(audio|haptics)\//, 'sensory'], [/^\/timeline\//, 'temporal_arc'], [/^\/stage\//, 'composition'],
+  [/^\/(characters|expressions)\//, 'emoji_identity'], [/^\/(actions|interaction)\/|\/(motion|velocity|forces|forceField|vortices|attractors|stretch)(\/|$)/, 'motion'],
+];
+const dimensionOf = (path) => DIMENSION_OF.find(([pattern]) => pattern.test(path))?.[1] ?? 'visual_impact';
+
 /** Rendered measures over one theme's frame metrics. */
 export function renderedMeasures(metrics) {
   const frames = metrics?.frames ?? [];
@@ -71,10 +78,11 @@ export function renderedMeasures(metrics) {
  *   recipe, validation ({ ok, problems, playable }), share ({ problems }) or null,
  *   plan (HaloFXRender inspect, seed s), planRepeat (same seed again), variants (inspect with variation 2, other seeds),
  *   renders ({ dark, light }: HaloFXRender render reports with .metrics/.budget), renderRepeat (dark, same seed),
- *   gates ({ dark, light }: evaluateHaloEmojiEffect results), fingerprint, diversity (diversityReport).
+ *   gates ({ dark, light }: evaluateHaloEmojiEffect results), fingerprint, diversity (diversityReport),
+ *   losses ([{ message, paths }]: values the runtime is recorded as not playing).
  */
 export function evaluateQuality(evidence) {
-  const { recipe, validation, plan, planRepeat, variants = [], renders = {}, renderRepeat, gates = {}, fingerprint, diversity } = evidence;
+  const { recipe, validation, plan, planRepeat, variants = [], renders = {}, renderRepeat, gates = {}, fingerprint, diversity, losses = [] } = evidence;
   const technical = [];
   const gate = (id, pass, detail, paths = []) => technical.push({ id, pass: Boolean(pass), detail, paths });
 
@@ -128,6 +136,12 @@ export function evaluateQuality(evidence) {
   const look = fp?.facets.vocabulary.look ?? [];
   const palette = [...(fp?.facets.palette ?? [])].sort((a, b) => b - a);
 
+  // Each kind of value that will not play is one failed check where it was meant to count. A recipe that loses nothing has no
+  // such check, so its scores stay what they were.
+  const lost = (name) => losses.filter(({ paths }) => dimensionOf(paths[0]) === name).map(({ message, paths }, i) => ({
+    id: `plays-as-written${i ? `-${i + 1}` : ''}`, pass: false, evidence: `${paths.length} value(s)`, fail: `Will not play as written: ${message}.`, paths, strategy: 'plays-as-written',
+  }));
+
   const creative = {
     emoji_identity: dimension([
       { id: 'hero-legible', pass: dark ? dark.maxEmojiPx >= 72 : null, evidence: dark && `largest hero ${dark.maxEmojiPx}px`, fail: 'The emoji never reads large: the protagonist is lost in its own effect.', paths: [`/characters/${leadIndex}/scale`], strategy: 'hero-staging' },
@@ -135,6 +149,7 @@ export function evaluateQuality(evidence) {
       { id: 'hero-acts', pass: heroTokens.length >= 2, evidence: heroTokens.join(', ') || 'hero only sits', fail: 'Nothing happens to the hero: give it a physical behaviour drawn from its meaning.', paths: [`/characters/${leadIndex}/keyframes`], strategy: 'emoji-behaviour' },
       { id: 'emotional-beat', pass: (fp?.cast.glyphSwaps ?? 0) > 0 || (recipe?.expressions ?? []).length > 0 || heroTokens.some((t) => /lights-up|deforms|squash|changes-face/.test(t)), evidence: `${fp?.cast.glyphSwaps ?? 0} face change(s)`, fail: 'The protagonist has no emotional beat (face change, look, squash or expression).', paths: [`/characters/${leadIndex}/keyframes`], strategy: 'emoji-behaviour' },
       { id: 'not-decorated', pass: !archetypes.has('static-centred-hero') && !archetypes.has('flat-hero'), evidence: [...archetypes].filter((a) => /hero/.test(a)).join(', ') || 'hero carries the story', fail: 'The effect decorates a static emoji instead of happening through it.', paths: [...archetypePaths('static-centred-hero'), ...archetypePaths('flat-hero')].length ? [...archetypePaths('static-centred-hero'), ...archetypePaths('flat-hero')] : [`/characters/${leadIndex}`], strategy: 'emoji-behaviour' },
+      ...lost('emoji_identity'),
     ]),
     motion: dimension([
       { id: 'hero-motion-language', pass: heroTokens.length >= 2, evidence: heroTokens.join(', '), fail: 'The hero has at most one kind of movement.', paths: [`/characters/${leadIndex}/keyframes`], strategy: 'motion-language' },
@@ -142,6 +157,7 @@ export function evaluateQuality(evidence) {
       { id: 'physics', pass: motionTokens.some((t) => t.startsWith('force:') || t.startsWith('particles:')), evidence: motionTokens.filter((t) => t.startsWith('force:') || t.startsWith('particles:')).join(', ') || 'ballistic only', fail: 'Particles are purely ballistic: no drag, wind, vortex, wave or sub-emission gives them material.', paths: ['/visual/layers'], strategy: 'motion-language' },
       { id: 'rendered-motion', pass: dark?.bodyMotion === null || dark === null ? null : dark.bodyMotion >= 0.003, evidence: dark && `median frame motion ${dark.bodyMotion}`, fail: 'The rendered body of the show barely moves (frame-to-frame change below 0.003).', paths: ['/characters', '/visual/layers'], strategy: 'motion-language' },
       { id: 'secondary-motion', pass: motionTokens.some((t) => t.startsWith('cast:') || t.startsWith('camera:')) || look.includes('wash:shakes'), evidence: motionTokens.filter((t) => t.startsWith('cast:') || t.startsWith('camera:')).join(', ') || (look.includes('wash:shakes') ? 'shake' : 'none'), fail: 'No secondary motion (supporting cast, camera or shake) frames the hero\'s action.', paths: ['/stage/camera', '/characters'], strategy: 'motion-language' },
+      ...lost('motion'),
     ]),
     temporal_arc: dimension([
       { id: 'anticipation', pass: (fp?.facets.temporal.anticipation ?? 0) >= 1 && !archetypes.has('no-anticipation'), evidence: `${fp?.facets.temporal.anticipation ?? 0} beat(s) before the climax`, fail: 'Nothing builds before the climax.', paths: archetypePaths('no-anticipation').length ? archetypePaths('no-anticipation') : ['/audio/tracks', '/haptics/tracks', `/characters/${leadIndex}/keyframes`], strategy: 'anticipation-climax' },
@@ -149,6 +165,7 @@ export function evaluateQuality(evidence) {
       { id: 'beats', pass: (fp?.facets.temporal.beats ?? 0) >= 4, evidence: `${fp?.facets.temporal.beats ?? 0} distinct sensory beats`, fail: 'Fewer than four distinct beats: the show has no phrasing.', paths: ['/audio/tracks', '/characters'], strategy: 'anticipation-climax' },
       { id: 'rendered-shape', pass: dark ? Math.min(dark.startRatio, dark.endRatio) <= 0.6 : null, evidence: dark && `start ${dark.startRatio}× / end ${dark.endRatio}× of peak energy`, fail: 'Rendered energy is flat from start to end: no arc is visible.', paths: ['/visual/layers'], strategy: 'anticipation-climax' },
       { id: 'settles', pass: dark ? dark.endRatio <= 0.5 : null, evidence: dark && `ends at ${dark.endRatio}× of peak`, fail: 'The show is still at full energy when it ends: it cuts off instead of landing.', paths: ['/visual/layers', '/characters'], strategy: 'resolution' },
+      ...lost('temporal_arc'),
     ]),
     visual_impact: dimension([
       { id: 'peak-energy', pass: dark ? dark.peakEnergy >= 2 * HALO_EMOJI_GATES.q1MinEnergy : null, evidence: dark && `peak energy ${dark.peakEnergy}`, fail: 'The brightest moment is dim.', paths: ['/visual/layers', '/visual/lights'], strategy: 'impact' },
@@ -156,6 +173,7 @@ export function evaluateQuality(evidence) {
       { id: 'cinematic-tools', pass: look.some((t) => t.startsWith('pass:') || t.startsWith('lights:') || t.startsWith('wash:')), evidence: look.filter((t) => /^(pass|lights|wash):/.test(t)).join(', ') || 'none', fail: 'No pass, light or wash shapes the climax.', paths: ['/visual/passes', '/visual/lights', '/visual/washes'], strategy: 'impact' },
       { id: 'depth', pass: look.filter((t) => t.startsWith('depth:')).length >= 2, evidence: look.filter((t) => t.startsWith('depth:')).join(', '), fail: 'Everything is drawn on one depth layer.', paths: ['/visual/layers'], strategy: 'composition-hierarchy' },
       { id: 'deliberate-palette', pass: palette.length ? palette.slice(0, 3).reduce((a, b) => a + b, 0) >= 0.6 : null, evidence: palette.length && `top three hues hold ${round(palette.slice(0, 3).reduce((a, b) => a + b, 0))}`, fail: 'The palette is scattered across many hues.', paths: ['/visual/layers'], strategy: 'palette' },
+      ...lost('visual_impact'),
     ]),
     composition: dimension([
       { id: 'particle-headroom', pass: budget ? budget.peakParticles <= 0.6 * (budget.limits?.peakParticles ?? 500) : null, evidence: budget && `${budget.peakParticles} peak particles`, fail: 'Near the particle budget: crowded, and expensive on device.', paths: ['/visual/layers'], strategy: 'composition-hierarchy' },
@@ -163,6 +181,7 @@ export function evaluateQuality(evidence) {
       { id: 'hero-clear-at-peak', pass: dark ? dark.emojiAtPeak >= HALO_EMOJI_GATES.q4bMinEmojiPixels : null, evidence: dark && `hero ${dark.emojiAtPeak}px in the peak frame`, fail: 'The hero is missing or tiny in the peak frame.', paths: [`/characters/${leadIndex}`], strategy: 'hero-staging' },
       { id: 'layer-economy', pass: (() => { const n = (recipe?.visual?.layers ?? []).length + (recipe?.fx ?? []).length; return n >= 3 && n <= 24; })(), evidence: `${(recipe?.visual?.layers ?? []).length} layers, ${(recipe?.fx ?? []).length} fx cues`, fail: 'Too few layers to build a scene, or so many that nothing leads.', paths: ['/visual/layers'], strategy: 'composition-hierarchy' },
       { id: 'no-generic-layout', pass: !archetypes.has('screen-rain') && !archetypes.has('sparkle-halo'), evidence: [...archetypes].filter((a) => a === 'screen-rain' || a === 'sparkle-halo').join(', ') || 'specific layout', fail: 'A generic layout carries the scene (screen-wide rain or a sparkle halo).', paths: [...archetypePaths('screen-rain'), ...archetypePaths('sparkle-halo')].length ? [...archetypePaths('screen-rain'), ...archetypePaths('sparkle-halo')] : ['/visual/layers'], strategy: 'composition-hierarchy' },
+      ...lost('composition'),
     ]),
     sensory: dimension([
       { id: 'audio-phrased', pass: cueTimes.length >= 3, evidence: `${cueTimes.length} audio cue(s)`, fail: 'Fewer than three sound cues: the sound does not tell the story.', paths: ['/audio/tracks'], strategy: 'sound-identity' },
@@ -170,6 +189,7 @@ export function evaluateQuality(evidence) {
       { id: 'haptic-at-climax', pass: climaxT === null ? null : hapticTimes.some((t) => Math.abs(t - climaxT) <= 0.15), evidence: `${hapticTimes.length} haptic event(s)`, fail: 'No haptic lands on the visual peak.', paths: ['/haptics/tracks'], strategy: 'haptic-meaning' },
       { id: 'sound-palette', pass: sounds.size >= 2, evidence: [...sounds].join(', '), fail: 'One family of sound for the whole show.', paths: ['/audio/tracks'], strategy: 'sound-identity' },
       { id: 'haptics-follow-beats', pass: hapticTimes.length ? hapticTimes.filter((t) => cuesNear(t, 0.1)).length / hapticTimes.length >= 0.6 : null, evidence: hapticTimes.length && `${hapticTimes.filter((t) => cuesNear(t, 0.1)).length}/${hapticTimes.length} haptics on a sound beat`, fail: 'Haptics fire away from the sound beats.', paths: ['/haptics/tracks'], strategy: 'haptic-meaning' },
+      ...lost('sensory'),
     ]),
   };
   if (diversity) {

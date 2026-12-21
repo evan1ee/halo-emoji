@@ -34,8 +34,8 @@ struct InteractionSolverTests {
                 .init(t: .event(id: "lunge_1.start"), kind: .swoosh, intensity: 0.65),
                 .init(t: .event(id: "counter_hit"), kind: .boom, intensity: 1.0),
             ],
-            hapticCues: [
-                .init(t: .event(id: "counter_hit"), kind: .thud, intensity: 1.0, sharpness: 0.8),
+            hapticEvents: [
+                .init(t: .event("counter_hit", offset: 0), kind: "thud", intensity: .init(1, 1), sharpness: 0.8),
             ]
         )
 

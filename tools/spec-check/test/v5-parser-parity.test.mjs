@@ -25,8 +25,10 @@ test('EffectRecipeV5+JSON.swift parses every runtime top-level and visual.* key 
   const schemaPath = path.join(root, 'spec/recipe/v5/recipe.schema.json');
   const parserPath = path.join(root, 'packages/ios/Sources/HaloFXCore/EffectRecipeV5+JSON.swift');
   const templatesPath = path.join(root, 'packages/ios/Sources/HaloFXCore/EffectRecipeV5+Templates.swift');
+  const scenePath = path.join(root, 'packages/ios/Sources/HaloFXCore/EffectRecipeV5+Scene.swift');
+  const chainsPath = path.join(root, 'packages/ios/Sources/HaloFXCore/EffectRecipeV5+Chains.swift');
   const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
-  const parserSrc = fs.readFileSync(parserPath, 'utf8') + '\n' + fs.readFileSync(templatesPath, 'utf8');
+  const parserSrc = fs.readFileSync(parserPath, 'utf8') + '\n' + fs.readFileSync(templatesPath, 'utf8') + '\n' + fs.readFileSync(scenePath, 'utf8') + '\n' + fs.readFileSync(chainsPath, 'utf8');
 
   for (const key of Object.keys(schema.properties)) {
     if (NON_RUNTIME_TOP_KEYS.has(key)) continue;

@@ -1,7 +1,7 @@
 {
   "format": "halo-emoji.generation-report",
   "id": "ai.portal_step",
-  "contentHash": "sha256:4807c93ed314da42f6a3a961a14f349ab6d3203cf415a05083ce075219b63ca5",
+  "contentHash": "sha256:bafe4e17b1a8d4e27f84d786f830d34b80a6b8a192e88396730cbe59c5a95b65",
   "prompt": "Open a portal.",
   "accepted": true,
   "renderer": {
@@ -75,7 +75,7 @@
     }
   ],
   "creative": {
-    "mean": 5,
+    "mean": 4.71,
     "scores": {
       "emoji_identity": 5,
       "motion": 5,
@@ -83,24 +83,24 @@
       "visual_impact": 5,
       "composition": 5,
       "sensory": 5,
-      "originality": 5
+      "originality": 3
     }
   },
   "diversity": {
     "verdict": "distinct",
-    "maxSimilarity": 0.48,
+    "maxSimilarity": 0.629,
     "nearest": [
       {
-        "id": "frost_explosion",
-        "composition": 0.48,
+        "id": "ai.black_hole",
+        "composition": 0.629,
         "shared": [
-          "spatial",
-          "palette"
+          "vocabulary",
+          "spatial"
         ]
       },
       {
-        "id": "energy_shield",
-        "composition": 0.439,
+        "id": "frost_explosion",
+        "composition": 0.48,
         "shared": [
           "spatial",
           "palette"
@@ -118,12 +118,12 @@
   "archetypes": [],
   "rendered": {
     "duration": 4.2,
-    "peakEnergy": 0.2319,
+    "peakEnergy": 0.2392,
     "peakTime": 2.4,
-    "peakLit": 0.4565,
-    "startRatio": 0.062,
+    "peakLit": 0.4677,
+    "startRatio": 0.06,
     "endRatio": 0,
-    "bodyMotion": 0.0442,
+    "bodyMotion": 0.0461,
     "maxEmojiPx": 259.2,
     "emojiAtPeak": 252.3
   },

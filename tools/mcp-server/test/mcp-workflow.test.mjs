@@ -2,6 +2,7 @@
 // delivery, first in-process and then over the real stdio JSON-RPC transport.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -58,6 +59,71 @@ test('input validation rejects bad arguments with actionable messages', () => {
   assert.throws(() => callTool('render_everything', {}), /unknown tool/);
 });
 
+test('explore_capabilities leads from the domains to a usable contract', () => {
+  const overview = callTool('explore_capabilities', {});
+  assert.deepEqual(overview.domains.map((d) => d.id), ['actions', 'fx', 'motion', 'composition', 'sensory', 'character', 'advanced']);
+  assert.ok(JSON.stringify(overview).length < 8000, 'the overview must stay cheap to read');
+
+  const family = callTool('explore_capabilities', { domain: 'motion', family: 'forces' });
+  assert.ok(family.families[0].capabilities.some((c) => c.id === 'visual.forceFields'));
+  const found = callTool('explore_capabilities', { query: 'recoil' });
+  assert.ok(found.capabilities.some((c) => c.id === 'interaction.action.recoil'));
+
+  const [field] = callTool('explore_capabilities', { ids: ['visual.forceFields'] }).capabilities;
+  assert.ok(field.caveats.some((c) => /design points/.test(c)));
+  assert.ok(field.contract.compatibility.length && field.contract.determinism);
+  assert.ok(Object.keys(field.parameters).length > 5);
+
+  for (const id of ['fx.fire.smoke', 'interaction.relation.attract', 'pass.lens']) {
+    const [c] = callTool('explore_capabilities', { ids: [id] }).capabilities;
+    assert.deepEqual(callTool('validate_recipe', { recipe: callTool('patch_recipe', { recipe: c.example.recipe, operations: [] }).recipe }).problems, [], `${id} example must be valid`);
+  }
+  const { gaps } = callTool('explore_capabilities', { gaps: true });
+  assert.ok(gaps.some((g) => g.id === 'gap.live'));
+  assert.throws(() => callTool('explore_capabilities', { ids: ['shape.unicorn'] }), /unknown capability/);
+  assert.throws(() => callTool('explore_capabilities', { domain: 'motion', family: 'nope' }), /Families:/);
+  assert.throws(() => callTool('explore_capabilities', { family: 'forces' }), /needs its `domain`/);
+});
+
+test('explore_capabilities suggests partners that are valid and that no recipe has tried', () => {
+  const corpus = ['library', 'examples', 'drafts'].flatMap((dir) => readdirSync(join(ROOT, 'recipes', dir)).filter((f) => f.endsWith('.v5.json')).map((f) => readJSON(`recipes/${dir}/${f}`).requires.capabilities));
+  const seen = new Set();
+  for (const id of ['visual.chains', 'pass.lens', 'fx.fire.smoke', 'motion.orbit', 'interaction.action.merge', 'material.ember']) {
+    const [c] = callTool('explore_capabilities', { ids: [id] }).capabilities;
+    assert.ok(c.untried.length >= 3, `${id} has too few ideas`);
+    for (const { id: partner } of c.untried) {
+      seen.add(partner);
+      assert.ok(!corpus.some((list) => list.includes(id) && list.includes(partner)), `${id} and ${partner} were tried`);
+      const made = callTool('explore_capabilities', { combine: [id, partner] });
+      const checked = callTool('validate_recipe', { recipe: made.recipe });
+      assert.deepEqual(checked.problems, []);
+      assert.ok([id, partner].every((x) => checked.capabilities.includes(x)));
+    }
+  }
+  assert.ok(seen.size >= 10, 'different capabilities get different ideas');
+  assert.equal(callTool('explore_capabilities', { combine: ['motion.orbit', 'modifier.trail'] }).together, 'the same layer');
+  assert.equal(callTool('explore_capabilities', { combine: ['visual.masks', 'render.3d'] }).ok, false);
+  assert.throws(() => callTool('explore_capabilities', { combine: ['shape.unicorn', 'pass.lens'] }), /unknown capability/);
+});
+
+test('suggested combinations compile in the real engine', { skip: !darwin }, () => {
+  for (const [id, partner] of [['visual.chains', 0], ['visual.liquid', 1], ['interaction.action.merge', 0], ['pass.lens', 3]]) {
+    const [c] = callTool('explore_capabilities', { ids: [id] }).capabilities;
+    const { recipe } = callTool('explore_capabilities', { combine: [id, c.untried[partner].id] });
+    const { ok, runtimePlan } = callTool('inspect_plan', { recipe });
+    assert.ok(ok, `${id} + ${c.untried[partner].id}: ${runtimePlan?.problems}`);
+  }
+});
+
+test('validate_recipe warns about what the runtime will not play', () => {
+  const recipe = readJSON('recipes/library/tornado_chaos.v5.json');
+  assert.ok(!callTool('validate_recipe', { recipe }).warnings.some((w) => /Will not play/.test(w)), 'a shipped recipe plays all it asks for');
+  recipe.visual.fields[0].vortices[0].radius = 0.32;
+  const { ok, warnings } = callTool('validate_recipe', { recipe });
+  assert.equal(ok, true);
+  assert.ok(warnings.some((w) => /design points/.test(w) && w.includes('/visual/fields/0/vortices/0/radius')));
+});
+
 test('fingerprint_recipe flags a glyph swap as a duplicate and reports batch habits', () => {
   const base = readJSON('recipes/library/warm_hug.v5.json');
   const swap = structuredClone(base);
@@ -97,7 +163,7 @@ test('stdio transport: negotiation, structured results, tool errors and protocol
     assert.equal(old.result.protocolVersion, '2025-11-25');
 
     const list = await c.request('tools/list', {});
-    assert.equal(list.result.tools.length, 13);
+    assert.equal(list.result.tools.length, 14);
 
     const caps = await c.request('tools/call', { name: 'list_capabilities', arguments: { kind: 'material' } });
     assert.equal(caps.result.isError, false);

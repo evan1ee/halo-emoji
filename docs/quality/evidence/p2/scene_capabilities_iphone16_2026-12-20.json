@@ -1,0 +1,230 @@
+{
+ "date": "2026-12-20",
+ "device": "iPhone 16",
+ "hardware": "iPhone17,3",
+ "os": "27.2.1",
+ "build": "Release, working tree on 7c79067 (P0, P1 and P2 uncommitted)",
+ "note": "Frame times are the governor's p95 per show, ms. Scenes: spec/conformance/expressive/concepts, picture only. Library: one sweep each, sound and haptics on.",
+ "scenes": {
+  "splash": {
+   "shows": 4,
+   "p95MedianMs": 5.96,
+   "p95MaxMs": 6.17,
+   "worstFrameMs": 6.17,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.1,
+   "memoryMB": 140,
+   "sameInAnyOrder": true
+  },
+  "rain": {
+   "shows": 4,
+   "p95MedianMs": 1.65,
+   "p95MaxMs": 1.65,
+   "worstFrameMs": 1.8,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 8.97,
+   "memoryMB": 120,
+   "sameInAnyOrder": true
+  },
+  "rebirth": {
+   "shows": 4,
+   "p95MedianMs": 1.47,
+   "p95MaxMs": 1.48,
+   "worstFrameMs": 1.5,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.27,
+   "memoryMB": 119,
+   "sameInAnyOrder": true
+  },
+  "portal": {
+   "shows": 4,
+   "p95MedianMs": 4.38,
+   "p95MaxMs": 4.41,
+   "worstFrameMs": 4.43,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.08,
+   "memoryMB": 119,
+   "sameInAnyOrder": true
+  },
+  "flyin": {
+   "shows": 4,
+   "p95MedianMs": 2.27,
+   "p95MaxMs": 2.93,
+   "worstFrameMs": 2.95,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.07,
+   "memoryMB": 119,
+   "sameInAnyOrder": true
+  },
+  "campfire": {
+   "shows": 4,
+   "p95MedianMs": 1.76,
+   "p95MaxMs": 2.51,
+   "worstFrameMs": 2.53,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.0,
+   "memoryMB": 119,
+   "sameInAnyOrder": true
+  },
+  "flyby": {
+   "shows": 4,
+   "p95MedianMs": 2.76,
+   "p95MaxMs": 3.08,
+   "worstFrameMs": 3.08,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.12,
+   "memoryMB": 119,
+   "sameInAnyOrder": true
+  },
+  "lagoon": {
+   "shows": 4,
+   "p95MedianMs": 5.75,
+   "p95MaxMs": 5.89,
+   "worstFrameMs": 5.89,
+   "hitches": 0,
+   "lateFrames": 0,
+   "minFPS": 60.09,
+   "buildMs": 0.75,
+   "memoryMB": 140,
+   "sameInAnyOrder": true
+  }
+ },
+ "endurance": {
+  "scenes": 19,
+  "shows": 76,
+  "playedSeconds": 260,
+  "thermalMax": 0,
+  "hitches": 0,
+  "lateFrames": 0,
+  "memoryByRoundMB": [
+   140,
+   140,
+   140,
+   140
+  ]
+ },
+ "library": {
+  "v1": {
+   "recipes": 34,
+   "minFPS": 60.08,
+   "hitches": 0,
+   "lateFrames": 0,
+   "worstFrameMs": 10.86,
+   "p95MedianMs": 4.34,
+   "over8ms": [
+    "bomb_explosion",
+    "fire_and_ice_fight",
+    "frost_explosion",
+    "lightning_strike",
+    "meteor_impact",
+    "mind_blown",
+    "rocket_launch",
+    "tidal_wave"
+   ],
+   "memoryMB": [
+    75,
+    147
+   ],
+   "thermalMax": 0,
+   "startMs": 246
+  },
+  "p2": {
+   "recipes": 34,
+   "minFPS": 60.08,
+   "hitches": 0,
+   "lateFrames": 0,
+   "worstFrameMs": 11.3,
+   "p95MedianMs": 4.36,
+   "over8ms": [
+    "bomb_explosion",
+    "fire_and_ice_fight",
+    "frost_explosion",
+    "lightning_strike",
+    "mind_blown",
+    "rocket_launch"
+   ],
+   "memoryMB": [
+    77,
+    147
+   ],
+   "thermalMax": 0,
+   "startMs": 222
+  },
+  "identicalFrames": "34 of 34, 8 moments each, also in shuffled order"
+ },
+ "touch": {
+  "note": "Accelerometer (100 Hz), milli-g RMS per 0.2 s, from 0.2 s before the touch; median of 5. The rumble of flyby at full strength as the engine plays it, the same touch without curves, and silence. Written strength: 0.1 to 1 at 0.9 s and back by 1.8 s; its sharpness rises too, which moves the phone less.",
+  "silence": [
+   1.1,
+   1.1,
+   1.1,
+   1.1,
+   1.1,
+   1.1,
+   1.1,
+   1.2,
+   1.0,
+   1.1,
+   1.1,
+   1.1
+  ],
+  "withoutCurves": [
+   1.2,
+   8.5,
+   8.1,
+   8.0,
+   8.3,
+   8.5,
+   8.2,
+   8.2,
+   8.1,
+   8.3,
+   1.8,
+   1.1
+  ],
+  "withCurves": [
+   1.2,
+   2.0,
+   3.3,
+   3.6,
+   3.5,
+   3.3,
+   3.3,
+   3.5,
+   3.4,
+   2.0,
+   1.1,
+   1.1
+  ],
+  "curvedTouchesAtOnce": 8,
+  "refused": 0,
+  "withSoundAndTouch": {
+   "scenes": [
+    "flyby",
+    "splash",
+    "rain",
+    "rebirth"
+   ],
+   "shows": 12,
+   "lateFrames": 0,
+   "p95MaxMs": 7.04,
+   "startMsMedian": 215,
+   "startMsMax": 499,
+   "outlier": "In an earlier run the first play of rain started after 2199 ms. Three later fresh runs: 174 to 444 ms. Cause not found."
+  }
+ }
+}

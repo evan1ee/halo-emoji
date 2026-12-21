@@ -7,6 +7,7 @@ import Foundation
 ///   disintegration; play it backwards with a timeline remap to reconstruct).
 /// - `morph`: a stroke that eases from one point list to another (material morphing, organic shape change).
 /// - `helix`: two twisting strands with rungs (DNA, energy coils).
+/// - `bloom`, `unfold`: filled, shaded blades that open around a centre or from a hinge (`ShapeGrowthModule+Blades.swift`).
 /// - `ring`: a resolution-free SDF ring with a plasma edge (portals, shields, photon rings), radius over time as a curve.
 package enum ShapeGrowthModule: EffectCapabilityModule {
     package static let name = "shapes"
@@ -50,9 +51,20 @@ package enum ShapeGrowthModule: EffectCapabilityModule {
         package var strength: EffectParam?
         package var name: String?
         package var identity: Bool?
+        // bloom, unfold (`at`, `radius` for the length of a blade, `width` for its breadth, `spread` for the angle they open over)
+        package var blade: EffectScript.Particle.Blade.Form?
+        package var count: Int?
+        package var whorls: Int?
+        package var open: EffectParam?
+        package var stagger: Double?
+        package var tilt: Double?
+        package var angle: Double?
+        package var mirror: Bool?
+        package var flap: Double?
+        package var flapRate: Double?
     }
 
-    package enum Shape: String, Sendable, Decodable { case branch, fragments, morph, helix, ring }
+    package enum Shape: String, Sendable, Decodable { case branch, fragments, morph, helix, ring, bloom, unfold }
 
     package static func cost(_ block: Block, on stage: EffectStage) -> EffectCost {
         switch block.shape {
@@ -64,6 +76,7 @@ package enum ShapeGrowthModule: EffectCapabilityModule {
             let steps = Int(((block.life ?? 2) / (1.0 / 30)).rounded(.up)) + 1
             return EffectCost(peakParticles: cells, trackSamples: block.then == nil ? 0 : cells * steps)
         case .morph, .ring: return EffectCost(peakParticles: 1)
+        case .bloom, .unfold: return EffectCost(peakParticles: blades(block))
         case .helix: return EffectCost(peakParticles: 2 + Int((block.turns ?? 3) * 4))
         }
     }
@@ -82,7 +95,7 @@ package enum ShapeGrowthModule: EffectCapabilityModule {
             return CGPoint(x: stage.width * p[0], y: stage.height * p[1])
         }
         func add(_ particle: EffectScript.Particle) {
-            switch block.layer ?? "light" {
+            switch block.layer ?? ([.bloom, .unfold].contains(block.shape) ? "back" : "light") {
             case "back": stage.back(particle)
             case "front": stage.front(particle)
             default: stage.light(particle)
@@ -141,7 +154,7 @@ package enum ShapeGrowthModule: EffectCapabilityModule {
                     drag: 0.8, delay: release + (along + 1) / 2 * span, life: life, size: cellSize * 0.9, spin: (unit() - 0.5) * 6,
                     phase: unit() * 6.28)
                 if let field { particle = field.bake(particle, step: 1.0 / 30) }
-                add(particle)
+                if particle.captured == nil || particle.life > 0 { add(particle) }
             }
         case .morph:
             let a = (block.points ?? []).filter { $0.count == 2 }.map { CGPoint(x: stage.width * $0[0], y: stage.height * $0[1]) }
@@ -180,6 +193,8 @@ package enum ShapeGrowthModule: EffectCapabilityModule {
                                           delay: delay + u * life * 0.3, life: life * (1 - u * 0.3), size: (block.width ?? 2.5) * s * 0.5,
                                           points: stage.solid([CGPoint(x: p.x + nx * o, y: p.y + ny * o), CGPoint(x: p.x - nx * o, y: p.y - ny * o)])))
             }
+        case .bloom, .unfold:
+            openingBlades(block, at: point(block.at, centre), delay: delay, life: life, colors: colors, on: stage, unit: unit).forEach(add)
         case .ring:
             let spec = EffectPassSpec(pass: .ring, target: .effect, at: block.at, radius: block.size ?? .number(block.radius ?? 80),
                                       strength: block.strength ?? .number(1), width: block.width ?? 6, colors: block.colors,

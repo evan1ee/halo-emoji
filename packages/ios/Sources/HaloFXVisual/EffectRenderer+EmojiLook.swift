@@ -103,13 +103,81 @@ extension EffectRenderer {
     }
 }
 
+extension EffectRenderer {
+    /// A character's shadow on the ground, thrown by a light that `casts`: its silhouette, laid over from its feet.
+    struct CastShadow {
+        var emoji: String
+        var feet: CGPoint
+        /// Across, along the ground toward the viewer, and how far it leans away from the light: shares of the glyph.
+        var width: Double
+        var length: Double
+        var shear: Double
+        var opacity: Double
+        var blur: Double
+        var tag: EffectScene.Tag
+
+        /// Where a glyph's feet are in its square, measured: 0.85 standing animals and people, 0.82 faces.
+        static let feet = 0.845
+    }
+
+    static func castShadows(_ script: EffectScript, at time: Double, size: CGSize) -> [CastShadow] {
+        guard script.pointLights.contains(where: { $0.casts != nil && $0.isActive(at: time) }) else { return [] }
+        var out: [CastShadow] = []
+        let side = emojiBaseDesignSize * min(size.width, size.height) / EffectLimits.designWidth
+        for light in script.pointLights where light.isActive(at: time) {
+            guard let dark = light.casts else { continue }
+            let from = center(of: light, script, at: time, size: size), radius = light.radius.value(at: time)
+            for track in script.characters where track.id != light.anchorCharacter {
+                guard let pose = track.pose(at: time), pose.opacity > 0.01, abs(pose.scaleX) > 0.02 else { continue }
+                var feet = CGPoint(x: pose.x * size.width + (0.5 - pose.anchorX) * side * pose.scaleX,
+                                   y: pose.y * size.height + (CastShadow.feet - pose.anchorY) * side * pose.scaleY)
+                let lifted = feet.y
+                if let ground = track.shadow { feet.y = max(feet.y, ground.placement(feet: feet.y / size.height).y * size.height) }
+                let height = feet.y - from.y, away = feet.x - from.x, reach = hypot(height, away)
+                // A light on the ground or under it throws nothing on the ground.
+                guard height > side * 0.15, reach < radius else { continue }
+                let near = pow(1 - reach / radius, max(light.falloff, 0.25)), level = min(1, light.intensity.value(at: time) * near * 1.3)
+                // The lower the light, the longer the shadow; one further off is softer.
+                let long = min(1.25, max(0.3, 0.62 * side / height + 0.22))
+                let gap = (feet.y - lifted) / side
+                let opacity = dark * level * pose.opacity / (1 + gap * 2)
+                guard opacity > 0.01 else { continue }
+                out.append(.init(emoji: pose.emoji, feet: feet, width: abs(pose.scaleX), length: long * abs(pose.scaleY),
+                                 shear: min(1.7, max(-1.7, away / height)) * long * 1.1, opacity: opacity,
+                                 blur: min(1, 0.22 + 0.5 * reach / radius + gap), tag: .init(track)))
+            }
+        }
+        return out
+    }
+
+    /// Canvas: the glyph blackened, softened, and laid over.
+    static func drawCastShadows(_ script: EffectScript, at time: Double, in context: GraphicsContext, size: CGSize, scene: EffectScene?) {
+        #if canImport(CoreText) && canImport(CoreGraphics)
+        let side = emojiBaseDesignSize * min(size.width, size.height) / EffectLimits.designWidth
+        for shadow in castShadows(script, at: time, size: size) {
+            guard let glyph = EmojiGlyphCache.shared.image(for: shadow.emoji) else { continue }
+            var local = scene?.context(shadow.tag, in: context, size: size) ?? context
+            local.opacity = shadow.opacity
+            local.addFilter(.colorMatrix(lookMatrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0])))
+            local.addFilter(.blur(radius: side * 0.06 * shadow.blur))
+            local.concatenate(CGAffineTransform(a: shadow.width, b: 0, c: -shadow.shear, d: -shadow.length, tx: shadow.feet.x, ty: shadow.feet.y))
+            local.draw(Image(decorative: glyph, scale: 1), in: CGRect(x: -side / 2, y: -side * CastShadow.feet, width: side, height: side))
+        }
+        #endif
+    }
+}
+
 extension EffectSoftShape {
     /// Soft contact shadows under the characters that have one: three nested ellipses with radial falloff.
     package static func characterShadows(_ script: EffectScript, at time: Double, size: CGSize) -> [Self] {
+        characterShadows(script.characters, at: time, size: size)
+    }
+
+    static func characterShadows(_ characters: [CharacterTrack], at time: Double, size: CGSize) -> [Self] {
         var out: [Self] = []
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
         let baseSide = 96.0 * stageScale
-        for track in script.characters {
+        for track in characters {
             guard let shadow = track.shadow, let pose = track.pose(at: time), pose.opacity > 0.01 else { continue }
             let feet = pose.y + (1 - pose.anchorY) * baseSide * pose.scaleY / size.height
             let place = shadow.placement(feet: feet)

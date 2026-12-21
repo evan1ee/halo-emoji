@@ -89,25 +89,42 @@ struct HaloEmojiCatalogueV1Tests {
         return (cue.time, cue.time + Double(last) / EffectSynth.sampleRate)
     }
 
-    @Test("Every v1.0 Halo Emoji effect keeps touch on its sound: beats within 60 ms of an onset, continuous haptics inside a sounding voice",
+    /// When each `pattern` plays: a rhythm is judged like continuous touch, by the voice it rides, as it was while it was
+    /// compiled as a flutter.
+    static func rhythms(_ id: String) -> [ClosedRange<Double>] {
+        (EffectLibrary.haloEmoji.definition(id)?.recipeV5?.hapticEvents ?? []).compactMap { event in
+            guard event.kind == "pattern", case let .seconds(start) = event.t else { return nil }
+            let every = event.every ?? 0.12, jitter = event.timingJitter ?? 0
+            return (start - jitter - 1e-6)...(start + every * 7 + jitter + 1e-6)
+        }
+    }
+
+    @Test("Every v1.0 Halo Emoji effect keeps touch on its sound: beats within 60 ms of an onset, rhythms and continuous haptics inside a sounding voice",
           arguments: HaloEmojiCatalogueBook.orderedIDs)
     func avSync(id: String) {
         for seed: UInt64 in [1, 42, 99] {
             let script = EffectScript(effect: id, seed: seed, size: Self.phone, in: .haloEmoji)
             var spans: [Int: (start: Double, end: Double)] = [:]
+            func isSounding(at time: Double) -> Bool {
+                script.cues.indices.contains { index in
+                    guard script.cues[index].time <= time + 0.06 else { return false }
+                    let span = spans[index] ?? Self.sounding(script.cues[index])
+                    spans[index] = span
+                    return time >= span.start - 0.06 && time <= span.end
+                }
+            }
+            let rhythms = Self.rhythms(id)
             for beat in script.haptics {
                 switch beat.kind {
                 case .tap, .thud:
                     let nearest = script.cues.map { abs($0.time - beat.time) }.min() ?? .infinity
+                    if nearest > 0.06, beat.kind == .tap, rhythms.contains(where: { $0.contains(beat.time) }) {
+                        #expect(isSounding(at: beat.time), "\(id) seed \(seed): a rhythm's tap at \(beat.time)s has no voice sounding")
+                        continue
+                    }
                     #expect(nearest <= 0.06, "\(id) seed \(seed): \(beat.kind) at \(beat.time)s is \(Int(nearest * 1000)) ms from a sound")
                 case .swell, .pulse, .flutter:
-                    let inside = script.cues.indices.contains { index in
-                        guard script.cues[index].time <= beat.time + 0.06 else { return false }
-                        let span = spans[index] ?? Self.sounding(script.cues[index])
-                        spans[index] = span
-                        return beat.time >= span.start - 0.06 && beat.time <= span.end
-                    }
-                    #expect(inside, "\(id) seed \(seed): \(beat.kind) at \(beat.time)s starts with no voice sounding")
+                    #expect(isSounding(at: beat.time), "\(id) seed \(seed): \(beat.kind) at \(beat.time)s starts with no voice sounding")
                 }
             }
         }

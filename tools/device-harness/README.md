@@ -25,3 +25,21 @@ Additional Phase 5 stress modes:
 - `-endurance <seconds>` (default `300`, optionally with `-audio-haptics`): loops heavy cinematic effects continuously for `<seconds>` seconds (`HALO_ENDURANCE {json}`, `HALO_ENDURANCE_DONE`).
 
 A cold first play is the warm-up of a fresh process: `-halo-emoji-sweep -halo-emoji-only <id>` and read `HALO_EMOJI_WARMUP`.
+
+## Acceptance and review
+
+`-acceptance <suite>` records the phone itself: accelerometer (how much touch really moves it, 100 Hz), display frame gaps, CPU, memory and heat. Leave the phone still. Raw data goes to `Documents/acceptance`; pull it with `devicectl device copy from --domain-type appDataContainer`. The folder survives a reinstall, so check dates before reading it.
+- `sweep` with `-mode both|sound|haptics|none`, `toggle` (one sense off mid-show), `replay` (three plays), `frames` (the same frames in order and shuffled), `swell` (what a swell does to the touches after it), `gpu` (what each part of the most expensive frame costs), `output` (each recipe's sound as it
+leaves the engine, against its plan), `speaker` (when a scheduled tone really moves the phone; valid only at a volume where the tones stand
+out from the silent control). `-mic-timing` instead of `-acceptance` measures the speaker with the phone's microphone: it waits for Start and
+permission, keeps audio in memory only, erases it after each batch and saves timings. `-only <ids>` restricts recipes.
+
+`-acceptance anchors` times layers attached to a character against the same layers at fixed places, and checks their frames in both orders of time. `-rounds 20` runs about six minutes, for memory and heat.
+
+`-acceptance touches` plays every kind, style and curve of touch from the executed probes, and silence, six times each (about six
+minutes). `tools/spec-check/bin/record-touch.mjs` turns the recording into the evidence the capability catalog grades touch from.
+
+`-review`, or the hand button in the playground, opens the person's review, in five parts and any order: ten effects identified by touch alone, the six
+interactions without names (`interactions.json`), a card per recipe, the P2 and P3 scenes, and proposed changes side by side. Every answer
+is saved at once to `Documents/acceptance/review.json`. `-part touch|interactions|recipes|scenes|proposals` opens one part. Installing over the
+app keeps the answers; deleting the app deletes them.
