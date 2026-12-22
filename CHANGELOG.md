@@ -6,6 +6,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Changed
+
+- The shared-recipe limit (wire rule W1, quality gate T11) is 128 KB of canonical JSON, up from 32 KB
+  ([ADR-0041](docs/decisions/ADR-0041-shared-recipe-limit-128-kb.md)). The 256 KB parse limit is unchanged. No recipe
+  changed.
+
 ### Fixed
 
 - Lettering and text symbols (`A`, `★`, `❤` without VS16) are refused in every `glyphs` list, including `visual.glyphs`

@@ -4510,7 +4510,7 @@
         "ios" : "recipe",
         "web" : "planned"
       },
-      "summary" : "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact (<32 KB)."
+      "summary" : "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact."
     },
     {
       "evidence" : [

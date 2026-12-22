@@ -6,8 +6,8 @@ import HaloFXVisual
 
 @Suite("Phase 5: 34-Effect Cinematic Catalogue Verification & Wire Size Gate")
 struct Phase5CatalogueCinematicTests {
-    @Test("All 34 upgraded catalogue recipes stay under 32 KB wire limit (W1) and use Phase 1-4 cinematic primitives")
-    func all30RecipesUnder32KBAndCinematic() throws {
+    @Test("All 34 upgraded catalogue recipes stay under 128 KB wire limit (W1) and use Phase 1-4 cinematic primitives")
+    func all30RecipesUnder128KBAndCinematic() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -20,7 +20,7 @@ struct Phase5CatalogueCinematicTests {
         for id in HaloEmojiCatalogueBook.orderedIDs {
             let fileURL = libDir.appendingPathComponent("\(id).v5.json")
             let rawData = try Data(contentsOf: fileURL)
-            #expect(rawData.count < 32 * 1024, "\(id).v5.json is \(rawData.count) bytes (>= 32 KB wire limit W1)")
+            #expect(rawData.count < 128 * 1024, "\(id).v5.json is \(rawData.count) bytes (>= 128 KB wire limit W1)")
 
             let script = EffectScript(effect: id, seed: 42, size: CGSize(width: 390, height: 844), in: .haloEmoji)
             if !script.pointLights.isEmpty && !script.passes.isEmpty {

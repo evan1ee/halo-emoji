@@ -1,6 +1,7 @@
 # ADR-0013: Custom recipes on the Matrix wire
 
 - **Status:** Accepted (2026-12-09). The Halo app owns the wire; Halo FX provides the codec and validation.
+  The size limit is now 128 KB: [ADR-0041](ADR-0041-shared-recipe-limit-128-kb.md).
 - **Date:** 2026-12-09
 
 ## Context
