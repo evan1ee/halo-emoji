@@ -122,6 +122,21 @@ struct RuntimeIntegrityTests {
         #expect(glyphs.all.allSatisfy { $0.kind == .glyph && glyphs.script.glyphs.indices.contains(Int($0.trail)) })
     }
 
+    @Test("lettering is refused wherever a recipe lists glyphs", arguments: ["A", "★"])
+    func letteringGlyphs(_ bad: String) {
+        let layer = Self.layer(#""glyphs": ["🌸", "\#(bad)"]"#).replacingOccurrences(of: "spark", with: "glyph").replacingOccurrences(of: #""layer": "light""#, with: #""layer": "front""#)
+        let touch = layer.replacingOccurrences(of: #"{"type": "point", "at": [0.5, 0.5]}"#, with: #"{"type": "touch"}"#)
+        let sub = Self.layer(#""subEmitters": [{"trigger": "onDeath", "count": 2, "shape": "glyph", "layer": "front", "glyphs": ["\#(bad)"]}]"#)
+        for (block, path) in [(#""visual": {"glyphs": ["\#(bad)"], "layers": [\#(Self.layer())]}"#, "/visual/glyphs/0"),
+                              (#""visual": {"layers": [\#(layer)]}"#, "/visual/layers/0/glyphs/1"),
+                              (#""visual": {"fields": [{"layer": \#(layer), "wind": [40, 0]}]}"#, "/visual/fields/0/layer/glyphs/1"),
+                              (#""visual": {"layers": [\#(sub)]}"#, "/visual/layers/0/subEmitters/0/glyphs/0"),
+                              (#""interaction": [{"on": "tap", "layer": \#(touch)}]"#, "/interaction/0/layer/glyphs/1")] {
+            let refused = Self.refusal(#""characters": [\#(Self.hero)], \#(block)"#)
+            #expect(refused.contains("\(path): `\(bad)` is not a single native emoji (S18)"), "\(refused)")
+        }
+    }
+
     @Test("a layer carried by a block starts on an event, and refuses a second source of motion")
     func carriedLayers() throws {
         func delays(_ start: String) throws -> [Double] {

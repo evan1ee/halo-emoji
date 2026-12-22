@@ -10,8 +10,8 @@ import HaloFXVisual
 public struct HaloFXConfiguration: Sendable, Equatable {
     /// Whether shows may draw on Metal: the whole-frame compositor, or the soft-fill layer for shows it does not cover.
     public enum Renderer: Sendable, Equatable {
-        /// The default: Metal wherever it is available and draws every soft layer of the show, on iOS and macOS; a show
-        /// whose Metal frames keep running over the GPU budget is handed to Canvas for the rest of the show (ADR-0028).
+        /// The default: Metal wherever it is available and the compositor draws the whole show, on iOS and macOS; a show
+        /// whose Metal frames keep running over the GPU budget is handed to Canvas for the rest of the show (ADR-0039).
         /// Canvas where Metal cannot draw the show.
         case automatic
         /// Always the SwiftUI `Canvas`.
@@ -33,16 +33,9 @@ public struct HaloFXConfiguration: Sendable, Equatable {
 
     public static let `default` = HaloFXConfiguration()
 
-    /// Whether a show draws its soft layers with Metal: never on `.canvas`; on `.automatic` and `.metal` wherever Metal
-    /// works and covers the show. Otherwise the whole frame is Canvas, so a show is never drawn half on a backend that
-    /// cannot draw it.
-    package func usesMetal(metalAvailable: Bool, coversShow: Bool) -> Bool {
-        metalAvailable && coversShow && allowsMetal
-    }
-
     /// Whether this configuration lets a show use Metal at all; `EffectBackend` picks which path draws it.
     package var allowsMetal: Bool { renderer != .canvas }
 
-    /// Whether a Metal show over the GPU budget falls back to Canvas (`EffectMetalHealth`, ADR-0028).
+    /// Whether a Metal show over the GPU budget falls back to Canvas (`EffectMetalHealth`, ADR-0039).
     package var metalFallsBackOverBudget: Bool { renderer == .automatic }
 }

@@ -9,7 +9,7 @@ struct EmojiFoundationTests {
         for valid in ["😀", "😡", "❤️", "👨‍👩‍👧", "🇯🇵", "1️⃣", "🥊", "🧧"] {
             #expect(EmojiLibrary.isSingleNativeEmoji(valid), "Expected \(valid) to be valid")
         }
-        for invalid in ["", "hello", "A", "😀😡", "123", "!?"] {
+        for invalid in ["", "hello", "A", "😀😡", "123", "!?", "★", "❤", "1", "1\u{FE0F}", "A\u{20E3}"] {
             #expect(!EmojiLibrary.isSingleNativeEmoji(invalid), "Expected \(invalid) to be rejected")
         }
     }

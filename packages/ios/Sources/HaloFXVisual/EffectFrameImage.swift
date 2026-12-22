@@ -14,7 +14,7 @@ package enum EffectFrameImage {
         let compositor = false
         #endif
         // The soft-fill split draws the same picture as Canvas, so offscreen it is drawn whole on Canvas.
-        return .pick(script, passes: script.passes, allowsMetal: true, compositorAvailable: compositor, softFillAvailable: false)
+        return .pick(script, passes: script.passes, allowsMetal: true, compositorAvailable: compositor)
     }
 
     /// Nil when the backend cannot draw here: never a frame from another backend.

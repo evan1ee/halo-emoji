@@ -75,7 +75,7 @@ extension EffectRecipeV5 {
         for (key, param) in stageCamera?.params ?? [] where param == nil && (stageDict?["camera"] as? [String: Any])?[key] != nil {
             recipe.parseProblems.append("/stage/camera/\(key): cannot be read")
         }
-        recipe.visualGlyphs = (visualDict?["glyphs"] as? [String] ?? []).filter { !$0.isEmpty }
+        recipe.visualGlyphs = visualDict?["glyphs"] as? [String] ?? []
         // Every visual block must survive parsing: one that cannot be read would leave part of the show missing.
         func expect(_ path: String, _ parsed: Int) {
             let raw = path.split(separator: "/").reduce(json as Any?) { ($0 as? [String: Any])?[String($1)] } as? [Any] ?? []
@@ -222,7 +222,7 @@ extension EffectRecipeV5 {
         var extra = LayerExtrasSpec()
         if let s = num(raw["stretch"]) { extra.stretch = max(0, min(8, s)) }
         extra.forceField = raw["forceField"] as? String
-        extra.glyphs = (raw["glyphs"] as? [String] ?? []).filter(EmojiLibrary.isSingleNativeEmoji)
+        extra.glyphs = raw["glyphs"] as? [String] ?? []
         extra.curves = parseCurves(raw["curves"])
         extra.subEmitters = parseSubEmitters(raw["subEmitters"])
         extra.mask = raw["mask"] as? String
@@ -274,7 +274,7 @@ extension EffectRecipeV5 {
                 stretch: num(d["stretch"]) ?? 0
             )
             sub.curves = parseCurves(d["curves"])
-            sub.glyphs = (d["glyphs"] as? [String] ?? []).filter(EmojiLibrary.isSingleNativeEmoji)
+            sub.glyphs = d["glyphs"] as? [String] ?? []
             sub.forceField = d["forceField"] as? String
             sub.subEmitters = parseSubEmitters(d["subEmitters"])
             sub.collides = d["collides"] as? [String] ?? []

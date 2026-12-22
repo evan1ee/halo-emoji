@@ -15,13 +15,14 @@ package enum EmojiLibrary {
             return true
         }
         // Keycap sequence (e.g. 1️⃣, #️⃣, *️⃣).
-        if scalars.contains(where: { $0.value == 0x20E3 }) {
-            return true
+        if scalars.last?.value == 0x20E3 {
+            return "#*0123456789".unicodeScalars.contains(scalars[0])
+                && scalars.dropFirst().dropLast().allSatisfy { $0.value == 0xFE0F }
         }
         // Standard emoji presentation or extended pictographic with emoji properties.
         return scalars.contains { scalar in
             let p = scalar.properties
-            return p.isEmojiPresentation || (p.isEmoji && scalars.contains { $0.value == 0xFE0F || $0.value == 0x200D })
+            return p.isEmojiPresentation || (p.isEmoji && scalar.value > 0x7F && scalars.contains { $0.value == 0xFE0F || $0.value == 0x200D })
         }
     }
 }

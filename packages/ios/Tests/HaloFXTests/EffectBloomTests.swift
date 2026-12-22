@@ -73,13 +73,10 @@ struct EffectBloomTests {
         #expect(Set(mobile.passes.map(\.kind)) == [.shockwave, .bloom], "the mobile tier's one shader slot stays for the shockwave")
     }
 
-    @Test("a show with bloom stays on Canvas, which draws it")
-    func metalPath() throws {
-        let (_, plain) = try Self.compose(Self.recipe(bloom: false))
+    @Test("bloom never wraps the content in a shader effect")
+    func unwrapped() throws {
         let (_, bloomed) = try Self.compose(Self.recipe(bloom: true))
-        #expect(EffectFramePlan.coversSoftLayers(of: plain))
-        #expect(!EffectFramePlan.coversSoftLayers(of: bloomed))
-        #expect(!EffectPassLayer<EmptyView>.wrapsContent(bloomed.passes), "bloom never wraps the content in a shader effect")
+        #expect(!EffectPassLayer<EmptyView>.wrapsContent(bloomed.passes))
     }
 
     @Test("bloom spreads the light, and the governor can drop it")

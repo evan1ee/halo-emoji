@@ -21,6 +21,12 @@ extension EffectRecipeV5 {
                 }
             }
         }
+        func checkGlyphs(_ glyphs: [String], at path: String) {
+            for (i, glyph) in glyphs.enumerated() where !EmojiLibrary.isSingleNativeEmoji(glyph) {
+                out.append("\(path)/\(i): `\(glyph)` is not a single native emoji (S18)")
+            }
+        }
+        checkGlyphs(visualGlyphs, at: "/visual/glyphs")
         var knownEvents = Set(timedEvents.map(\.id)).union(observedEvents.flatMap(\.events))
         for act in actions {
             if let aid = act.id {
@@ -187,6 +193,7 @@ extension EffectRecipeV5 {
         for (i, rule) in interaction.enumerated() { checkLanding(rule.layer, false, at: "/interaction/\(i)/layer") }
         func checkExtras(_ extras: LayerExtrasSpec, of layer: EffectRecipe.Layer, at path: String) {
             checkLanding(layer, path.hasPrefix("/visual/layers/") && extras.forceField == nil, at: path)
+            checkGlyphs(extras.glyphs, at: "\(path)/glyphs")
             if let id = extras.forceField, !forceFields.contains(id) { out.append("\(path)/forceField: unknown force field `\(id)` (S3)") }
             if path.hasPrefix("/visual/layers/") == false, !extras.anchors.isEmpty {
                 out.append("\(path)/emitter: only `visual.layers` can be attached to a character or an event (S5)")
@@ -227,6 +234,7 @@ extension EffectRecipeV5 {
                     out.append("\(sp)/trigger: `pathHead` needs a `stroke` layer (S5)")
                 }
                 if let id = sub.forceField, !forceFields.contains(id) { out.append("\(sp)/forceField: unknown force field `\(id)` (S3)") }
+                checkGlyphs(sub.glyphs, at: "\(sp)/glyphs")
                 if !sub.glyphs.isEmpty, sub.shape != "glyph" { out.append("\(sp)/glyphs: `glyphs` is only for `glyph` children (S5)") }
                 if let curves = sub.curves, !curves.emissionRate.isEmpty { out.append("\(sp)/curves/emissionRate: the trigger decides when children are born (S5)") }
                 // The layer a child defaults to is its own parent's.
@@ -246,6 +254,7 @@ extension EffectRecipeV5 {
         }
         for (i, extras) in interactionExtras.enumerated() {
             let path = "/interaction/\(i)/layer"
+            checkGlyphs(extras.glyphs, at: "\(path)/glyphs")
             if !extras.anchors.isEmpty { out.append("\(path)/emitter: only `visual.layers` can be attached to a character or an event (S5)") }
             if extras.forceField != nil { out.append("\(path)/forceField: interaction layers are not carried by force fields (S5)") }
             if !extras.subEmitters.isEmpty { out.append("\(path)/subEmitters: sub-emitters are for stage layers, not interaction layers (S5)") }

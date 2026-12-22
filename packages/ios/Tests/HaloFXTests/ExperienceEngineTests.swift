@@ -109,7 +109,7 @@ struct ExperienceEngineTests {
         // Pause the instant it starts, so a busy test machine can't let the show end first.
         session.onStart = { session.pause() }
         let task = Task { @MainActor in
-            await session.run(effect: "fireworks", seed: 3, intensity: .normal, message: nil, size: Self.phone, preferences: prefs,
+            await session.run(effect: "firework_burst", seed: 3, intensity: .normal, message: nil, size: Self.phone, preferences: prefs,
                               system: Self.normal, screenPasses: nil, library: .standard)
         }
         for _ in 0..<1000 where session.phase != .paused { try await Task.sleep(for: .milliseconds(10)) }
@@ -139,7 +139,7 @@ struct ExperienceEngineTests {
         let session = ExperienceSession(engines: engines)
         session.onStart = { session.pause() }
         let task = Task { @MainActor in
-            await session.run(effect: "fireworks", seed: 3, intensity: .normal, message: nil, size: Self.phone,
+            await session.run(effect: "firework_burst", seed: 3, intensity: .normal, message: nil, size: Self.phone,
                               preferences: EffectSensoryPreferences(), system: Self.normal, screenPasses: nil, library: .standard)
         }
         for _ in 0..<1000 where session.phase != .paused { try await Task.sleep(for: .milliseconds(10)) }

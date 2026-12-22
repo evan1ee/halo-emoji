@@ -58,11 +58,11 @@ struct EffectLibraryTests {
         #expect(EffectScript(effect: "firework_burst", seed: 1, size: Self.phone, in: .empty).duration == 0)
     }
 
-    @Test("configuration: Metal by default where it covers the show (ADR-0028); nothing is read from the process")
+    @Test("configuration: Metal by default (ADR-0039); nothing is read from the process")
     func configuration() {
         #expect(HaloFXConfiguration.default.renderer == .automatic)
-        #expect(HaloFXConfiguration.default.usesMetal(metalAvailable: true, coversShow: true))
-        #expect(!HaloFXConfiguration(renderer: .canvas).usesMetal(metalAvailable: true, coversShow: true))
-        #expect(HaloFXConfiguration(renderer: .metal).usesMetal(metalAvailable: true, coversShow: true))
+        #expect(HaloFXConfiguration.default.allowsMetal)
+        #expect(!HaloFXConfiguration(renderer: .canvas).allowsMetal)
+        #expect(HaloFXConfiguration(renderer: .metal).allowsMetal)
     }
 }

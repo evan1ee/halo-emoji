@@ -20,18 +20,13 @@ package enum EffectRenderer {
         }
     }
 
-    /// Which part of the frame to draw. `below` and `above` split it around a GPU layer that draws the glows and the light
-    /// layer (`EffectFramePlan`, only for scripts where `EffectFramePlan.coversSoftLayers` holds).
-    package enum Part: Sendable { case all, below, above }
-
     /// `density` below 1 thins the thinnable particles at render time (the quality governor, ADR-0020) with the Low Power
     /// index hash; at 1 nothing is skipped. `optionalPasses` false drops a bloom that is not the effect's identity, as the
     /// governor drops optional shader passes.
     package static func draw(_ script: EffectScript, at time: TimeInterval, in context: inout GraphicsContext,
-                     size: CGSize, lightMode: Bool = false, part: Part = .all, density: Double = 1, optionalPasses: Bool = true) {
+                     size: CGSize, lightMode: Bool = false, density: Double = 1, optionalPasses: Bool = true) {
         let screen = Path(CGRect(origin: .zero, size: size))
-        if part != .above { drawBelow(script, at: time, in: &context, size: size, lightMode: lightMode) }
-        if part == .below { return }
+        drawBelow(script, at: time, in: &context, size: size, lightMode: lightMode)
         var scene = context
         let shake = shakeOffset(script, at: time)
         if shake.dx != 0 || shake.dy != 0 { scene.translateBy(x: shake.dx, y: shake.dy) }
@@ -44,27 +39,25 @@ package enum EffectRenderer {
         func placed(_ particle: EffectScript.Particle, _ context: GraphicsContext) -> GraphicsContext {
             place?.context(.init(particle), in: context, size: size) ?? context
         }
-        if part == .all {
-            for (index, particle) in script.back.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-                drawCinematic(organic(particle, index), index: index, at: time, lights: lights, in: placed(particle, scene)) {
-                    drawBack($0, at: time, in: $1, width: size.width, env: env)
-                }
+        for (index, particle) in script.back.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
+            drawCinematic(organic(particle, index), index: index, at: time, lights: lights, in: placed(particle, scene)) {
+                drawBack($0, at: time, in: $1, width: size.width, env: env)
             }
-            var light = scene
-            light.blendMode = .plusLighter
-            func lightLayer(_ target: GraphicsContext) {
-                for (index, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
-                    drawCinematic(organic(particle, 10_000 + index), index: 10_000 + index, at: time, lights: lights, in: placed(particle, target)) {
-                        drawLight($0, index: index, at: time, in: $1, width: size.width, env: env)
-                    }
-                }
-            }
-            lightLayer(light)
-            if let bloom = script.passes.first(where: { $0.kind == .bloom && $0.isActive(at: time) && ($0.identity || optionalPasses) }) {
-                drawBloom(bloom, at: time, in: light, layer: lightLayer)
-            }
-            EffectLiquids.draw(script, behind: true, at: time, in: scene, size: size, scene: place)
         }
+        var light = scene
+        light.blendMode = .plusLighter
+        func lightLayer(_ target: GraphicsContext) {
+            for (index, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
+                drawCinematic(organic(particle, 10_000 + index), index: 10_000 + index, at: time, lights: lights, in: placed(particle, target)) {
+                    drawLight($0, index: index, at: time, in: $1, width: size.width, env: env)
+                }
+            }
+        }
+        lightLayer(light)
+        if let bloom = script.passes.first(where: { $0.kind == .bloom && $0.isActive(at: time) && ($0.identity || optionalPasses) }) {
+            drawBloom(bloom, at: time, in: light, layer: lightLayer)
+        }
+        EffectLiquids.draw(script, behind: true, at: time, in: scene, size: size, scene: place)
         drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, density: density, lights: lights,
                   place: place, organic: organic)
     }

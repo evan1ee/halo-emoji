@@ -127,18 +127,17 @@ public struct EffectPlayer: View {
                             // Script time: the show's clock through its timeline's remap (identity unless remapped).
                             let t = show.script.timeline.scriptTime(at: showTime)
                             let passes = passes(show.script, settings)
-                            let backend = backend(for: show.script, passes: passes)
                             #if canImport(Metal)
-                            if backend == .compositor {
+                            if backend(for: show.script, passes: passes) == .compositor {
                                 compositorPicture(show.script, at: t, showTime: showTime, settings: settings)
                             } else {
                                 EffectPassLayer(passes: passes, time: t, size: show.size, camera: show.script.camera) {
-                                    picture(show.script, at: t, showTime: showTime, settings: settings, backend: backend)
+                                    picture(show.script, at: t, showTime: showTime, settings: settings)
                                 }
                             }
                             #else
                             EffectPassLayer(passes: passes, time: t, size: show.size, camera: show.script.camera) {
-                                picture(show.script, at: t, showTime: showTime, settings: settings, backend: backend)
+                                picture(show.script, at: t, showTime: showTime, settings: settings)
                             }
                             #endif
                         case .reduced:
@@ -203,7 +202,7 @@ public struct EffectPlayer: View {
     private func backend(for script: EffectScript, passes: [EffectPass]) -> EffectBackend {
         #if canImport(Metal)
         .pick(script, passes: passes, allowsMetal: configuration.allowsMetal && !metalDeclined,
-              compositorAvailable: EffectMetalCompositor.shared != nil, softFillAvailable: EffectMetalRenderer.shared != nil)
+              compositorAvailable: EffectMetalCompositor.shared != nil)
         #else
         .canvas
         #endif
@@ -246,43 +245,10 @@ public struct EffectPlayer: View {
     }
     #endif
 
-    /// The picture inside the pass layer: one Canvas or, for `.softFill`, the Metal layer (backdrop, screen flashes, back
-    /// and light layers) under a Canvas with the rest (same back-to-front order).
-    @ViewBuilder
-    private func picture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings,
-                         backend: EffectBackend) -> some View {
-        let light = colorScheme == .light
-        let responses = session.responses
-        let density = settings.density, meter = meter
-        #if canImport(Metal)
-        if backend == .softFill {
-            ZStack {
-                GeometryReader { proxy in
-                    EffectMetalSurface(plan: .build(script, at: t, size: proxy.size, lightMode: light, density: density),
-                                       fallsBackOverBudget: configuration.metalFallsBackOverBudget,
-                                       renderScale: settings.renderScale,
-                                       onStats: { stats in stats.latest.map(meter.gpu) }) { _ in
-                        metalDeclined = true
-                    }
-                }
-                Canvas(rendersAsynchronously: true) { context, size in
-                    meter.measure {
-                        EffectRenderer.draw(script, at: t, in: &context, size: size, lightMode: light, part: .above, density: density)
-                        for response in responses {
-                            EffectRenderer.draw(response.script, at: showTime - response.start, in: &context, size: size, lightMode: light,
-                                                density: density)
-                        }
-                    }
-                }
-            }
-        } else {
-            canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses, density: density,
-                      optionalPasses: settings.optionalPasses)
-        }
-        #else
-        canvasPicture(script, at: t, showTime: showTime, lightMode: light, responses: responses, density: density,
-                      optionalPasses: settings.optionalPasses)
-        #endif
+    /// The Canvas picture inside the pass layer, for a show the compositor does not draw.
+    private func picture(_ script: EffectScript, at t: Double, showTime: Double, settings: EffectQualitySettings) -> some View {
+        canvasPicture(script, at: t, showTime: showTime, lightMode: colorScheme == .light, responses: session.responses,
+                      density: settings.density, optionalPasses: settings.optionalPasses)
     }
 
     private func canvasPicture(_ script: EffectScript, at t: Double, showTime: Double, lightMode: Bool,

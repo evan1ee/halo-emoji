@@ -4274,16 +4274,17 @@
       "summary" : "The actor winds up with the `target`, lets go at the hand-over, and it spins in an arc to land at `to` as the action ends."
     },
     {
+      "deprecated" : true,
       "evidence" : [
-        "packages/ios/Sources/HaloFXVisual/EffectMetalRenderer.swift"
+
       ],
       "id" : "render.metal.softfill",
       "kind" : "renderer",
       "platforms" : {
-        "ios" : "engine",
+        "ios" : "unsupported",
         "web" : "unsupported"
       },
-      "summary" : "Instanced SDF Metal rasteriser for soft fills; off by default until device timing passes (`HaloFXConfiguration.renderer = .metal`)."
+      "summary" : "Removed Metal rasteriser for soft fills only, superseded by `render.metal.compositor` (ADR-0039)."
     },
     {
       "evidence" : [
@@ -4634,6 +4635,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 26,
+  "registry" : 27,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

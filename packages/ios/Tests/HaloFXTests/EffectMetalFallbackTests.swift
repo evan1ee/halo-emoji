@@ -5,22 +5,17 @@ import Testing
 @testable import HaloFXRuntime
 @testable import HaloFXVisual
 
-/// M6 and ADR-0028: the Metal soft-fill path is the default where it covers the show, and falls back to Canvas whole.
+/// M6 and ADR-0039: the Metal compositor is the default where it covers the show, and falls back to Canvas whole.
 @Suite("Metal path: selection and clean fallback (M6)")
 struct EffectMetalFallbackTests {
-    @Test("canvas never; automatic (the default) and metal wherever Metal works and covers the show")
+    @Test("canvas never uses Metal; automatic (the default) and metal do, and only automatic falls back over budget")
     func selection() {
         #expect(HaloFXConfiguration.default.renderer == .automatic)
         let canvas = HaloFXConfiguration(renderer: .canvas)
-        #expect(!canvas.usesMetal(metalAvailable: true, coversShow: true))
-        for configuration in [HaloFXConfiguration(renderer: .metal), HaloFXConfiguration(renderer: .automatic)] {
-            #expect(configuration.usesMetal(metalAvailable: true, coversShow: true))
-            #expect(!configuration.usesMetal(metalAvailable: false, coversShow: true), "no Metal: Canvas")
-            #expect(!configuration.usesMetal(metalAvailable: true, coversShow: false), "not covered: whole frame on Canvas")
-        }
+        #expect(!canvas.allowsMetal && !canvas.metalFallsBackOverBudget)
+        #expect(HaloFXConfiguration(renderer: .metal).allowsMetal)
         #expect(HaloFXConfiguration(renderer: .automatic).metalFallsBackOverBudget)
         #expect(!HaloFXConfiguration(renderer: .metal).metalFallsBackOverBudget)
-        #expect(!canvas.metalFallsBackOverBudget)
     }
 
     @Test("over the GPU budget: automatic declines after a run of slow frames, never on one; metal keeps drawing")
@@ -59,22 +54,33 @@ struct EffectMetalFallbackTests {
     @MainActor
     @Test("a surface that is never laid out waits briefly, then declines (to Canvas) instead of silently drawing nothing")
     func presenterNeverLaidOut() throws {
-        let presenter = EffectMetalPresenter()
+        let presenter = EffectCompositorPresenter()
         let script = EffectScript(effect: "firework_burst", seed: 1, size: CGSize(width: 390, height: 844), in: .standard)
         var declined: [EffectMetalHealth.Reason] = []
         presenter.onDecline = { declined.append($0) }
-        let plan = EffectFramePlan.build(script, at: 0.5, size: CGSize(width: 390, height: 844))
-        for _ in 0..<10 { presenter.render(plan) }
-        if EffectMetalRenderer.shared == nil {
+        func render() { presenter.render(script, at: 0.5, lightMode: false, density: 1, optionalPasses: true) }
+        for _ in 0..<10 { render() }
+        if EffectMetalCompositor.shared == nil {
             #expect(declined == [.unavailable])
             return
         }
         #expect(declined.isEmpty, "a few frames before layout are normal")
-        for _ in 0..<EffectMetalHealth.stallLimit { presenter.render(plan) }
+        for _ in 0..<EffectMetalHealth.stallLimit { render() }
         #expect(declined == [.stalled])
     }
 
-    @Test("Metal draws only shows without colour or distortion passes (SwiftUI shader effects cannot draw a platform view)")
+    @Test("the frame gate skips a frame instead of queueing a fourth")
+    func gate() {
+        var gate = EffectFrameGate()
+        #expect(gate.begin() && gate.begin() && gate.begin())
+        #expect(!gate.begin() && gate.skipped == 1 && gate.inFlight == EffectFrameGate.limit)
+        gate.end()
+        #expect(gate.begin() && gate.inFlight == 3)
+        for _ in 0..<5 { gate.end() }
+        #expect(gate.inFlight == 0)
+    }
+
+    @Test("colour and distortion passes wrap the content; generator passes do not")
     func passRouting() {
         let release = EffectLibrary.standard.ids.map { EffectScript(effect: $0, seed: 42, size: CGSize(width: 390, height: 844), in: .standard) }
         let wrapped = release.filter { EffectPassLayer<Never>.wrapsContent($0.passes) }
@@ -88,14 +94,5 @@ struct EffectMetalFallbackTests {
         let some = Array(generators.prefix(4))
         #expect(!some.isEmpty)
         #expect(!EffectPassLayer<Never>.wrapsContent(some), "fog, sky and rings are separate views, not wrappers")
-    }
-
-    @Test("most release effects can take the Metal path (their soft layers are all ones it draws)")
-    func releaseCoverage() {
-        let covered = EffectLibrary.standard.ids.filter { id in
-            EffectFramePlan.coversSoftLayers(of: EffectScript(effect: id, seed: 42, size: CGSize(width: 390, height: 844), in: .standard))
-        }
-        #expect(covered.count >= 1)
-        print("HALO_METAL_COVERAGE \(covered.count)/\(EffectLibrary.standard.ids.count): \(covered.joined(separator: ","))")
     }
 }

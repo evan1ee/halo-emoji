@@ -7,7 +7,6 @@ import { ROOT, checkShareable, loadSpec, readJSON, validateRecipe, validateRecip
 import { checkCatalogue } from '../src/catalogue.mjs';
 import { PORTABLE, checkDeterministicSwift, checkMcpServerSource, checkPortableSource, checkSwiftTargetBoundaries } from '../src/portability.mjs';
 import { checkRegistrySwiftSync } from '../src/registry-sync.mjs';
-import { evaluateMetalGate } from '../src/metal-gate.mjs';
 import { checkWebCoreSource } from '../src/web-core.mjs';
 import { evaluateFrameMetrics, evaluateHaloEmojiFrameMetrics, staleEvidence } from '../src/visual-gates.mjs';
 import { collectionReport, diversityReport, fingerprintRecipe } from '../src/fingerprint.mjs';
@@ -181,21 +180,7 @@ else {
   } else ok('Package.swift bundles v5 recipe schema');
 }
 
-// 10. M6 device timing record (ADR-0028: a measurement, not a selection gate). Every run is well formed; report it.
-{
-  const evidence = readJSON('docs/performance/evidence/metal_timing.json');
-  const bad = (evidence.runs ?? []).filter((r) => typeof r.platform !== 'string' || !Number.isInteger(r.gpuFamily)
-    || typeof r.date !== 'string' || !Array.isArray(r.effects)
-    || r.effects.some((e) => typeof e.id !== 'string' || typeof e.passes !== 'boolean'));
-  if (evidence.format !== 'halo-fx.metal-timing') fail('metal_timing.json: unexpected format');
-  else if (bad.length) fail(`metal_timing.json: ${bad.length} malformed run(s)`);
-  else {
-    const gate = evaluateMetalGate(evidence);
-    ok(`Metal device timing (record only): all effects pass on [${gate.passed.join(', ')}], not on [${gate.failed.join(', ')}]`);
-  }
-}
-
-// 11. The Web core (@halo-fx/core) is portable (ADR-0015): no DOM, Web Audio, WebGPU or Node-only APIs, relative imports.
+// 10. The Web core (@halo-fx/core) is portable (ADR-0015): no DOM, Web Audio, WebGPU or Node-only APIs, relative imports.
 {
   const dir = join(ROOT, 'packages/web/core/src');
   const sources = existsSync(dir) ? walk(dir).filter((f) => f.endsWith('.ts')) : [];
@@ -204,7 +189,7 @@ else {
   else ok(`portable Web core: ${sources.length} sources in @halo-fx/core use no platform API`);
 }
 
-// 12. Automated visual gates (EFFECT_QUALITY_PROCESS stage 3; proposed, so a record, not yet a release gate): the
+// 11. Automated visual gates (EFFECT_QUALITY_PROCESS stage 3; proposed, so a record, not yet a release gate): the
 //     calibration reference must pass; report the release effects that fail.
 {
   const { release, reference } = evaluateFrameMetrics(readJSON('docs/audit/effects/evidence/frame_metrics.json'));
@@ -217,7 +202,7 @@ else {
   }
 }
 
-// 13. Halo Emoji v1.0 visual gates (HALO_EMOJI_ACCEPTANCE Q1/Q2/Q4a/Q4b) over the Schema 5 catalogue's committed frame
+// 12. Halo Emoji v1.0 visual gates (HALO_EMOJI_ACCEPTANCE Q1/Q2/Q4a/Q4b) over the Schema 5 catalogue's committed frame
 //     metrics (HaloFXRender, Dark and Light). Thresholds are still proposed, so a record; but every recipe that fails is
 //     named, so a catalogue-wide pass never hides one. The evidence must cover exactly the library recipes.
 {
@@ -237,7 +222,7 @@ else {
   }
 }
 
-// 14. Creative diversity (ADR-0032): the catalogue keeps no duplicates and no collection habits, and every AI draft in
+// 13. Creative diversity (ADR-0032): the catalogue keeps no duplicates and no collection habits, and every AI draft in
 //     recipes/drafts is valid, carries the accepted generation report of its exact bytes, and is not a duplicate of the
 //     catalogue or of another draft.
 {
@@ -271,7 +256,7 @@ else {
   else ok(`creative diversity: ${library.length} catalogue recipes, nearest pair ${catalogue.maxPair?.composition ?? '-'} (${catalogue.maxPair?.a} / ${catalogue.maxPair?.b}), no habits; ${drafts.length} AI drafts valid, reported and distinct`);
 }
 
-// 15. Expressive capability catalog (ADR-0033): the generated files are current, the curated taxonomy covers the registry, and
+// 14. Expressive capability catalog (ADR-0033): the generated files are current, the curated taxonomy covers the registry, and
 //     the executed evidence was recorded for exactly these probes.
 {
   const problems = taxonomyProblemsNow();

@@ -105,15 +105,15 @@ struct EffectVariationTests {
     // 9. Cross-modal correlation: one moment's energy drives its picture, sound and touch together.
     @Test("a bigger moment is bigger in every modality at once")
     func crossModal() throws {
-        let base = EffectScript(effect: "fireworks", seed: 1, size: Self.phone)
+        let base = EffectScript(effect: "firework_burst", seed: 1, size: Self.phone)
         let boom = try #require(base.cues.first { $0.kind == .boom || $0.kind == .bang })
         var low = EffectVariation.neutral, high = EffectVariation.neutral
         low.energy = 0.85
         high.energy = 1.15
         low.seed = 1
         high.seed = 1
-        let quiet = EffectScript(effect: "fireworks", seed: 1, size: Self.phone, variation: low)
-        let loud = EffectScript(effect: "fireworks", seed: 1, size: Self.phone, variation: high)
+        let quiet = EffectScript(effect: "firework_burst", seed: 1, size: Self.phone, variation: low)
+        let loud = EffectScript(effect: "firework_burst", seed: 1, size: Self.phone, variation: high)
         func cue(_ s: EffectScript) -> Double { s.cues.first { $0.time == boom.time && $0.kind == boom.kind }?.intensity ?? 0 }
         func speed(_ s: EffectScript) -> Double { s.light.map { hypot($0.velocity.dx, $0.velocity.dy) }.reduce(0, +) }
         func buzz(_ s: EffectScript) -> Double { s.haptics.map(\.intensity).reduce(0, +) }

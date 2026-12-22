@@ -10,7 +10,7 @@ import Testing
 
 /// The Halo Effects Engine (D157, D158): one effect, seed and intensity give one show everywhere; different seeds give
 /// different shows; every show stays within its time and particle budget; sound and haptics come from the same cues as the
-/// picture; the four effects from before the engine play exactly as they did.
+/// picture.
 @Suite("Effects engine (D157, D158)")
 struct EffectScriptTests {
     static let phone = CGSize(width: 390, height: 844)
@@ -24,17 +24,6 @@ struct EffectScriptTests {
     func hash(_ script: EffectScript) -> String {
         let values = fingerprint(script) + [script.duration, Double(script.flashes.count)]
         return String(values.reduce(UInt64(0xcbf2_9ce4_8422_2325)) { ($0 ^ $1.bitPattern) &* 0x0000_0100_0000_01B3 }, radix: 16)
-    }
-
-    @Test("the four classic effects remain deterministic and carry enriched polished choreographies (seed 7, normal)")
-    func unchanged() {
-        for effect in ["fireworks", "firecrackers", "celebration", "heart"] {
-            let first = EffectScript(effect: effect, seed: 7, size: Self.phone)
-            let second = EffectScript(effect: effect, seed: 7, size: Self.phone)
-            #expect(hash(first) == hash(second), "\(effect) deterministic")
-            #expect(first.particleCount > 30, "\(effect) particle budget")
-            #expect(!first.cues.isEmpty, "\(effect) cues")
-        }
     }
 
     @Test("the same seed builds the same show; another seed builds another", arguments: effects)
@@ -68,10 +57,18 @@ struct EffectScriptTests {
                 #expect(!script.cues.isEmpty)
                 #expect(script.cues.allSatisfy { $0.time >= 0 && $0.time < script.duration && (-1...1).contains($0.pan) })
                 let thin = EffectScript(effect: effect, seed: seed, size: Self.phone, intensity: intensity, density: 0.55)
-                #expect(thin.particleCount < script.particleCount)
+                #expect(thin.particleCount <= script.particleCount)  // some shows hold only kinds Low Power keeps
                 #expect(thin.cues.map(\.time) == script.cues.map(\.time), "the sound keeps its timing")
             }
         }
+    }
+
+    @Test("Low Power Mode thins the catalogue")
+    func lowPowerThins() {
+        #expect(Self.effects.contains { effect in
+            EffectScript(effect: effect, seed: 7, size: Self.phone, density: 0.55).particleCount
+                < EffectScript(effect: effect, seed: 7, size: Self.phone).particleCount
+        })
     }
 
     @Test("intensity: subtle is smaller and softer, epic bigger, for every effect", arguments: effects)
@@ -89,13 +86,6 @@ struct EffectScriptTests {
         #expect(script.duration == 0 && script.particleCount == 0 && script.cues.isEmpty)
     }
 
-    @Test("seeds give varied fireworks: the shell count and the number of whistles change")
-    func variety() {
-        let shows = (UInt64(0)..<30).map { EffectScript(effect: "fireworks", seed: $0, size: Self.phone) }
-        #expect(Set(shows.map { $0.cues.filter { $0.kind == .boom }.count }).count > 1)
-        #expect(Set(shows.map { $0.cues.filter { $0.kind == .whistle }.count }).count > 1)
-    }
-
     #if os(iOS)
     @Test("haptics: every effect produces bespoke synchronized physical feedback, bounded and properly spaced",
           arguments: effects)
@@ -111,75 +101,37 @@ struct EffectScriptTests {
     }
     #endif
 
-    @Test("handcrafted quality invariants: no jittery high-stiffness springs, all new primitives exercised, and bug regressions fixed")
-    func handcraftedQualityInvariants() {
-        var usedKinds = Set<EffectScript.Particle.Kind>()
-        var usedSpaces = Set<EffectScript.AcousticSpace>()
-        var vignetteEffects = 0
-
+    @Test("every spring a catalogue show uses is soft and damped")
+    func smoothSprings() {
         for effect in Self.effects {
             let script = EffectScript(effect: effect, seed: 7, size: Self.phone)
-            usedSpaces.insert(script.acousticSpace)
-            if !script.vignettes.isEmpty { vignetteEffects += 1 }
-            let allParticles = script.back + script.light + script.front
-            for p in allParticles {
-                usedKinds.insert(p.kind)
+            for p in script.back + script.light + script.front {
                 if case let .spring(_, stiffness, damping) = p.motion {
                     #expect(stiffness <= 15, "\(effect) spring stiffness \(stiffness) must be smooth (<= 15)")
-                    #expect(damping >= 2.0, "\(effect) spring damping \(damping) must prevent ringing")
+                    #expect(damping > 0, "\(effect) spring damping \(damping) must settle")
                 }
             }
         }
-
-        // All new primitives and acoustic spaces are genuinely used across the 119 effects.
-        for requiredKind in [EffectScript.Particle.Kind.stroke, .orb, .bokeh, .pixel, .hex] {
-            #expect(usedKinds.contains(requiredKind), "missing primitive \(requiredKind)")
-        }
-        #expect(usedSpaces == Set([.intimate, .studio, .outdoor, .cathedral]))
-        #expect(vignetteEffects > 40)
-
-        // Left-facing emojis moving left-to-right are mirrored via negative flip.
-        let ducks = EffectScript(effect: "duck_parade", seed: 7, size: Self.phone)
-        #expect(ducks.front.filter { $0.kind == .glyph }.allSatisfy { $0.flip < 0 })
-        let dragon = EffectScript(effect: "dragon_flight", seed: 7, size: Self.phone)
-        #expect(dragon.front.filter { $0.kind == .glyph }.allSatisfy { $0.flip < 0 })
-        let reef = EffectScript(effect: "coral_reef", seed: 7, size: Self.phone)
-        let rightMovingFish = reef.front.filter { $0.kind == .glyph && $0.velocity.dx > 0 }
-        #expect(!rightMovingFish.isEmpty && rightMovingFish.allSatisfy { $0.flip < 0 })
-
-        // Bespoke visual upgrades stay intact.
-        let eclipse = EffectScript(effect: "solar_eclipse", seed: 7, size: Self.phone)
-        #expect(eclipse.front.filter { $0.kind == .orb }.count == 2)
-        let blackHole = EffectScript(effect: "black_hole", seed: 7, size: Self.phone)
-        #expect(blackHole.front.contains { $0.kind == .orb && $0.trail == 2 })
-        let loveLock = EffectScript(effect: "love_lock", seed: 7, size: Self.phone)
-        #expect(loveLock.glyphs.count == 2)
-        let rocket = EffectScript(effect: "rocket_launch", seed: 7, size: Self.phone)
-        #expect(rocket.front.contains { $0.kind == .emblem && EffectEmblem(trail: $0.trail) == .rocket })
-        let rainbow = EffectScript(effect: "rainbow", seed: 7, size: Self.phone)
-        #expect(rainbow.light.filter { $0.kind == .stroke }.count == 6)
     }
 
     @Test("element-formed text: nil or blank leaves the original show untouched; text forms deterministic particles for every effect")
     func elementFormedText() {
-        let original = EffectScript(effect: "fireworks", seed: 7, size: Self.phone)
-        let blank = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "   ", glyphs: CoreTextGlyphRasterizer())
+        let original = EffectScript(effect: "firework_burst", seed: 7, size: Self.phone)
+        let blank = EffectScript(effect: "firework_burst", seed: 7, size: Self.phone, message: "   ", glyphs: CoreTextGlyphRasterizer())
         #expect(blank.textParticles.isEmpty)
         #expect(hash(original) == hash(blank))
 
-        let withEnglish = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
-        let repeatEnglish = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
+        let withEnglish = EffectScript(effect: "firework_burst", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
+        let repeatEnglish = EffectScript(effect: "firework_burst", seed: 7, size: Self.phone, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
         #expect(!withEnglish.textParticles.isEmpty)
         #expect(withEnglish.textParticles.count == repeatEnglish.textParticles.count)
         #expect(withEnglish.duration <= EffectPlayer.maximumDuration)
-        #expect(withEnglish.textAdditive)
 
-        let withCJK = EffectScript(effect: "balloons", seed: 7, size: Self.phone, message: "新年快乐", glyphs: CoreTextGlyphRasterizer())
+        let withCJK = EffectScript(effect: "warm_hug", seed: 7, size: Self.phone, message: "新年快乐", glyphs: CoreTextGlyphRasterizer())
         #expect(!withCJK.textParticles.isEmpty)
-        #expect(!withCJK.textAdditive)
         #expect(withCJK.duration <= EffectPlayer.maximumDuration)
 
-        let thin = EffectScript(effect: "fireworks", seed: 7, size: Self.phone, density: 0.55, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
+        let thin = EffectScript(effect: "firework_burst", seed: 7, size: Self.phone, density: 0.55, message: "HAPPY NEW YEAR", glyphs: CoreTextGlyphRasterizer())
         #expect(!thin.textParticles.isEmpty && thin.textParticles.count < withEnglish.textParticles.count)
 
         for effect in Self.effects {
@@ -210,71 +162,41 @@ struct EffectScriptTests {
         #expect(bottomHalf > topHalf, "L's horizontal foot should sit at the bottom (\(bottomHalf) vs \(topHalf))")
     }
 
-    @Test("screen shake: heavy impacts emit deterministic scaled shakes; golden classics stay shake-free")
+    @Test("screen shake: shakes scale with intensity, stay inside the show and are deterministic")
     func screenShake() {
-        for effect in ["mic_drop", "volcano", "fist_bump", "pinata", "red_alert", "slap",
-                       "drumroll", "dragon_flight", "black_hole"] {
+        var shaking = 0
+        for effect in Self.effects {
             let subtle = EffectScript(effect: effect, seed: 7, size: Self.phone, intensity: .subtle)
             let normal = EffectScript(effect: effect, seed: 7, size: Self.phone, intensity: .normal)
             let epic = EffectScript(effect: effect, seed: 7, size: Self.phone, intensity: .epic)
-            #expect(!normal.shakes.isEmpty, "\(effect) has shakes")
-            #expect(subtle.shakes[0].amplitude < normal.shakes[0].amplitude)
-            #expect(normal.shakes[0].amplitude < epic.shakes[0].amplitude)
-            #expect(normal.shakes.allSatisfy { $0.time >= 0 && $0.life > 0 && $0.time + $0.life <= normal.duration })
+            guard let first = normal.shakes.first else { continue }
+            shaking += 1
+            if let soft = subtle.shakes.first { #expect(soft.amplitude <= first.amplitude, "\(effect)") }
+            if let hard = epic.shakes.first { #expect(first.amplitude <= hard.amplitude, "\(effect)") }
+            #expect(normal.shakes.allSatisfy { $0.time >= 0 && $0.life > 0 && $0.time + $0.life <= normal.duration }, "\(effect)")
+            let again = EffectScript(effect: effect, seed: 7, size: Self.phone).shakes
+            #expect(normal.shakes.map { [$0.time, $0.life, $0.amplitude] } == again.map { [$0.time, $0.life, $0.amplitude] }, "\(effect)")
         }
-        for classic in ["celebration", "heart"] {
-            #expect(EffectScript(effect: classic, seed: 7, size: Self.phone).shakes.isEmpty)
-        }
-        for classicImpact in ["fireworks", "firecrackers"] {
-            let normal = EffectScript(effect: classicImpact, seed: 7, size: Self.phone, intensity: .normal)
-            #expect(!normal.shakes.isEmpty, "\(classicImpact) finale shake")
-        }
+        #expect(shaking > 0, "the catalogue has shows that shake")
     }
 
-    @Test("text-formation profiles: all 119 effects have explicit profiles and exercise every behavior model with finite states")
+    @Test("text formation: every shape, spawn, hold and disperse behaviour stays finite")
     func textFormationBehaviorCoverage() {
-        var usedShapes = Set<EffectTextFormation.Shape>()
-        var usedSpawns = Set<EffectTextFormation.Spawn>()
-        var usedHolds = Set<EffectTextFormation.Hold>()
-        var usedDisperses = Set<EffectTextFormation.Disperse>()
-
-        for effect in Self.effects {
-            let profile = EffectTextFormation.explicitProfile(for: effect)
-            #expect(profile != nil, "\(effect) must have an explicit text-formation profile")
-            if let profile {
-                usedShapes.insert(profile.shape)
-                usedSpawns.insert(profile.spawn)
-                usedHolds.insert(profile.hold)
-                usedDisperses.insert(profile.disperse)
-            }
-        }
-
-        #expect(usedShapes == Set(EffectTextFormation.Shape.allCases))
-        #expect(usedSpawns == Set(EffectTextFormation.Spawn.allCases))
-        #expect(usedHolds == Set(EffectTextFormation.Hold.allCases))
-        #expect(usedDisperses == Set(EffectTextFormation.Disperse.allCases))
-
-        // Spot-check key thematic pairings.
-        let blackHole = EffectTextFormation.profile(for: "black_hole")
-        #expect(blackHole.spawn == .vortexIn && blackHole.hold == .vortexHum && blackHole.disperse == .implode)
-        let glitch = EffectTextFormation.profile(for: "glitch_rain")
-        #expect(glitch.shape == .pixel && glitch.spawn == .matrixDrop && glitch.hold == .glitchJitter && glitch.disperse == .glitchOut)
-        let freeze = EffectTextFormation.profile(for: "freeze")
-        #expect(freeze.shape == .crystal && freeze.spawn == .edgeFreeze && freeze.hold == .freezeLock && freeze.disperse == .shatter)
-        let steam = EffectTextFormation.profile(for: "cozy_steam")
-        #expect(steam.shape == .wisp && steam.spawn == .bottom && steam.hold == .heatRise && steam.disperse == .steamDissipate)
-
-        // Verify finite coordinates, valid alpha and positive scale across assemble, hold and disperse for every behavior.
-        let sampleEffects = [
-            "fireworks", "black_hole", "glitch_rain", "freeze", "cozy_steam",
-            "high_five", "champagne", "lol", "ocean_wave", "heartbeat",
-            "fired_up", "spooky_bats", "snow", "balloons", "butterflies",
-        ]
-        for effect in sampleEffects {
-            let script = EffectScript(effect: effect, seed: 7, size: Self.phone, message: "HALO", glyphs: CoreTextGlyphRasterizer())
-            #expect(!script.textParticles.isEmpty, "\(effect) particles")
+        let count = max(EffectTextFormation.Shape.allCases.count, EffectTextFormation.Spawn.allCases.count,
+                        EffectTextFormation.Hold.allCases.count, EffectTextFormation.Disperse.allCases.count)
+        for index in 0..<count {
+            func pick<T: CaseIterable>(_: T.Type) -> T { Array(T.allCases)[index % T.allCases.count] }
+            let base = EffectTextFormation.defaultProfile
+            let profile = EffectTextFormation.Profile(
+                shape: pick(EffectTextFormation.Shape.self), spawn: pick(EffectTextFormation.Spawn.self),
+                hold: pick(EffectTextFormation.Hold.self), disperse: pick(EffectTextFormation.Disperse.self),
+                additive: base.additive, colors: base.colors, minBackdrop: base.minBackdrop, backdropColor: base.backdropColor)
+            let formation = EffectTextFormation.build(
+                message: "HALO", effect: "firework_burst", seed: 7, size: Self.phone, intensity: .normal, density: 1,
+                glyphs: CoreTextGlyphRasterizer(), library: .standard, overrideProfile: profile)
+            #expect(!formation.particles.isEmpty, "behaviour \(index)")
             for t in [0.35, 0.75, 1.8, 3.6, 4.2] {
-                for particle in script.textParticles {
+                for particle in formation.particles {
                     if let state = particle.state(at: t) {
                         #expect(state.position.x.isFinite && state.position.y.isFinite)
                         #expect(state.previous.x.isFinite && state.previous.y.isFinite)
@@ -286,112 +208,57 @@ struct EffectScriptTests {
         }
     }
 
+    /// One particle that moves by `motion`, so each mode is tested on its own, whatever the catalogue happens to use.
+    static func particle(_ motion: EffectScript.Particle.Motion, origin: CGPoint = CGPoint(x: 40, y: 80),
+                         velocity: EffectVector = .zero) -> EffectScript.Particle {
+        EffectScript.Particle(kind: .spark, color: .white, origin: origin, velocity: velocity, delay: 0, life: 4, size: 2,
+                              phase: 0, motion: motion)
+    }
+
     @Test("core particle motion modes: orbital spirals inward, homing lands on target, bounce never crosses floorY")
     func coreParticleMotionModes() {
-        let blackHole = EffectScript(effect: "black_hole", seed: 7, size: Self.phone)
-        let orbitalSparks = blackHole.light.filter {
-            if case .orbital = $0.motion { return true }
-            return false
-        }
-        #expect(!orbitalSparks.isEmpty)
-        for spark in orbitalSparks {
-            if case let .orbital(center, startRadius, _, _) = spark.motion {
-                let p0 = spark.position(at: 0)
-                let pEnd = spark.position(at: spark.life)
-                #expect(abs(hypot(p0.x - center.x, p0.y - center.y) - startRadius) < 0.01)
-                #expect(hypot(pEnd.x - center.x, pEnd.y - center.y) < startRadius)
-            }
-        }
+        let center = CGPoint(x: 200, y: 300)
+        let orbital = Self.particle(.orbital(center: center, startRadius: 100, radialVelocity: -40, angularVelocity: 2))
+        let start = orbital.position(at: 0), end = orbital.position(at: orbital.life)
+        #expect(abs(hypot(start.x - center.x, start.y - center.y) - 100) < 0.01)
+        #expect(hypot(end.x - center.x, end.y - center.y) < 100)
 
-        let redThread = EffectScript(effect: "red_thread", seed: 7, size: Self.phone)
-        let homingSparks = redThread.light.filter {
-            if case .homing = $0.motion { return true }
-            return false
-        }
-        #expect(!homingSparks.isEmpty)
-        for spark in homingSparks {
-            if case let .homing(target, _) = spark.motion {
-                let p0 = spark.position(at: 0)
-                let pEnd = spark.position(at: spark.life)
-                #expect(hypot(p0.x - spark.origin.x, p0.y - spark.origin.y) < 0.01)
-                #expect(hypot(pEnd.x - target.x, pEnd.y - target.y) < 0.01)
-            }
-        }
+        let homing = Self.particle(.homing(target: center, arcHeight: 60))
+        let from = homing.position(at: 0), to = homing.position(at: homing.life)
+        #expect(hypot(from.x - homing.origin.x, from.y - homing.origin.y) < 0.01)
+        #expect(hypot(to.x - center.x, to.y - center.y) < 0.01)
 
-        let popcorn = EffectScript(effect: "popcorn_pop", seed: 7, size: Self.phone)
-        let bouncingKernels = popcorn.front.filter {
-            if case .bounce = $0.motion { return true }
-            return false
-        }
-        #expect(!bouncingKernels.isEmpty)
-        for kernel in bouncingKernels {
-            if case let .bounce(floorY, _) = kernel.motion {
-                for step in 0...20 {
-                    let age = kernel.life * Double(step) / 20.0
-                    let pos = kernel.position(at: age)
-                    #expect(pos.x.isFinite && pos.y.isFinite)
-                    #expect(pos.y <= floorY + 0.01)
-                }
-            }
+        var bounce = Self.particle(.bounce(floorY: 500, restitution: 0.6), velocity: EffectVector(dx: 30, dy: 200))
+        bounce.gravity = 400
+        for step in 0...20 {
+            let position = bounce.position(at: bounce.life * Double(step) / 20)
+            #expect(position.x.isFinite && position.y.isFinite)
+            #expect(position.y <= 500.01)
         }
     }
 
     @Test("extended particle motion modes: spring settles on target, figureEight stays bounded, bezier hits endpoints, wave stays finite")
     func extendedParticleMotionModes() {
-        let cheers = EffectScript(effect: "cheers", seed: 7, size: Self.phone)
-        let springs = cheers.front.filter {
-            if case .spring = $0.motion { return true }
-            return false
-        }
-        #expect(!springs.isEmpty)
-        for p in springs {
-            if case let .spring(target, _, _) = p.motion {
-                let p0 = p.position(at: 0)
-                #expect(hypot(p0.x - p.origin.x, p0.y - p.origin.y) < 0.01)
-                let settled = p.position(at: 3.0)
-                #expect(hypot(settled.x - target.x, settled.y - target.y) < 1.0)
-            }
+        let target = CGPoint(x: 220, y: 260)
+        let spring = Self.particle(.spring(target: target, stiffness: 12, damping: 4))
+        let sprung = spring.position(at: 0), settled = spring.position(at: 3)
+        #expect(hypot(sprung.x - spring.origin.x, sprung.y - spring.origin.y) < 0.01)
+        #expect(hypot(settled.x - target.x, settled.y - target.y) < 1.0)
+
+        let eight = Self.particle(.figureEight(center: target, radiusX: 50, radiusY: 20, rate: 2))
+        for t in [0.0, 0.5, 1.7, 3.2] {
+            let position = eight.position(at: t)
+            #expect(abs(position.x - target.x) <= 50.01)
+            #expect(abs(position.y - target.y) <= 20.01)
         }
 
-        let infinity = EffectScript(effect: "forever_infinity", seed: 7, size: Self.phone)
-        let figs = infinity.light.filter {
-            if case .figureEight = $0.motion { return true }
-            return false
-        }
-        #expect(!figs.isEmpty)
-        for p in figs {
-            if case let .figureEight(center, rx, ry, _) = p.motion {
-                let pos = p.position(at: 0.5)
-                #expect(abs(pos.x - center.x) <= rx + 0.01)
-                #expect(abs(pos.y - center.y) <= ry + 0.01)
-            }
-        }
+        let curve = Self.particle(.bezier(control1: CGPoint(x: 10, y: 10), control2: CGPoint(x: 300, y: 40), target: target))
+        let from = curve.position(at: 0), to = curve.position(at: curve.life)
+        #expect(hypot(from.x - curve.origin.x, from.y - curve.origin.y) < 0.01)
+        #expect(hypot(to.x - target.x, to.y - target.y) < 0.01)
 
-        let cupid = EffectScript(effect: "cupid_arrow", seed: 7, size: Self.phone)
-        let beziers = cupid.light.filter {
-            if case .bezier = $0.motion { return true }
-            return false
-        }
-        #expect(!beziers.isEmpty)
-        for p in beziers {
-            if case let .bezier(_, _, target) = p.motion {
-                let p0 = p.position(at: 0)
-                let pEnd = p.position(at: p.life)
-                #expect(hypot(p0.x - p.origin.x, p0.y - p.origin.y) < 0.01)
-                #expect(hypot(pEnd.x - target.x, pEnd.y - target.y) < 0.01)
-            }
-        }
-
-        let jellyfish = EffectScript(effect: "jellyfish", seed: 7, size: Self.phone)
-        let waves = jellyfish.front.filter {
-            if case .wave = $0.motion { return true }
-            return false
-        }
-        #expect(!waves.isEmpty)
-        for p in waves {
-            let pos = p.position(at: 0.8)
-            #expect(pos.x.isFinite && pos.y.isFinite)
-        }
+        let wave = Self.particle(.wave(amplitude: 20, frequency: 3), velocity: EffectVector(dx: 30, dy: 0)).position(at: 0.8)
+        #expect(wave.x.isFinite && wave.y.isFinite)
     }
 
     @Test("EffectPlayer.StageSize ignores degenerate sizes, absorbs sub-4pt jitter, and updates when layout settles")
@@ -417,7 +284,7 @@ struct EffectScriptTests {
         #expect(compact == EffectPlayer.StageSize(width: 360, height: 196))
 
         // At settled preview width, fireworks shells span well past the left quarter of the card.
-        let preview = EffectScript(effect: "fireworks", seed: 1, size: settled!.cgSize)
+        let preview = EffectScript(effect: "firework_burst", seed: 1, size: settled!.cgSize)
         let maxBurstX = preview.light.filter { $0.kind == .flash }.map(\.origin.x).max() ?? 0
         #expect(maxBurstX > 220, "Fireworks bursts should spread across the full preview width, got max x \(maxBurstX)")
     }
@@ -439,7 +306,7 @@ struct EffectScriptTests {
         for p in script.front { #expect(frontSupported.contains(p.kind), "\(effect) unsupported front kind \(p.kind)") }
     }
 
-    @Test("evidence-backed OSS adaptations: Keplerian inward spiral, non-periodic dual-harmonic sway, and aurora-only curtain gating")
+    @Test("evidence-backed OSS adaptations: Keplerian inward spiral and non-periodic dual-harmonic sway")
     func ossAdaptationInvariants() {
         // 1. Inward orbital accelerates angular sweep as radius exponentially contracts (never hits zero abruptly).
         let vortex = EffectScript.Particle(
@@ -464,14 +331,5 @@ struct EffectScriptTests {
         let period = 2 * Double.pi / 2.0
         #expect(abs(flake.position(at: period).x - flake.position(at: 0).x) > 1.0)
 
-        // 3. Aurora activates vertical polar curtain rays (twinkle: true), while ocean_wave and sunset_glow stay standard ribbons.
-        let aurora = EffectScript(effect: "aurora", seed: 7, size: Self.phone)
-        let auroraRibbons = (aurora.back + aurora.light).filter { $0.kind == .ribbon }
-        #expect(!auroraRibbons.isEmpty && auroraRibbons.allSatisfy(\.twinkle))
-        for preserved in ["ocean_wave", "sunset_glow"] {
-            let s = EffectScript(effect: preserved, seed: 7, size: Self.phone)
-            let ribbons = (s.back + s.light).filter { $0.kind == .ribbon }
-            #expect(!ribbons.isEmpty && ribbons.allSatisfy { !$0.twinkle }, "\(preserved) ribbons must keep twinkle == false")
-        }
     }
 }

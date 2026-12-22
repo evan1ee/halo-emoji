@@ -99,7 +99,7 @@ package enum HaloFXVersion {
 extension EffectCapabilities {
     /// The Capability Registry revision this runtime's export corresponds to (`registry` in the generated file; the
     /// registry test checks they agree).
-    package static let registryRevision = 26
+    package static let registryRevision = 27
 
     /// Capability ids a recipe may require here: those with iOS status `recipe` or `degraded`.
     package static let playable: Set<String> = Set(entries.filter { $0.ios == "recipe" || $0.ios == "degraded" }.map(\.id))

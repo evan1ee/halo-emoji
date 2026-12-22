@@ -11,15 +11,13 @@ import Testing
 @Suite("HaloFXEngine")
 struct HaloFXEngineTests {
     static let valid = """
-    {"format":"halo-fx.recipe","schema":4,"id":"test.spark","meta":{"name":"Spark"},
-     "visual":{"layers":[{"shape":"spark","layer":"light","count":12,"colors":["#FFD27A"],
-       "emitter":{"type":"point","at":[0.5,0.5]},"velocity":{"speed":[60,120],"angle":[0,6.28]},
-       "timing":{"delay":0,"life":1},"size":2}]}}
+    {"format":"halo-emoji.recipe","schema":5,"id":"test.spark","meta":{"name":"Spark"},
+     "characters":[{"id":"c1","emoji":"🎉","at":[0.5,0.5]}]}
     """
 
     static func invalid(fallback: String?) -> String {
         let requires = fallback.map { #","requires":{"fallback":"\#($0)"}"# } ?? ""
-        return #"{"format":"halo-fx.recipe","schema":4,"id":"test.bad","meta":{"name":"Bad"},"visual":{"sparkle":true}\#(requires)}"#
+        return #"{"format":"halo-emoji.recipe","schema":5,"id":"test.bad","meta":{"name":"Bad"},"visual":{"sparkle":true}\#(requires)}"#
     }
 
     @Test("play: a preset plays with the given seed; an unknown id is refused")
@@ -91,14 +89,6 @@ struct HaloFXEngineTests {
         #expect(engine.library.ids.count == before + 2)
         let surface = HaloFXSurface()
         #expect(engine.play("mine", in: surface).phase == .preparing)
-    }
-
-    @Test("legacy recipes register through migration")
-    func legacy() throws {
-        let engine = HaloFXEngine(library: .empty)
-        let legacy = #"{"id":"old","space":"outdoor","text":"","layers":[{"kind":"spark","layer":"light","count":5,"colors":[[1,1,1]],"x":[0,1],"y":[0,1],"delay":0,"life":1,"size":2}],"cues":[],"haptics":[]}"#
-        try engine.register(HaloFXRecipe(json: legacy))
-        #expect(engine.library.contains("old"))
     }
 
     @Test("preview: silent and still whatever the reader's settings, and loops until stopped")

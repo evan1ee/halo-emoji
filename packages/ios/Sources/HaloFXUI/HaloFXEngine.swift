@@ -5,7 +5,7 @@ import HaloFXRuntime
 import Observation
 import SwiftUI
 
-/// A recipe as data: the JSON bytes of a schema 1–4 recipe. It is never trusted because of where it came from: every use
+/// A recipe as data: the JSON bytes of a schema 5 recipe. It is never trusted because of where it came from: every use
 /// validates it on this device (AGENTS.md rule 5).
 public struct HaloFXRecipe: Sendable, Equatable {
     public let data: Data
@@ -276,7 +276,7 @@ public final class HaloFXEngine {
         }
     }
 
-    /// Validates and stores a recipe (schema 1–5) under `id` (its own when nil) for later `play(_:)`. Throws `RecipeProblems` when the
+    /// Validates and stores a recipe (schema 5) under `id` (its own when nil) for later `play(_:)`. Throws `RecipeProblems` when the
     /// recipe is invalid, unplayable here, or the id is taken; the library is then unchanged.
     public func register(_ recipe: HaloFXRecipe, as id: String? = nil) throws(RecipeProblems) {
         switch EffectRecipeReader.readAny(recipe.data) {
@@ -320,7 +320,7 @@ public final class HaloFXEngine {
         }
     }
 
-    /// Validates without playing: size, JSON, version (migrating schemas 1–3), structure, requirements and semantics, on
+    /// Validates without playing: size, JSON, version (schema 5 only), structure, requirements and semantics, on
     /// this device.
     public func validate(_ data: Data) -> ValidationReport {
         let id = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["id"] as? String

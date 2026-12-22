@@ -6,18 +6,15 @@ import HaloFXCore
 package enum EffectBackend: String, Sendable, CaseIterable {
     /// `EffectMetalCompositor`: the whole frame on the GPU.
     case compositor
-    /// `EffectMetalRenderer` for the soft layers, Canvas for the rest.
-    case softFill
     /// `EffectRenderer` in a `Canvas`, inside `EffectPassLayer`.
     case canvas
 
     /// The best backend that draws all of `script` with `passes` (already fitted to the quality level). Canvas draws every
-    /// show, so a kind a GPU path has no shape for is never drawn as something else.
+    /// show, so a kind the compositor has no shape for is never drawn as something else.
     package static func pick(_ script: EffectScript, passes: [EffectPass], allowsMetal: Bool,
-                             compositorAvailable: Bool, softFillAvailable: Bool) -> Self {
+                             compositorAvailable: Bool) -> Self {
         guard allowsMetal else { return .canvas }
         if compositorAvailable, coversWholeFrame(script, passes: passes) { return .compositor }
-        if softFillAvailable, EffectFramePlan.coversSoftLayers(of: script), !wrapsContent(passes) { return .softFill }
         return .canvas
     }
 
@@ -59,16 +56,4 @@ extension EffectScript.Particle.Material {
 extension EffectScript {
     /// Whether the show has masks, liquid, or a camera that tells near from far.
     package var usesScene: Bool { !masks.isEmpty || !liquids.isEmpty || camera?.parallax != nil }
-
-    /// Whether the show uses a feature the soft-fill plan (`EffectFramePlan`) does not know: a camera, dynamic lights,
-    /// emoji fragments, life curves, stretch or an elemental material.
-    package var isCinematic: Bool {
-        if camera != nil || !pointLights.isEmpty || !emojiFragments.isEmpty || usesScene { return true }
-        return [back, light, front].contains { layer in
-            layer.contains {
-                $0.stretch > 0 || !$0.sizeCurve.isEmpty || !$0.opacityCurve.isEmpty || !$0.colorCurve.isEmpty
-                    || $0.material?.isElemental == true
-            }
-        }
-    }
 }

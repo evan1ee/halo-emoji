@@ -48,6 +48,7 @@
   "docs/decisions/ADR-0031-per-send-seed-and-performance-variation.md",
   "docs/decisions/ADR-0032-creative-direction-diversity-and-evaluated-ai-drafts.md",
   "docs/decisions/ADR-0033-expressive-capability-catalog.md",
+  "docs/decisions/ADR-0039-remove-metal-soft-fill.md",
   "docs/audit/EXPRESSIVE_CAPABILITY_AUDIT.md",
   "docs/audit/EXPRESSIVE_CAPABILITY_MATRIX.md",
   "spec/capabilities/taxonomy.json",

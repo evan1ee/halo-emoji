@@ -1,7 +1,7 @@
 {
   "format": "halo-emoji.generation-report",
   "id": "ai.phoenix_rebirth",
-  "contentHash": "sha256:ede4dcaf7b88700088455e9f907176117ff9b539f328ae05229815d59c8eb2aa",
+  "contentHash": "sha256:689ca343f2c6ff563e63107ae43e8ea8d57b3223eebbfee6bdbfc5b2436697da",
   "prompt": "A phoenix.",
   "accepted": true,
   "renderer": {
@@ -31,7 +31,7 @@
     {
       "id": "T4-budget",
       "pass": true,
-      "detail": "peak particles 57/500, soft fill 0.2138/12"
+      "detail": "peak particles 57/500, soft fill 0.291/12"
     },
     {
       "id": "T5-visual-gates-dark",
@@ -88,11 +88,11 @@
   },
   "diversity": {
     "verdict": "distinct",
-    "maxSimilarity": 0.617,
+    "maxSimilarity": 0.618,
     "nearest": [
       {
         "id": "inferno_burst",
-        "composition": 0.617,
+        "composition": 0.618,
         "shared": [
           "spatial",
           "palette"
@@ -108,11 +108,10 @@
         ]
       },
       {
-        "id": "ai.pressure_barrel",
-        "composition": 0.535,
+        "id": "meteor_impact",
+        "composition": 0.525,
         "shared": [
           "spatial",
-          "temporal",
           "palette"
         ]
       }
@@ -121,18 +120,18 @@
   "archetypes": [],
   "rendered": {
     "duration": 4.5047,
-    "peakEnergy": 0.0679,
+    "peakEnergy": 0.0706,
     "peakTime": 2.2,
-    "peakLit": 0.1262,
-    "startRatio": 0.177,
+    "peakLit": 0.1324,
+    "startRatio": 0.178,
     "endRatio": 0.001,
-    "bodyMotion": 0.0079,
+    "bodyMotion": 0.008,
     "maxEmojiPx": 186.1,
     "emojiAtPeak": 172.8
   },
   "budget": {
     "peakParticles": 57,
-    "peakSoftFill": 0.2138
+    "peakSoftFill": 0.291
   },
   "humanReview": {
     "status": "pending",

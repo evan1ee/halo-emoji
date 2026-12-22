@@ -1,10 +1,9 @@
 import SwiftUI
 import HaloFXCore
 
-/// A soft fill both rasterisers draw the same way: a disc, or a round-capped segment, filled with one colour or a three-stop
+/// A soft fill the Canvas renderer and the Metal compositor draw the same way: a disc, or a round-capped segment, filled with one colour or a three-stop
 /// radial falloff. Sparks, comets, burst flashes and glows (the fill-heavy kinds the GPU audit measured) are made of these,
-/// so the Canvas renderer and the Metal renderer read one definition of how they look
-/// ([GPU Implementation Plan](docs/effects/gpu/HALO_GPU_IMPLEMENTATION_PLAN.md) step 4).
+/// so both read one definition of how they look.
 package struct EffectSoftShape: Sendable, Equatable {
     package struct Stop: Sendable, Equatable {
         package var color: Color
@@ -438,94 +437,5 @@ package struct EffectSoftShape: Sendable, Equatable {
             shapes.append(.disc(head, particle.size * 3.4, .solid(Stop(color: color, alpha: alpha * 0.22))))
         }
         return shapes
-    }
-}
-
-/// One frame's soft fills, in draw order, for the Metal renderer, and how much of the frame they cover. A frame is a pure
-/// function of the script and show time, the same one `EffectRenderer.draw` evaluates.
-package struct EffectFramePlan: Sendable {
-    /// The backdrop and screen flashes (unshaken), back-layer glows, smoke and bokeh (normal blending), then the light layer
-    /// (added light, alpha included, as `plusLighter` adds it).
-    package var below: [EffectSoftShape] = []
-    package var back: [EffectSoftShape] = []
-    package var light: [EffectSoftShape] = []
-    /// The scene's shake offset at this time.
-    package var offset: CGVector = .zero
-    /// Live particles this plan draws, and live particles it leaves to the Canvas renderer.
-    package var covered = 0
-    package var uncovered = 0
-
-    /// Whether the GPU can draw every glow and every light-layer particle of `script`, so a frame can be split into Canvas
-    /// below (backdrop, screen flashes), this plan, and Canvas above (front layer, vignettes, the message) with the exact
-    /// back-to-front order of `EffectRenderer.draw`. False when the script has no soft fills at all (no layer to add).
-    package static func coversSoftLayers(of script: EffectScript) -> Bool {
-        guard !(script.back.isEmpty && script.light.isEmpty) else { return false }  // nothing for the GPU to draw
-        // The GPU layer does not draw bloom yet: a show with bloom stays on Canvas rather than lose it (rule 4).
-        guard !script.passes.contains(where: { $0.kind == .bloom }) else { return false }
-        // Nor the cinematic features (camera, dynamic lights, fragments, life curves, stretch, elemental materials).
-        guard !script.isCinematic else { return false }
-        return script.back.allSatisfy { backKinds.contains($0.kind) } && script.light.allSatisfy { lightKinds.contains($0.kind) }
-    }
-
-    /// The kinds the plan draws, per layer.
-    package static let backKinds: Set<EffectScript.Particle.Kind> = [.glow, .smoke, .bokeh, .stroke]
-    package static let lightKinds: Set<EffectScript.Particle.Kind> = [.spark, .comet, .flash, .bokeh, .stroke, .star]
-
-    /// `lightMode` must match the Canvas renderer's: the backdrop and billow smoke take their look from the theme.
-    /// `density` thins as `EffectRenderer.draw` does, so the two backends drop the same particles.
-    package static func build(_ script: EffectScript, at time: TimeInterval, size: CGSize, lightMode: Bool = false,
-                              density: Double = 1) -> Self {
-        var plan = Self()
-        plan.below = EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode)
-        plan.offset = EffectRenderer.shakeOffset(script, at: time)
-        for (index, raw) in script.back.enumerated() where EffectScript.keeps(raw.kind, index: index, density: density) {
-            let particle = EffectRenderer.organic(raw, index: index, at: time, variation: script.variation)
-            let age = time - particle.delay
-            guard age >= 0, age <= particle.life else { continue }
-            let progress = age / particle.life, center = particle.position(at: age)
-            switch particle.kind {
-            case .glow: plan.back += EffectSoftShape.glow(particle, progress: progress, center: center)
-            case .smoke: plan.back += EffectSoftShape.smoke(particle, age: age, progress: progress, center: center, lightMode: lightMode)
-            case .bokeh: plan.back += EffectSoftShape.bokeh(particle, age: age, progress: progress, center: center)
-            case .stroke: plan.back += EffectSoftShape.stroke(particle, age: age, progress: progress)
-            default:
-                plan.uncovered += 1
-                continue
-            }
-            plan.covered += 1
-        }
-        for (index, raw) in script.light.enumerated() where EffectScript.keeps(raw.kind, index: index, density: density) {
-            let particle = EffectRenderer.organic(raw, index: 10_000 + index, at: time, variation: script.variation)
-            let age = time - particle.delay
-            guard age >= 0, age <= particle.life else { continue }
-            let progress = age / particle.life, head = particle.position(at: age)
-            switch particle.kind {
-            case .spark, .comet:
-                plan.light += EffectSoftShape.spark(particle, index: index, time: time, age: age, progress: progress, head: head,
-                                                    lights: script.lights)
-                plan.covered += 1
-            case .flash:
-                plan.light += EffectSoftShape.flash(particle, progress: progress, center: head)
-                plan.covered += 1
-            case .bokeh:
-                plan.light += EffectSoftShape.bokeh(particle, age: age, progress: progress, center: head)
-                plan.covered += 1
-            case .stroke:
-                plan.light += EffectSoftShape.stroke(particle, age: age, progress: progress)
-                plan.covered += 1
-            case .star:
-                let light = particle.material == .dust ? EffectAdvanced.beamIllumination(script.lights, at: head, time: time) : 1
-                plan.light += EffectSoftShape.star(particle, age: age, progress: progress, center: head,
-                                                   turn: EffectRenderer.heading(particle, age: age), light: light)
-                plan.covered += 1
-            default:
-                plan.uncovered += 1
-            }
-        }
-        for (index, particle) in script.front.enumerated()
-        where time >= particle.delay && time - particle.delay <= particle.life && EffectScript.keeps(particle.kind, index: index, density: density) {
-            plan.uncovered += 1
-        }
-        return plan
     }
 }

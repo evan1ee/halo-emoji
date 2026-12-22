@@ -6,6 +6,20 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Fixed
+
+- Lettering and text symbols (`A`, `★`, `❤` without VS16) are refused in every `glyphs` list, including `visual.glyphs`
+  (S18). iOS used to draw them from `visual.glyphs` and silently drop them from a layer's own `glyphs`.
+
+### Removed
+
+- The Metal soft-fill backend ([ADR-0039](docs/decisions/ADR-0039-remove-metal-soft-fill.md), superseding ADR-0028): a show
+  draws on the Metal compositor or on Canvas. No shipped show used soft fill; the runtime GPU-budget fallback stays.
+  `render.metal.softfill` is deprecated (registry 27). Also gone: `HaloFXProfiler.metalTiming` and the static device-timing
+  record.
+- Schema 1–4 support and `HaloFXArchive`: the runtime reads Schema 5 only. With them go the Schema 3 plan vectors
+  (`plan_vectors_v1.json`, `plan_samples_v1.json`); `plan_vectors_halo_emoji_v1.json` covers the shipped catalogue.
+
 ## [0.5.0] - 2026-12-21
 
 ### Added — release acceptance

@@ -142,15 +142,10 @@ struct EffectQualityRenderTests {
         for id in EffectLibrary.standard.ids {
             let full = EffectScript(effect: id, seed: 42, size: Self.phone, in: .standard)
             let lowPower = EffectScript(effect: id, seed: 42, size: Self.phone, density: 0.55, in: .standard)
-            for k in 0..<8 {
-                let t = (Double(k) + 0.5) / 8 * full.duration
-                let thinned = EffectFramePlan.build(full, at: t, size: Self.phone, density: 0.55)
-                let built = EffectFramePlan.build(lowPower, at: t, size: Self.phone)
-                #expect(thinned.covered == built.covered && thinned.uncovered == built.uncovered, "\(id) at \(t)")
-                let untouched = EffectFramePlan.build(full, at: t, size: Self.phone, density: 1)
-                let plain = EffectFramePlan.build(full, at: t, size: Self.phone)
-                #expect(untouched.covered == plain.covered && untouched.back.count == plain.back.count
-                        && untouched.light.count == plain.light.count)
+            for (all, low) in [(full.back, lowPower.back), (full.light, lowPower.light), (full.front, lowPower.front)] {
+                let kept = all.enumerated().filter { EffectScript.keeps($0.element.kind, index: $0.offset, density: 0.55) }
+                #expect(kept.map(\.element.delay) == low.map(\.delay), "\(id)")
+                #expect(all.enumerated().allSatisfy { EffectScript.keeps($0.element.kind, index: $0.offset, density: 1) }, "\(id)")
             }
         }
     }

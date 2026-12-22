@@ -1,6 +1,6 @@
 # ADR-0028: Metal soft-fill on by default, with a runtime GPU-budget fallback
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0039](ADR-0039-remove-metal-soft-fill.md)
 - **Date:** 2026-12-10
 - **Supersedes:** the M6 rule "the Metal soft-fill renderer on by default once device timing passes"
   (`ROADMAP` M6, `METAL_RENDERING`), which made `.automatic` use Metal

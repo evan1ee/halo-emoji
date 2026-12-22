@@ -3,11 +3,9 @@ import Darwin
 import HaloFX
 @_spi(Profiling) import HaloFXUI
 
-/// The M6 device harness. At launch it:
-/// 1. runs the Metal timing (`HaloFXProfiler.metalTiming`), prints `HALO_METAL_TIMING {json}` (read it with
-///    `xcrun devicectl device process launch --console`) and saves it in Documents (skipped with `-probe-only`);
-/// 2. plays each of `probeEffects` on-screen through the real Metal surface under the default policy (ADR-0028), printing
-///    one `HALO_METAL_FALLBACK {json}` line per show: whether it kept Metal or why it fell back to Canvas.
+/// The device harness. With `-probe-only` it plays each of `probeEffects` on-screen through the real compositor surface under
+/// the default policy (ADR-0039), printing one `HALO_METAL_FALLBACK {json}` line per show (read them with
+/// `xcrun devicectl device process launch --console`): whether it kept Metal or why it fell back to Canvas.
 /// With `-governor` it instead plays `governorEffect` `governorShows` times through `EffectPlayer`, forced onto Metal
 /// (`.metal`, no budget fallback; `-governor-canvas` draws on Canvas instead), with its own quality governor (ADR-0020),
 /// printing `HALO_GOVERNOR {json}` after each show.
@@ -78,7 +76,7 @@ struct HarnessApp: App {
     @State private var enduranceGovernor = HaloFXQualityGovernor()
 
     private static let isBenchmarkMode: Bool = {
-        let flags: Set<String> = ["-probe-only", "-release-sweep", "-halo-emoji-sweep", "-concurrent", "-endurance", "-governor", "-governor-canvas", "-metal-timing"]
+        let flags: Set<String> = ["-probe-only", "-release-sweep", "-halo-emoji-sweep", "-concurrent", "-endurance", "-governor", "-governor-canvas"]
         return CommandLine.arguments.contains(where: flags.contains)
     }()
 
@@ -210,15 +208,6 @@ struct HarnessApp: App {
             status = "Governor run…"
             governorShow = 0
             return
-        }
-        if !CommandLine.arguments.contains("-probe-only") {
-            guard let data = HaloFXProfiler.metalTiming(library: .standard, release: .standard) else {
-                status = "No Metal device."
-                print("HALO_METAL_TIMING_FAILED no Metal device")
-                return
-            }
-            print("HALO_METAL_TIMING " + String(decoding: data, as: UTF8.self))
-            try? data.write(to: URL.documentsDirectory.appending(path: "metal_timing.json"))
         }
         status = "Playing fallback probes…"
         probing = 0

@@ -699,6 +699,7 @@
       "additionalProperties": false,
       "properties": {
         "glyphs": {
+          "description": "The recipe's glyph table for `glyph` particles. Every entry is one native emoji, never lettering or symbols (semantic rule S18).",
           "type": "array",
           "items": {
             "type": "string",

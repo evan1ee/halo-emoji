@@ -11,14 +11,17 @@ import { eventGraph } from './events.mjs';
 
 const CONTINUOUS_HAPTICS = new Set(['swell', 'pulse', 'rumble', 'ramp']);
 const GRAPHEME_SEGMENTER = new Intl.Segmenter('en', { granularity: 'grapheme' });
-const EMOJI_PATTERN = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3)/u;
+// A flag pair, a keycap, a character shown as emoji by default, or a pictograph asked to be (VS16 or ZWJ).
+// Mirrors `EmojiLibrary.isSingleNativeEmoji`: a bare text symbol such as ★ or ❤ is lettering, not emoji.
+const EMOJI_PATTERN = /^[\u{1F1E6}-\u{1F1FF}]{2}$|^[#*0-9]\uFE0F?\u20E3$|\p{Emoji_Presentation}/u;
+const VARIABLE_EMOJI = /(?![#*0-9])\p{Emoji}/u;
 
 /** Returns true iff `value` is a single extended grapheme cluster representing a native emoji. */
 export function isSingleNativeEmoji(value) {
   if (typeof value !== 'string' || value.length === 0) return false;
   const segments = [...GRAPHEME_SEGMENTER.segment(value)];
   if (segments.length !== 1) return false;
-  return EMOJI_PATTERN.test(value);
+  return EMOJI_PATTERN.test(value) || (/[\uFE0F\u200D]/.test(value) && VARIABLE_EMOJI.test(value));
 }
 
 const PAIR_ACTIONS = new Set(['interaction.relation.face-each-other', 'interaction.relation.group']);
@@ -331,6 +334,9 @@ export function validateSemantics(source, index) {
 
   // Halo Emoji Schema 5 blocks: characters (S18), expressions/actions/fx (S19), event DAG (S20).
   if (isV5) {
+    (recipe.visual?.glyphs ?? []).forEach((g, gi) => {
+      if (!isSingleNativeEmoji(g)) report('S18', `/visual/glyphs/${gi}`, `\`${g}\` is not a single native emoji`);
+    });
     if (!(recipe.characters?.length || recipe.fx?.length || recipe.visual)) {
       report('S18', '/', 'schema 5 recipe must define at least one of `characters`, `fx`, or `visual`');
     }

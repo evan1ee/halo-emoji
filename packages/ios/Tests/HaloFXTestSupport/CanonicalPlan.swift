@@ -103,11 +103,6 @@ package enum PlanVectors {
                                                      ("1024x768", CGSize(width: 1024, height: 768))]
     package static let tiers: [EffectTier] = [.mobile, .high]
 
-    package static var releaseIDs: [String] { HaloEmojiCatalogueBook.orderedIDs }
-
-    /// Every shipped Schema 5 catalogue recipe, in catalogue order.
-    package static var recipeIDs: [String] { HaloEmojiCatalogueBook.orderedIDs }
-
     package static func configurations(_ effect: String, in library: EffectLibrary = .standard) -> [(String, () -> EffectScript)] {
         var out: [(String, () -> EffectScript)] = []
         for seed in seeds {
@@ -124,24 +119,12 @@ package enum PlanVectors {
         }
         return out
     }
-
-    /// The configuration whose whole canonical plan the vector file carries, so a mismatch can name its first field.
-    package static let sampleConfiguration = "seed1-normal-390x844-high"
-
-    package static var url: URL {
-        GoldenPlans.url.deletingLastPathComponent().appendingPathComponent("plan_vectors_v1.json")
-    }
-
-    package static var samplesURL: URL {
-        GoldenPlans.url.deletingLastPathComponent().appendingPathComponent("plan_samples_v1.json")
-    }
 }
 
 // MARK: The Halo Emoji v1.0 catalogue (Schema 5)
 
 /// The 34 shipped Schema 5 recipes (`EffectLibrary.haloEmoji`, `spec/catalogue/v1.json`), compiled for the same seed set
-/// and configuration names as `PlanVectors`, in `spec/conformance/plan_vectors_halo_emoji_v1.json`. A separate file, so
-/// the `plan_vectors_v1.json` contract (the Schema 3 books) is unchanged. A v5 plan sets `customTextProfile` from
+/// and configuration names as `PlanVectors`, in `spec/conformance/plan_vectors_halo_emoji_v1.json`. A v5 plan sets `customTextProfile` from
 /// `visual.text`, so that field is in every canonical plan here (`PlanHash.omittedWhenNil` drops it only while `nil`).
 package enum HaloEmojiPlanVectors {
     /// Catalogue order (`HaloEmojiCatalogueBook.orderedIDs`).

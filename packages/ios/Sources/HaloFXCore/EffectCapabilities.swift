@@ -297,7 +297,7 @@ package enum EffectCapabilities {
         "tier.mobile": "Tier 1: one pass, budget x0.6.",
         "tier.high": "Tier 2: two passes, host hook, budget x1.0.",
         "tier.experimental": "Tier 3: three passes, budget x1.4.",
-        "render.metal.softfill": "Instanced SDF Metal rasteriser for soft fills; off by default until device timing passes (`HaloFXConfiguration.renderer = .metal`).",
+        "render.metal.softfill": "Removed Metal rasteriser for soft fills only, superseded by `render.metal.compositor` (ADR-0039).",
         "render.metal.compositor": "Unified HDR (`rgba16Float`) offscreen Metal compositor with emoji textures, blend modes, ping-pong distortion/color passes, separable Kawase bloom, and filmic tone mapping.",
         "render.webgpu": "WebGPU backend.",
         "simulation.gpu-live": "Live GPU simulation (fluids, physics) - not in any runtime.",
@@ -417,7 +417,7 @@ package enum EffectCapabilities {
         for (name, text) in interactionCapabilities {
             add("interaction.\(name)", "interaction-action", text, "recipe", [core + "InteractionLibrary.swift"])
         }
-        add("render.metal.softfill", "renderer", summary("render.metal.softfill"), "engine", [visual + "EffectMetalRenderer.swift"])
+        add("render.metal.softfill", "renderer", summary("render.metal.softfill"), "unsupported", [], [("deprecated", true)])
         add("render.metal.compositor", "renderer", summary("render.metal.compositor"), "engine", [visual + "EffectMetalCompositor.swift"])
         add("visual.lights", "cinematic", summary("visual.lights"), "recipe", [core + "EffectRecipeV5.swift", visual + "EffectMetalCompositor.swift"])
         add("visual.forceFields", "cinematic", summary("visual.forceFields"), "recipe", [core + "EffectRecipeV5.swift", core + "Modules/FlowFieldModule.swift"])

@@ -84,7 +84,7 @@ struct EffectBackendTests {
         // Light shapes fade to nothing at their rims, so their outline is taken lower.
         let isLight = [.ray, .beam, .arc, .ribbon].contains(kind)
         let show = script { isLight ? $0.light(particle(kind)) : $0.front(particle(kind)) }
-        #expect(EffectBackend.pick(show, passes: [], allowsMetal: true, compositorAvailable: true, softFillAvailable: false) == .compositor)
+        #expect(EffectBackend.pick(show, passes: [], allowsMetal: true, compositorAvailable: true) == .compositor)
         let threshold = isLight ? 30 : 110
         let gpu = mask(try pixels(show, .compositor), above: threshold), canvas = mask(try pixels(show, .canvas), above: threshold)
         let both = zip(gpu, canvas).count { $0 && $1 }, either = zip(gpu, canvas).count { $0 || $1 }
@@ -128,7 +128,7 @@ struct EffectBackendTests {
         func pick(_ glyphs: [String], _ kind: EffectScript.Particle.Kind = .glyph) -> EffectBackend {
             var show = script { $0.front(particle(.heart)); $0.front(particle(kind)) }
             show.glyphs = glyphs
-            return EffectBackend.pick(show, passes: [], allowsMetal: true, compositorAvailable: true, softFillAvailable: false)
+            return EffectBackend.pick(show, passes: [], allowsMetal: true, compositorAvailable: true)
         }
         #expect(pick(["💖"]) == .compositor)
         #expect(pick(["A"]) == .canvas)

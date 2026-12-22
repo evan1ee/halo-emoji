@@ -25,7 +25,7 @@ extension EffectMetalCompositor {
             if shape.closed, let ramp = shape.ramp, shape.points.count > 2, case let .solid(stop) = shape.fill {
                 let mapped = shape.points.map(pt)
                 let lo = mapped.reduce(mapped[0]) { pointwiseMin($0, $1) }, hi = mapped.reduce(mapped[0]) { pointwiseMax($0, $1) }
-                var c = EffectMetalRenderer.components(stop)
+                var c = EffectShapeInstance.components(stop)
                 let opacity = c.w
                 c.w = Float(ramp.alpha0) * opacity
                 let first = Float(points.count)
@@ -38,14 +38,14 @@ extension EffectMetalCompositor {
             }
             // Chunk long open polylines (lightning, fuses, trails) into 3-segment quads so the GPU never shades a giant screen-spanning AABB.
             if !shape.closed, shape.points.count > 4, case let .solid(stop) = shape.fill {
-                out += Self.polyline(shape.points.map(pt), radius: Float(shape.radius * scale), color: EffectMetalRenderer.components(stop),
+                out += Self.polyline(shape.points.map(pt), radius: Float(shape.radius * scale), color: EffectShapeInstance.components(stop),
                                      hdrGain: hdrGain, lit: lit, points: &points)
             } else {
                 passthrough.append(shape)
             }
         }
         if !passthrough.isEmpty {
-            let base = EffectMetalRenderer.instances(passthrough, offset: offset, scale: scale, points: &points)
+            let base = EffectShapeInstance.instances(passthrough, offset: offset, scale: scale, points: &points)
             for item in base {
                 out.append(ShapeInstance(from: item.from, to: item.to, radius: item.radius, kind: item.radial,
                                          pad: item.pad, inner: item.inner, mid: item.mid, extra: SIMD4(hdrGain, 1, lit ? 1 : 0, 0)))

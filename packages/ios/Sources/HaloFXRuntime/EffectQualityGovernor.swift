@@ -8,7 +8,7 @@ public struct EffectQualitySettings: Sendable, Equatable {
     public var frameRate: Int
     /// Whether Light & Surface passes that are not the effect's identity (`EffectPass.identity`) run.
     public var optionalPasses: Bool
-    /// Resolution of the Metal soft-fill layer, as a fraction of the screen's (Canvas draws at full resolution).
+    /// Resolution of the Metal layer, as a fraction of the screen's (Canvas draws at full resolution).
     public var renderScale: Double
     /// Share of thinnable particles (`EffectScript.thinnedInLowPower`) drawn, chosen by the Low Power index hash.
     public var density: Double

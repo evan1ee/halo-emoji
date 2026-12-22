@@ -21,7 +21,7 @@ test('isSingleNativeEmoji handles ZWJ, VS16, flags, keycaps and rejects plain te
   for (const ok of ['😀', '😡', '❤️', '👨‍👩‍👧', '🇯🇵', '1️⃣', '🥊', '🧧']) {
     assert.equal(isSingleNativeEmoji(ok), true, `expected ${ok} to be valid`);
   }
-  for (const bad of ['', 'hello', 'A', '😀😡', '123', '!?']) {
+  for (const bad of ['', 'hello', 'A', '😀😡', '123', '!?', '★', '❤', '1', '1\uFE0F', 'A\u20E3']) {
     assert.equal(isSingleNativeEmoji(bad), false, `expected ${bad} to be rejected`);
   }
 });
@@ -149,4 +149,6 @@ test('registry 19: emoji look, wobble, glyph blend, smooth path, ghost, shadow, 
   assert.equal(declared.ok, true, JSON.stringify(declared.problems));
   recipe.visual.layers.at(-1).glyphs = ['A'];
   assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S18' && p.path.endsWith('/glyphs/0')));
+  recipe.visual.glyphs = ['⭐️', '★'];
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S18' && p.path === '/visual/glyphs/1'));
 });

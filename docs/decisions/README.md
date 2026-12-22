@@ -34,7 +34,7 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0025](ADR-0025-curated-first-release-catalogue.md) | Quality first: about 30 audited effects in the first release, the rest archived with identical plans | Accepted (direction; archive guarantee superseded by 0026; selection superseded by 0027) |
 | [0026](ADR-0026-archive-without-compatibility.md) | Archived effects carry no playback or compatibility guarantee; new id for any behaviour change | Accepted (id reuse: one exception in 0027) |
 | [0027](ADR-0027-official-v1-catalogue.md) | The official v1.0 catalogue: 30 communication-driven effects as recipes; four ids redefined once | Accepted |
-| [0028](ADR-0028-metal-soft-fill-on-by-default.md) | Metal soft-fill on by default on iOS and macOS; a runtime GPU-budget fallback replaces the static device gate | Accepted |
+| [0028](ADR-0028-metal-soft-fill-on-by-default.md) | Metal soft-fill on by default on iOS and macOS; a runtime GPU-budget fallback replaces the static device gate | Superseded by [0039](ADR-0039-remove-metal-soft-fill.md) |
 | [0029](ADR-0029-claude-code-authoring-skill-and-mcp.md) | AI authoring through Claude Code, a Halo FX Skill and a local MCP server; no AI service | Accepted |
 | [0030](ADR-0030-halo-emoji-product-direction.md) | Halo Emoji product direction, Schema 5 and reusable library architecture | Accepted |
 | [0031](ADR-0031-per-send-seed-and-performance-variation.md) | One send = one seed = one performance: hex seed on the wire, event-id fallback, versioned variation, bounded per-send performance | Accepted |
@@ -45,5 +45,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0036](ADR-0036-filled-growth.md) | Flowers, wings, fans and ice that open, filled and shaded | Accepted |
 | [0037](ADR-0037-scenes-that-cut-collide-flow-and-change.md) | Colliders, masks, liquid, reassembly, camera depth, cast shadows, moving sound and touch curves | Accepted |
 | [0038](ADR-0038-jointed-bodies.md) | Jointed bodies: ropes, tails, ribbons, pendulums | Accepted |
+| [0039](ADR-0039-remove-metal-soft-fill.md) | Metal soft fill removed: the compositor or Canvas, with the same runtime fallback | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).
