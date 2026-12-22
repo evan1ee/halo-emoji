@@ -63,7 +63,7 @@ let browser;
 try {
   await new Promise((done, fail) => (server.stdout.once("data", done), server.once("exit", fail)));
   browser = spawn(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
-    "--enable-unsafe-webgpu", "--use-angle=metal", `http://127.0.0.1:${port}/compare/compare.html`],
+    "--enable-unsafe-webgpu", "--use-angle=metal", `http://127.0.0.1:${port}/compare/compare.html?limit=${encodeURIComponent(JSON.stringify(LIMIT))}`],
   { stdio: ["ignore", "ignore", "pipe"] });
   const debugPort = await new Promise((done, fail) => {
     let log = "";
@@ -106,6 +106,7 @@ try {
   for (const row of rows) {
     const ok = !row.missing && !row.errors && row.mean <= LIMIT.mean && row.over <= LIMIT.over;
     failed += !ok;
+    if (!ok && row.picture) writeFileSync(join(out, row.id, "web-worst.png"), Buffer.from(row.picture.split(",")[1], "base64"));
     console.log(`${ok ? "ok  " : "FAIL"} ${row.id.padEnd(22)} ` + (row.missing ? `not drawn (${row.missing})`
       : `mean ${row.mean.toFixed(3)} at ${row.worstAt} s, over24 ${row.over.toFixed(3)}%${row.errors ? `, ${row.errors} GPU errors` : ""}`));
   }

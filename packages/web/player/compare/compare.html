@@ -22,6 +22,8 @@ window.result = (async () => {
     return read.getImageData(0, 0, W, H).data;
   };
   const rows = [];
+  // Given by compare.mjs: a moment past these keeps its web picture, to look at beside the iOS one.
+  const limit = JSON.parse(new URLSearchParams(location.search).get("limit"));
   for (const { id, loaded, times, frames } of jobs) {
     let show = { missing: -1 };
     if (!loaded) show = engine.prepare(id, 42, W / scale, H / scale, false, 2);
@@ -34,6 +36,8 @@ window.result = (async () => {
       const reference = await createImageBitmap(await (await fetch(`../dist/compare/${id}/${frames[i]}`)).blob());
       const before = lost;
       renderer.draw(engine.frame(times[i], W, H, scale), W, H);
+      // Read in the task that drew, while the canvas still holds the picture.
+      const picture = canvas.toDataURL();
       const web = pixels(canvas), ios = pixels(reference);
       let sum = 0, over = 0;
       for (let p = 0; p < ios.length; p += 4) {
@@ -44,7 +48,10 @@ window.result = (async () => {
       await renderer.device.queue.onSubmittedWorkDone();
       row.errors += lost - before;
       const mean = sum / (W * H), share = (100 * over) / (W * H);
-      if (mean > row.mean) (row.mean = mean), (row.worstAt = times[i]);
+      if (mean > row.mean) {
+        (row.mean = mean), (row.worstAt = times[i]);
+        if (mean > limit.mean || share > limit.over) row.picture = picture;
+      }
       row.over = Math.max(row.over, share);
     }
   }

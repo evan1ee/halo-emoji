@@ -59,3 +59,10 @@ jobs:
         run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
       - name: Web against iOS
         run: node packages/web/player/compare/compare.mjs
+      - name: Keep the pictures of a failed comparison
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compare-pictures
+          path: packages/web/player/dist/compare
+          retention-days: 3
