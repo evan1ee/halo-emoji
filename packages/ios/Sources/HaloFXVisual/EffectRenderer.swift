@@ -130,19 +130,9 @@ package enum EffectRenderer {
         }
     }
 
-    /// The scene's camera shake at `time`: the sum of the script's decaying shakes.
+    /// The scene's camera shake at `time`.
     package static func shakeOffset(_ script: EffectScript, at time: TimeInterval) -> EffectVector {
-        var dx = 0.0, dy = 0.0
-        for shake in script.shakes {
-            let age = time - shake.time
-            guard age >= 0, age < shake.life else { continue }
-            let decay = pow(1 - age / shake.life, 2)
-            let amp = shake.amplitude * decay
-            let angle = age * shake.frequency * 2 * .pi + shake.phase
-            dx += cos(angle) * amp
-            dy += sin(angle * 1.37 + 1.1) * amp * 0.75
-        }
-        return EffectVector(dx: dx, dy: dy)
+        FrameRules.shakeOffset(script, at: time)
     }
 
     static func circle(_ center: CGPoint, _ radius: Double) -> Path {

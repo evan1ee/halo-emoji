@@ -1,6 +1,6 @@
 # Plan: a web renderer that draws the Swift plan
 
-- **Status:** Steps 1 and 2 implemented; step 0 not yet measured on a phone; steps 3 to 8 planned. Items marked
+- **Status:** Steps 1 and 2 implemented; step 3 built and awaiting a person's review; step 0 not yet measured on a phone; steps 4 to 8 planned. Items marked
   *spike* are experiments, not the web player.
 - **Date:** 2026-12-22
 
@@ -34,7 +34,7 @@ Copying the buffer took under 0.01 ms on average; the largest frame was 96 KB.
 
 **Limit of this test:** the table comes from a stand-in that emitted roughly as many shapes as iOS.
 
-**With the real drawing module** (`tools/wasm-frames` calling `HaloFXDraw`, Node on the same Mac, two runs): mean frame
+**With the real drawing module** (the speed test `tools/wasm-frames`, since replaced by `packages/web/player`, calling `HaloFXDraw`, Node on the same Mac, two runs): mean frame
 0.10 ms, mean of the worst recipe 0.48 to 0.51 ms, worst single frame 0.8 to 2.3 ms, largest buffer 100 KB. Camera
 shake, masks, characters, screen passes and drawing on the GPU are not included, and no phone has been measured, so the
 4 ms target is still **not shown**.
@@ -48,8 +48,9 @@ recipe → [Swift/Wasm: plan] → [Swift/Wasm: shapes for time t] → [TypeScrip
           implemented core      implemented (HaloFXDraw)         planned (ported from Metal)
 ```
 
-*Implemented:* `packages/ios/Sources/HaloFXDraw` turns a plan and a time into shape instances and glyph sprites, and iOS
-draws from it. Screen passes, masks and camera depth are still in `HaloFXVisual` and move when the web needs them.
+*Implemented:* `packages/ios/Sources/HaloFXDraw` turns a plan and a time into one `FrameList` (shapes, emoji quads,
+lights, screen passes, bloom and camera), and both the Metal compositor and `packages/web/player` draw from it. Masks,
+camera depth on shapes and liquids are still in `HaloFXVisual` and move when the web needs them.
 
 **Alternative:** send the plan to TypeScript and rewrite the drawing rules there. It avoids touching iOS code, but
 keeps two copies of the rules, which is how the current web player drifted.
@@ -97,6 +98,10 @@ Each step ends with a check that can fail. Stop and rethink if it does.
    at most 3 pixels each at 1/255. Of 408 Canvas keyframes, 28 differ, by at most 2/255.
 3. **First full path: `lightning_strike`.** Shapes, sprites, emoji, bloom, camera. *Pass:* side-by-side frames and
    motion reviewed by a person.
+   *Built* (`packages/web/player`); **the review by a person is open**. At 36 times across the show, at 2×, against the
+   iOS compositor on the same Mac: worst mean difference 0.03 of 255, no pixel more than 24 levels off. A frame took
+   3.4 ms on average and 8.7 ms at worst from call to GPU done, in the desktop app's browser on that Mac. This is not
+   the phone measurement of step 0. All 408 iOS keyframes are byte-identical after moving the rules into `FrameList`.
 4. **Accessibility and safety.** Reduce Motion (a still at the plan's `posterTime`, no flashes or shakes), sound off
    by default until a user gesture, density preference. *Pass:* tests for each. No public demo before this step.
 5. **Cover the rest in groups:** common particles, then emoji looks, then less common particles, then screen effects.

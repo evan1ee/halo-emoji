@@ -6,6 +6,16 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added
+
+- A development web player for one recipe, `lightning_strike` (`packages/web/player`, step 3 of the web renderer plan):
+  the Swift engine in WebAssembly, drawn with WebGPU. No web capability changes status.
+
+### Changed
+
+- What a frame draws (lights, camera shake, emoji quads, cast shadows, screen passes, bloom, generated textures) moved
+  into `HaloFXDraw`, shared by the Metal compositor and the web. iOS keyframes are byte-identical.
+
 ### Fixed
 
 - Lettering and text symbols (`A`, `★`, `❤` without VS16) are refused in every `glyphs` list, including `visual.glyphs`

@@ -1,0 +1,15 @@
+{
+  "name": "@halo-fx/player",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Halo Emoji web player: the Swift engine in WebAssembly, drawn with WebGPU (ADR-0040). Development only.",
+  "type": "module",
+  "scripts": {
+    "build": "./build-wasm.sh",
+    "start": "node --no-warnings=ExperimentalWarning serve.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

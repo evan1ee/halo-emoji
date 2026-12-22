@@ -39,7 +39,8 @@ let portableTargets: [Target] = [
         dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXTestSupport"],
         path: "tools/wasm-spike"
     ),
-    .executableTarget(name: "HaloFXWasmFrames", dependencies: ["HaloFXCore", "HaloFXDraw", "HaloFXLibrary"], path: "tools/wasm-frames"),
+    // What the web player calls (ADR-0040); built for WebAssembly by packages/web/player/build-wasm.sh.
+    .executableTarget(name: "HaloFXWeb", dependencies: ["HaloFXCore", "HaloFXDraw", "HaloFXLibrary"], path: "packages/web/player/wasm"),
     .testTarget(
         name: "HaloFXCoreTests",
         dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXAudio", "HaloFXTestSupport"],

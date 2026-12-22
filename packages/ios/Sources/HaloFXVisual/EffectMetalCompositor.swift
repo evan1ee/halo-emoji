@@ -47,76 +47,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     let flames: (any MTLTexture)?
     let noiseTexture: any MTLTexture
 
-    /// GPU representation of one 2D dynamic point light (48 bytes, 16-byte aligned).
-    package struct PointLightGPU {
-        package var posRadius: SIMD4<Float>      // (x, y, radius, falloff)
-        package var colorIntensity: SIMD4<Float> // (r, g, b, intensity)
-        package var rimPad: SIMD4<Float>         // (rim, 0, 0, 0)
-    }
-
-    /// Fixed-size uniform block for up to 8 active 2D point lights per frame.
-    package struct LightUniforms {
-        package var count: UInt32 = 0
-        package var pad0: UInt32 = 0
-        package var pad1: UInt32 = 0
-        package var pad2: UInt32 = 0
-        package var l0 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
-        package var l1 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
-        package var l2 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
-        package var l3 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
-        package var l4 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
-        package var l5 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
-        package var l6 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
-        package var l7 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
-    }
-
     package typealias ShapeInstance = HaloFXDraw.ShapeInstance
-
-    /// GPU uniform struct for emoji sprite / UV-clipped shatter fragment quad.
-    package struct SpriteUniforms {
-        package var viewport: SIMD2<Float>
-        package var center: SIMD2<Float>
-        package var size: SIMD2<Float>
-        package var anchor: SIMD2<Float>
-        package var scale: SIMD2<Float>
-        package var rotation: Float
-        package var opacity: Float
-        package var tint: SIMD4<Float>
-        package var uvRect: SIMD4<Float> // (uMin, vMin, uMax, vMax)
-        /// `CharacterLook` (registry revision 19): (skewX, skewY, margin, time), (tintAmount, glow, blur, wave),
-        /// (melt, 0, 0, 0), tint colour, aura colour. All zero draws the plain glyph.
-        package var look0: SIMD4<Float> = .zero
-        package var look1: SIMD4<Float> = .zero
-        package var look2: SIMD4<Float> = .zero
-        package var tintColor: SIMD4<Float> = .zero
-        package var glowColor: SIMD4<Float> = .zero
-
-        package mutating func apply(_ look: CharacterLook, time: Double) {
-            guard !look.isPlain else { return }
-            look0 = SIMD4(Float(look.skewX), Float(look.skewY), Float(look.margin), Float(time.truncatingRemainder(dividingBy: 600)))
-            look1 = SIMD4(Float(look.tintAmount), Float(look.glow), Float(look.blur), Float(look.wave))
-            look2 = SIMD4(Float(look.melt), 0, 0, 0)
-            tintColor = SIMD4(Float(look.tint.red), Float(look.tint.green), Float(look.tint.blue), Float(look.tint.opacity))
-            glowColor = SIMD4(Float(look.glowColor.red), Float(look.glowColor.green), Float(look.glowColor.blue),
-                              Float(look.glowColor.opacity))
-        }
-    }
-
-    /// GPU uniform struct for generator / distortion / color passes.
-    package struct PassUniforms {
-        package var viewport: SIMD2<Float>
-        package var center: SIMD2<Float>
-        package var kind: Float
-        package var radius: Float
-        package var strength: Float
-        package var width: Float
-        package var time: Float
-        package var seed: Float
-        package var scale: Float
-        package var pad0: Float
-        package var colorA: SIMD4<Float>
-        package var colorB: SIMD4<Float>
-    }
+    package typealias PointLightGPU = HaloFXDraw.PointLightGPU
+    package typealias LightUniforms = HaloFXDraw.LightUniforms
+    package typealias SpriteUniforms = HaloFXDraw.SpriteUniforms
+    package typealias PassUniforms = HaloFXDraw.PassUniforms
 
     /// Batched distortion uniforms: runs up to 8 consecutive distortion passes in one fullscreen pass.
     package struct DistortBatchUniforms {
@@ -348,34 +283,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     }
 
     private static func buildNoiseTexture(device: any MTLDevice) -> (any MTLTexture)? {
-        let side = 64
+        let side = SpriteTextures.noiseSide
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: side, height: side, mipmapped: false)
         desc.usage = .shaderRead
         guard let tex = device.makeTexture(descriptor: desc) else { return nil }
-        var r = [UInt8](repeating: 0, count: side * side)
-        var state: UInt64 = 0x9e37_79b9_7f4a_7c15
-        for i in 0..<r.count {
-            state &+= 0x9e37_79b9_7f4a_7c15
-            var z = state
-            z = (z ^ (z >> 30)) &* 0xbf58_476d_1ce4_e5b9
-            z = (z ^ (z >> 27)) &* 0x94d0_49bb_1331_11eb
-            z = z ^ (z >> 31)
-            r[i] = UInt8(truncatingIfNeeded: z >> 24)
-        }
-        var rgba = [UInt8](repeating: 0, count: side * side * 4)
-        for y in 0..<side {
-            for x in 0..<side {
-                let idx = y * side + x
-                // Offset channels by coprime shifts so a single hardware bilinear sample interpolates Z slices.
-                let idxG = ((y + 17) & 63) * side + ((x + 37) & 63)
-                let idxB = ((y + 41) & 63) * side + ((x + 13) & 63)
-                let idxA = ((y + 53) & 63) * side + ((x + 29) & 63)
-                rgba[idx * 4 + 0] = r[idx]
-                rgba[idx * 4 + 1] = r[idxG]
-                rgba[idx * 4 + 2] = r[idxB]
-                rgba[idx * 4 + 3] = r[idxA]
-            }
-        }
+        let rgba = SpriteTextures.noise
         rgba.withUnsafeBytes { raw in
             if let base = raw.baseAddress {
                 tex.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0, withBytes: base, bytesPerRow: side * 4)
@@ -444,40 +356,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         }
         res.textures.append(hdrA)
 
-        let activePasses = script.passes.filter { $0.target == .effect && $0.isActive(at: time) && ($0.identity || optionalPasses) }
-        let behindGens = activePasses.filter { $0.kind.stage == .generateBehind }
-        let frontGens = activePasses.filter { $0.kind.stage == .generateFront }
-            .map { EffectScript.Parallax(script.camera, at: time, size: size)?.placed($0, at: time) ?? $0 }
-        let parallax = EffectScript.Parallax(script.camera, at: time, size: size)
-        let postPasses = activePasses.filter { $0.kind.stage == .distort || $0.kind.stage == .color }.map { parallax?.placed($0, at: time) ?? $0 }
-        let activeBloom = activePasses.first { $0.kind == .bloom }
-
-        // Build scene instances for all layers in one deterministic pass.
-        let shake = EffectRenderer.shakeOffset(script, at: time)
-        let scene = script.usesScene ? EffectScene(script, at: time, size: size, shake: shake) : nil
-        var lightUniforms = buildLightUniforms(script, at: time, size: size, offset: shake, scale: scale)
-        let belowShapes = EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode)
-        var points: [SIMD2<Float>] = []
-        let belowItems = ShapeBuilder.convertSoftShapes(belowShapes, offset: .zero, scale: scale, hdrGain: 1.0, points: &points)
-        var glyphSprites: [GlyphSprite] = []
-        var backTags: [EffectScene.Tag] = []
-        let backItems = ShapeBuilder.buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene != nil, tags: &backTags)
-        var lightTags: [EffectScene.Tag] = []
-        let lightItems = ShapeBuilder.buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene != nil, tags: &lightTags)
-        var frontTags: [EffectScene.Tag] = []
-        let frontItems = ShapeBuilder.buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene != nil, tags: &frontTags)
-        let vignetteItems = ShapeBuilder.buildVignettes(script, at: time, size: size, scale: scale)
-        var shadowItems: [ShapeInstance] = [], shadowTags: [EffectScene.Tag] = []
-        if scene == nil {
-            shadowItems = ShapeBuilder.convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
-                                            hdrGain: 1.0, points: &points)
-        } else {
-            for track in script.characters {
-                let own = ShapeBuilder.convertSoftShapes(EffectSoftShape.characterShadows([track], at: time, size: size), offset: shake, scale: scale, hdrGain: 1.0, points: &points)
-                shadowItems += own
-                shadowTags += Array(repeating: .init(track), count: own.count)
-            }
-        }
+        let list = FrameList(script, at: time, size: size, viewport: SIMD2(Float(width), Float(height)), scale: scale,
+                             lightMode: lightMode, density: density, optionalPasses: optionalPasses)
+        let scene = script.usesScene ? EffectScene(script, at: time, size: size, shake: EffectRenderer.shakeOffset(script, at: time)) : nil
+        var lightUniforms = list.lights
+        let points = list.points
 
         // Upload shared polyline point buffer (if any).
         var pointBuffer: (any MTLBuffer)?
@@ -503,18 +386,18 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             var viewport = SIMD2<Float>(Float(width), Float(height))
 
             // 1a. Generator passes behind (`fog`, `sky`)
-            for pass in behindGens {
-                drawGenerator(pass, at: time, viewport: viewport, scale: Float(scale), additive: false, encoder: enc)
+            for pass in list.behind {
+                drawGenerator(pass, additive: false, encoder: enc)
             }
 
             // 1b. Below (backdrop, screen flashes — unshaken)
-            drawShapes(belowItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(list.below, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1c. Back FX
-            drawShapes(backItems, mode: .normal, scene: scene, tags: backTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(list.back, mode: .normal, scene: scene, tags: list.backTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1d. Light FX (additive HDR)
-            drawShapes(lightItems, mode: .plusLighter, scene: scene, tags: lightTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(list.light, mode: .plusLighter, scene: scene, tags: list.lightTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1d'. Liquid behind the characters. It reads the picture so far, so the pass is interrupted.
             if script.liquids.contains(where: { $0.behind && time >= $0.start && time <= $0.end }) {
@@ -527,22 +410,22 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             }
 
             // 1e. Native Emoji Characters + Expression Overlays (sorted by zIndex, dynamically lit), over their contact shadows
-            drawShapes(shadowItems, mode: .normal, scene: scene, tags: shadowTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
-            drawCharacters(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport, lights: &lightUniforms, scene: scene, encoder: enc)
+            drawShapes(list.shadows, mode: .normal, scene: scene, tags: list.shadowTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawCharacters(list.characters, scale: scale, viewport: viewport, lights: &lightUniforms, scene: scene, encoder: enc)
 
             // 1f. Front FX
-            drawShapes(frontItems, mode: .normal, scene: scene, tags: frontTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(list.front, mode: .normal, scene: scene, tags: list.frontTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1f'. Emoji glyph particles (rising 💖, tumbling 🍀 …) as lit textured quads above the front layer.
-            drawGlyphSprites(glyphSprites, viewport: viewport, lights: &lightUniforms, scene: scene, scale: scale, encoder: enc)
+            drawGlyphSprites(list.glyphs, viewport: viewport, lights: &lightUniforms, scene: scene, scale: scale, encoder: enc)
 
             // 1g. Generator passes in front (`ring` plasma SDF — additive HDR)
-            for pass in frontGens {
-                drawGenerator(pass, at: time, viewport: viewport, scale: Float(scale), additive: true, encoder: enc)
+            for pass in list.rings {
+                drawGenerator(pass, additive: true, encoder: enc)
             }
 
             // 1h. Vignettes
-            drawShapes(vignetteItems, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
+            drawShapes(list.vignettes, mode: .normal, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             enc.endEncoding()
         }
@@ -553,23 +436,22 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
         // 2. Ping-pong distortion & color pass graph (batching up to 8 consecutive distortions into 1 fullscreen pass).
         var currentHDR: any MTLTexture = hdrA
-        if !postPasses.isEmpty,
+        if !list.post.isEmpty,
            let hdrB = gpu.texture(width: width, height: height, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
             res.textures.append(hdrB)
             var nextHDR: any MTLTexture = hdrB
-            let viewport = SIMD2<Float>(Float(width), Float(height))
             var idx = 0
-            while idx < postPasses.count {
-                let pass = postPasses[idx]
+            while idx < list.post.count {
+                let pass = list.post[idx]
                 let pDesc = MTLRenderPassDescriptor()
                 pDesc.colorAttachments[0].texture = nextHDR
                 pDesc.colorAttachments[0].loadAction = .dontCare
                 pDesc.colorAttachments[0].storeAction = .store
-                if pass.kind.stage == .distort {
+                if pass.distorts {
                     var batch = DistortBatchUniforms()
                     var n = 0
-                    while idx < postPasses.count, postPasses[idx].kind.stage == .distort, n < 8 {
-                        let u = passUniforms(postPasses[idx], at: time, viewport: viewport, scale: Float(scale))
+                    while idx < list.post.count, list.post[idx].distorts, n < 8 {
+                        let u = list.post[idx].uniforms
                         switch n {
                         case 0: batch.p0 = u
                         case 1: batch.p1 = u
@@ -594,7 +476,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                     }
                 } else {
                     if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: pDesc) {
-                        var u = passUniforms(pass, at: time, viewport: viewport, scale: Float(scale))
+                        var u = pass.uniforms
                         enc.setRenderPipelineState(colorPipeline)
                         enc.setFragmentTexture(currentHDR, index: 0)
                         enc.setFragmentTexture(noiseTexture, index: 1)
@@ -611,33 +493,29 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         // 3. Quarter-res separable Kawase HDR bloom pass (when bloom pass is active).
         var bloomTexture: (any MTLTexture)?
         var bloomStrength: Float = 0
-        if let bloom = activeBloom {
-            let strength = Float(bloom.strength.value(at: time))
-            let radius = Float(bloom.radius.value(at: time))
-            if strength > 0.001, radius > 0.5 {
-                let qtrW = max(1, width / 4), qtrH = max(1, height / 4)
-                if let qtrA = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]),
-                   let qtrB = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
-                    res.textures.append(contentsOf: [qtrA, qtrB])
-                    let spread = max(1.0, min(4.0, radius / 12.0))
-                    // B1: Bright extract (threshold > 1.0 soft knee) directly into qtrA
-                    encodePost(pipeline: bloomExtractPipeline, src: currentHDR, dst: qtrA,
-                               uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(width), 1.0 / Float(height)),
-                                                      offset: 1.0, threshold: 0.92, bloomStrength: 1.0, exposure: 1.0),
-                               commandBuffer: commandBuffer)
-                    // B2: Kawase blur qtrA -> qtrB
-                    encodePost(pipeline: kawaseDownPipeline, src: qtrA, dst: qtrB,
-                               uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
-                                                      offset: spread * 1.25, threshold: 0, bloomStrength: 1, exposure: 1),
-                               commandBuffer: commandBuffer)
-                    // B3: Kawase upsample qtrB -> qtrA
-                    encodePost(pipeline: kawaseUpPipeline, src: qtrB, dst: qtrA,
-                               uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
-                                                      offset: spread, threshold: 0, bloomStrength: 1, exposure: 1),
-                               commandBuffer: commandBuffer)
-                    bloomTexture = qtrA
-                    bloomStrength = strength
-                }
+        if let bloom = list.bloom {
+            let qtrW = max(1, width / 4), qtrH = max(1, height / 4)
+            if let qtrA = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]),
+               let qtrB = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
+                res.textures.append(contentsOf: [qtrA, qtrB])
+                let spread = bloom.spread
+                // B1: Bright extract (threshold > 1.0 soft knee) directly into qtrA
+                encodePost(pipeline: bloomExtractPipeline, src: currentHDR, dst: qtrA,
+                           uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(width), 1.0 / Float(height)),
+                                                  offset: 1.0, threshold: 0.92, bloomStrength: 1.0, exposure: 1.0),
+                           commandBuffer: commandBuffer)
+                // B2: Kawase blur qtrA -> qtrB
+                encodePost(pipeline: kawaseDownPipeline, src: qtrA, dst: qtrB,
+                           uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
+                                                  offset: spread * 1.25, threshold: 0, bloomStrength: 1, exposure: 1),
+                           commandBuffer: commandBuffer)
+                // B3: Kawase upsample qtrB -> qtrA
+                encodePost(pipeline: kawaseUpPipeline, src: qtrB, dst: qtrA,
+                           uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
+                                                  offset: spread, threshold: 0, bloomStrength: 1, exposure: 1),
+                           commandBuffer: commandBuffer)
+                bloomTexture = qtrA
+                bloomStrength = bloom.strength
             }
         }
 
@@ -647,21 +525,16 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         finalPass.colorAttachments[0].loadAction = .dontCare
         finalPass.colorAttachments[0].storeAction = .store
         if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: finalPass) {
-            let camZoom = max(0.25, Float(script.camera?.zoom.value(at: time) ?? 1.0))
-            let camPanX = Float(script.camera?.panX.value(at: time) ?? 0.0)
-            let camPanY = Float(script.camera?.panY.value(at: time) ?? 0.0)
-            let camRoll = Float(script.camera?.roll.value(at: time) ?? 0.0)
-            let chroma = max(0.0, Float(script.camera?.chromaticAberration.value(at: time) ?? 0.0))
             var u = PostUniforms(
                 texelSize: SIMD2(1.0 / Float(width), 1.0 / Float(height)),
                 offset: 0,
                 threshold: 0,
                 bloomStrength: bloomStrength,
                 exposure: 1.0,
-                camZoom: camZoom,
-                camRoll: camRoll,
-                camPan: SIMD2(camPanX, camPanY),
-                chromaAberration: chroma
+                camZoom: list.camera.zoom,
+                camRoll: list.camera.roll,
+                camPan: list.camera.pan,
+                chromaAberration: list.camera.chromaticAberration
             )
             enc.setRenderPipelineState(toneMapPipeline)
             enc.setFragmentTexture(currentHDR, index: 0)
