@@ -48,7 +48,7 @@ package enum EffectChains {
 
     /// Shape kind 16 (+ ¼ for the first tile, + ½ for the last): `pad` is the direction of the line at both ends, `inner` and
     /// `mid` the colours there with the opacity and how far along the tile starts, `extra` (gain, look, half width at both ends).
-    package static func instances(_ p: EffectScript.Particle, age: Double, offset: CGVector, scale: Double, isLight: Bool,
+    package static func instances(_ p: EffectScript.Particle, age: Double, offset: EffectVector, scale: Double, isLight: Bool,
                           into out: inout [ShapeInstance]) {
         let shown = opacity(p, age: age)
         guard let chain = p.chain, shown > 0.002 else { return }

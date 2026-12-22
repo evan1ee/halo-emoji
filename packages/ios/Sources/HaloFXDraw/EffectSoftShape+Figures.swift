@@ -249,7 +249,10 @@ extension EffectSoftShape {
         let side = p.size, color = p.color
         pen.alpha = min(1, age / 0.16) * (progress < 0.74 ? 1 : (1 - progress) / 0.26)
         pen.rotate(p.spin * age + p.phase)
-        let tile = (0..<6).map { CGPoint(x: cos(Double($0) * .pi / 3 - .pi / 6) * side, y: sin(Double($0) * .pi / 3 - .pi / 6) * side) }
+        let tile: [CGPoint] = (0..<6).map { (corner: Int) -> CGPoint in
+            let angle: Double = Double(corner) * Double.pi / 3 - Double.pi / 6
+            return CGPoint(x: cos(angle) * side, y: sin(angle) * side)
+        }
         pen.polygon(tile, color, 0.24)
         pen.stroke(tile + [tile[0]], width: max(1.2, side * 0.09), color, 0.92)
         pen.stroke(tile + [tile[0]], width: max(0.6, side * 0.035), .white, 0.55)

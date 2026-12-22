@@ -25,7 +25,7 @@ enum EffectLiquids {
     }
 
     /// `shake` moves it with the rest of the scene.
-    static func pose(_ liquid: EffectScript.Liquid, at t: Double, size: CGSize, shake: CGVector = .zero) -> Pose? {
+    static func pose(_ liquid: EffectScript.Liquid, at t: Double, size: CGSize, shake: EffectVector = .zero) -> Pose? {
         guard t >= liquid.start, t <= liquid.end else { return nil }
         var pose = Pose()
         if let s = liquid.surface, s.right > s.left {

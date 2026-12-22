@@ -9,6 +9,7 @@ on:
     paths:
       - Package.swift
       - packages/ios/Sources/HaloFXCore/**
+      - packages/ios/Sources/HaloFXDraw/**
       - packages/ios/Sources/HaloFXLibrary/**
       - packages/ios/Sources/HaloFXAudio/**
       - packages/ios/Tests/HaloFXCoreTests/**
@@ -22,6 +23,7 @@ on:
     paths:
       - Package.swift
       - packages/ios/Sources/HaloFXCore/**
+      - packages/ios/Sources/HaloFXDraw/**
       - packages/ios/Sources/HaloFXLibrary/**
       - packages/ios/Sources/HaloFXAudio/**
       - packages/ios/Tests/HaloFXCoreTests/**

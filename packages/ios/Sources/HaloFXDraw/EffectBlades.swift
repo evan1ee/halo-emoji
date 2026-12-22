@@ -60,7 +60,7 @@ package enum EffectBlades {
 
     /// Shape kind 15: `pad` is (sideways, form), `inner` and `mid` the colours at the hinge and the tip, `extra` (gain, facing,
     /// 1 when light is added, stage scale).
-    package static func instance(_ p: EffectScript.Particle, age: Double, center: CGPoint, offset: CGVector, scale: Double,
+    package static func instance(_ p: EffectScript.Particle, age: Double, center: CGPoint, offset: EffectVector, scale: Double,
                          isLight: Bool) -> ShapeInstance? {
         guard let blade = p.blade, let (pose, opacity) = pose(p, age: age, center: center) else { return nil }
         func pt(_ q: CGPoint) -> SIMD2<Float> { SIMD2(Float((q.x + offset.dx) * scale), Float((q.y + offset.dy) * scale)) }

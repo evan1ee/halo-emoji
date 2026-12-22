@@ -21,7 +21,7 @@ package struct GlyphSprite {
     package var tag = SceneTag.plain
 
     /// Nil when the glyph is lettering rather than an emoji (lettering stays on Canvas, `EffectBackend.isComposited`).
-    package init?(_ p: EffectScript.Particle, glyphs: [String], age: Double, progress: Double, center: CGPoint, offset: CGVector,
+    package init?(_ p: EffectScript.Particle, glyphs: [String], age: Double, progress: Double, center: CGPoint, offset: EffectVector,
                   scale: Double) {
         guard !glyphs.isEmpty else { return nil }
         let glyph = glyphs[min(max(Int(p.trail), 0), glyphs.count - 1)]

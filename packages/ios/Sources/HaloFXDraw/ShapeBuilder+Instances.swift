@@ -15,7 +15,7 @@ extension ShapeBuilder {
 
     package static func convertSoftShapes(
         _ shapes: [EffectSoftShape],
-        offset: CGVector,
+        offset: EffectVector,
         scale: Double,
         hdrGain: Float,
         lit: Bool = false,
@@ -97,7 +97,7 @@ extension ShapeBuilder {
         isLight: Bool,
         script: EffectScript,
         at time: TimeInterval,
-        offset: CGVector,
+        offset: EffectVector,
         scale: Double,
         stageWidth: Double,
         lightMode: Bool,

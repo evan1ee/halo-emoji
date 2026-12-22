@@ -12,9 +12,9 @@ package struct EffectScene {
     private let parallax: EffectScript.Parallax?
     /// The masks as they appear on screen, before the camera moves the whole picture; nil while one cuts nothing.
     private let cuts: [EffectScript.Mask.Cut?]
-    private let shake: CGVector
+    private let shake: EffectVector
 
-    package init?(_ script: EffectScript, at time: Double, size: CGSize, shake: CGVector) {
+    package init?(_ script: EffectScript, at time: Double, size: CGSize, shake: EffectVector) {
         let parallax = EffectScript.Parallax(script.camera, at: time, size: size)
         guard !script.masks.isEmpty || parallax != nil else { return nil }
         self.parallax = parallax

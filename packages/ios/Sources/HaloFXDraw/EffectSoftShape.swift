@@ -232,9 +232,9 @@ package struct EffectSoftShape: Sendable, Equatable {
         var lengths = [0.0]
         for i in 1..<pts.count { lengths.append(lengths[i - 1] + hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)) }
         let total = max(lengths.last ?? 1, 1e-6)
-        func direction(_ a: CGPoint, _ b: CGPoint) -> CGVector {
+        func direction(_ a: CGPoint, _ b: CGPoint) -> EffectVector {
             let d = hypot(b.x - a.x, b.y - a.y)
-            return CGVector(dx: (b.x - a.x) / d, dy: (b.y - a.y) / d)
+            return EffectVector(dx: (b.x - a.x) / d, dy: (b.y - a.y) / d)
         }
         var left: [CGPoint] = [], right: [CGPoint] = []
         for i in pts.indices {

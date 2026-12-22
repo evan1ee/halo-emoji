@@ -31,7 +31,7 @@ package struct EffectShapeInstance {
     }
 
     /// The instances of `shapes`, and the points of their polylines (appended to `points`).
-    package static func instances(_ shapes: [EffectSoftShape], offset: CGVector, scale: Double, points: inout [SIMD2<Float>]) -> [Self] {
+    package static func instances(_ shapes: [EffectSoftShape], offset: EffectVector, scale: Double, points: inout [SIMD2<Float>]) -> [Self] {
         func point(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float((p.x + offset.dx) * scale), Float((p.y + offset.dy) * scale)) }
         return shapes.map { shape in
             if !shape.points.isEmpty, case let .solid(stop) = shape.fill {
