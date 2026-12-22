@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // The glyph sampler: thread-safe, off the main actor. Rasterising is the injected `GlyphRasterizer`'s (ADR-0015).
 extension EffectTextFormation {

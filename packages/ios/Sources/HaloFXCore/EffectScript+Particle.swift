@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // One particle of a show and its closed-form motion: position is a pure function of age.
 extension EffectScript {

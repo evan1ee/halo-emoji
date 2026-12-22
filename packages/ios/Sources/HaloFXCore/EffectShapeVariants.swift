@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Named shape variants (D3): the sub-shapes a kind draws, which schema 1–3 recipes select with the numeric `trail` and
 /// schema 4 names (`shape: "orb.moon"`). Each variant's raw value is its legacy `trail`, so the order is permanent: append,

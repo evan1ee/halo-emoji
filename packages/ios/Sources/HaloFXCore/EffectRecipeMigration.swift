@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Layer and color lowering helpers for Schema 5 visual/interaction blocks into `EffectRecipe.Layer` compiler inputs.
 package enum EffectRecipeMigration {

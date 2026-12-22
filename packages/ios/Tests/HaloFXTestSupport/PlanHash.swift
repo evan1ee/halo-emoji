@@ -1,4 +1,10 @@
+import HaloFXCore
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 #if canImport(SwiftUI)
 import SwiftUI
 #endif

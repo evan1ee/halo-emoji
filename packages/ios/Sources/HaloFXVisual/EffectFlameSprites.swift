@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// The fire of capability C4 ([V1 redesign briefs](docs/catalogue/V1_REDESIGN_BRIEFS.md)): a short loop of flame frames,
 /// each a soft tongue whose edge and tip are broken by seeded fbm turbulence rising through it. A combustion flame
@@ -7,7 +8,7 @@ import HaloFXCore
 /// envelope (grey, multiplied by the flame's colour) and the hot core (baked yellow-to-white). Generated once,
 /// deterministically, from `EffectNoise`.
 package enum EffectFlameSprites {
-    package static let frames = 8
+    package static let frames = SpriteSheets.flameFrames
     package static let width = 64
     package static let height = 128
 

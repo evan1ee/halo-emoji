@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// One filled blade of something that opens: a petal, leaf, feather, fan panel or ice crystal (registry 23, `module.shapes.bloom`
 /// and `.unfold`). Where it lies is a closed-form function of show time, so any moment can be drawn at once.

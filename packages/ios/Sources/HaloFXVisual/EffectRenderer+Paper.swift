@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// The front layer's paper and weather: tumbling confetti and its variants, balloons and snowflakes.
 extension EffectRenderer {
@@ -62,7 +63,7 @@ extension EffectRenderer {
                 Gradient(colors: [Color(red: 0.36, green: 0.52, blue: 0.74).opacity(0.38), Color(red: 0.36, green: 0.52, blue: 0.74).opacity(0)]),
                 center: .zero, startRadius: 0, endRadius: haloR
             ))
-            let crystal = crystalPath(EffectShapeVariants.Flake(rawValue: Int(particle.trail) % 3) ?? .dendrite, side: side)
+            let crystal = Path(ShapeOutlines.crystal(EffectShapeVariants.Flake(rawValue: Int(particle.trail) % 3) ?? .dendrite, side: side))
             local.stroke(crystal, with: .color(particle.color.swiftUI.opacity(0.96)),
                          style: StrokeStyle(lineWidth: max(0.85, side * 0.12), lineCap: .round))
             local.fill(circle(.zero, side * 0.16), with: .color(.white.opacity(0.92)))
@@ -110,7 +111,7 @@ extension EffectRenderer {
         let fadeIn = Int(particle.trail) >= EffectShapeVariants.Confetti.petal.rawValue ? min(1, age / 0.4) : 1
         local.opacity = fadeIn * (progress < 0.75 ? 1 : (1 - progress) / 0.25) * (turn < 0 ? 0.7 : 1)
         let sheet = particle.material == .paper || particle.material == .foil
-        let sheetColor = sheet ? EffectAdvanced.flipShade(particle.color.swiftUI, turn: turn, material: particle.material ?? .paper) : particle.color.swiftUI
+        let sheetColor = sheet ? EffectAdvanced.flipShade(particle.color, turn: turn, material: particle.material ?? .paper).swiftUI : particle.color.swiftUI
         let shape: Path
         switch EffectShapeVariants.variant(particle.trail, fallback: EffectShapeVariants.Confetti.rectangle) {
         case .circle: shape = Path(ellipseIn: CGRect(x: -side / 2, y: -side / 2, width: side, height: side))
@@ -171,7 +172,7 @@ extension EffectRenderer {
             return
         case .miniHeart:
             // Mini heart confetti.
-            local.fill(heartPath(side * 1.4), with: .color(particle.color.swiftUI))
+            local.fill(Path(ShapeOutlines.heart(side * 1.4)), with: .color(particle.color.swiftUI))
             return
         case .diamond:
             // Faceted diamond confetti glint.
@@ -255,63 +256,6 @@ extension EffectRenderer {
         case .rectangle: shape = Path(CGRect(x: -side / 2, y: -side * 0.75, width: side, height: side * 1.5))
         }
         local.fill(shape, with: .color(sheetColor))
-    }
-
-    /// The six-armed outline of a crystalline snowflake `side` in radius.
-    static func crystalPath(_ variant: EffectShapeVariants.Flake, side: Double) -> Path {
-        var crystal = Path()
-        switch variant {
-        case .stellarPlate:
-            // Hexagonal stellar plate: delicate inner hexagon + 6 slender tipped rays.
-            for arm in 0..<6 {
-                let a0 = Double(arm) * .pi / 3
-                let a1 = Double(arm + 1) * .pi / 3
-                let hexR = side * 0.42
-                crystal.move(to: CGPoint(x: cos(a0) * hexR, y: sin(a0) * hexR))
-                crystal.addLine(to: CGPoint(x: cos(a1) * hexR, y: sin(a1) * hexR))
-                crystal.move(to: .zero)
-                crystal.addLine(to: CGPoint(x: cos(a0) * side, y: sin(a0) * side))
-                let tipBase = CGPoint(x: cos(a0) * side * 0.74, y: sin(a0) * side * 0.74)
-                let tipLen = side * 0.22
-                for branchSide in [-1.0, 1.0] {
-                    let bAngle = a0 + branchSide * 0.58
-                    crystal.move(to: tipBase)
-                    crystal.addLine(to: CGPoint(x: tipBase.x + cos(bAngle) * tipLen, y: tipBase.y + sin(bAngle) * tipLen))
-                }
-            }
-        case .fern:
-            // Fern-like 6-arm crystal with dual branch tiers.
-            for arm in 0..<6 {
-                let angle = Double(arm) * .pi / 3
-                crystal.move(to: .zero)
-                crystal.addLine(to: CGPoint(x: cos(angle) * side, y: sin(angle) * side))
-                for (frac, bScale) in [(0.44, 0.28), (0.74, 0.21)] {
-                    let base = CGPoint(x: cos(angle) * side * frac, y: sin(angle) * side * frac)
-                    let bLen = side * bScale
-                    for branchSide in [-1.0, 1.0] {
-                        let bAngle = angle + branchSide * 0.62
-                        crystal.move(to: base)
-                        crystal.addLine(to: CGPoint(x: base.x + cos(bAngle) * bLen, y: base.y + sin(bAngle) * bLen))
-                    }
-                }
-            }
-        case .dendrite:
-            // Classic 6-arm dendrite with angled chevron branches.
-            for arm in 0..<6 {
-                let angle = Double(arm) * .pi / 3
-                let tip = CGPoint(x: cos(angle) * side, y: sin(angle) * side)
-                crystal.move(to: .zero)
-                crystal.addLine(to: tip)
-                let mid = CGPoint(x: cos(angle) * side * 0.58, y: sin(angle) * side * 0.58)
-                let branchLen = side * 0.34
-                for branchSide in [-1.0, 1.0] {
-                    let bAngle = angle + branchSide * 0.62
-                    crystal.move(to: mid)
-                    crystal.addLine(to: CGPoint(x: mid.x + cos(bAngle) * branchLen, y: mid.y + sin(bAngle) * branchLen))
-                }
-            }
-        }
-        return crystal
     }
 
     /// One of three botanical leaf species (maple, veined broadleaf, pointed birch), chosen by the particle's phase.

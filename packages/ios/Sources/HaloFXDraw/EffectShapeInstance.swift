@@ -1,7 +1,14 @@
-import SwiftUI
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
+import Foundation
+#endif
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import HaloFXCore
-#if canImport(Metal)
-import Metal
+
 
 /// The GPU layout of one `EffectSoftShape`, 64 bytes (two float4 at 16-byte alignment), and the conversion to it.
 /// `EffectMetalCompositor` turns these into its own instances.
@@ -18,8 +25,9 @@ package struct EffectShapeInstance {
     /// Straight (non-premultiplied) sRGB-encoded components; the shader premultiplies after interpolating, as Core Graphics
     /// gradients do.
     package static func components(_ stop: EffectSoftShape.Stop) -> SIMD4<Float> {
-        let c = stop.color.resolve(in: EnvironmentValues())
-        return SIMD4(c.red, c.green, c.blue, c.opacity * Float(stop.alpha))
+        // A system colour carries Apple's light-appearance values, which is what SwiftUI resolves it to here.
+        let c = stop.color
+        return SIMD4(Float(c.red), Float(c.green), Float(c.blue), Float(c.opacity) * Float(stop.alpha))
     }
 
     /// The instances of `shapes`, and the points of their polylines (appended to `points`).
@@ -61,7 +69,7 @@ package struct EffectShapeInstance {
             var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
             c.w *= Float(stop.alpha)
             return Self(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 5,
-                            inner: c, mid: SIMD4(Float(EffectPuffSprites.layer(sprite)), Float(rotation), 0, 0))
+                            inner: c, mid: SIMD4(Float(SpriteSheets.puffLayer(sprite)), Float(rotation), 0, 0))
         case let .soft(stop, _), let .lens(stop), let .fade(stop):
             // One colour, alpha through two movable stops: `inner` carries the colour and centre alpha, `mid` the stops.
             let p = shape.fill.profile ?? (0, 0.5, 0, 0.5, 0)
@@ -73,5 +81,3 @@ package struct EffectShapeInstance {
         }
     }
 }
-
-#endif

@@ -1,5 +1,6 @@
 import CoreGraphics
 import HaloFXCore
+import HaloFXDraw
 import CoreText
 import Foundation
 

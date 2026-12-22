@@ -1,12 +1,13 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// The smoke puff sprites of capability C4 ([V1 redesign briefs](docs/catalogue/V1_REDESIGN_BRIEFS.md)): a soft round
 /// falloff eaten into by seeded fbm noise, so a puff has a ragged edge and inner structure, and lit from above. Generated
 /// once, deterministically, from `EffectNoise`; the Canvas draws them as images and the Metal renderer samples the same
 /// bytes as a texture array, so both renderers draw one definition.
 package enum EffectPuffSprites {
-    package static let count = 4
+    package static let count = SpriteSheets.puffCount
     package static let side = 128
 
     /// Premultiplied RGBA8, `count` sprites of `side`², top row first. Colour is grey light (lit top, darker base); the
@@ -62,9 +63,6 @@ package enum EffectPuffSprites {
         }
         return out
     }()
-
-    /// Sprite `index` wrapped into 0..<count (any integer, negative included).
-    package static func layer(_ index: Int) -> Int { ((index % count) + count) % count }
 
     /// The sprites as images, for the Canvas.
     package static let images: [Image] = (0..<count).map { sprite in

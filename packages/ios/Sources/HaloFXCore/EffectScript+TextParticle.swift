@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // A message letter particle (`EffectTextFormation`): assemble, hold, disperse.
 extension EffectScript {

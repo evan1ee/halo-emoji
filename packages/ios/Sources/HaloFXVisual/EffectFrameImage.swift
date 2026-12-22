@@ -1,6 +1,7 @@
 #if canImport(CoreGraphics)
 import CoreGraphics
 import HaloFXCore
+import HaloFXDraw
 import SwiftUI
 
 /// One finished frame of a show as an image, drawn by the backend the player would pick (`EffectBackend`): for the render

@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Schema 5 Halo Emoji recipe compiler (ADR-0030, Phases 2–5).
 /// Compiles `characters`, `actions` (60 Hz `InteractionSolver`), `expressions`, `fx`, and event-synced

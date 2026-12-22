@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// Element-formed text (style A): the particles that assemble a message.
 extension EffectRenderer {
@@ -53,7 +54,7 @@ extension EffectRenderer {
             local.opacity = alpha
             let beat = 1 + 0.07 * sin(time * 5 + particle.phase)
             local.scaleBy(x: beat, y: beat)
-            let heart = heartPath(side * 1.15)
+            let heart = Path(ShapeOutlines.heart(side * 1.15))
             local.fill(heart, with: .color(particle.color.swiftUI))
             local.fill(Path(ellipseIn: CGRect(x: -side * 0.32, y: -side * 0.28, width: side * 0.20, height: side * 0.13)),
                        with: .color(.white.opacity(0.42)))

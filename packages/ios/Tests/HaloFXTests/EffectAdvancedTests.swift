@@ -9,6 +9,7 @@ import Testing
 @testable import HaloFXRuntime
 @testable import HaloFXUI
 @testable import HaloFXVisual
+import HaloFXDraw
 
 /// Advanced effect primitives: closed-form glide/gust motion with the same golden values as the web engine, black-body
 /// ember cooling, beam-lit dust, foil vs paper, materials scoped to the effects that opted in, and every strong visual
@@ -88,8 +89,8 @@ struct EffectAdvancedTests {
         let gold = EffectColor(red: 1, green: 0.84, blue: 0.35)
         #expect(EffectScript.isMetallic(gold))
         #expect(!EffectScript.isMetallic(EffectColor(red: 0.3, green: 0.6, blue: 0.95)))
-        #expect(EffectAdvanced.components(EffectAdvanced.flipShade(gold.swiftUI, turn: 1, material: .foil)).b > 0.95)
-        #expect(EffectAdvanced.components(EffectAdvanced.flipShade(gold.swiftUI, turn: 0.2, material: .foil)).r < 0.7)
+        #expect(EffectAdvanced.components(EffectAdvanced.flipShade(gold, turn: 1, material: .foil)).b > 0.95)
+        #expect(EffectAdvanced.components(EffectAdvanced.flipShade(gold, turn: 0.2, material: .foil)).r < 0.7)
         #expect(EffectScript.isWarmEmber(EffectColor(red: 1, green: 0.64, blue: 0.16)))
         #expect(!EffectScript.isWarmEmber(EffectColor(red: 0.92, green: 0.95, blue: 1)))
     }

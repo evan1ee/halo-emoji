@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// One effect the engine can play: its wire ID (`EffectID` in HaloDomain) and the choreography that composes its show,
 /// plus the recipe when the effect plays one (its variation block and text profile come from it).

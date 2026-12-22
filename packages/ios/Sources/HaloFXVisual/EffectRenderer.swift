@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// Draws one frame of a script into a `Canvas` (the engine's visual renderer). Stateless: a frame is a pure function of
 /// the script and the time since the show started, so the picture can't drift from the sound and haptics, which were
@@ -129,15 +130,6 @@ package enum EffectRenderer {
         }
     }
 
-    /// A path-oriented particle's heading at `age` plus its phase; 0 when it doesn't orient or barely moves.
-    package static func heading(_ particle: EffectScript.Particle, age: Double) -> Double {
-        guard particle.orientToPath else { return 0 }
-        let nextPt = particle.position(at: min(particle.life, age + 0.012))
-        let prevPt = particle.position(at: max(0, age - 0.012))
-        let dx = nextPt.x - prevPt.x, dy = nextPt.y - prevPt.y
-        return dx * dx + dy * dy > 0.0001 ? atan2(dy, dx) + particle.phase : 0
-    }
-
     /// The scene's camera shake at `time`: the sum of the script's decaying shakes.
     package static func shakeOffset(_ script: EffectScript, at time: TimeInterval) -> CGVector {
         var dx = 0.0, dy = 0.0
@@ -151,15 +143,6 @@ package enum EffectRenderer {
             dy += sin(angle * 1.37 + 1.1) * amp * 0.75
         }
         return CGVector(dx: dx, dy: dy)
-    }
-
-    /// Temporal variation: soft kinds breathe with coherent noise of show time (zero cost when the instance has none).
-    package static func organic(_ particle: EffectScript.Particle, index: Int, at time: TimeInterval,
-                        variation: EffectVariation) -> EffectScript.Particle {
-        guard variation.flicker > 0, EffectScript.breathing.contains(particle.kind) else { return particle }
-        var copy = particle
-        copy.size *= 1 + variation.temporal(at: time, index: index)
-        return copy
     }
 
     static func circle(_ center: CGPoint, _ radius: Double) -> Path {

@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Events from more than actions (`timeline.events`, ADR-0035): a key a character reaches, a moment in an FX cue, the first
 /// particle to land or to be consumed, a wave reaching a character.

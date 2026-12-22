@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// What a particle of kind `.chain` draws: one jointed body (`visual.chains`, ADR-0038), already worked out.
 extension EffectScript.Particle {

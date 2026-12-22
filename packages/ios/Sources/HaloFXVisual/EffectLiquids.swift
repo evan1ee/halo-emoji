@@ -1,5 +1,6 @@
 import Foundation
 import HaloFXCore
+import HaloFXDraw
 import simd
 import SwiftUI
 #if canImport(Metal)

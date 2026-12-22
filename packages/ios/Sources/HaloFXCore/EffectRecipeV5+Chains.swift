@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// `visual.chains` (registry 25, ADR-0038): its spec, parsing and checks, how a chain hangs on characters, and how a character
 /// hangs on a chain.
@@ -166,7 +171,7 @@ extension EffectRecipeV5 {
         }
         if let field = spec.forceField.flatMap({ id in visualForceFields.first { $0.id == id } }) {
             let strength = field.strength?.resolve(context.timeline, named: stage.namedCurves, unit: 1)
-            let flow = FlowFieldModule.Field(field.forces, stage: stage, seed: EffectNoise.derive(stage.seed, UInt64(0xC4A1_0000 + index)))
+            let flow = FlowFieldModule.Field(field.forces, stage: stage, seed: EffectNoise.derive(stage.seed, 0xC4A1_0000 + UInt64(index)))
             solver.wind = { p, t in
                 let here = field.anchor.map { flow.centered(on: context.point($0, t)) } ?? flow, power = strength?.value(at: t) ?? 1
                 let air = here.velocity(at: p, time: t), pull = here.acceleration(at: p)

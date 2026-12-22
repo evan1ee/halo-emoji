@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Portable FX Library (ADR-0030, Phase 4): reusable procedural visual FX presets that compile down to
 /// existing `EffectScript` primitives (particles, sprites, washes, passes) without per-FX engines.

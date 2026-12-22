@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Filled growth: `bloom` opens blades around a centre, `unfold` swings them open from a hinge.
 extension ShapeGrowthModule {

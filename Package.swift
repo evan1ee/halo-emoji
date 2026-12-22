@@ -14,21 +14,32 @@ import PackageDescription
 
 let sources = "packages/ios/Sources"
 let tests = "packages/ios/Tests"
+// Experiment: a WebAssembly build takes no SwiftPM resources (see WasmPortability.swift).
+let wasm = Context.environment["HALO_WASM"] != nil
 
 /// Plan and arithmetic: recipes, validation, compiler, execution plan, presets, sound synthesis (`EffectSynth`; the
 /// playback engine beside it is iOS only). Builds anywhere Swift and Foundation do.
 let portableTargets: [Target] = [
     // `Resources/recipe.v5.schema.json` is an embedded copy of spec/recipe/v5/recipe.schema.json (`npm run check` keeps them equal).
-    .target(name: "HaloFXCore", path: "\(sources)/HaloFXCore", resources: [.copy("Resources/recipe.v5.schema.json")]),
+    .target(name: "HaloFXCore", path: "\(sources)/HaloFXCore", exclude: wasm ? ["Resources"] : [], resources: wasm ? [] : [.copy("Resources/recipe.v5.schema.json")]),
     .target(
         name: "HaloFXLibrary",
         dependencies: ["HaloFXCore"],
         path: "\(sources)/HaloFXLibrary",
-        resources: [.process("Resources")]
+        exclude: wasm ? ["Resources"] : [],
+        resources: wasm ? [] : [.process("Resources")]
     ),
+    // What a GPU draws for a plan at a moment: shapes and instances, shared by every backend (ADR-0040).
+    .target(name: "HaloFXDraw", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXDraw"),
     .target(name: "HaloFXAudio", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXAudio"),
     // Golden-plan hashing and configurations, shared by both test targets.
     .target(name: "HaloFXTestSupport", dependencies: ["HaloFXCore", "HaloFXLibrary"], path: "\(tests)/HaloFXTestSupport"),
+    .executableTarget(
+        name: "HaloFXWasmSpike",
+        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXTestSupport"],
+        path: "tools/wasm-spike"
+    ),
+    .executableTarget(name: "HaloFXWasmFrames", dependencies: ["HaloFXCore", "HaloFXDraw", "HaloFXLibrary"], path: "tools/wasm-frames"),
     .testTarget(
         name: "HaloFXCoreTests",
         dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXAudio", "HaloFXTestSupport"],
@@ -38,7 +49,7 @@ let portableTargets: [Target] = [
 
 /// The platform engines and the app-facing modules (SwiftUI, Metal, AVFoundation, CoreHaptics, CoreText).
 let appleTargets: [Target] = [
-    .target(name: "HaloFXVisual", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXVisual", resources: [.process("Shaders")]),
+    .target(name: "HaloFXVisual", dependencies: ["HaloFXCore", "HaloFXDraw"], path: "\(sources)/HaloFXVisual", resources: [.process("Shaders")]),
     .target(name: "HaloFXHaptics", dependencies: ["HaloFXCore"], path: "\(sources)/HaloFXHaptics"),
     .target(
         name: "HaloFXRuntime",
@@ -61,7 +72,7 @@ let appleTargets: [Target] = [
     .testTarget(
         name: "HaloFXTests",
         dependencies: ["HaloFX", "HaloFXCore", "HaloFXLibrary", "HaloFXVisual", "HaloFXAudio", "HaloFXHaptics", "HaloFXRuntime",
-                       "HaloFXUI", "HaloFXTestSupport"],
+                       "HaloFXUI", "HaloFXTestSupport", "HaloFXDraw"],
         path: "\(tests)/HaloFXTests"
     ),
 ]

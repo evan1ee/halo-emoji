@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Environment: state that builds up over the show, baked at build time.
 /// - `accumulate`: particles (snow, ash, petals) fall through an optional wind field and settle on a ground line, piling

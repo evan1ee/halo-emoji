@@ -4,7 +4,11 @@
 export const PORTABLE = {
   HaloFXCore: [],
   HaloFXLibrary: ['HaloFXCore'],
+  HaloFXDraw: ['HaloFXCore'],
 };
+
+/** Modules a portable target may import only inside `#if os(WASI)` (ADR-0040). */
+const WASI_ONLY = ['FoundationEssentials', 'WASILibc'];
 
 /** Frameworks forbidden everywhere in Halo Emoji (no AR/RealityKit/WebKit). */
 export const FORBIDDEN_FRAMEWORKS = ['ARKit', 'RealityKit', 'SceneKit', 'WebKit'];
@@ -56,6 +60,8 @@ export function checkPortableSource(module, text) {
     if (!m) return;
     const name = m[1];
     if (allowed.has(name)) return;
+    // ADR-0040: a WebAssembly build uses the smaller Foundation and the WASI C library.
+    if (WASI_ONLY.includes(name) && guards.length && guards[guards.length - 1] === 'os(WASI)') return;
     if (name === 'CoreGraphics' && guards.length && guards[guards.length - 1] === 'canImport(CoreGraphics)') return;
     problems.push(`line ${index + 1}: imports ${name}${name === 'CoreGraphics' ? ' outside `#if canImport(CoreGraphics)`' : ''}`);
   });

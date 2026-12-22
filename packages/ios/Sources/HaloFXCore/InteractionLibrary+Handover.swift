@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Interactions in which one character takes, becomes, guards or moves another (registry 22): `absorb`, `merge`, `split`,
 /// `shield`, `carry`, `throw`. Each turns on one moment, the hand-over, which is the action's `emitsAt` (half way unless it
@@ -202,7 +207,7 @@ extension EffectRecipeV5 {
                   let start = act.start.resolve(events: events, timeline: timeline) else { continue }
             let end = min(start + act.duration, EffectLimits.maximumDuration)
             let peak = start + (end - start) * kind.phase(act)
-            var rng = SplitMix(seed: EffectNoise.derive(stage.seed, UInt64(0xA500_0000 ^ index)))
+            var rng = SplitMix(seed: EffectNoise.derive(stage.seed, 0xA500_0000 ^ UInt64(index)))
             func unit() -> Double { Double(rng.next() >> 11) / Double(UInt64(1) << 53) }
             let characters = stage.script.characters, width = stage.width, height = stage.height
             func place(_ id: String?, _ t: Double) -> CGPoint? {

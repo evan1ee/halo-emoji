@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFXCore
 @testable import HaloFXLibrary
 @testable import HaloFXVisual
+import HaloFXDraw
 
 /// Bloom (`pass.bloom`, capability C2 of docs/catalogue/V1_REDESIGN_BRIEFS.md): the light layer spreads into a halo.
 @Suite("Bloom pass")

@@ -1,5 +1,6 @@
 import Foundation
 import HaloFXCore
+import HaloFXDraw
 
 /// Rolling frame timings for adaptive quality ([GPU Performance & Profiling Strategy §2–4](docs/effects/gpu/HALO_GPU_PERFORMANCE_AND_PROFILING_STRATEGY.md)).
 /// Holds the last `capacity` samples of one measure (frame interval, CPU encode or GPU time, in milliseconds) and answers

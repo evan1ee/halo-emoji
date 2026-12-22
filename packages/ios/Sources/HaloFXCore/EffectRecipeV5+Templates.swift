@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Phase 4 extensions for Schema 5:
 /// 1. Compile-time expansion of recipe-local `templates` and `instances` (shrinking repetitive multi-stage sequences).
@@ -482,7 +487,7 @@ extension EffectRecipeV5 {
             else { continue }
 
             let origin = CGPoint(x: pose.x * stage.width, y: pose.y * stage.height)
-            let seed = EffectNoise.derive(stage.seed, UInt64(0xA400_0000 ^ idx))
+            let seed = EffectNoise.derive(stage.seed, 0xA400_0000 ^ UInt64(idx))
             var rng = SplitMix(seed: seed)
             func unit() -> Double { Double(rng.next() >> 11) / Double(UInt64(1) << 53) }
 

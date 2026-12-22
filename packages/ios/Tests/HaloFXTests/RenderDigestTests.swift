@@ -5,6 +5,7 @@ import Testing
 @testable import HaloFXCore
 @testable import HaloFXLibrary
 @testable import HaloFXVisual
+import HaloFXDraw
 
 /// A refactoring safety net for the Canvas renderer: every effect's pixels at fixed times, Dark and Light, compared with a
 /// recording made before the change. Golden plans prove the composition is unchanged; this proves the drawing is.

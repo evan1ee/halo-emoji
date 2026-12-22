@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // The per-effect element profiles: which native elements, motion and colours spell a message for each hand-written
 // effect. Recipes borrow one through `text`; an effect without one uses `defaultProfile`.

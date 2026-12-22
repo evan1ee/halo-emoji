@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Quality tiers ([iOS Rendering Strategy §3](docs/effects/cinematic/HALO_IOS_CINEMATIC_RENDERING_STRATEGY.md)). A tier is
 /// resolved once per show, from the device and its state, and stored in the script, so a show never changes tier mid-play.

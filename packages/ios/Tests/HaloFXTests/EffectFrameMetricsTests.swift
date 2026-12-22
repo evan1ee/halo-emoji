@@ -4,6 +4,7 @@ import Testing
 @testable import HaloFXCore
 @testable import HaloFXLibrary
 @testable import HaloFXVisual
+import HaloFXDraw
 
 /// Frame metrics for the automated visual gates (docs/quality/EFFECT_QUALITY_PROCESS.md, stage 3, Q1–Q4): each effect's
 /// show is rendered every 0.1 s in Dark at 390×844, read at 98×211, and measured per frame. The gates themselves are

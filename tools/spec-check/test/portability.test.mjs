@@ -29,3 +29,11 @@ test('attributed and scoped imports are checked by module', () => {
   assert.equal(checkPortableSource('HaloFXCore', 'import struct SwiftUI.Color\n').length, 1);
   assert.deepEqual(checkPortableSource('HaloFXCore', '@testable import Foundation\n'), []);
 });
+
+test('WebAssembly modules only behind os(WASI) (ADR-0040)', () => {
+  for (const name of ['FoundationEssentials', 'WASILibc']) {
+    assert.equal(checkPortableSource('HaloFXCore', `import ${name}\n`).length, 1, name);
+    assert.deepEqual(checkPortableSource('HaloFXCore', `#if os(WASI)\nimport ${name}\n#else\nimport Foundation\n#endif\n`), []);
+    assert.equal(checkPortableSource('HaloFXCore', `#if os(WASI)\n#else\nimport ${name}\n#endif\n`).length, 1, name);
+  }
+});

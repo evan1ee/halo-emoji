@@ -21461,7 +21461,7 @@
     "sources": [
      "packages/ios/Sources/HaloFXCore/Modules/ChainModule.swift",
      "packages/ios/Sources/HaloFXCore/EffectRecipeV5+Chains.swift",
-     "packages/ios/Sources/HaloFXVisual/EffectChains.swift"
+     "packages/ios/Sources/HaloFXDraw/EffectChains.swift"
     ]
    },
    "example": {

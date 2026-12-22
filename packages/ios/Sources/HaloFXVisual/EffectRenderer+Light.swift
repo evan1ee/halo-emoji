@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// The back and light layers' drawn shapes: sun rays, aurora curtains, light beams, luminous arcs and lightning.
 extension EffectRenderer {

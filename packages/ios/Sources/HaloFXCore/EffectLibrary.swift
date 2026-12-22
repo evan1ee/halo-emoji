@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// The effects one engine instance can play, by id: presets (hand-written choreographies and shipped recipes) plus recipes
 /// registered at run time. A value, not a global (D2): an app keeps one, a test builds its own, and registering in one never

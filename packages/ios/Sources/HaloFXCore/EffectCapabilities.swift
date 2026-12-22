@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// The iOS runtime's capability export (ADR-0005): every recipe-addressable name this runtime knows, with its iOS status,
 /// the sources that implement it and its constraints, read from the runtime's own tables wherever they exist (the recipe
@@ -22,6 +27,7 @@ package enum EffectCapabilities {
 
     static let core = "packages/ios/Sources/HaloFXCore/"
     static let visual = "packages/ios/Sources/HaloFXVisual/"
+    static let draw = "packages/ios/Sources/HaloFXDraw/"
     static let audio = "packages/ios/Sources/HaloFXAudio/"
     static let haptics = "packages/ios/Sources/HaloFXHaptics/"
 
@@ -430,7 +436,7 @@ package enum EffectCapabilities {
         add("stage.camera-depth", "cinematic", summary("stage.camera-depth"), "recipe", [core + "EffectScript+Scene.swift", visual + "EffectMetalCompositor.swift"])
         add("visual.colliders", "cinematic", summary("visual.colliders"), "recipe", [core + "Modules/CollisionModule.swift"])
         add("visual.masks", "cinematic", summary("visual.masks"), "recipe", [core + "EffectRecipeV5+Scene.swift", visual + "EffectMasks.swift"])
-        add("visual.chains", "cinematic", summary("visual.chains"), "recipe", [core + "Modules/ChainModule.swift", core + "EffectRecipeV5+Chains.swift", visual + "EffectChains.swift"])
+        add("visual.chains", "cinematic", summary("visual.chains"), "recipe", [core + "Modules/ChainModule.swift", core + "EffectRecipeV5+Chains.swift", draw + "EffectChains.swift"])
         add("visual.liquid", "cinematic", summary("visual.liquid"), "recipe", [core + "EffectRecipeV5+Scene.swift", visual + "EffectLiquids.swift"])
         add("visual.light-shadows", "cinematic", summary("visual.light-shadows"), "recipe", [core + "EffectRecipeV5+Cinematic.swift", visual + "EffectRenderer+EmojiLook.swift"])
         add("recipe.scenes", "cinematic", summary("recipe.scenes"), "recipe", [core + "EffectRecipeV5+Templates.swift"])

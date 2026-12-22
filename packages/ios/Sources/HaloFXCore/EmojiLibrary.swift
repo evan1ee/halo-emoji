@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Portable Emoji Library (ADR-0030, Phase 2): native emoji identity validation, character configuration, and
 /// precomposed deterministic character pose tracks (`CharacterTrack`) evaluated by `frame = f(plan, t)`.

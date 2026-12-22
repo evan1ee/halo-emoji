@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// How a native emoji character is drawn beyond its transform (ADR-0030, registry revision 19): shear, a luminance-keeping
 /// colour tint, a silhouette aura, defocus, and two warps (a sideways wave and a downward melt). Every field is a plain
