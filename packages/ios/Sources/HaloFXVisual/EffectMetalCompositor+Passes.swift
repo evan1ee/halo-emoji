@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 #if canImport(Metal)
 import Metal
 
@@ -63,7 +64,7 @@ extension EffectMetalCompositor {
         _ script: EffectScript,
         at time: TimeInterval,
         size: CGSize,
-        offset: CGVector,
+        offset: EffectVector,
         scale: Double
     ) -> LightUniforms {
         var u = LightUniforms()
@@ -249,7 +250,7 @@ extension EffectMetalCompositor {
         _ script: EffectScript,
         at time: TimeInterval,
         size: CGSize,
-        offset: CGVector,
+        offset: EffectVector,
         scale: Double,
         viewport: SIMD2<Float>,
         lights: inout LightUniforms,

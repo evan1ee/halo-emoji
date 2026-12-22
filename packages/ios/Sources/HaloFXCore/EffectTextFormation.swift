@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Style A — Pure Element Formation for optional effect messages (`EFFECTS_ENGINE §5`).
 ///

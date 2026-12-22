@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // Plan helpers that pick particle motions and materials. Core code: colours are read as written (D1), never resolved by
 // a platform.

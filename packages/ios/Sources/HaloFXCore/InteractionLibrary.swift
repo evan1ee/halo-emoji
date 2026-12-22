@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Portable Interaction Library & Deterministic 60 Hz Solver (ADR-0030, Phase 5).
 /// Evaluates multi-character movement, relationships, actions/reactions, and event triggers at composition time,

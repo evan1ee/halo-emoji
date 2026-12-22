@@ -1,14 +1,21 @@
-import SwiftUI
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
+import Foundation
+#endif
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import HaloFXCore
-#if canImport(Metal)
-import Metal
 
-extension EffectMetalCompositor {
+
+extension ShapeBuilder {
     // MARK: - Instance Builders
 
-    func convertSoftShapes(
+    package static func convertSoftShapes(
         _ shapes: [EffectSoftShape],
-        offset: CGVector,
+        offset: EffectVector,
         scale: Double,
         hdrGain: Float,
         lit: Bool = false,
@@ -38,7 +45,7 @@ extension EffectMetalCompositor {
             }
             // Chunk long open polylines (lightning, fuses, trails) into 3-segment quads so the GPU never shades a giant screen-spanning AABB.
             if !shape.closed, shape.points.count > 4, case let .solid(stop) = shape.fill {
-                out += Self.polyline(shape.points.map(pt), radius: Float(shape.radius * scale), color: EffectShapeInstance.components(stop),
+                out += polyline(shape.points.map(pt), radius: Float(shape.radius * scale), color: EffectShapeInstance.components(stop),
                                      hdrGain: hdrGain, lit: lit, points: &points)
             } else {
                 passthrough.append(shape)
@@ -80,25 +87,25 @@ extension EffectMetalCompositor {
         return out
     }
 
-    func rgba(_ c: EffectColor, alpha: Double = 1.0) -> SIMD4<Float> {
+    package static func rgba(_ c: EffectColor, alpha: Double = 1.0) -> SIMD4<Float> {
         SIMD4(Float(c.red), Float(c.green), Float(c.blue), Float(c.opacity * alpha))
     }
 
-    func buildLayerInstances(
+    package static func buildLayerInstances(
         _ particles: [EffectScript.Particle],
         baseIndex: Int,
         isLight: Bool,
         script: EffectScript,
         at time: TimeInterval,
-        offset: CGVector,
+        offset: EffectVector,
         scale: Double,
         stageWidth: Double,
         lightMode: Bool,
         density: Double,
         points: inout [SIMD2<Float>],
         glyphs: inout [GlyphSprite],
-        scene: EffectScene?,
-        tags: inout [EffectScene.Tag]
+        scene: Bool,
+        tags: inout [SceneTag]
     ) -> [ShapeInstance] {
         var out: [ShapeInstance] = []
         out.reserveCapacity(particles.count)
@@ -106,20 +113,20 @@ extension EffectMetalCompositor {
         let hdrBoost: Float = isLight ? 1.85 : 1.0
 
         for (index, raw) in particles.enumerated() where EffectScript.keeps(raw.kind, index: index, density: density) {
-            var p = EffectRenderer.organic(raw, index: baseIndex + index, at: time, variation: script.variation)
+            var p = ShapeBuilder.organic(raw, index: baseIndex + index, at: time, variation: script.variation)
             let age = time - p.delay
             guard age >= 0, age <= p.life else { continue }
-            defer { if scene != nil, out.count > tags.count { tags += Array(repeating: .init(raw), count: out.count - tags.count) } }
+            defer { if scene, out.count > tags.count { tags += Array(repeating: .init(raw), count: out.count - tags.count) } }
             let progress = age / p.life
             let center = p.position(at: age)
 
             // Life curves: size and colour on the particle, opacity on the colour (SDF kinds) or the shapes below.
-            let (grown, opacityMult) = EffectRenderer.matured(p, at: progress)
+            let (grown, opacityMult) = ShapeBuilder.matured(p, at: progress)
             p = grown
             if opacityMult != 1 { p.color.opacity *= opacityMult }
 
             // Velocity-aligned stretch for fast sparks, embers, rain, and debris.
-            if let capsule = EffectRenderer.stretched(p, age: age, progress: progress, head: center) {
+            if let capsule = ShapeBuilder.stretched(p, age: age, progress: progress, head: center) {
                 out += convertSoftShapes([capsule], offset: offset, scale: scale, hdrGain: isLight ? 2.2 : 1.15, points: &points)
                 continue
             }
@@ -137,7 +144,7 @@ extension EffectMetalCompositor {
                 if let sk = shaderKind {
                     let alpha = sin(min(1, progress) * .pi)
                     let r = Float(max(4.0, p.size) * scale)
-                    let rot = Float(p.spin * age + p.phase + (p.orientToPath ? EffectRenderer.heading(p, age: age) : 0))
+                    let rot = Float(p.spin * age + p.phase + (p.orientToPath ? ShapeBuilder.heading(p, age: age) : 0))
                     let pos = pt(center)
                     let seedF = Float((baseIndex + index) & 0xFFFF) * 0.73 + Float(p.phase)
                     let gain: Float = (sk == 10 || sk == 11 || sk == 14) ? 2.2 : 1.35
@@ -174,7 +181,7 @@ extension EffectMetalCompositor {
                                          extra: SIMD4(isLight ? 2.0 : 1.15, 1, 0, 0)))
             case .ring where p.flip > 0:
                 // A foreshortened ring (an ellipse) is an outline the figure pen strokes.
-                let shapes = EffectSoftShape.figure(p, age: age, progress: progress, center: center, turn: EffectRenderer.heading(p, age: age))
+                let shapes = EffectSoftShape.figure(p, age: age, progress: progress, center: center, turn: ShapeBuilder.heading(p, age: age))
                 out += convertSoftShapes(shapes, offset: offset, scale: scale, hdrGain: isLight ? 2.0 : 1.2, points: &points)
             case .ring:
                 let ease = 1 - pow(1 - progress, 2.5)
@@ -197,14 +204,14 @@ extension EffectMetalCompositor {
                 // Outer colored halo + inner hot white HDR core, chunked into 3-segment quads for tight GPU AABBs.
                 let haloC = rgba(p.color, alpha: alpha * 0.65)
                 let coreC = SIMD4<Float>(1, 1, 1, Float(alpha))
-                out += Self.polyline(mapped, radius: Float(p.size * 2.2 * scale), color: haloC, hdrGain: 2.0, lit: false, points: &points)
-                out += Self.polyline(mapped, radius: Float(p.size * 0.75 * scale), color: coreC, hdrGain: 2.8, lit: false, points: &points)
+                out += polyline(mapped, radius: Float(p.size * 2.2 * scale), color: haloC, hdrGain: 2.0, lit: false, points: &points)
+                out += polyline(mapped, radius: Float(p.size * 0.75 * scale), color: coreC, hdrGain: 2.8, lit: false, points: &points)
             case .flame where p.material == .combustion:
                 for sprite in EffectAdvanced.combustionSprites(p, age: age, progress: progress) {
                     let middle = CGPoint(x: center.x + sprite.rect.midX + sprite.lean * sprite.rect.midY, y: center.y + sprite.rect.midY)
                     let w = Float(sprite.rect.width * scale), h = Float(sprite.rect.height * scale)
                     let pos = pt(middle)
-                    let slice = Float(sprite.frame + (sprite.isCore ? 0 : EffectFlameSprites.frames))
+                    let slice = Float(sprite.frame + (sprite.isCore ? 0 : SpriteSheets.flameFrames))
                     out.append(ShapeInstance(from: pos, to: pos, radius: (max(w, h) + abs(Float(sprite.lean)) * h) / 2, kind: 8,
                                              pad: SIMD2(0, slice),
                                              inner: rgba(sprite.isCore ? .white : p.color, alpha: sprite.opacity), mid: SIMD4(w, h, Float(sprite.lean), 1),
@@ -213,7 +220,7 @@ extension EffectMetalCompositor {
             case .flame:
                 let alpha = sin(min(1, progress) * .pi)
                 let r = Float(p.size * (0.65 + 0.65 * sin(progress * .pi)) * scale)
-                let rot = Float(EffectRenderer.heading(p, age: age) + p.spin * age)
+                let rot = Float(ShapeBuilder.heading(p, age: age) + p.spin * age)
                 let frame = Float(Int(floor(age * 16 + p.phase)) & 7)
                 let pos = pt(center)
                 out.append(ShapeInstance(from: pos, to: pos, radius: r, kind: 8,
@@ -221,7 +228,7 @@ extension EffectMetalCompositor {
                                          inner: rgba(p.color, alpha: alpha), mid: SIMD4(Float(progress), 0, 0, 0),
                                          extra: SIMD4(1.9, 1, 0, 0)))
             case .confetti, .shard, .drop, .heart, .flake, .burst, .pixel, .hex, .bubble, .butterfly, .balloon, .note, .orb:
-                let shapes = EffectSoftShape.figure(p, age: age, progress: progress, center: center, turn: EffectRenderer.heading(p, age: age),
+                let shapes = EffectSoftShape.figure(p, age: age, progress: progress, center: center, turn: ShapeBuilder.heading(p, age: age),
                                                     lightMode: lightMode)
                 out += convertSoftShapes(shapes, offset: offset, scale: scale, hdrGain: isLight ? 1.5 : 1.0, lit: true, points: &points)
             case .ray, .ribbon, .beam, .arc:
@@ -244,7 +251,7 @@ extension EffectMetalCompositor {
         return out
     }
 
-    func buildVignettes(_ script: EffectScript, at time: TimeInterval, size: CGSize, scale: Double) -> [ShapeInstance] {
+    package static func buildVignettes(_ script: EffectScript, at time: TimeInterval, size: CGSize, scale: Double) -> [ShapeInstance] {
         var out: [ShapeInstance] = []
         let center = SIMD2<Float>(Float(size.width * 0.5 * scale), Float(size.height * 0.5 * scale))
         let radius = Float(hypot(size.width, size.height) * 0.56 * scale)
@@ -265,4 +272,3 @@ extension EffectMetalCompositor {
         return out
     }
 }
-#endif

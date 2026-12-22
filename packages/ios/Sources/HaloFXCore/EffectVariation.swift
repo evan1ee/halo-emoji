@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // Randomize at creation, deterministic at playback ([Procedural Variation Specification](docs/effects/experience/HALO_PROCEDURAL_VARIATION_SPECIFICATION.md)).
 //

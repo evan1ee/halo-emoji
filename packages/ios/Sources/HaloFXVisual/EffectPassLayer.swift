@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// The compiled pass shaders (`Shaders/EffectPasses.metal`).
 package enum EffectShaders {

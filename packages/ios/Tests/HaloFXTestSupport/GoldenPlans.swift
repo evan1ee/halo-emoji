@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 import HaloFXCore
 import HaloFXLibrary
 #if canImport(CoreGraphics)

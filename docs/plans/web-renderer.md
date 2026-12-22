@@ -1,6 +1,7 @@
 # Plan: a web renderer that draws the Swift plan
 
-- **Status:** Planned. Nothing here is built except where marked *spike* (uncommitted, branch `spike/wasm-core`).
+- **Status:** Steps 1 and 2 implemented; step 0 not yet measured on a phone; steps 3 to 8 planned. Items marked
+  *spike* are experiments, not the web player.
 - **Date:** 2026-12-22
 
 ## Goal
@@ -31,10 +32,12 @@ One Wasm instance stays alive and returns a frame's shapes on request. All 34 re
 
 Copying the buffer took under 0.01 ms on average; the largest frame was 96 KB.
 
-**Limit of this test:** the shapes come from a stand-in (`tools/wasm-frames`) that runs the core's motion, curve and
-pose code and emits roughly as many shapes as iOS, not from the real drawing rules. Drawing on the GPU is not
-included. The 4 ms target on a mid-range phone is therefore **likely but not shown**; measure again on a phone with
-the real module after step 2.
+**Limit of this test:** the table comes from a stand-in that emitted roughly as many shapes as iOS.
+
+**With the real drawing module** (`tools/wasm-frames` calling `HaloFXDraw`, Node on the same Mac, two runs): mean frame
+0.10 ms, mean of the worst recipe 0.48 to 0.51 ms, worst single frame 0.8 to 2.3 ms, largest buffer 100 KB. Camera
+shake, masks, characters, screen passes and drawing on the GPU are not included, and no phone has been measured, so the
+4 ms target is still **not shown**.
 
 ## Approach
 
@@ -42,12 +45,11 @@ Share the geometry, port only the GPU layer.
 
 ```
 recipe → [Swift/Wasm: plan] → [Swift/Wasm: shapes for time t] → [TypeScript + WGSL: draw]
-          implemented core      planned (moved from iOS)         planned (ported from Metal)
+          implemented core      implemented (HaloFXDraw)         planned (ported from Metal)
 ```
 
-On iOS, `EffectMetalCompositor+Instances.swift` and the `EffectSoftShape` files turn a plan and a time into a list of
-shape instances, sprites and passes. Moving that step into a portable Swift module means both platforms use one set of
-drawing rules. The files import SwiftUI mainly for `Color` and `Path`, so those need portable replacements.
+*Implemented:* `packages/ios/Sources/HaloFXDraw` turns a plan and a time into shape instances and glyph sprites, and iOS
+draws from it. Screen passes, masks and camera depth are still in `HaloFXVisual` and move when the web needs them.
 
 **Alternative:** send the plan to TypeScript and rewrite the drawing rules there. It avoids touching iOS code, but
 keeps two copies of the rules, which is how the current web player drifted.
@@ -87,10 +89,12 @@ Each step ends with a check that can fail. Stop and rethink if it does.
 0. **Feasibility of per-frame calls.** Keep one Wasm instance alive and produce the shape list for one recipe at each
    frame. *Pass:* under 4 ms per frame on a mid-range phone, and the buffer copy is not the main cost.
    *Run on a Mac only; see the result above.*
-1. **Decision record (ADR-0040, accepted) and gate change.** Wasm as the web core; allow `FoundationEssentials` and `WASILibc` behind
+1. **Decision record (ADR-0040, accepted) and gate change.** *Implemented* (`tools/spec-check/src/portability.mjs`). Wasm as the web core; allow `FoundationEssentials` and `WASILibc` behind
    `#if os(WASI)` in the portability gate; where the shared drawing module lives. *Pass:* `npm run check` passes.
-2. **Portable drawing module.** Move shape building out of `HaloFXVisual`. *Pass:* all Swift tests pass and iOS
+2. **Portable drawing module.** *Implemented.* Move shape building out of `HaloFXVisual`. *Pass:* all Swift tests pass and iOS
    keyframes for all 34 recipes match the ones rendered before the move.
+   Result: all tests pass on macOS and the iOS Simulator. Of 408 compositor keyframes (dark and light), 30 differ, by
+   at most 3 pixels each at 1/255. Of 408 Canvas keyframes, 28 differ, by at most 2/255.
 3. **First full path: `lightning_strike`.** Shapes, sprites, emoji, bloom, camera. *Pass:* side-by-side frames and
    motion reviewed by a person.
 4. **Accessibility and safety.** Reduce Motion (a still at the plan's `posterTime`, no flashes or shakes), sound off

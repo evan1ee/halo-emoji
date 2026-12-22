@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 #if canImport(Metal)
 import Metal
 import QuartzCore
@@ -69,17 +70,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         package var l7 = PointLightGPU(posRadius: .zero, colorIntensity: .zero, rimPad: .zero)
     }
 
-    /// GPU instance struct for shapes/particles (80 bytes, 16-byte aligned).
-    package struct ShapeInstance {
-        package var from: SIMD2<Float>
-        package var to: SIMD2<Float>
-        package var radius: Float
-        package var kind: Float       // 0 solid, 1 radial, 2 profile, 3 night, 4 polygon, 5 puff, 6 ring, 7 star, 8 flame, 9 gradient polygon, 10–14 elemental materials, 15 blade, 16 chain
-        package var pad: SIMD2<Float> // polyline (start, count) OR (rotation, aspect/frame)
-        package var inner: SIMD4<Float>
-        package var mid: SIMD4<Float>
-        package var extra: SIMD4<Float> // (hdrGain, unused, lit, unused)
-    }
+    package typealias ShapeInstance = HaloFXDraw.ShapeInstance
 
     /// GPU uniform struct for emoji sprite / UV-clipped shatter fragment quad.
     package struct SpriteUniforms {
@@ -467,22 +458,22 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         var lightUniforms = buildLightUniforms(script, at: time, size: size, offset: shake, scale: scale)
         let belowShapes = EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode)
         var points: [SIMD2<Float>] = []
-        let belowItems = convertSoftShapes(belowShapes, offset: .zero, scale: scale, hdrGain: 1.0, points: &points)
+        let belowItems = ShapeBuilder.convertSoftShapes(belowShapes, offset: .zero, scale: scale, hdrGain: 1.0, points: &points)
         var glyphSprites: [GlyphSprite] = []
         var backTags: [EffectScene.Tag] = []
-        let backItems = buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene, tags: &backTags)
+        let backItems = ShapeBuilder.buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene != nil, tags: &backTags)
         var lightTags: [EffectScene.Tag] = []
-        let lightItems = buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene, tags: &lightTags)
+        let lightItems = ShapeBuilder.buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene != nil, tags: &lightTags)
         var frontTags: [EffectScene.Tag] = []
-        let frontItems = buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene, tags: &frontTags)
-        let vignetteItems = buildVignettes(script, at: time, size: size, scale: scale)
+        let frontItems = ShapeBuilder.buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphSprites, scene: scene != nil, tags: &frontTags)
+        let vignetteItems = ShapeBuilder.buildVignettes(script, at: time, size: size, scale: scale)
         var shadowItems: [ShapeInstance] = [], shadowTags: [EffectScene.Tag] = []
         if scene == nil {
-            shadowItems = convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
+            shadowItems = ShapeBuilder.convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
                                             hdrGain: 1.0, points: &points)
         } else {
             for track in script.characters {
-                let own = convertSoftShapes(EffectSoftShape.characterShadows([track], at: time, size: size), offset: shake, scale: scale, hdrGain: 1.0, points: &points)
+                let own = ShapeBuilder.convertSoftShapes(EffectSoftShape.characterShadows([track], at: time, size: size), offset: shake, scale: scale, hdrGain: 1.0, points: &points)
                 shadowItems += own
                 shadowTags += Array(repeating: .init(track), count: own.count)
             }

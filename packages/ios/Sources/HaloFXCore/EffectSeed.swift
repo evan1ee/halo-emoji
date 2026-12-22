@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // One send = one seed = one performance (ADR-0031).
 //
@@ -57,7 +62,9 @@ public struct EffectSeed: Sendable, Hashable, Codable, CustomStringConvertible {
 /// `NSNumber`, so those are read directly.
 private func jsonNumber(_ value: Any?) -> Double? {
     switch value {
+    #if !os(WASI)
     case let number as NSNumber: String(cString: number.objCType) == "c" ? nil : number.doubleValue
+    #endif
     case let v as Int: Double(v)
     case let v as UInt32: Double(v)
     case let v as UInt64: Double(v)

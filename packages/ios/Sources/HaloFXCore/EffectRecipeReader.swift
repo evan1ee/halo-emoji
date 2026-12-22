@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// The one way a recipe enters the runtime ([RECIPE_VALIDATION](docs/recipes/RECIPE_VALIDATION.md)): a recipe is never
 /// trusted because of where it came from (AGENTS.md rule 5), and is either read whole or refused whole with every reason

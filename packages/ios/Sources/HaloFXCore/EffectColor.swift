@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// A plan colour (D1): sRGB components as written, plus a name for system colours. Portable: the plan never asks a
 /// platform to resolve a colour, so every runtime computes the same plan ([ADR-0015](docs/decisions/ADR-0015-platform-independent-core.md)).

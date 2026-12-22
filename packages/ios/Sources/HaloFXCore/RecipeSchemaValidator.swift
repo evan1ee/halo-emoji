@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Structural validation of a schema 5 Halo Emoji recipe against the embedded JSON Schema (`Resources/recipe.v5.schema.json`,
 /// a copy of `spec/recipe/v5/recipe.schema.json` that `npm run check` keeps identical). It implements the draft 2020-12
@@ -150,7 +155,9 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
     // MARK: JSON value helpers (Foundation represents booleans as NSNumber on Apple platforms).
 
     static func isBool(_ value: Any) -> Bool {
-        #if canImport(Darwin)
+        #if os(WASI)
+        return value is Bool
+        #elseif canImport(Darwin)
         if let number = value as? NSNumber { return CFGetTypeID(number) == CFBooleanGetTypeID() }
         return false
         #else
@@ -192,6 +199,12 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
         return a is NSNull && b is NSNull
     }
 
+    #if os(WASI)
+    static func matches(_ text: String, pattern: String) -> Bool {
+        guard let regex = try? Regex(pattern) else { return false }
+        return text.firstMatch(of: regex) != nil
+    }
+    #else
     nonisolated(unsafe) private static var patterns: [String: NSRegularExpression] = [:]
     private static let lock = NSLock()
 
@@ -207,4 +220,5 @@ package struct RecipeSchemaValidator: @unchecked Sendable {
         let range = NSRange(text.startIndex..., in: text)
         return regex.firstMatch(in: text, range: range) != nil
     }
+    #endif
 }

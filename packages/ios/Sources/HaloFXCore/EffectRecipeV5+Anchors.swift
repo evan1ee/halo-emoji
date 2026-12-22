@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// `visual.layerAnchors`: a Schema 5 layer born at a character or an event, carried along by a character, or drawn to one as
 /// it moves. Resolved once when the show is built, against the solved character tracks, so a frame stays a pure function of

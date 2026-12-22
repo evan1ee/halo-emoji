@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// Drawing a plan colour (D1). A system colour draws as the platform's own (it follows the appearance, as before the
 /// split); a literal draws as the sRGB colour it was written as.
@@ -26,11 +27,5 @@ extension EffectColor {
         }
         // `base` already carries the colour's own opacity: 0 for clear, 1 for the rest.
         return opacity == (system == .clear ? 0 : 1) ? base : base.opacity(opacity)
-    }
-}
-
-extension EffectSoftShape.Stop {
-    package init(color: EffectColor, alpha: Double) {
-        self.init(color: color.swiftUI, alpha: alpha)
     }
 }

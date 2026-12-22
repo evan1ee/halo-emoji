@@ -4,7 +4,7 @@
 
 ## Sources of Truth
 - **Schemas & Registry:** `spec/recipe/v5/recipe.schema.json`, `spec/recipe/v4/recipe.schema.json`, `spec/capabilities/registry.json`, `spec/catalogue/v1.json`
-- **iOS Runtime (SwiftPM):** `Package.swift` and `packages/ios/Sources/` (`HaloFXCore`, `HaloFXLibrary`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`, `HaloFXRuntime`, `HaloFXUI`)
+- **iOS Runtime (SwiftPM):** `Package.swift` and `packages/ios/Sources/` (`HaloFXCore`, `HaloFXLibrary`, `HaloFXDraw`, `HaloFXVisual`, `HaloFXAudio`, `HaloFXHaptics`, `HaloFXRuntime`, `HaloFXUI`)
 - **Web Portable Core:** `packages/web/core/` (`@halo-fx/core`)
 - **Validators & Gates:** `tools/spec-check/`
 - **Local AI Authoring MCP Server:** `tools/mcp-server/` + `.claude/skills/halo-emoji-author/SKILL.md`

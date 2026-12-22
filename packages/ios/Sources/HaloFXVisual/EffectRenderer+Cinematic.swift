@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// The cinematic features (dynamic lights, life curves, stretch, emoji fragments, elemental materials) on Canvas, and the
 /// per-frame evaluation both backends share. Canvas draws every one of them, in a simpler form than the compositor's
@@ -47,26 +48,6 @@ extension EffectRenderer {
             sum += SIMD3(light.color.red, light.color.green, light.color.blue) * (light.intensity * falloff * (facing + 0.4))
         }
         return sum
-    }
-
-    /// `particle` with its life curves evaluated at `progress`: size and colour applied, opacity returned.
-    package static func matured(_ particle: EffectScript.Particle, at progress: Double) -> (particle: EffectScript.Particle, opacity: Double) {
-        var copy = particle
-        if !particle.sizeCurve.isEmpty { copy.size *= particle.sizeMultiplier(at: progress) }
-        if !particle.colorCurve.isEmpty { copy.color = particle.resolvedColor(at: progress) }
-        return (copy, particle.opacityMultiplier(at: progress))
-    }
-
-    /// The velocity-aligned capsule of a stretched particle, nil when it has no stretch or barely moves.
-    package static func stretched(_ particle: EffectScript.Particle, age: Double, progress: Double, head: CGPoint) -> EffectSoftShape? {
-        guard particle.stretch > 0.01, [.spark, .comet, .shard, .drop].contains(particle.kind) else { return nil }
-        let previous = particle.position(at: max(0, age - 0.016)), next = particle.position(at: min(particle.life, age + 0.016))
-        let vx = (next.x - previous.x) / 0.032, vy = (next.y - previous.y) / 0.032, speed = hypot(vx, vy)
-        guard speed > 8 else { return nil }
-        let length = min(particle.size * 12, particle.size * (1 + particle.stretch * speed * 0.012))
-        return EffectSoftShape(from: CGPoint(x: head.x - vx / speed * length, y: head.y - vy / speed * length), to: head,
-                               radius: max(1.2, particle.size * 0.65),
-                               fill: .solid(.init(color: particle.color, alpha: sin(min(1, progress) * .pi))))
     }
 
     /// Kinds the compositor lights: smoke and drawn figures. Glows and sparks are light sources themselves.

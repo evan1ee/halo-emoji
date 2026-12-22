@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // Schema 3: the experience layer of a recipe ([Experience Recipe Specification](docs/effects/experience/HALO_EXPERIENCE_RECIPE_SPECIFICATION.md)).
 // Identity, audio and haptic tracks on the shared timeline, interaction, variation bounds, quality and requirements. Every

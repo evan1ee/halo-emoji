@@ -1,5 +1,6 @@
 import Foundation
 import HaloFXCore
+import HaloFXDraw
 
 /// Which backend draws a show. One decision, shared by `EffectPlayer`, the profiler and the render CLI, so what is measured
 /// and recorded is what plays.

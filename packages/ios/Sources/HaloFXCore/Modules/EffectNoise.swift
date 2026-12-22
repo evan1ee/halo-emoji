@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// The one noise every module and pass uses, so turbulence looks the same in a flow field, a growth pattern and a shader,
 /// and the Web port has one function to match. `EffectPasses.metal` has the float32 twin (`haloValueNoise`).

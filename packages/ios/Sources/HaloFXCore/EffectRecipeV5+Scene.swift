@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Schema 5 blocks a whole scene shares (registry 24, ADR-0037): `visual.colliders`, `visual.masks`, `visual.liquids`,
 /// `stage.camera.depth`, and sound and touch that change while they last. Specs, parsing, checks, and what they compile to.

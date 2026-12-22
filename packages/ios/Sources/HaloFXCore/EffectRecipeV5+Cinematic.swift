@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Phase 3 cinematic extensions for Schema 5: declarative 2D dynamic point lights (`visual.lights`),
 /// shared scene-level force fields (`visual.forceFields`), analytical particle life/emission curves + velocity stretch,

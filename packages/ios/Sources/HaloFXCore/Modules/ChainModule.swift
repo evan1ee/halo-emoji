@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// A row of joints a fixed distance apart (`visual.chains`, ADR-0038): a rope, a tail, a balloon string, a pendulum. Like a
 /// particle among colliders, it is worked out once at a fixed step while the show is built, and kept as places over time, so a

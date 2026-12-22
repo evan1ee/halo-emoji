@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// One sound (and its buzz) at a moment, named with the recipe vocabulary (`pop`, `fanfare`, `boing`, … — the cue kinds of
 /// `EffectScript.Cue.Kind`). For app chrome that wants the engine's synthesiser and haptics without a visual show, such as

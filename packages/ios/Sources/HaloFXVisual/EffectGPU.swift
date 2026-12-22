@@ -1,5 +1,6 @@
 import Foundation
 import HaloFXCore
+import HaloFXDraw
 #if canImport(Metal)
 import Metal
 #endif

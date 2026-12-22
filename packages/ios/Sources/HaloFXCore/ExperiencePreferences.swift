@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// The reader's global choices for every experience ([Experience Preferences Specification](docs/effects/experience/HALO_EXPERIENCE_PREFERENCES_SPECIFICATION.md)).
 /// The app persists them (`PreferencesSnapshot`); the engine only reads them. Each modality is independent: turning one off

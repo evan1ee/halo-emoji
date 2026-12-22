@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 extension EffectRecipeV5 {
     /// Validates S18 (emoji identity), S19 (library capability & character refs), and S20 (known events).

@@ -1,4 +1,12 @@
-import SwiftUI
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
+import Foundation
+#endif
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import HaloFXCore
 
 /// A soft fill the Canvas renderer and the Metal compositor draw the same way: a disc, or a round-capped segment, filled with one colour or a three-stop
@@ -6,8 +14,10 @@ import HaloFXCore
 /// so both read one definition of how they look.
 package struct EffectSoftShape: Sendable, Equatable {
     package struct Stop: Sendable, Equatable {
-        package var color: Color
+        package var color: EffectColor
         package var alpha: Double
+
+        package init(color: EffectColor, alpha: Double) { (self.color, self.alpha) = (color, alpha) }
     }
 
     package enum Fill: Sendable, Equatable {
@@ -82,7 +92,13 @@ package struct EffectSoftShape: Sendable, Equatable {
     }
 
     /// A closed outline filled with `color`, its alpha following `ramp`.
-    package static func ramped(_ outline: [CGPoint], _ color: Color, _ ramp: Ramp) -> Self {
+    package init(from: CGPoint, to: CGPoint, radius: Double, fill: Fill, points: [CGPoint] = [], closed: Bool = false,
+                 ramp: Ramp? = nil) {
+        (self.from, self.to, self.radius, self.fill) = (from, to, radius, fill)
+        (self.points, self.closed, self.ramp) = (points, closed, ramp)
+    }
+
+    package static func ramped(_ outline: [CGPoint], _ color: EffectColor, _ ramp: Ramp) -> Self {
         var shape = Self.polyline(outline, 0, Stop(color: color, alpha: 1))
         shape.closed = true
         shape.ramp = ramp
@@ -98,97 +114,6 @@ package struct EffectSoftShape: Sendable, Equatable {
     }
 
     package var isDisc: Bool { from == to }
-
-    /// Draws exactly what the Canvas renderer drew before shapes existed (same paths, styles and gradients).
-    package static func draw(_ shapes: [Self], in context: GraphicsContext) {
-        for shape in shapes {
-            if let first = shape.points.first, case let .solid(stop) = shape.fill {
-                var path = Path()
-                path.move(to: first)
-                for point in shape.points.dropFirst() { path.addLine(to: point) }
-                if shape.closed, let ramp = shape.ramp {
-                    path.closeSubpath()
-                    let base = stop.color.opacity(stop.alpha)
-                    let gradient = Gradient(stops: [
-                        .init(color: base.opacity(ramp.alpha0), location: 0),
-                        .init(color: base.opacity(ramp.alpha1), location: max(0.001, ramp.at1)),
-                        .init(color: base.opacity(ramp.alpha2), location: max(ramp.at1 + 0.001, ramp.at2)),
-                        .init(color: base.opacity(0), location: 1),
-                    ])
-                    if ramp.radial {
-                        context.fill(path, with: .radialGradient(gradient, center: ramp.from, startRadius: 0,
-                                                                 endRadius: hypot(ramp.to.x - ramp.from.x, ramp.to.y - ramp.from.y)))
-                    } else {
-                        context.fill(path, with: .linearGradient(gradient, startPoint: ramp.from, endPoint: ramp.to))
-                    }
-                    continue
-                }
-                if shape.closed {
-                    path.closeSubpath()
-                    context.fill(path, with: .color(stop.color.opacity(stop.alpha)))
-                    continue
-                }
-                context.stroke(path, with: .color(stop.color.opacity(stop.alpha)),
-                               style: StrokeStyle(lineWidth: shape.radius * 2, lineCap: .round, lineJoin: .round))
-                continue
-            }
-            switch shape.fill {
-            case let .solid(stop):
-                if shape.isDisc {
-                    context.fill(circle(shape.from, shape.radius), with: .color(stop.color.opacity(stop.alpha)))
-                } else {
-                    var path = Path()
-                    path.move(to: shape.from)
-                    path.addLine(to: shape.to)
-                    context.stroke(path, with: .color(stop.color.opacity(stop.alpha)),
-                                   style: StrokeStyle(lineWidth: shape.radius * 2, lineCap: .round))
-                }
-            case let .radial(inner, mid):
-                let gradient = Gradient(colors: [inner.color.opacity(inner.alpha), mid.color.opacity(mid.alpha), mid.color.opacity(0)])
-                context.fill(circle(shape.from, shape.radius),
-                             with: .radialGradient(gradient, center: shape.from, startRadius: 0, endRadius: shape.radius))
-            case let .soft(stop, billow):
-                EffectAdvanced.softDisc(shape.from, radius: shape.radius, color: stop.color, alpha: stop.alpha, mid: billow ? 0.5 : nil,
-                                        in: context)
-            case let .night(stop):
-                let a = stop.alpha
-                context.fill(circle(shape.from, shape.radius), with: .radialGradient(
-                    Gradient(stops: [
-                        .init(color: stop.color.opacity(a * 0.92), location: 0.0),
-                        .init(color: stop.color.opacity(a * 0.64), location: 0.55),
-                        .init(color: stop.color.opacity(a * 0.22), location: 0.88),
-                        .init(color: stop.color.opacity(a * 0.08), location: 1.0),
-                    ]),
-                    center: shape.from, startRadius: shape.radius * 0.08, endRadius: shape.radius))
-            case let .fade(stop):
-                context.fill(circle(shape.from, shape.radius), with: .radialGradient(
-                    Gradient(colors: [stop.color.opacity(stop.alpha), stop.color.opacity(0)]),
-                    center: shape.from, startRadius: 0, endRadius: shape.radius))
-            case let .puff(stop, sprite, rotation):
-                var puff = context
-                puff.opacity *= stop.alpha
-                puff.addFilter(.colorMultiply(stop.color))
-                puff.translateBy(x: shape.from.x, y: shape.from.y)
-                puff.rotate(by: .radians(rotation))
-                let r = shape.radius
-                puff.draw(EffectPuffSprites.images[EffectPuffSprites.layer(sprite)], in: CGRect(x: -r, y: -r, width: 2 * r, height: 2 * r))
-            case let .lens(stop):
-                let a = stop.alpha
-                context.fill(circle(shape.from, shape.radius), with: .radialGradient(
-                    Gradient(stops: [
-                        .init(color: stop.color.opacity(a * 0.65), location: 0.0),
-                        .init(color: stop.color.opacity(a * 0.50), location: 0.58),
-                        .init(color: stop.color.opacity(a * 0.16), location: 0.84),
-                        .init(color: stop.color.opacity(0), location: 1.0),
-                    ]),
-                    center: shape.from, startRadius: 0, endRadius: shape.radius))
-            }
-        }
-    }
-
-    package static func circle(_ center: CGPoint, _ radius: Double) -> Path {
-        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
-    }
 
     // MARK: Particle looks
 
@@ -290,9 +215,9 @@ package struct EffectSoftShape: Sendable, Equatable {
         var shapes: [Self] = []
         if haloed { shapes.append(band(w * 3.2 / 2, Stop(color: particle.color, alpha: alpha * 0.28))) }
         shapes.append(band(w / 2, Stop(color: particle.color, alpha: alpha * 0.94)))
-        if haloed { shapes.append(band(max(0.8, w * 0.35) / 2, Stop(color: Color.white, alpha: alpha * 0.65))) }
+        if haloed { shapes.append(band(max(0.8, w * 0.35) / 2, Stop(color: EffectColor.white, alpha: alpha * 0.65))) }
         if particle.twinkle, headFrac < 0.995 {
-            shapes.append(.disc(endPt, w * 2.2, .radial(inner: Stop(color: Color.white, alpha: alpha),
+            shapes.append(.disc(endPt, w * 2.2, .radial(inner: Stop(color: EffectColor.white, alpha: alpha),
                                                         mid: Stop(color: particle.color, alpha: alpha * 0.55))))
         }
         return shapes
@@ -307,9 +232,9 @@ package struct EffectSoftShape: Sendable, Equatable {
         var lengths = [0.0]
         for i in 1..<pts.count { lengths.append(lengths[i - 1] + hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)) }
         let total = max(lengths.last ?? 1, 1e-6)
-        func direction(_ a: CGPoint, _ b: CGPoint) -> CGVector {
+        func direction(_ a: CGPoint, _ b: CGPoint) -> EffectVector {
             let d = hypot(b.x - a.x, b.y - a.y)
-            return CGVector(dx: (b.x - a.x) / d, dy: (b.y - a.y) / d)
+            return EffectVector(dx: (b.x - a.x) / d, dy: (b.y - a.y) / d)
         }
         var left: [CGPoint] = [], right: [CGPoint] = []
         for i in pts.indices {
@@ -348,7 +273,7 @@ package struct EffectSoftShape: Sendable, Equatable {
         return [
             .disc(center, side * 1.15 * scale, .fade(Stop(color: particle.color, alpha: 0.35 * opacity))),
             star,
-            .disc(center, side * 0.2 * scale, .solid(Stop(color: Color.white, alpha: 0.95 * opacity))),
+            .disc(center, side * 0.2 * scale, .solid(Stop(color: EffectColor.white, alpha: 0.95 * opacity))),
         ]
     }
 
@@ -391,14 +316,14 @@ package struct EffectSoftShape: Sendable, Equatable {
     package static func flash(_ particle: EffectScript.Particle, progress: Double, center: CGPoint) -> [Self] {
         let radius = particle.size * (0.35 + 0.9 * progress)
         let alpha = 1 - progress
-        return [.disc(center, radius, .radial(inner: Stop(color: Color.white, alpha: alpha), mid: Stop(color: particle.color, alpha: alpha * 0.6)))]
+        return [.disc(center, radius, .radial(inner: Stop(color: EffectColor.white, alpha: alpha), mid: Stop(color: particle.color, alpha: alpha * 0.6)))]
     }
 
     /// A light-layer spark or comet: trail, head, white-hot core while it cools, and a comet's halo.
     package static func spark(_ particle: EffectScript.Particle, index: Int, time: Double, age: Double, progress: Double,
                       head: CGPoint, lights: [EffectScript.LightCone]) -> [Self] {
         var alpha = progress < 0.6 ? 1 : (1 - progress) / 0.4
-        var color = particle.color.swiftUI
+        var color = particle.color
         var sizeScale = 1.0
         if particle.material == .ember {
             // Black-body cooling over the whole life: white-hot → yellow → orange → dull red, shrinking as it burns out.
@@ -431,7 +356,7 @@ package struct EffectSoftShape: Sendable, Equatable {
         let headRadius = particle.size * sizeScale * (1 + 0.7 * cool)
         shapes.append(.disc(head, headRadius, .solid(Stop(color: color, alpha: alpha))))
         if cool > 0.02 {
-            shapes.append(.disc(head, headRadius * (0.65 + 0.35 * cool), .solid(Stop(color: Color.white, alpha: alpha * cool))))
+            shapes.append(.disc(head, headRadius * (0.65 + 0.35 * cool), .solid(Stop(color: EffectColor.white, alpha: alpha * cool))))
         }
         if particle.kind == .comet {
             shapes.append(.disc(head, particle.size * 3.4, .solid(Stop(color: color, alpha: alpha * 0.22))))

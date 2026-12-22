@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// A drawn symbol: portable vector geometry for the objects a message names (a trophy, a crown, a rose…), so an effect can
 /// show the object itself, shaded and animated, rather than an enlarged emoji glyph. Geometry is data: closed paths in a

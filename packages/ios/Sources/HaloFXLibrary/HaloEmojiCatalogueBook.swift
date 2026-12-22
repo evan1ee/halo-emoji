@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 import HaloFXCore
 
 /// The official Halo Emoji v1.0 Schema 5 catalogue bundled in `Resources/CatalogueV5` (ADR-0027, ADR-0030).

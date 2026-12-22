@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // Plain value types of the execution plan, free of Apple UI frameworks so the plan can move to the platform-independent
 // core (ADR-0015, MIGRATION_PLAN §4.1).

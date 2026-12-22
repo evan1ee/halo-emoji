@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Light & Surface: per-pixel passes on the composed effect (distortion, generated volumes and rings, colour) drawn by
 /// Metal stitchable shaders in `Shaders/EffectPasses.metal`. A pass is pure data in the script, uniforms are evaluated at the

@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Foundation-only JSON parser for Schema 5 (`halo-emoji.recipe`) documents (ADR-0030, Phase 6).
 /// Parses the full Schema 5 surface including `stage`, `timeline`, `characters`, `expressions`, `actions`, `fx`,
@@ -566,7 +571,11 @@ extension EffectRecipeV5 {
 
     private static func parseFXParams(_ raw: Any?) -> [String: FXParamValue] {
         guard let dict = raw as? [String: Any], !dict.isEmpty else { return [:] }
+        #if os(WASI)
+        let boolType: Any.Type = Bool.self
+        #else
         let boolType = type(of: NSNumber(value: true))
+        #endif
         var out: [String: FXParamValue] = [:]
         for (k, v) in dict {
             if let s = v as? String {

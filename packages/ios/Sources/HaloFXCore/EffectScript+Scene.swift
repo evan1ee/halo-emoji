@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 // What a whole scene shares (registry 24, ADR-0037): masks, depth for the camera, reassembly, liquid, and sound and touch
 // that change while they last. All of it is a pure function of show time.

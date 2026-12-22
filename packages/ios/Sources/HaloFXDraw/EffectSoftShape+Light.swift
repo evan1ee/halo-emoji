@@ -1,4 +1,12 @@
-import SwiftUI
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
+import Foundation
+#endif
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import HaloFXCore
 
 /// The light kinds (sun rays, light beams, luminous arcs, aurora curtains) as outlines both renderers fill: closed polygons
@@ -21,11 +29,11 @@ extension EffectSoftShape {
     }
 
     /// Soft beams fanning out from a sun, turning slowly; each fades with distance from the centre.
-    static func rays(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint) -> [Self] {
+    package static func rays(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint) -> [Self] {
         let alpha = 0.28 * pow(sin(progress * .pi), 0.7)
         guard alpha > 0.002, particle.size > 0.5 else { return [] }
         let count = max(Int(particle.trail), 1)
-        let color = particle.color.swiftUI
+        let color = particle.color
         let edge = CGPoint(x: center.x + particle.size, y: center.y)
         return (0..<count).map { index in
             let angle = Double(index) / Double(count) * 2 * .pi + particle.spin * age + particle.phase
@@ -39,7 +47,7 @@ extension EffectSoftShape {
     }
 
     /// A directional light cone with soft lateral falloff (spotlight, tractor beam, prism ray, siren sweep).
-    static func beam(_ particle: EffectScript.Particle, age: Double, progress: Double, origin: CGPoint) -> [Self] {
+    package static func beam(_ particle: EffectScript.Particle, age: Double, progress: Double, origin: CGPoint) -> [Self] {
         let alpha = 0.42 * pow(sin(progress * .pi), 0.65)
         guard alpha > 0.01 else { return [] }
         let baseAngle = (particle.velocity.dx == 0 && particle.velocity.dy == 0)
@@ -50,7 +58,7 @@ extension EffectSoftShape {
         let spread = particle.trail > 0 ? particle.trail : 0.22
         let length = particle.size
         let tip = CGPoint(x: origin.x + cos(angle) * length, y: origin.y + sin(angle) * length)
-        let color = particle.color.swiftUI
+        let color = particle.color
         return [(1.48, 0.18), (1.0, 0.46), (0.52, 0.38)].map { spreadMul, alphaMul in
             let s = spread * spreadMul, a = alpha * alphaMul
             let outline = [origin,
@@ -62,7 +70,7 @@ extension EffectSoftShape {
     }
 
     /// A glowing curved arc (rainbow band, eclipse corona, shield arc, halo).
-    static func arc(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint) -> [Self] {
+    package static func arc(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint) -> [Self] {
         let alpha = 0.72 * pow(sin(progress * .pi), 0.75)
         guard alpha > 0.01 else { return [] }
         let radius = particle.size * (0.9 + 0.1 * sin(progress * .pi))
@@ -76,14 +84,14 @@ extension EffectSoftShape {
             let a = start + span * Double(k) / Double(steps)
             return CGPoint(x: center.x + cos(a) * radius, y: center.y + sin(a) * radius)
         }
-        let color = particle.color.swiftUI
+        let color = particle.color
         return [.polyline(line, thickness * 1.1, Stop(color: color, alpha: alpha * 0.35)),
                 .polyline(line, thickness / 2, Stop(color: color, alpha: alpha))]
     }
 
     /// An aurora curtain or sea band: a wavy band across the whole sky that fades downwards and ripples; with `twinkle`,
     /// shimmering vertical curtain rays.
-    static func ribbon(_ particle: EffectScript.Particle, age: Double, progress: Double, width: Double) -> [Self] {
+    package static func ribbon(_ particle: EffectScript.Particle, age: Double, progress: Double, width: Double) -> [Self] {
         let alpha = 0.6 * pow(sin(progress * .pi), 1.2)
         guard alpha > 0.01, width > 1 else { return [] }
         let base = particle.position(at: age)
@@ -98,7 +106,7 @@ extension EffectSoftShape {
         let band = top + top.reversed().map { CGPoint(x: $0.x, y: $0.y + depth) }
         let minimum = base.y - wave * 1.4
         let axisFrom = CGPoint(x: 0, y: minimum), axisTo = CGPoint(x: 0, y: minimum + depth + wave * 2.8)
-        let color = particle.color.swiftUI
+        let color = particle.color
         guard particle.twinkle else {
             return [.ramped(band, color, Ramp(radial: false, from: axisFrom, to: axisTo, alpha0: 0, at1: 1.0 / 3, alpha1: alpha,
                                               at2: 2.0 / 3, alpha2: alpha * 0.35))]
@@ -107,7 +115,7 @@ extension EffectSoftShape {
                                                         alpha1: alpha * 0.24, at2: 2.0 / 3, alpha2: alpha * 0.08))]
         let columns = 44
         let colW = (width * 1.12) / Double(columns)
-        let violet = Color(red: 0.42, green: 0.14, blue: 0.88)
+        let violet = EffectColor(red: 0.42, green: 0.14, blue: 0.88)
         for idx in 0..<columns {
             let rx = -width * 0.06 + Double(idx) * colW
             let w1 = sin(rx / width * 5.5 + age * rate + particle.phase)

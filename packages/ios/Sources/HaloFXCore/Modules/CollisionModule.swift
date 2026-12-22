@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Solid shapes particles cannot pass through (`visual.colliders`, ADR-0037). Like a force field, they act while the show is
 /// built: each particle's path is integrated once at a fixed step and kept as a `ParticleTrack`, so a frame stays a pure

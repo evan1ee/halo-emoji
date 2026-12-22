@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Data-driven effects (docs/effects/expansion/HALO_EFFECTS_EXPANSION_PLAN.md §5.1): an effect described as layers of
 /// particles, cues and haptics in `Resources/EffectRecipes.json`, played by `EffectStage.perform(_:)`. One interpreter

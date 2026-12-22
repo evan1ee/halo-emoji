@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// The front layer's drawn figures (express shapes): hearts, emblems, bubbles, winged silhouettes, shards, flames, notes,
 /// orbs, pixels, hex tiles, emoji glyphs, rings, rain streaks and comic bursts.
@@ -71,19 +72,6 @@ extension EffectRenderer {
         local.stroke(burst, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: max(1.5, side * 0.03), lineJoin: .round))
     }
 
-    /// A heart `size` wide, its point down, centred on the origin.
-    package static func heartPath(_ size: Double) -> Path {
-        let s = size / 2
-        var path = Path()
-        path.move(to: CGPoint(x: 0, y: s * 0.95))
-        path.addCurve(to: CGPoint(x: -s, y: -s * 0.15), control1: CGPoint(x: -s * 0.25, y: s * 0.65), control2: CGPoint(x: -s, y: s * 0.3))
-        path.addCurve(to: CGPoint(x: 0, y: -s * 0.55), control1: CGPoint(x: -s, y: -s * 0.85), control2: CGPoint(x: -s * 0.15, y: -s * 0.95))
-        path.addCurve(to: CGPoint(x: s, y: -s * 0.15), control1: CGPoint(x: s * 0.15, y: -s * 0.95), control2: CGPoint(x: s, y: -s * 0.85))
-        path.addCurve(to: CGPoint(x: 0, y: s * 0.95), control1: CGPoint(x: s, y: s * 0.3), control2: CGPoint(x: s * 0.25, y: s * 0.65))
-        path.closeSubpath()
-        return path
-    }
-
     /// A drawn heart: it eases in, rocks gently, swells on each beat, and glows when `twinkle` is set.
     static func drawHeart(_ particle: EffectScript.Particle, age: Double, progress: Double, in context: GraphicsContext) {
         var local = context
@@ -102,7 +90,7 @@ extension EffectRenderer {
                        with: .radialGradient(Gradient(colors: [particle.color.swiftUI.opacity(0.45), particle.color.swiftUI.opacity(0)]),
                                              center: .zero, startRadius: side * 0.2, endRadius: side * 1.1))
         }
-        let heart = heartPath(side)
+        let heart = Path(ShapeOutlines.heart(side))
         local.fill(heart, with: .linearGradient(Gradient(colors: [particle.color.swiftUI.opacity(0.85), particle.color.swiftUI]),
                                                 startPoint: CGPoint(x: 0, y: -side / 2), endPoint: CGPoint(x: 0, y: side / 2)))
         local.fill(Path(ellipseIn: CGRect(x: -side * 0.34, y: -side * 0.3, width: side * 0.2, height: side * 0.13)),

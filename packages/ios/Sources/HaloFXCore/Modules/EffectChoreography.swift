@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Choreography: a show's acts and beats by name, parameter curves over time, and a time remap, so a cinematic sequence
 /// (open → hold → close) is authored as labels rather than literal delays scattered through a choreography, and slow motion,

@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// What a choreography composes a show on: a seeded random stream, the screen's size and scale, the intensity, and
 /// primitives to add particles, flashes and cues. Everything a show does goes through here, so the same seed always gives the

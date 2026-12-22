@@ -1,5 +1,6 @@
 import SwiftUI
 import HaloFXCore
+import HaloFXDraw
 
 /// Native emoji character renderer (ADR-0030, Phase 2).
 /// Composites `EffectScript.characters` between background FX (`back`/`light`) and foreground FX (`front`),

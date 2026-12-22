@@ -1,30 +1,20 @@
 import Foundation
 import HaloFXCore
+import HaloFXDraw
 import simd
 import SwiftUI
 
 /// What one frame cuts things to and where it puts them by depth (`visual.masks`, `stage.camera.depth`, ADR-0037), for both
 /// backends. Nil for a show that uses neither, which is then drawn exactly as before.
 package struct EffectScene {
-    /// The mask and depth of one thing that is drawn.
-    package struct Tag: Hashable, Sendable {
-        package var mask: Int?
-        package var depth: Double?
-
-        package init(_ mask: Int?, _ depth: Double?) { (self.mask, self.depth) = (mask, depth) }
-        package init(_ p: EffectScript.Particle) { self.init(p.maskIndex, p.planeDepth) }
-        package init(_ c: CharacterTrack) { self.init(c.maskIndex, c.planeDepth) }
-        package init(_ f: EffectScript.EmojiFragment) { self.init(f.maskIndex, f.planeDepth) }
-
-        package static let plain = Tag(nil, nil)
-    }
+    package typealias Tag = SceneTag
 
     private let parallax: EffectScript.Parallax?
     /// The masks as they appear on screen, before the camera moves the whole picture; nil while one cuts nothing.
     private let cuts: [EffectScript.Mask.Cut?]
-    private let shake: CGVector
+    private let shake: EffectVector
 
-    package init?(_ script: EffectScript, at time: Double, size: CGSize, shake: CGVector) {
+    package init?(_ script: EffectScript, at time: Double, size: CGSize, shake: EffectVector) {
         let parallax = EffectScript.Parallax(script.camera, at: time, size: size)
         guard !script.masks.isEmpty || parallax != nil else { return nil }
         self.parallax = parallax

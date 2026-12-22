@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Portable Expression Library (ADR-0030, Phase 3): reusable emotional states, procedural motion patterns,
 /// glyph transitions, and native emoji overlay cues applied to any emoji character.

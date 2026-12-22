@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Draws a message into an 8-bit alpha bitmap for element-formed text (Style A). The planner samples the bitmap; the
 /// platform draws it, so the core stays free of font engines ([ADR-0015](docs/decisions/ADR-0015-platform-independent-core.md)).

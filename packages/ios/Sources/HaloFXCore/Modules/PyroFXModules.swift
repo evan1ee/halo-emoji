@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Reusable, deterministic procedural pyrotechnic FX modules (Foundation-only, ADR-0015).
 /// Each module compiles configurable physical parameters into closed-form `EffectStage` primitives
