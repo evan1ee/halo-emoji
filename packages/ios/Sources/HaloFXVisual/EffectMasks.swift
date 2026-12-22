@@ -136,17 +136,3 @@ package struct EffectScene {
         }
     }
 }
-
-extension EffectScript.Parallax {
-    /// `pass` where the camera sees it at `time`; one that covers the whole screen stays.
-    package func placed(_ pass: EffectPass, at time: Double) -> EffectPass {
-        guard let depth = pass.planeDepth else { return pass }
-        let (k, offset) = place(depth), center = pass.center(at: time)
-        var out = pass
-        out.centerPath = nil
-        out.center = CGPoint(x: center.x * k + offset.dx, y: center.y * k + offset.dy)
-        out.radius = pass.radius.scaled(k)
-        out.width *= k
-        return out
-    }
-}

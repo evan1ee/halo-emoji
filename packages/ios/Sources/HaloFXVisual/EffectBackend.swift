@@ -53,8 +53,3 @@ extension EffectScript.Particle.Material {
         }
     }
 }
-
-extension EffectScript {
-    /// Whether the show has masks, liquid, or a camera that tells near from far.
-    package var usesScene: Bool { !masks.isEmpty || !liquids.isEmpty || camera?.parallax != nil }
-}

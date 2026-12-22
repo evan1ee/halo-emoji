@@ -1,0 +1,130 @@
+// Emoji quads: characters, their shadows and glyph particles. Ported from EffectCompositor.metal.
+struct Sprite {
+  viewport: vec2f, center: vec2f, size: vec2f, anchor: vec2f, scale: vec2f,
+  rotation: f32, opacity: f32,
+  tint: vec4f, uvRect: vec4f,
+  look0: vec4f, look1: vec4f, look2: vec4f,
+  tintColor: vec4f, glowColor: vec4f,
+  texture_: u32, unlit: u32, pad0: u32, pad1: u32,
+}
+
+@group(0) @binding(0) var<storage, read> sprites: array<Sprite>;
+@group(0) @binding(1) var<uniform> lights: Lights;
+@group(0) @binding(2) var smp: sampler;
+@group(1) @binding(0) var sprite: texture_2d<f32>;
+
+struct Varying {
+  @builtin(position) position: vec4f,
+  @location(0) uv: vec2f,
+  @location(1) pixel: vec2f,
+  @location(2) @interpolate(flat) index: u32,
+}
+
+@vertex
+fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32) -> Varying {
+  let u = sprites[iid];
+  let m = u.look0.z;
+  let quad = vec2f(f32(vid & 1u), f32((vid & 2u) >> 1u)) * (1.0 + 2.0 * m) - m;
+  // Shear about the glyph's middle, in its own box, before scale and turn.
+  var box = (quad - u.anchor) * u.size;
+  let mid = (vec2f(0.5) - u.anchor) * u.size;
+  let d = box - mid;
+  box = mid + vec2f(d.x + u.look0.x * d.y, d.y + u.look0.y * d.x);
+  let local = box * u.scale;
+  let cr = cos(u.rotation);
+  let sr = sin(u.rotation);
+  let pixel = u.center + vec2f(local.x * cr - local.y * sr, local.x * sr + local.y * cr);
+  var out: Varying;
+  out.position = vec4f(pixel / u.viewport * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0);
+  out.uv = mix(u.uvRect.xy, u.uvRect.zw, quad);
+  out.pixel = pixel;
+  out.index = iid;
+  return out;
+}
+
+// Metal samples with clamp-to-zero; outside the glyph's box there is nothing.
+fn texel(uv: vec2f) -> vec4f {
+  let c = textureSampleLevel(sprite, smp, uv, 0.0);
+  return c * f32(all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0)));
+}
+
+// An emoji under the lights: an even bounce over its face plus each light's own rim along its outline.
+fn emojiLights(pixel: vec2f, normal: vec3f, edge: f32) -> vec3f {
+  var accum = vec3f(0.0);
+  for (var i = 0u; i < min(lights.count, 8u); i++) {
+    let rim = lights.lights[i].rimPad.x / 0.65;
+    accum += evalPointLight(lights.lights[i], pixel, normal, 0.7) * (0.22 + edge * 0.75 * rim);
+  }
+  return accum;
+}
+
+@fragment
+fn fragmentMain(v: Varying) -> @location(0) vec4f {
+  let u = sprites[v.index];
+  var uv = v.uv;
+  var tex: vec4f;
+  var aura = vec4f(0.0);
+  if (any(u.look1 != vec4f(0.0)) || u.look2.x != 0.0) {
+    let tintK = u.look1.x;
+    let glow = u.look1.y;
+    let blur = u.look1.z;
+    let wave = u.look1.w;
+    let melt = u.look2.x;
+    // Wave: rows slide sideways. Melt: below 35 % each column stretches down by its own amount.
+    uv.x -= wave * 0.07 * sin(uv.y * 14.0 + u.look0.w * 9.0);
+    if (melt > 0.0) {
+      let top = 0.35;
+      uv.y -= melt * 0.08;
+      let col = floor(saturate(uv.x) * 18.0);
+      let h = fract(sin(col * 12.9898) * 43758.5453);
+      if (uv.y > top) { uv.y = top + (uv.y - top) / (1.0 + melt * (0.35 + 0.9 * h)); }
+    }
+    if (blur > 0.0) {
+      let r = blur * 0.06;
+      tex = texel(uv) * 0.2;
+      for (var i = 0; i < 8; i++) {
+        let a = f32(i) * 0.785398;
+        tex += texel(uv + vec2f(cos(a), sin(a)) * r) * 0.1;
+      }
+    } else {
+      tex = texel(uv);
+    }
+    let reach = 0.06 + glow * 0.16;
+    let near_ = all(uv > vec2f(-reach)) && all(uv < vec2f(1.0 + reach));
+    if (glow > 0.0 && near_ && tex.a < 0.9995) {
+      let r = 0.04 + glow * 0.16;
+      var acc = 0.0;
+      var wsum = 0.0;
+      for (var ring = 1; ring <= 3; ring++) {
+        let rr = r * f32(ring) / 3.0;
+        let w = 1.0 / f32(ring);
+        for (var i = 0; i < 16; i++) {
+          let a = f32(i) * 0.392699 + f32(ring) * 0.13;
+          acc += texel(uv + vec2f(cos(a), sin(a)) * rr).a * w;
+          wsum += w;
+        }
+      }
+      let aa = saturate(acc / wsum * 1.8) * min(1.0, glow * 1.3) * u.glowColor.a;
+      aura = vec4f(u.glowColor.rgb * aa, aa);
+    }
+    if (tintK > 0.0) {
+      let lum = dot(tex.rgb, vec3f(0.299, 0.587, 0.114));
+      tex = vec4f(mix(tex.rgb, u.tintColor.rgb * lum * 1.25, tintK), tex.a);
+    }
+  } else {
+    tex = texel(uv);
+  }
+  if (tex.a < 0.002 && aura.a < 0.002) { return vec4f(0.0); }
+  var rgb = tex.rgb * u.tint.rgb;
+  if (lights.count > 0u) {
+    // A soft surface normal from the glyph's alpha gradient, for rim and bounce light.
+    let e = 0.015;
+    let ax = texel(uv + vec2f(e, 0.0)).a - texel(uv - vec2f(e, 0.0)).a;
+    let ay = texel(uv + vec2f(0.0, e)).a - texel(uv - vec2f(0.0, e)).a;
+    let n = normalize(vec3f(-ax * 2.5, -ay * 2.5, 0.65));
+    let edge = saturate(length(vec2f(ax, ay)) * 2.2);
+    rgb += emojiLights(v.pixel, n, edge) * tex.a;
+  }
+  // The aura sits behind the glyph (premultiplied "over").
+  return (vec4f(rgb, tex.a) + aura * (1.0 - tex.a)) * u.opacity;
+}

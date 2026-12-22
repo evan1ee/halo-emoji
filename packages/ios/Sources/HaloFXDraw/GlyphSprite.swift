@@ -42,6 +42,13 @@ package struct GlyphSprite {
         flip = p.flip < 0
     }
 
+    /// The quad the sprite pipeline draws.
+    package func uniforms(viewport: SIMD2<Float>) -> SpriteUniforms {
+        SpriteUniforms(viewport: viewport, center: center, size: SIMD2(side, side), anchor: SIMD2(0.5, 0.5),
+                       scale: SIMD2(flip ? -1 : 1, 1), rotation: rotation, opacity: opacity, tint: SIMD4(1, 1, 1, 1),
+                       uvRect: SIMD4(0, 0, 1, 1))
+    }
+
     package static func isEmoji(_ glyph: String) -> Bool {
         glyph.unicodeScalars.contains { $0.properties.isEmojiPresentation || $0.value == 0xFE0F }
     }

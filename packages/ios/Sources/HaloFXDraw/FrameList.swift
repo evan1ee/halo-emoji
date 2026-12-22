@@ -1,0 +1,271 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
+import Foundation
+#endif
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+import HaloFXCore
+
+extension EffectScript {
+    /// Whether the show has masks, liquid, or a camera that tells near from far.
+    package var usesScene: Bool { !masks.isEmpty || !liquids.isEmpty || camera?.parallax != nil }
+}
+
+extension EffectScript.Parallax {
+    /// `pass` where the camera sees it at `time`; one that covers the whole screen stays.
+    package func placed(_ pass: EffectPass, at time: Double) -> EffectPass {
+        guard let depth = pass.planeDepth else { return pass }
+        let (k, offset) = place(depth), center = pass.center(at: time)
+        var out = pass
+        out.centerPath = nil
+        out.center = CGPoint(x: center.x * k + offset.dx, y: center.y * k + offset.dy)
+        out.radius = pass.radius.scaled(k)
+        out.width *= k
+        return out
+    }
+}
+
+/// One emoji quad of a frame: what to rasterise and where to put it.
+package struct SpriteDraw {
+    package var emoji: String
+    package var uniforms: SpriteUniforms
+    package var tag: SceneTag
+    /// Shadows thrown by lights take none themselves.
+    package var unlit = false
+}
+
+/// Everything one frame draws, in the order it is drawn. Every GPU backend executes this list and adds no rules of its own
+/// (ADR-0040). Masks, depth and liquids are not in it yet: the Metal compositor adds them from the tags.
+package struct FrameList {
+    /// One distortion (runs of them are batched) or colour pass over the picture so far.
+    package struct PostPass {
+        package var distorts: Bool
+        package var uniforms: PassUniforms
+    }
+
+    package struct Bloom {
+        package var strength: Float
+        package var spread: Float
+    }
+
+    package struct Camera {
+        package var zoom: Float = 1
+        package var roll: Float = 0
+        package var pan: SIMD2<Float> = .zero
+        package var chromaticAberration: Float = 0
+    }
+
+    package var points: [SIMD2<Float>] = []
+    package var lights = LightUniforms()
+    package var behind: [PassUniforms] = []
+    package var below: [ShapeInstance] = []
+    package var back: [ShapeInstance] = []
+    package var backTags: [SceneTag] = []
+    /// Additive.
+    package var light: [ShapeInstance] = []
+    package var lightTags: [SceneTag] = []
+    package var shadows: [ShapeInstance] = []
+    package var shadowTags: [SceneTag] = []
+    package var characters: [SpriteDraw] = []
+    package var front: [ShapeInstance] = []
+    package var frontTags: [SceneTag] = []
+    package var glyphs: [GlyphSprite] = []
+    /// Additive generators in front.
+    package var rings: [PassUniforms] = []
+    package var vignettes: [ShapeInstance] = []
+    package var post: [PostPass] = []
+    package var bloom: Bloom?
+    package var camera = Camera()
+
+    /// `size` is the stage in points; `viewport` the target in pixels.
+    package init(_ script: EffectScript, at time: Double, size: CGSize, viewport: SIMD2<Float>, scale: Double, lightMode: Bool = false,
+                 density: Double = 1, optionalPasses: Bool = true) {
+        let active = script.passes.filter { $0.target == .effect && $0.isActive(at: time) && ($0.identity || optionalPasses) }
+        let parallax = EffectScript.Parallax(script.camera, at: time, size: size)
+        func uniforms(_ pass: EffectPass) -> PassUniforms {
+            FrameRules.passUniforms(pass, at: time, viewport: viewport, scale: Float(scale))
+        }
+        behind = active.filter { $0.kind.stage == .generateBehind }.map(uniforms)
+        rings = active.filter { $0.kind.stage == .generateFront }.map { uniforms(parallax?.placed($0, at: time) ?? $0) }
+        post = active.filter { $0.kind.stage == .distort || $0.kind.stage == .color }.map {
+            PostPass(distorts: $0.kind.stage == .distort, uniforms: uniforms(parallax?.placed($0, at: time) ?? $0))
+        }
+        if let pass = active.first(where: { $0.kind == .bloom }) {
+            let strength = Float(pass.strength.value(at: time)), radius = Float(pass.radius.value(at: time))
+            if strength > 0.001, radius > 0.5 { bloom = Bloom(strength: strength, spread: max(1.0, min(4.0, radius / 12.0))) }
+        }
+        camera = Camera(zoom: max(0.25, Float(script.camera?.zoom.value(at: time) ?? 1.0)),
+                        roll: Float(script.camera?.roll.value(at: time) ?? 0.0),
+                        pan: SIMD2(Float(script.camera?.panX.value(at: time) ?? 0.0), Float(script.camera?.panY.value(at: time) ?? 0.0)),
+                        chromaticAberration: max(0.0, Float(script.camera?.chromaticAberration.value(at: time) ?? 0.0)))
+
+        let shake = FrameRules.shakeOffset(script, at: time)
+        let scene = script.usesScene
+        lights = FrameRules.lightUniforms(script, at: time, size: size, offset: shake, scale: scale)
+        below = ShapeBuilder.convertSoftShapes(EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode), offset: .zero,
+                                               scale: scale, hdrGain: 1.0, points: &points)
+        back = ShapeBuilder.buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &backTags)
+        light = ShapeBuilder.buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &lightTags)
+        front = ShapeBuilder.buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &frontTags)
+        vignettes = ShapeBuilder.buildVignettes(script, at: time, size: size, scale: scale)
+        if !scene {
+            shadows = ShapeBuilder.convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
+                                                     hdrGain: 1.0, points: &points)
+        } else {
+            for track in script.characters {
+                let own = ShapeBuilder.convertSoftShapes(EffectSoftShape.characterShadows([track], at: time, size: size), offset: shake, scale: scale, hdrGain: 1.0, points: &points)
+                shadows += own
+                shadowTags += Array(repeating: .init(track), count: own.count)
+            }
+        }
+        characters = FrameRules.sprites(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport)
+    }
+}
+
+extension FrameRules {
+    package static func passUniforms(_ pass: EffectPass, at time: Double, viewport: SIMD2<Float>, scale: Float) -> PassUniforms {
+        let center = pass.center(at: time)
+        return PassUniforms(
+            viewport: viewport,
+            center: SIMD2(Float(center.x) * scale, Float(center.y) * scale),
+            kind: pass.kind.shaderIndex,
+            radius: Float(pass.radius.value(at: time)) * scale,
+            strength: Float(pass.strength.value(at: time)),
+            width: Float(pass.width) * scale,
+            time: Float(time),
+            seed: Float(pass.seed),
+            scale: scale,
+            pad0: 0,
+            colorA: pass.colorA,
+            colorB: pass.colorB
+        )
+    }
+
+    package static func lightUniforms(_ script: EffectScript, at time: Double, size: CGSize, offset: EffectVector, scale: Double) -> LightUniforms {
+        var u = LightUniforms()
+        let active = activeLights(script, at: time, size: size).map { light in
+            PointLightGPU(
+                posRadius: SIMD4(Float((light.center.x + offset.dx) * scale), Float((light.center.y + offset.dy) * scale),
+                                 Float(light.radius * scale), Float(light.falloff)),
+                colorIntensity: SIMD4(Float(light.color.red), Float(light.color.green), Float(light.color.blue), Float(light.intensity)),
+                rimPad: SIMD4(Float(light.rim), 0, 0, 0)
+            )
+        }
+        u.count = UInt32(active.count)
+        if active.count > 0 { u.l0 = active[0] }
+        if active.count > 1 { u.l1 = active[1] }
+        if active.count > 2 { u.l2 = active[2] }
+        if active.count > 3 { u.l3 = active[3] }
+        if active.count > 4 { u.l4 = active[4] }
+        if active.count > 5 { u.l5 = active[5] }
+        if active.count > 6 { u.l6 = active[6] }
+        if active.count > 7 { u.l7 = active[7] }
+        return u
+    }
+
+    /// Cast shadows, then the characters with their ghosts and overlays, then shattered pieces.
+    package static func sprites(_ script: EffectScript, at time: Double, size: CGSize, offset: EffectVector, scale: Double,
+                                viewport: SIMD2<Float>) -> [SpriteDraw] {
+        guard !script.characters.isEmpty || !script.emojiFragments.isEmpty else { return [] }
+        var out: [SpriteDraw] = []
+        let stageScale = min(size.width, size.height) / EffectLimits.designWidth
+        let baseSide = Float(characterDesignSize * stageScale * scale)
+
+        // Shadows thrown by lights, under every character.
+        for shadow in castShadows(script, at: time, size: size) {
+            // The shader shears about the glyph's middle, so its feet are put back where they stand.
+            let shear = -shadow.shear / shadow.width
+            let slip = shear * (CastShadow.feet - 0.5) * Double(baseSide) * shadow.width
+            var u = SpriteUniforms(
+                viewport: viewport,
+                center: SIMD2(Float((shadow.feet.x + offset.dx) * scale - slip), Float((shadow.feet.y + offset.dy) * scale)),
+                size: SIMD2(baseSide, baseSide), anchor: SIMD2(0.5, Float(CastShadow.feet)),
+                scale: SIMD2(Float(shadow.width), Float(-shadow.length)), rotation: 0, opacity: Float(shadow.opacity),
+                tint: SIMD4(1, 1, 1, 1), uvRect: SIMD4(0, 0, 1, 1))
+            u.look0 = SIMD4(Float(shear), 0, 0.12, 0)
+            u.look1 = SIMD4(1, 0, Float(shadow.blur), 0)
+            u.tintColor = SIMD4(0, 0, 0, 1)
+            out.append(SpriteDraw(emoji: shadow.emoji, uniforms: u, tag: shadow.tag, unlit: true))
+        }
+
+        for track in script.characters {
+            guard let pose = track.pose(at: time), pose.opacity > 0.002 else { continue }
+            let tag = SceneTag(track)
+            func glyph(_ emoji: String, _ pose: CharacterPose, opacity: Double) {
+                guard opacity > 0.002 else { return }
+                var u = SpriteUniforms(
+                    viewport: viewport,
+                    center: SIMD2(Float((pose.x * size.width + offset.dx) * scale), Float((pose.y * size.height + offset.dy) * scale)),
+                    size: SIMD2(baseSide, baseSide),
+                    anchor: SIMD2(Float(pose.anchorX), Float(pose.anchorY)),
+                    scale: SIMD2(Float(pose.flipX ? -pose.scaleX : pose.scaleX), Float(pose.scaleY)),
+                    rotation: Float(pose.rotation),
+                    opacity: Float(opacity),
+                    tint: SIMD4(1, 1, 1, 1),
+                    uvRect: SIMD4(0, 0, 1, 1)
+                )
+                u.apply(pose.look, time: time)
+                out.append(SpriteDraw(emoji: emoji, uniforms: u, tag: tag))
+            }
+            func draw(_ pose: CharacterPose) {
+                if let from = pose.blendFrom, pose.blend < 1 {
+                    glyph(from, pose, opacity: pose.opacity * (1 - pose.blend))
+                    glyph(pose.emoji, pose, opacity: pose.opacity * pose.blend)
+                } else {
+                    glyph(pose.emoji, pose, opacity: pose.opacity)
+                }
+            }
+            if let ghost = track.ghost {
+                for i in stride(from: ghost.count, through: 1, by: -1) {
+                    guard var echo = track.pose(at: time - Double(i) * ghost.spacing) else { continue }
+                    echo.opacity *= ghost.opacity * (1 - Double(i - 1) / Double(ghost.count + 1))
+                    if let tint = ghost.tint { echo.look.tint = tint; echo.look.tintAmount = max(echo.look.tintAmount, 0.65) }
+                    draw(echo)
+                }
+            }
+            draw(pose)
+            for overlay in pose.overlays where overlay.opacity > 0.002 {
+                let flipSign = pose.flipX ? -1.0 : 1.0
+                let ox = pose.x * size.width + overlay.offsetX * (characterDesignSize * stageScale) * pose.scaleX * flipSign + offset.dx
+                let oy = pose.y * size.height + overlay.offsetY * (characterDesignSize * stageScale) * pose.scaleY + offset.dy
+                let side = Float(characterDesignSize * stageScale * overlay.scale * scale)
+                let u = SpriteUniforms(
+                    viewport: viewport,
+                    center: SIMD2(Float(ox * scale), Float(oy * scale)),
+                    size: SIMD2(side, side),
+                    anchor: SIMD2(0.5, 0.5),
+                    scale: SIMD2(1, 1),
+                    rotation: Float(overlay.rotation),
+                    opacity: Float(pose.opacity * overlay.opacity),
+                    tint: SIMD4(1, 1, 1, 1),
+                    uvRect: SIMD4(0, 0, 1, 1)
+                )
+                out.append(SpriteDraw(emoji: overlay.emoji, uniforms: u, tag: tag))
+            }
+        }
+
+        // Deterministic UV-clipped emoji fragments (`interaction.fx.shatter`).
+        for frag in script.emojiFragments {
+            let age = time - frag.delay
+            guard age >= 0, age <= frag.life else { continue }
+            let (pos, turn, shown) = frag.state(at: age)
+            let side = Float(frag.size * scale)
+            let u = SpriteUniforms(
+                viewport: viewport,
+                center: SIMD2(Float((pos.x + offset.dx) * scale), Float((pos.y + offset.dy) * scale)),
+                size: SIMD2(side, side),
+                anchor: SIMD2(0.5, 0.5),
+                scale: SIMD2(frag.assembly?.flipX == true ? -1 : 1, 1),
+                rotation: Float(turn),
+                opacity: Float(shown),
+                tint: SIMD4(1, 1, 1, 1),
+                uvRect: SIMD4(frag.uvMin.x, frag.uvMin.y, frag.uvMax.x, frag.uvMax.y)
+            )
+            out.append(SpriteDraw(emoji: frag.emoji, uniforms: u, tag: .init(frag)))
+        }
+        return out
+    }
+}

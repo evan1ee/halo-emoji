@@ -6,34 +6,10 @@ import HaloFXDraw
 /// per-frame evaluation both backends share. Canvas draws every one of them, in a simpler form than the compositor's
 /// shaders, so a show that falls back loses detail and not content.
 extension EffectRenderer {
-    /// One dynamic light at a frame's time, in stage points.
-    package struct ActiveLight: Sendable {
-        package var center: CGPoint
-        package var radius: Double
-        package var intensity: Double
-        package var falloff: Double
-        package var rim: Double
-        package var color: EffectColor
-    }
+    package typealias ActiveLight = HaloFXDraw.ActiveLight
 
-    /// The lights on at `time` (at most 8, as the compositor takes), following their characters.
     package static func activeLights(_ script: EffectScript, at time: TimeInterval, size: CGSize) -> [ActiveLight] {
-        var active: [ActiveLight] = []
-        for light in script.pointLights where light.isActive(at: time) {
-            let intensity = light.intensity.value(at: time), radius = light.radius.value(at: time)
-            guard intensity > 0.002, radius > 0.5 else { continue }
-            let center = center(of: light, script, at: time, size: size)
-            active.append(ActiveLight(center: center, radius: radius, intensity: intensity, falloff: light.falloff, rim: light.rim,
-                                      color: light.color))
-            if active.count == 8 { break }
-        }
-        return active
-    }
-
-    static func center(of light: EffectScript.PointLight, _ script: EffectScript, at time: TimeInterval, size: CGSize) -> CGPoint {
-        guard let id = light.anchorCharacter, let track = script.characters.first(where: { $0.id == id }),
-              let pose = track.pose(at: min(max(time, track.start), track.end)) else { return light.position }
-        return CGPoint(x: (pose.x + light.offsetX) * size.width, y: (pose.y + light.offsetY) * size.height)
+        FrameRules.activeLights(script, at: time, size: size)
     }
 
     /// The light reaching a camera-facing surface at `point` (the compositor's `evalDynamicLights` with a flat normal).

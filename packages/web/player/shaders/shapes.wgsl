@@ -1,0 +1,251 @@
+// Instanced shapes and particles: kinds 0 to 9 of `ShapeInstance`. Ported from EffectCompositor.metal; the elemental
+// materials, blades and chains are not ported, and the player refuses shows that need them.
+struct Shape { from_: vec2f, to: vec2f, radius: f32, kind: f32, pad: vec2f, inner: vec4f, mid: vec4f, extra: vec4f }
+
+@group(0) @binding(0) var<uniform> viewport: vec2f;
+@group(0) @binding(1) var<storage, read> shapes: array<Shape>;
+@group(0) @binding(2) var<storage, read> points: array<vec2f>;
+@group(0) @binding(3) var<uniform> lights: Lights;
+@group(0) @binding(4) var puffs: texture_2d_array<f32>;
+@group(0) @binding(5) var flames: texture_2d_array<f32>;
+@group(0) @binding(6) var puffNormals: texture_2d_array<f32>;
+@group(0) @binding(7) var smp: sampler;
+
+struct Varying { @builtin(position) position: vec4f, @location(0) @interpolate(flat) shape: u32 }
+
+@vertex
+fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32) -> Varying {
+  let s = shapes[iid];
+  let pad = s.radius + 2.0;
+  let lo = min(s.from_, s.to) - pad;
+  let hi = max(s.from_, s.to) + pad;
+  var corner = vec2f(select(lo.x, hi.x, (vid & 1u) != 0u), select(lo.y, hi.y, (vid & 2u) != 0u));
+  // Lines and polygons get a box turned along their longest edge when it is smaller.
+  if (s.kind < 4.5 || (s.kind > 8.5 && s.kind < 9.5)) {
+    let count = u32(s.pad.y);
+    let first = u32(s.pad.x);
+    var axis = s.to - s.from_;
+    if (count > 1u) {
+      axis = vec2f(0.0);
+      for (var i = 0u; i + 1u < count; i++) {
+        let e = points[first + i + 1u] - points[first + i];
+        if (dot(e, e) > dot(axis, axis)) { axis = e; }
+      }
+    }
+    let reach = length(axis);
+    if (reach > 1.0) {
+      let u = axis / reach;
+      let v = vec2f(-u.y, u.x);
+      let a = vec2f(dot(s.from_, u), dot(s.from_, v));
+      let b = vec2f(dot(s.to, u), dot(s.to, v));
+      var tlo = min(a, b);
+      var thi = max(a, b);
+      if (count > 1u) {
+        tlo = vec2f(1e9);
+        thi = vec2f(-1e9);
+        for (var i = 0u; i < count; i++) {
+          let q = vec2f(dot(points[first + i], u), dot(points[first + i], v));
+          tlo = min(tlo, q);
+          thi = max(thi, q);
+        }
+      }
+      tlo -= vec2f(pad);
+      thi += vec2f(pad);
+      let tight = thi - tlo;
+      let upright = hi - lo;
+      if (tight.x * tight.y < upright.x * upright.y * 0.9) {
+        corner = u * select(tlo.x, thi.x, (vid & 1u) != 0u) + v * select(tlo.y, thi.y, (vid & 2u) != 0u);
+      }
+    }
+  }
+  var out: Varying;
+  out.position = vec4f(corner / viewport * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0);
+  out.shape = iid;
+  return out;
+}
+
+fn dynamicLights(pixel: vec2f, normal: vec3f, thickness: f32) -> vec3f {
+  var accum = vec3f(0.0);
+  for (var i = 0u; i < min(lights.count, 8u); i++) { accum += evalPointLight(lights.lights[i], pixel, normal, thickness); }
+  return accum;
+}
+
+// Kind 5: puff sprite with a tangent-space normal under the dynamic lights.
+@fragment
+fn puffMain(v: Varying) -> @location(0) vec4f {
+  let s = shapes[v.shape];
+  let pixel = v.position.xy;
+  let gain = max(s.extra.x, 0.0);
+  let q = pixel - s.from_;
+  let cr = cos(s.mid.y);
+  let sr = sin(s.mid.y);
+  let local = vec2f(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
+  let uv = local / max(2.0 * s.radius, 1e-4) + 0.5;
+  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return vec4f(0.0); }
+  let t = textureSampleLevel(puffs, smp, uv, u32(s.mid.x), 0.0);
+  if (t.a < 0.002) { return vec4f(0.0); }
+  var dyn = vec3f(0.0);
+  if (lights.count > 0u) {
+    let n = textureSampleLevel(puffNormals, smp, uv, u32(s.mid.x), 0.0);
+    let nl = n.rgb * 2.0 - 1.0;
+    let world = normalize(vec3f(nl.x * cr - nl.y * sr, nl.x * sr + nl.y * cr, max(nl.z, 0.2)));
+    dyn = dynamicLights(pixel, world, n.a);
+  }
+  let lit = (t.rgb * s.inner.rgb + dyn * t.a * 0.85) * s.inner.a * gain;
+  return vec4f(lit, t.a * s.inner.a);
+}
+
+fn segmentDist(p: vec2f, a: vec2f, b: vec2f) -> f32 {
+  let ab = b - a;
+  var h = 0.0;
+  if (dot(ab, ab) > 0.0) { h = clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0); }
+  return length(p - (a + ab * h));
+}
+
+// Whether a pixel at the joint `j` of a-j-b belongs to j-b.
+fn pastJoint(p: vec2f, a: vec2f, j: vec2f, b: vec2f) -> bool {
+  let before = segmentDist(p, a, j);
+  let after = segmentDist(p, j, b);
+  if (abs(before - after) > 0.01) { return after < before; }
+  let u = j - a;
+  let v = b - j;
+  return dot(p - j, u / max(length(u), 1e-4) + v / max(length(v), 1e-4)) >= 0.0137;
+}
+
+fn premultiplied(rgb: vec3f, a: f32) -> vec4f { return vec4f(rgb * a, a); }
+
+@fragment
+fn shapeMain(v: Varying) -> @location(0) vec4f {
+  let s = shapes[v.shape];
+  let pixel = v.position.xy;
+  let gain = max(s.extra.x, 0.0);
+
+  // Kind 6: expanding ring.
+  if (s.kind > 5.5 && s.kind < 6.5) {
+    let halfW = max(s.pad.y * 0.5, 0.75);
+    let d = abs(length(pixel - s.from_) - s.pad.x) - halfW;
+    let core = 1.0 - smoothstep(-0.75, 1.0, d);
+    let glow = exp(-max(d, 0.0) / max(halfW * 2.4, 1.0)) * 0.5;
+    let a = saturate((core + glow) * s.inner.a);
+    return premultiplied(mix(s.inner.rgb, vec3f(1.0), core * 0.45) * gain, a);
+  }
+  // Kind 7: four-point glowing star.
+  if (s.kind > 6.5 && s.kind < 7.5) {
+    let q = pixel - s.from_;
+    let cr = cos(s.pad.x);
+    let sr = sin(s.pad.x);
+    let p = vec2f(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
+    let spike = max(exp(-abs(p.x) * 7.0) * exp(-abs(p.y) * 1.4), exp(-abs(p.y) * 7.0) * exp(-abs(p.x) * 1.4));
+    let core = exp(-dot(p, p) * 6.5);
+    let a = saturate((spike * 0.75 + core) * s.inner.a);
+    return premultiplied(mix(s.inner.rgb, vec3f(1.0), saturate(core * 0.8)) * gain, a);
+  }
+  // Kind 8: flame sprite.
+  if (s.kind > 7.5 && s.kind < 8.5) {
+    let q = pixel - s.from_;
+    if (s.mid.w > 0.5) {
+      let cuv = vec2f((q.x - s.mid.z * q.y) / max(s.mid.x, 1e-4) + 0.5, q.y / max(s.mid.y, 1e-4) + 0.5);
+      if (cuv.x < 0.0 || cuv.x > 1.0 || cuv.y < 0.0 || cuv.y > 1.0) { return vec4f(0.0); }
+      let c = textureSampleLevel(flames, smp, cuv, u32(s.pad.y) & 15u, 0.0);
+      return vec4f(c.rgb * s.inner.rgb * s.inner.a * gain, c.a * s.inner.a);
+    }
+    let cr = cos(s.pad.x);
+    let sr = sin(s.pad.x);
+    let local = vec2f(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
+    let uv = vec2f(local.x / max(s.radius * 1.15, 1e-4) + 0.5, local.y / max(s.radius * 2.1, 1e-4) + 0.5);
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return vec4f(0.0); }
+    let t = textureSampleLevel(flames, smp, uv, u32(s.pad.y) & 7u, 0.0);
+    if (t.a < 0.002) { return vec4f(0.0); }
+    return vec4f(t.rgb * mix(vec3f(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, t.a * s.inner.a);
+  }
+
+  // Kinds 0 to 4 and 9: distance fields (solid, radial, profile, night, polygon, polyline, gradient polygon).
+  var d: f32;
+  let count = u32(s.pad.y);
+  let first = u32(s.pad.x);
+  if (count > 0u && s.kind > 3.5) {
+    let v0 = points[first];
+    var nearest = dot(pixel - v0, pixel - v0);
+    var winding = 1.0;
+    var j = count - 1u;
+    for (var i = 0u; i < count; i++) {
+      let a = points[first + i];
+      let b = points[first + j];
+      let e = b - a;
+      let w = pixel - a;
+      let q = w - e * clamp(dot(w, e) / max(dot(e, e), 1e-12), 0.0, 1.0);
+      nearest = min(nearest, dot(q, q));
+      let c1 = pixel.y >= a.y;
+      let c2 = pixel.y < b.y;
+      let c3 = e.x * w.y > e.y * w.x;
+      if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) { winding = -winding; }
+      j = i;
+    }
+    d = winding * sqrt(nearest);
+  } else if (count > 0u) {
+    d = 1e9;
+    for (var i = 0u; i + 1u < count; i++) { d = min(d, segmentDist(pixel, points[first + i], points[first + i + 1u])); }
+  } else {
+    d = segmentDist(pixel, s.from_, s.to);
+  }
+
+  if (s.kind > 8.5) {
+    // Gradient polygon: a four-stop profile along the ramp axis stored after the outline.
+    let cov = clamp(0.5 - d, 0.0, 1.0);
+    if (cov <= 0.0) { return vec4f(0.0); }
+    let ra = points[first + count];
+    let rb = points[first + count + 1u];
+    let radial = points[first + count + 2u].x > 0.5;
+    let ab = rb - ra;
+    var t = dot(pixel - ra, ab) / max(dot(ab, ab), 1e-6);
+    if (radial) { t = length(pixel - ra) / max(length(ab), 1e-4); }
+    t = clamp(t, 0.0, 1.0);
+    return premultiplied(s.inner.rgb * gain, profile(t, s.inner.a, s.mid) * cov);
+  }
+  if (s.kind > 3.5 || s.kind < 0.5) {
+    var cov = clamp(0.5 - d, 0.0, 1.0);
+    if (s.kind < 0.5) { cov = clamp(s.radius - d + 0.5, 0.0, 1.0); }
+    if (cov <= 0.0) { return vec4f(0.0); }
+    // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
+    let links = u32(s.extra.w);
+    if (s.kind < 0.5 && count > 0u && links > 0u) {
+      let last = first + count - 1u;
+      if ((links & 1u) != 0u) {
+        if (segmentDist(pixel, points[first - 1u], points[first]) <= d + 0.01 && !pastJoint(pixel, points[first - 1u], points[first], points[first + 1u])) { return vec4f(0.0); }
+      }
+      if ((links & 2u) != 0u) {
+        if (segmentDist(pixel, points[last], points[last + 1u]) <= d + 0.01 && pastJoint(pixel, points[last - 1u], points[last], points[last + 1u])) { return vec4f(0.0); }
+      }
+    }
+    var lit = s.inner.rgb;
+    if (s.extra.z > 0.5 && lights.count > 0u) {
+      let q = pixel - (s.from_ + s.to) * 0.5;
+      let reach = max(length(s.to - s.from_) * 0.5 + s.radius, 1.0);
+      lit += dynamicLights(pixel, normalize(vec3f(q / reach, 0.75)), 0.6) * 0.7;
+    }
+    return premultiplied(lit * gain, s.inner.a * cov);
+  }
+  if (d >= s.radius) { return vec4f(0.0); }
+  let t = clamp(d / max(s.radius, 1e-4), 0.0, 1.0);
+  if (s.kind > 2.5) {
+    let s0 = s.mid.w;
+    var a: f32;
+    if (t < s0) { a = s.inner.a; }
+    else if (t < 0.42) { a = mix(s.inner.a, s.mid.x, (t - s0) / (0.42 - s0)); }
+    else if (t < 0.72) { a = mix(s.mid.x, s.mid.y, (t - 0.42) / 0.30); }
+    else { a = mix(s.mid.y, s.mid.z, (t - 0.72) / 0.28); }
+    return premultiplied(s.inner.rgb * gain, a);
+  }
+  if (s.kind > 1.5) { return premultiplied(s.inner.rgb * gain, profile(t, s.inner.a, s.mid)); }
+  var c: vec4f;
+  if (t < 0.48) { c = mix(s.inner, s.mid, t / 0.48); }
+  else { c = mix(s.mid, vec4f(s.mid.rgb, 0.0), (t - 0.48) / 0.52); }
+  return premultiplied(c.rgb * gain, c.a);
+}
+
+// Alpha through two movable stops (`mid` = position, alpha, position, alpha), ending at zero.
+fn profile(t: f32, a0: f32, mid: vec4f) -> f32 {
+  if (t < mid.x) { return mix(a0, mid.y, t / max(mid.x, 1e-4)); }
+  if (t < mid.z) { return mix(mid.y, mid.w, (t - mid.x) / max(mid.z - mid.x, 1e-4)); }
+  return mix(mid.w, 0.0, (t - mid.z) / max(1.0 - mid.z, 1e-4));
+}
