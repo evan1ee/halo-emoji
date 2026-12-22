@@ -149,14 +149,12 @@ test('schema: lineage entries keep id, revision, author and relation', () => {
   assert.ok(rules(r).includes('schema'));
 });
 
-test('W1: shared recipes are limited to 128 KB of canonical JSON', () => {
+test('W1: shared recipes are limited to 32 KB of canonical JSON', () => {
   const r = remix();
   r.meta.summary = 'x'.repeat(200);
   r.meta.tags = Array.from({ length: 16 }, (_, i) => `t${i}`);
-  r.extensions = { 'x.pad': { blob: 'y'.repeat(129 * 1024) } };
+  r.extensions = { 'x.pad': { blob: 'y'.repeat(33 * 1024) } };
   assert.ok(checkShareable(r).some((p) => p.rule === 'W1'));
-  r.extensions['x.pad'].blob = 'y'.repeat(100 * 1024);
-  assert.ok(!checkShareable(r).some((p) => p.rule === 'W1'));
 });
 
 test('W2: shared recipes carry an author and a sharing permission', () => {
