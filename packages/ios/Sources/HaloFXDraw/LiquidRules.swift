@@ -88,12 +88,14 @@ package enum LiquidRules {
     /// The liquids of one side of the characters, for a target of `width` × `height` pixels.
     package static func draws(_ script: EffectScript, behind: Bool, at time: Double, size: CGSize, scale: Double, width: Int,
                               height: Int, bends: Bool, scene: EffectScene?) -> [Draw] {
-        script.liquids.filter { $0.behind == behind }.compactMap { liquid in
-            guard let pose = pose(liquid, at: time, size: size, shake: FrameRules.shakeOffset(script, at: time)) else { return nil }
+        // A plain loop: as one closure the type checker on Linux gives up on it.
+        var out: [Draw] = []
+        for liquid in script.liquids where liquid.behind == behind {
+            guard let pose = pose(liquid, at: time, size: size, shake: FrameRules.shakeOffset(script, at: time)) else { continue }
             let full = PixelRect(x: 0, y: 0, width: width, height: height)
             let within = scene?.window(.init(liquid.maskIndex, nil), scale: scale, width: width, height: height) ?? full
             guard let area = PixelRect(left: pose.bounds.left * scale, top: pose.bounds.top * scale, right: pose.bounds.right * scale,
-                                       bottom: pose.bounds.bottom * scale, within: within) else { return nil }
+                                       bottom: pose.bounds.bottom * scale, within: within) else { continue }
             // Room for what it bends in from beside it.
             let room = 34 * liquid.scale * scale
             let copy = bends && liquid.refraction > 0.01
@@ -101,12 +103,16 @@ package enum LiquidRules {
                             bottom: Double(area.y + area.height) + room, within: full)
                 : nil
             let body = liquid.colors[0], edge = liquid.colors.last ?? body
-            let uniforms = Uniforms(
-                viewport: SIMD2(Float(width), Float(height)), span: SIMD2(Float(pose.left * scale), Float(pose.right * scale)),
-                counts: SIMD2(Float(pose.tops.count), Float(pose.drops.count)), join: SIMD2(Float(liquid.joining * 0.45 * scale), Float(liquid.scale * scale)),
-                look: SIMD4(Float(liquid.opacity), Float(liquid.refraction), copy == nil ? 0 : 1, Float(time)),
-                body: SIMD4(Float(body.red), Float(body.green), Float(body.blue), Float(body.opacity)),
-                edge: SIMD4(Float(edge.red), Float(edge.green), Float(edge.blue), Float(edge.opacity)))
+            // Each value on its own line: the type checker on Linux gives up on them as one expression.
+            func pair(_ x: Double, _ y: Double) -> SIMD2<Float> { SIMD2(Float(x), Float(y)) }
+            func rgba(_ c: EffectColor) -> SIMD4<Float> { SIMD4(Float(c.red), Float(c.green), Float(c.blue), Float(c.opacity)) }
+            let viewport = pair(Double(width), Double(height))
+            let span = pair(pose.left * scale, pose.right * scale)
+            let counts = pair(Double(pose.tops.count), Double(pose.drops.count))
+            let join = pair(liquid.joining * 0.45 * scale, liquid.scale * scale)
+            let bending: Float = copy == nil ? 0 : 1
+            let look = SIMD4<Float>(Float(liquid.opacity), Float(liquid.refraction), bending, Float(time))
+            let uniforms = Uniforms(viewport: viewport, span: span, counts: counts, join: join, look: look, body: rgba(body), edge: rgba(edge))
             var drops: [SIMD4<Float>] = pose.drops.isEmpty ? [.zero, .zero] : []
             for drop in pose.drops {
                 let long = hypot(drop.head.x - drop.tail.x, drop.head.y - drop.tail.y)
@@ -114,8 +120,10 @@ package enum LiquidRules {
                 drops.append(SIMD4(Float(drop.head.x * scale), Float(drop.head.y * scale), Float(drop.tail.x * scale), Float(drop.tail.y * scale)))
                 drops.append(SIMD4(Float(drop.radius * scale), reach * reach, 0, 0))
             }
-            return Draw(area: area, copy: copy, uniforms: uniforms, tops: pose.tops.isEmpty ? [0] : pose.tops.map { Float($0 * scale) },
-                        drops: drops, place: scene?.uniforms(.init(liquid.maskIndex, nil), scale: scale) ?? .init())
+            let tops: [Float] = pose.tops.isEmpty ? [0] : pose.tops.map { Float($0 * scale) }
+            let place = scene?.uniforms(.init(liquid.maskIndex, nil), scale: scale) ?? .init()
+            out.append(Draw(area: area, copy: copy, uniforms: uniforms, tops: tops, drops: drops, place: place))
         }
+        return out
     }
 }
