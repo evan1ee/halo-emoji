@@ -19,7 +19,7 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0010](ADR-0010-proprietary-license.md) | Proprietary license | Accepted |
 | [0011](ADR-0011-studio-in-halo-app.md) | Studio lives in the Halo app and previews through the runtime | Accepted (AI-service calls superseded by 0029) |
 | [0012](ADR-0012-simulation-tiers.md) | Three simulation tiers: closed-form, baked, live | Accepted |
-| [0013](ADR-0013-custom-recipes-on-the-wire.md) | Custom recipes on the Matrix wire (32 KB inline) | Accepted; size limit amended by 0041 |
+| [0013](ADR-0013-custom-recipes-on-the-wire.md) | Custom recipes on the Matrix wire (32 KB inline) | Accepted |
 | [0014](ADR-0014-hybrid-native-and-recipe-effects.md) | Hybrid effects: native presets preserved, recipes introduced gradually | Accepted (catalogue role superseded by 0025) |
 | [0015](ADR-0015-platform-independent-core.md) | Halo FX Core is platform-independent | Accepted (allowed imports amended by 0040) |
 | [0016](ADR-0016-platform-minimums-and-performance-targets.md) | iOS/macOS 26 minimum; iPhone 16 reference; 60 FPS primary, 30 fallback, 120 optional | Accepted |
@@ -47,6 +47,5 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0038](ADR-0038-jointed-bodies.md) | Jointed bodies: ropes, tails, ribbons, pendulums | Accepted |
 | [0039](ADR-0039-remove-metal-soft-fill.md) | Metal soft fill removed: the compositor or Canvas, with the same runtime fallback | Accepted |
 | [0040](ADR-0040-web-shares-the-swift-core-and-drawing-rules.md) | The web runs the Swift core and drawing rules through WebAssembly | Accepted |
-| [0041](ADR-0041-shared-recipe-limit-128-kb.md) | Shared recipes are limited to 128 KB | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

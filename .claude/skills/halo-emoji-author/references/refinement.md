@@ -21,7 +21,7 @@ Technical gate failures (`T*`) come before any creative work; a high creative sc
 | T8-flash-comfort | Flash brighter than the ceiling | Lower strength; use light and bloom for brightness instead |
 | T9-av-sync | A flash or strong shake without a sound cue | Add the cue at the same time (within 0.06 s) or soften the visual peak |
 | T10-preferences | Sound or haptics marked required | Set `requires.audio`/`haptics` to `preferred` or `optional` |
-| T11-wire-size | Over 128 KB canonical | Merge layers, use templates, drop decorative repetition |
+| T11-wire-size | Over 32 KB canonical | Merge layers, use templates, drop decorative repetition |
 
 ## Creative strategies
 

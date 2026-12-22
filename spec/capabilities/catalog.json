@@ -21710,7 +21710,7 @@
     "composition/parallelism",
     "composition/choreography"
    ],
-   "description": "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact.",
+   "description": "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact (<32 KB).",
    "status": "verified",
    "parameters": [
     "instances[].at",

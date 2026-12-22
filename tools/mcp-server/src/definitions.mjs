@@ -128,7 +128,7 @@ export const TOOL_DEFINITIONS = [
       required: ['recipe'],
       properties: {
         recipe: recipeArg(),
-        share: { type: 'boolean', description: 'Also enforce the 128 KB wire size and attribution rules (W1/W2).' },
+        share: { type: 'boolean', description: 'Also enforce the 32 KB wire size and attribution rules (W1/W2).' },
       },
       additionalProperties: false,
     },
