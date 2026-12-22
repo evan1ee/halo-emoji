@@ -14,7 +14,8 @@ export function rasterize(emoji: string): OffscreenCanvas {
   if (emoji === "🧨") {
     context.globalCompositeOperation = "destination-out";
     context.beginPath();
-    context.ellipse(side * 0.78, side * 0.34, side * 0.22, side * 0.24, 0, 0, Math.PI * 2);
+    // Core Graphics measures y from the bottom; a canvas from the top.
+    context.ellipse(side * 0.78, side * 0.66, side * 0.22, side * 0.24, 0, 0, Math.PI * 2);
     context.fill();
   }
   return canvas;

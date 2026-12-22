@@ -6,13 +6,19 @@
   <title>Halo Emoji web player (development)</title>
   <style>
     body { margin: 0; background: #000; color: #ccc; font: 13px system-ui, sans-serif; display: grid; justify-items: center; gap: 8px; }
-    canvas { width: min(390px, 100vw); aspect-ratio: 390 / 844; max-height: calc(100vh - 80px); background: #000; }
+    canvas { width: min(390px, 100vw); aspect-ratio: 390 / 844; max-height: calc(100vh - 150px); background: #000; }
     div { display: flex; gap: 8px; align-items: center; }
   </style>
 </head>
 <body>
   <canvas id="stage"></canvas>
+  <div><select id="recipe" aria-label="Recipe" disabled></select></div>
   <div><button id="play" disabled>Play</button><input id="scrub" type="range" min="0" step="0.01" value="0" disabled aria-label="Time"></div>
+  <div>
+    <label><input id="sound" type="checkbox" autocomplete="off" disabled> Sound</label>
+    <label><input id="reduce" type="checkbox"> Reduce motion</label>
+    <label>Detail <select id="visual"><option value="subtle">Subtle</option><option value="balanced">Balanced</option><option value="full">Full</option></select></label>
+  </div>
   <p id="status" role="status">Loading…</p>
   <script type="module" src="src/player.ts"></script>
 </body>

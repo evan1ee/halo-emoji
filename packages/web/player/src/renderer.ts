@@ -4,6 +4,8 @@ import { EMOJI_PIXELS, rasterize } from "./emoji.ts";
 
 const HDR: GPUTextureFormat = "rgba16float";
 const SHAPE_WORDS = 20, SPRITE_WORDS = 44, PASS_WORDS = 20, POST_WORDS = 24;
+// A scene entry is a window of pixels and `SceneUniforms`; uniform offsets come in steps of 256 bytes.
+const PLACE_WORDS = 48, SCENE_WORDS = 44, SCENE_BYTES = SCENE_WORDS * 4, SCENE_STRIDE = 256, LIQUID_WORDS = 20;
 
 export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, shaders: URL) {
   const adapter = await navigator.gpu?.requestAdapter();
@@ -14,11 +16,14 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
   context.configure({ device, format: output, alphaMode: "premultiplied" });
 
   const source = async (name: string) => (await (await fetch(new URL(name, shaders))).text());
-  const [lightsCode, shapesCode, spritesCode, passesCode] = await Promise.all(
-    ["lights.wgsl", "shapes.wgsl", "sprites.wgsl", "passes.wgsl"].map(source));
+  const [lightsCode, sceneCode, shapesCode, elementalCode, figuresCode, spritesCode, liquidCode, passesCode] = await Promise.all(
+    ["lights.wgsl", "scene.wgsl", "shapes.wgsl", "elemental.wgsl", "figures.wgsl", "sprites.wgsl", "liquid.wgsl", "passes.wgsl"]
+      .map(source));
   device.pushErrorScope("validation");
-  const shapesModule = device.createShaderModule({ code: lightsCode + shapesCode });
-  const spritesModule = device.createShaderModule({ code: lightsCode + spritesCode });
+  const shapesModule = device.createShaderModule({ code:
+    "diagnostic(off, derivative_uniformity);\n" + lightsCode + sceneCode + shapesCode + elementalCode + figuresCode });
+  const spritesModule = device.createShaderModule({ code: lightsCode + sceneCode + spritesCode });
+  const liquidModule = device.createShaderModule({ code: lightsCode + sceneCode + liquidCode });
   const passesModule = device.createShaderModule({ code: passesCode });
 
   const over: GPUBlendState = {
@@ -34,22 +39,36 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
   const layout = (entries: GPUBindGroupLayoutEntry[]) => device.createBindGroupLayout({ entries });
 
   const shapeLayout = layout([uniform(0), storage(1), storage(2), uniform(3), texture(4, "2d-array"), texture(5, "2d-array"),
-    texture(6, "2d-array"), sampling(7)]);
-  const spriteLayout = layout([storage(0), uniform(1), sampling(2)]);
+    texture(6, "2d-array"), sampling(7), texture(8), sampling(9),
+    { binding: 10, visibility: both, buffer: { type: "uniform", hasDynamicOffset: true } }]);
+  const spriteLayout = layout([storage(0), uniform(1), sampling(2),
+    { binding: 3, visibility: both, buffer: { type: "uniform", hasDynamicOffset: true } }]);
   const emojiLayout = layout([texture(0)]);
 
   const pipeline = (module: GPUShaderModule, layouts: GPUBindGroupLayout[], fragment: string, format: GPUTextureFormat,
-    blend?: GPUBlendState) => device.createRenderPipeline({
+    blend?: GPUBlendState, vertex = "vertexMain") => device.createRenderPipeline({
       layout: device.createPipelineLayout({ bindGroupLayouts: layouts }),
-      vertex: { module, entryPoint: "vertexMain" },
+      vertex: { module, entryPoint: vertex },
       fragment: { module, entryPoint: fragment, targets: [{ format, blend }] },
       primitive: { topology: "triangle-strip" },
     });
   const shapes = [over, add].map((blend) => ({
     plain: pipeline(shapesModule, [shapeLayout], "shapeMain", HDR, blend),
     puff: pipeline(shapesModule, [shapeLayout], "puffMain", HDR, blend),
+    elemental: pipeline(shapesModule, [shapeLayout], "elementalMain", HDR, blend),
+    blade: pipeline(shapesModule, [shapeLayout], "bladeMain", HDR, blend, "bladeVertex"),
+    chain: pipeline(shapesModule, [shapeLayout], "chainMain", HDR, blend, "chainVertex"),
   }));
   const sprites = pipeline(spritesModule, [spriteLayout, emojiLayout], "fragmentMain", HDR, over);
+
+  const liquidLayout = layout([uniform(0), storage(1), storage(2), uniform(3), uniform(4), texture(5), sampling(6)]);
+  // A liquid that bends the picture behind writes the whole pixel; one that can't is laid over it.
+  const [bending, lying] = [undefined, over].map((blend) => device.createRenderPipeline({
+    layout: device.createPipelineLayout({ bindGroupLayouts: [liquidLayout] }),
+    vertex: { module: liquidModule, entryPoint: "vertexMain" },
+    fragment: { module: liquidModule, entryPoint: "fragmentMain", targets: [{ format: HDR, blend }] },
+    primitive: { topology: "triangle-list" },
+  }));
 
   // Each fullscreen pipeline takes only the bindings its shader reads.
   const full = (fragment: string, entries: GPUBindGroupLayoutEntry[], format: GPUTextureFormat, blend?: GPUBlendState) => {
@@ -121,10 +140,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
     if (targets?.width !== width || targets.height !== height) {
       targets?.scene.concat(targets.quarter).forEach((each) => each.destroy());
       const make = (w: number, h: number) => device.createTexture({
-        size: [w, h], format: HDR, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+        size: [w, h], format: HDR,
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST,
       });
       const quarter: [number, number] = [Math.max(1, width >> 2), Math.max(1, height >> 2)];
-      targets = { width, height, scene: [make(width, height), make(width, height)], quarter: [make(...quarter), make(...quarter)] };
+      targets = { width, height, scene: [make(width, height), make(width, height), make(width, height)], quarter: [make(...quarter), make(...quarter)] };
     }
     return targets;
   }
@@ -143,15 +163,23 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
       const viewport = write("viewport", [new Float32Array([width, height])], use.UNIFORM);
       const spriteData = write("sprites", [frame.characters, frame.glyphs], use.STORAGE, SPRITE_WORDS * 4);
 
+      // The scene table, one uniform block every 256 bytes; entry 0 leaves a thing as it is.
+      const count = frame.places.length / PLACE_WORDS;
+      const table = new Uint32Array(count * SCENE_STRIDE / 4);
+      for (let i = 0; i < count; i++) table.set(frame.places.subarray(i * PLACE_WORDS + 4, (i + 1) * PLACE_WORDS), i * SCENE_STRIDE / 4);
+      const places = write("places", [table], use.UNIFORM, SCENE_STRIDE);
+      const placeAt = { buffer: places, size: SCENE_BYTES };
+
       const shapeGroup = device.createBindGroup({
         layout: shapeLayout,
         entries: [viewport, shapeData, points, lights].map((buffer, binding) => ({ binding, resource: { buffer } as GPUBindingResource }))
           .concat([puffs, flames, puffNormals].map((each, i) => ({ binding: 4 + i, resource: each.createView({ dimension: "2d-array" }) })))
-          .concat({ binding: 7, resource: clamp }),
+          .concat({ binding: 7, resource: clamp }, { binding: 8, resource: noise.createView() }, { binding: 9, resource: wrap }, { binding: 10, resource: placeAt }),
       });
       const [litGroup, unlitGroup] = [lights, dark].map((buffer) => device.createBindGroup({
         layout: spriteLayout,
-        entries: [{ binding: 0, resource: { buffer: spriteData } }, { binding: 1, resource: { buffer } }, { binding: 2, resource: clamp }],
+        entries: [{ binding: 0, resource: { buffer: spriteData } }, { binding: 1, resource: { buffer } }, { binding: 2, resource: clamp },
+          { binding: 3, resource: placeAt }],
       }));
 
       const encoder = device.createCommandEncoder();
@@ -174,16 +202,26 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
           fullscreen(pass, which, [[0, block(words.slice(at, at + PASS_WORDS))], [5, noise.createView()], [7, wrap]]);
         }
       };
+      // Shades only where the mask of an entry leaves something.
+      const window = (place: number) => {
+        const [x, y, w, h] = frame.places.subarray(place * PLACE_WORDS, place * PLACE_WORDS + 4);
+        pass.setScissorRect(x, y, w, h);
+        return [place * SCENE_STRIDE];
+      };
       let first = 0;
-      const drawShapes = (words: Uint32Array, additive: boolean) => {
+      const drawShapes = (words: Uint32Array, additive: boolean, tags?: Uint32Array) => {
         const count = words.length / SHAPE_WORDS;
         const floats = new Float32Array(words.buffer, words.byteOffset, words.length);
-        const puff = (i: number) => floats[i * SHAPE_WORDS + 5] > 4.5 && floats[i * SHAPE_WORDS + 5] < 5.5;
+        const family = (i: number) => {
+          const kind = floats[i * SHAPE_WORDS + 5];
+          return kind > 15.5 ? "chain" : kind > 14.5 ? "blade" : kind > 9.5 ? "elemental" : kind > 4.5 && kind < 5.5 ? "puff" : "plain";
+        };
+        const placeOf = (i: number) => (tags?.length === count ? tags[i] : 0);
         for (let start = 0; start < count;) {
           let end = start + 1;
-          while (end < count && puff(end) === puff(start)) end++;
-          pass.setPipeline(shapes[additive ? 1 : 0][puff(start) ? "puff" : "plain"]);
-          pass.setBindGroup(0, shapeGroup);
+          while (end < count && family(end) === family(start) && placeOf(end) === placeOf(start)) end++;
+          pass.setPipeline(shapes[additive ? 1 : 0][family(start)]);
+          pass.setBindGroup(0, shapeGroup, window(placeOf(start)));
           pass.draw(4, end - start, 0, first + start);
           start = end;
         }
@@ -193,22 +231,60 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
       const drawSprites = (words: Uint32Array, offset: number) => {
         for (let i = 0; i < words.length / SPRITE_WORDS; i++) {
           pass.setPipeline(sprites);
-          pass.setBindGroup(0, words[i * SPRITE_WORDS + 41] ? unlitGroup : litGroup);
+          pass.setBindGroup(0, words[i * SPRITE_WORDS + 41] ? unlitGroup : litGroup, window(words[i * SPRITE_WORDS + 42]));
           pass.setBindGroup(1, emojiGroup(words[i * SPRITE_WORDS + 40]));
           pass.draw(4, 1, 0, offset + i);
         }
       };
+      // Liquids are drawn between two passes, each reading the picture so far from a copy of just its own part.
+      let liquidCount = 0;
+      const drawLiquids = (words: Uint32Array) => {
+        const [picture, , copy] = target.scene;
+        for (let at = 0; at < words.length;) {
+          const [x, y, w, h, cx, cy, cw, ch] = words.subarray(at, at + 8);
+          at += 8;
+          const name = `liquid${liquidCount++}`;
+          const own = write(`${name}u`, [words.slice(at, at + LIQUID_WORDS)], use.UNIFORM, 80);
+          at += LIQUID_WORDS;
+          const place = write(`${name}p`, [words.slice(at, at + SCENE_WORDS)], use.UNIFORM, SCENE_BYTES);
+          at += SCENE_WORDS;
+          const [tops, drops] = words.subarray(at, at + 2);
+          at += 2;
+          const heights = write(`${name}t`, [words.slice(at, at + tops)], use.STORAGE);
+          at += tops;
+          const beads = write(`${name}d`, [words.slice(at, at + drops * 4)], use.STORAGE, 32);
+          at += drops * 4;
+          if (cw) encoder.copyTextureToTexture({ texture: picture, origin: [cx, cy] }, { texture: copy, origin: [cx, cy] }, [cw, ch]);
+          pass = begin(picture, "load");
+          pass.setScissorRect(x, y, w, h);
+          pass.setPipeline(cw ? bending : lying);
+          pass.setBindGroup(0, device.createBindGroup({
+            layout: liquidLayout,
+            entries: [own, heights, beads, lights, place].map((buffer, binding) => ({ binding, resource: { buffer } as GPUBindingResource }))
+              .concat({ binding: 5, resource: (cw ? copy : noise).createView() }, { binding: 6, resource: clamp }),
+          }));
+          pass.draw(3);
+          pass.end();
+        }
+      };
       generate(frame.behind, passes.generate);
       drawShapes(below, false);
-      drawShapes(back, false);
-      drawShapes(light, true);
-      drawShapes(shadows, false);
+      drawShapes(back, false, frame.backPlaces);
+      drawShapes(light, true, frame.lightPlaces);
+      if (frame.liquidsBehind.length) {
+        pass.end();
+        drawLiquids(frame.liquidsBehind);
+        pass = begin(target.scene[0], "load");
+      }
+      drawShapes(shadows, false, frame.shadowPlaces);
       drawSprites(frame.characters, 0);
-      drawShapes(front, false);
+      drawShapes(front, false, frame.frontPlaces);
       drawSprites(frame.glyphs, characters);
+      pass.setScissorRect(0, 0, width, height);
       generate(frame.rings, passes.ring);
       drawShapes(vignettes, false);
       pass.end();
+      drawLiquids(frame.liquidsInFront);
 
       // 2. Distortion and colour passes, back and forth between two textures; distortions go in runs of up to 8.
       let [current, next] = target.scene;

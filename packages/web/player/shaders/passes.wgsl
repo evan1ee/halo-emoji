@@ -164,10 +164,14 @@ fn highlightRoll(x: vec3f) -> vec3f {
   return clamp(min(x, vec3f(0.85)) + 0.15 * tanh(min(over / 0.25, vec3f(8.0))), vec3f(0.0), vec3f(1.0));
 }
 
-// Metal samples the scene with clamp-to-zero.
+// Metal samples the scene and the bloom with clamp-to-zero: past the edge, linear filtering fades to nothing.
+fn zeroOutside(uv: vec2f, size: vec2u) -> f32 {
+  let texels = uv * vec2f(size);
+  let kept = saturate(min(texels, vec2f(size) - texels) + 0.5);
+  return kept.x * kept.y;
+}
 fn scene(uv: vec2f) -> vec4f {
-  let c = textureSampleLevel(src, smp, uv, 0.0);
-  return c * f32(all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0)));
+  return textureSampleLevel(src, smp, uv, 0.0) * zeroOutside(uv, textureDimensions(src));
 }
 
 // Camera (zoom, roll, pan, colour fringe), bloom added, highlights rolled off.
@@ -187,7 +191,7 @@ fn toneMap(v: Varying) -> @location(0) vec4f {
     s = scene(cam);
   }
   var bloom = vec3f(0.0);
-  if (post.bloomStrength > 0.001) { bloom = textureSampleLevel(other, smp, cam, 0.0).rgb * post.bloomStrength; }
+  if (post.bloomStrength > 0.001) { bloom = textureSampleLevel(other, smp, cam, 0.0).rgb * zeroOutside(cam, textureDimensions(other)) * post.bloomStrength; }
   let mapped = highlightRoll(s.rgb * post.exposure + bloom);
   let bloomAlpha = saturate(max(bloom.r, max(bloom.g, bloom.b)) * 0.65);
   return vec4f(mapped, saturate(max(s.a, bloomAlpha)));

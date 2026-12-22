@@ -99,7 +99,7 @@ extension EffectMetalCompositor {
     /// Shades only where the mask of `tag` leaves something; everywhere without one.
     func window(_ scene: EffectScene?, _ tag: EffectScene.Tag, scale: Double, _ viewport: SIMD2<Float>, _ encoder: any MTLRenderCommandEncoder) {
         let width = Int(viewport.x), height = Int(viewport.y)
-        let w = scene?.window(tag, scale: scale, width: width, height: height) ?? (x: 0, y: 0, width: width, height: height)
+        let w = scene?.window(tag, scale: scale, width: width, height: height) ?? PixelRect(x: 0, y: 0, width: width, height: height)
         encoder.setScissorRect(MTLScissorRect(x: w.x, y: w.y, width: w.width, height: w.height))
     }
 
@@ -131,26 +131,16 @@ extension EffectMetalCompositor {
     }
 
     /// Draws the liquids of one side over `target`, each reading what is under it from a copy of just its own part.
-    func drawLiquids(
-        _ script: EffectScript, behind: Bool, at time: Double, size: CGSize, scale: Double, bends: Bool, scene: EffectScene?,
-        lights: inout LightUniforms, target: any MTLTexture, commandBuffer: any MTLCommandBuffer, resources: inout FrameResources
-    ) {
-        for liquid in script.liquids where liquid.behind == behind {
-            guard let pose = EffectLiquids.pose(liquid, at: time, size: size, shake: EffectRenderer.shakeOffset(script, at: time)), let states = sceneStates()?.liquid else { continue }
-            let full = CGRect(x: 0, y: 0, width: target.width, height: target.height)
-            let area = CGRect(x: pose.bounds.minX * scale, y: pose.bounds.minY * scale, width: pose.bounds.width * scale, height: pose.bounds.height * scale)
-                .integral.intersection(full)
-                .intersection(scene.map { let w = $0.window(.init(liquid.maskIndex, nil), scale: scale, width: target.width, height: target.height)
-                                          return CGRect(x: w.x, y: w.y, width: w.width, height: w.height) } ?? full)
-            guard !area.isNull, area.width >= 1, area.height >= 1 else { continue }
+    func drawLiquids(_ liquids: [LiquidRules.Draw], lights: inout LightUniforms, target: any MTLTexture,
+                     commandBuffer: any MTLCommandBuffer, resources: inout FrameResources) {
+        for liquid in liquids {
+            guard let states = sceneStates()?.liquid else { return }
             var copy: (any MTLTexture)?
-            if bends, liquid.refraction > 0.01, let texture = gpu.texture(width: target.width, height: target.height, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
+            if let wide = liquid.copy, let texture = gpu.texture(width: target.width, height: target.height, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
                 resources.textures.append(texture)
-                // Room for what it bends in from beside it.
-                let wide = area.insetBy(dx: -34 * liquid.scale * scale, dy: -34 * liquid.scale * scale).integral.intersection(full)
-                let origin = MTLOrigin(x: Int(wide.minX), y: Int(wide.minY), z: 0)
+                let origin = MTLOrigin(x: wide.x, y: wide.y, z: 0)
                 if let blit = commandBuffer.makeBlitCommandEncoder() {
-                    blit.copy(from: target, sourceSlice: 0, sourceLevel: 0, sourceOrigin: origin, sourceSize: MTLSize(width: Int(wide.width), height: Int(wide.height), depth: 1),
+                    blit.copy(from: target, sourceSlice: 0, sourceLevel: 0, sourceOrigin: origin, sourceSize: MTLSize(width: wide.width, height: wide.height, depth: 1),
                               to: texture, destinationSlice: 0, destinationLevel: 0, destinationOrigin: origin)
                     blit.endEncoding()
                     copy = texture
@@ -161,26 +151,12 @@ extension EffectMetalCompositor {
             pass.colorAttachments[0].loadAction = .load
             pass.colorAttachments[0].storeAction = .store
             guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: pass) else { return }
-            let body = liquid.colors[0], edge = liquid.colors.last ?? body
-            var u = EffectLiquids.Uniforms(
-                viewport: SIMD2(Float(target.width), Float(target.height)), span: SIMD2(Float(pose.left * scale), Float(pose.right * scale)),
-                counts: SIMD2(Float(pose.tops.count), Float(pose.drops.count)), join: SIMD2(Float(liquid.joining * 0.45 * scale), Float(liquid.scale * scale)),
-                look: SIMD4(Float(liquid.opacity), Float(liquid.refraction), copy == nil ? 0 : 1, Float(time)),
-                body: SIMD4(Float(body.red), Float(body.green), Float(body.blue), Float(body.opacity)),
-                edge: SIMD4(Float(edge.red), Float(edge.green), Float(edge.blue), Float(edge.opacity)))
-            var tops = pose.tops.isEmpty ? [0] : pose.tops.map { Float($0 * scale) }
-            // Two entries a drop: (head, tail), then (radius, how far from the head it can still matter, squared).
-            var drops: [SIMD4<Float>] = pose.drops.isEmpty ? [.zero, .zero] : []
-            for drop in pose.drops {
-                let long = hypot(drop.head.x - drop.tail.x, drop.head.y - drop.tail.y)
-                let reach = Float((long + drop.radius + liquid.joining * 0.45 * 8) * scale + 4)
-                drops.append(SIMD4(Float(drop.head.x * scale), Float(drop.head.y * scale), Float(drop.tail.x * scale), Float(drop.tail.y * scale)))
-                drops.append(SIMD4(Float(drop.radius * scale), reach * reach, 0, 0))
-            }
-            var place = scene?.uniforms(.init(liquid.maskIndex, nil), scale: scale) ?? .init()
-            encoder.setScissorRect(MTLScissorRect(x: Int(area.minX), y: Int(area.minY), width: Int(area.width), height: Int(area.height)))
+            var u = liquid.uniforms
+            if copy == nil { u.look.z = 0 }
+            var tops = liquid.tops, drops = liquid.drops, place = liquid.place
+            encoder.setScissorRect(MTLScissorRect(x: liquid.area.x, y: liquid.area.y, width: liquid.area.width, height: liquid.area.height))
             encoder.setRenderPipelineState(copy == nil ? states.plain : states.bending)
-            encoder.setFragmentBytes(&u, length: MemoryLayout<EffectLiquids.Uniforms>.stride, index: 0)
+            encoder.setFragmentBytes(&u, length: MemoryLayout<LiquidRules.Uniforms>.stride, index: 0)
             encoder.setFragmentBytes(&tops, length: tops.count * MemoryLayout<Float>.stride, index: 1)
             encoder.setFragmentBytes(&drops, length: drops.count * MemoryLayout<SIMD4<Float>>.stride, index: 2)
             encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 3)
