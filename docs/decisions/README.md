@@ -8,7 +8,7 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | ADR | Title | Status |
 |---|---|---|
 | [0001](ADR-0001-independent-repository.md) | Independent repository with spec, packages and service in one monorepo | Accepted |
-| [0002](ADR-0002-ios-first-native-backends.md) | iOS first; a shared specification with native rendering backends | Accepted |
+| [0002](ADR-0002-ios-first-native-backends.md) | iOS first; a shared specification with native rendering backends | Accepted (shared-code rule superseded by 0040) |
 | [0003](ADR-0003-precomposed-deterministic-execution-plan.md) | Precomposed, deterministic execution plan (`frame = f(plan, t)`) | Accepted |
 | [0004](ADR-0004-recipe-v4-with-legacy-migrator.md) | Recipe schema 4, plus a migrator for legacy schemas 1–3 | Accepted |
 | [0005](ADR-0005-capability-registry.md) | Machine-readable Capability Registry as the single source of capabilities | Accepted |
@@ -21,7 +21,7 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0012](ADR-0012-simulation-tiers.md) | Three simulation tiers: closed-form, baked, live | Accepted |
 | [0013](ADR-0013-custom-recipes-on-the-wire.md) | Custom recipes on the Matrix wire (32 KB inline) | Accepted |
 | [0014](ADR-0014-hybrid-native-and-recipe-effects.md) | Hybrid effects: native presets preserved, recipes introduced gradually | Accepted (catalogue role superseded by 0025) |
-| [0015](ADR-0015-platform-independent-core.md) | Halo FX Core is platform-independent | Accepted |
+| [0015](ADR-0015-platform-independent-core.md) | Halo FX Core is platform-independent | Accepted (allowed imports amended by 0040) |
 | [0016](ADR-0016-platform-minimums-and-performance-targets.md) | iOS/macOS 26 minimum; iPhone 16 reference; 60 FPS primary, 30 fallback, 120 optional | Accepted |
 | [0017](ADR-0017-ai-service-hosting-and-data.md) | AI service in Halo's backend; user-scoped tokens; no retention by default | Superseded by 0029 |
 | [0018](ADR-0018-recipe-ownership-attribution-and-sharing.md) | Recipe ownership, mandatory attribution, lineage and sharing permissions | Accepted (identity superseded by 0021) |
@@ -46,5 +46,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0037](ADR-0037-scenes-that-cut-collide-flow-and-change.md) | Colliders, masks, liquid, reassembly, camera depth, cast shadows, moving sound and touch curves | Accepted |
 | [0038](ADR-0038-jointed-bodies.md) | Jointed bodies: ropes, tails, ribbons, pendulums | Accepted |
 | [0039](ADR-0039-remove-metal-soft-fill.md) | Metal soft fill removed: the compositor or Canvas, with the same runtime fallback | Accepted |
+| [0040](ADR-0040-web-shares-the-swift-core-and-drawing-rules.md) | The web runs the Swift core and drawing rules through WebAssembly | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

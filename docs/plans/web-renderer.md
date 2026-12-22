@@ -1,0 +1,122 @@
+# Plan: a web renderer that draws the Swift plan
+
+- **Status:** Planned. Nothing here is built except where marked *spike* (uncommitted, branch `spike/wasm-core`).
+- **Date:** 2026-12-22
+
+## Goal
+
+A web player that shows the 34 catalogue recipes as iOS shows them, by running the same Swift code rather than a
+second TypeScript copy of it.
+
+## What the spike showed
+
+- *Spike:* the Swift core builds to WebAssembly and matches all 1,632 catalogue plan hashes under Node.
+- *Spike:* it runs in the desktop app's built-in browser; one plan hash (`lightning_strike`) was checked there.
+- *Spike:* 14.6 MB raw, 4.3 MB gzip, 2.9 MB Brotli; recipe JSON is about 0.7 MB more.
+- *Spike:* about 0.7 to 0.8 s under Node to go from loaded files to one plan in a fresh instance.
+- *Spike:* a throwaway Canvas drawing of `lightning_strike` looked close to iOS in three stills.
+
+Not checked: motion, sound, drawing frame rate, a real phone.
+
+## Step 0 result: per-frame calls (*spike*)
+
+One Wasm instance stays alive and returns a frame's shapes on request. All 34 recipes, seed 42, epic intensity,
+390×844, high tier, every frame at 60 fps (8,153 frames), including copying the buffer out. All on one Mac.
+
+| Engine | Mean frame, worst recipe | Worst single frame | First compile (loads all recipes) | Later compiles |
+|---|---|---|---|---|
+| Node | 0.20 ms | 0.72 ms | 566 ms | at most 1.7 ms |
+| Desktop app's browser | 0.09 ms | 1.8 ms | 334 ms | at most 1.6 ms |
+| Safari, iOS Simulator | 0.08 ms | 1 ms (timer steps are 1 ms) | 487 ms | at most 3 ms |
+
+Copying the buffer took under 0.01 ms on average; the largest frame was 96 KB.
+
+**Limit of this test:** the shapes come from a stand-in (`tools/wasm-frames`) that runs the core's motion, curve and
+pose code and emits roughly as many shapes as iOS, not from the real drawing rules. Drawing on the GPU is not
+included. The 4 ms target on a mid-range phone is therefore **likely but not shown**; measure again on a phone with
+the real module after step 2.
+
+## Approach
+
+Share the geometry, port only the GPU layer.
+
+```
+recipe → [Swift/Wasm: plan] → [Swift/Wasm: shapes for time t] → [TypeScript + WGSL: draw]
+          implemented core      planned (moved from iOS)         planned (ported from Metal)
+```
+
+On iOS, `EffectMetalCompositor+Instances.swift` and the `EffectSoftShape` files turn a plan and a time into a list of
+shape instances, sprites and passes. Moving that step into a portable Swift module means both platforms use one set of
+drawing rules. The files import SwiftUI mainly for `Color` and `Path`, so those need portable replacements.
+
+**Alternative:** send the plan to TypeScript and rewrite the drawing rules there. It avoids touching iOS code, but
+keeps two copies of the rules, which is how the current web player drifted.
+
+## What has to be drawn
+
+From the 34 plans at seed 42, normal intensity, 390×844, high tier. Other configurations may use more.
+
+| Group | Contents (recipes using it) |
+|---|---|
+| Emoji characters | keyframes (34), wobbles (28), shadow (16), ghost (8), glyph blends (7), smooth path (4) |
+| Emoji looks | glow (30), tint (15), wave (7), blur (2), skew (2), melt (1) |
+| Common particles | glow (21), spark (14), smoke (13), billow smoke (11), confetti (10), ring (10), glyph (8), star (7) |
+| Less common | drop, shard, stroke, volumetric flame (5 each), foil confetti, orb (4 each), and 21 more variants (1 to 3 each) |
+| Motion | evaluated in Swift, so no separate web work |
+| Screen effects | bloom (32), shockwave (4), grade (3), shimmer (3), ripple (2), ring, swirl (1 each) |
+| Lights and camera | point lights (34), flashes (6), shake (14), zoom (24), roll, pan, colour fringe (2 to 3 each) |
+
+## Size
+
+Line counts are from the current tree. New-code figures are rough estimates.
+
+| Piece | Source today | Work |
+|---|---|---|
+| Move shape building into a portable module | about 2,500 lines of Swift | refactor; iOS output must not change |
+| Wasm interface: load once, plan, frame buffer | none (*spike* runs as a command) | about 300 to 500 new lines |
+| Shaders, Metal to WGSL | 1,275 lines | port |
+| Web GPU host: buffers, sprites, passes | about 1,100 lines of Metal host code | about 1,500 lines of TypeScript |
+| Emoji and puff/flame textures | iOS caches | about 200 to 400 lines |
+| Player, preferences, sound | existing `player.ts` and `audio/` | adapt |
+| Retired afterwards | TypeScript compiler, engine and renderer (about 4,000 lines) | delete |
+
+## Order of work
+
+Each step ends with a check that can fail. Stop and rethink if it does.
+
+0. **Feasibility of per-frame calls.** Keep one Wasm instance alive and produce the shape list for one recipe at each
+   frame. *Pass:* under 4 ms per frame on a mid-range phone, and the buffer copy is not the main cost.
+   *Run on a Mac only; see the result above.*
+1. **Decision record (ADR-0040, accepted) and gate change.** Wasm as the web core; allow `FoundationEssentials` and `WASILibc` behind
+   `#if os(WASI)` in the portability gate; where the shared drawing module lives. *Pass:* `npm run check` passes.
+2. **Portable drawing module.** Move shape building out of `HaloFXVisual`. *Pass:* all Swift tests pass and iOS
+   keyframes for all 34 recipes match the ones rendered before the move.
+3. **First full path: `lightning_strike`.** Shapes, sprites, emoji, bloom, camera. *Pass:* side-by-side frames and
+   motion reviewed by a person.
+4. **Accessibility and safety.** Reduce Motion (a still at the plan's `posterTime`, no flashes or shakes), sound off
+   by default until a user gesture, density preference. *Pass:* tests for each. No public demo before this step.
+5. **Cover the rest in groups:** common particles, then emoji looks, then less common particles, then screen effects.
+   A recipe is enabled only when everything it needs is drawn; otherwise it plays its fallback or nothing.
+6. **Image comparison gate.** Render fixed times for all 34 on both platforms and compare with a tolerance set from
+   the reviewed frames. *Pass:* runs in CI.
+7. **Sound.** Either compile `HaloFXAudio`'s synthesis to Wasm or keep the web synth; decide by listening.
+8. **Retire the TypeScript path** and update capability statuses and docs.
+
+## Risks
+
+| Risk | Effect | Response |
+|---|---|---|
+| Per-frame Wasm work is too slow | approach fails | low after step 0; recheck on a phone after step 2 |
+| Download size on mobile | slow first effect | preload, cache, serve Brotli; consider splitting later |
+| Browsers without WebGPU | nothing plays | WebGL 2 later (ADR-0002); until then play the fallback or nothing |
+| Refactor changes iOS output | regression in the shipping platform | step 2's before-and-after frames |
+| Emoji differ between operating systems | frames never match exactly off Apple devices | expected; compare on macOS |
+| Swift Wasm toolchain changes | build breaks | pin the Swift and SDK versions |
+
+## Decisions (2026-12-22)
+
+Recorded in [ADR-0040](../decisions/ADR-0040-web-shares-the-swift-core-and-drawing-rules.md), Accepted.
+
+1. Share the drawing rules; do not rewrite them in TypeScript.
+2. WebGPU first, then the fallback order of ADR-0002 decision 3.
+3. A one-time download of about 3 to 4 MB, compressed, is acceptable.

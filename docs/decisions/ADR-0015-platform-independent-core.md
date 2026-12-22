@@ -1,6 +1,7 @@
 # ADR-0015: Halo FX Core is platform-independent
 
-- **Status:** Accepted
+- **Status:** Accepted; the allowed imports amended by [ADR-0040](ADR-0040-web-shares-the-swift-core-and-drawing-rules.md)
+  (WebAssembly builds)
 - **Date:** 2026-12-09
 
 ## Context

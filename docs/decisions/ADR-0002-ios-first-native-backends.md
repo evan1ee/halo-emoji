@@ -1,6 +1,7 @@
 # ADR-0002: iOS first; a shared specification with native rendering backends
 
-- **Status:** Accepted
+- **Status:** Accepted; decision 2 (rendering code is not shared) and the separate web compiler superseded by
+  [ADR-0040](ADR-0040-web-shares-the-swift-core-and-drawing-rules.md)
 - **Date:** 2026-12-09
 
 ## Context
