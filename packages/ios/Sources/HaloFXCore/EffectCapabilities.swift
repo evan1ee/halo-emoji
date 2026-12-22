@@ -241,7 +241,7 @@ package enum EffectCapabilities {
         "stage.camera": "Deterministic 2D camera rig (`zoom`, `panX`, `panY`, `roll`, `chromaticAberration`) applied to the whole picture.",
         "recipe.scenes": "Templates that carry characters, expressions, actions, grown shapes, passes and camera moves; each copy has its own names (`hero`, `hero_2`) and is placed, scaled and dimmed as one.",
         "recipe.repeat": "Instances played several times: `count` copies `every` so many seconds or beats, with gaps that shrink or grow (`gapScale`) and a `stagger` across the stage.",
-        "recipe.templates": "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact (<32 KB).",
+        "recipe.templates": "Compile-time expanded recipe-local reusable `templates` and `instances` keeping multi-stage sequences compact.",
         "motion.ballistic": "Gravity plus exponential air drag, closed form.",
         "motion.wave": "Sideways sine along the path; optional `glide` falling plate.",
         "motion.orbit": "Orbit a point with radial drift; inward spirals tighten analytically.",

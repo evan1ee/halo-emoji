@@ -107,9 +107,9 @@ export function validateRecipeText(text, spec) {
   return parsed.problems ? { ok: false, problems: parsed.problems } : validateRecipe(parsed.recipe, spec);
 }
 
-export const MAX_SHARED_RECIPE_BYTES = 32 * 1024;
+export const MAX_SHARED_RECIPE_BYTES = 128 * 1024;
 
-/** Wire rules for sharing (ADR-0013, ADR-0018): W1 size, W2 attribution and permission. Run after validateRecipe. */
+/** Wire rules for sharing (ADR-0013, ADR-0018, ADR-0041): W1 size, W2 attribution and permission. Run after validateRecipe. */
 export function checkShareable(recipe) {
   const problems = [];
   const bytes = Buffer.byteLength(canonicalJSON(recipe), 'utf8');

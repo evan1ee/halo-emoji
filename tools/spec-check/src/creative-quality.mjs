@@ -6,13 +6,14 @@
 // in. Thresholds were calibrated on 2026-12-18 against the 30 catalogue recipes rendered with HaloFXRender (dark, seed
 // 42); they are proposed until the blind human review confirms them, like the visual gates.
 
+import { MAX_SHARED_RECIPE_BYTES } from './load.mjs';
 import { HALO_EMOJI_GATES } from './visual-gates.mjs';
 
 export const QUALITY = {
   flashCeiling: 0.2, // V1CatalogueTests flash comfort
   syncWindow: 0.06, // every flash >= 0.2 and shake >= 5 has an audio cue this close (V1CatalogueTests)
   cueDrift: 0.25, // cue times may move this much between variation seeds (V1CatalogueTests)
-  maxWireBytes: 32 * 1024,
+  maxWireBytes: MAX_SHARED_RECIPE_BYTES,
   minDimension: 2, // no creative dimension may score below this
   minMean: 3.2, // and the mean of the scored dimensions must reach this
 };
