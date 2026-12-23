@@ -6,6 +6,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
 ### Added
 
 - Authoring to the finish of the catalogue ([ADR-0042](docs/decisions/ADR-0042-screen-presence-and-comparison-in-authoring.md)): a
