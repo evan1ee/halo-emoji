@@ -33,6 +33,12 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- The runtime refuses what the reference validator refuses (`EffectRecipeV5+Rules.swift`). Recipes with unknown shapes,
+  sounds, beats or events, incomplete strokes and morphs, or haptics over the comfort budget used to play with parts
+  missing; now the fallback plays. Content past the 5 s cap (S12), undeclared capabilities (S13) and mistakes in unplayed
+  templates are still only reported while authoring. `scene-rules.json` holds both validators to the same rules and paths.
+- The reference validator refuses a `ref` to a named shape that is not a ring, which has no curve to share (S3), and a time
+  remap with fixed cues, motifs or haptic beats (S10), as the runtime already did.
 - Lettering and text symbols (`A`, `★`, `❤` without VS16) are refused in every `glyphs` list, including `visual.glyphs`
   (S18). iOS used to draw them from `visual.glyphs` and silently drop them from a layer's own `glyphs`.
 

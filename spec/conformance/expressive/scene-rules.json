@@ -1,5 +1,5 @@
 {
- "$comment": "What both readers must say about the same recipe (registries 24 and 25, ADR-0037 and ADR-0038): `rule path` of every problem. Read by SceneRulesTests.swift and v5-cinematic-semantic.test.mjs.",
+ "$comment": "What both readers must say about the same recipe: `rule path` of every problem. `runtime` replaces `problems` for the Swift reader where a finding is left to authoring (S12, S13, a template nobody plays). Read by SceneRulesTests.swift and v5-cinematic-semantic.test.mjs.",
  "head": {
   "format": "halo-emoji.recipe",
   "schema": 5,
@@ -1636,6 +1636,2538 @@
     }
    },
    "problems": []
+  },
+  {
+   "name": "a pass on an event nobody announces",
+   "body": {
+    "visual": {
+     "passes": [
+      {
+       "kind": "shockwave",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 80,
+       "strength": 0.5,
+       "start": {
+        "on": "nope"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S20 /visual/passes/0/start"
+   ]
+  },
+  {
+   "name": "a pass on no such beat",
+   "body": {
+    "visual": {
+     "passes": [
+      {
+       "kind": "shockwave",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 80,
+       "strength": 0.5,
+       "start": {
+        "at": "nope"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/passes/0/start"
+   ]
+  },
+  {
+   "name": "a pass until no such act",
+   "body": {
+    "visual": {
+     "passes": [
+      {
+       "kind": "shockwave",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "radius": 80,
+       "strength": 0.5,
+       "start": 0,
+       "end": {
+        "act": "nope"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/passes/0/end"
+   ]
+  },
+  {
+   "name": "a shape on an event nobody announces",
+   "body": {
+    "visual": {
+     "shapes": [
+      {
+       "shape": "fragments",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "life": 1,
+       "colors": [
+        "#ff0000"
+       ],
+       "size": 10,
+       "delay": {
+        "on": "nope"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S20 /visual/shapes/0/delay"
+   ]
+  },
+  {
+   "name": "a shape on no such beat",
+   "body": {
+    "visual": {
+     "shapes": [
+      {
+       "shape": "fragments",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "life": 1,
+       "colors": [
+        "#ff0000"
+       ],
+       "size": 10,
+       "delay": {
+        "at": "nope"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/shapes/0/delay"
+   ]
+  },
+  {
+   "name": "a shape let go on no such beat",
+   "body": {
+    "visual": {
+     "shapes": [
+      {
+       "shape": "fragments",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "life": 1,
+       "colors": [
+        "#ff0000"
+       ],
+       "size": 10,
+       "release": {
+        "at": "nope"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/shapes/0/release"
+   ]
+  },
+  {
+   "name": "weather on no such beat",
+   "body": {
+    "visual": {
+     "environment": [
+      {
+       "kind": "frost",
+       "delay": {
+        "at": "nope"
+       },
+       "life": 1
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/environment/0/delay"
+   ]
+  },
+  {
+   "name": "a layer on no such beat",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "start": {
+         "at": "nope"
+        },
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/layers/0/timing/start"
+   ]
+  },
+  {
+   "name": "a layer on an event nobody announces",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "start": {
+         "on": "nope"
+        },
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S20 /visual/layers/0/timing/start"
+   ]
+  },
+  {
+   "name": "an act ends after it starts",
+   "body": {
+    "timeline": {
+     "acts": [
+      {
+       "id": "one",
+       "start": 1,
+       "end": 0.2
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S4 /timeline/acts/one"
+   ]
+  },
+  {
+   "name": "a beat and an act do not share a name",
+   "body": {
+    "timeline": {
+     "acts": [
+      {
+       "id": "one",
+       "start": 0,
+       "end": 1
+      }
+     ],
+     "beats": [
+      {
+       "id": "one",
+       "t": 0.5
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S4 /timeline/beats/one"
+   ]
+  },
+  {
+   "name": "only a ring's size is a curve to share",
+   "body": {
+    "visual": {
+     "shapes": [
+      {
+       "shape": "fragments",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "life": 1,
+       "colors": [
+        "#ff0000"
+       ],
+       "size": 10,
+       "name": "s"
+      }
+     ],
+     "passes": [
+      {
+       "kind": "shockwave",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "start": 0,
+       "end": 1,
+       "radius": {
+        "ref": "s"
+       },
+       "strength": 0.5
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /visual/passes/0/radius"
+   ]
+  },
+  {
+   "name": "a ring's size is one",
+   "body": {
+    "visual": {
+     "shapes": [
+      {
+       "shape": "ring",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "life": 1,
+       "colors": [
+        "#ff0000"
+       ],
+       "size": 10,
+       "name": "s"
+      }
+     ],
+     "passes": [
+      {
+       "kind": "shockwave",
+       "at": [
+        0.5,
+        0.5
+       ],
+       "start": 0,
+       "end": 1,
+       "radius": {
+        "ref": "s"
+       },
+       "strength": 0.5
+      }
+     ]
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "no such shape",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "nope",
+       "layer": "light"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /visual/layers/0/shape"
+   ]
+  },
+  {
+   "name": "no such variant",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "confetti.nope",
+       "layer": "front"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /visual/layers/0/shape"
+   ]
+  },
+  {
+   "name": "a variant that exists",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "confetti.petal",
+       "layer": "front"
+      }
+     ]
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "no such material",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "material": "nope"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /visual/layers/0/material"
+   ]
+  },
+  {
+   "name": "smoke is not drawn among the lights",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "smoke",
+       "layer": "light"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S2 /visual/layers/0/layer"
+   ]
+  },
+  {
+   "name": "nor on a touch",
+   "body": {
+    "interaction": [
+     {
+      "on": "tap",
+      "layer": {
+       "emitter": {
+        "type": "touch"
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "smoke",
+       "layer": "light"
+      }
+     }
+    ]
+   },
+   "problems": [
+    "S2 /interaction/0/layer/layer"
+   ]
+  },
+  {
+   "name": "an area has no one direction",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "area",
+        "x": [
+         0,
+         1
+        ],
+        "y": [
+         0,
+         1
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "velocity": {
+        "speed": [
+         50,
+         90
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/velocity"
+   ]
+  },
+  {
+   "name": "a point has no sides",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "velocity": {
+        "x": [
+         5,
+         9
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/velocity"
+   ]
+  },
+  {
+   "name": "an orbit needs a middle",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "area",
+        "x": [
+         0,
+         1
+        ],
+        "y": [
+         0,
+         1
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "motion": {
+        "type": "orbit",
+        "radius": 40
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/emitter"
+   ]
+  },
+  {
+   "name": "a touch emitter needs a touch",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "touch"
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/emitter"
+   ]
+  },
+  {
+   "name": "a stroke needs points",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "stroke",
+       "layer": "light"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0"
+   ]
+  },
+  {
+   "name": "only a stroke has points",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "stroke": {
+        "points": [
+         [
+          0,
+          0
+         ],
+         [
+          1,
+          1
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/stroke"
+   ]
+  },
+  {
+   "name": "only an emblem makes an entrance",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "entrance": "pop"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/entrance"
+   ]
+  },
+  {
+   "name": "a glyph needs an emoji",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "glyph",
+       "layer": "front"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0"
+   ]
+  },
+  {
+   "name": "only a glyph has emoji",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "glyphs": [
+        "🌸"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/glyphs"
+   ]
+  },
+  {
+   "name": "lettering is not emoji",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "glyph",
+       "layer": "front",
+       "glyphs": [
+        "★"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S18 /visual/layers/0/glyphs/0"
+   ]
+  },
+  {
+   "name": "clip-art is not emoji",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "emblem.crown",
+       "layer": "light"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S18 /visual/layers/0/shape"
+   ]
+  },
+  {
+   "name": "children of no such shape",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "subEmitters": [
+        {
+         "trigger": "onDeath",
+         "count": 2,
+         "shape": "nope"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /visual/layers/0/subEmitters/0/shape"
+   ]
+  },
+  {
+   "name": "children take a plain shape",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "subEmitters": [
+        {
+         "trigger": "onDeath",
+         "count": 2,
+         "shape": "orb.moon"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/layers/0/subEmitters/0/shape"
+   ]
+  },
+  {
+   "name": "children on a layer that does not draw them",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "subEmitters": [
+        {
+         "trigger": "onDeath",
+         "count": 2,
+         "shape": "smoke"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S2 /visual/layers/0/subEmitters/0/layer"
+   ]
+  },
+  {
+   "name": "a morph needs both ends",
+   "body": {
+    "visual": {
+     "shapes": [
+      {
+       "shape": "morph",
+       "life": 1,
+       "colors": [
+        "#ff0000"
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/shapes/0"
+   ]
+  },
+  {
+   "name": "what piles up needs something to pile",
+   "body": {
+    "visual": {
+     "environment": [
+      {
+       "kind": "accumulate",
+       "life": 1
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/environment/0"
+   ]
+  },
+  {
+   "name": "a field cannot carry a beam",
+   "body": {
+    "visual": {
+     "fields": [
+      {
+       "layer": {
+        "emitter": {
+         "type": "point",
+         "at": [
+          0.5,
+          0.3
+         ]
+        },
+        "timing": {
+         "delay": 0,
+         "life": 1
+        },
+        "size": 6,
+        "colors": [
+         "#ffffff"
+        ],
+        "count": 4,
+        "shape": "beam",
+        "layer": "light"
+       }
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /visual/fields/0"
+   ]
+  },
+  {
+   "name": "touch layers have no depth",
+   "body": {
+    "interaction": [
+     {
+      "on": "tap",
+      "layer": {
+       "emitter": {
+        "type": "touch"
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "modifiers": {
+        "depth": 1
+       }
+      }
+     }
+    ]
+   },
+   "problems": [
+    "S5 /interaction/0/layer/modifiers/depth"
+   ]
+  },
+  {
+   "name": "touch layers have no children",
+   "body": {
+    "interaction": [
+     {
+      "on": "tap",
+      "layer": {
+       "emitter": {
+        "type": "touch"
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light",
+       "subEmitters": [
+        {
+         "trigger": "onDeath",
+         "count": 2,
+         "shape": "spark"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "problems": [
+    "S5 /interaction/0/layer/subEmitters/0"
+   ]
+  },
+  {
+   "name": "touch layers are attached to nobody",
+   "body": {
+    "interaction": [
+     {
+      "on": "tap",
+      "layer": {
+       "emitter": {
+        "type": "point",
+        "at": {
+         "character": "hero"
+        }
+       },
+       "timing": {
+        "delay": 0,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light"
+      }
+     }
+    ]
+   },
+   "problems": [
+    "S5 /interaction/0/layer/emitter/at"
+   ]
+  },
+  {
+   "name": "a touch does something",
+   "body": {
+    "interaction": [
+     {
+      "on": "tap"
+     }
+    ]
+   },
+   "problems": [
+    "S5 /interaction/0"
+   ]
+  },
+  {
+   "name": "a touch with no such sound",
+   "body": {
+    "interaction": [
+     {
+      "on": "tap",
+      "sound": "nope"
+     }
+    ]
+   },
+   "problems": [
+    "S1 /interaction/0/sound"
+   ]
+  },
+  {
+   "name": "no such room",
+   "body": {
+    "stage": {
+     "space": "nope"
+    }
+   },
+   "problems": [
+    "S1 /stage/space"
+   ]
+  },
+  {
+   "name": "no such sound",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "sound": "nope"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /audio/tracks/0/events/0"
+   ]
+  },
+  {
+   "name": "no such sound among the variants",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "variants": [
+          {
+           "sound": "pop"
+          },
+          {
+           "sound": "nope"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /audio/tracks/0/events/0"
+   ]
+  },
+  {
+   "name": "a sound event needs a sound",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S5 /audio/tracks/0/events/0"
+   ]
+  },
+  {
+   "name": "a sound that drifts off its beat",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "sound": "pop",
+         "timingJitter": 0.2
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S8 /audio/tracks/0/events/0/timingJitter"
+   ]
+  },
+  {
+   "name": "a sound that comes and goes",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "sound": "pop",
+         "gainJitter": 0.9
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S8 /audio/tracks/0/events/0/gainJitter"
+   ]
+  },
+  {
+   "name": "a sound that changes its voice",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "sound": "pop",
+         "pitch": [
+          0.5,
+          2
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S8 /audio/tracks/0/events/0/pitch"
+   ]
+  },
+  {
+   "name": "a sound on no such beat",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": {
+          "at": "nope"
+         },
+         "sound": "pop"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /audio/tracks/0/events/0/t"
+   ]
+  },
+  {
+   "name": "a sound that loops until nothing",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "sound": "pop",
+         "loop": {
+          "until": {
+           "on": "nope"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S20 /audio/tracks/0/events/0/loop/until"
+   ]
+  },
+  {
+   "name": "a sound that follows no curve",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "sound": "pop",
+         "curves": {
+          "pan": {
+           "ref": "nope"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S3 /audio/tracks/0/events/0/curves/pan"
+   ]
+  },
+  {
+   "name": "a sound at nobody",
+   "body": {
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "sound": "pop",
+         "at": {
+          "character": "who"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S19 /audio/tracks/0/events/0/at"
+   ]
+  },
+  {
+   "name": "no such fixed cue",
+   "body": {
+    "audio": {
+     "cues": [
+      {
+       "t": 0,
+       "sound": "nope",
+       "intensity": 1
+      }
+     ],
+     "motifs": [
+      {
+       "sound": "nope",
+       "notes": [
+        [
+         0,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /audio/cues/0/sound",
+    "S1 /audio/motifs/0/sound"
+   ]
+  },
+  {
+   "name": "no such touch",
+   "body": {
+    "haptics": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "kind": "nope"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /haptics/tracks/0/events/0/kind"
+   ]
+  },
+  {
+   "name": "no such style of impact",
+   "body": {
+    "haptics": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "kind": "impact",
+         "style": "nope"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S1 /haptics/tracks/0/events/0/style"
+   ]
+  },
+  {
+   "name": "a touch that drifts off its beat",
+   "body": {
+    "haptics": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "kind": "tap",
+         "timingJitter": 0.2
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S8 /haptics/tracks/0/events/0/timingJitter"
+   ]
+  },
+  {
+   "name": "a touch on an event nobody announces",
+   "body": {
+    "haptics": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": {
+          "on": "nope"
+         },
+         "kind": "tap"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S20 /haptics/tracks/0/events/0/t"
+   ]
+  },
+  {
+   "name": "touch that never rests",
+   "body": {
+    "haptics": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0.0,
+         "kind": "rumble",
+         "intensity": 1,
+         "duration": 0.6
+        },
+        {
+         "t": 0.3,
+         "kind": "rumble",
+         "intensity": 1,
+         "duration": 0.6
+        },
+        {
+         "t": 0.6,
+         "kind": "rumble",
+         "intensity": 1,
+         "duration": 0.6
+        },
+        {
+         "t": 0.8999999999999999,
+         "kind": "rumble",
+         "intensity": 1,
+         "duration": 0.6
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S9 /haptics"
+   ]
+  },
+  {
+   "name": "unless the wearer may leave it out",
+   "body": {
+    "haptics": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0.0,
+         "kind": "rumble",
+         "intensity": 1,
+         "duration": 0.6,
+         "optional": true
+        },
+        {
+         "t": 0.3,
+         "kind": "rumble",
+         "intensity": 1,
+         "duration": 0.6,
+         "optional": true
+        },
+        {
+         "t": 0.6,
+         "kind": "rumble",
+         "intensity": 1,
+         "duration": 0.6,
+         "optional": true
+        },
+        {
+         "t": 0.8999999999999999,
+         "kind": "rumble",
+         "intensity": 1,
+         "duration": 0.6,
+         "optional": true
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "sound does not follow a remap",
+   "body": {
+    "timeline": {
+     "remap": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    "audio": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "sound": "pop"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S10 /timeline/remap"
+   ]
+  },
+  {
+   "name": "nor does a fixed beat",
+   "body": {
+    "timeline": {
+     "remap": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    },
+    "haptics": {
+     "beats": [
+      {
+       "t": 0,
+       "kind": "tap",
+       "intensity": 1
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S10 /timeline/remap"
+   ]
+  },
+  {
+   "name": "variation within the ceilings",
+   "body": {
+    "variation": {
+     "energy": [
+      0.8,
+      1.2
+     ],
+     "hue": 15,
+     "pitch": 0.12
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "variation beyond them",
+   "body": {
+    "variation": {
+     "energy": [
+      0.1,
+      3
+     ],
+     "hue": 40,
+     "wind": 90
+    }
+   },
+   "problems": [
+    "S11 /variation/energy",
+    "S11 /variation/hue",
+    "S11 /variation/wind"
+   ]
+  },
+  {
+   "name": "energy from low to high",
+   "body": {
+    "variation": {
+     "energy": [
+      1.1,
+      0.9
+     ]
+    }
+   },
+   "problems": [
+    "S11 /variation/energy"
+   ]
+  },
+  {
+   "name": "no such family of variation",
+   "body": {
+    "variation": {
+     "profile": "nope"
+    }
+   },
+   "problems": [
+    "S1 /variation/profile"
+   ]
+  },
+  {
+   "name": "jitter for every sound, within bounds too",
+   "body": {
+    "variation": {
+     "pitch": 0.5,
+     "timing": 0.2,
+     "gain": 0.9
+    }
+   },
+   "problems": [
+    "S8 /variation/pitch",
+    "S8 /variation/timing",
+    "S8 /variation/gain"
+   ]
+  },
+  {
+   "name": "no such action, expression or effect",
+   "body": {
+    "actions": [
+     {
+      "kind": "interaction.move.nope",
+      "actor": "hero",
+      "start": 0,
+      "duration": 0.1
+     }
+    ],
+    "expressions": [
+     {
+      "character": "hero",
+      "expression": "expression.happy.nope",
+      "start": 0,
+      "duration": 1
+     }
+    ],
+    "fx": [
+     {
+      "fx": "fx.impact.nope",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 1
+     }
+    ]
+   },
+   "problems": [
+    "S1 /actions/0/kind",
+    "S1 /expressions/0/expression",
+    "S1 /fx/0/fx"
+   ]
+  },
+  {
+   "name": "an action towards nobody",
+   "body": {
+    "actions": [
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "who",
+      "start": 0,
+      "duration": 0.1
+     }
+    ]
+   },
+   "problems": [
+    "S19 /actions/0/target"
+   ]
+  },
+  {
+   "name": "a chain of eight waits",
+   "body": {
+    "characters": [
+     {
+      "id": "hero",
+      "emoji": "🦊",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     },
+     {
+      "id": "pal",
+      "emoji": "🦊",
+      "at": [
+       0.2,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     }
+    ],
+    "actions": [
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": 0,
+      "duration": 0.1,
+      "id": "k0"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k0.end"
+      },
+      "duration": 0.1,
+      "id": "k1"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k1.end"
+      },
+      "duration": 0.1,
+      "id": "k2"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k2.end"
+      },
+      "duration": 0.1,
+      "id": "k3"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k3.end"
+      },
+      "duration": 0.1,
+      "id": "k4"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k4.end"
+      },
+      "duration": 0.1,
+      "id": "k5"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k5.end"
+      },
+      "duration": 0.1,
+      "id": "k6"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k6.end"
+      },
+      "duration": 0.1,
+      "id": "k7"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k7.end"
+      },
+      "duration": 0.1,
+      "id": "k8"
+     }
+    ]
+   },
+   "problems": []
+  },
+  {
+   "name": "a chain of nine",
+   "body": {
+    "characters": [
+     {
+      "id": "hero",
+      "emoji": "🦊",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     },
+     {
+      "id": "pal",
+      "emoji": "🦊",
+      "at": [
+       0.2,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     }
+    ],
+    "actions": [
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": 0,
+      "duration": 0.1,
+      "id": "k0"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k0.end"
+      },
+      "duration": 0.1,
+      "id": "k1"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k1.end"
+      },
+      "duration": 0.1,
+      "id": "k2"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k2.end"
+      },
+      "duration": 0.1,
+      "id": "k3"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k3.end"
+      },
+      "duration": 0.1,
+      "id": "k4"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k4.end"
+      },
+      "duration": 0.1,
+      "id": "k5"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k5.end"
+      },
+      "duration": 0.1,
+      "id": "k6"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k6.end"
+      },
+      "duration": 0.1,
+      "id": "k7"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k7.end"
+      },
+      "duration": 0.1,
+      "id": "k8"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k8.end"
+      },
+      "duration": 0.1,
+      "id": "k9"
+     }
+    ]
+   },
+   "problems": [
+    "S20 /actions"
+   ]
+  },
+  {
+   "name": "two actions that wait for each other",
+   "body": {
+    "characters": [
+     {
+      "id": "hero",
+      "emoji": "🦊",
+      "at": [
+       0.5,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     },
+     {
+      "id": "pal",
+      "emoji": "🦊",
+      "at": [
+       0.2,
+       0.5
+      ],
+      "start": 0,
+      "duration": 2
+     }
+    ],
+    "actions": [
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k1.end"
+      },
+      "duration": 0.1,
+      "id": "k0"
+     },
+     {
+      "kind": "interaction.move.approach",
+      "actor": "hero",
+      "target": "pal",
+      "start": {
+       "on": "k0.end"
+      },
+      "duration": 0.1,
+      "id": "k1"
+     }
+    ]
+   },
+   "problems": [
+    "S20 /actions"
+   ]
+  },
+  {
+   "name": "a poster on no such beat",
+   "body": {
+    "quality": {
+     "poster": {
+      "at": "nope"
+     }
+    }
+   },
+   "problems": [
+    "S3 /quality/poster"
+   ]
+  },
+  {
+   "name": "no links in a recipe",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "summary": "see https://x.example"
+    }
+   },
+   "problems": [
+    "S2 /meta/summary"
+   ]
+  },
+  {
+   "name": "nor scripts",
+   "body": {
+    "meta": {
+     "name": "<script>go",
+     "origin": "ai"
+    }
+   },
+   "problems": [
+    "S2 /meta/name"
+   ]
+  },
+  {
+   "name": "nor addresses",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "tags": [
+      "from a@b.co"
+     ]
+    }
+   },
+   "problems": [
+    "S16 /meta/tags/0"
+   ]
+  },
+  {
+   "name": "a colon or an at sign alone is just text",
+   "body": {
+    "meta": {
+     "name": "Party: 3 @ once",
+     "origin": "ai"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "an original has no parent",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "parentHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "problems": [
+    "S15 /meta/parentHash"
+   ]
+  },
+  {
+   "name": "a remix that says where it is from",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "author": {
+      "kind": "creator",
+      "id": "cr_bbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "lineage": [
+      {
+       "id": "probe.first",
+       "revision": 1,
+       "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "author": {
+        "kind": "creator",
+        "id": "cr_aaaaaaaaaaaaaaaaaaaaaaaaaa"
+       },
+       "permission": "public",
+       "relation": "remix"
+      }
+     ],
+     "parentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "rootHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a remix that does not",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "author": {
+      "kind": "creator",
+      "id": "cr_bbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "lineage": [
+      {
+       "id": "probe.first",
+       "revision": 1,
+       "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "author": {
+        "kind": "creator",
+        "id": "cr_aaaaaaaaaaaaaaaaaaaaaaaaaa"
+       },
+       "permission": "public",
+       "relation": "remix"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S15 /meta/parentHash",
+    "S15 /meta/rootHash"
+   ]
+  },
+  {
+   "name": "nobody is their own ancestor",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "author": {
+      "kind": "creator",
+      "id": "cr_bbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "lineage": [
+      {
+       "id": "probe.rules",
+       "revision": 1,
+       "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "author": {
+        "kind": "creator",
+        "id": "cr_aaaaaaaaaaaaaaaaaaaaaaaaaa"
+       },
+       "permission": "public",
+       "relation": "remix"
+      }
+     ],
+     "parentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "rootHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "problems": [
+    "S15 /meta/lineage/0"
+   ]
+  },
+  {
+   "name": "a remix has an author",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "lineage": [
+      {
+       "id": "probe.first",
+       "revision": 1,
+       "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "author": {
+        "kind": "creator",
+        "id": "cr_aaaaaaaaaaaaaaaaaaaaaaaaaa"
+       },
+       "permission": "public",
+       "relation": "remix"
+      }
+     ],
+     "parentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "rootHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "problems": [
+    "S16 /meta/author"
+   ]
+  },
+  {
+   "name": "an author is a pseudonym",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "author": {
+      "kind": "creator",
+      "id": "someone"
+     }
+    }
+   },
+   "problems": [
+    "S16 /meta/author"
+   ]
+  },
+  {
+   "name": "a remix of what was not public",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "author": {
+      "kind": "creator",
+      "id": "cr_bbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "lineage": [
+      {
+       "id": "probe.first",
+       "revision": 1,
+       "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "author": {
+        "kind": "creator",
+        "id": "cr_aaaaaaaaaaaaaaaaaaaaaaaaaa"
+       },
+       "permission": "recipient-only",
+       "relation": "remix"
+      }
+     ],
+     "parentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "rootHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "problems": [
+    "S17 /meta/lineage/0/permission"
+   ]
+  },
+  {
+   "name": "unless it was one's own",
+   "body": {
+    "meta": {
+     "name": "Rules",
+     "origin": "ai",
+     "author": {
+      "kind": "creator",
+      "id": "cr_aaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lineage": [
+      {
+       "id": "probe.first",
+       "revision": 1,
+       "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "author": {
+        "kind": "creator",
+        "id": "cr_aaaaaaaaaaaaaaaaaaaaaaaaaa"
+       },
+       "permission": "recipient-only",
+       "relation": "remix"
+      }
+     ],
+     "parentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "rootHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a capability that does not exist",
+   "body": {
+    "requires": {
+     "capabilities": [
+      "emoji.character",
+      "emoji.nope"
+     ]
+    }
+   },
+   "problems": [
+    "S1 /requires/capabilities"
+   ]
+  },
+  {
+   "name": "a registry that is not out yet",
+   "body": {
+    "requires": {
+     "registry": 9999
+    }
+   },
+   "problems": [
+    "S14 /requires/registry"
+   ]
+  },
+  {
+   "name": "content past the cap is clamped when it plays",
+   "body": {
+    "visual": {
+     "layers": [
+      {
+       "emitter": {
+        "type": "point",
+        "at": [
+         0.5,
+         0.3
+        ]
+       },
+       "timing": {
+        "delay": 30,
+        "life": 1
+       },
+       "size": 6,
+       "colors": [
+        "#ffffff"
+       ],
+       "count": 4,
+       "shape": "spark",
+       "layer": "light"
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S12 /"
+   ],
+   "runtime": []
+  },
+  {
+   "name": "a capability used but not declared",
+   "body": {
+    "requires": {
+     "capabilities": []
+    }
+   },
+   "problems": [
+    "S13 /requires/capabilities"
+   ],
+   "runtime": []
+  },
+  {
+   "name": "a mistake in a template nobody plays",
+   "body": {
+    "templates": {
+     "spare": {
+      "audio": [
+       {
+        "t": 0,
+        "sound": "nope"
+       }
+      ]
+     }
+    }
+   },
+   "problems": [
+    "S1 /templates/spare/audio/0"
+   ],
+   "runtime": []
   }
  ]
 }

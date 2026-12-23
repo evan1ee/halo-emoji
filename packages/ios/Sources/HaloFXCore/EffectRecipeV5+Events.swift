@@ -158,7 +158,7 @@ extension EffectRecipeV5 {
 
         private mutating func order() {
             for (event, path) in paths where ["time:\(event)", "place:\(event)"].contains(where: { reach($0, before: true).contains($0) }) {
-                problems.append("\(path): cyclic event dependency: `\(event)` waits for itself (S20)")
+                problems.append("\(path.hasPrefix("/actions/") ? "/actions" : path): cyclic event dependency: `\(event)` waits for itself (S20)")
             }
             let all = Set(world)
             var waits: [String: Set<String>] = [:]

@@ -55,6 +55,12 @@ struct RuntimeIntegrityTests {
         #expect(abs((named.first?.time ?? 0) - seconds) < 1e-9)
     }
 
+    @Test("a recipe with nothing to show, or nested too deeply to be one, is refused")
+    func empty() {
+        #expect(Self.refusal(#""stage": {}"#).contains("S18"))
+        #expect(Self.refusal(#""stage": \#(String(repeating: "[", count: 40) + String(repeating: "]", count: 40))"#).contains("deeper"))
+    }
+
     @Test("an unknown label on a character is refused")
     func characterLabels() {
         #expect(Self.refusal(#""characters": [{"id": "hero", "emoji": "💥", "at": [0.4, 0.5], "start": {"at": "nowhere"}}]"#).contains("nowhere"))

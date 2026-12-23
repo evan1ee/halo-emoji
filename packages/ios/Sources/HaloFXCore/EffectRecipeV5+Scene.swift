@@ -280,18 +280,6 @@ extension EffectRecipeV5 {
         for (i, host) in visualFieldHosts.enumerated() { layer(host.extras, nil, "/visual/fields/\(i)/layer", carried: true, touch: false) }
         for (i, host) in visualEnvironmentHosts.enumerated() { layer(host.extras, nil, "/visual/environment/\(i)/layer", carried: true, touch: false) }
         for (i, extras) in interactionExtras.enumerated() { layer(extras, nil, "/interaction/\(i)/layer", carried: false, touch: true) }
-
-        for (i, cue) in audioCues.enumerated() {
-            for (key, value) in cue.changes?.params ?? [] { check.param(value, "/audio/\(i)/curves/\(key)") }
-            if let at = cue.at { check.anchor(at, "/audio/\(i)/at") }
-            if cue.at != nil, cue.x != nil || cue.changes?.pan != nil { check.report("/audio/\(i)/at: say where it is once: `at`, `x` or `curves.pan` (S5)") }
-        }
-        for (i, event) in hapticEvents.enumerated() {
-            guard let curves = event.curves else { continue }
-            check.param(curves.intensity, "/haptics/\(i)/curves/intensity")
-            check.param(curves.sharpness, "/haptics/\(i)/curves/sharpness")
-            if !EffectRecipe.continuousTouch.contains(event.kind) { check.report("/haptics/\(i)/curves: a `\(event.kind)` is over at once; only `swell`, `pulse`, `rumble` and `ramp` last (S5)") }
-        }
     }
 
     // MARK: Compiling

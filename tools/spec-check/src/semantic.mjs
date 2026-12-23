@@ -1,8 +1,10 @@
-// Semantic validation of a schema 4 Halo FX recipe against the Capability Registry.
+// Semantic validation of a schema 5 Halo Emoji recipe against the Capability Registry.
 //
 // The JSON Schema checks structure; this checks meaning: every name resolves to a registered capability, references
-// resolve, and the comfort/variation bounds hold. It is the reference implementation of docs/recipes/RECIPE_VALIDATION.md
-// (rules S1-S22) that the Swift and TypeScript runtimes and the AI Authoring Service must agree with. Pure: no I/O.
+// resolve, and the comfort/variation bounds hold. It is the reference for rules S1-S22: the runtime, which is the Swift reader
+// on every platform (`EffectRecipeV5.problems`), refuses the same recipes for the same rules at the same paths. Both read
+// spec/conformance/expressive/scene-rules.json. Only S12, S13 and mistakes in a template nobody plays are left to authoring.
+// Pure: no I/O.
 
 import { expandTemplates } from './templates.mjs';
 import { eventGraph } from './events.mjs';
@@ -116,8 +118,9 @@ export function validateSemantics(source, index) {
   if (recipe.timeline?.beats?.length) used.add('timeline.beats');
   if (recipe.timeline?.remap?.length) used.add('timeline.remap');
   if (recipe.timeline?.tempo) used.add('timeline.tempo');
+  // A pass registers its `radius` and a ring its `size`; no other shape has a curve to share.
   const named = new Set([
-    ...(recipe.visual?.shapes ?? []).map((s) => s.name).filter(Boolean),
+    ...(recipe.visual?.shapes ?? []).filter((s) => s.shape === 'ring').map((s) => s.name).filter(Boolean),
     ...(recipe.visual?.passes ?? []).map((p) => p.name).filter(Boolean),
   ]);
 
@@ -288,7 +291,7 @@ export function validateSemantics(source, index) {
       used.add('visual.subEmitters');
       need(`shape.${sub.shape}`, `${p}/shape`, 'shape');
       const target = sub.layer ?? parent?.layer ?? layer.layer;
-      const child = byId.get(`shape.${sub.shape}`);
+      const child = byId.get(`shape.${sub.shape.split('.')[0]}`);
       if (child && !child.layers?.includes(target)) report('S2', `${p}/layer`, `\`${sub.shape}\` is not drawn on the \`${target}\` layer`);
       if (sub.shape.includes('.')) report('S5', `${p}/shape`, 'sub-emitters take a plain shape, not a variant');
       if (sub.material) need(`material.${sub.material}`, `${p}/material`, 'material');
@@ -703,7 +706,6 @@ export function validateSemantics(source, index) {
 
   // Audio.
   const audio = recipe.audio ?? {};
-  const remapped = (recipe.timeline?.remap ?? []).length > 0;
   (audio.cues ?? []).forEach((c, i) => {
     need(`audio.sound.${c.sound}`, `/audio/cues/${i}/sound`, 'sound');
     checkRef(c.t, `/audio/cues/${i}/t`);
@@ -754,7 +756,8 @@ export function validateSemantics(source, index) {
     if (CONTINUOUS_HAPTICS.has(ev.kind) && ev.optional !== true) energy += hi(ev.intensity ?? 0.6) * (ev.duration ?? 0.3);
   }));
   if (energy > limits.haptics.comfortBudget + 1e-9) report('S9', '/haptics', `continuous haptic energy ${energy.toFixed(2)} exceeds the comfort budget ${limits.haptics.comfortBudget}`);
-  if (remapped && ((audio.tracks ?? []).length || (haptics.tracks ?? []).length)) report('S10', '/timeline/remap', 'audio and haptic tracks cannot be combined with a time remap');
+  const timed = [audio.cues, audio.motifs, audio.tracks, haptics.beats, haptics.tracks].some((list) => list?.length);
+  if (recipe.timeline?.remap?.length && timed) report('S10', '/timeline/remap', 'audio and haptics cannot be combined with a time remap');
 
   // Interaction.
   (recipe.interaction ?? []).forEach((it, i) => {

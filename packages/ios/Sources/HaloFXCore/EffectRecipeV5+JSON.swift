@@ -67,7 +67,7 @@ extension EffectRecipeV5 {
         )
         let graph = EventGraph(json)
         recipe.observedEvents = graph.observed
-        recipe.parseProblems = templateProblems(in: rawJSON, expanded: json) + graph.problems
+        recipe.parseProblems = templateProblems(in: rawJSON, expanded: json) + graph.problems + ruleProblems(in: json, source: rawJSON, events: graph.events)
         recipe.visualShapeAnchors = visualShapes.map(\.anchors)
         recipe.visualPassAnchors = visualPasses.map(\.anchors)
         recipe.scene = parseScene(json)
@@ -84,7 +84,8 @@ extension EffectRecipeV5 {
         // Every visual block must survive parsing: one that cannot be read would leave part of the show missing.
         func expect(_ path: String, _ parsed: Int) {
             let raw = path.split(separator: "/").reduce(json as Any?) { ($0 as? [String: Any])?[String($1)] } as? [Any] ?? []
-            if raw.count != parsed { recipe.parseProblems.append("\(path): \(raw.count - parsed) of \(raw.count) entries cannot be read") }
+            // A rule that names the entry has already said why.
+            if raw.count != parsed, !recipe.parseProblems.contains(where: { $0.hasPrefix("\(path)/") }) { recipe.parseProblems.append("\(path): \(raw.count - parsed) of \(raw.count) entries cannot be read") }
         }
         expect("/fx", fx.count)
         expect("/visual/layers", parsedLayers.layers.count)
@@ -342,7 +343,7 @@ extension EffectRecipeV5 {
                     problems.append("\(here)/forceField: these particles are carried by the block's own forces (S5)")
                 }
                 if path == "/visual/fields", let shape = layer["shape"] as? String, ["stroke", "beam", "bolt"].contains(shape) {
-                    problems.append("\(here)/shape: `\(shape)` cannot be carried (S5)")
+                    problems.append("\(path)/\(index): a field cannot carry `\(shape)` (S5)")
                 }
                 block["layer"] = layer
             }

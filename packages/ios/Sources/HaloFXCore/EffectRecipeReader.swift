@@ -15,6 +15,25 @@ package enum EffectRecipeReader {
     /// Recipes are capped at 256 KB (docs/security/SECURITY_MODEL.md).
     package static let maximumBytes = 256 * 1024
 
+    /// How deep a recipe's lists and objects may nest.
+    package static let maximumDepth = 32
+
+    /// How deep `data` nests, counted on the bytes, before anything walks it.
+    private static func nesting(of data: Data) -> Int {
+        var depth = 0, deepest = 0, quoted = false, escaped = false
+        for byte in data {
+            if escaped { escaped = false; continue }
+            switch byte {
+            case UInt8(ascii: "\\"): escaped = quoted
+            case UInt8(ascii: "\""): quoted.toggle()
+            case UInt8(ascii: "["), UInt8(ascii: "{"): if !quoted { depth += 1; deepest = max(deepest, depth) }
+            case UInt8(ascii: "]"), UInt8(ascii: "}"): if !quoted { depth -= 1 }
+            default: break
+            }
+        }
+        return deepest
+    }
+
     package struct Refusal: Error, Sendable, Equatable, CustomStringConvertible {
         /// Every reason, most fundamental first.
         package let problems: [String]
@@ -29,6 +48,9 @@ package enum EffectRecipeReader {
     package static func readAny(_ data: Data) -> Result<EffectDefinition, Refusal> {
         guard data.count <= maximumBytes else {
             return .failure(Refusal(problems: ["the recipe is \(data.count) bytes; the limit is \(maximumBytes)"], fallback: nil))
+        }
+        guard nesting(of: data) <= maximumDepth else {
+            return .failure(Refusal(problems: ["the recipe nests deeper than \(maximumDepth)"], fallback: nil))
         }
         guard let object = try? JSONSerialization.jsonObject(with: data), let json = object as? [String: Any] else {
             return .failure(Refusal(problems: ["not a JSON object"], fallback: nil))
@@ -67,18 +89,17 @@ package enum EffectRecipeReader {
                 unmet.append("needs runtime \(runtime); this is \(HaloFXVersion.current)")
             }
             if let registry = (requires["registry"] as? NSNumber)?.intValue, registry > EffectCapabilities.registryRevision {
-                unmet.append("needs registry revision \(registry); this runtime has \(EffectCapabilities.registryRevision)")
+                unmet.append("/requires/registry: needs registry revision \(registry); this runtime has \(EffectCapabilities.registryRevision) (S14)")
             }
-            for id in requires["capabilities"] as? [String] ?? [] where !EffectCapabilities.playable.contains(id) {
-                unmet.append("needs capability \(id), which this runtime cannot play from a recipe")
+            for id in requires["capabilities"] as? [String] ?? [] {
+                if id == "shape.emblem" || id.hasPrefix("shape.emblem.") {
+                    unmet.append("/requires/capabilities: deprecated `\(id)` is forbidden (S18)")
+                } else if !EffectCapabilities.playable.contains(id) {
+                    unmet.append("/requires/capabilities: needs capability \(id), which this runtime cannot play from a recipe (\(EffectCapabilities.known.contains(id) ? "S6" : "S1"))")
+                }
             }
             if !unmet.isEmpty { return refuse(unmet) }
         }
-
-        let touchDepth = (json["interaction"] as? [[String: Any]] ?? []).enumerated()
-            .filter { (($0.element["layer"] as? [String: Any])?["modifiers"] as? [String: Any])?["depth"] != nil }
-            .map { "/interaction/\($0.offset)/layer/modifiers/depth: depth is for stage layers, not interaction layers (S5)" }
-        if !touchDepth.isEmpty { return refuse(touchDepth) }
 
         let parsed = EffectRecipeV5.parse(json: json)
         let problems = parsed.problems
@@ -107,6 +128,9 @@ extension EffectCapabilities {
     /// The Capability Registry revision this runtime's export corresponds to (`registry` in the generated file; the
     /// registry test checks they agree).
     package static let registryRevision = 27
+
+    /// Every capability id of the registry, whatever its status here.
+    package static let known: Set<String> = Set(entries.map(\.id))
 
     /// Capability ids a recipe may require here: those with iOS status `recipe` or `degraded`.
     package static let playable: Set<String> = Set(entries.filter { $0.ios == "recipe" || $0.ios == "degraded" }.map(\.id))
