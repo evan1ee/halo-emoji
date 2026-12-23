@@ -21,6 +21,8 @@ package enum EffectRecipeReader {
         /// `requires.fallback`, when the recipe could be read far enough to name one.
         package let fallback: String?
         package var description: String { problems.joined(separator: "; ") }
+
+        package init(problems: [String], fallback: String?) { (self.problems, self.fallback) = (problems, fallback) }
     }
 
     /// Reads a Halo Emoji (schema 5) recipe into a playable `EffectDefinition`.

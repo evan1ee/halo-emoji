@@ -16,6 +16,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- The bundled catalogue reads and validates each recipe the first time it is played, not all 34 on first use.
 - What a frame draws (lights, camera shake, emoji quads, cast shadows, screen passes, bloom, generated textures, masks,
   depth, liquids, the still picture) moved
   into `HaloFXDraw`, shared by the Metal compositor and the web. iOS keyframes are byte-identical.
