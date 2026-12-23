@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 import HaloFXCore
 
 /// The show's sound synthesis (ADR-0005): pure arithmetic from cues to stereo samples, deterministic per cue variation,

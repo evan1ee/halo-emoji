@@ -11,6 +11,7 @@ struct Sprite {
 @group(0) @binding(0) var<storage, read> sprites: array<Sprite>;
 @group(0) @binding(1) var<uniform> lights: Lights;
 @group(0) @binding(2) var smp: sampler;
+@group(0) @binding(3) var<uniform> scene: SceneUniforms;
 @group(1) @binding(0) var sprite: texture_2d<f32>;
 
 struct Varying {
@@ -35,7 +36,7 @@ fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32
   let sr = sin(u.rotation);
   let pixel = u.center + vec2f(local.x * cr - local.y * sr, local.x * sr + local.y * cr);
   var out: Varying;
-  out.position = vec4f(pixel / u.viewport * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0);
+  out.position = vec4f((pixel * scene.place.x + scene.place.yz) / u.viewport * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0);
   out.uv = mix(u.uvRect.xy, u.uvRect.zw, quad);
   out.pixel = pixel;
   out.index = iid;
@@ -58,8 +59,7 @@ fn emojiLights(pixel: vec2f, normal: vec3f, edge: f32) -> vec3f {
   return accum;
 }
 
-@fragment
-fn fragmentMain(v: Varying) -> @location(0) vec4f {
+fn spriteColor(v: Varying) -> vec4f {
   let u = sprites[v.index];
   var uv = v.uv;
   var tex: vec4f;
@@ -128,3 +128,6 @@ fn fragmentMain(v: Varying) -> @location(0) vec4f {
   // The aura sits behind the glyph (premultiplied "over").
   return (vec4f(rgb, tex.a) + aura * (1.0 - tex.a)) * u.opacity;
 }
+
+@fragment
+fn fragmentMain(v: Varying) -> @location(0) vec4f { return spriteColor(v) * sceneCut(v.position.xy, scene); }

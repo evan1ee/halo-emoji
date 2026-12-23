@@ -1,6 +1,7 @@
 import Observation
 import HaloFXAudio
 import HaloFXCore
+import HaloFXDraw
 import HaloFXHaptics
 import HaloFXLibrary
 import HaloFXVisual
@@ -166,36 +167,15 @@ package final class ExperienceSession {
 
     // MARK: Reduce Motion
 
-    /// The identity moment for the still: the recipe's `quality.poster`, else when a message has formed, else when the most
-    /// particles are on screen.
-    package nonisolated static func posterTime(_ script: EffectScript) -> Double {
-        if let poster = script.posterTime { return poster }
-        if let hold = script.textParticles.map(\.holdEnd).min(), hold > 0 { return hold * 0.9 }
-        let samples = 24
-        var best = (time: script.duration * 0.4, alive: -1)
-        for k in 1..<samples {
-            let t = script.duration * Double(k) / Double(samples)
-            let alive = (script.back + script.light + script.front).count { $0.delay <= t && t < $0.delay + $0.life }
-            if alive > best.alive { best = (t, alive) }
-        }
-        return best.time
-    }
+    /// The identity moment for the still (`HaloFXDraw/StillPicture.swift`, shared with the web).
+    package nonisolated static func posterTime(_ script: EffectScript) -> Double { script.stillTime }
 
     /// The script with nothing that flashes or shakes (Reduce Motion).
-    package nonisolated static func still(_ script: EffectScript) -> EffectScript {
-        var still = script
-        still.flashes = []
-        still.shakes = []
-        return still
-    }
+    package nonisolated static func still(_ script: EffectScript) -> EffectScript { script.stilled }
 
-    /// Opacity of the Reduce Motion still at show time `t`: a slow dissolve in and out, never a cut.
+    /// Opacity of the Reduce Motion still at show time `t`.
     package nonisolated static func stillOpacity(at t: Double, duration: Double) -> Double {
-        guard t >= 0, duration > 0 else { return 0 }
-        let fadeIn = min(0.45, duration / 3), fadeOut = min(0.7, duration / 3)
-        if t < fadeIn { return t / fadeIn }
-        if t > duration - fadeOut { return max(0, (duration - t) / fadeOut) }
-        return 1
+        EffectScript.stillOpacity(at: t, duration: duration)
     }
 
     // MARK: Build

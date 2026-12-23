@@ -1,7 +1,7 @@
 # Plan: a web renderer that draws the Swift plan
 
-- **Status:** Steps 1 and 2 implemented; step 3 built and awaiting a person's review; step 0 not yet measured on a phone; steps 4 to 8 planned. Items marked
-  *spike* are experiments, not the web player.
+- **Status:** Steps 1, 2, 4, 5 and 8 implemented; step 3 built and awaiting a person's review; step 6 runs locally, not in CI; step 7 built, not yet judged by ear; step 0 not yet measured on a phone. Items marked *spike* are
+  experiments, not the web player.
 - **Date:** 2026-12-22
 
 ## Goal
@@ -49,8 +49,8 @@ recipe → [Swift/Wasm: plan] → [Swift/Wasm: shapes for time t] → [TypeScrip
 ```
 
 *Implemented:* `packages/ios/Sources/HaloFXDraw` turns a plan and a time into one `FrameList` (shapes, emoji quads,
-lights, screen passes, bloom and camera), and both the Metal compositor and `packages/web/player` draw from it. Masks,
-camera depth on shapes and liquids are still in `HaloFXVisual` and move when the web needs them.
+lights, screen passes, bloom, camera, masks, depth and liquids), and both the Metal compositor and
+`packages/web/player` draw from it.
 
 **Alternative:** send the plan to TypeScript and rewrite the drawing rules there. It avoids touching iOS code, but
 keeps two copies of the rules, which is how the current web player drifted.
@@ -104,12 +104,27 @@ Each step ends with a check that can fail. Stop and rethink if it does.
    the phone measurement of step 0. All 408 iOS keyframes are byte-identical after moving the rules into `FrameList`.
 4. **Accessibility and safety.** Reduce Motion (a still at the plan's `posterTime`, no flashes or shakes), sound off
    by default until a user gesture, density preference. *Pass:* tests for each. No public demo before this step.
+   *Implemented* for Reduce Motion and density: the engine's own `ExperiencePreferenceResolver` and
+   `HaloFXDraw/StillPicture.swift`, tested in `StillPictureTests` and `packages/web/player/test`. The player makes no
+   sound until its Sound box is ticked (step 7).
 5. **Cover the rest in groups:** common particles, then emoji looks, then less common particles, then screen effects.
    A recipe is enabled only when everything it needs is drawn; otherwise it plays its fallback or nothing.
+   *Implemented* (`packages/web/player`): all 34 draw, as do masks, depth, liquids, blades, chains and elemental
+   materials, which only other recipes use. Not drawn, and refused: text formed from a message, passes that move a host
+   app's content, emblems and lettering glyphs. The slowest of the 34 averaged 4.8 ms a frame at 780×1688 and the worst
+   single frame took 20 ms, in the desktop app's browser on a Mac.
 6. **Image comparison gate.** Render fixed times for all 34 on both platforms and compare with a tolerance set from
    the reviewed frames. *Pass:* runs in CI.
+   *Implemented* as a local check (`packages/web/player/compare`), **not in CI** (decided 2026-12-23): hosted macOS
+   runners were often not assigned, and the one CI run that compared differed on all 34 recipes while the same recipes
+   match on a developer's Mac; the cause was not found. `.github/workflows/web.yml` only builds the engine. The limits
+   were set from measured differences, since no frames have been reviewed. Results are in the player's README.
 7. **Sound.** Either compile `HaloFXAudio`'s synthesis to Wasm or keep the web synth; decide by listening.
+   *Built:* `HaloFXAudio` is compiled in, so iOS and web share one synthesiser. All 34 render, the slowest in 79 ms, peak
+   0.79. **Nobody has listened to it.**
 8. **Retire the TypeScript path** and update capability statuses and docs.
+   *Implemented:* there is nothing to delete, because the TypeScript compiler and renderer were never merged. Web
+   capability statuses stay `planned` until the reviews above are done.
 
 ## Risks
 

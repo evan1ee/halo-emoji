@@ -38,7 +38,8 @@ package struct SpriteDraw {
 }
 
 /// Everything one frame draws, in the order it is drawn. Every GPU backend executes this list and adds no rules of its own
-/// (ADR-0040). Masks, depth and liquids are not in it yet: the Metal compositor adds them from the tags.
+/// (ADR-0040). `scene` says how each
+/// tag is cut and placed.
 package struct FrameList {
     /// One distortion (runs of them are batched) or colour pass over the picture so far.
     package struct PostPass {
@@ -79,6 +80,10 @@ package struct FrameList {
     package var post: [PostPass] = []
     package var bloom: Bloom?
     package var camera = Camera()
+    /// Nil for a show with no masks, liquid or depth.
+    package var scene: EffectScene?
+    package var liquidsBehind: [LiquidRules.Draw] = []
+    package var liquidsInFront: [LiquidRules.Draw] = []
 
     /// `size` is the stage in points; `viewport` the target in pixels.
     package init(_ script: EffectScript, at time: Double, size: CGSize, viewport: SIMD2<Float>, scale: Double, lightMode: Bool = false,
@@ -104,6 +109,14 @@ package struct FrameList {
 
         let shake = FrameRules.shakeOffset(script, at: time)
         let scene = script.usesScene
+        if scene {
+            self.scene = EffectScene(script, at: time, size: size, shake: shake)
+            let width = Int(viewport.x), height = Int(viewport.y)
+            liquidsBehind = LiquidRules.draws(script, behind: true, at: time, size: size, scale: scale, width: width, height: height,
+                                              bends: optionalPasses, scene: self.scene)
+            liquidsInFront = LiquidRules.draws(script, behind: false, at: time, size: size, scale: scale, width: width, height: height,
+                                               bends: optionalPasses, scene: self.scene)
+        }
         lights = FrameRules.lightUniforms(script, at: time, size: size, offset: shake, scale: scale)
         below = ShapeBuilder.convertSoftShapes(EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode), offset: .zero,
                                                scale: scale, hdrGain: 1.0, points: &points)

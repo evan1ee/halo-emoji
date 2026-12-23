@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>web against iOS</title><canvas id="stage"></canvas>
+<script type="module">
+import { loadEngine } from "../src/engine.ts";
+import { createRenderer } from "../src/renderer.ts";
+
+// Draws each moment the iOS tool rendered and measures the difference; compare.mjs reads `window.result`.
+const W = 780, H = 1688, scale = 2;
+window.result = (async () => {
+  const jobs = await (await fetch("../dist/compare/jobs.json")).json();
+  const engine = await loadEngine(new URL("../dist/", location.href));
+  const canvas = document.getElementById("stage");
+  canvas.width = W;
+  canvas.height = H;
+  const renderer = await createRenderer(canvas, engine, new URL("../shaders/", location.href));
+  let lost = 0;
+  renderer.device.addEventListener("uncapturederror", () => lost++);
+  const read = new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true });
+  const pixels = (source) => {
+    read.fillStyle = "#000";
+    read.fillRect(0, 0, W, H);
+    read.drawImage(source, 0, 0);
+    return read.getImageData(0, 0, W, H).data;
+  };
+  const rows = [];
+  // Given by compare.mjs: a moment past these keeps its web picture, to look at beside the iOS one.
+  const limit = JSON.parse(new URLSearchParams(location.search).get("limit"));
+  for (const { id, loaded, times, frames } of jobs) {
+    let show = { missing: -1 };
+    if (!loaded) show = engine.prepare(id, 42, W / scale, H / scale, false, 2);
+    else if (engine.load(new Uint8Array(await (await fetch(`../dist/compare/${id}/recipe.json`)).arrayBuffer())).ok)
+      show = engine.prepareLoaded(42, W / scale, H / scale, false, 2);
+    const row = { id, missing: show.missing, mean: 0, over: 0, worstAt: 0, errors: 0 };
+    rows.push(row);
+    if (show.missing) continue;
+    for (let i = 0; i < times.length; i++) {
+      const reference = await createImageBitmap(await (await fetch(`../dist/compare/${id}/${frames[i]}`)).blob());
+      const before = lost;
+      renderer.draw(engine.frame(times[i], W, H, scale), W, H);
+      // Read in the task that drew, while the canvas still holds the picture.
+      const picture = canvas.toDataURL();
+      const web = pixels(canvas), ios = pixels(reference);
+      let sum = 0, over = 0;
+      for (let p = 0; p < ios.length; p += 4) {
+        const d = Math.max(Math.abs(ios[p] - web[p]), Math.abs(ios[p + 1] - web[p + 1]), Math.abs(ios[p + 2] - web[p + 2]));
+        sum += d;
+        if (d > 24) over++;
+      }
+      await renderer.device.queue.onSubmittedWorkDone();
+      row.errors += lost - before;
+      const mean = sum / (W * H), share = (100 * over) / (W * H);
+      if (mean > row.mean) {
+        (row.mean = mean), (row.worstAt = times[i]);
+        if (mean > limit.mean || share > limit.over) row.picture = picture;
+      }
+      row.over = Math.max(row.over, share);
+    }
+  }
+  return rows;
+})();
+</script>

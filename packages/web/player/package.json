@@ -7,7 +7,8 @@
   "scripts": {
     "build": "./build-wasm.sh",
     "start": "node --no-warnings=ExperimentalWarning serve.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/*.test.ts"
   },
   "devDependencies": {
     "typescript": "^7.1.2"

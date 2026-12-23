@@ -1,7 +1,6 @@
 import Foundation
 import HaloFXCore
 import HaloFXDraw
-import simd
 import SwiftUI
 #if canImport(Metal)
 import Metal
@@ -11,51 +10,13 @@ import Metal
 /// field, so they join and part smoothly, and the picture behind shows through bent; on Canvas they are a filled wave and
 /// round drops, in the same places.
 enum EffectLiquids {
-    /// Heights of the surface handed to the shader, evenly spaced from `left` to `right`.
-    static let samples = 128
-    static let maxDrops = 24
-
-    /// One liquid at one moment, in stage points.
-    struct Pose {
-        var tops: [Double] = []
-        var left = 0.0
-        var right = 0.0
-        var drops: [(head: CGPoint, tail: CGPoint, radius: Double)] = []
-        var bounds = CGRect.null
-    }
-
-    /// `shake` moves it with the rest of the scene.
-    static func pose(_ liquid: EffectScript.Liquid, at t: Double, size: CGSize, shake: EffectVector = .zero) -> Pose? {
-        guard t >= liquid.start, t <= liquid.end else { return nil }
-        var pose = Pose()
-        if let s = liquid.surface, s.right > s.left {
-            // One that reaches the edge of the stage goes on past it, so a shake never shows its end.
-            let left = s.left < 1 ? -60.0 : s.left, right = s.right > size.width - 1 ? size.width + 60 : s.right
-            (pose.left, pose.right) = (left + shake.dx, right + shake.dx)
-            let level = s.level.value(at: t) + shake.dy, step = (right - left) / Double(samples - 1)
-            pose.tops = (0..<samples).map { level - liquid.wave(at: left + Double($0) * step, t) }
-            let top = pose.tops.min() ?? level
-            if top < size.height + 40 { pose.bounds = CGRect(x: pose.left, y: top, width: pose.right - pose.left, height: max(0, size.height + 40 - top)) } else { pose.tops = [] }
-        }
-        for i in liquid.blobs.indices.prefix(maxDrops) {
-            guard var drop = liquid.drop(i, at: t) else { continue }
-            drop.head = CGPoint(x: drop.head.x + shake.dx, y: drop.head.y + shake.dy)
-            drop.tail = CGPoint(x: drop.tail.x + shake.dx, y: drop.tail.y + shake.dy)
-            pose.drops.append(drop)
-            let r = drop.radius
-            pose.bounds = pose.bounds.union(CGRect(x: min(drop.head.x, drop.tail.x) - r, y: min(drop.head.y, drop.tail.y) - r,
-                                                   width: abs(drop.head.x - drop.tail.x) + 2 * r, height: abs(drop.head.y - drop.tail.y) + 2 * r))
-        }
-        guard !pose.bounds.isNull else { return nil }
-        pose.bounds = pose.bounds.insetBy(dx: -liquid.joining * 2 - 4, dy: -liquid.joining * 2 - 4)
-        return pose
-    }
+    static var samples: Int { LiquidRules.samples }
 
     // MARK: Canvas
 
     static func draw(_ script: EffectScript, behind: Bool, at t: Double, in context: GraphicsContext, size: CGSize, scene: EffectScene?) {
         for liquid in script.liquids where liquid.behind == behind {
-            guard let pose = pose(liquid, at: t, size: size) else { continue }
+            guard let pose = LiquidRules.pose(liquid, at: t, size: size) else { continue }
             var local = context
             if let scene, let mask = liquid.maskIndex { local = scene.context(.init(mask, nil), in: context, size: size) }
             let body = liquid.colors[0], edge = liquid.colors.last ?? body
@@ -89,20 +50,6 @@ enum EffectLiquids {
 
     #if canImport(Metal)
     // MARK: Compositor
-
-    /// `LiquidUniforms` in the shader, lengths in pixels.
-    struct Uniforms {
-        var viewport: SIMD2<Float>
-        /// (left, right) of the surface, and (how many heights, how many drops).
-        var span: SIMD2<Float>
-        var counts: SIMD2<Float>
-        /// (how far parts join, points per pixel)
-        var join: SIMD2<Float>
-        /// (opacity, refraction, 1 when the picture behind can be read, time)
-        var look: SIMD4<Float>
-        var body: SIMD4<Float>
-        var edge: SIMD4<Float>
-    }
 
     static func pipelines(_ library: any MTLLibrary, _ make: (any MTLFunction, any MTLFunction, EffectCompositorBlendMode?) -> (any MTLRenderPipelineState)?)
         -> (bending: any MTLRenderPipelineState, plain: any MTLRenderPipelineState)? {

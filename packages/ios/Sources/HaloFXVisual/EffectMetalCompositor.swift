@@ -358,7 +358,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
         let list = FrameList(script, at: time, size: size, viewport: SIMD2(Float(width), Float(height)), scale: scale,
                              lightMode: lightMode, density: density, optionalPasses: optionalPasses)
-        let scene = script.usesScene ? EffectScene(script, at: time, size: size, shake: EffectRenderer.shakeOffset(script, at: time)) : nil
+        let scene = list.scene
         var lightUniforms = list.lights
         let points = list.points
 
@@ -400,10 +400,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             drawShapes(list.light, mode: .plusLighter, scene: scene, tags: list.lightTags, scale: scale, viewport: &viewport, lights: &lightUniforms, pointBuffer: pointBuffer, encoder: enc, resources: &res)
 
             // 1d'. Liquid behind the characters. It reads the picture so far, so the pass is interrupted.
-            if script.liquids.contains(where: { $0.behind && time >= $0.start && time <= $0.end }) {
+            if !list.liquidsBehind.isEmpty {
                 enc.endEncoding()
-                drawLiquids(script, behind: true, at: time, size: size, scale: scale, bends: optionalPasses, scene: scene, lights: &lightUniforms,
-                            target: hdrA, commandBuffer: commandBuffer, resources: &res)
+                drawLiquids(list.liquidsBehind, lights: &lightUniforms, target: hdrA, commandBuffer: commandBuffer, resources: &res)
                 scenePass.colorAttachments[0].loadAction = .load
                 guard let next = commandBuffer.makeRenderCommandEncoder(descriptor: scenePass) else { return res }
                 enc = next
@@ -431,8 +430,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         }
 
         // 1i. Liquid in front, before the passes, so a lens bends it too.
-        drawLiquids(script, behind: false, at: time, size: size, scale: scale, bends: optionalPasses, scene: scene, lights: &lightUniforms,
-                    target: hdrA, commandBuffer: commandBuffer, resources: &res)
+        drawLiquids(list.liquidsInFront, lights: &lightUniforms, target: hdrA, commandBuffer: commandBuffer, resources: &res)
 
         // 2. Ping-pong distortion & color pass graph (batching up to 8 consecutive distortions into 1 fullscreen pass).
         var currentHDR: any MTLTexture = hdrA

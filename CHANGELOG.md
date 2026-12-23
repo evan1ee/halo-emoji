@@ -8,12 +8,16 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
-- A development web player for one recipe, `lightning_strike` (`packages/web/player`, step 3 of the web renderer plan):
-  the Swift engine in WebAssembly, drawn with WebGPU. No web capability changes status.
+- A development web player (`packages/web/player`, the web renderer plan): the Swift engine in WebAssembly, drawn with
+  WebGPU. It plays the 34 catalogue recipes and loaded ones, with sound once turned on. No web capability changes status.
+- Reduce Motion (a still, no flashes or shakes) and a detail level in that player, decided by the engine's own
+  preference rules.
+- An image comparison of the web player with iOS (`packages/web/player/compare`), run locally on a Mac, and a workflow that builds the web engine.
 
 ### Changed
 
-- What a frame draws (lights, camera shake, emoji quads, cast shadows, screen passes, bloom, generated textures) moved
+- What a frame draws (lights, camera shake, emoji quads, cast shadows, screen passes, bloom, generated textures, masks,
+  depth, liquids, the still picture) moved
   into `HaloFXDraw`, shared by the Metal compositor and the web. iOS keyframes are byte-identical.
 
 ### Fixed

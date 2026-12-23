@@ -1,4 +1,9 @@
+#if os(WASI)
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 import HaloFXCore
 
 /// Sounds that change while they last (`audio.motion`, `audio.ducking`, ADR-0037). Like the voices, pure arithmetic: the same

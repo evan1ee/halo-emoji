@@ -1,5 +1,5 @@
-// Instanced shapes and particles: kinds 0 to 9 of `ShapeInstance`. Ported from EffectCompositor.metal; the elemental
-// materials, blades and chains are not ported, and the player refuses shows that need them.
+// Instanced shapes and particles: kinds 0 to 9 of `ShapeInstance` (10 to 14 are in elemental.wgsl). Ported from
+// EffectCompositor.metal. Blades and chains are in figures.wgsl.
 struct Shape { from_: vec2f, to: vec2f, radius: f32, kind: f32, pad: vec2f, inner: vec4f, mid: vec4f, extra: vec4f }
 
 @group(0) @binding(0) var<uniform> viewport: vec2f;
@@ -10,6 +10,10 @@ struct Shape { from_: vec2f, to: vec2f, radius: f32, kind: f32, pad: vec2f, inne
 @group(0) @binding(5) var flames: texture_2d_array<f32>;
 @group(0) @binding(6) var puffNormals: texture_2d_array<f32>;
 @group(0) @binding(7) var smp: sampler;
+@group(0) @binding(10) var<uniform> scene: SceneUniforms;
+
+// The drawable pixel before depth moved the thing.
+fn local(position: vec2f) -> vec2f { return (position - scene.place.yz) / scene.place.x; }
 
 struct Varying { @builtin(position) position: vec4f, @location(0) @interpolate(flat) shape: u32 }
 
@@ -59,7 +63,7 @@ fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32
     }
   }
   var out: Varying;
-  out.position = vec4f(corner / viewport * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0);
+  out.position = vec4f((corner * scene.place.x + scene.place.yz) / viewport * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0);
   out.shape = iid;
   return out;
 }
@@ -71,10 +75,9 @@ fn dynamicLights(pixel: vec2f, normal: vec3f, thickness: f32) -> vec3f {
 }
 
 // Kind 5: puff sprite with a tangent-space normal under the dynamic lights.
-@fragment
-fn puffMain(v: Varying) -> @location(0) vec4f {
+fn puffColor(v: Varying) -> vec4f {
   let s = shapes[v.shape];
-  let pixel = v.position.xy;
+  let pixel = local(v.position.xy);
   let gain = max(s.extra.x, 0.0);
   let q = pixel - s.from_;
   let cr = cos(s.mid.y);
@@ -114,10 +117,9 @@ fn pastJoint(p: vec2f, a: vec2f, j: vec2f, b: vec2f) -> bool {
 
 fn premultiplied(rgb: vec3f, a: f32) -> vec4f { return vec4f(rgb * a, a); }
 
-@fragment
-fn shapeMain(v: Varying) -> @location(0) vec4f {
+fn shapeColor(v: Varying) -> vec4f {
   let s = shapes[v.shape];
-  let pixel = v.position.xy;
+  let pixel = local(v.position.xy);
   let gain = max(s.extra.x, 0.0);
 
   // Kind 6: expanding ring.
@@ -249,3 +251,8 @@ fn profile(t: f32, a0: f32, mid: vec4f) -> f32 {
   if (t < mid.z) { return mix(mid.y, mid.w, (t - mid.x) / max(mid.z - mid.x, 1e-4)); }
   return mix(mid.w, 0.0, (t - mid.z) / max(1.0 - mid.z, 1e-4));
 }
+
+@fragment
+fn puffMain(v: Varying) -> @location(0) vec4f { return puffColor(v) * sceneCut(v.position.xy, scene); }
+@fragment
+fn shapeMain(v: Varying) -> @location(0) vec4f { return shapeColor(v) * sceneCut(v.position.xy, scene); }

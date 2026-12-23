@@ -1,9 +1,10 @@
 # Web player (development)
 
-Plays one recipe, `lightning_strike`, with the Swift engine compiled to WebAssembly and drawn with WebGPU
-([ADR-0040](../../../docs/decisions/ADR-0040-web-shares-the-swift-core-and-drawing-rules.md), step 3 of
-[the plan](../../../docs/plans/web-renderer.md)). It is not ready to publish: Reduce Motion, flash safety, the density
-preference and sound are not built, so nothing starts by itself.
+Plays the 34 catalogue recipes, or a recipe you load, with the Swift engine compiled to WebAssembly and drawn with
+WebGPU ([ADR-0040](../../../docs/decisions/ADR-0040-web-shares-the-swift-core-and-drawing-rules.md),
+[the plan](../../../docs/plans/web-renderer.md)). It follows Reduce Motion (the system's or the page's), has a detail
+level, and makes sound only after you turn it on. Nothing starts by itself. It is not ready to publish: no person has
+reviewed motion or sound, and no phone has been measured.
 
 ## Run
 
@@ -35,10 +36,31 @@ Open <http://localhost:4173/>. `?t=1.2` holds a moment, `?seed=` picks a perform
 
 | Part | Path | Does |
 |---|---|---|
-| Frame list | `packages/ios/Sources/HaloFXDraw/FrameList.swift` | Everything one frame draws, shared with the Metal compositor |
-| Wasm interface | `wasm/Exports.swift` | Compiles a recipe; writes a frame as one buffer |
-| Host | `src/engine.ts`, `src/wasi.ts`, `src/emoji.ts` | Loads the engine; rasterises emoji |
+| Frame list | `packages/ios/Sources/HaloFXDraw` | Everything one frame draws, shared with the Metal compositor |
+| Wasm interface | `wasm/Exports.swift` | Reads and compiles a recipe; writes a frame as one buffer; renders sound |
+| Host | `src/engine.ts`, `src/wasi.ts`, `src/emoji.ts`, `src/preferences.ts`, `src/sound.ts` | Loads the engine; rasterises emoji; keeps preferences; plays sound |
 | GPU layer | `src/renderer.ts`, `shaders/*.wgsl` | Port of the Metal compositor and its shaders |
 
-Not ported, because `lightning_strike` needs none of them: masks, depth, liquids, blades, chains, elemental materials,
-lettering and timeline passes. A show that needs one is refused whole.
+A recipe the engine refuses plays its `requires.fallback` if it has one, else nothing. The player also refuses a whole
+show that needs something it does not draw:
+
+- text formed from a message (the player takes no message);
+- passes that move a host app's own content (there is none behind the player);
+- clip-art emblems and lettering glyphs (Schema 5 accepts neither).
+
+## Compare with iOS
+
+No workflow runs this: do it before merging a change to drawing. On a Mac with Chrome, after a build:
+
+```bash
+node packages/web/player/compare/compare.mjs
+```
+
+It renders moments of each catalogue recipe with the iOS compositor (`HaloFXRender`), draws the same moments in headless
+Chrome, and fails when a mean difference passes 0.25 of 255 or more than 0.3% of pixels are over 24 levels off. Recipe
+ids or `.json` paths narrow it, and `MOMENTS=24` samples more densely. Pictures are left in `dist/compare`.
+
+Results on 2026-12-23, on one Mac: all 34 catalogue recipes within the limits at 24 moments each, and the 67 recipes in
+`recipes/` and `spec/conformance` that iOS reads, at 8. Of the 26 concept probes, 24 are within them. `flyin` averages
+0.28 (grain across large emoji; no pixel over 24). `angler` averages 0.30 at 1.59 s: a simulated chain holds its fish
+at an angle 0.025 rad apart, because the two maths libraries round differently and the simulation is sensitive there.
