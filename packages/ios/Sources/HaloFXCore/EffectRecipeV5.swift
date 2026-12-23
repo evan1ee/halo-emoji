@@ -154,6 +154,8 @@ package struct EffectRecipeV5: Sendable {
         /// The event that fires `emitsAt` (0...1) of the way through the cue (`timeline.events`).
         package var emits: String?
         package var emitsAt: Double?
+        /// The `visual.masks` shape it is cut to.
+        package var mask: String?
 
         package init(
             id: String? = nil,
@@ -402,21 +404,12 @@ package struct EffectRecipeV5: Sendable {
     package var expressions: [ExpressionSpec]
     package var actions: [ActionSpec]
     package var fx: [FXSpec]
-    package var visualLayers: [EffectRecipe.Layer]
-    package var visualLayerDepths: [EffectRecipe.Span?]?
-    package var visualLayerEventStarts: [RecipeTimeRef?]
-    package var visualLayerExtras: [LayerExtrasSpec]
-    package var visualFields: [FlowFieldModule.Block]
-    /// What `visual.fields[].layer` and `visual.environment[].layer` ask for beyond the plain layer, by block.
-    package var visualFieldHosts: [NestedLayerSpec] = []
-    package var visualEnvironmentHosts: [NestedLayerSpec] = []
+    package var visualLayers: [VisualLayer]
+    package var visualFields: [CarryingBlock<FlowFieldModule.Block>]
     package var visualForceFields: [SceneForceFieldSpec]
-    package var visualShapes: [ShapeGrowthModule.Block]
-    package var visualEnvironment: [EnvironmentModule.Block]
-    package var visualPasses: [EffectPassSpec]
-    /// Characters and events that shapes and passes are attached to, by block.
-    package var visualShapeAnchors: [SceneAnchorSpec] = []
-    package var visualPassAnchors: [SceneAnchorSpec] = []
+    package var visualShapes: [VisualShape]
+    package var visualEnvironment: [CarryingBlock<EnvironmentModule.Block>]
+    package var visualPasses: [VisualPass]
     package var visualLights: [PointLightSpec]
     /// Colliders, masks, liquids and who uses them (registry 24).
     package var scene = SceneSpec()
@@ -429,9 +422,7 @@ package struct EffectRecipeV5: Sendable {
     /// `haptics.beats` and every `haptics.tracks[]` event, in the shared touch vocabulary (`EffectStage.performTouch`).
     package var hapticEvents: [EffectRecipe.HapticEvent]
     package var variation: EffectRecipe.VariationSpec?
-    package var interaction: [EffectRecipe.InteractionSpec]
-    /// `interaction[].layer`'s `curves`, `stretch` and `glyphs`, by rule.
-    package var interactionExtras: [LayerExtrasSpec] = []
+    package var interaction: [InteractionRule]
     /// `audio.gain` and `haptics.gain`: the recipe's own mix.
     package var mix = ExperienceDefaults()
     /// `quality.poster`: the Reduce Motion still's time.
@@ -451,22 +442,19 @@ package struct EffectRecipeV5: Sendable {
         expressions: [ExpressionSpec] = [],
         actions: [ActionSpec] = [],
         fx: [FXSpec] = [],
-        visualLayers: [EffectRecipe.Layer] = [],
-        visualLayerDepths: [EffectRecipe.Span?]? = nil,
-        visualLayerEventStarts: [RecipeTimeRef?] = [],
-        visualLayerExtras: [LayerExtrasSpec] = [],
-        visualFields: [FlowFieldModule.Block] = [],
+        visualLayers: [VisualLayer] = [],
+        visualFields: [CarryingBlock<FlowFieldModule.Block>] = [],
         visualForceFields: [SceneForceFieldSpec] = [],
-        visualShapes: [ShapeGrowthModule.Block] = [],
-        visualEnvironment: [EnvironmentModule.Block] = [],
-        visualPasses: [EffectPassSpec] = [],
+        visualShapes: [VisualShape] = [],
+        visualEnvironment: [CarryingBlock<EnvironmentModule.Block>] = [],
+        visualPasses: [VisualPass] = [],
         visualLights: [PointLightSpec] = [],
         visualWashes: WashesSpec? = nil,
         visualText: TextSpec? = nil,
         audioCues: [AudioCueSpec] = [],
         hapticEvents: [EffectRecipe.HapticEvent] = [],
         variation: EffectRecipe.VariationSpec? = nil,
-        interaction: [EffectRecipe.InteractionSpec] = [],
+        interaction: [InteractionRule] = [],
         poster: RecipeTimeRef? = nil
     ) {
         self.id = id
@@ -479,9 +467,6 @@ package struct EffectRecipeV5: Sendable {
         self.actions = actions
         self.fx = fx
         self.visualLayers = visualLayers
-        self.visualLayerDepths = visualLayerDepths
-        self.visualLayerEventStarts = visualLayerEventStarts
-        self.visualLayerExtras = visualLayerExtras
         self.visualFields = visualFields
         self.visualForceFields = visualForceFields
         self.visualShapes = visualShapes

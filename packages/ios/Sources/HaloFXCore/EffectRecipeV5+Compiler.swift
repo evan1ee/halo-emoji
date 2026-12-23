@@ -216,7 +216,7 @@ extension EffectRecipeV5 {
             )
             let marks = Sightings.marks(stage)
             FXLibrary.compile(cue, into: &stage, characters: stage.script.characters, events: eventCoords)
-            Self.tag(since: marks, mask: index < scene.fxMasks.count ? maskIndex(scene.fxMasks[index]) : nil, depth: context.depth(of: item.at), &stage)
+            Self.tag(since: marks, mask: maskIndex(item.mask), depth: context.depth(of: item.at), &stage)
         }
 
         // 4b. Compile Schema 4/5 procedural particle layers (`visual.layers`), washes (`visual.washes`),
@@ -235,12 +235,10 @@ extension EffectRecipeV5 {
                 stage.shake(at: t, amplitude: shake.amplitude, life: shake.life)
             }
         }
-        let depths = visualLayerDepths ?? []
-        for (index, rawLayer) in visualLayers.enumerated() {
-            var layer = rawLayer
-            if index < visualLayerEventStarts.count,
-               let startRef = visualLayerEventStarts[index],
-               let offset = startRef.resolve(events: events, timeline: timeline) {
+        for (index, item) in visualLayers.enumerated() {
+            var layer = item.layer
+            let extras = item.extras
+            if let offset = item.start?.resolve(events: events, timeline: timeline) {
                 layer = EffectRecipe.Layer(shifting: layer, by: offset)
             }
             let marks = Sightings.marks(stage)
@@ -250,66 +248,59 @@ extension EffectRecipeV5 {
             case "light": startIdx = stage.script.light.count
             default: startIdx = stage.script.front.count
             }
-            let depth = index < depths.count ? depths[index] : nil
-            stage.perform(layer: layer, depth: depth)
+            stage.perform(layer: layer, depth: item.depth)
             Self.strikeBolts(layer, from: startIdx, into: &stage)
             // A layer's own emoji (`glyphs`): append them to the table and give each new particle a seeded pick.
-            if index < visualLayerExtras.count, !visualLayerExtras[index].glyphs.isEmpty, layer.kind == "glyph" {
-                Self.assignGlyphs(visualLayerExtras[index].glyphs, layerName: layer.layer, from: startIdx, into: &stage)
+            if !extras.glyphs.isEmpty, layer.kind == "glyph" {
+                Self.assignGlyphs(extras.glyphs, layerName: layer.layer, from: startIdx, into: &stage)
             }
-            if index < visualLayerExtras.count {
-                let extras = visualLayerExtras[index]
-                if extras.changesParticles {
-                    applyLayerExtras(extras, layerIndex: index, layerName: layer.layer,
-                                     startParticleIndex: startIdx, into: &stage,
-                                     events: events, eventCoords: eventCoords, timeline: timeline, world: world)
-                }
-                Self.tag(since: marks, mask: maskIndex(extras.mask), depth: extras.anchors.emitter.flatMap(context.depth), &stage)
+            if extras.changesParticles {
+                applyLayerExtras(extras, layerIndex: index, layerName: layer.layer,
+                                 startParticleIndex: startIdx, into: &stage,
+                                 events: events, eventCoords: eventCoords, timeline: timeline, world: world)
             }
-            sightings?.watch(landing: layer.bounce?.emits, captures: index < visualLayerExtras.count ? announcedCaptures(visualLayerExtras[index]) : [],
-                             touches: index < visualLayerExtras.count ? announcedTouches(visualLayerExtras[index].allCollides) : [], since: marks, on: stage)
+            Self.tag(since: marks, mask: maskIndex(extras.mask), depth: extras.anchors.emitter.flatMap(context.depth), &stage)
+            sightings?.watch(landing: layer.bounce?.emits, captures: announcedCaptures(extras), touches: announcedTouches(extras.allCollides), since: marks, on: stage)
         }
         func announced(_ attractors: [FlowFieldModule.Attractor]?) -> [String] { (attractors ?? []).compactMap(\.emits) }
         // Capability modules run after plain layers, in fixed order, matching Schema 4 (`EffectStage.perform(_:)`).
-        for (index, raw) in visualFields.enumerated() {
+        for (index, host) in visualFields.enumerated() {
             let marks = Sightings.marks(stage)
-            defer { sightings?.watch(captures: announced(raw.attractors), since: marks, on: stage) }
-            var block = raw
-            let host = index < visualFieldHosts.count ? visualFieldHosts[index] : NestedLayerSpec()
+            defer { sightings?.watch(captures: announced(host.block.attractors), since: marks, on: stage) }
+            var block = host.block
             if let start = host.start?.resolve(events: events, timeline: timeline) { block.layer = .init(shifting: block.layer, by: start) }
             compose(block.layer, extras: host.extras, layerIndex: 0x100 + index, into: &stage) { $0.compose(FlowFieldModule.self, block) }
             Self.tag(since: marks, mask: maskIndex(host.extras.mask), depth: nil, &stage)
         }
-        for (index, raw) in visualShapes.enumerated() {
-            let anchors = index < visualShapeAnchors.count ? visualShapeAnchors[index] : SceneAnchorSpec()
+        for item in visualShapes {
+            let raw = item.block, anchors = item.anchors
             let marks = Sightings.marks(stage)
             defer { sightings?.watch(captures: announced(raw.then?.attractors), since: marks, on: stage) }
             let drawn = [stage.script.back.count, stage.script.light.count, stage.script.front.count]
             stage.compose(ShapeGrowthModule.self, Self.place(raw, anchors, on: stage, events: eventCoords))
             if [.bloom, .unfold].contains(raw.shape), let at = anchors.at { Self.carry(bladesSince: drawn, on: at, &stage, events: eventCoords) }
-            Self.tag(since: drawn, mask: index < scene.shapeMasks.count ? maskIndex(scene.shapeMasks[index]) : nil, depth: anchors.at.flatMap(context.depth), &stage)
+            Self.tag(since: drawn, mask: maskIndex(item.mask), depth: anchors.at.flatMap(context.depth), &stage)
             // A ring is drawn as a pass, so it stays on its character.
             if raw.shape == .ring, let at = anchors.at, var ring = stage.script.passes.popLast() {
                 Self.attach(&ring, to: at, on: stage, events: eventCoords)
                 stage.script.passes.append(ring)
             }
         }
-        for (index, raw) in visualEnvironment.enumerated() {
+        for (index, host) in visualEnvironment.enumerated() {
             let marks = Sightings.marks(stage)
-            defer { sightings?.watch(captures: announced(raw.then?.attractors), since: marks, on: stage) }
-            var block = raw
-            let host = index < visualEnvironmentHosts.count ? visualEnvironmentHosts[index] : NestedLayerSpec()
+            defer { sightings?.watch(captures: announced(host.block.then?.attractors), since: marks, on: stage) }
+            var block = host.block
             if let layer = block.layer, let start = host.start?.resolve(events: events, timeline: timeline) { block.layer = .init(shifting: layer, by: start) }
             compose(block.layer, extras: host.extras, layerIndex: 0x140 + index, into: &stage) { $0.compose(EnvironmentModule.self, block) }
             Self.tag(since: marks, mask: maskIndex(host.extras.mask), depth: nil, &stage)
         }
-        for (index, spec) in visualPasses.enumerated() {
-            stage.pass(spec, index: index)
-            if index < visualPassAnchors.count, let at = visualPassAnchors[index].at, var pass = stage.script.passes.popLast() {
+        for (index, item) in visualPasses.enumerated() {
+            stage.pass(item.spec, index: index)
+            if let at = item.anchors.at, var pass = stage.script.passes.popLast() {
                 Self.attach(&pass, to: at, on: stage, events: eventCoords)
                 stage.script.passes.append(pass)
             }
-            if let emits = spec.emits, let pass = stage.script.passes.last { sightings?.watch(pass, emits: emits, on: stage) }
+            if let emits = item.spec.emits, let pass = stage.script.passes.last { sightings?.watch(pass, emits: emits, on: stage) }
         }
         if !scene.liquids.isEmpty {
             compileLiquids(into: &stage, context, world: world)
@@ -323,10 +314,7 @@ extension EffectRecipeV5 {
             compilePointLights(into: &stage, events: events, eventCoords: eventCoords, timeline: timeline)
         }
         if !interaction.isEmpty {
-            stage.script.interactions = interaction.enumerated().compactMap { index, spec in
-                EffectInteraction(spec, extras: index < interactionExtras.count ? interactionExtras[index] : LayerExtrasSpec(),
-                                  glyphs: visualGlyphs)
-            }
+            stage.script.interactions = interaction.compactMap { EffectInteraction($0.spec, extras: $0.extras, glyphs: visualGlyphs) }
         }
         if let visualText {
             stage.script.customTextProfile = visualText.resolved(defaultEffectID: id)

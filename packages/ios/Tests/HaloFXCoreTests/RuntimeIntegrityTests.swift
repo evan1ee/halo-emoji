@@ -269,7 +269,7 @@ struct RuntimeIntegrityTests {
     @Test("every vortex and attractor in the library reaches further than a point")
     func units() {
         for id in HaloEmojiCatalogueBook.orderedIDs {
-            for block in EffectLibrary.haloEmoji.definition(id)?.recipeV5?.visualFields ?? [] {
+            for block in EffectLibrary.haloEmoji.definition(id)?.recipeV5?.visualFields.map(\.block) ?? [] {
                 for radius in (block.vortices ?? []).map(\.radius) + (block.attractors ?? []).map(\.radius) { #expect(radius >= 4, "\(id)") }
             }
         }

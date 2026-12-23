@@ -88,22 +88,15 @@ extension EffectRecipeV5 {
         package var isEmpty: Bool { !changesParticles && glyphs.isEmpty }
     }
 
-    /// A layer inside a field or an environment block: what it asks for beyond the plain layer the module spawns.
-    package struct NestedLayerSpec: Sendable {
-        /// `timing.start` when it names an event (beats and acts are resolved while parsing).
-        package var start: RecipeTimeRef?
-        package var extras = LayerExtrasSpec()
-    }
-
     /// Registers the curves other blocks `ref` by name before anything reads them: a pass's `radius`, a ring's `size`. The
     /// blocks register the same curves again when they are composed.
     package func registerNamedCurves(on stage: inout EffectStage) {
         let timeline = stage.script.timeline, scale = stage.scale
-        for shape in visualShapes where shape.shape == .ring {
+        for shape in visualShapes.map(\.block) where shape.shape == .ring {
             guard let name = shape.name else { continue }
             stage.namedCurves[name] = (shape.size ?? .number(shape.radius ?? 80)).resolve(timeline, named: stage.namedCurves, unit: scale)
         }
-        for pass in visualPasses {
+        for pass in visualPasses.map(\.spec) {
             guard let name = pass.name else { continue }
             stage.namedCurves[name] = (pass.radius ?? .number(0)).resolve(timeline, named: stage.namedCurves, unit: scale)
         }

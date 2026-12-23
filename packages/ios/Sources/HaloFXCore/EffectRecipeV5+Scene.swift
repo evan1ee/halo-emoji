@@ -99,9 +99,6 @@ extension EffectRecipeV5 {
         package var masks: [MaskSpec] = []
         package var liquids: [LiquidSpec] = []
         package var chains: [ChainSpec] = []
-        /// `mask` by block: shapes, FX cues, characters. Layers carry theirs in `LayerExtrasSpec`.
-        package var shapeMasks: [String?] = []
-        package var fxMasks: [String?] = []
         package var duck: DuckSpec?
     }
 
@@ -173,8 +170,6 @@ extension EffectRecipeV5 {
             return spec
         }
         scene.chains = parseChains(visual)
-        scene.shapeMasks = items(visual, "shapes").map { $0["mask"] as? String }
-        scene.fxMasks = items(json, "fx").map { $0["mask"] as? String }
         if let duck = (json["audio"] as? [String: Any])?["duck"] as? [String: Any] {
             scene.duck = DuckSpec(amount: num(duck["amount"]) ?? 0.6, attack: num(duck["attack"]) ?? 0.03, release: num(duck["release"]) ?? 0.35)
         }
@@ -227,11 +222,11 @@ extension EffectRecipeV5 {
         func stopped(_ list: [String], _ path: String) {
             for id in list where !ids.contains(id) { check.report("\(path)/collides: unknown collider `\(id)` (S3)") }
         }
-        for (i, id) in scene.shapeMasks.enumerated() {
-            masked(id, "/visual/shapes/\(i)")
-            if id != nil, i < visualShapes.count, visualShapes[i].shape == .ring { check.report("/visual/shapes/\(i)/mask: a `ring` is drawn by a pass, which cannot be cut (S5)") }
+        for (i, shape) in visualShapes.enumerated() {
+            masked(shape.mask, "/visual/shapes/\(i)")
+            if shape.mask != nil, shape.block.shape == .ring { check.report("/visual/shapes/\(i)/mask: a `ring` is drawn by a pass, which cannot be cut (S5)") }
         }
-        for (i, id) in scene.fxMasks.enumerated() { masked(id, "/fx/\(i)") }
+        for (i, item) in fx.enumerated() { masked(item.mask, "/fx/\(i)") }
         for (i, ch) in characters.enumerated() { masked(ch.mask, "/characters/\(i)") }
         for (i, l) in scene.liquids.enumerated() {
             let path = "/visual/liquids/\(i)"
@@ -276,10 +271,10 @@ extension EffectRecipeV5 {
             }
             children(extras.subEmitters, path)
         }
-        for (i, extras) in visualLayerExtras.enumerated() { layer(extras, i < visualLayers.count ? visualLayers[i] : nil, "/visual/layers/\(i)", carried: false, touch: false) }
-        for (i, host) in visualFieldHosts.enumerated() { layer(host.extras, nil, "/visual/fields/\(i)/layer", carried: true, touch: false) }
-        for (i, host) in visualEnvironmentHosts.enumerated() { layer(host.extras, nil, "/visual/environment/\(i)/layer", carried: true, touch: false) }
-        for (i, extras) in interactionExtras.enumerated() { layer(extras, nil, "/interaction/\(i)/layer", carried: false, touch: true) }
+        for (i, item) in visualLayers.enumerated() { layer(item.extras, item.layer, "/visual/layers/\(i)", carried: false, touch: false) }
+        for (i, host) in visualFields.enumerated() { layer(host.extras, nil, "/visual/fields/\(i)/layer", carried: true, touch: false) }
+        for (i, host) in visualEnvironment.enumerated() { layer(host.extras, nil, "/visual/environment/\(i)/layer", carried: true, touch: false) }
+        for (i, rule) in interaction.enumerated() { layer(rule.extras, nil, "/interaction/\(i)/layer", carried: false, touch: true) }
     }
 
     // MARK: Compiling
@@ -319,7 +314,7 @@ extension EffectRecipeV5 {
     }
 
     func collisionWorld(_ context: SceneContext) -> CollisionWorld {
-        let used = Set(visualLayerExtras.flatMap(\.allCollides) + scene.liquids.flatMap(\.collides) + scene.chains.flatMap(\.collides))
+        let used = Set(visualLayers.flatMap(\.extras.allCollides) + scene.liquids.flatMap(\.collides) + scene.chains.flatMap(\.collides))
         guard !used.isEmpty else { return CollisionWorld() }
         let s = context.stage.scale
         return CollisionWorld(colliders: scene.colliders.filter { used.contains($0.id) }.map { c in
