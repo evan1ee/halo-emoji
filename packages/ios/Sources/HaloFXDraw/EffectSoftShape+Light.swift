@@ -59,7 +59,8 @@ extension EffectSoftShape {
         let length = particle.size
         let tip = CGPoint(x: origin.x + cos(angle) * length, y: origin.y + sin(angle) * length)
         let color = particle.color
-        return [(1.48, 0.18), (1.0, 0.46), (0.52, 0.38)].map { spreadMul, alphaMul in
+        // Cones inside cones, so the light falls off sideways in steps too small to see.
+        return [(1.6, 0.13), (1.15, 0.22), (0.78, 0.26), (0.46, 0.24), (0.2, 0.17)].map { spreadMul, alphaMul in
             let s = spread * spreadMul, a = alpha * alphaMul
             let outline = [origin,
                            CGPoint(x: origin.x + cos(angle - s) * length, y: origin.y + sin(angle - s) * length),
@@ -85,8 +86,8 @@ extension EffectSoftShape {
             return CGPoint(x: center.x + cos(a) * radius, y: center.y + sin(a) * radius)
         }
         let color = particle.color
-        return [.polyline(line, thickness * 1.1, Stop(color: color, alpha: alpha * 0.35)),
-                .polyline(line, thickness / 2, Stop(color: color, alpha: alpha))]
+        return [.glowLine(line, thickness * 2.2, Stop(color: color, alpha: alpha * 0.55)),
+                .polyline(line, thickness * 0.36, Stop(color: color, alpha: alpha))]
     }
 
     /// An aurora curtain or sea band: a wavy band across the whole sky that fades downwards and ripples; with `twinkle`,

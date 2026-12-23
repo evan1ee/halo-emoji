@@ -27,7 +27,7 @@ package struct EffectSoftShape: Sendable, Equatable {
         /// A soft disc through `EffectAdvanced.softDisc`'s sprite: alpha falls linearly to the rim, or (`billow`) to half at
         /// 55% of the radius and then to the rim. Discs only.
         case soft(Stop, billow: Bool)
-        /// A disc fading linearly from the colour at the centre to clear at the rim (a two-stop radial gradient). Discs only.
+        /// Fading from the colour at the centre to clear at the rim. A disc, or an open polyline: a line of light with no edge.
         case fade(Stop)
         /// A lens bokeh disc: 65% of the alpha at the centre, 50% at 58%, 16% at 84%, clear at the rim. Discs only.
         case lens(Stop)
@@ -56,7 +56,7 @@ package struct EffectSoftShape: Sendable, Equatable {
     package var radius: Double
     package var fill: Fill
     /// When not empty, the shape is this polyline stroked `radius` either side with round caps and joins, filled once where
-    /// it overlaps itself (as a stroked path is), and `from`/`to` are unused. Solid fills only.
+    /// it overlaps itself (as a stroked path is), and `from`/`to` are unused. Solid fills, and `fade` on an open line.
     package var points: [CGPoint] = []
     /// With `points`: the outline is closed and filled instead of stroked.
     package var closed = false
@@ -113,6 +113,34 @@ package struct EffectSoftShape: Sendable, Equatable {
         Self(from: points.first ?? .zero, to: points.last ?? .zero, radius: radius, fill: .solid(stop), points: points)
     }
 
+    /// A line of light: brightest along `points`, gone `radius` away from them.
+    package static func glowLine(_ points: [CGPoint], _ radius: Double, _ stop: Stop) -> Self {
+        Self(from: points.first ?? .zero, to: points.last ?? .zero, radius: radius, fill: .fade(stop), points: points)
+    }
+
+    /// A drop of light or water in flight: a point at the start of `path` that swells to a round front of `radius` at its end.
+    package static func streak(_ path: [CGPoint], _ radius: Double, _ stop: Stop) -> Self {
+        guard let head = path.last, let tail = path.first else { return .disc(.zero, 0, .solid(stop)) }
+        let reach = hypot(head.x - tail.x, head.y - tail.y)
+        guard reach > radius * 0.7 else { return .disc(head, radius, .solid(stop)) }
+        var before = tail
+        for point in path.dropLast().reversed() where hypot(head.x - point.x, head.y - point.y) > 0.05 { before = point; break }
+        let step = max(hypot(head.x - before.x, head.y - before.y), 1e-6)
+        let ux = (head.x - before.x) / step, uy = (head.y - before.y) / step
+        // The front's half circle: how far past the head, and how wide there.
+        let nose = [(0.5, 0.866), (0.866, 0.5), (1.0, 0.0)]
+        let line = path + nose.map { CGPoint(x: head.x + ux * radius * $0.0, y: head.y + uy * radius * $0.0) }
+        let total = reach + radius
+        var outline = taperedOutline(line, halfWidth: radius) { u in
+            let past = (u * total - reach) / radius
+            return past > 0 ? max(0, 1 - past * past).squareRoot() : pow(max(0, u * total / reach), 0.75)
+        }
+        if outline.count < 3 { outline = [tail, head, head] }
+        var shape = Self(from: outline[0], to: head, radius: 0, fill: .solid(stop), points: outline)
+        shape.closed = true
+        return shape
+    }
+
     package var isDisc: Bool { from == to }
 
     // MARK: Particle looks
@@ -125,6 +153,10 @@ package struct EffectSoftShape: Sendable, Equatable {
         return [.disc(center, radius, .radial(inner: Stop(color: particle.color, alpha: alpha),
                                               mid: Stop(color: particle.color, alpha: alpha * 0.35)))]
     }
+
+    /// How much of a backdrop's opacity a light page gets at its middle, and at 55 %, 88 % and all of the way out. The dusk covers
+    /// the whole stage, or sparks and glows bleach out against the white, and only eases a little toward the edges.
+    package static let nightStops = (1.0, 0.96, 0.84, 0.74)
 
     /// The backdrop and screen flashes of `script` at `time` on a `size` screen: under everything, never shaken. Each is a
     /// disc that covers the whole screen, so filling it fills the screen.
@@ -143,7 +175,7 @@ package struct EffectSoftShape: Sendable, Equatable {
                 if strength > 0.002 {
                     let stop = Stop(color: script.backdropColor, alpha: strength)
                     if lightMode {
-                        // Soft radial night window in Light Mode preserves glow contrast without darkening outer chat chrome.
+                        // Dusk falls over a light page so that light has something to shine against.
                         // Its radius already reaches past every corner from this centre.
                         shapes.append(.disc(CGPoint(x: size.width * 0.5, y: size.height * 0.42), hypot(size.width, size.height) * 0.62,
                                             .night(stop)))
@@ -213,7 +245,7 @@ package struct EffectSoftShape: Sendable, Equatable {
             return shape
         }
         var shapes: [Self] = []
-        if haloed { shapes.append(band(w * 3.2 / 2, Stop(color: particle.color, alpha: alpha * 0.28))) }
+        if haloed { shapes.append(.glowLine(line, w * 3.2, Stop(color: particle.color, alpha: alpha * 0.42))) }
         shapes.append(band(w / 2, Stop(color: particle.color, alpha: alpha * 0.94)))
         if haloed { shapes.append(band(max(0.8, w * 0.35) / 2, Stop(color: EffectColor.white, alpha: alpha * 0.65))) }
         if particle.twinkle, headFrac < 0.995 {
@@ -298,9 +330,41 @@ package struct EffectSoftShape: Sendable, Equatable {
             guard r > 0.01, la > 0.0005 else { return nil }
             // Textured (capability C4): a puff sprite reads as smoke where a soft disc reads as blur. The sprite is denser
             // than the disc's linear falloff only in its body, so the alpha gain keeps the puff's overall weight similar.
-            return .disc(lobe, r * 1.25, .puff(Stop(color: particle.color, alpha: min(1, la * 2.4)), sprite: idx + Int(particle.phase * 7),
-                                               rotation: particle.phase * 3 + Double(idx) * 1.3 + age * 0.25))
+            return .disc(lobe, r * 1.25, .puff(Stop(color: particle.color, alpha: min(1, la * 1.7)), sprite: idx + Int(particle.phase * 7),
+                                               rotation: EffectAdvanced.upright(particle.phase * 3 + Double(idx) * 1.3) + age * 0.1))
         }
+    }
+
+    /// A lightning channel: `points` broken into finer and finer kinks, so it is ragged at every scale, that jump to a new
+    /// course some twenty times a second as each stroke re-strikes. A thin white-hot core in a tight sheath and a wide, faint glow.
+    package static func bolt(_ particle: EffectScript.Particle, age: Double, progress: Double, time: Double) -> [Self] {
+        guard particle.points.count >= 2 else { return [] }
+        let flicker = 0.55 + 0.45 * abs(sin(time * 42 + particle.phase))
+        let alpha = pow(1 - progress, 1.4) * flicker
+        guard alpha > 0.004 else { return [] }
+        let strike = floor(age * 20)
+        func jitter(_ i: Int, _ level: Double) -> Double {
+            let v = sin(Double(i) * 12.9898 + level * 37.719 + particle.phase * 78.233 + strike * 4.1414) * 43758.5453
+            return (v - floor(v)) * 2 - 1
+        }
+        var line = particle.points
+        for level in 1...2 {
+            var finer: [CGPoint] = []
+            finer.reserveCapacity(line.count * 2)
+            for i in 0..<(line.count - 1) {
+                let a = line[i], b = line[i + 1]
+                let shift = jitter(i, Double(level)) * 0.17
+                finer.append(a)
+                finer.append(CGPoint(x: (a.x + b.x) / 2 - (b.y - a.y) * shift, y: (a.y + b.y) / 2 + (b.x - a.x) * shift))
+            }
+            finer.append(line[line.count - 1])
+            line = finer
+        }
+        let w = particle.size
+        // The faint wide light follows the channel's course, not its every kink.
+        return [.glowLine(particle.points, w * 6, Stop(color: particle.color, alpha: alpha * 0.2)),
+                .glowLine(line, w * 1.3, Stop(color: particle.color, alpha: alpha * 0.8)),
+                .polyline(line, max(0.4, w * 0.24), Stop(color: .white, alpha: min(1, alpha * 1.25)))]
     }
 
     /// Photographic out-of-focus lens bokeh: centre-weighted, no rim.
@@ -314,9 +378,12 @@ package struct EffectSoftShape: Sendable, Equatable {
 
     /// A light-layer burst flash.
     package static func flash(_ particle: EffectScript.Particle, progress: Double, center: CGPoint) -> [Self] {
-        let radius = particle.size * (0.35 + 0.9 * progress)
-        let alpha = 1 - progress
-        return [.disc(center, radius, .radial(inner: Stop(color: EffectColor.white, alpha: alpha), mid: Stop(color: particle.color, alpha: alpha * 0.6)))]
+        // A point too bright to look at that is gone at once, in a glare that outlives it: never a lit disc.
+        let glare = particle.size * (0.7 + 0.6 * progress), core = particle.size * 0.3 * (1 - 0.6 * progress)
+        let alpha = pow(1 - progress, 2.2)
+        guard alpha > 0.002 else { return [] }
+        return [.disc(center, glare, .radial(inner: Stop(color: particle.color, alpha: alpha * 0.42), mid: Stop(color: particle.color, alpha: alpha * 0.09))),
+                .disc(center, core, .radial(inner: Stop(color: EffectColor.white, alpha: alpha), mid: Stop(color: particle.color, alpha: alpha * 0.5)))]
     }
 
     /// A light-layer spark or comet: trail, head, white-hot core while it cools, and a comet's halo.
@@ -344,23 +411,28 @@ package struct EffectSoftShape: Sendable, Equatable {
         // Smooth incandescent cooling ramp over the first 18% of spark life instead of a hard 0.07s snap.
         let heat = max(0, 1 - progress / 0.18)
         let cool = particle.material == .ember ? 0 : heat * heat
+        // What a camera's open shutter sees: the path flown in the last moment (all of `trail` when it leaves one), one streak
+        // drawn to a point behind a hot head.
+        let exposure = min(age, max(particle.trail, 1.0 / 90))
+        let path = (0...6).map { step in
+            step == 6 ? head : particle.position(at: age - exposure * (1 - Double(step) / 6))
+        }
+        let radius = particle.size * sizeScale * 0.8
         var shapes: [Self] = []
-        if particle.trail > 0 {
-            let tail = particle.position(at: max(0, age - particle.trail))
-            let middle = particle.position(at: max(0, age - particle.trail * 0.4))
-            shapes.append(Self(from: tail, to: middle, radius: particle.size * sizeScale * 0.55,
-                               fill: .solid(Stop(color: color, alpha: alpha * 0.28))))
-            shapes.append(Self(from: middle, to: head, radius: particle.size * sizeScale * 0.75,
-                               fill: .solid(Stop(color: color, alpha: alpha * 0.65))))
-        }
-        let headRadius = particle.size * sizeScale * (1 + 0.7 * cool)
-        shapes.append(.disc(head, headRadius, .solid(Stop(color: color, alpha: alpha))))
-        if cool > 0.02 {
-            shapes.append(.disc(head, headRadius * (0.65 + 0.35 * cool), .solid(Stop(color: EffectColor.white, alpha: alpha * cool))))
-        }
+        if particle.trail > 0 { shapes.append(.glowLine([path[0], path[2], path[4], head], radius * 3.2, Stop(color: color, alpha: alpha * 0.34))) }
+        shapes.append(.streak(path, radius, Stop(color: color, alpha: alpha)))
+        // The middle of the head end burns white, longer the hotter it still is.
+        let core = max(cool, 0.35)
+        shapes.append(.streak(Array(path.suffix(cool > 0.3 ? 5 : 3)), radius * 0.55, Stop(color: EffectColor.white, alpha: alpha * core)))
         if particle.kind == .comet {
-            shapes.append(.disc(head, particle.size * 3.4, .solid(Stop(color: color, alpha: alpha * 0.22))))
+            shapes.append(.disc(head, particle.size * 5, .radial(inner: Stop(color: color, alpha: alpha * 0.6), mid: Stop(color: color, alpha: alpha * 0.14))))
         }
         return shapes
     }
+}
+
+extension EffectScript {
+    /// Whether shapes are seen against a bright page. A light page under a deep enough backdrop is not one: there steam and
+    /// flakes keep their own pale colour in place of the darker one that reads on white.
+    package func isBrightPage(lightMode: Bool) -> Bool { lightMode && backdrop < 0.4 }
 }

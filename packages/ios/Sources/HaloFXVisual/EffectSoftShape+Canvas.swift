@@ -7,6 +7,17 @@ extension EffectSoftShape {
     /// Draws exactly what the Canvas renderer drew before shapes existed (same paths, styles and gradients).
     package static func draw(_ shapes: [Self], in context: GraphicsContext) {
         for shape in shapes {
+            if case let .fade(stop) = shape.fill, let first = shape.points.first {
+                // Four strokes, one inside the other, add up to about the falloff the GPU evaluates.
+                var path = Path()
+                path.move(to: first)
+                for point in shape.points.dropFirst() { path.addLine(to: point) }
+                for (width, share) in [(0.85, 0.1), (0.6, 0.2), (0.38, 0.3), (0.18, 0.4)] {
+                    context.stroke(path, with: .color(stop.color.swiftUI.opacity(stop.alpha * share)),
+                                   style: StrokeStyle(lineWidth: shape.radius * 2 * width, lineCap: .round, lineJoin: .round))
+                }
+                continue
+            }
             if let first = shape.points.first, case let .solid(stop) = shape.fill {
                 var path = Path()
                 path.move(to: first)
@@ -59,10 +70,10 @@ extension EffectSoftShape {
                 let a = stop.alpha
                 context.fill(circle(shape.from, shape.radius), with: .radialGradient(
                     Gradient(stops: [
-                        .init(color: stop.color.swiftUI.opacity(a * 0.92), location: 0.0),
-                        .init(color: stop.color.swiftUI.opacity(a * 0.64), location: 0.55),
-                        .init(color: stop.color.swiftUI.opacity(a * 0.22), location: 0.88),
-                        .init(color: stop.color.swiftUI.opacity(a * 0.08), location: 1.0),
+                        .init(color: stop.color.swiftUI.opacity(a * EffectSoftShape.nightStops.0), location: 0.0),
+                        .init(color: stop.color.swiftUI.opacity(a * EffectSoftShape.nightStops.1), location: 0.55),
+                        .init(color: stop.color.swiftUI.opacity(a * EffectSoftShape.nightStops.2), location: 0.88),
+                        .init(color: stop.color.swiftUI.opacity(a * EffectSoftShape.nightStops.3), location: 1.0),
                     ]),
                     center: shape.from, startRadius: shape.radius * 0.08, endRadius: shape.radius))
             case let .fade(stop):

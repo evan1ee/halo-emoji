@@ -8,7 +8,7 @@
     "summary": "A 🎉 party popper twists, strains and fires: it kicks back with a cork-pop as a tight cone of streamers and confetti shoots up and across, then the paper rains down twirling while a 🥳 guest bounces in blowing a party horn and bobs to the beat.",
     "category": "celebration",
     "tags": ["emoji", "celebration", "confetti", "catalogue-v1"],
-    "revision": 2,
+    "revision": 3,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 19,
+    "registry": 27,
     "capabilities": [
       "audio.space.studio",
       "text.formation",
@@ -68,10 +68,10 @@
     "camera": {
       "zoom": {
         "curve": [
-          [0, 1],
-          [0.58, 1.03, "easeIn"],
-          [0.66, 0.97, "easeOut"],
-          [1.2, 1, "easeInOut"]
+          [0, 1.06],
+          [0.58, 1.092, "easeIn"],
+          [0.66, 1.028, "easeOut"],
+          [1.2, 1.06, "easeInOut"]
         ]
       }
     }
@@ -85,7 +85,7 @@
       "role": "lead",
       "emoji": "🎉",
       "at": [0.33, 0.68],
-      "scale": 1.7,
+      "scale": 2.21,
       "rotation": 0.1,
       "zIndex": 3,
       "start": 0,
@@ -122,29 +122,31 @@
         {
           "t": 0.58,
           "rotation": 0.16,
-          "scaleX": 1.8,
-          "scaleY": 1.55,
-          "ease": "easeIn"
+          "scaleX": 2.34,
+          "scaleY": 2.015,
+          "ease": "easeIn",
+          "at": [0.3427, 0.68]
         },
         {
           "t": 0.6,
           "wobble": 1,
           "glow": 0.6,
-          "glowColor": "#ffe066"
+          "glowColor": "#ffe066",
+          "at": [0.3431, 0.68]
         },
         {
           "t": 0.65,
           "at": [0.29, 0.72],
           "rotation": 0.42,
-          "scaleX": 1.5,
-          "scaleY": 1.9,
+          "scaleX": 1.95,
+          "scaleY": 2.47,
           "ease": "easeOut"
         },
         {
           "t": 1,
           "at": [0.33, 0.68],
           "rotation": 0.08,
-          "scale": 1.7,
+          "scale": 2.21,
           "ease": "outBack"
         },
         {
@@ -173,7 +175,7 @@
       "role": "accent",
       "emoji": "🥳",
       "at": [0.74, 0.66],
-      "scale": 0.4,
+      "scale": 0.52,
       "opacity": 0,
       "zIndex": 2,
       "start": 1.15,
@@ -188,109 +190,111 @@
       "keyframes": [
         {
           "t": 1.2,
-          "scale": 1.55,
+          "scale": 2.015,
           "opacity": 1,
-          "at": [0.73, 0.62],
+          "at": [0.7125, 0.62],
           "rotation": -0.15,
           "ease": "outBack"
         },
         {
           "t": 1.5,
-          "at": [0.73, 0.645],
-          "scaleX": 1.62,
-          "scaleY": 1.48,
+          "at": [0.7008, 0.645],
+          "scaleX": 2.106,
+          "scaleY": 1.924,
           "rotation": -0.12,
           "ease": "easeIn"
         },
         {
           "t": 1.6,
-          "wobble": 0.7
+          "wobble": 0.7,
+          "at": [0.7008, 0.645]
         },
         {
           "t": 1.64,
-          "at": [0.73, 0.62],
-          "scaleX": 1.5,
-          "scaleY": 1.62,
+          "at": [0.7209, 0.62],
+          "scaleX": 1.95,
+          "scaleY": 2.106,
           "ease": "easeOut"
         },
         {
           "t": 1.78,
-          "at": [0.73, 0.645],
-          "scaleX": 1.62,
-          "scaleY": 1.48,
+          "at": [0.7008, 0.645],
+          "scaleX": 2.106,
+          "scaleY": 1.924,
           "rotation": 0.12,
           "ease": "easeIn"
         },
         {
           "t": 1.92,
-          "at": [0.73, 0.62],
-          "scaleX": 1.5,
-          "scaleY": 1.62,
+          "at": [0.7209, 0.62],
+          "scaleX": 1.95,
+          "scaleY": 2.106,
           "ease": "easeOut"
         },
         {
           "t": 2.06,
-          "at": [0.73, 0.645],
-          "scaleX": 1.62,
-          "scaleY": 1.48,
+          "at": [0.7008, 0.645],
+          "scaleX": 2.106,
+          "scaleY": 1.924,
           "rotation": -0.12,
           "ease": "easeIn"
         },
         {
           "t": 2.2,
-          "at": [0.73, 0.62],
-          "scaleX": 1.5,
-          "scaleY": 1.62,
+          "at": [0.7209, 0.62],
+          "scaleX": 1.95,
+          "scaleY": 2.106,
           "ease": "easeOut"
         },
         {
           "t": 2.34,
-          "at": [0.73, 0.645],
-          "scaleX": 1.62,
-          "scaleY": 1.48,
+          "at": [0.7008, 0.645],
+          "scaleX": 2.106,
+          "scaleY": 1.924,
           "rotation": 0.12,
           "ease": "easeIn"
         },
         {
           "t": 2.4,
           "glow": 0.5,
-          "glowColor": "#ff8fd8"
+          "glowColor": "#ff8fd8",
+          "at": [0.7008, 0.645]
         },
         {
           "t": 2.48,
-          "at": [0.73, 0.62],
-          "scaleX": 1.5,
-          "scaleY": 1.62,
+          "at": [0.7209, 0.62],
+          "scaleX": 1.95,
+          "scaleY": 2.106,
           "ease": "easeOut"
         },
         {
           "t": 2.62,
-          "at": [0.73, 0.645],
-          "scaleX": 1.62,
-          "scaleY": 1.48,
+          "at": [0.7008, 0.645],
+          "scaleX": 2.106,
+          "scaleY": 1.924,
           "rotation": -0.12,
           "ease": "easeIn"
         },
         {
           "t": 2.76,
-          "at": [0.73, 0.62],
-          "scaleX": 1.5,
-          "scaleY": 1.62,
+          "at": [0.7209, 0.62],
+          "scaleX": 1.95,
+          "scaleY": 2.106,
           "ease": "easeOut"
         },
         {
           "t": 2.9,
-          "at": [0.73, 0.645],
-          "scaleX": 1.62,
-          "scaleY": 1.48,
+          "at": [0.7008, 0.645],
+          "scaleX": 2.106,
+          "scaleY": 1.924,
           "rotation": 0.12,
           "ease": "easeIn"
         },
         {
           "t": 3.04,
-          "at": [0.73, 0.62],
-          "scaleX": 1.5,
-          "scaleY": 1.62,
+          "at": [0.7209, 0.62],
+          "scaleX": 1.95,
+          "scaleY": 2.106,
           "ease": "easeOut"
         }
       ],
@@ -327,7 +331,7 @@
           "delay": [0.6, 0.68],
           "life": [1.8, 2.4]
         },
-        "size": [5, 9],
+        "size": [7.5, 13.5],
         "velocity": {
           "speed": [420, 980],
           "angle": [-1.75, -0.45]
@@ -355,7 +359,7 @@
           "delay": [0.6, 0.65],
           "life": [1.8, 2.3]
         },
-        "size": [10, 16],
+        "size": [15.0, 24.0],
         "velocity": {
           "speed": [480, 820],
           "angle": [-1.35, -0.85]
@@ -386,7 +390,7 @@
           "delay": [0.6, 0.66],
           "life": [1.4, 2]
         },
-        "size": [3, 6],
+        "size": [4.5, 9.0],
         "velocity": {
           "speed": [300, 760],
           "angle": [-1.55, -0.65]
@@ -468,7 +472,7 @@
           "delay": [1.1, 2.1],
           "life": [1.6, 2.1]
         },
-        "size": [5, 8],
+        "size": [7.5, 12.0],
         "velocity": {
           "x": [-20, 20],
           "y": [150, 230]
@@ -497,7 +501,7 @@
           "delay": [1.2, 1.25],
           "life": [0.7, 1]
         },
-        "size": [3, 5],
+        "size": [4.5, 7.5],
         "velocity": {
           "speed": [150, 280],
           "angle": [-2.8, -2.2]

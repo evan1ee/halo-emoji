@@ -28,6 +28,7 @@ Technical gate failures (`T*`) come before any creative work; a high creative sc
 | Strategy | Symptom | What to change | What to keep |
 |---|---|---|---|
 | `emoji-behaviour` | The effect happens around a static emoji; no emotional beat | Hero keyframes: travel, squash/stretch, turn, a face change at the turning point, a look (tint, glow, wobble) that follows the feeling | Particles that already support the action |
+| `screen-presence` | Small emoji, mostly black frame, dead stretches, a climax that changes little | Hero scale first, then missing materials: a body behind the core, dust or spray at the contact, embers or smoke after it; a light with a long decay; the camera push and snap. See "Fill the frame" in craft.md. Never haze or a bigger glow to move the number | The idea and the beats |
 | `hero-staging` | Hero small, clipped, or off stage at the peak | Hero scale, position, start/duration, z-order; move peak FX out of its silhouette | Timing of the beats |
 | `motion-language` | Lifeless; all particles move one way; purely ballistic | Particle directions, forces (drag, wind, vortex), motion types, sub-emitters; camera or shake as secondary motion | Palette and sound |
 | `anticipation-climax` | No build-up; flat energy; few beats | Add a tell before the peak (tremble, inhale, fuse, wind-up) with its own sound; make the peak a contrast (quiet before loud) | The climax content itself if it reads well |
@@ -42,6 +43,8 @@ Technical gate failures (`T*`) come before any creative work; a high creative sc
 
 ## When to stop refining
 
+- Accepted, but weaker than the reference strip: not finished. Name the difference (size, layers, light, camera,
+  aftermath) and make one more pass on it.
 - Four passes without acceptance: the concept is the problem. Go back to the three directions and take another one.
 - A pass that raises one dimension and lowers another by the same amount is a trade, not progress: undo it and try a
   different change for the same finding.

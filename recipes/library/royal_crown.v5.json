@@ -8,7 +8,7 @@
     "summary": "In a hush of royal purple, a 👑 is lowered slowly from above, swaying stately and shedding gold dust; it settles onto 😎 with a click and a little wobble, the new monarch sits up tall, a slow golden coronet of stars turns behind the head and trumpets sound.",
     "category": "wealth",
     "tags": ["emoji", "crown", "royal", "wealth", "interaction", "catalogue-v1"],
-    "revision": 2,
+    "revision": 3,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 19,
+    "registry": 27,
     "capabilities": [
       "audio.space.cathedral",
       "wash.backdrop",
@@ -60,19 +60,20 @@
   "stage": {
     "space": "cathedral",
     "backdrop": {
-      "opacity": 0.32,
-      "color": "#2a0d45",
+      "opacity": 0.62,
+      "color": "#1a0830",
       "holdEnd": 3.4
     },
     "camera": {
       "zoom": {
         "curve": [
-          [0, 1.04],
-          [1.5, 1, "easeInOut"],
-          [1.6, 1.03, "easeOut"],
-          [3.4, 1, "easeInOut"]
+          [0, 1.165],
+          [1.5, 1.12, "easeInOut"],
+          [1.6, 1.154, "easeOut"],
+          [3.4, 1.12, "easeInOut"]
         ]
-      }
+      },
+      "panY": 0.02
     }
   },
   "quality": {
@@ -149,7 +150,7 @@
       "id": "crown",
       "role": "prop",
       "emoji": "👑",
-      "at": [0.5, 0.12],
+      "at": [0.5, 0.1651],
       "scale": 1.25,
       "zIndex": 3,
       "start": 0,

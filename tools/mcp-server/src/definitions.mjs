@@ -185,7 +185,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: 'evaluate_recipe',
-    description: 'The acceptance pipeline in one call: validate, compile, check determinism (same seed twice) and per-send variation stability, render dark and light through HaloFXRender, apply the visual gates, flash comfort and A/V sync, fingerprint against the corpus, and score seven creative dimensions (emoji_identity, motion, temporal_arc, visual_impact, composition, sensory, originality) from plan and rendered evidence. Returns accepted (true only when every technical gate passes, no creative dimension is below the floor, the mean reaches the bar and the recipe is not a duplicate), the blocking reasons, and the weakest dimensions with the recipe paths and refinement strategy for each finding. Keyframes are attached as images for visual review. Records an evaluation receipt that publish_recipe requires.',
+    description: 'The acceptance pipeline in one call: validate, compile, check determinism (same seed twice) and per-send variation stability, render dark and light through HaloFXRender, apply the visual gates, flash comfort and A/V sync, fingerprint against the corpus, and score eight creative dimensions (screen_presence, emoji_identity, motion, temporal_arc, visual_impact, composition, sensory, originality) from plan and rendered evidence. Returns accepted (true only when every technical gate passes, no creative dimension is below the floor, screen_presence passes, the mean reaches the bar and the recipe is not a duplicate), the blocking reasons, and the weakest dimensions with the recipe paths and refinement strategy for each finding. Attaches a strip of the whole show on a dark and on a light page, then the same strip of the nearest polished catalogue recipe: compare the finish, never copy the idea. Records an evaluation receipt that publish_recipe requires.',
     inputSchema: {
       type: 'object',
       required: ['recipe'],
@@ -196,6 +196,9 @@ export const TOOL_DEFINITIONS = [
         keyframes: { type: 'integer', minimum: 1, maximum: 12, default: 4 },
         determinism: { type: 'string', enum: ['plan', 'render'], default: 'render', description: 'plan: compare two compiled plans; render: also re-render and compare every frame metric.' },
         against: { type: 'array', items: { type: 'object' }, maxItems: 16, description: 'Extra recipes for the diversity check.' },
+        staging: { type: 'string', enum: ['full', 'quiet'], default: 'full', description: "quiet: only when the wish itself is small and still (a sigh, a goodbye). The emoji must then carry the frame alone. Never use it to get past a finding; it is recorded in the report." },
+        strip: { type: 'integer', minimum: 6, maximum: 24, default: 12, description: 'Moments on each strip.' },
+        reference: { type: 'string', default: 'auto', description: "The recipe id to show beside this one: 'auto' takes the nearest polished catalogue recipe, 'none' shows none." },
         outDir: { type: 'string', description: 'Optional output directory for frames, reports and evaluation.json.' },
         includeImages: { type: 'boolean', default: true },
       },

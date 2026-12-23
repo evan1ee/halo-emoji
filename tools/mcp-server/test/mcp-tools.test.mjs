@@ -138,6 +138,20 @@ test('render_recipe renders keyframes, evaluates Halo Emoji gates, and formats M
   }
 });
 
+test('evaluate_recipe attaches a strip per theme and one of a polished catalogue recipe', { skip: process.platform !== 'darwin' }, () => {
+  const recipe = { ...readJSON('recipes/library/kiss_burst.v5.json'), id: 'test.strips' };
+  const res = callTool('evaluate_recipe', { recipe, determinism: 'plan', strip: 6 });
+  try {
+    assert.deepEqual(res.strips.map((s) => s.theme), ['dark', 'light', 'dark']);
+    assert.ok(readJSON(`recipes/library/${res.strips[2].reference}.v5.json`), 'the reference is a catalogue recipe');
+    for (const s of res.strips) assert.equal(s.times.length, 6);
+    assert.equal(formatMcpContent('evaluate_recipe', res).filter((b) => b.type === 'image').length, 3, 'strips replace the single frames');
+    assert.equal(callTool('evaluate_recipe', { recipe, determinism: 'plan', strip: 6, reference: 'none' }).strips.length, 2);
+  } finally {
+    rmSync(res.outDir, { recursive: true, force: true });
+  }
+});
+
 test('publish_recipe needs an accepted evaluation of the exact bytes; library and examples also need human approval', { skip: process.platform !== 'darwin' }, () => {
   clearRenderReceiptsForTest();
   const base = readJSON('recipes/library/kiss_burst.v5.json');

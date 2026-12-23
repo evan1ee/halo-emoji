@@ -78,7 +78,7 @@ package final class EmojiTextureCache: @unchecked Sendable {
         guard let cgImage = EmojiGlyphCache.shared.image(for: emoji) else { return nil }
         let width = cgImage.width
         let height = cgImage.height
-        guard width > 0, height > 0 else { return nil }
+        guard width > 0, width == height else { return nil }
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         guard let ctx = CGContext(
@@ -92,13 +92,15 @@ package final class EmojiTextureCache: @unchecked Sendable {
         ) else { return nil }
         ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
 
+        // Smaller copies for the aura (`glow`), which reads the glyph blurred.
+        let levels = GlyphMips.levels(bytes, side: width)
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: width, height: height, mipmapped: false)
+        desc.mipmapLevelCount = levels.count
         desc.usage = .shaderRead
         guard let tex = device.makeTexture(descriptor: desc) else { return nil }
-        bytes.withUnsafeBytes { raw in
-            if let base = raw.baseAddress {
-                tex.replace(region: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0, withBytes: base, bytesPerRow: width * 4)
-            }
+        for (level, pixels) in levels.enumerated() {
+            let side = width >> level
+            tex.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: level, withBytes: pixels, bytesPerRow: side * 4)
         }
         lock.lock()
         textures[emoji] = tex
@@ -119,7 +121,7 @@ package final class EmojiTextureCache: @unchecked Sendable {
 /// Unified HDR (`rgba16Float`) offscreen Metal compositor (Phase 2).
 /// Renders back/light/front FX particles, cached native emoji textures, generator passes (`fog`, `sky`, `ring`),
 /// ping-pong distortion & color passes (`swirl`, `lens`, `shockwave`, `ripple`, `shimmer`, `tint`, `dissolve`, `grade`),
-/// and half/quarter-res separable Kawase HDR bloom with highlight-preserving filmic tone mapping to `bgra8Unorm`.
+/// and an HDR bloom chain with highlight-preserving filmic tone mapping to `bgra8Unorm`.
 ///
 // MARK: - SwiftUI CAMetalLayer Surface for Unified Compositor
 

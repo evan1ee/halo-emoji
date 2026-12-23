@@ -105,7 +105,7 @@ enum Web {
         array(list.rings)
         array(list.vignettes)
         begin(); for pass in list.post { out += [pass.distorts ? 1 : 0, 0, 0, 0]; raw([pass.uniforms]) }; end()
-        begin(); if let bloom = list.bloom { out += [bloom.strength.bitPattern, bloom.spread.bitPattern] }; end()
+        begin(); if let bloom = list.bloom { out += [bloom.strength.bitPattern, bloom.share.bitPattern, FrameList.Bloom.threshold.bitPattern] }; end()
         let camera = list.camera
         array([camera.zoom, camera.roll, camera.pan.x, camera.pan.y, camera.chromaticAberration])
         for tags in [list.backTags, list.lightTags, list.shadowTags, list.frontTags] { begin(); for tag in tags { out.append(place(tag)) }; end() }

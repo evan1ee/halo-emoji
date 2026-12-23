@@ -1,11 +1,14 @@
 // Draws one `FrameList` with WebGPU, in the order of HaloFXVisual/EffectMetalCompositor.swift. No rules of its own.
 import type { Engine, Frame } from "./engine.ts";
-import { EMOJI_PIXELS, rasterize } from "./emoji.ts";
+import { EMOJI_PIXELS, halvedAlpha, rasterize } from "./emoji.ts";
 
 const HDR: GPUTextureFormat = "rgba16float";
 const SHAPE_WORDS = 20, SPRITE_WORDS = 44, PASS_WORDS = 20, POST_WORDS = 24;
 // A scene entry is a window of pixels and `SceneUniforms`; uniform offsets come in steps of 256 bytes.
 const PLACE_WORDS = 48, SCENE_WORDS = 44, SCENE_BYTES = SCENE_WORDS * 4, SCENE_STRIDE = 256, LIQUID_WORDS = 20;
+
+/** `FrameList.Bloom.levels`. */
+const BLOOM_LEVELS = 5;
 
 export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, shaders: URL) {
   const adapter = await navigator.gpu?.requestAdapter();
@@ -81,14 +84,15 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
     distort: full("distort", [uniform(1), texture(3), texture(5), sampling(6), sampling(7)], HDR),
     color: full("color", [uniform(0), texture(3), texture(5), sampling(6), sampling(7)], HDR),
     extract: full("bloomExtract", [uniform(2), texture(3), sampling(6)], HDR),
-    down: full("kawaseDown", [uniform(2), texture(3), sampling(6)], HDR),
-    up: full("kawaseUp", [uniform(2), texture(3), sampling(6)], HDR),
+    down: full("bloomDown", [uniform(2), texture(3), sampling(6)], HDR),
+    up: full("bloomUp", [uniform(2), texture(3), sampling(6)], HDR, add),
     tone: full("toneMap", [uniform(2), texture(3), texture(4), sampling(6)], output),
   };
   const failure = await device.popErrorScope();
   if (failure) throw new Error(failure.message);
 
-  const clamp = device.createSampler({ magFilter: "linear", minFilter: "linear" });
+  const clamp = device.createSampler({ magFilter: "linear", minFilter: "linear", mipmapFilter: "linear" });
+  const mirror = device.createSampler({ magFilter: "linear", minFilter: "linear", addressModeU: "mirror-repeat", addressModeV: "mirror-repeat" });
   const wrap = device.createSampler({ magFilter: "linear", minFilter: "linear", addressModeU: "repeat", addressModeV: "repeat" });
 
   function image(width: number, height: number, layers: number, pixels: Uint8Array<ArrayBuffer>) {
@@ -107,11 +111,15 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
   function emojiGroup(index: number) {
     if (!emoji[index]) {
       const made = device.createTexture({
-        size: [EMOJI_PIXELS, EMOJI_PIXELS], format: "rgba8unorm",
+        size: [EMOJI_PIXELS, EMOJI_PIXELS], format: "rgba8unorm", mipLevelCount: 6,
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
       });
-      device.queue.copyExternalImageToTexture({ source: rasterize(engine.emoji(index)) }, { texture: made, premultipliedAlpha: true },
-        [EMOJI_PIXELS, EMOJI_PIXELS]);
+      const picture = rasterize(engine.emoji(index));
+      device.queue.copyExternalImageToTexture({ source: picture }, { texture: made, premultipliedAlpha: true }, [EMOJI_PIXELS, EMOJI_PIXELS]);
+      halvedAlpha(picture, 5).forEach((pixels, i) => {
+        const side = EMOJI_PIXELS >> (i + 1);
+        device.queue.writeTexture({ texture: made, mipLevel: i + 1 }, pixels, { bytesPerRow: side * 4 }, [side, side]);
+      });
       emoji[index] = device.createBindGroup({ layout: emojiLayout, entries: [{ binding: 0, resource: made.createView() }] });
     }
     return emoji[index];
@@ -135,16 +143,16 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
     return buffer;
   }
 
-  let targets: { width: number; height: number; scene: GPUTexture[]; quarter: GPUTexture[] } | undefined;
+  let targets: { width: number; height: number; scene: GPUTexture[]; bloom: GPUTexture[] } | undefined;
   function sized(width: number, height: number) {
     if (targets?.width !== width || targets.height !== height) {
-      targets?.scene.concat(targets.quarter).forEach((each) => each.destroy());
+      targets?.scene.concat(targets.bloom).forEach((each) => each.destroy());
       const make = (w: number, h: number) => device.createTexture({
         size: [w, h], format: HDR,
         usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST,
       });
-      const quarter: [number, number] = [Math.max(1, width >> 2), Math.max(1, height >> 2)];
-      targets = { width, height, scene: [make(width, height), make(width, height), make(width, height)], quarter: [make(...quarter), make(...quarter)] };
+      targets = { width, height, scene: [make(width, height), make(width, height), make(width, height)],
+        bloom: Array.from({ length: BLOOM_LEVELS }, (_, i) => make(Math.max(1, width >> (i + 2)), Math.max(1, height >> (i + 2)))) };
     }
     return targets;
   }
@@ -305,31 +313,31 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
         [current, next] = [next, current];
       }
 
-      // 3. Quarter-resolution bloom.
+      // 3. Bloom, down a chain of halved sizes and back up, each level over the next.
       const postUniforms = (texel: [number, number], offset: number, threshold: number, strength: number) => {
         const camera = new Float32Array(frame.camera.buffer, frame.camera.byteOffset, 5);
         return block(new Float32Array([...texel, offset, threshold, strength, 1, camera[0], camera[1], camera[2], camera[3], camera[4], 0]));
       };
       let bloom: GPUTexture | undefined, strength = 0;
       if (frame.bloom.length) {
-        const [value, spread] = new Float32Array(frame.bloom.buffer, frame.bloom.byteOffset, 2);
-        const [a, b] = target.quarter;
-        const step = (which: typeof passes.tone, from: GPUTexture, to: GPUTexture, texel: [number, number], offset: number, threshold: number) => {
-          pass = begin(to);
-          fullscreen(pass, which, [[2, postUniforms(texel, offset, threshold, 1)], [3, from.createView()], [6, clamp]]);
+        const [value, share, threshold] = new Float32Array(frame.bloom.buffer, frame.bloom.byteOffset, 3);
+        const chain = target.bloom;
+        const step = (which: typeof passes.tone, from: GPUTexture, to: GPUTexture, load: GPULoadOp, offset: number, amount: number) => {
+          pass = begin(to, load);
+          fullscreen(pass, which, [[2, postUniforms([1 / from.width, 1 / from.height], offset, threshold, amount)], [3, from.createView()], [6, clamp]]);
           pass.end();
         };
-        step(passes.extract, current, a, [1 / width, 1 / height], 1, 0.92);
-        step(passes.down, a, b, [1 / a.width, 1 / a.height], spread * 1.25, 0);
-        step(passes.up, b, a, [1 / a.width, 1 / a.height], spread, 0);
-        bloom = a;
+        step(passes.extract, current, chain[0], "clear", 0, 1);
+        for (let level = 1; level < chain.length; level++) step(passes.down, chain[level - 1], chain[level], "clear", 0, 1);
+        for (let level = chain.length - 1; level > 0; level--) step(passes.up, chain[level], chain[level - 1], "load", 1, share);
+        bloom = chain[0];
         strength = value;
       }
 
       // 4. Camera, bloom and tone map onto the canvas.
       pass = begin(context.getCurrentTexture());
       fullscreen(pass, passes.tone, [[2, postUniforms([1 / width, 1 / height], 0, 0, strength)], [3, current.createView()],
-        [4, (bloom ?? current).createView()], [6, clamp]]);
+        [4, (bloom ?? current).createView()], [6, mirror]]);
       pass.end();
       device.queue.submit([encoder.finish()]);
     },

@@ -49,6 +49,13 @@ fn texel(uv: vec2f) -> vec4f {
   return c * f32(all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0)));
 }
 
+// The glyph's alpha in one of its smaller copies, fading to nothing past its box as clamp-to-zero does.
+fn blurred(uv: vec2f, lod: f32) -> f32 {
+  let size = vec2f(textureDimensions(sprite)) / exp2(lod);
+  let kept = saturate(min(uv, 1.0 - uv) * size + 0.5);
+  return textureSampleLevel(sprite, smp, uv, lod).a * kept.x * kept.y;
+}
+
 // An emoji under the lights: an even bounce over its face plus each light's own rim along its outline.
 fn emojiLights(pixel: vec2f, normal: vec3f, edge: f32) -> vec3f {
   var accum = vec3f(0.0);
@@ -92,19 +99,20 @@ fn spriteColor(v: Varying) -> vec4f {
     let reach = 0.06 + glow * 0.16;
     let near_ = all(uv > vec2f(-reach)) && all(uv < vec2f(1.0 + reach));
     if (glow > 0.0 && near_ && tex.a < 0.9995) {
-      let r = 0.04 + glow * 0.16;
+      // Taps on a sunflower, each reading a small copy of the glyph already blurred to about their spacing.
+      let r = 0.05 + glow * 0.17;
+      let lod = clamp(log2(r * 0.42 * f32(textureDimensions(sprite).x)), 0.0, 5.0);
       var acc = 0.0;
       var wsum = 0.0;
-      for (var ring = 1; ring <= 3; ring++) {
-        let rr = r * f32(ring) / 3.0;
-        let w = 1.0 / f32(ring);
-        for (var i = 0; i < 16; i++) {
-          let a = f32(i) * 0.392699 + f32(ring) * 0.13;
-          acc += texel(uv + vec2f(cos(a), sin(a)) * rr).a * w;
-          wsum += w;
-        }
+      for (var i = 0; i < 20; i++) {
+        let at = (f32(i) + 0.5) / 20.0;
+        let a = f32(i) * 2.399963;
+        let w = exp(-1.4 * at);
+        acc += blurred(uv + vec2f(cos(a), sin(a)) * r * sqrt(at), lod) * w;
+        wsum += w;
       }
-      let aa = saturate(acc / wsum * 1.8) * min(1.0, glow * 1.3) * u.glowColor.a;
+      let n = acc / wsum;
+      let aa = (1.0 - exp(-1.6 * n * n - 1.9 * n)) * min(1.0, glow * 1.3) * u.glowColor.a;
       aura = vec4f(u.glowColor.rgb * aa, aa);
     }
     if (tintK > 0.0) {

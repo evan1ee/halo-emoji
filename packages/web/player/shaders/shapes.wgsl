@@ -61,6 +61,20 @@ fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32
         corner = u * select(tlo.x, thi.x, (vid & 1u) != 0u) + v * select(tlo.y, thi.y, (vid & 2u) != 0u);
       }
     }
+    // A ray or a cone of light is a triangle: draw that and not its box, half of which it leaves empty.
+    if (s.kind > 8.5 && count == 3u) {
+      let k = min(vid, 2u);
+      let p = points[first + k];
+      let before = p - points[first + (k + 2u) % 3u];
+      let after = points[first + (k + 1u) % 3u] - p;
+      let turn = before.x * after.y - before.y * after.x;
+      if (abs(turn) > 1e-3) {
+        let way = select(-1.0, 1.0, turn > 0.0);
+        let n = way * vec2f(before.y, -before.x) / length(before);
+        let m = way * vec2f(after.y, -after.x) / length(after);
+        corner = p + (n + m) * pad / max(1.0 + dot(n, m), 0.02);
+      }
+    }
   }
   var out: Varying;
   out.position = vec4f((corner * scene.place.x + scene.place.yz) / viewport * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0);
@@ -94,7 +108,11 @@ fn puffColor(v: Varying) -> vec4f {
     let world = normalize(vec3f(nl.x * cr - nl.y * sr, nl.x * sr + nl.y * cr, max(nl.z, 0.2)));
     dyn = dynamicLights(pixel, world, n.a);
   }
-  let lit = (t.rgb * s.inner.rgb + dyn * t.a * 0.85) * s.inner.a * gain;
+  // A light shows the smoke's own colour and folds: soot stays dark next to a fire, steam does not.
+  // Light bounces around inside pale smoke and fills its folds; soot swallows it. So steam stays white on a white page.
+  let pale = dot(s.inner.rgb, vec3f(0.2126, 0.7152, 0.0722));
+  let body = mix(t.rgb, vec3f(t.a), 0.72 * pale * pale);
+  let lit = (body + dyn * (0.3 * t.a + 0.8 * t.rgb)) * s.inner.rgb * s.inner.a * gain;
   return vec4f(lit, t.a * s.inner.a);
 }
 
@@ -204,21 +222,22 @@ fn shapeColor(v: Varying) -> vec4f {
     t = clamp(t, 0.0, 1.0);
     return premultiplied(s.inner.rgb * gain, profile(t, s.inner.a, s.mid) * cov);
   }
+  // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
+  let links = u32(s.extra.w);
+  if (s.kind < 3.5 && count > 0u && links > 0u) {
+    if (d > s.radius + 0.5) { return vec4f(0.0); }
+    let last = first + count - 1u;
+    if ((links & 1u) != 0u) {
+      if (segmentDist(pixel, points[first - 1u], points[first]) <= d + 0.01 && !pastJoint(pixel, points[first - 1u], points[first], points[first + 1u])) { return vec4f(0.0); }
+    }
+    if ((links & 2u) != 0u) {
+      if (segmentDist(pixel, points[last], points[last + 1u]) <= d + 0.01 && pastJoint(pixel, points[last - 1u], points[last], points[last + 1u])) { return vec4f(0.0); }
+    }
+  }
   if (s.kind > 3.5 || s.kind < 0.5) {
     var cov = clamp(0.5 - d, 0.0, 1.0);
     if (s.kind < 0.5) { cov = clamp(s.radius - d + 0.5, 0.0, 1.0); }
     if (cov <= 0.0) { return vec4f(0.0); }
-    // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
-    let links = u32(s.extra.w);
-    if (s.kind < 0.5 && count > 0u && links > 0u) {
-      let last = first + count - 1u;
-      if ((links & 1u) != 0u) {
-        if (segmentDist(pixel, points[first - 1u], points[first]) <= d + 0.01 && !pastJoint(pixel, points[first - 1u], points[first], points[first + 1u])) { return vec4f(0.0); }
-      }
-      if ((links & 2u) != 0u) {
-        if (segmentDist(pixel, points[last], points[last + 1u]) <= d + 0.01 && pastJoint(pixel, points[last - 1u], points[last], points[last + 1u])) { return vec4f(0.0); }
-      }
-    }
     var lit = s.inner.rgb;
     if (s.extra.z > 0.5 && lights.count > 0u) {
       let q = pixel - (s.from_ + s.to) * 0.5;
@@ -238,12 +257,19 @@ fn shapeColor(v: Varying) -> vec4f {
     else { a = mix(s.mid.y, s.mid.z, (t - 0.72) / 0.28); }
     return premultiplied(s.inner.rgb * gain, a);
   }
-  if (s.kind > 1.5) { return premultiplied(s.inner.rgb * gain, profile(t, s.inner.a, s.mid)); }
+  if (s.kind > 1.5) {
+    var a = profile(t, s.inner.a, s.mid);
+    if (t >= s.mid.z) { a = s.mid.w * easeOut((t - s.mid.z) / max(1.0 - s.mid.z, 1e-4)); }
+    return premultiplied(s.inner.rgb * gain, a);
+  }
   var c: vec4f;
   if (t < 0.48) { c = mix(s.inner, s.mid, t / 0.48); }
-  else { c = mix(s.mid, vec4f(s.mid.rgb, 0.0), (t - 0.48) / 0.52); }
+  else { c = vec4f(s.mid.rgb, s.mid.a * easeOut((t - 0.48) / 0.52)); }
   return premultiplied(c.rgb * gain, c.a);
 }
+
+// The last stretch of a glow, 1 to 0, arriving level: a straight ramp ends in a corner, which reads as the rim of a disc.
+fn easeOut(u: f32) -> f32 { return (1.0 - u) * (1.0 - u); }
 
 // Alpha through two movable stops (`mid` = position, alpha, position, alpha), ending at zero.
 fn profile(t: f32, a0: f32, mid: vec4f) -> f32 {

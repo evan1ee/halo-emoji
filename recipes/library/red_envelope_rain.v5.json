@@ -8,7 +8,7 @@
     "summary": "A gong rolls out under two swaying 🏮 lanterns; a big 🧧 swings in like a pendulum, shivers, and bursts open in a fountain of gold coins that ring as they bounce across the floor, while more red envelopes see-saw down through the air like paper.",
     "category": "celebration",
     "tags": ["emoji", "red-envelope", "celebration", "fortune", "catalogue-v1"],
-    "revision": 2,
+    "revision": 3,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 19,
+    "registry": 27,
     "capabilities": [
       "audio.space.cathedral",
       "text.formation",
@@ -51,7 +51,8 @@
       "haptic.thud",
       "haptic.impact",
       "haptic.style.medium",
-      "haptic.pattern"
+      "haptic.pattern",
+      "wash.backdrop"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -69,6 +70,11 @@
           [2, 1, "easeInOut"]
         ]
       }
+    },
+    "backdrop": {
+      "opacity": 0.6,
+      "color": "#1c0505",
+      "holdEnd": 3.5
     }
   },
   "quality": {
@@ -184,7 +190,7 @@
       "role": "lead",
       "emoji": "🧧",
       "at": [0.5, 0.4],
-      "scale": 1.9,
+      "scale": 2.28,
       "rotation": 0.35,
       "anchor": [0.5, 0],
       "zIndex": 3,
@@ -223,7 +229,7 @@
         {
           "t": 0.94,
           "rotation": 0.05,
-          "scale": 1.98,
+          "scale": 2.376,
           "ease": "linear"
         },
         {
@@ -244,13 +250,13 @@
         {
           "t": 1.09,
           "rotation": 0,
-          "scaleX": 2.25,
-          "scaleY": 1.8,
+          "scaleX": 2.7,
+          "scaleY": 2.16,
           "ease": "easeOut"
         },
         {
           "t": 1.35,
-          "scale": 1.95,
+          "scale": 2.34,
           "ease": "outBack"
         },
         {

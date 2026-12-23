@@ -8,7 +8,7 @@
     "summary": "A tightly braided traditional string of red firecrackers ignites with sizzling fuse sparks, rips upward in an irregular accelerating barrage of HDR flashes, hot sparks, crimson paper shreds, shockwaves, and lit gunpowder smoke, peaks in a rapid climax, and settles naturally.",
     "category": "celebration",
     "tags": ["emoji", "firecracker", "celebration", "catalogue-v1"],
-    "revision": 2,
+    "revision": 3,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 19,
+    "registry": 27,
     "capabilities": [
       "audio.space.outdoor",
       "wash.backdrop",
@@ -63,9 +63,9 @@
   "stage": {
     "space": "outdoor",
     "backdrop": {
-      "opacity": 0.34,
+      "opacity": 0.6,
       "color": "#14080a",
-      "holdEnd": 2.6
+      "holdEnd": 3.4
     },
     "camera": {
       "zoom": {

@@ -216,6 +216,19 @@ vertex ShapeVarying haloCompShapeVertex(uint vid [[vertex_id]], uint iid [[insta
                 corner = u * (vid & 1 ? thi.x : tlo.x) + v * (vid & 2 ? thi.y : tlo.y);
             }
         }
+        // A ray or a cone of light is a triangle: draw that and not its box, half of which it leaves empty. Each edge moves
+        // out by the margin, and the fourth corner repeats the third.
+        if (s.kind > 8.5 && count == 3) {
+            uint k = min(vid, 2u);
+            float2 p = points[first + k];
+            float2 before = p - points[first + (k + 2) % 3], after = points[first + (k + 1) % 3] - p;
+            float turn = before.x * after.y - before.y * after.x;
+            if (abs(turn) > 1e-3) {
+                float way = turn > 0.0 ? 1.0 : -1.0;
+                float2 n = way * float2(before.y, -before.x) / length(before), m = way * float2(after.y, -after.x) / length(after);
+                corner = p + (n + m) * pad / max(1.0 + dot(n, m), 0.02);
+            }
+        }
     }
     ShapeVarying out;
     out.position = float4((haloUseScene ? (corner * scene.place.x + scene.place.yz) : corner) / viewport * float2(2.0, -2.0) + float2(-1.0, 1.0), 0.0, 1.0);
@@ -276,8 +289,9 @@ fragment float4 haloCompElementalFragment(ShapeVarying in [[stage_in]],
             haloTexFbm2(float3(p * 2.4 + float2(5.2, t * 2.9), t * 0.8), seed + 7.0, noiseTex)
         );
         float f = haloTexFbm(float3((p + warp * 0.42) * 3.0 + float2(0.0, t * 3.4), t * 1.1), seed + 13.0, noiseTex) * 0.5 + 0.5;
-        float mask = smoothstep(1.0, 0.18, r + (f - 0.5) * 0.45);
-        float temp = saturate(mask * (0.65 + 0.75 * f) * (1.15 - s.mid.x * 0.55));
+        // Fire eats into its own edge, more as it burns out: a ball first, then torn licks around holes.
+        float mask = smoothstep(1.0, 0.12, r + (0.5 - f) * (0.7 + s.mid.x * 1.1) + s.mid.x * 0.12);
+        float temp = saturate(mask * (0.42 + 1.02 * f) * (1.18 - s.mid.x * 0.72));
         // Black-body ramp: deep red -> orange -> gold -> incandescent white HDR core
         float3 col = mix(float3(0.45, 0.05, 0.01), float3(1.0, 0.36, 0.04), smoothstep(0.08, 0.45, temp));
         col = mix(col, float3(1.0, 0.86, 0.35), smoothstep(0.45, 0.78, temp));
@@ -365,6 +379,9 @@ fragment float4 haloCompElementalFragment(ShapeVarying in [[stage_in]],
 
 constant bool haloPuffs [[function_constant(0)]];
 
+// The last stretch of a glow, 1 to 0, arriving level: a straight ramp ends in a corner, which reads as the rim of a disc.
+static float easeOut(float u) { return (1.0 - u) * (1.0 - u); }
+
 fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
                                       const device Shape *shapes [[buffer(0)]],
                                       const device float2 *points [[buffer(1)]],
@@ -396,7 +413,11 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
             float3 nWorld = normalize(float3(nLocal.x * cr - nLocal.y * sr, nLocal.x * sr + nLocal.y * cr, max(nLocal.z, 0.2)));
             dyn = evalDynamicLights(in.pixel, nWorld, nSample.a, lights);
         }
-        float3 litRgb = (t.rgb * s.inner.rgb + dyn * t.a * 0.85) * s.inner.a * gain;
+        // Light bounces around inside pale smoke and fills its folds; soot swallows it. So steam stays white on a white page.
+        float pale = dot(s.inner.rgb, float3(0.2126, 0.7152, 0.0722));
+        float3 body = mix(t.rgb, float3(t.a), 0.72 * pale * pale);
+        // A light shows the smoke's own colour and folds: soot stays dark next to a fire, steam does not.
+        float3 litRgb = (body + dyn * (0.3 * t.a + 0.8 * t.rgb)) * s.inner.rgb * s.inner.a * gain;
         return haloUseScene ? (float4(litRgb, t.a * s.inner.a)) * sceneCut(in.position.xy, scene) : (float4(litRgb, t.a * s.inner.a));
     }
 
@@ -503,18 +524,19 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
         float a = s.inner.a * cov;
         return haloUseScene ? (float4(lit * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(lit * gain * a, a));
     }
+    if (d > s.radius + 0.5) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+    // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
+    uint links = uint(s.extra.w);
+    if (count > 0 && links > 0u) {
+        uint first = uint(s.pad.x), last = first + count - 1;
+        if ((links & 1u) && segmentDist(in.pixel, points[first - 1], points[first]) <= d + 0.01
+            && !pastJoint(in.pixel, points[first - 1], points[first], points[first + 1])) { return float4(0.0); }
+        if ((links & 2u) && segmentDist(in.pixel, points[last], points[last + 1]) <= d + 0.01
+            && pastJoint(in.pixel, points[last - 1], points[last], points[last + 1])) { return float4(0.0); }
+    }
     if (s.kind < 0.5) {
         float cov = clamp(s.radius - d + 0.5, 0.0, 1.0);
         if (cov <= 0.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
-        // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
-        uint links = uint(s.extra.w);
-        if (count > 0 && links > 0u) {
-            uint first = uint(s.pad.x), last = first + count - 1;
-            if ((links & 1u) && segmentDist(in.pixel, points[first - 1], points[first]) <= d + 0.01
-                && !pastJoint(in.pixel, points[first - 1], points[first], points[first + 1])) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
-            if ((links & 2u) && segmentDist(in.pixel, points[last], points[last + 1]) <= d + 0.01
-                && pastJoint(in.pixel, points[last - 1], points[last], points[last + 1])) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
-        }
         float3 lit = s.inner.rgb;
         if (s.extra.z > 0.5 && lights.count > 0u) {
             float2 q = in.pixel - (s.from + s.to) * 0.5;
@@ -538,10 +560,10 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
         float s1 = s.mid.x, a1 = s.mid.y, s2 = s.mid.z, a2 = s.mid.w;
         float a = t < s1 ? mix(s.inner.a, a1, t / max(s1, 1e-4))
                 : t < s2 ? mix(a1, a2, (t - s1) / max(s2 - s1, 1e-4))
-                : mix(a2, 0.0, (t - s2) / max(1.0 - s2, 1e-4));
+                : a2 * easeOut((t - s2) / max(1.0 - s2, 1e-4));
         return haloUseScene ? (float4(s.inner.rgb * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(s.inner.rgb * gain * a, a));
     }
-    float4 c = t < 0.48 ? mix(s.inner, s.mid, t / 0.48) : mix(s.mid, float4(s.mid.rgb, 0.0), (t - 0.48) / 0.52);
+    float4 c = t < 0.48 ? mix(s.inner, s.mid, t / 0.48) : float4(s.mid.rgb, s.mid.a * easeOut((t - 0.48) / 0.52));
     return haloUseScene ? (float4(c.rgb * gain * c.a, c.a)) * sceneCut(in.position.xy, scene) : (float4(c.rgb * gain * c.a, c.a));
 }
 
@@ -572,6 +594,7 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
                                        texture2d<float> spriteTex [[texture(0)]],
                                           constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
     constexpr sampler linear(filter::linear, address::clamp_to_zero);
+    constexpr sampler blurred(filter::linear, mip_filter::linear, address::clamp_to_zero);
     float2 uv = in.uv;
     float4 tex;
     float4 aura = float4(0.0);
@@ -601,17 +624,17 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
         float reach = 0.06 + glow * 0.16;
         bool near = all(uv > -reach) && all(uv < 1.0 + reach);
         if (glow > 0.0 && near && tex.a < 0.9995) {
-            // Three rings of 16 taps, each ring turned, weighted toward the glyph: a smooth falloff, no stepped copies.
-            float r = 0.04 + glow * 0.16, acc = 0.0, wsum = 0.0;
-            for (int ring = 1; ring <= 3; ring++) {
-                float rr = r * float(ring) / 3.0, w = 1.0 / float(ring);
-                for (int i = 0; i < 16; i++) {
-                    float a = float(i) * 0.392699 + float(ring) * 0.13;
-                    acc += spriteTex.sample(linear, uv + float2(cos(a), sin(a)) * rr).a * w;
-                    wsum += w;
-                }
+            // Taps on a sunflower, each reading a small copy of the glyph already blurred to about their spacing, so between
+            // them they leave no gap and no copy of the outline shows.
+            float r = 0.05 + glow * 0.17, acc = 0.0, wsum = 0.0;
+            float lod = clamp(log2(r * 0.42 * float(spriteTex.get_width())), 0.0, 5.0);
+            for (int i = 0; i < 20; i++) {
+                float at = (float(i) + 0.5) / 20.0, a = float(i) * 2.399963, w = exp(-1.4 * at);
+                acc += spriteTex.sample(blurred, uv + float2(cos(a), sin(a)) * r * sqrt(at), level(lod)).a * w;
+                wsum += w;
             }
-            float aa = saturate(acc / wsum * 1.8) * min(1.0, glow * 1.3) * u.glowColor.a;
+            float near01 = acc / wsum;
+            float aa = (1.0 - exp(-1.6 * near01 * near01 - 1.9 * near01)) * min(1.0, glow * 1.3) * u.glowColor.a;
             aura = float4(u.glowColor.rgb * aa, aa);
         }
         if (tintK > 0.0) {
@@ -746,7 +769,7 @@ fragment float4 haloCompColorFragment(FullVarying in [[stage_in]],
     return float4(col.rgb + u.colorA.rgb * rim * 1.8 * col.a, col.a);
 }
 
-// MARK: Separable Kawase HDR Bloom
+// MARK: HDR Bloom: extract, then down and up a chain of halved sizes
 fragment float4 haloCompBloomExtract(FullVarying in [[stage_in]],
                                      constant PostUniforms &u [[buffer(0)]],
                                      texture2d<float> src [[texture(0)]]) {
@@ -760,33 +783,36 @@ fragment float4 haloCompBloomExtract(FullVarying in [[stage_in]],
     return float4(c.rgb * max(contrib, 0.0), 0.0);
 }
 
-fragment float4 haloCompKawaseDown(FullVarying in [[stage_in]],
-                                   constant PostUniforms &u [[buffer(0)]],
-                                   texture2d<float> src [[texture(0)]]) {
+// One step down the bloom chain, to half the size: 13 taps in five overlapping boxes, so a small bright point does not flicker
+// as it moves between pixels.
+fragment float4 haloCompBloomDown(FullVarying in [[stage_in]],
+                                  constant PostUniforms &u [[buffer(0)]],
+                                  texture2d<float> src [[texture(0)]]) {
+    constexpr sampler linear(filter::linear, address::clamp_to_edge);
+    float2 o = u.texelSize;
+    float4 sum = src.sample(linear, in.uv) * 0.125;
+    for (int i = 0; i < 4; i++) {
+        float2 c = float2(i & 1 ? 1.0 : -1.0, i & 2 ? 1.0 : -1.0);
+        sum += src.sample(linear, in.uv + c * o) * 0.125;
+        sum += src.sample(linear, in.uv + c * o * 2.0) * 0.03125;
+        sum += src.sample(linear, in.uv + (i & 1 ? float2(c.y, 0.0) : float2(0.0, c.y)) * o * 2.0) * 0.0625;
+    }
+    return sum;
+}
+
+// One step back up, over the next larger level: a 3 x 3 tent `offset` texels wide. `bloomStrength` is this level's share.
+fragment float4 haloCompBloomUp(FullVarying in [[stage_in]],
+                                constant PostUniforms &u [[buffer(0)]],
+                                texture2d<float> src [[texture(0)]]) {
     constexpr sampler linear(filter::linear, address::clamp_to_edge);
     float2 o = u.texelSize * u.offset;
     float4 sum = src.sample(linear, in.uv) * 4.0;
-    sum += src.sample(linear, in.uv + float2(-o.x, -o.y));
-    sum += src.sample(linear, in.uv + float2( o.x, -o.y));
-    sum += src.sample(linear, in.uv + float2(-o.x,  o.y));
-    sum += src.sample(linear, in.uv + float2( o.x,  o.y));
-    return sum * 0.125;
-}
-
-fragment float4 haloCompKawaseUp(FullVarying in [[stage_in]],
-                                 constant PostUniforms &u [[buffer(0)]],
-                                 texture2d<float> src [[texture(0)]]) {
-    constexpr sampler linear(filter::linear, address::clamp_to_edge);
-    float2 o = u.texelSize * u.offset;
-    float4 sum = src.sample(linear, in.uv + float2(-o.x * 2.0, 0.0));
-    sum += src.sample(linear, in.uv + float2(-o.x,  o.y)) * 2.0;
-    sum += src.sample(linear, in.uv + float2( 0.0,  o.y * 2.0));
-    sum += src.sample(linear, in.uv + float2( o.x,  o.y)) * 2.0;
-    sum += src.sample(linear, in.uv + float2( o.x * 2.0, 0.0));
-    sum += src.sample(linear, in.uv + float2( o.x, -o.y)) * 2.0;
-    sum += src.sample(linear, in.uv + float2( 0.0, -o.y * 2.0));
-    sum += src.sample(linear, in.uv + float2(-o.x, -o.y)) * 2.0;
-    return sum / 12.0;
+    for (int i = 0; i < 4; i++) {
+        float2 c = float2(i & 1 ? 1.0 : -1.0, i & 2 ? 1.0 : -1.0);
+        sum += src.sample(linear, in.uv + c * o);
+        sum += src.sample(linear, in.uv + (i & 1 ? float2(c.y, 0.0) : float2(0.0, c.y)) * o) * 2.0;
+    }
+    return sum / 16.0 * u.bloomStrength;
 }
 
 // MARK: Final Composite + Highlight-Preserving Filmic Tone Map
@@ -803,7 +829,8 @@ fragment float4 haloCompToneMapFragment(FullVarying in [[stage_in]],
                                         constant PostUniforms &u [[buffer(0)]],
                                         texture2d<float> sceneTex [[texture(0)]],
                                         texture2d<float> bloomTex [[texture(1)]]) {
-    constexpr sampler linear(filter::linear, address::clamp_to_zero);
+    // Past the stage's edge a shaken or pulled-back camera sees the stage mirrored: washes run on instead of ending in a border.
+    constexpr sampler linear(filter::linear, address::mirrored_repeat);
     // Apply deterministic 2D camera rig (zoom, pan, roll) around stage center.
     float2 centered = in.uv - 0.5;
     float cr = cos(-u.camRoll), sr = sin(-u.camRoll);

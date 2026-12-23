@@ -8,6 +8,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Authoring to the finish of the catalogue ([ADR-0042](docs/decisions/ADR-0042-screen-presence-and-comparison-in-authoring.md)): a
+  blocking `screen_presence` score, strips of the whole show beside a polished catalogue recipe in `evaluate_recipe`,
+  `HaloFXRender render --strip`, and a craft guide in the `halo-emoji-author` skill. Three drafts made with it: 🌋, ⚽ and 🌙.
 - A development web player (`packages/web/player`, the web renderer plan): the Swift engine in WebAssembly, drawn with
   WebGPU. It plays the 34 catalogue recipes and loaded ones, with sound once turned on. No web capability changes status.
 - Reduce Motion (a still, no flashes or shakes) and a detail level in that player, decided by the engine's own
@@ -16,10 +19,17 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- All 34 catalogue recipes are directed again: staging, camera, acting, light, timing, sound and haptics. Emoji stay inside
+  the frame, flashes stay at or under 0.2, and every haptic hit sits on its sound. Reviewed in rendered frames by the
+  author tooling only: no human blind review and no device measurement yet.
+- The renderer's look, on iOS and the web alike ([ADR-0041](docs/decisions/ADR-0041-cinematic-look-of-the-shared-renderer.md)):
+  a five-level bloom chain, soft emoji auras, lit smoke, motion-streaked sparks, softer light cones, and rays drawn as
+  triangles.
+- A recipe's backdrop also dims a light page, so fireworks and other light effects can be seen in light mode.
 - The bundled catalogue reads and validates each recipe the first time it is played, not all 34 on first use.
 - What a frame draws (lights, camera shake, emoji quads, cast shadows, screen passes, bloom, generated textures, masks,
   depth, liquids, the still picture) moved
-  into `HaloFXDraw`, shared by the Metal compositor and the web. iOS keyframes are byte-identical.
+  into `HaloFXDraw`, shared by the Metal compositor and the web. The move itself left iOS keyframes byte-identical.
 
 ### Fixed
 

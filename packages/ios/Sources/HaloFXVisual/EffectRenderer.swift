@@ -31,7 +31,7 @@ package enum EffectRenderer {
         var scene = context
         let shake = shakeOffset(script, at: time)
         if shake.dx != 0 || shake.dy != 0 { scene.translateBy(x: shake.dx, y: shake.dy) }
-        let env = FrameEnv(lightMode: lightMode, lights: script.lights, time: time)
+        let env = FrameEnv(lightMode: script.isBrightPage(lightMode: lightMode), lights: script.lights, time: time)
         func organic(_ particle: EffectScript.Particle, _ index: Int) -> EffectScript.Particle {
             Self.organic(particle, index: index, at: time, variation: script.variation)
         }

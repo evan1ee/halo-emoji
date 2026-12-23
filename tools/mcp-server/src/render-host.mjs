@@ -90,9 +90,10 @@ export const planArgs = ({ seed = 42, variation = 0, width = 390, height = 844, 
 
 export const inspectRaw = (recipe, opts = {}) => withTempRecipeFile(recipe, (file) => runHaloFXRender(['inspect', file, ...planArgs(opts)]));
 
-export function renderRaw(recipe, { outDir, theme = 'dark', scale = 1, keyframes = 4, times, ...opts }) {
+export function renderRaw(recipe, { outDir, theme = 'dark', scale = 1, keyframes = 4, times, strip = 0, ...opts }) {
   const args = ['render', '', '--out', outDir, ...planArgs(opts), '--scale', String(scale), '--theme', theme, '--keyframes', String(keyframes)];
   if (Array.isArray(times) && times.length) args.push('--times', times.map(String).join(','));
+  if (strip) args.push('--strip', String(strip));
   return withTempRecipeFile(recipe, (file) => { args[1] = file; return runHaloFXRender(args); });
 }
 

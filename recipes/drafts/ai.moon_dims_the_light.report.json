@@ -1,0 +1,141 @@
+{
+  "format": "halo-emoji.generation-report",
+  "id": "ai.moon_dims_the_light",
+  "contentHash": "sha256:6082d8244225b8694c5f8315833aaf404eba529e350e539d5e9808e004f1c8a3",
+  "prompt": "Goodnight, sweet dreams",
+  "accepted": true,
+  "renderer": {
+    "bin": ".build/release/HaloFXRender"
+  },
+  "seed": 42,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "technical": [
+    {
+      "id": "T1-valid",
+      "pass": true,
+      "detail": "schema 5 and semantic rules S1–S21 pass"
+    },
+    {
+      "id": "T2-playable-ios",
+      "pass": true,
+      "detail": "every capability is playable on iOS"
+    },
+    {
+      "id": "T3-compiles",
+      "pass": true,
+      "detail": "EffectRecipeReader + EffectScript compiled (4.75s)"
+    },
+    {
+      "id": "T4-budget",
+      "pass": true,
+      "detail": "peak particles 109/500, soft fill 5.7522/12"
+    },
+    {
+      "id": "T5-visual-gates-dark",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T5-visual-gates-light",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T6-deterministic",
+      "pass": true,
+      "detail": "same seed gives an identical plan and identical rendered frames"
+    },
+    {
+      "id": "T7-variation-stable",
+      "pass": true,
+      "detail": "cue drift across per-send seeds 0s (limit 0.25s)"
+    },
+    {
+      "id": "T8-flash-comfort",
+      "pass": true,
+      "detail": "brightest flash 0 (ceiling 0.2)"
+    },
+    {
+      "id": "T9-av-sync",
+      "pass": true,
+      "detail": "0 flash/shake peak(s), each with an audio cue within 0.06s"
+    },
+    {
+      "id": "T10-preferences",
+      "pass": true,
+      "detail": "sound and haptics stay optional/preferred and defer to reader and system settings"
+    },
+    {
+      "id": "T11-wire-size",
+      "pass": true,
+      "detail": "fits the 32 KB wire limit"
+    }
+  ],
+  "creative": {
+    "mean": 5,
+    "scores": {
+      "screen_presence": 5,
+      "emoji_identity": 5,
+      "motion": 5,
+      "temporal_arc": 5,
+      "visual_impact": 5,
+      "composition": 5,
+      "sensory": 5,
+      "originality": 5
+    }
+  },
+  "diversity": {
+    "verdict": "distinct",
+    "maxSimilarity": 0.538,
+    "nearest": [
+      {
+        "id": "wilting_rose",
+        "composition": 0.538,
+        "shared": []
+      },
+      {
+        "id": "lightning_strike",
+        "composition": 0.472,
+        "shared": [
+          "palette"
+        ]
+      },
+      {
+        "id": "rage_burst",
+        "composition": 0.471,
+        "shared": []
+      }
+    ]
+  },
+  "archetypes": [],
+  "rendered": {
+    "duration": 4.75,
+    "peakEnergy": 0.4256,
+    "peakTime": 2.2,
+    "peakLit": 0.751,
+    "startRatio": 0.666,
+    "endRatio": 0.268,
+    "bodyMotion": 0.0199,
+    "maxEmojiPx": 364.3,
+    "bodyEmojiPx": 345.6,
+    "bodyLit": 0.7131,
+    "emptyShare": 0,
+    "bodyEnergy": 0.3841,
+    "bodySpan": 0.981,
+    "maxMotion": 0.0999,
+    "emojiAtPeak": 330.2
+  },
+  "budget": {
+    "peakParticles": 109,
+    "peakSoftFill": 5.7522
+  },
+  "humanReview": {
+    "status": "pending",
+    "required": [
+      "blind_recognizability"
+    ]
+  }
+}

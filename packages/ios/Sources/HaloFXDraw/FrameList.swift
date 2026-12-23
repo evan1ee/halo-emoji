@@ -47,9 +47,23 @@ package struct FrameList {
         package var uniforms: PassUniforms
     }
 
-    package struct Bloom {
+    /// Light spilling around what is brighter than white: a chain of halved sizes, each blurred level added to the one above it.
+    package struct Bloom: Sendable {
+        /// Sizes in the chain, the largest a quarter of the target.
+        package static let levels = 5
+        /// Above white, so an emoji's own colours stay crisp and only light blooms.
+        package static let threshold: Float = 1.06
+        /// How much of the finished chain is added to the picture.
         package var strength: Float
-        package var spread: Float
+        /// How much of each level the one above it takes: more reaches further.
+        package var share: Float
+
+        package init(strength: Float, radius: Float) {
+            share = min(0.94, max(0.6, 0.62 + 0.011 * radius))
+            // The chain's levels add up to this many times the light that went in; what comes out is about 1.7 times it.
+            let sum = (1 - pow(share, Float(Self.levels))) / (1 - share)
+            self.strength = strength * 1.7 / sum
+        }
     }
 
     package struct Camera {
@@ -100,7 +114,7 @@ package struct FrameList {
         }
         if let pass = active.first(where: { $0.kind == .bloom }) {
             let strength = Float(pass.strength.value(at: time)), radius = Float(pass.radius.value(at: time))
-            if strength > 0.001, radius > 0.5 { bloom = Bloom(strength: strength, spread: max(1.0, min(4.0, radius / 12.0))) }
+            if strength > 0.001, radius > 0.5 { bloom = Bloom(strength: strength, radius: radius) }
         }
         camera = Camera(zoom: max(0.25, Float(script.camera?.zoom.value(at: time) ?? 1.0)),
                         roll: Float(script.camera?.roll.value(at: time) ?? 0.0),
@@ -120,9 +134,10 @@ package struct FrameList {
         lights = FrameRules.lightUniforms(script, at: time, size: size, offset: shake, scale: scale)
         below = ShapeBuilder.convertSoftShapes(EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode), offset: .zero,
                                                scale: scale, hdrGain: 1.0, points: &points)
-        back = ShapeBuilder.buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &backTags)
-        light = ShapeBuilder.buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &lightTags)
-        front = ShapeBuilder.buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: lightMode, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &frontTags)
+        let brightPage = script.isBrightPage(lightMode: lightMode)
+        back = ShapeBuilder.buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &backTags)
+        light = ShapeBuilder.buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &lightTags)
+        front = ShapeBuilder.buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &frontTags)
         vignettes = ShapeBuilder.buildVignettes(script, at: time, size: size, scale: scale)
         if !scene {
             shadows = ShapeBuilder.convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
