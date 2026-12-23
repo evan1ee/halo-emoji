@@ -66,11 +66,17 @@ export const isKnownTool = (name) => Object.prototype.hasOwnProperty.call(HANDLE
 /** Formats a tool result into MCP content blocks, attaching PNG image blocks for render_recipe and evaluate_recipe. */
 export function formatMcpContent(name, output) {
   const blocks = [{ type: 'text', text: JSON.stringify(output, null, 2) }];
-  if ((name === 'render_recipe' || name === 'evaluate_recipe') && output?.ok && output.includeImages !== false && Array.isArray(output.keyframes)) {
-    for (const kf of output.keyframes) {
-      if (kf?.path && existsSync(kf.path)) blocks.push({ type: 'image', data: readFileSync(kf.path).toString('base64'), mimeType: 'image/png' });
+  if ((name !== 'render_recipe' && name !== 'evaluate_recipe') || !output?.ok || output.includeImages === false) return blocks;
+  const attach = (path) => {
+    if (path && existsSync(path)) blocks.push({ type: 'image', data: readFileSync(path).toString('base64'), mimeType: 'image/png' });
+  };
+  // A strip shows the whole show, so it replaces the single frames; those stay on disk at `keyframes[].path`.
+  if (output.strips?.length) {
+    for (const s of output.strips) {
+      blocks.push({ type: 'text', text: s.label });
+      attach(s.path);
     }
-  }
+  } else for (const kf of output.keyframes ?? []) attach(kf?.path);
   return blocks;
 }
 

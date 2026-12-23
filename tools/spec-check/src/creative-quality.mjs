@@ -17,7 +17,25 @@ export const QUALITY = {
   minMean: 3.2, // and the mean of the scored dimensions must reach this
 };
 
-export const CREATIVE_DIMENSIONS = ['emoji_identity', 'motion', 'temporal_arc', 'visual_impact', 'composition', 'sensory', 'originality'];
+/**
+ * Screen presence: how much of the frame the show uses, measured on rendered dark frames between 10 % and 85 % of it.
+ * Calibrated on 2026-12-23 on one engine build with the 34 redirected catalogue recipes, their previous versions and the
+ * 22 older drafts: 31, 13 and 3 of them pass. `emoji_fight` fails it; `wilting_rose` and `heartbreak` pass as quiet stagings.
+ * It measures size and light, not taste: a big, bright and dull effect passes.
+ */
+export const PRESENCE = {
+  minPassed: 5, // of the seven checks below
+  heroPx: 170, // median emoji height, on a 390 pt stage
+  bodyLit: 0.12, // median lit share
+  emptyLit: 0.07, // a frame that lights less than this is empty
+  emptyShare: 0.12, // share of the body that may be empty
+  peakLit: 0.15,
+  bodyEnergy: 0.07, // median energy
+  span: 0.29, // median share of the frame inside the lit bounding box
+  surge: 0.036, // largest frame-to-frame change
+};
+
+export const CREATIVE_DIMENSIONS = ['screen_presence', 'emoji_identity', 'motion', 'temporal_arc', 'visual_impact', 'composition', 'sensory', 'originality'];
 
 const median = (values) => {
   const s = [...values].sort((a, b) => a - b);
@@ -57,6 +75,8 @@ export function renderedMeasures(metrics) {
   const start = median(frames.filter((f) => f.t <= 0.15 * duration).map((f) => f.energy));
   const end = median(frames.filter((f) => f.t >= 0.9 * duration).map((f) => f.energy));
   const body = frames.filter((f) => f.t >= 0.3 && f.t <= 0.75 * duration);
+  const main = frames.filter((f) => f.t >= 0.1 * duration && f.t <= 0.85 * duration);
+  const of = (key) => main.map((f) => f[key] ?? 0);
   const motionValues = body.map((f) => f.motion).filter((m) => typeof m === 'number');
   return {
     duration,
@@ -67,8 +87,37 @@ export function renderedMeasures(metrics) {
     endRatio: round(peak ? end / peak : 0),
     bodyMotion: motionValues.length ? round(median(motionValues), 4) : null,
     maxEmojiPx: round(Math.max(0, ...frames.map((f) => f.emojiHeightPx ?? 0)), 1),
+    bodyEmojiPx: round(median(of('emojiHeightPx').filter((h) => h > 0)), 1),
+    bodyLit: round(median(of('lit')), 4),
+    emptyShare: round(main.length ? main.filter((f) => f.lit < PRESENCE.emptyLit).length / main.length : 1),
+    bodyEnergy: round(median(of('energy')), 4),
+    bodySpan: main.some((f) => typeof f.boxW === 'number') ? round(median(main.map((f) => (f.boxW ?? 0) * (f.boxH ?? 0)))) : null,
+    maxMotion: motionValues.length ? round(Math.max(...frames.map((f) => f.motion ?? 0)), 4) : null,
     emojiAtPeak: round(peakFrame?.emojiHeightPx ?? 0, 1),
   };
+}
+
+/**
+ * The screen presence checks. A `quiet` staging (a sigh, a goodbye) is judged only on its emoji, which must carry the frame.
+ * Returns the checks and whether enough of them pass.
+ */
+export function presence(measures, staging = 'full', lead = 0) {
+  const m = measures, P = PRESENCE;
+  const check = (id, ok, evidence, fail, paths) => ({ id, pass: !m || ok === null ? null : ok, evidence: m && evidence, fail, paths, strategy: 'screen-presence' });
+  const hero = check('hero-fills-frame', m?.bodyEmojiPx >= P.heroPx, `typical emoji ${m?.bodyEmojiPx}px, wants ${P.heroPx}`, 'The emoji is small for most of the show.', [`/characters/${lead}/scale`, `/characters/${lead}/keyframes`]);
+  const checks = staging === 'quiet' ? [hero] : [
+    hero,
+    check('stage-stays-lit', m?.bodyLit >= P.bodyLit, `typical lit share ${m?.bodyLit}, wants ${P.bodyLit}`, 'Most of the frame is black for most of the show.', ['/visual/layers', '/visual/lights']),
+    check('no-empty-stretch', m?.emptyShare <= P.emptyShare, `${m?.emptyShare} of the show is nearly empty, allows ${P.emptyShare}`, 'There are stretches with next to nothing on screen.', ['/visual/layers', '/characters']),
+    check('peak-fills-frame', m?.peakLit >= P.peakLit, `peak lit share ${m?.peakLit}, wants ${P.peakLit}`, 'The climax stays small.', ['/visual/layers']),
+    check('light-carries', m?.bodyEnergy >= P.bodyEnergy, `typical energy ${m?.bodyEnergy}, wants ${P.bodyEnergy}`, 'The body of the show is dim.', ['/visual/lights', '/visual/layers']),
+    check('uses-the-stage', m?.bodySpan === null ? null : m?.bodySpan >= P.span, `the action spans ${m?.bodySpan} of the frame, wants ${P.span}`, 'Everything happens in one small area.', ['/characters', '/visual/layers']),
+    check('peak-surges', m?.maxMotion === null ? null : m?.maxMotion >= P.surge, `largest frame change ${m?.maxMotion}, wants ${P.surge}`, 'The climax does not hit: nothing changes much from one frame to the next.', ['/stage/camera', '/visual/layers']),
+  ];
+  const scored = checks.filter((c) => c.pass !== null);
+  const allowed = staging === 'quiet' ? 0 : 7 - P.minPassed;
+  const missed = scored.filter((c) => !c.pass).length;
+  return { checks, missed, pass: scored.length > 0 && missed <= allowed };
 }
 
 /**
@@ -79,10 +128,11 @@ export function renderedMeasures(metrics) {
  *   plan (HaloFXRender inspect, seed s), planRepeat (same seed again), variants (inspect with variation 2, other seeds),
  *   renders ({ dark, light }: HaloFXRender render reports with .metrics/.budget), renderRepeat (dark, same seed),
  *   gates ({ dark, light }: evaluateHaloEmojiEffect results), fingerprint, diversity (diversityReport),
+ *   staging ('full', or 'quiet' for an effect meant to be small and still),
  *   losses ([{ message, paths }]: values the runtime is recorded as not playing).
  */
 export function evaluateQuality(evidence) {
-  const { recipe, validation, plan, planRepeat, variants = [], renders = {}, renderRepeat, gates = {}, fingerprint, diversity, losses = [] } = evidence;
+  const { recipe, validation, plan, planRepeat, variants = [], renders = {}, renderRepeat, gates = {}, fingerprint, diversity, losses = [], staging = 'full' } = evidence;
   const technical = [];
   const gate = (id, pass, detail, paths = []) => technical.push({ id, pass: Boolean(pass), detail, paths });
 
@@ -142,7 +192,9 @@ export function evaluateQuality(evidence) {
     id: `plays-as-written${i ? `-${i + 1}` : ''}`, pass: false, evidence: `${paths.length} value(s)`, fail: `Will not play as written: ${message}.`, paths, strategy: 'plays-as-written',
   }));
 
+  const screen = presence(dark, staging, leadIndex);
   const creative = {
+    screen_presence: dimension(screen.checks),
     emoji_identity: dimension([
       { id: 'hero-legible', pass: dark ? dark.maxEmojiPx >= 72 : null, evidence: dark && `largest hero ${dark.maxEmojiPx}px`, fail: 'The emoji never reads large: the protagonist is lost in its own effect.', paths: [`/characters/${leadIndex}/scale`], strategy: 'hero-staging' },
       { id: 'hero-at-climax', pass: leadTrack && climaxT !== null ? leadTrack.start <= climaxT + 0.05 && leadTrack.end >= climaxT - 0.05 : null, evidence: leadTrack && `on stage ${leadTrack.start}–${leadTrack.end}s, peak ${climaxT}s`, fail: 'The hero is off stage when the effect peaks.', paths: [`/characters/${leadIndex}`], strategy: 'hero-staging' },
@@ -205,7 +257,7 @@ export function evaluateQuality(evidence) {
 
   const scored = Object.values(creative).map((d) => d.score).filter((v) => v !== null);
   const mean = scored.length ? round(scored.reduce((a, b) => a + b, 0) / scored.length, 2) : 0;
-  const lowDims = Object.entries(creative).filter(([, d]) => d.score !== null && d.score < QUALITY.minDimension).map(([k]) => k);
+  const lowDims = Object.entries(creative).filter(([k, d]) => k !== 'screen_presence' && d.score !== null && d.score < QUALITY.minDimension).map(([k]) => k);
   const technicalFailures = technical.filter((g) => !g.pass);
 
   const declaredRemix = new Set((recipe?.meta?.lineage ?? []).map((l) => l.id));
@@ -214,6 +266,7 @@ export function evaluateQuality(evidence) {
   const blocking = [
     ...technicalFailures.map((g) => `${g.id}: ${g.detail}`),
     ...lowDims.map((k) => `creative ${k} ${creative[k].score} < ${QUALITY.minDimension}`),
+    ...(dark && !screen.pass ? [`creative screen_presence: ${screen.checks.filter((c) => c.pass === false).map((c) => `${c.id} (${c.evidence})`).join('; ')}`] : []),
     ...(mean < QUALITY.minMean ? [`creative mean ${mean} < ${QUALITY.minMean}`] : []),
     ...(diversityBlocking ? [`diversity: ${diversity.verdict} to ${diversity.nearest[0].id} (${diversity.maxSimilarity})${diversity.verdict === 'similar' ? '; declare it in meta.lineage if it is a deliberate remix' : ''}`] : []),
   ];
@@ -226,6 +279,7 @@ export function evaluateQuality(evidence) {
 
   return {
     accepted: blocking.length === 0,
+    staging,
     blocking,
     technical: { pass: technicalFailures.length === 0, gates: technical },
     creative: { mean, thresholds: { minDimension: QUALITY.minDimension, minMean: QUALITY.minMean }, dimensions: creative },

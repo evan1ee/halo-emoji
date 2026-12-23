@@ -1,6 +1,6 @@
 {
   "format": "halo-emoji.e2e-prompts",
-  "description": "Prompt suite for the AI authoring workflow (ADR-0032). Each entry is a plain-language prompt, the draft the halo-emoji-author skill produced for it through the MCP tools, and the creative intention chosen. tools/mcp-server/test/e2e-prompts.test.mjs checks the drafts against this manifest. `library` names the recipe a human-approved draft was promoted to; its draft files are then removed.",
+  "description": "Prompt suite for the AI authoring workflow (ADR-0032). Each entry is a plain-language prompt, the draft the halo-emoji-author skill produced for it through the MCP tools, and the creative intention chosen. tools/mcp-server/test/e2e-prompts.test.mjs checks the drafts against this manifest. `library` names the recipe a human-approved draft was promoted to; its draft files are then removed. `staging: \"quiet\"` marks a wish that is itself small and still (ADR-0042).",
   "groups": {
     "physical": "Physical / Destructive",
     "celebration": "Celebration",
@@ -125,7 +125,8 @@
       "prompt": "Express sadness.",
       "emoji": "🌹",
       "intention": "grief as a wilting rose, ending on a sprout of hope",
-      "library": "wilting_rose"
+      "library": "wilting_rose",
+      "staging": "quiet"
     },
     {
       "id": "ai.stomping_tantrum",
@@ -233,6 +234,27 @@
       "prompt": "Create something surprising and completely different.",
       "emoji": "🫧",
       "intention": "a bubble that will not pop, with an unexpected payoff"
+    },
+    {
+      "id": "ai.volcano_gulp",
+      "group": "physical",
+      "prompt": "I'm about to erupt",
+      "emoji": "🌋",
+      "intention": "a temper gulped back down, then a volcanic thunderstorm a dinosaur has to run from"
+    },
+    {
+      "id": "ai.top_corner",
+      "group": "celebration",
+      "prompt": "GOAL!!!",
+      "emoji": "⚽",
+      "intention": "a curled shot that throws the net backwards and sets the stadium off"
+    },
+    {
+      "id": "ai.moon_dims_the_light",
+      "group": "emotional",
+      "prompt": "Goodnight, sweet dreams",
+      "emoji": "🥱",
+      "intention": "falling asleep on a cloud while the moon turns its own light down"
     }
   ]
 }

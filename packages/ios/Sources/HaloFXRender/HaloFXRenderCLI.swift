@@ -14,6 +14,9 @@ import SwiftUI
 #if canImport(UniformTypeIdentifiers)
 import UniformTypeIdentifiers
 #endif
+#if canImport(CoreText)
+import CoreText
+#endif
 
 /// Thin local CLI host for the real Halo Emoji renderer and planner (ADR-0029, ADR-0030).
 /// Drives `EffectRecipeReader.readAny`, `EffectScript`, `EffectCost`, `EffectRenderer`, and `EffectPassLayer`
@@ -60,6 +63,8 @@ struct HaloFXRenderCLI {
         var step: Double = 0.1
         var keyframes: Int = 6
         var times: [Double]?
+        /// `--strip N` also writes `strip.png`: N moments of the whole show on one sheet, with their times.
+        var strip = 0
         /// `--renderer canvas` draws the Canvas fallback; nil draws with the player's own choice.
         var backend: EffectBackend?
     }
@@ -115,6 +120,8 @@ struct HaloFXRenderCLI {
                     let parsed = raw.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
                     if !parsed.isEmpty { opts.times = parsed }
                 }
+            case "--strip":
+                if let raw = nextValue(), let v = Int(raw), v >= 2, v <= 24 { opts.strip = v }
             case "--renderer":
                 guard let raw = nextValue(), raw == "player" || raw == "canvas" else {
                     emitError("--renderer takes 'player' or 'canvas'.")
@@ -332,7 +339,7 @@ struct HaloFXRenderCLI {
                 ])
             }
 
-            let report: [String: Any] = [
+            var report: [String: Any] = [
                 "ok": true,
                 "id": definition.id,
                 "duration": round4(script.duration),
@@ -349,6 +356,21 @@ struct HaloFXRenderCLI {
                 ],
                 "keyframes": exportedKeyframes,
             ]
+
+            if opts.strip > 0 {
+                // The brightest frame of a light page is the empty one, so there the sheet is evenly spaced.
+                let even = (0..<opts.strip).map { script.duration * (0.1 + 0.8 * Double($0) / Double(opts.strip - 1)) }
+                let times = opts.lightMode ? even
+                    : selectKeyframeTimes(duration: script.duration, count: opts.strip, explicit: nil, peakTime: peakTime)
+                let url = outURL.appendingPathComponent("strip.png")
+                guard let sheet = contactSheet(times: times, size: size, draw: {
+                    renderCGImage(script, at: $0, size: size, scale: 1, lightMode: opts.lightMode, backend: backend)
+                }), writePNG(sheet, to: url) else {
+                    emitError("Failed to draw the strip")
+                    exit(1)
+                }
+                report["strip"] = ["path": url.path, "times": times.map(round4)] as [String: Any]
+            }
 
             let reportURL = outURL.appendingPathComponent("report.json")
             if let data = try? JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
@@ -384,6 +406,34 @@ struct HaloFXRenderCLI {
         context.interpolationQuality = .medium
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
         return out
+    }
+
+    /// Moments of a show on one sheet, six to a row, each with its time: motion, framing and dead air show at a glance.
+    private static func contactSheet(times: [Double], size: CGSize, draw: (Double) -> CGImage?) -> CGImage? {
+        let columns = min(6, times.count), rows = (times.count + columns - 1) / columns
+        let cellWidth = 200, cellHeight = Int((200 * size.height / size.width).rounded()), gap = 4
+        let width = columns * (cellWidth + gap) - gap, height = rows * (cellHeight + gap) - gap
+        guard let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        context.interpolationQuality = .high
+        context.setFillColor(CGColor(gray: 0.35, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        let font = CTFontCreateWithName("Helvetica-Bold" as CFString, 13, nil)
+        for (index, time) in times.enumerated() {
+            guard let image = draw(time) else { return nil }
+            let x = (index % columns) * (cellWidth + gap), y = height - (index / columns) * (cellHeight + gap) - cellHeight
+            context.draw(image, in: CGRect(x: x, y: y, width: cellWidth, height: cellHeight))
+            // A dark plate, so the time reads on a light page too.
+            context.setFillColor(CGColor(gray: 0, alpha: 0.6))
+            context.fill(CGRect(x: x, y: y + cellHeight - 20, width: 48, height: 20))
+            let attributes = [kCTFontAttributeName: font, kCTForegroundColorAttributeName: CGColor(gray: 1, alpha: 1)] as CFDictionary
+            guard let text = CFAttributedStringCreate(nil, String(format: "%.2f", time) as CFString, attributes) else { return nil }
+            context.textPosition = CGPoint(x: x + 6, y: y + cellHeight - 15)
+            CTLineDraw(CTLineCreateWithAttributedString(text), context)
+        }
+        return context.makeImage()
     }
 
     private static func writePNG(_ image: CGImage, to url: URL) -> Bool {

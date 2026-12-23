@@ -8,7 +8,7 @@ import { compareEvaluations, evaluateQuality } from "../../spec-check/src/creati
 import { ToolInputError, getSpec } from "./definitions.mjs";
 import { evaluations, gatesFor, inspectRaw, renderRaw, renderReceipts } from "./render-host.mjs";
 import { lostValues, validateRecipeTool } from "./authoring.mjs";
-import { diversityFor } from "./discovery.mjs";
+import { diversityFor, getReferenceRecipe, referenceFor } from "./discovery.mjs";
 
 export function inspectPlanTool({ recipe, ...opts }) {
   const ref = validateRecipeTool({ recipe });
@@ -61,7 +61,7 @@ function batchReport(recipe, fingerprint, against) {
   ]);
 }
 
-export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light'], keyframes = 4, determinism = 'render', against = [], outDir, includeImages = true }) {
+export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light'], keyframes = 4, determinism = 'render', against = [], staging = 'full', strip = 12, reference = 'auto', outDir, includeImages = true }) {
   const validation = validateRecipeTool({ recipe });
   const hash = validation.ok ? contentHash(recipe) : null;
   const share = validation.ok ? { problems: checkShareable(recipe) } : null;
@@ -69,7 +69,7 @@ export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light
   mkdirSync(targetDir, { recursive: true });
 
   let plan = null; let planRepeat = null; let variants = []; let renderRepeat = null;
-  const renders = {}; const gates = {}; const keyframeFiles = []; const warnings = [];
+  const strips = []; const renders = {}; const gates = {}; const keyframeFiles = []; const warnings = [];
   if (validation.ok) {
     plan = inspectRaw(recipe, { seed });
     if (plan.ok) {
@@ -78,10 +78,11 @@ export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light
       for (const theme of themes) {
         const dir = join(targetDir, theme);
         mkdirSync(dir, { recursive: true });
-        const r = renderRaw(recipe, { outDir: dir, theme, seed, keyframes: theme === themes[0] ? keyframes : Math.min(2, keyframes) });
+        const r = renderRaw(recipe, { outDir: dir, theme, seed, keyframes: theme === themes[0] ? keyframes : Math.min(2, keyframes), strip });
         if (!r.ok) { warnings.push(`render ${theme} failed: ${(r.problems ?? []).join('; ')}`); continue; }
         renders[theme] = r;
         gates[theme] = gatesFor(recipe, r.metrics);
+        if (r.strip) strips.push({ label: `${recipe.id} on a ${theme} page`, theme, ...r.strip });
         keyframeFiles.push(...(r.keyframes ?? []).map((k) => ({ ...k, theme })));
         warnings.push(...(r.warnings ?? []));
       }
@@ -95,7 +96,16 @@ export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light
 
   const fingerprint = validation.ok ? fingerprintRecipe(recipe, { metrics: renders.dark?.metrics ?? null }) : null;
   const diversity = fingerprint ? diversityFor(recipe, fingerprint, { against }) : null;
-  const evaluation = evaluateQuality({ recipe, validation, share, plan, planRepeat, variants, renders, renderRepeat, gates, fingerprint, diversity, losses: validation.ok ? lostValues(recipe) : [] });
+  // The catalogue recipe to look at beside this one: quality is judged by comparison, not from memory.
+  const referenceId = reference === 'none' || !strip || !fingerprint ? null : reference === 'auto' ? referenceFor(recipe, fingerprint) : reference;
+  if (referenceId) {
+    const dir = join(targetDir, 'reference');
+    mkdirSync(dir, { recursive: true });
+    const r = renderRaw(getReferenceRecipe({ id: referenceId }).recipe, { outDir: dir, seed, keyframes: 1, strip });
+    if (r.strip) strips.push({ label: `REFERENCE for finish, not for ideas: ${referenceId}`, reference: referenceId, theme: 'dark', ...r.strip });
+    else warnings.push(`reference ${referenceId} did not render`);
+  }
+  const evaluation = evaluateQuality({ staging, recipe, validation, share, plan, planRepeat, variants, renders, renderRepeat, gates, fingerprint, diversity, losses: validation.ok ? lostValues(recipe) : [] });
   const batch = fingerprint && against.length ? batchReport(recipe, fingerprint, against) : null;
 
   const record = {
@@ -106,6 +116,7 @@ export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light
     themes,
     renderer: plan?.host ?? null,
     accepted: evaluation.accepted,
+    staging,
     blocking: evaluation.blocking,
     technical: evaluation.technical,
     creative: evaluation.creative,
@@ -132,6 +143,7 @@ export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light
     ...record,
     validation: validation.ok ? undefined : validation,
     keyframes: keyframeFiles,
+    strips,
     outDir: targetDir,
     evaluationPath,
     includeImages,
@@ -146,6 +158,7 @@ function draftReport(recipe, evaluation, prompt) {
     contentHash: evaluation.contentHash,
     prompt: prompt ?? null,
     accepted: evaluation.accepted,
+    ...(evaluation.staging === 'quiet' ? { staging: 'quiet' } : {}),
     renderer: evaluation.renderer ? { bin: evaluation.renderer.bin } : null,
     seed: evaluation.seed,
     themes: evaluation.themes,

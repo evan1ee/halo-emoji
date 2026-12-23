@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { QUALITY, compareEvaluations, evaluateQuality, renderedMeasures } from '../src/creative-quality.mjs';
+import { PRESENCE, QUALITY, compareEvaluations, evaluateQuality, presence, renderedMeasures } from '../src/creative-quality.mjs';
 import { diversityReport, fingerprintRecipe } from '../src/fingerprint.mjs';
 
 const root = new URL('../../../', import.meta.url);
@@ -39,7 +39,7 @@ test('a catalogue recipe with passing evidence is accepted and scored on every d
   const e = evaluateLibrary('meteor_impact');
   assert.equal(e.technical.pass, true, JSON.stringify(e.blocking));
   assert.equal(e.accepted, true, JSON.stringify(e.blocking));
-  for (const d of ['emoji_identity', 'motion', 'temporal_arc', 'visual_impact', 'composition', 'sensory', 'originality']) {
+  for (const d of ['screen_presence', 'emoji_identity', 'motion', 'temporal_arc', 'visual_impact', 'composition', 'sensory', 'originality']) {
     assert.ok(e.creative.dimensions[d].score >= QUALITY.minDimension, `${d} ${e.creative.dimensions[d].score}`);
   }
   assert.deepEqual(e.humanReview.required, ['blind_recognizability']);
@@ -120,6 +120,28 @@ test('a minimal sparkle recipe fails creatively and every finding points at the 
     assert.ok(f.paths.length > 0, `${w.dimension}/${f.id} has no paths`);
     assert.ok(f.strategy, `${w.dimension}/${f.id} has no strategy`);
   }
+});
+
+test('the catalogue reaches the screen presence bar, and the exceptions are named', () => {
+  const at = (staging) => Object.entries(evidence.effects).filter(([, e]) => !presence(renderedMeasures(e.dark), staging).pass).map(([id]) => id).sort();
+  assert.deepEqual(at('full'), ['heartbreak', 'wilting_rose'], 'quiet by intent');
+  // The record has no motion or lit box. A live evaluation measures both, and refuses emoji_fight: its emoji are too small.
+  const fight = presence(renderedMeasures(evidence.effects.emoji_fight.dark));
+  assert.equal(fight.checks.find((c) => c.id === 'hero-fills-frame').pass, false);
+  assert.equal(fight.checks.find((c) => c.id === 'peak-surges').pass, null, 'not measured is not a failure');
+  assert.ok(!at('quiet').includes('heartbreak') && !at('quiet').includes('wilting_rose'));
+});
+
+test('a small emoji on a black frame is refused whatever its other scores; a quiet staging needs a large emoji', () => {
+  const thin = structuredClone(evidence.effects.meteor_impact.dark);
+  for (const f of thin.frames) Object.assign(f, { emojiHeightPx: f.emojiHeightPx ? 110 : 0, lit: 0.04, energy: 0.03 });
+  const e = evaluateLibrary('meteor_impact', { evidence: { renders: { dark: { metrics: thin, budget: plan().budget } } } });
+  assert.equal(e.accepted, false);
+  assert.ok(e.blocking.some((b) => b.startsWith('creative screen_presence') && b.includes(`wants ${PRESENCE.heroPx}`)), JSON.stringify(e.blocking));
+  assert.equal(presence(renderedMeasures(thin), 'quiet').pass, false);
+  const large = { ...thin, frames: thin.frames.map((f) => ({ ...f, emojiHeightPx: 220 })) };
+  assert.equal(presence(renderedMeasures(large), 'quiet').pass, true);
+  assert.equal(presence(renderedMeasures(large)).pass, false, 'a large emoji alone does not carry a full staging');
 });
 
 test('rendered measures and evaluation deltas', () => {

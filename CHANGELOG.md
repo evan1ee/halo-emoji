@@ -8,6 +8,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Authoring to the finish of the catalogue ([ADR-0042](docs/decisions/ADR-0042-screen-presence-and-comparison-in-authoring.md)): a
+  blocking `screen_presence` score, strips of the whole show beside a polished catalogue recipe in `evaluate_recipe`,
+  `HaloFXRender render --strip`, and a craft guide in the `halo-emoji-author` skill. Three drafts made with it: 🌋, ⚽ and 🌙.
 - A development web player (`packages/web/player`, the web renderer plan): the Swift engine in WebAssembly, drawn with
   WebGPU. It plays the 34 catalogue recipes and loaded ones, with sound once turned on. No web capability changes status.
 - Reduce Motion (a still, no flashes or shakes) and a detail level in that player, decided by the engine's own

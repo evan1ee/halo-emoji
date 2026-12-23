@@ -12,7 +12,8 @@ and say what you decided.
 
 **Sources of truth.** Everything technical comes from the `halo-emoji` MCP server, which reads `spec/` and drives the
 real engine: never from memory or from this file. This skill holds creative knowledge only:
-[creative-direction.md](references/creative-direction.md) (how to interpret, explore and compose) and
+[creative-direction.md](references/creative-direction.md) (how to interpret, explore and compose),
+[craft.md](references/craft.md) (size, staging, light, layered materials: what makes it look finished) and
 [refinement.md](references/refinement.md) (what to change when a dimension fails). Hard rules from `AGENTS.md` always
 hold: emoji glyphs are the artwork, recipes are data only, never play half a recipe, sound and haptics stay
 optional/preferred, no personal data or raw prompts in recipes.
@@ -27,13 +28,13 @@ Every step names the tool that performs it. There are no manual steps and no oth
 | 2 | Explore concepts | `list_showcase_examples` | 3 directions written, 1 chosen, with reasons |
 | 3 | Differentiate | `list_showcase_examples`, `get_reference_recipe`, `fingerprint_recipe` | The chosen direction differs from its nearest existing recipe in behaviour, not just values |
 | 4 | Discover capabilities | `explore_capabilities` (domains → family → `ids`), `list_capabilities` (`detail: true`), `get_recipe_schema` (`def`), `get_reference_recipe` | Every technique you plan to use is a registered capability with its parameters looked up |
-| 5 | Design the performance | — (reasoning) | A beat sheet (below) |
+| 5 | Design the performance | `get_reference_recipe` (two polished library recipes, for technique) | A beat sheet and a layer plan (below) |
 | 6 | Compose | `patch_recipe` (start without `recipe`, then section by section) | `patch_recipe` returns `ok: true` |
 | 7 | Static checks | `patch_recipe`'s validation, `validate_recipe`, `fingerprint_recipe` | Valid, iOS-playable, verdict `distinct`, no anti-pattern you did not intend |
 | 8 | Compile and render | `evaluate_recipe` (also `inspect_plan` / `render_recipe` for extra times or themes) | Plan compiles, frames rendered in dark and light |
-| 9 | Evaluate | `evaluate_recipe` + **your own look at every keyframe image** | You know the weakest dimensions and what the frames actually show |
+| 9 | Evaluate | `evaluate_recipe` + **your own look at every strip, beside the reference strip** | You know the weakest dimensions, what the frames actually show, and where yours is weaker than the reference |
 | 10 | Refine | `patch_recipe` (targeted ops), `evaluate_recipe`, `compare_recipes` | Each pass fixes the weakest dimension without breaking others |
-| 11 | Accept | `evaluate_recipe` | `accepted: true`, and your visual review agrees |
+| 11 | Accept | `evaluate_recipe` | `accepted: true`, and your own review finds it as finished as the reference |
 | 12 | Deliver | `publish_recipe` (`destination: "drafts"`, `prompt`: a one-line summary of the wish) | Draft + generation report saved; user gets the summary below |
 
 ### 1. Interpret intent — the brief card
@@ -81,6 +82,11 @@ Rules: something happens before the climax (anticipation); the climax is earned 
 something happens after it (aftermath, settle, or a final gesture); the emoji is on stage and legible at the climax;
 the message text (`visual.text`) has its own clean space and moment.
 
+**The layer plan.** Read [craft.md](references/craft.md) before writing one. For the climax, list its core, body, fragments
+and residue, with size, speed, life and start of each; then the light that belongs to it, the camera move into and out of it,
+and what still moves a second later. Name the scale of the hero at rest and at the peak. Learn how these are written from
+two **library** recipes with a similar material; recipes in `recipes/drafts` are ideas, many of them below today's finish.
+
 ### 6. Compose with `patch_recipe`
 
 Build in sections, validating as you go: identity and meta → cast and hero keyframes → particle layers → lights,
@@ -95,22 +101,25 @@ Read the `warnings` of `validate_recipe`. "Will not play as written" means the r
 value: remove it or express the idea another way before rendering.
 
 Call `fingerprint_recipe` as soon as the composition exists, before polishing: a `similar` or `duplicate` verdict means
-the strategy is wrong, and polishing will not fix it. Then `evaluate_recipe`. Read the result in this order:
-`blocking` → `technical.gates` → `weakest` → `diversity` → the keyframe images. **Look at the images yourself** and
-note what they actually show (is the emoji readable, is there a clear focal point, does the climax frame read as the
-idea?). Scores are evidence, not taste; if the frames contradict the scores, trust the frames and say so.
+the strategy is wrong, and polishing will not fix it. Then `evaluate_recipe`. **Look at the strips first**
+and answer the questions under "Judge the strip" in craft.md: the whole show on a dark page, on a light page, and a polished
+catalogue recipe to hold it against. Then read `blocking` → `technical.gates` → `weakest` → `diversity`. For a closer look at
+a moment, call `render_recipe` with `times`. Scores are evidence, not taste; if the frames contradict the scores, trust the frames and say so.
 
 ### 10. Refine
 
 Use `weakest[].findings[]`: each names a `strategy` (see refinement.md), the recipe `paths` responsible, and why.
 Change those components with targeted `patch_recipe` operations; keep everything that already works. After each pass,
 `evaluate_recipe` again and `compare_recipes` (before, after) to confirm the targeted dimension improved and nothing
-regressed. Stop after four passes without acceptance: return to step 2 and pick a different direction rather than
+regressed. Being accepted is the floor, not the goal: make at least one pass on what
+the reference strip does better, even when nothing is blocking. Stop after four passes without acceptance: return to step 2 and pick a different direction rather than
 piling on particles.
 
 ### 11–12. Accept and deliver
 
-Accept only when `evaluate_recipe` returns `accepted: true` **and** your review of the frames agrees. Then
+Accept only when `evaluate_recipe` returns `accepted: true` **and** your review of the strips agrees. `screen_presence` asks
+for a large emoji, a lit frame and a climax that hits. Pass `staging: "quiet"` only when the *wish* is small and still; the
+emoji must then carry the frame alone, the report records it, and you tell the user. Then
 `publish_recipe` with `destination: "drafts"` and a short, non-identifying `prompt` summary. Library or examples
 publishing needs a person to watch the frames with the name hidden and set `humanApproved: true`; never set it
 yourself.

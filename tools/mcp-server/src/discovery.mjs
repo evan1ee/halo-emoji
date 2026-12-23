@@ -5,6 +5,7 @@ import { ROOT, contentHash, readJSON, validateRecipe } from "../../spec-check/sr
 import { DIVERSITY, diversityReport, fingerprintRecipe } from "../../spec-check/src/fingerprint.mjs";
 import { exampleRecipe } from "../../spec-check/src/capability-catalog.mjs";
 import { combine, untried } from "../../spec-check/src/combine.mjs";
+import { presence, renderedMeasures } from "../../spec-check/src/creative-quality.mjs";
 import { ToolInputError, getSpec } from "./definitions.mjs";
 import { syncRequires } from "./authoring.mjs";
 
@@ -52,6 +53,21 @@ export function diversityFor(recipe, fingerprint, { against = [], corpus = true,
   const sources = new Map(filtered.map((c) => [c.id, c.source]));
   report.nearest = report.nearest.map((n) => ({ ...n, source: sources.get(n.id) }));
   return report;
+}
+
+/**
+ * Whether a catalogue recipe may be shown as an example of finish. Its recorded frames hold five of the seven presence
+ * measures, so it may miss one, not two. Null without a record of these bytes.
+ */
+export function polished(recipe) {
+  const metrics = committedMetrics(recipe);
+  return metrics ? presence(renderedMeasures(metrics)).missed <= 1 : null;
+}
+
+/** The catalogue recipe to hold a candidate against: the nearest in composition that is an example of finish. */
+export function referenceFor(recipe, fingerprint) {
+  const pool = corpusFingerprints().filter((c) => c.source === 'library' && c.id !== recipe.id && polished(readJSON(c.file)));
+  return diversityReport(fingerprint, pool, { top: 1 }).nearest[0]?.id ?? null;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
