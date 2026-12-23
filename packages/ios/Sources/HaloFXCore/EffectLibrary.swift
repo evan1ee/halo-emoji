@@ -16,28 +16,72 @@ public struct EffectLibrary: Sendable {
         public var description: String { "recipe \(id): \(problems.joined(separator: "; "))" }
     }
 
-    package private(set) var definitions: [EffectDefinition]
-    private var index: [String: Int]
+    /// One effect, read the first time it is asked for and kept. Shared by every copy of a library, so it is read once.
+    ///
+    /// `@unchecked Sendable` justification: `read` is the only mutable state, and only `definition` touches it, under `lock`
+    /// (WebAssembly has one thread and no lock).
+    private final class Entry: @unchecked Sendable {
+        let id: String
+        private let load: @Sendable () -> EffectDefinition?
+        /// Nil until read; then what reading gave, nil included, so a refused recipe is not read again.
+        private var read: EffectDefinition??
+        #if !os(WASI)
+        private let lock = NSLock()
+        #endif
+
+        init(_ definition: EffectDefinition) {
+            id = definition.id
+            load = { definition }
+            read = .some(definition)
+        }
+
+        init(id: String, load: @escaping @Sendable () -> EffectDefinition?) {
+            self.id = id
+            self.load = load
+        }
+
+        var definition: EffectDefinition? {
+            #if !os(WASI)
+            lock.lock()
+            defer { lock.unlock() }
+            #endif
+            if let read { return read }
+            let loaded = load()
+            read = .some(loaded)
+            return loaded
+        }
+    }
+
+    private var entries: [Entry] = []
+    private var index: [String: Int] = [:]
 
     /// `definitions` in registry order; a later definition with an id already present is ignored, as in the registry.
     package init(definitions: [EffectDefinition]) {
-        self.definitions = []
-        index = [:]
-        for definition in definitions where index[definition.id] == nil {
-            index[definition.id] = self.definitions.count
-            self.definitions.append(definition)
+        for definition in definitions where index[definition.id] == nil { add(Entry(definition)) }
+    }
+
+    /// `ids` in registry order, each read by `load` when first asked for, not before: reading validates, which costs
+    /// milliseconds per recipe. An id whose recipe is refused, or names another id, is listed but plays nothing.
+    package init(ids: [String], load: @escaping @Sendable (String) -> EffectDefinition?) {
+        for id in ids where index[id] == nil {
+            add(Entry(id: id) { load(id).flatMap { $0.id == id ? $0 : nil } })
         }
+    }
+
+    private mutating func add(_ entry: Entry) {
+        index[entry.id] = entries.count
+        entries.append(entry)
     }
 
     /// A library with nothing in it (test recipe books compose their own scripts).
     public static let empty = EffectLibrary(definitions: [])
 
     /// The ids this library can play, in registry order.
-    public var ids: [String] { definitions.map(\.id) }
+    public var ids: [String] { entries.map(\.id) }
 
     public func contains(_ id: String) -> Bool { index[id] != nil }
 
-    package func definition(_ id: String) -> EffectDefinition? { index[id].map { definitions[$0] } }
+    package func definition(_ id: String) -> EffectDefinition? { index[id].flatMap { entries[$0].definition } }
 
     /// What plays for `id` at `tier`: the effect itself, its fallback when it needs a higher tier (`quality.minimumTier`), or
     /// nil when this library has nothing that may play.
@@ -58,8 +102,7 @@ public struct EffectLibrary: Sendable {
         var problems = recipe.problems
         if contains(id) { problems.append("id \(id) is already in this library") }
         guard problems.isEmpty else { throw RegistrationError(id: id, problems: problems) }
-        index[id] = definitions.count
-        definitions.append(.recipe(recipe, as: id))
+        add(Entry(.recipe(recipe, as: id)))
     }
 
     /// Adds a validated `EffectDefinition` (schema 1–5) under `id` (its own id when nil).
@@ -67,7 +110,6 @@ public struct EffectLibrary: Sendable {
         let targetId = id ?? definition.id
         if contains(targetId) { throw RegistrationError(id: targetId, problems: ["id \(targetId) is already in this library"]) }
         let stored = targetId == definition.id ? definition : definition.named(targetId)
-        index[targetId] = definitions.count
-        definitions.append(stored)
+        add(Entry(stored))
     }
 }

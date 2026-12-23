@@ -21,37 +21,33 @@ package enum HaloEmojiCatalogueBook {
         "surprise_party", "wilting_rose", "hat_trick", "disco_dancer",
     ]
 
+    /// Reads and validates one release recipe from the bundle.
+    package static func read(_ id: String) -> Result<EffectDefinition, EffectRecipeReader.Refusal> {
+        let url = Bundle.module.url(forResource: "\(id).v5", withExtension: "json", subdirectory: "CatalogueV5")
+            ?? Bundle.module.url(forResource: "\(id).v5", withExtension: "json")
+        guard let url, let data = try? Data(contentsOf: url) else {
+            return .failure(.init(problems: ["missing resource \(id).v5.json"], fallback: nil))
+        }
+        return EffectRecipeReader.readAny(data)
+    }
+
+    /// What is wrong with the bundled catalogue (tests and tools): reads every recipe, so never call it to play one.
     package static let loadErrors: [String: String] = {
         var errs: [String: String] = [:]
         for id in orderedIDs {
-            let url = Bundle.module.url(forResource: "\(id).v5", withExtension: "json", subdirectory: "CatalogueV5")
-                ?? Bundle.module.url(forResource: "\(id).v5", withExtension: "json")
-            guard let url, let data = try? Data(contentsOf: url) else {
-                errs[id] = "missing resource \(id).v5.json"
-                continue
-            }
-            if case let .failure(refusal) = EffectRecipeReader.readAny(data) {
-                errs[id] = refusal.description
+            switch read(id) {
+            case let .failure(refusal): errs[id] = refusal.description
+            case let .success(definition): if definition.id != id { errs[id] = "names itself \(definition.id)" }
             }
         }
         return errs
     }()
-
-    package static let definitions: [EffectDefinition] = {
-        var out: [EffectDefinition] = []
-        for id in orderedIDs {
-            let url = Bundle.module.url(forResource: "\(id).v5", withExtension: "json", subdirectory: "CatalogueV5")
-                ?? Bundle.module.url(forResource: "\(id).v5", withExtension: "json")
-            guard let url, let data = try? Data(contentsOf: url) else { continue }
-            if case let .success(definition) = EffectRecipeReader.readAny(data) {
-                out.append(definition)
-            }
-        }
-        return out
-    }()
 }
 
 extension EffectLibrary {
-    /// The official Halo Emoji v1.0 Schema 5 catalogue (30 emoji-first procedural effects, ADR-0030).
-    public static let haloEmoji = EffectLibrary(definitions: HaloEmojiCatalogueBook.definitions)
+    /// The official Halo Emoji v1.0 Schema 5 catalogue (30 emoji-first procedural effects, ADR-0030). A recipe is read the
+    /// first time it is asked for.
+    public static let haloEmoji = EffectLibrary(ids: HaloEmojiCatalogueBook.orderedIDs) {
+        try? HaloEmojiCatalogueBook.read($0).get()
+    }
 }
