@@ -11,18 +11,18 @@ struct SceneRulesTests {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../spec/conformance/expressive/scene-rules.json").standardized
         let file = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         let head = try #require(file["head"] as? [String: Any]), cases = try #require(file["cases"] as? [[String: Any]])
-        #expect(cases.count > 25)
+        #expect(cases.count > 130)
         for one in cases {
-            let body = try #require(one["body"] as? [String: Any]), expected = try #require(one["problems"] as? [String])
+            let body = try #require(one["body"] as? [String: Any]), expected = try #require((one["runtime"] ?? one["problems"]) as? [String])
             let recipe = head.merging(body) { $1 }
             var found: [String] = []
             if case let .failure(refusal) = EffectRecipeReader.readV5(json: recipe) { found = refusal.problems }
-            // "/path: message (S5)" → "S5 /path". Paths into `audio` and `haptics` count events across tracks here.
-            for want in expected {
-                let parts = want.split(separator: " "), path = parts[1].replacing("/tracks/0/events/", with: "/")
-                #expect(found.contains { $0.hasPrefix(path + ":") && $0.contains("(\(parts[0]))") }, "\(one["name"] ?? ""): \(want), not \(found)")
+            // "/path: message (S5)" → "S5 /path"; a problem that names no rule stays as it is, and fails.
+            let verdicts = found.map { problem -> String in
+                guard let rule = problem.split(separator: "(").last?.dropLast(), rule.first == "S", let path = problem.split(separator: ":").first else { return problem }
+                return "\(rule) \(path)"
             }
-            #expect(found.count == expected.count, "\(one["name"] ?? ""): \(found)")
+            #expect(Set(verdicts).sorted() == expected.sorted(), "\(one["name"] ?? ""): \(found)")
         }
     }
 }

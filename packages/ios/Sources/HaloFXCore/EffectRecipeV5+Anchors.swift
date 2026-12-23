@@ -19,6 +19,9 @@ extension EffectRecipeV5 {
 
         package var isEmpty: Bool { emitter == nil && target == nil && !follow }
 
+        /// The field to point at when a layer cannot be attached at all.
+        var field: String { emitter == nil && target != nil ? "motion/to" : "emitter/at" }
+
         /// What is asked for that could not play as written (S5), as `(path, message)`.
         func problems(of layer: EffectRecipe.Layer, forceField: String?) -> [(String, String)] {
             var out: [(String, String)] = []

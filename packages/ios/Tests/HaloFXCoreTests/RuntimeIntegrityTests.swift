@@ -55,6 +55,12 @@ struct RuntimeIntegrityTests {
         #expect(abs((named.first?.time ?? 0) - seconds) < 1e-9)
     }
 
+    @Test("a recipe with nothing to show, or nested too deeply to be one, is refused")
+    func empty() {
+        #expect(Self.refusal(#""stage": {}"#).contains("S18"))
+        #expect(Self.refusal(#""stage": \#(String(repeating: "[", count: 40) + String(repeating: "]", count: 40))"#).contains("deeper"))
+    }
+
     @Test("an unknown label on a character is refused")
     func characterLabels() {
         #expect(Self.refusal(#""characters": [{"id": "hero", "emoji": "💥", "at": [0.4, 0.5], "start": {"at": "nowhere"}}]"#).contains("nowhere"))
@@ -263,7 +269,7 @@ struct RuntimeIntegrityTests {
     @Test("every vortex and attractor in the library reaches further than a point")
     func units() {
         for id in HaloEmojiCatalogueBook.orderedIDs {
-            for block in EffectLibrary.haloEmoji.definition(id)?.recipeV5?.visualFields ?? [] {
+            for block in EffectLibrary.haloEmoji.definition(id)?.recipeV5?.visualFields.map(\.block) ?? [] {
                 for radius in (block.vortices ?? []).map(\.radius) + (block.attractors ?? []).map(\.radius) { #expect(radius >= 4, "\(id)") }
             }
         }

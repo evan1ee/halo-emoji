@@ -29,7 +29,7 @@ struct SceneCapabilityPixelTests {
         "visual": {\##(mask)"shapes": [{"shape": "bloom", "at": [0.5, 0.25], "radius": 120, "colors": ["#ff80a0"], "open": 1, "stagger": 0, "life": 2 \##(layerMask)}],
           "chains": [{"look": "rope", "at": [0.1, 0.35], "to": [0.9, 0.6], "length": 420, "width": 30 \##(layerMask)}],
           "layers": [{"shape": "star", "layer": "front", "count": 60, "fixedCount": true, "colors": ["#ffffff"], "emitter": {"type": "area", "x": [0, 1], "y": [0.1, 0.9]}, "timing": {"delay": 0, "life": 2}, "size": 24, "velocity": {"y": 0} \##(layerMask)},
-                     {"shape": "glow", "layer": "light", "count": 20, "fixedCount": true, "colors": ["#4060ff"], "emitter": {"type": "area", "x": [0, 1], "y": [0.1, 0.9]}, "timing": {"delay": 0, "life": 2}, "size": 60, "velocity": {"y": 0} \##(layerMask)}]}
+                     {"shape": "glow", "layer": "back", "count": 20, "fixedCount": true, "colors": ["#4060ff"], "emitter": {"type": "area", "x": [0, 1], "y": [0.1, 0.9]}, "timing": {"delay": 0, "life": 2}, "size": 60, "velocity": {"y": 0} \##(layerMask)}]}
         """##
     }
 

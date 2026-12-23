@@ -6,7 +6,8 @@ import Foundation
 #endif
 
 extension EffectRecipeV5 {
-    /// Validates S18 (emoji identity), S19 (library capability & character refs), and S20 (known events).
+    /// Every reason this recipe cannot play as written: what `ruleProblems` found in its JSON, then what the parsed blocks say.
+    /// The rules are `tools/spec-check/src/semantic.mjs`'s, and each problem ends with its rule: `/path: message (S5)`.
     package var problems: [String] {
         var out = parseProblems
         var seen = Set<String>()
@@ -47,15 +48,12 @@ extension EffectRecipeV5 {
             for beat in timeline.beats ?? [] where actIDs.contains(beat.id) {
                 out.append("/timeline/beats/\(beat.id): beat and act share the label `\(beat.id)` (S4)")
             }
-            if !line.remap.isEmpty, (!audioCues.isEmpty || !hapticEvents.isEmpty) {
-                out.append("/timeline/remap: audio and haptics cannot be combined with a time remap (S10)")
-            }
         }
         if let space = stageSpace, EffectRecipe.spaces[space] == nil {
-            out.append("/stage/space: unknown acoustic space `\(space)`")
+            out.append("/stage/space: unknown acoustic space `\(space)` (S1)")
         }
         /// Curves another block can `ref`: a pass registers its `radius`, a ring its `size`.
-        let named = Set(visualPasses.compactMap(\.name) + visualShapes.filter { $0.shape == .ring }.compactMap(\.name))
+        let named = Set(visualPasses.compactMap(\.spec.name) + visualShapes.filter { $0.block.shape == .ring }.compactMap(\.block.name))
         func checkTimeRef(_ ref: RecipeTimeRef, at path: String) {
             switch ref {
             case .seconds: break
@@ -83,13 +81,14 @@ extension EffectRecipeV5 {
         }
         for (i, act) in actions.enumerated() {
             if InteractionActionKind(rawValue: act.kind) == nil {
-                out.append("/actions/\(i)/kind: unknown interaction action `\(act.kind)` (S19)")
+                out.append("/actions/\(i)/kind: unknown interaction action `\(act.kind)` (S1)")
             }
             if let missing = InteractionSolver.missingCast(act) {
                 out.append("/actions/\(i): `\(act.kind)` needs \(missing), or it moves nobody (S19)")
             }
-            for cid in [act.actor, act.target, act.from].compactMap({ $0 }) + act.actors where !seen.contains(cid) {
-                out.append("/actions/\(i): unknown character `\(cid)` (S19)")
+            let cast = [("actor", act.actor), ("target", act.target), ("from", act.from)] + act.actors.enumerated().map { ("actors/\($0)", $1) }
+            for case let (key, cid?) in cast where !seen.contains(cid) {
+                out.append("/actions/\(i)/\(key): unknown character `\(cid)` (S19)")
             }
             checkTimeRef(act.start, at: "/actions/\(i)/start")
         }
@@ -98,7 +97,7 @@ extension EffectRecipeV5 {
                 out.append("/expressions/\(i)/character: unknown character `\(ex.character)` (S19)")
             }
             if ExpressionKind(rawValue: ex.expression) == nil {
-                out.append("/expressions/\(i)/expression: unknown expression `\(ex.expression)` (S19)")
+                out.append("/expressions/\(i)/expression: unknown expression `\(ex.expression)` (S1)")
             }
             checkTimeRef(ex.start, at: "/expressions/\(i)/start")
             if let swap = ex.glyphSwap, !EmojiLibrary.isSingleNativeEmoji(swap) {
@@ -110,7 +109,7 @@ extension EffectRecipeV5 {
         }
         for (i, item) in fx.enumerated() {
             if FXKind(rawValue: item.fx) == nil {
-                out.append("/fx/\(i)/fx: unknown FX preset `\(item.fx)` (S19)")
+                out.append("/fx/\(i)/fx: unknown FX preset `\(item.fx)` (S1)")
             }
             if case let .character(cid, _, _) = item.at, !seen.contains(cid) {
                 out.append("/fx/\(i)/at: unknown character `\(cid)` (S19)")
@@ -130,9 +129,6 @@ extension EffectRecipeV5 {
             for (i, w) in washes.vignettes.enumerated() { checkTimeRef(w.t, at: "/visual/washes/vignettes/\(i)/t") }
             for (i, w) in washes.flashes.enumerated() { checkTimeRef(w.t, at: "/visual/washes/flashes/\(i)/t") }
             for (i, s) in washes.shakes.enumerated() { checkTimeRef(s.t, at: "/visual/washes/shakes/\(i)/t") }
-        }
-        for (i, ref) in visualLayerEventStarts.enumerated() {
-            if let ref { checkTimeRef(ref, at: "/visual/layers/\(i)/timing/start") }
         }
         func checkAnchor(_ anchor: FXAnchor, at path: String) {
             switch anchor {
@@ -154,60 +150,55 @@ extension EffectRecipeV5 {
             if let anchor = field.anchor { checkAnchor(anchor, at: "/visual/forceFields/\(i)/anchor") }
             checkParam(field.strength, at: "/visual/forceFields/\(i)/strength")
         }
-        for (i, pass) in visualPasses.enumerated() {
+        for (i, item) in visualPasses.enumerated() {
+            let pass = item.spec
             checkParam(pass.radius, at: "/visual/passes/\(i)/radius")
             checkParam(pass.strength, at: "/visual/passes/\(i)/strength")
             if pass.emits != nil, !Self.reaches(pass) { out.append("/visual/passes/\(i)/emits: only a pass with a `radius` can reach a character (S5)") }
-            guard i < visualPassAnchors.count, let at = visualPassAnchors[i].at else { continue }
+            guard let at = item.anchors.at else { continue }
             checkAnchor(at, at: "/visual/passes/\(i)/at")
             if let problem = Self.anchorProblem(of: pass) { out.append("/visual/passes/\(i)/at: \(problem) (S5)") }
         }
-        for (i, shape) in visualShapes.enumerated() {
+        for (i, item) in visualShapes.enumerated() {
+            let shape = item.block
             checkParam(shape.size, at: "/visual/shapes/\(i)/size")
             checkParam(shape.strength, at: "/visual/shapes/\(i)/strength")
             checkParam(shape.open, at: "/visual/shapes/\(i)/open")
             out += shape.bladeProblems.map { "/visual/shapes/\(i)/\($0) (S5)" }
-            guard i < visualShapeAnchors.count else { continue }
             let reads = Self.anchorKeys(of: shape.shape)
-            for (key, anchor) in visualShapeAnchors[i].all {
+            for (key, anchor) in item.anchors.all {
                 checkAnchor(anchor, at: "/visual/shapes/\(i)/\(key)")
                 if !reads.contains(key) { out.append("/visual/shapes/\(i)/\(key): `\(shape.shape.rawValue)` does not use `\(key)` (S5)") }
             }
         }
-        for (key, blocks) in [("fields", visualFields.map(\.attractors)), ("forceFields", visualForceFields.map(\.forces.attractors)),
-                              ("shapes", visualShapes.map { $0.then?.attractors }), ("environment", visualEnvironment.map { $0.then?.attractors })] {
+        for (key, blocks) in [("fields", visualFields.map(\.block.attractors)), ("forceFields", visualForceFields.map(\.forces.attractors)),
+                              ("shapes", visualShapes.map { $0.block.then?.attractors }), ("environment", visualEnvironment.map { $0.block.then?.attractors })] {
             for (i, attractors) in blocks.enumerated() {
                 for (ai, attractor) in (attractors ?? []).enumerated() where attractor.emits != nil && (attractor.capture ?? 0) <= 0 {
                     out.append("/visual/\(key)/\(i)\(["shapes", "environment"].contains(key) ? "/then" : "")/attractors/\(ai)/emits: `emits` needs `capture` (S5)")
                 }
             }
         }
-        /// Whether the field that carries these particles can consume them.
-        func captures(_ extras: LayerExtrasSpec, at path: String) -> Bool {
-            let parts = path.split(separator: "/"), index = parts.count > 2 ? Int(parts[2]) ?? 0 : 0
-            let forces: [FlowFieldModule.Attractor]? = switch parts.dropFirst().first {
-            case "fields": index < visualFields.count ? visualFields[index].attractors : nil
-            case "environment": index < visualEnvironment.count ? visualEnvironment[index].then?.attractors : nil
-            default: extras.forceField.flatMap { id in visualForceFields.first { $0.id == id }?.forces.attractors }
-            }
-            return (forces ?? []).contains { ($0.capture ?? 0) > 0 }
-        }
+        /// Whether these forces can consume the particles they carry.
+        func capture(_ attractors: [FlowFieldModule.Attractor]?) -> Bool { (attractors ?? []).contains { ($0.capture ?? 0) > 0 } }
+        func attractors(of field: String?) -> [FlowFieldModule.Attractor]? { visualForceFields.first { $0.id == field }?.forces.attractors }
         func checkLanding(_ layer: EffectRecipe.Layer?, _ free: Bool, at path: String) {
             if layer?.bounce?.emits != nil, !free { out.append("\(path)/motion/emits: a landing is only noticed on a stage layer that no force field carries (S5)") }
         }
-        for (i, rule) in interaction.enumerated() { checkLanding(rule.layer, false, at: "/interaction/\(i)/layer") }
-        func checkExtras(_ extras: LayerExtrasSpec, of layer: EffectRecipe.Layer, at path: String) {
-            checkLanding(layer, path.hasPrefix("/visual/layers/") && extras.forceField == nil, at: path)
+        for (i, rule) in interaction.enumerated() { checkLanding(rule.spec.layer, false, at: "/interaction/\(i)/layer") }
+        /// `onStage`: one of `visual.layers`, not carried by a block.
+        func checkExtras(_ extras: LayerExtrasSpec, of layer: EffectRecipe.Layer, at path: String, onStage: Bool = false, captured: Bool) {
+            checkLanding(layer, onStage && extras.forceField == nil, at: path)
             checkGlyphs(extras.glyphs, at: "\(path)/glyphs")
             if let id = extras.forceField, !forceFields.contains(id) { out.append("\(path)/forceField: unknown force field `\(id)` (S3)") }
-            if path.hasPrefix("/visual/layers/") == false, !extras.anchors.isEmpty {
-                out.append("\(path)/emitter: only `visual.layers` can be attached to a character or an event (S5)")
+            if !onStage, !extras.anchors.isEmpty {
+                out.append("\(path)/\(extras.anchors.field): only `visual.layers` can be attached to a character or an event (S5)")
                 return
             }
             if let at = extras.anchors.emitter { checkAnchor(at, at: "\(path)/emitter/at") }
             if let to = extras.anchors.target { checkAnchor(to, at: "\(path)/motion/to") }
             for (field, message) in extras.anchors.problems(of: layer, forceField: extras.forceField) { out.append("\(path)/\(field): \(message) (S5)") }
-            checkSubEmitters(extras.subEmitters, of: layer, extras: extras, at: path)
+            checkSubEmitters(extras.subEmitters, of: layer, extras: extras, at: path, captured: captured)
             if extras.subEmitters.contains(where: { $0.depth > 1 }) {
                 if (extras.subEmitters.map(\.depth).max() ?? 0) > Self.maximumGenerations {
                     out.append("\(path)/subEmitters: at most \(Self.maximumGenerations) generations follow a layer (S22)")
@@ -218,11 +209,13 @@ extension EffectRecipeV5 {
                 if size.total > Self.maximumFamily { out.append("\(path)/subEmitters: this layer and its generations are \(size.total) particles, above the limit of \(Self.maximumFamily) (S22)") }
             }
         }
-        func checkSubEmitters(_ subs: [SubEmitterSpec], of layer: EffectRecipe.Layer, extras: LayerExtrasSpec, at path: String, parent: SubEmitterSpec? = nil) {
+        func checkSubEmitters(_ subs: [SubEmitterSpec], of layer: EffectRecipe.Layer, extras: LayerExtrasSpec, at path: String, captured: Bool, parent: SubEmitterSpec? = nil) {
             for (si, sub) in subs.enumerated() {
                 let sp = "\(path)/subEmitters/\(si)"
-                if EffectRecipe.kinds[sub.shape] == nil { out.append("\(sp)/shape: unknown shape `\(sub.shape)` (S1)") }
-                else if EffectRecipe.drawable[sub.layer ?? parent?.layer ?? layer.layer]?.contains(sub.shape) != true {
+                let kind = String(sub.shape.prefix { $0 != "." })
+                if !EffectCapabilities.known.contains("shape.\(sub.shape)") { out.append("\(sp)/shape: unknown shape `\(sub.shape)` (S1)") }
+                if kind != sub.shape { out.append("\(sp)/shape: sub-emitters take a plain shape, not a variant (S5)") }
+                if EffectRecipe.kinds[kind] != nil, EffectRecipe.drawable[sub.layer ?? parent?.layer ?? layer.layer]?.contains(kind) != true {
                     out.append("\(sp)/layer: `\(sub.shape)` is not drawn on this layer (S2)")
                 }
                 if let material = sub.material, EffectRecipe.materials[material] == nil {
@@ -231,8 +224,7 @@ extension EffectRecipeV5 {
                 if sub.trigger == .onBounce, parent != nil || (layer.bounce == nil && extras.collides.isEmpty) || (extras.forceField != nil && extras.collides.isEmpty), (parent?.collides ?? []).isEmpty {
                     out.append("\(sp)/trigger: `onBounce` needs a layer that bounces and is not carried by a force field, or one with `collides` (S5)")
                 }
-                let carried = parent.map { parent in (visualForceFields.first { $0.id == parent.forceField }?.forces.attractors ?? []).contains { ($0.capture ?? 0) > 0 } }
-                if sub.trigger == .onCapture, !(carried ?? captures(extras, at: path)) {
+                if sub.trigger == .onCapture, !captured {
                     out.append("\(sp)/trigger: `onCapture` needs a field with an attractor that has `capture` (S5)")
                 }
                 if sub.trigger == .pathHead, parent != nil || layer.kind != "stroke" {
@@ -245,30 +237,25 @@ extension EffectRecipeV5 {
                 // The layer a child defaults to is its own parent's.
                 var inherited = sub
                 inherited.layer = sub.layer ?? parent?.layer ?? layer.layer
-                checkSubEmitters(sub.subEmitters, of: layer, extras: extras, at: sp, parent: inherited)
+                checkSubEmitters(sub.subEmitters, of: layer, extras: extras, at: sp, captured: capture(attractors(of: sub.forceField)), parent: inherited)
             }
         }
-        for (i, extras) in visualLayerExtras.enumerated() { checkExtras(extras, of: visualLayers[i], at: "/visual/layers/\(i)") }
-        for (i, host) in visualFieldHosts.enumerated() where i < visualFields.count {
-            if let start = host.start { checkTimeRef(start, at: "/visual/fields/\(i)/layer/timing/start") }
-            checkExtras(host.extras, of: visualFields[i].layer, at: "/visual/fields/\(i)/layer")
+        for (i, item) in visualLayers.enumerated() {
+            checkExtras(item.extras, of: item.layer, at: "/visual/layers/\(i)", onStage: true, captured: capture(attractors(of: item.extras.forceField)))
         }
-        for (i, host) in visualEnvironmentHosts.enumerated() where i < visualEnvironment.count {
-            if let start = host.start { checkTimeRef(start, at: "/visual/environment/\(i)/layer/timing/start") }
-            if let layer = visualEnvironment[i].layer { checkExtras(host.extras, of: layer, at: "/visual/environment/\(i)/layer") }
+        for (i, host) in visualFields.enumerated() {
+            checkExtras(host.extras, of: host.block.layer, at: "/visual/fields/\(i)/layer", captured: capture(host.block.attractors))
         }
-        for (i, extras) in interactionExtras.enumerated() {
-            let path = "/interaction/\(i)/layer"
+        for (i, host) in visualEnvironment.enumerated() {
+            if let layer = host.block.layer { checkExtras(host.extras, of: layer, at: "/visual/environment/\(i)/layer", captured: capture(host.block.then?.attractors)) }
+        }
+        for (i, rule) in interaction.enumerated() {
+            let path = "/interaction/\(i)/layer", extras = rule.extras
             checkGlyphs(extras.glyphs, at: "\(path)/glyphs")
-            if !extras.anchors.isEmpty { out.append("\(path)/emitter: only `visual.layers` can be attached to a character or an event (S5)") }
+            if !extras.anchors.isEmpty { out.append("\(path)/\(extras.anchors.field): only `visual.layers` can be attached to a character or an event (S5)") }
             if extras.forceField != nil { out.append("\(path)/forceField: interaction layers are not carried by force fields (S5)") }
-            if !extras.subEmitters.isEmpty { out.append("\(path)/subEmitters: sub-emitters are for stage layers, not interaction layers (S5)") }
+            for si in extras.subEmitters.indices { out.append("\(path)/subEmitters/\(si): sub-emitters are for stage layers, not interaction layers (S5)") }
         }
-        for (i, cue) in audioCues.enumerated() {
-            checkTimeRef(cue.t, at: "/audio/\(i)/t")
-            if let until = cue.loopUntil { checkTimeRef(until, at: "/audio/\(i)/loop/until") }
-        }
-        for (i, beat) in hapticEvents.enumerated() { checkTimeRef(RecipeTimeRef(beat.t), at: "/haptics/\(i)/t") }
         if let poster { checkTimeRef(poster, at: "/quality/poster") }
         checkScene(.init(anchor: { checkAnchor($0, at: $1) }, time: { checkTimeRef($0, at: $1) }, param: { checkParam($0, at: $1) }, report: { out.append($0) }))
         return out

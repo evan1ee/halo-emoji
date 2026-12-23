@@ -79,7 +79,7 @@ struct Phase3LightingShadersTests {
             "layers": [
               {
                 "shape": "glow",
-                "layer": "light",
+                "layer": "back",
                 "count": 3,
                 "fixedCount": true,
                 "colors": ["#ffaa44", "#55ccff"],

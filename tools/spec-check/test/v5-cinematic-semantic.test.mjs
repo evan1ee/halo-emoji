@@ -218,7 +218,7 @@ test('the concept scenes are valid', () => {
   }
 });
 
-test('colliders, masks, liquid, chains, moving sound and touch curves: the same verdicts as the Swift reader (scene-rules.json)', () => {
+test('every rule: the same verdicts as the Swift reader (scene-rules.json)', () => {
   const { head, cases } = readJSON('spec/conformance/expressive/scene-rules.json');
   for (const { name, body, problems: expected } of cases) {
     const found = validateRecipe({ ...head, ...body }, spec).problems.map((p) => `${p.rule} ${p.path}`);
