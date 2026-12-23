@@ -31,7 +31,69 @@ extension EffectRecipeV5 {
     private func play(
         into stage: inout EffectStage, observed: [String: InteractionEvent], sightings: inout Sightings?
     ) -> [String: InteractionEvent] {
-        // 0. Stage & timeline setup.
+        setUp(&stage)
+
+        // The characters: where they start, what they do to each other, and the faces they make. When events fire does not
+        // depend on the characters, so a key's own time may name one.
+        let timed = timedEvents
+        let cast = InteractionSolver.eventTimes(actions, timed: timed, observed: observed, timeline: stage.script.timeline)
+        let tracks = characters.map { baseTrack(of: $0, events: cast, timeline: stage.script.timeline) }
+        let solved = choreograph(tracks, timed: timed, observed: observed, on: stage)
+        stage.script.timeline.events = solved.events.mapValues(\.time)
+        let timeline = stage.script.timeline
+        addCharacters(solved.tracks, events: solved.events, timeline: timeline, into: &stage)
+        let events = placed(timed, in: solved.events, characters: stage.script.characters)
+
+        // What the rest of the show refers to: emoji, curves, masks and colliders.
+        stage.script.glyphs = visualGlyphs
+        registerNamedCurves(on: &stage)
+        let context = SceneContext(stage: stage, events: events, timeline: timeline, coords: events.mapValues { (t: $0.time, x: $0.x, y: $0.y) })
+        compileMasks(into: &stage, context)
+        let world = collisionWorld(context)
+        stage.keepsDepth = stageCamera?.depth != nil
+
+        // The visuals. The order is part of the result: it decides what is drawn over what and which draws each block gets.
+        // Capability modules run after plain layers, matching Schema 4 (`EffectStage.perform(_:)`).
+        compilePhysicalActionFX(into: &stage, events: events, timeline: timeline)
+        compileHandoverFX(into: &stage, events: events, timeline: timeline)
+        compileFXCues(into: &stage, context)
+        compileWashes(into: &stage, context)
+        compileLayers(into: &stage, context, world: world, sightings: &sightings)
+        compileFields(into: &stage, context, sightings: &sightings)
+        compileShapes(into: &stage, context, sightings: &sightings)
+        compileEnvironment(into: &stage, context, sightings: &sightings)
+        compilePasses(into: &stage, context, sightings: &sightings)
+        if !scene.liquids.isEmpty {
+            compileLiquids(into: &stage, context, world: world)
+            let touches = announcedTouches(scene.liquids.flatMap(\.collides))
+            if !touches.isEmpty { sightings?.watch(stage.script.liquids.flatMap(\.blobs), touches: touches, on: stage) }
+        }
+        if !scene.chains.isEmpty { compileChains(into: &stage, context, still: solved.still) }
+        // After the events and the named curves exist, so a camera curve can follow either.
+        compileCamera(into: &stage, timeline: context.timeline)
+        if !visualLights.isEmpty {
+            compilePointLights(into: &stage, events: context.events, eventCoords: context.coords, timeline: context.timeline)
+        }
+        if !interaction.isEmpty {
+            stage.script.interactions = interaction.compactMap { EffectInteraction($0.spec, extras: $0.extras, glyphs: visualGlyphs) }
+        }
+        if let visualText {
+            stage.script.customTextProfile = visualText.resolved(defaultEffectID: id)
+        }
+
+        // Sound, touch and the still.
+        compileSound(into: &stage, context)
+        // The Reduce Motion still (`quality.poster`): the recipe's own identity moment.
+        if let poster, let time = context.time(poster) { stage.script.posterTime = time }
+        stage.performTouch(hapticEvents, plain: (intensity: 0.8, sharpness: 0.6))
+
+        return events
+    }
+
+    // MARK: Stage and characters
+
+    /// The room, the backdrop, the clock and the recipe's own mix.
+    private func setUp(_ stage: inout EffectStage) {
         if let stageSpace, let space = EffectRecipe.spaces[stageSpace] {
             stage.script.acousticSpace = space
         }
@@ -44,126 +106,130 @@ extension EffectRecipeV5 {
             stage.script.timeline = timeline.timeline
         }
         stage.script.defaults = mix
+    }
 
-        // 1. Build base character tracks. When events fire does not depend on the characters, so their own times may name one.
-        let timed = timedEvents
-        let cast = InteractionSolver.eventTimes(actions, timed: timed, observed: observed, timeline: stage.script.timeline)
-        let acted = stage.script.timeline
-        var baseTracks: [CharacterTrack] = []
-        for ch in characters {
-            let start = ch.start?.resolve(events: cast, timeline: acted) ?? 0
-            let baseScale = ch.scale ?? 1.0
-            let baseX = ch.at.count >= 2 ? ch.at[0] : 0.5
-            let baseY = ch.at.count >= 2 ? ch.at[1] : 0.5
-            let baseRot = ch.rotation ?? 0
-            let baseOpacity = ch.opacity ?? 1
-            let baseFlip = ch.facing == .left
-            let anchorX = (ch.anchor?.count ?? 0) >= 2 ? ch.anchor![0] : 0.5
-            let anchorY = (ch.anchor?.count ?? 0) >= 2 ? ch.anchor![1] : 0.5
+    /// A character's track as its own keys give it, before anyone acts on it.
+    private func baseTrack(of ch: CharacterSpec, events: [String: InteractionEvent], timeline: EffectTimeline) -> CharacterTrack {
+        let start = ch.start?.resolve(events: events, timeline: timeline) ?? 0
+        let baseScale = ch.scale ?? 1.0
+        let baseX = ch.at.count >= 2 ? ch.at[0] : 0.5
+        let baseY = ch.at.count >= 2 ? ch.at[1] : 0.5
+        let baseRot = ch.rotation ?? 0
+        let baseOpacity = ch.opacity ?? 1
+        let baseFlip = ch.facing == .left
+        let anchorX = (ch.anchor?.count ?? 0) >= 2 ? ch.anchor![0] : 0.5
+        let anchorY = (ch.anchor?.count ?? 0) >= 2 ? ch.anchor![1] : 0.5
 
-            var frames: [CharacterKeyframe] = [
-                CharacterKeyframe(
-                    time: start, x: baseX, y: baseY, scaleX: baseScale, scaleY: baseScale,
-                    rotation: baseRot, opacity: baseOpacity, flipX: baseFlip, emoji: ch.emoji, ease: .linear
-                )
-            ]
-
-            var curX = baseX, curY = baseY, curSX = baseScale, curSY = baseScale
-            var curRot = baseRot, curOpacity = baseOpacity, curFlip = baseFlip, curEmoji = ch.emoji
-            let sortedKeys = (ch.keyframes ?? []).compactMap { kf in kf.t.resolve(events: cast, timeline: acted).map { (t: $0, kf: kf) } }
-                .sorted(by: { $0.t < $1.t })
-            let usesLook = sortedKeys.contains(where: \.kf.setsLook)
-            var curLook = CharacterLook.plain
-            var looks: [CharacterLookKey] = usesLook ? [CharacterLookKey(time: start, look: .plain, ease: .linear)] : []
-            var wobbles: [CharacterWobble] = []
-            var blends: [CharacterGlyphBlend] = []
-            func color(_ v: [Double]?) -> EffectColor? {
-                guard let v, v.count >= 3 else { return nil }
-                return EffectColor(red: v[0], green: v[1], blue: v[2], opacity: v.count > 3 ? v[3] : 1)
-            }
-            func clampUnit(_ v: Double) -> Double { min(max(v, 0), 1) }
-
-            for (t, kf) in sortedKeys {
-                let previousTime = frames.last?.time ?? start
-                let previousEmoji = curEmoji
-                if let v = kf.skewX { curLook.skewX = min(max(v, -1.5), 1.5) }
-                if let v = kf.skewY { curLook.skewY = min(max(v, -1.5), 1.5) }
-                if let c = color(kf.tint) { curLook.tint = c }
-                if let v = kf.tintAmount { curLook.tintAmount = clampUnit(v) }
-                if let v = kf.glow { curLook.glow = clampUnit(v) }
-                if let c = color(kf.glowColor) { curLook.glowColor = c }
-                if let v = kf.blur { curLook.blur = clampUnit(v) }
-                if let v = kf.wave { curLook.wave = clampUnit(v) }
-                if let v = kf.melt { curLook.melt = clampUnit(v) }
-                if usesLook { looks.append(CharacterLookKey(time: max(start, t), look: curLook, ease: kf.ease ?? .easeInOut)) }
-                if let w = kf.wobble, w > 0 { wobbles.append(CharacterWobble(time: max(start, t), amount: clampUnit(w))) }
-                if let e = kf.emoji, e != previousEmoji, kf.swap == "blend", t > previousTime {
-                    blends.append(CharacterGlyphBlend(start: previousTime, end: t, from: previousEmoji, to: e))
-                }
-                if let at = kf.at, at.count >= 2 { curX = at[0]; curY = at[1] }
-                if let s = kf.scale { curSX = s; curSY = s }
-                if let sx = kf.scaleX { curSX = sx }
-                if let sy = kf.scaleY { curSY = sy }
-                if let r = kf.rotation { curRot = r }
-                if let o = kf.opacity { curOpacity = o }
-                if let f = kf.flipX { curFlip = f }
-                if let e = kf.emoji { curEmoji = e }
-                // A key that sets only the look or a jelly impulse leaves the transform's segments as they are.
-                let movesTransform = kf.at != nil || kf.scale != nil || kf.scaleX != nil || kf.scaleY != nil || kf.rotation != nil
-                    || kf.opacity != nil || kf.flipX != nil || kf.emoji != nil
-                if !movesTransform, kf.setsLook || kf.wobble != nil { continue }
-                frames.append(CharacterKeyframe(
-                    time: max(start, t), x: curX, y: curY, scaleX: curSX, scaleY: curSY,
-                    rotation: curRot, opacity: curOpacity, flipX: curFlip, emoji: curEmoji, ease: kf.ease ?? .easeInOut
-                ))
-            }
-
-            let lastKey = frames.map(\.time).max() ?? start
-            let end = min(
-                EffectLimits.maximumDuration,
-                ch.duration.map { start + $0 } ?? max(lastKey + 0.5, start + 2.5)
+        var frames: [CharacterKeyframe] = [
+            CharacterKeyframe(
+                time: start, x: baseX, y: baseY, scaleX: baseScale, scaleY: baseScale,
+                rotation: baseRot, opacity: baseOpacity, flipX: baseFlip, emoji: ch.emoji, ease: .linear
             )
+        ]
 
-            var track = CharacterTrack(
-                id: ch.id, role: ch.role, zIndex: ch.zIndex ?? 0,
-                anchorX: anchorX, anchorY: anchorY, start: start, end: end,
-                enterStyle: ch.enter?.style ?? .pop, enterDuration: ch.enter?.duration ?? 0.25,
-                exitStyle: ch.exit?.style ?? .fade, exitDuration: ch.exit?.duration ?? 0.3,
-                keyframes: frames
-            )
-            track.looks = looks
-            track.wobbles = wobbles
-            track.glyphBlends = blends
-            track.smoothPath = ch.path == "smooth"
-            if let g = ch.ghost {
-                track.ghost = CharacterGhost(count: g.count ?? 3, spacing: g.spacing ?? 0.05, opacity: g.opacity ?? 0.4, tint: color(g.tint))
+        var curX = baseX, curY = baseY, curSX = baseScale, curSY = baseScale
+        var curRot = baseRot, curOpacity = baseOpacity, curFlip = baseFlip, curEmoji = ch.emoji
+        let sortedKeys = (ch.keyframes ?? []).compactMap { kf in kf.t.resolve(events: events, timeline: timeline).map { (t: $0, kf: kf) } }
+            .sorted(by: { $0.t < $1.t })
+        let usesLook = sortedKeys.contains(where: \.kf.setsLook)
+        var curLook = CharacterLook.plain
+        var looks: [CharacterLookKey] = usesLook ? [CharacterLookKey(time: start, look: .plain, ease: .linear)] : []
+        var wobbles: [CharacterWobble] = []
+        var blends: [CharacterGlyphBlend] = []
+        func color(_ v: [Double]?) -> EffectColor? {
+            guard let v, v.count >= 3 else { return nil }
+            return EffectColor(red: v[0], green: v[1], blue: v[2], opacity: v.count > 3 ? v[3] : 1)
+        }
+        func clampUnit(_ v: Double) -> Double { min(max(v, 0), 1) }
+
+        for (t, kf) in sortedKeys {
+            let previousTime = frames.last?.time ?? start
+            let previousEmoji = curEmoji
+            if let v = kf.skewX { curLook.skewX = min(max(v, -1.5), 1.5) }
+            if let v = kf.skewY { curLook.skewY = min(max(v, -1.5), 1.5) }
+            if let c = color(kf.tint) { curLook.tint = c }
+            if let v = kf.tintAmount { curLook.tintAmount = clampUnit(v) }
+            if let v = kf.glow { curLook.glow = clampUnit(v) }
+            if let c = color(kf.glowColor) { curLook.glowColor = c }
+            if let v = kf.blur { curLook.blur = clampUnit(v) }
+            if let v = kf.wave { curLook.wave = clampUnit(v) }
+            if let v = kf.melt { curLook.melt = clampUnit(v) }
+            if usesLook { looks.append(CharacterLookKey(time: max(start, t), look: curLook, ease: kf.ease ?? .easeInOut)) }
+            if let w = kf.wobble, w > 0 { wobbles.append(CharacterWobble(time: max(start, t), amount: clampUnit(w))) }
+            if let e = kf.emoji, e != previousEmoji, kf.swap == "blend", t > previousTime {
+                blends.append(CharacterGlyphBlend(start: previousTime, end: t, from: previousEmoji, to: e))
             }
-            track.maskIndex = maskIndex(ch.mask)
-            if stageCamera?.depth != nil { track.planeDepth = ch.depth ?? 0.5 }
-            if let sh = ch.shadow { track.shadow = CharacterShadow(ground: sh.ground, opacity: sh.opacity ?? 0.35) }
-            baseTracks.append(track)
+            if let at = kf.at, at.count >= 2 { curX = at[0]; curY = at[1] }
+            if let s = kf.scale { curSX = s; curSY = s }
+            if let sx = kf.scaleX { curSX = sx }
+            if let sy = kf.scaleY { curSY = sy }
+            if let r = kf.rotation { curRot = r }
+            if let o = kf.opacity { curOpacity = o }
+            if let f = kf.flipX { curFlip = f }
+            if let e = kf.emoji { curEmoji = e }
+            // A key that sets only the look or a jelly impulse leaves the transform's segments as they are.
+            let movesTransform = kf.at != nil || kf.scale != nil || kf.scaleX != nil || kf.scaleY != nil || kf.rotation != nil
+                || kf.opacity != nil || kf.flipX != nil || kf.emoji != nil
+            if !movesTransform, kf.setsLook || kf.wobble != nil { continue }
+            frames.append(CharacterKeyframe(
+                time: max(start, t), x: curX, y: curY, scaleX: curSX, scaleY: curSY,
+                rotation: curRot, opacity: curOpacity, flipX: curFlip, emoji: curEmoji, ease: kf.ease ?? .easeInOut
+            ))
         }
 
-        // 2. Run deterministic 60 Hz interaction solver to bake multi-character choreography & EventTable.
-        var solved = InteractionSolver.solve(tracks: baseTracks, actions: actions, timed: timed, observed: observed, timeline: stage.script.timeline)
+        let lastKey = frames.map(\.time).max() ?? start
+        let end = min(
+            EffectLimits.maximumDuration,
+            ch.duration.map { start + $0 } ?? max(lastKey + 0.5, start + 2.5)
+        )
+
+        var track = CharacterTrack(
+            id: ch.id, role: ch.role, zIndex: ch.zIndex ?? 0,
+            anchorX: anchorX, anchorY: anchorY, start: start, end: end,
+            enterStyle: ch.enter?.style ?? .pop, enterDuration: ch.enter?.duration ?? 0.25,
+            exitStyle: ch.exit?.style ?? .fade, exitDuration: ch.exit?.duration ?? 0.3,
+            keyframes: frames
+        )
+        track.looks = looks
+        track.wobbles = wobbles
+        track.glyphBlends = blends
+        track.smoothPath = ch.path == "smooth"
+        if let g = ch.ghost {
+            track.ghost = CharacterGhost(count: g.count ?? 3, spacing: g.spacing ?? 0.05, opacity: g.opacity ?? 0.4, tint: color(g.tint))
+        }
+        track.maskIndex = maskIndex(ch.mask)
+        if stageCamera?.depth != nil { track.planeDepth = ch.depth ?? 0.5 }
+        if let sh = ch.shadow { track.shadow = CharacterShadow(ground: sh.ground, opacity: sh.opacity ?? 0.35) }
+        return track
+    }
+
+    /// Runs the deterministic 60 Hz interaction solver: the tracks with everyone's actions baked in, the events those fire, and
+    /// the tracks `compileChains` hangs its chains from (`still`).
+    private func choreograph(
+        _ base: [CharacterTrack], timed: [InteractionSolver.TimedEvent], observed: [String: InteractionEvent], on stage: EffectStage
+    ) -> (tracks: [CharacterTrack], events: [String: InteractionEvent], still: [CharacterTrack]) {
+        let timeline = stage.script.timeline
+        var tracks = base
+        var solved = InteractionSolver.solve(tracks: tracks, actions: actions, timed: timed, observed: observed, timeline: timeline)
         var still: [CharacterTrack] = []
         if !scene.chains.isEmpty {
             // Who hangs on a chain is where it takes them, and the others act on them there.
-            let timeline = stage.script.timeline
-            (baseTracks, still) = hang(baseTracks, on: stage, events: solved.events) {
+            (tracks, still) = hang(tracks, on: stage, events: solved.events) {
                 InteractionSolver.solve(tracks: $0, actions: actions, timed: timed, observed: observed, timeline: timeline).tracks
             }
             if scene.chains.contains(where: { $0.carries != nil }) {
-                solved = InteractionSolver.solve(tracks: baseTracks, actions: actions, timed: timed, observed: observed, timeline: timeline)
+                solved = InteractionSolver.solve(tracks: tracks, actions: actions, timed: timed, observed: observed, timeline: timeline)
             }
         }
-        var events = solved.events
-        stage.script.timeline.events = events.mapValues(\.time)
-        let timeline = stage.script.timeline
+        return (solved.tracks, solved.events, still)
+    }
 
-        // 3. Attach event-resolved expressions to each solved character track.
+    /// Puts the solved characters on stage with their expressions, back to front.
+    private func addCharacters(
+        _ tracks: [CharacterTrack], events: [String: InteractionEvent], timeline: EffectTimeline, into stage: inout EffectStage
+    ) {
         var finalTracks: [CharacterTrack] = []
-        for var track in solved.tracks {
+        for var track in tracks {
             let charExpressions: [ExpressionLayer] = expressions.enumerated().compactMap { index, ex in
                 guard ex.character == track.id,
                       let kind = ExpressionKind(rawValue: ex.expression),
@@ -180,33 +246,33 @@ extension EffectRecipeV5 {
         }
         finalTracks.sort { $0.zIndex < $1.zIndex }
         stage.script.characters.append(contentsOf: finalTracks)
-        // Where keys and FX cues fire, now that the characters have moved. One may be placed at another, so in turns.
+    }
+
+    /// `solved` with the places where keys and FX cues fire, now that the characters have moved. One may be placed at another,
+    /// so in turns.
+    private func placed(
+        _ timed: [InteractionSolver.TimedEvent], in solved: [String: InteractionEvent], characters: [CharacterTrack]
+    ) -> [String: InteractionEvent] {
+        var events = solved
         for _ in timed {
             let places = events.mapValues { (t: $0.time, x: $0.x, y: $0.y) }
             for event in timed {
                 guard let time = events[event.id]?.time else { continue }
-                let p = event.at.resolve(at: time, characters: stage.script.characters, events: places, width: 1, height: 1)
+                let p = event.at.resolve(at: time, characters: characters, events: places, width: 1, height: 1)
                 events[event.id]?.x = p.x
                 events[event.id]?.y = p.y
             }
         }
-        let eventCoords = events.mapValues { (t: $0.time, x: $0.x, y: $0.y) }
+        return events
+    }
 
-        stage.script.glyphs = visualGlyphs
-        registerNamedCurves(on: &stage)
-        let context = SceneContext(stage: stage, events: events, timeline: timeline, coords: eventCoords)
-        compileMasks(into: &stage, context)
-        let world = collisionWorld(context)
-        stage.keepsDepth = stageCamera?.depth != nil
+    // MARK: Visuals
 
-        // 3b. Synthesize physical/elemental action FX (shatter, dissolve, ignite, freeze).
-        compilePhysicalActionFX(into: &stage, events: events, timeline: timeline)
-        compileHandoverFX(into: &stage, events: events, timeline: timeline)
-
-        // 4. Compile event-resolved FX cues.
+    /// `fx[]`.
+    private func compileFXCues(into stage: inout EffectStage, _ context: SceneContext) {
         for (index, item) in fx.enumerated() {
             guard let kind = FXKind(rawValue: item.fx),
-                  let startT = item.start.resolve(events: events, timeline: timeline) else { continue }
+                  let startT = context.time(item.start) else { continue }
             var stream = stage.stream(.fx, index)
             let cue = FXCue(
                 id: item.id, kind: kind, at: item.at, target: item.target,
@@ -215,30 +281,34 @@ extension EffectRecipeV5 {
                 layer: item.layer, params: item.params, seed: stream.next()
             )
             let marks = Sightings.marks(stage)
-            FXLibrary.compile(cue, into: &stage, characters: stage.script.characters, events: eventCoords)
+            FXLibrary.compile(cue, into: &stage, characters: stage.script.characters, events: context.coords)
             Self.tag(since: marks, mask: maskIndex(item.mask), depth: context.depth(of: item.at), &stage)
         }
+    }
 
-        // 4b. Compile Schema 4/5 procedural particle layers (`visual.layers`), washes (`visual.washes`),
-        //     capability modules (`fields`, `shapes`, `environment`, `passes`), `interaction`, and custom text profile (`visual.text`).
-        if let washes = visualWashes {
-            for wash in washes.vignettes {
-                guard let t = wash.t.resolve(events: events, timeline: timeline) else { continue }
-                stage.vignette(at: t, color: wash.color, strength: wash.strength, life: wash.life)
-            }
-            for wash in washes.flashes {
-                guard let t = wash.t.resolve(events: events, timeline: timeline) else { continue }
-                stage.flash(at: t, color: wash.color, strength: wash.strength, life: wash.life)
-            }
-            for shake in washes.shakes {
-                guard let t = shake.t.resolve(events: events, timeline: timeline) else { continue }
-                stage.shake(at: t, amplitude: shake.amplitude, life: shake.life)
-            }
+    /// `visual.washes`: vignettes, flashes and shakes.
+    private func compileWashes(into stage: inout EffectStage, _ context: SceneContext) {
+        guard let washes = visualWashes else { return }
+        for wash in washes.vignettes {
+            guard let t = context.time(wash.t) else { continue }
+            stage.vignette(at: t, color: wash.color, strength: wash.strength, life: wash.life)
         }
+        for wash in washes.flashes {
+            guard let t = context.time(wash.t) else { continue }
+            stage.flash(at: t, color: wash.color, strength: wash.strength, life: wash.life)
+        }
+        for shake in washes.shakes {
+            guard let t = context.time(shake.t) else { continue }
+            stage.shake(at: t, amplitude: shake.amplitude, life: shake.life)
+        }
+    }
+
+    /// `visual.layers[]`.
+    private func compileLayers(into stage: inout EffectStage, _ context: SceneContext, world: CollisionWorld, sightings: inout Sightings?) {
         for (index, item) in visualLayers.enumerated() {
             var layer = item.layer
             let extras = item.extras
-            if let offset = item.start?.resolve(events: events, timeline: timeline) {
+            if let offset = context.time(item.start) {
                 layer = EffectRecipe.Layer(shifting: layer, by: offset)
             }
             let marks = Sightings.marks(stage)
@@ -257,76 +327,80 @@ extension EffectRecipeV5 {
             if extras.changesParticles {
                 applyLayerExtras(extras, layerIndex: index, layerName: layer.layer,
                                  startParticleIndex: startIdx, into: &stage,
-                                 events: events, eventCoords: eventCoords, timeline: timeline, world: world)
+                                 events: context.events, eventCoords: context.coords, timeline: context.timeline, world: world)
             }
             Self.tag(since: marks, mask: maskIndex(extras.mask), depth: extras.anchors.emitter.flatMap(context.depth), &stage)
             sightings?.watch(landing: layer.bounce?.emits, captures: announcedCaptures(extras), touches: announcedTouches(extras.allCollides), since: marks, on: stage)
         }
-        func announced(_ attractors: [FlowFieldModule.Attractor]?) -> [String] { (attractors ?? []).compactMap(\.emits) }
-        // Capability modules run after plain layers, in fixed order, matching Schema 4 (`EffectStage.perform(_:)`).
+    }
+
+    /// The events that a block's own attractors fire when they consume a particle.
+    private func announced(_ attractors: [FlowFieldModule.Attractor]?) -> [String] { (attractors ?? []).compactMap(\.emits) }
+
+    /// `visual.fields[]`.
+    private func compileFields(into stage: inout EffectStage, _ context: SceneContext, sightings: inout Sightings?) {
         for (index, host) in visualFields.enumerated() {
             let marks = Sightings.marks(stage)
             defer { sightings?.watch(captures: announced(host.block.attractors), since: marks, on: stage) }
             var block = host.block
-            if let start = host.start?.resolve(events: events, timeline: timeline) { block.layer = .init(shifting: block.layer, by: start) }
+            if let start = context.time(host.start) { block.layer = .init(shifting: block.layer, by: start) }
             compose(block.layer, extras: host.extras, layerIndex: 0x100 + index, into: &stage) { $0.compose(FlowFieldModule.self, block) }
             Self.tag(since: marks, mask: maskIndex(host.extras.mask), depth: nil, &stage)
         }
+    }
+
+    /// `visual.shapes[]`.
+    private func compileShapes(into stage: inout EffectStage, _ context: SceneContext, sightings: inout Sightings?) {
         for item in visualShapes {
             let raw = item.block, anchors = item.anchors
             let marks = Sightings.marks(stage)
             defer { sightings?.watch(captures: announced(raw.then?.attractors), since: marks, on: stage) }
             let drawn = [stage.script.back.count, stage.script.light.count, stage.script.front.count]
-            stage.compose(ShapeGrowthModule.self, Self.place(raw, anchors, on: stage, events: eventCoords))
-            if [.bloom, .unfold].contains(raw.shape), let at = anchors.at { Self.carry(bladesSince: drawn, on: at, &stage, events: eventCoords) }
+            stage.compose(ShapeGrowthModule.self, Self.place(raw, anchors, on: stage, events: context.coords))
+            if [.bloom, .unfold].contains(raw.shape), let at = anchors.at { Self.carry(bladesSince: drawn, on: at, &stage, events: context.coords) }
             Self.tag(since: drawn, mask: maskIndex(item.mask), depth: anchors.at.flatMap(context.depth), &stage)
             // A ring is drawn as a pass, so it stays on its character.
             if raw.shape == .ring, let at = anchors.at, var ring = stage.script.passes.popLast() {
-                Self.attach(&ring, to: at, on: stage, events: eventCoords)
+                Self.attach(&ring, to: at, on: stage, events: context.coords)
                 stage.script.passes.append(ring)
             }
         }
+    }
+
+    /// `visual.environment[]`.
+    private func compileEnvironment(into stage: inout EffectStage, _ context: SceneContext, sightings: inout Sightings?) {
         for (index, host) in visualEnvironment.enumerated() {
             let marks = Sightings.marks(stage)
             defer { sightings?.watch(captures: announced(host.block.then?.attractors), since: marks, on: stage) }
             var block = host.block
-            if let layer = block.layer, let start = host.start?.resolve(events: events, timeline: timeline) { block.layer = .init(shifting: layer, by: start) }
+            if let layer = block.layer, let start = context.time(host.start) { block.layer = .init(shifting: layer, by: start) }
             compose(block.layer, extras: host.extras, layerIndex: 0x140 + index, into: &stage) { $0.compose(EnvironmentModule.self, block) }
             Self.tag(since: marks, mask: maskIndex(host.extras.mask), depth: nil, &stage)
         }
+    }
+
+    /// `visual.passes[]`.
+    private func compilePasses(into stage: inout EffectStage, _ context: SceneContext, sightings: inout Sightings?) {
         for (index, item) in visualPasses.enumerated() {
             stage.pass(item.spec, index: index)
             if let at = item.anchors.at, var pass = stage.script.passes.popLast() {
-                Self.attach(&pass, to: at, on: stage, events: eventCoords)
+                Self.attach(&pass, to: at, on: stage, events: context.coords)
                 stage.script.passes.append(pass)
             }
             if let emits = item.spec.emits, let pass = stage.script.passes.last { sightings?.watch(pass, emits: emits, on: stage) }
         }
-        if !scene.liquids.isEmpty {
-            compileLiquids(into: &stage, context, world: world)
-            let touches = announcedTouches(scene.liquids.flatMap(\.collides))
-            if !touches.isEmpty { sightings?.watch(stage.script.liquids.flatMap(\.blobs), touches: touches, on: stage) }
-        }
-        if !scene.chains.isEmpty { compileChains(into: &stage, context, still: still) }
-        // After the events and the named curves exist, so a camera curve can follow either.
-        compileCamera(into: &stage, timeline: timeline)
-        if !visualLights.isEmpty {
-            compilePointLights(into: &stage, events: events, eventCoords: eventCoords, timeline: timeline)
-        }
-        if !interaction.isEmpty {
-            stage.script.interactions = interaction.compactMap { EffectInteraction($0.spec, extras: $0.extras, glyphs: visualGlyphs) }
-        }
-        if let visualText {
-            stage.script.customTextProfile = visualText.resolved(defaultEffectID: id)
-        }
+    }
 
-        // 5. Emit event-resolved audio & haptic cues.
+    // MARK: Sound
+
+    /// `audio`: every cue at its event's time and place, and the ducking under the impacts.
+    private func compileSound(into stage: inout EffectStage, _ context: SceneContext) {
         // Sound variation (pitch ranges, variants, jitter) draws from its own stream, so it never moves a particle.
         var sound = stage.stream(.audio)
         var impacts: [Double] = [], quieter: [Int] = []
         for cue in audioCues {
             // Draw before anything can skip the event, so the draws of the events after it never shift.
-            let resolved = cue.t.resolve(events: events, timeline: timeline)
+            let resolved = context.time(cue.t)
             let played = cue.realize(at: resolved ?? 0, &sound)
             guard resolved != nil else { continue }
             let xPos: Double
@@ -334,7 +408,7 @@ extension EffectRecipeV5 {
                 xPos = explicit * stage.width
             } else if let at = cue.at {
                 xPos = context.point(at, resolved ?? 0).x
-            } else if case let .event(eid, _) = cue.t, let ev = events[eid] {
+            } else if case let .event(eid, _) = cue.t, let ev = context.events[eid] {
                 xPos = ev.x * stage.width
             } else {
                 xPos = stage.width * 0.5
@@ -343,7 +417,7 @@ extension EffectRecipeV5 {
             if cue.envelope != nil || cue.loopUntil != nil {
                 stage.script.cues[stage.script.cues.count - 1].shape = .init(
                     attack: cue.envelope?.attack ?? 0, release: cue.envelope?.release ?? 0,
-                    loopUntil: cue.loopUntil.flatMap { $0.resolve(events: events, timeline: timeline) }, crossfade: cue.crossfade)
+                    loopUntil: context.time(cue.loopUntil), crossfade: cue.crossfade)
             }
             if let changes = soundChanges(cue, context) { stage.script.cues[stage.script.cues.count - 1].changes = changes }
             if cue.impact { impacts.append(played.time) } else { quieter.append(stage.script.cues.count - 1) }
@@ -355,10 +429,5 @@ extension EffectRecipeV5 {
                 stage.script.cues[i].changes = changes
             }
         }
-        // The Reduce Motion still (`quality.poster`): the recipe's own identity moment.
-        if let poster, let time = poster.resolve(events: events, timeline: timeline) { stage.script.posterTime = time }
-        stage.performTouch(hapticEvents, plain: (intensity: 0.8, sharpness: 0.6))
-
-        return events
     }
 }
