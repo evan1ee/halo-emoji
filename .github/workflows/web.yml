@@ -1,5 +1,5 @@
-# The web player (packages/web/player): builds the engine for WebAssembly on the pinned toolchain, then holds what the
-# web draws to what iOS draws for every catalogue recipe (step 6 of docs/plans/web-renderer.md).
+# The web player (packages/web/player): builds the engine for WebAssembly on the pinned toolchain. The comparison of
+# the web's pictures with iOS needs a Mac and is run locally (packages/web/player/compare), not here.
 name: web
 
 on:
@@ -37,32 +37,3 @@ jobs:
           apt-get update -qq && apt-get install -y -qq nodejs >/dev/null
           HALO_WASM_NATIVE=1 packages/web/player/build-wasm.sh
         shell: bash
-      - uses: actions/upload-artifact@v4
-        with:
-          name: player-dist
-          path: packages/web/player/dist
-
-  compare:
-    needs: wasm
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/download-artifact@v4
-        with:
-          name: player-dist
-          path: packages/web/player/dist
-      - name: Install the Metal Toolchain if this Xcode lacks it (effect shader passes)
-        run: xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
-      - name: Web against iOS
-        run: node packages/web/player/compare/compare.mjs
-      - name: Keep the pictures of a failed comparison
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: compare-pictures
-          path: packages/web/player/dist/compare
-          retention-days: 3

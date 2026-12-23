@@ -12,7 +12,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   WebGPU. It plays the 34 catalogue recipes and loaded ones, with sound once turned on. No web capability changes status.
 - Reduce Motion (a still, no flashes or shakes) and a detail level in that player, decided by the engine's own
   preference rules.
-- An image comparison of the web player with iOS (`packages/web/player/compare`) and a workflow that runs it.
+- An image comparison of the web player with iOS (`packages/web/player/compare`), run locally on a Mac, and a workflow that builds the web engine.
 
 ### Changed
 

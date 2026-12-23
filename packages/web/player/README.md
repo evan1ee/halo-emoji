@@ -50,7 +50,7 @@ show that needs something it does not draw:
 
 ## Compare with iOS
 
-On a Mac with Chrome, after a build:
+No workflow runs this: do it before merging a change to drawing. On a Mac with Chrome, after a build:
 
 ```bash
 node packages/web/player/compare/compare.mjs

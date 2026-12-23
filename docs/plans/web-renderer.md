@@ -1,7 +1,6 @@
 # Plan: a web renderer that draws the Swift plan
 
-- **Status:** Steps 1, 2, 4, 5 and 8 implemented; step 3 built and awaiting a person's review; step 6 built, its CI run
-  not yet seen; step 7 built, not yet judged by ear; step 0 not yet measured on a phone. Items marked *spike* are
+- **Status:** Steps 1, 2, 4, 5 and 8 implemented; step 3 built and awaiting a person's review; step 6 runs locally, not in CI; step 7 built, not yet judged by ear; step 0 not yet measured on a phone. Items marked *spike* are
   experiments, not the web player.
 - **Date:** 2026-12-22
 
@@ -116,8 +115,10 @@ Each step ends with a check that can fail. Stop and rethink if it does.
    single frame took 20 ms, in the desktop app's browser on a Mac.
 6. **Image comparison gate.** Render fixed times for all 34 on both platforms and compare with a tolerance set from
    the reviewed frames. *Pass:* runs in CI.
-   *Built* (`packages/web/player/compare`, `.github/workflows/web.yml`); passes on one Mac, **not yet run in CI**. The
-   limits were set from measured differences, since no frames have been reviewed. Results are in the player's README.
+   *Implemented* as a local check (`packages/web/player/compare`), **not in CI** (decided 2026-12-23): hosted macOS
+   runners were often not assigned, and the one CI run that compared differed on all 34 recipes while the same recipes
+   match on a developer's Mac; the cause was not found. `.github/workflows/web.yml` only builds the engine. The limits
+   were set from measured differences, since no frames have been reviewed. Results are in the player's README.
 7. **Sound.** Either compile `HaloFXAudio`'s synthesis to Wasm or keep the web synth; decide by listening.
    *Built:* `HaloFXAudio` is compiled in, so iOS and web share one synthesiser. All 34 render, the slowest in 79 ms, peak
    0.79. **Nobody has listened to it.**
