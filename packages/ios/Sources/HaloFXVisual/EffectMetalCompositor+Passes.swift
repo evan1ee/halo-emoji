@@ -11,12 +11,13 @@ extension EffectMetalCompositor {
         pipeline: any MTLRenderPipelineState,
         src: any MTLTexture,
         dst: any MTLTexture,
+        over: Bool = false,
         uniforms: PostUniforms,
         commandBuffer: any MTLCommandBuffer
     ) {
         let desc = MTLRenderPassDescriptor()
         desc.colorAttachments[0].texture = dst
-        desc.colorAttachments[0].loadAction = .dontCare
+        desc.colorAttachments[0].loadAction = over ? .load : .dontCare
         desc.colorAttachments[0].storeAction = .store
         guard let enc = commandBuffer.makeRenderCommandEncoder(descriptor: desc) else { return }
         var u = uniforms

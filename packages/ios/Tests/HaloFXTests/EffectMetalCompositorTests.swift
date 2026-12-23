@@ -4,7 +4,7 @@ import HaloFXCore
 import HaloFXVisual
 
 #if canImport(Metal)
-@Suite("Unified Metal HDR Compositor & Kawase Bloom (Phase 2)")
+@Suite("Unified Metal HDR Compositor & Bloom (Phase 2)")
 struct EffectMetalCompositorTests {
     private func sampleCinematicScript(includeBloom: Bool = true, includeShockwave: Bool = true) throws -> EffectScript {
         var passes: [String] = []
@@ -65,7 +65,7 @@ struct EffectMetalCompositorTests {
         #expect(compositor.gpu.textures.outstanding == texturesBefore, "Pooled Metal textures leaked")
     }
 
-    @Test("HDR Kawase bloom adds measurable luminous energy around emissive cores")
+    @Test("HDR bloom adds measurable luminous energy around emissive cores")
     func hdrBloomAddsGlowEnergy() throws {
         let compositor = try #require(EffectMetalCompositor.shared)
         let script = try sampleCinematicScript(includeBloom: true, includeShockwave: false)
@@ -79,7 +79,7 @@ struct EffectMetalCompositorTests {
             }
             return total
         }
-        #expect(sumRGB(withBloom) > sumRGB(withoutBloom), "HDR Kawase bloom should increase total luminous halo energy")
+        #expect(sumRGB(withBloom) > sumRGB(withoutBloom), "HDR bloom should increase total luminous halo energy")
     }
 
     @Test("Ping-pong distortion pass visibly warps scene in Metal without Canvas fallback")

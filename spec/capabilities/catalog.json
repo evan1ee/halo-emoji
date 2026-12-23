@@ -20881,7 +20881,7 @@
    "name": "compositor",
    "category": "renderer",
    "domains": [],
-   "description": "Unified HDR (`rgba16Float`) offscreen Metal compositor with emoji textures, blend modes, ping-pong distortion/color passes, separable Kawase bloom, and filmic tone mapping.",
+   "description": "Unified HDR (`rgba16Float`) offscreen Metal compositor with emoji textures, blend modes, ping-pong distortion/color passes, an HDR bloom chain, and filmic tone mapping.",
    "status": "verified",
    "parameters": [],
    "platforms": {

@@ -4296,7 +4296,7 @@
         "ios" : "engine",
         "web" : "unsupported"
       },
-      "summary" : "Unified HDR (`rgba16Float`) offscreen Metal compositor with emoji textures, blend modes, ping-pong distortion/color passes, separable Kawase bloom, and filmic tone mapping."
+      "summary" : "Unified HDR (`rgba16Float`) offscreen Metal compositor with emoji textures, blend modes, ping-pong distortion/color passes, an HDR bloom chain, and filmic tone mapping."
     },
     {
       "evidence" : [

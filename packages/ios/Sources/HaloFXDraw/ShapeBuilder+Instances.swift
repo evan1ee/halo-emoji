@@ -47,6 +47,9 @@ extension ShapeBuilder {
             if !shape.closed, shape.points.count > 4, case let .solid(stop) = shape.fill {
                 out += polyline(shape.points.map(pt), radius: Float(shape.radius * scale), color: EffectShapeInstance.components(stop),
                                      hdrGain: hdrGain, lit: lit, points: &points)
+            } else if !shape.points.isEmpty, case let .fade(stop) = shape.fill {
+                out += polyline(shape.points.map(pt), radius: Float(shape.radius * scale), color: EffectShapeInstance.components(stop),
+                                hdrGain: hdrGain, lit: false, soft: true, points: &points)
             } else {
                 passthrough.append(shape)
             }
@@ -61,10 +64,10 @@ extension ShapeBuilder {
         return out
     }
 
-    /// An open polyline as quads of at most three segments. Each quad knows its neighbours' nearest segments and leaves them the
+    /// An open polyline as quads of at most three segments (eight when `soft`: a wide glow reaches past near joints). Each quad knows its neighbours' nearest segments and leaves them the
     /// pixels that are closer to them, so a translucent line has one even opacity instead of a bead at every joint. A line that
-    /// ends where it starts (a ring) is joined there too.
-    private static func polyline(_ path: [SIMD2<Float>], radius: Float, color: SIMD4<Float>, hdrGain: Float, lit: Bool,
+    /// ends where it starts (a ring) is joined there too. A `soft` one fades from the line to `radius` (kind 2's profile).
+    private static func polyline(_ path: [SIMD2<Float>], radius: Float, color: SIMD4<Float>, hdrGain: Float, lit: Bool, soft: Bool = false,
                                  points: inout [SIMD2<Float>]) -> [ShapeInstance] {
         guard let start = path.first, let finish = path.last, path.count >= 2 else { return [] }
         let gap = start - finish
@@ -76,12 +79,12 @@ extension ShapeBuilder {
         var out: [ShapeInstance] = []
         var i = 0
         while i + 1 < path.count {
-            let end = min(i + 4, path.count)
+            let end = min(i + (soft ? 9 : 4), path.count)
             let slice = path[i..<end]
             let lo = slice.reduce(slice[i]) { pointwiseMin($0, $1) }, hi = slice.reduce(slice[i]) { pointwiseMax($0, $1) }
             let links: Float = (i > 0 || closes ? 1 : 0) + (end < path.count || closes ? 2 : 0)
-            out.append(ShapeInstance(from: lo, to: hi, radius: radius, kind: 0, pad: SIMD2(Float(base + i), Float(slice.count)),
-                                     inner: color, mid: color, extra: SIMD4(hdrGain, 1, lit ? 1 : 0, links)))
+            out.append(ShapeInstance(from: lo, to: hi, radius: radius, kind: soft ? 2 : 0, pad: SIMD2(Float(base + i), Float(slice.count)),
+                                     inner: color, mid: soft ? SIMD4(0.5, color.w * 0.5, 0.5, color.w * 0.5) : color, extra: SIMD4(hdrGain, 1, lit ? 1 : 0, links)))
             i = end - 1
         }
         return out
@@ -187,7 +190,7 @@ extension ShapeBuilder {
                 let ease = 1 - pow(1 - progress, 2.5)
                 let r = Float(max(2.0, p.size * (0.15 + 0.85 * ease) * scale))
                 let alpha = (1 - progress) * min(1, progress * 8)
-                let thickness = Float(max(1.5, p.size * 0.06 * (1 - progress * 0.6) * scale))
+                let thickness = Float(max(1.5, p.size * 0.036 * (1 - progress * 0.6) * scale))
                 let pos = pt(center)
                 // The tile reaches to where the shader's glow has faded out (about six strokes), not to the stroke's edge, which
                 // cut the glow off in a square.
@@ -197,15 +200,8 @@ extension ShapeBuilder {
                                          inner: rgba(p.color, alpha: alpha), mid: SIMD4(1, 1, 1, Float(alpha)),
                                          extra: SIMD4(isLight ? 2.1 : 1.3, 1, 0, 0)))
             case .bolt:
-                guard p.points.count >= 2 else { continue }
-                let flicker = 0.55 + 0.45 * abs(sin(time * 42 + p.phase))
-                let alpha = (1 - progress) * flicker
-                let mapped = p.points.map(pt)
-                // Outer colored halo + inner hot white HDR core, chunked into 3-segment quads for tight GPU AABBs.
-                let haloC = rgba(p.color, alpha: alpha * 0.65)
-                let coreC = SIMD4<Float>(1, 1, 1, Float(alpha))
-                out += polyline(mapped, radius: Float(p.size * 2.2 * scale), color: haloC, hdrGain: 2.0, lit: false, points: &points)
-                out += polyline(mapped, radius: Float(p.size * 0.75 * scale), color: coreC, hdrGain: 2.8, lit: false, points: &points)
+                out += convertSoftShapes(EffectSoftShape.bolt(p, age: age, progress: progress, time: time), offset: offset, scale: scale,
+                                         hdrGain: 2.6, points: &points)
             case .flame where p.material == .combustion:
                 for sprite in EffectAdvanced.combustionSprites(p, age: age, progress: progress) {
                     let middle = CGPoint(x: center.x + sprite.rect.midX + sprite.lean * sprite.rect.midY, y: center.y + sprite.rect.midY)

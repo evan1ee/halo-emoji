@@ -22,21 +22,57 @@ package enum SpriteTextures {
         return t * t * (3 - 2 * t)
     }
 
-    /// Premultiplied RGBA8, `count` sprites of `side`², top row first. Colour is grey light (lit top, darker base); the
-    /// shape's colour multiplies it.
+    /// Premultiplied RGBA8, `count` sprites of `side`², top row first. A cauliflower head of smoke: round billows piled on each
+    /// other, big in the middle and small at the rim, roughened by noise and lit from the upper left, dark in the creases and
+    /// underneath. The shape's colour multiplies that grey.
     package static let puffs: [UInt8] = {
         let count = SpriteSheets.puffCount, side = puffSide
         var px = [UInt8](repeating: 0, count: count * side * side * 4)
         for sprite in 0..<count {
             let seed = UInt64(0x5A0C + sprite)
+            func random(_ i: Int, _ salt: Double) -> Double {
+                let v = sin(Double(i) * 12.9898 + salt * 78.233 + Double(sprite) * 37.719) * 43758.5453
+                return v - floor(v)
+            }
+            let billows = (0..<15).map { i -> (x: Double, y: Double, r: Double, z: Double) in
+                let out = (Double(i) / 15).squareRoot() * 0.6, a = Double(i) * 2.39996 + Double(sprite) * 1.7 + random(i, 1) * 0.7
+                let r = 0.2 + 0.16 * (1 - out) + 0.16 * random(i, 2)
+                return (cos(a) * out, sin(a) * out, r, 0.42 * (1 - out * out) + 0.16 * random(i, 3))
+            }
+            // How far the smoke stands out toward the viewer; both its density and its shading come from this.
+            var height = [Double](repeating: 0, count: side * side)
             for y in 0..<side {
                 for x in 0..<side {
-                    let u = (Double(x) + 0.5) / Double(side) * 2 - 1, v = (Double(y) + 0.5) / Double(side) * 2 - 1
-                    let r = (u * u + v * v).squareRoot()
-                    let n = EffectNoise.fbm(u * 2.2 + 10, v * 2.2 + 10, 0.5, seed, octaves: 5)
-                    let falloff = max(0, 1 - r)
-                    let density = max(0, min(1, falloff * falloff * (1.1 + 1.6 * n) * 1.3))
-                    let light = max(0, min(1, 0.8 + 0.2 * (-v) + 0.12 * n))
+                    var u = (Double(x) + 0.5) / Double(side) * 2 - 1, v = (Double(y) + 0.5) / Double(side) * 2 - 1
+                    guard u * u + v * v < 1 else { continue }
+                    let rim = smoothstep(1, 0.66, (u * u + v * v).squareRoot())
+                    let rough = EffectNoise.fbm(u * 3.2 + 10, v * 3.2 + 10, 0.5, seed, octaves: 4)
+                    u += 0.2 * EffectNoise.fbm(u * 2.4 + 3, v * 2.4 + 8, 1.5, seed &+ 91, octaves: 3)
+                    v += 0.2 * EffectNoise.fbm(u * 2.4 + 13, v * 2.4 + 2, 2.5, seed &+ 92, octaves: 3)
+                    var top = 0.0
+                    for b in billows {
+                        let d2 = ((u - b.x) * (u - b.x) + (v - b.y) * (v - b.y)) / (b.r * b.r)
+                        if d2 < 1 { top = max(top, b.z * (1 - d2 * d2) + b.r * (1 - d2).squareRoot()) }
+                    }
+                    height[y * side + x] = max(0, top + 0.27 * rough) * rim
+                }
+            }
+            func at(_ x: Int, _ y: Int) -> Double { height[min(max(y, 0), side - 1) * side + min(max(x, 0), side - 1)] }
+            for y in 0..<side {
+                for x in 0..<side {
+                    let h = at(x, y)
+                    let density = smoothstep(0.04, 0.72, h) * 0.92
+                    var dx = 0.0, dy = 0.0, around = 0.0
+                    for k in -2...2 {
+                        dx += at(x + 2, y + k) - at(x - 2, y + k)
+                        dy += at(x + k, y + 2) - at(x + k, y - 2)
+                    }
+                    for (ox, oy) in [(-7, 0), (7, 0), (0, -7), (0, 7), (-5, -5), (5, 5), (-5, 5), (5, -5)] { around += at(x + ox, y + oy) }
+                    dx *= 1.7; dy *= 1.7
+                    let facing = (dx * 0.42 + dy * 0.72 + 0.55) / (dx * dx + dy * dy + 1).squareRoot()
+                    // A pixel lower than what stands around it sits in a crease, where little light gets.
+                    let open = max(0, min(1, 0.75 + (h - around / 8) * 3))
+                    let light = max(0.13, min(1, (0.3 + 0.72 * max(0, facing)) * (0.45 + 0.55 * open)))
                     let a = (density * 255).rounded()
                     let g = (light * a).rounded()
                     let i = ((sprite * side + y) * side + x) * 4

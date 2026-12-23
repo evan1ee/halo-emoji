@@ -291,12 +291,18 @@ extension EffectSoftShape {
         let eased = 1 - pow(1 - progress, 3)
         let radius = side * (0.15 + 0.85 * eased)
         if p.flip > 0 { pen.scale(1, p.flip) }
-        let circle = (0...40).map { CGPoint(x: cos(Double($0) * .pi / 20) * radius, y: sin(Double($0) * .pi / 20) * radius) }
-        let lineW = max(1, side * 0.048 * (1 - progress) + 1)
+        // Enough corners that none shows: a chord strays from its arc by under a third of a point.
+        let corners = min(120, max(40, Int(2.8 * radius.squareRoot() * 2.2)))
+        let circle = (0...corners).map { k -> CGPoint in
+            let a = Double(k % corners) / Double(corners) * 2 * .pi
+            return CGPoint(x: cos(a) * radius, y: sin(a) * radius)
+        }
+        // A pressure front: it thins as it spreads, a bright edge in a wash of its own light.
+        let lineW = max(0.9, side * 0.02 * (1 - progress) + 0.7), left = pow(1 - progress, 1.35)
         let color = p.color
-        pen.stroke(circle, width: lineW * 2.6, color, 0.32 * (1 - progress))
-        pen.stroke(circle, width: lineW, color, 0.9 * (1 - progress))
-        pen.stroke(circle, width: max(0.6, lineW * 0.35), .white, 0.45 * (1 - progress))
+        pen.glowLine(circle, lineW * 3.4, color, 0.55 * left)
+        pen.glowLine(circle, lineW * 1.1, color, left)
+        pen.stroke(circle, width: max(0.6, lineW * 0.3), .white, 0.7 * left)
     }
 
     fileprivate static func note(_ p: EffectScript.Particle, age: Double, progress: Double, pen: inout FigurePen) {
@@ -513,6 +519,12 @@ fileprivate struct FigurePen {
     mutating func stroke(_ points: [CGPoint], width: Double, _ color: EffectColor, _ opacity: Double = 1) {
         guard points.count > 1, alpha > 0.002 else { return }
         shapes.append(.polyline(points.map { transform.apply($0) }, max(0.35, width / 2 * widthScale), stop(color, opacity)))
+    }
+
+    /// A line of light, gone `radius` away from it.
+    mutating func glowLine(_ points: [CGPoint], _ radius: Double, _ color: EffectColor, _ opacity: Double) {
+        guard points.count > 1, alpha > 0.002 else { return }
+        shapes.append(.glowLine(points.map { transform.apply($0) }, max(0.5, radius * widthScale), stop(color, opacity)))
     }
 
     /// A disc; foreshortened to an ellipse when the figure is tumbling.

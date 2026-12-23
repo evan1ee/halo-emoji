@@ -99,11 +99,11 @@ package enum EffectAdvanced {
     package static func billowLobes(_ particle: EffectScript.Particle, age: Double, progress: Double, center: CGPoint,
                             lightMode: Bool) -> [EffectSoftShape] {
         let radius = particle.size * (0.45 + 1.15 * sqrt(progress))
-        // Five overlapping lobes sum to roughly the original three-disc puff's peak opacity, not double it.
-        let density = (lightMode ? 0.15 : 0.13) * pow(1 - progress, 1.3) * min(1, age / 0.12)
+        // Dense enough at birth that the billows hide each other, thin as air at the end.
+        let density = (lightMode ? 0.24 : 0.23) * pow(1 - progress, 1.25) * min(1, age / 0.12)
         guard radius > 0.5, density > 0.003 else { return [] }
         let tone = smokeTone(particle.color, lightMode: lightMode)
-        let roll = 0.55 * age + particle.phase
+        let roll = 0.4 * age + particle.phase
         var lobes: [EffectSoftShape] = []
         for i in 0..<5 {
             let index = Double(i)
@@ -118,10 +118,13 @@ package enum EffectAdvanced {
             let la = density * (i == 0 ? 0.95 : 0.62)
             guard r > 0.01, la > 0.0005 else { continue }
             lobes.append(.disc(CGPoint(x: lx, y: ly), r * 1.25, .puff(.init(color: tone, alpha: min(1, la * (lightMode ? 2.2 : 3.0))), sprite: i + Int(particle.phase * 7),
-                                                                    rotation: particle.phase * 3 + index * 1.3 + age * 0.25)))
+                                                                    rotation: upright(particle.phase * 3 + index * 1.3) + age * 0.1)))
         }
         return lobes
     }
+
+    /// A small lean out of any angle: a puff is painted lit from above, so it must never stand on its head.
+    package static func upright(_ angle: Double) -> Double { 0.45 * sin(angle) }
 
     /// Flip-angle material shading for confetti. Paper: Lambert-like diffuse. Foil: diffuse plus a narrow specular glint.
     package static func flipShade(_ color: EffectColor, turn: Double, material: EffectScript.Particle.Material) -> EffectColor {

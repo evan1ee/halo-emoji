@@ -8,7 +8,7 @@
     "summary": "A bashful 😊 holds out a 🌹 and carries it across in a shy little arc; as the receiver takes it and lights up into 🥹, the rose sheds its petals on a warm breeze that sweeps them across the whole stage to soft harp strings.",
     "category": "wealth",
     "tags": ["emoji", "rose", "gift", "romance", "interaction", "catalogue-v1"],
-    "revision": 2,
+    "revision": 3,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 19,
+    "registry": 27,
     "capabilities": [
       "audio.space.studio",
       "text.formation",
@@ -62,9 +62,9 @@
     "camera": {
       "zoom": {
         "curve": [
-          [0, 1],
-          [1.1, 1.04, "easeInOut"],
-          [3.4, 1, "easeInOut"]
+          [0, 1.04],
+          [1.1, 1.082, "easeInOut"],
+          [3.4, 1.04, "easeInOut"]
         ]
       }
     }
@@ -77,8 +77,8 @@
       "id": "giver",
       "role": "giver",
       "emoji": "😊",
-      "at": [0.26, 0.58],
-      "scale": 1.45,
+      "at": [0.2904, 0.58],
+      "scale": 1.958,
       "zIndex": 2,
       "start": 0,
       "duration": 3.6,
@@ -94,7 +94,8 @@
         {
           "t": 0.2,
           "rotation": -0.08,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "at": [0.2908, 0.58]
         },
         {
           "t": 0.45,
@@ -111,7 +112,7 @@
         {
           "t": 1.5,
           "rotation": -0.04,
-          "at": [0.27, 0.58],
+          "at": [0.3064, 0.58],
           "emoji": "☺️",
           "ease": "easeInOut",
           "swap": "blend"
@@ -119,12 +120,14 @@
         {
           "t": 2.3,
           "rotation": 0.05,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "at": [0.2986, 0.58]
         },
         {
           "t": 3,
           "rotation": -0.03,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "at": [0.2903, 0.58]
         }
       ]
     },
@@ -133,7 +136,7 @@
       "role": "prop",
       "emoji": "🌹",
       "at": [0.38, 0.6],
-      "scale": 1,
+      "scale": 1.35,
       "rotation": 0.5,
       "zIndex": 4,
       "start": 0,
@@ -162,14 +165,14 @@
           "t": 0.78,
           "at": [0.52, 0.5],
           "rotation": 0.05,
-          "scale": 1.08,
+          "scale": 1.458,
           "ease": "easeOut"
         },
         {
           "t": 1.1,
           "at": [0.6, 0.57],
           "rotation": -0.35,
-          "scale": 1,
+          "scale": 1.35,
           "ease": "easeIn",
           "glow": 0.9,
           "wobble": 0.4
@@ -188,7 +191,7 @@
           "t": 3.3,
           "at": [0.61, 0.57],
           "rotation": -0.32,
-          "scale": 0.96,
+          "scale": 1.296,
           "ease": "easeInOut"
         }
       ],
@@ -198,8 +201,8 @@
       "id": "receiver",
       "role": "receiver",
       "emoji": "🙂",
-      "at": [0.74, 0.58],
-      "scale": 1.45,
+      "at": [0.6949, 0.58],
+      "scale": 1.958,
       "zIndex": 2,
       "start": 0,
       "duration": 3.6,
@@ -215,48 +218,55 @@
         {
           "t": 0.8,
           "rotation": 0,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "at": [0.6923, 0.58]
         },
         {
           "t": 1.05,
           "tint": "#ff6b8b",
-          "tintAmount": 0
+          "tintAmount": 0,
+          "at": [0.6922, 0.58]
         },
         {
           "t": 1.1,
           "emoji": "😳",
           "rotation": -0.1,
-          "scale": 1.55,
-          "ease": "easeOut"
+          "scale": 2.093,
+          "ease": "easeOut",
+          "at": [0.6736, 0.58]
         },
         {
           "t": 1.25,
-          "tintAmount": 0.3
+          "tintAmount": 0.3,
+          "at": [0.6737, 0.58]
         },
         {
           "t": 1.45,
           "emoji": "🥹",
           "rotation": -0.05,
-          "scale": 1.5,
-          "at": [0.73, 0.575],
+          "scale": 2.025,
+          "at": [0.684, 0.575],
           "ease": "easeInOut",
           "swap": "blend"
         },
         {
           "t": 2.2,
           "rotation": -0.12,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "at": [0.6908, 0.575]
         },
         {
           "t": 2.6,
           "tintAmount": 0.12,
           "glow": 0.4,
-          "glowColor": "#ffd1dc"
+          "glowColor": "#ffd1dc",
+          "at": [0.697, 0.575]
         },
         {
           "t": 3,
           "rotation": -0.04,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "at": [0.7005, 0.575]
         }
       ]
     }

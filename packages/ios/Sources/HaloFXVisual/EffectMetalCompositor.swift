@@ -27,8 +27,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     let distortPipeline: any MTLRenderPipelineState
     let colorPipeline: any MTLRenderPipelineState
     let bloomExtractPipeline: any MTLRenderPipelineState
-    let kawaseDownPipeline: any MTLRenderPipelineState
-    let kawaseUpPipeline: any MTLRenderPipelineState
+    let bloomDownPipeline: any MTLRenderPipelineState
+    let bloomUpPipeline: any MTLRenderPipelineState
     let toneMapPipeline: any MTLRenderPipelineState
 
     /// The pipelines of a show with masks, depth or liquid, made when the first one is prepared.
@@ -180,8 +180,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
               let distortF = library.makeFunction(name: "haloCompDistortFragment"),
               let colorF = library.makeFunction(name: "haloCompColorFragment"),
               let bloomExtractF = library.makeFunction(name: "haloCompBloomExtract"),
-              let kawaseDownF = library.makeFunction(name: "haloCompKawaseDown"),
-              let kawaseUpF = library.makeFunction(name: "haloCompKawaseUp"),
+              let bloomDownF = library.makeFunction(name: "haloCompBloomDown"),
+              let bloomUpF = library.makeFunction(name: "haloCompBloomUp"),
               let toneMapF = library.makeFunction(name: "haloCompToneMapFragment")
         else { return nil }
         self.library = library
@@ -217,8 +217,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
               let distP = makePipeline(vertex: fullV, fragment: distortF, format: Self.hdrFormat, blend: nil),
               let colP = makePipeline(vertex: fullV, fragment: colorF, format: Self.hdrFormat, blend: nil),
               let bExtP = makePipeline(vertex: fullV, fragment: bloomExtractF, format: Self.hdrFormat, blend: nil),
-              let kDownP = makePipeline(vertex: fullV, fragment: kawaseDownF, format: Self.hdrFormat, blend: nil),
-              let kUpP = makePipeline(vertex: fullV, fragment: kawaseUpF, format: Self.hdrFormat, blend: nil),
+              let bDownP = makePipeline(vertex: fullV, fragment: bloomDownF, format: Self.hdrFormat, blend: nil),
+              let bUpP = makePipeline(vertex: fullV, fragment: bloomUpF, format: Self.hdrFormat, blend: .plusLighter),
               let toneP = makePipeline(vertex: fullV, fragment: toneMapF, format: Self.outputFormat, blend: nil)
         else { return nil }
 
@@ -275,8 +275,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         self.distortPipeline = distP
         self.colorPipeline = colP
         self.bloomExtractPipeline = bExtP
-        self.kawaseDownPipeline = kDownP
-        self.kawaseUpPipeline = kUpP
+        self.bloomDownPipeline = bDownP
+        self.bloomUpPipeline = bUpP
         self.toneMapPipeline = toneP
         self.puffs = puffs
         self.puffNormals = puffNormals
@@ -334,7 +334,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     }
 
     /// Encodes a full `EffectScript` frame at `time` into `target` (`bgra8Unorm`), executing all layers, native emoji
-    /// characters, generator passes, ping-pong distortion/color passes, separable Kawase HDR bloom, and filmic tone mapping.
+    /// characters, generator passes, ping-pong distortion/color passes, HDR bloom, and filmic tone mapping.
     package func encode(
         _ script: EffectScript,
         at time: TimeInterval,
@@ -488,31 +488,30 @@ package final class EffectMetalCompositor: @unchecked Sendable {
             }
         }
 
-        // 3. Quarter-res separable Kawase HDR bloom pass (when bloom pass is active).
+        // 3. HDR bloom: what is brighter than white, down a chain of halved sizes and back up, each level over the next.
         var bloomTexture: (any MTLTexture)?
         var bloomStrength: Float = 0
         if let bloom = list.bloom {
-            let qtrW = max(1, width / 4), qtrH = max(1, height / 4)
-            if let qtrA = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]),
-               let qtrB = gpu.texture(width: qtrW, height: qtrH, format: Self.hdrFormat, usage: [.renderTarget, .shaderRead]) {
-                res.textures.append(contentsOf: [qtrA, qtrB])
-                let spread = bloom.spread
-                // B1: Bright extract (threshold > 1.0 soft knee) directly into qtrA
-                encodePost(pipeline: bloomExtractPipeline, src: currentHDR, dst: qtrA,
-                           uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(width), 1.0 / Float(height)),
-                                                  offset: 1.0, threshold: 0.92, bloomStrength: 1.0, exposure: 1.0),
+            let chain = (0..<FrameList.Bloom.levels).compactMap { level in
+                gpu.texture(width: max(1, width >> (level + 2)), height: max(1, height >> (level + 2)), format: Self.hdrFormat,
+                            usage: [.renderTarget, .shaderRead])
+            }
+            res.textures.append(contentsOf: chain)
+            if chain.count == FrameList.Bloom.levels {
+                func texel(_ texture: any MTLTexture) -> SIMD2<Float> { SIMD2(1 / Float(texture.width), 1 / Float(texture.height)) }
+                encodePost(pipeline: bloomExtractPipeline, src: currentHDR, dst: chain[0],
+                           uniforms: PostUniforms(texelSize: texel(currentHDR), threshold: FrameList.Bloom.threshold),
                            commandBuffer: commandBuffer)
-                // B2: Kawase blur qtrA -> qtrB
-                encodePost(pipeline: kawaseDownPipeline, src: qtrA, dst: qtrB,
-                           uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
-                                                  offset: spread * 1.25, threshold: 0, bloomStrength: 1, exposure: 1),
-                           commandBuffer: commandBuffer)
-                // B3: Kawase upsample qtrB -> qtrA
-                encodePost(pipeline: kawaseUpPipeline, src: qtrB, dst: qtrA,
-                           uniforms: PostUniforms(texelSize: SIMD2(1.0 / Float(qtrW), 1.0 / Float(qtrH)),
-                                                  offset: spread, threshold: 0, bloomStrength: 1, exposure: 1),
-                           commandBuffer: commandBuffer)
-                bloomTexture = qtrA
+                for level in 1..<chain.count {
+                    encodePost(pipeline: bloomDownPipeline, src: chain[level - 1], dst: chain[level],
+                               uniforms: PostUniforms(texelSize: texel(chain[level - 1])), commandBuffer: commandBuffer)
+                }
+                for level in (1..<chain.count).reversed() {
+                    encodePost(pipeline: bloomUpPipeline, src: chain[level], dst: chain[level - 1], over: true,
+                               uniforms: PostUniforms(texelSize: texel(chain[level]), offset: 1, bloomStrength: bloom.share),
+                               commandBuffer: commandBuffer)
+                }
+                bloomTexture = chain[0]
                 bloomStrength = bloom.strength
             }
         }

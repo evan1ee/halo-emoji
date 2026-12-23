@@ -47,5 +47,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0038](ADR-0038-jointed-bodies.md) | Jointed bodies: ropes, tails, ribbons, pendulums | Accepted |
 | [0039](ADR-0039-remove-metal-soft-fill.md) | Metal soft fill removed: the compositor or Canvas, with the same runtime fallback | Accepted |
 | [0040](ADR-0040-web-shares-the-swift-core-and-drawing-rules.md) | The web runs the Swift core and drawing rules through WebAssembly | Accepted |
+| [0041](ADR-0041-cinematic-look-of-the-shared-renderer.md) | The cinematic look: a bloom chain, blurred glyph auras, a dusk on light pages | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

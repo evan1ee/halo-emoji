@@ -61,9 +61,10 @@ package struct EffectShapeInstance {
             // Fixed stops: `inner` carries the colour and the first alpha, `mid` the other three and the start radius.
             var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
             let a = Double(c.w) * stop.alpha
-            c.w = Float(a * 0.92)
+            c.w = Float(a * EffectSoftShape.nightStops.0)
             return Self(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 3,
-                            inner: c, mid: SIMD4(Float(a * 0.64), Float(a * 0.22), Float(a * 0.08), 0.08))
+                            inner: c, mid: SIMD4(Float(a * EffectSoftShape.nightStops.1), Float(a * EffectSoftShape.nightStops.2),
+                                       Float(a * EffectSoftShape.nightStops.3), 0.08))
         case let .puff(stop, sprite, rotation):
             // `inner` carries the colour at the stop's alpha, `mid` the sprite layer and the rotation.
             var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))

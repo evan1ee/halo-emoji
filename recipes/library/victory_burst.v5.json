@@ -8,7 +8,7 @@
     "summary": "A drumroll builds as a 🏆 is lifted up from below the stage, two spotlights snapping on to find it; at the top it is thrust overhead and shaken in triumph, confetti cannons fire gold and silver streamers from both corners and the crowd roars.",
     "category": "celebration",
     "tags": ["emoji", "trophy", "victory", "celebration", "catalogue-v1"],
-    "revision": 2,
+    "revision": 3,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 19,
+    "registry": 27,
     "capabilities": [
       "audio.space.outdoor",
       "text.formation",
@@ -28,7 +28,6 @@
       "emoji.keyframes",
       "emoji.look",
       "emoji.wobble",
-      "shape.stroke",
       "shape.confetti.streamer",
       "motion.wave",
       "modifier.spin",
@@ -54,7 +53,12 @@
       "haptic.ramp",
       "haptic.impact",
       "haptic.style.heavy",
-      "haptic.pattern"
+      "haptic.pattern",
+      "modifier.swayRate",
+      "shape.flash",
+      "shape.glow",
+      "shape.spark",
+      "wash.backdrop"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -77,6 +81,11 @@
           [1.05, 0, "easeOut"]
         ]
       }
+    },
+    "backdrop": {
+      "opacity": 0.72,
+      "color": "#0c0a18",
+      "holdEnd": 3.5
     }
   },
   "quality": {
@@ -88,7 +97,7 @@
       "role": "lead",
       "emoji": "🏆",
       "at": [0.5, 0.86],
-      "scale": 1.6,
+      "scale": 2.24,
       "zIndex": 3,
       "start": 0,
       "duration": 3.8,
@@ -122,8 +131,8 @@
         {
           "t": 1.05,
           "at": [0.5, 0.47],
-          "scaleX": 2.05,
-          "scaleY": 2.25,
+          "scaleX": 2.87,
+          "scaleY": 3.15,
           "rotation": 0,
           "ease": "easeOut",
           "glow": 1,
@@ -132,7 +141,7 @@
         },
         {
           "t": 1.25,
-          "scale": 2,
+          "scale": 2.8,
           "ease": "outBack"
         },
         {
@@ -167,7 +176,7 @@
         },
         {
           "t": 3.2,
-          "scale": 1.95,
+          "scale": 2.73,
           "ease": "easeInOut"
         },
         {
@@ -195,152 +204,132 @@
     },
     "layers": [
       {
-        "shape": "stroke",
+        "shape": "beam",
         "layer": "back",
         "count": 1,
         "fixedCount": true,
-        "colors": ["#fff3c438"],
+        "colors": ["#fff6d5"],
         "emitter": {
           "type": "point",
-          "at": [0.04, 1]
+          "at": [0.845, -0.04]
+        },
+        "timing": {
+          "delay": 1.0,
+          "life": 2.5
+        },
+        "size": 760,
+        "velocity": {
+          "speed": 0,
+          "angle": 1.86
+        },
+        "modifiers": {
+          "trail": 0.1,
+          "sway": 0.16,
+          "swayRate": 2.2
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 0],
+            [0.05, 1],
+            [0.85, 0.8],
+            [1, 0]
+          ]
+        }
+      },
+      {
+        "shape": "beam",
+        "layer": "back",
+        "count": 1,
+        "fixedCount": true,
+        "colors": ["#ffe9b0"],
+        "emitter": {
+          "type": "point",
+          "at": [0.96, 1.02]
         },
         "timing": {
           "delay": 0.1,
           "life": 3.3
         },
-        "size": 6,
-        "stroke": {
-          "points": [
-            [0.04, 1],
-            [0.6526, -0.0281],
-            [0.6526, -0.0281],
-            [0.6526, -0.0281],
-            [0.6526, -0.0281]
+        "size": 900,
+        "velocity": {
+          "speed": 0,
+          "angle": -1.94
+        },
+        "modifiers": {
+          "trail": 0.13
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 0],
+            [0.1, 0.9],
+            [0.3, 1],
+            [0.85, 0.8],
+            [1, 0]
           ]
         }
       },
       {
-        "shape": "stroke",
+        "shape": "beam",
         "layer": "back",
         "count": 1,
         "fixedCount": true,
-        "colors": ["#fff3c470"],
+        "colors": ["#fff6d5"],
         "emitter": {
           "type": "point",
-          "at": [0.04, 1]
+          "at": [0.15499999999999997, -0.04]
         },
         "timing": {
-          "delay": 0.14,
-          "life": 3.3
+          "delay": 1.0,
+          "life": 2.5
         },
-        "size": 8,
-        "stroke": {
-          "points": [
-            [0.04, 1],
-            [0.7849, -0.0093],
-            [0.7849, -0.0093],
-            [0.7849, -0.0093],
-            [0.7849, -0.0093]
+        "size": 760,
+        "velocity": {
+          "speed": 0,
+          "angle": 1.28
+        },
+        "modifiers": {
+          "trail": 0.1,
+          "sway": 0.16,
+          "swayRate": 2.2
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 0],
+            [0.05, 1],
+            [0.85, 0.8],
+            [1, 0]
           ]
         }
       },
       {
-        "shape": "stroke",
+        "shape": "beam",
         "layer": "back",
         "count": 1,
         "fixedCount": true,
-        "colors": ["#fff3c438"],
+        "colors": ["#ffe9b0"],
         "emitter": {
           "type": "point",
-          "at": [0.04, 1]
+          "at": [0.04, 1.02]
         },
         "timing": {
-          "delay": 0.18,
+          "delay": 0.1,
           "life": 3.3
         },
-        "size": 6,
-        "stroke": {
-          "points": [
-            [0.04, 1],
-            [0.9146, 0.0132],
-            [0.9146, 0.0132],
-            [0.9146, 0.0132],
-            [0.9146, 0.0132]
-          ]
-        }
-      },
-      {
-        "shape": "stroke",
-        "layer": "back",
-        "count": 1,
-        "fixedCount": true,
-        "colors": ["#fff3c438"],
-        "emitter": {
-          "type": "point",
-          "at": [0.96, 1]
+        "size": 900,
+        "velocity": {
+          "speed": 0,
+          "angle": -1.2
         },
-        "timing": {
-          "delay": 0.18,
-          "life": 3.3
+        "modifiers": {
+          "trail": 0.13
         },
-        "size": 6,
-        "stroke": {
-          "points": [
-            [0.96, 1],
-            [0.0854, 0.0132],
-            [0.0854, 0.0132],
-            [0.0854, 0.0132],
-            [0.0854, 0.0132]
-          ]
-        }
-      },
-      {
-        "shape": "stroke",
-        "layer": "back",
-        "count": 1,
-        "fixedCount": true,
-        "colors": ["#fff3c470"],
-        "emitter": {
-          "type": "point",
-          "at": [0.96, 1]
-        },
-        "timing": {
-          "delay": 0.22,
-          "life": 3.3
-        },
-        "size": 8,
-        "stroke": {
-          "points": [
-            [0.96, 1],
-            [0.2151, -0.0093],
-            [0.2151, -0.0093],
-            [0.2151, -0.0093],
-            [0.2151, -0.0093]
-          ]
-        }
-      },
-      {
-        "shape": "stroke",
-        "layer": "back",
-        "count": 1,
-        "fixedCount": true,
-        "colors": ["#fff3c438"],
-        "emitter": {
-          "type": "point",
-          "at": [0.96, 1]
-        },
-        "timing": {
-          "delay": 0.26,
-          "life": 3.3
-        },
-        "size": 6,
-        "stroke": {
-          "points": [
-            [0.96, 1],
-            [0.3474, -0.0281],
-            [0.3474, -0.0281],
-            [0.3474, -0.0281],
-            [0.3474, -0.0281]
+        "curves": {
+          "opacityOverLife": [
+            [0, 0],
+            [0.1, 0.9],
+            [0.3, 1],
+            [0.85, 0.8],
+            [1, 0]
           ]
         }
       },
@@ -357,14 +346,14 @@
           "delay": [1.05, 1.11],
           "life": [1.9, 2.4]
         },
-        "size": [11, 16],
+        "size": [13, 20],
         "velocity": {
-          "speed": [820, 1150],
+          "speed": [1150, 2350],
           "angle": [-1.2, -0.95]
         },
         "forces": {
-          "gravity": 420,
-          "drag": 1.6
+          "gravity": 300,
+          "drag": 1.7
         },
         "motion": {
           "type": "wave",
@@ -388,14 +377,14 @@
           "delay": [1.05, 1.13],
           "life": [1.8, 2.3]
         },
-        "size": [4, 8],
+        "size": [8, 13],
         "velocity": {
-          "speed": [700, 1150],
+          "speed": [1150, 2350],
           "angle": [-1.32, -0.83]
         },
         "forces": {
-          "gravity": 380,
-          "drag": 1.9
+          "gravity": 300,
+          "drag": 1.7
         },
         "modifiers": {
           "flip": [3, 8],
@@ -447,14 +436,14 @@
           "delay": [1.05, 1.11],
           "life": [1.9, 2.4]
         },
-        "size": [11, 16],
+        "size": [13, 20],
         "velocity": {
-          "speed": [820, 1150],
+          "speed": [1150, 2350],
           "angle": [-2.19, -1.94]
         },
         "forces": {
-          "gravity": 420,
-          "drag": 1.6
+          "gravity": 300,
+          "drag": 1.7
         },
         "motion": {
           "type": "wave",
@@ -478,14 +467,14 @@
           "delay": [1.05, 1.13],
           "life": [1.8, 2.3]
         },
-        "size": [4, 8],
+        "size": [8, 13],
         "velocity": {
-          "speed": [700, 1150],
+          "speed": [1150, 2350],
           "angle": [-2.31, -1.82]
         },
         "forces": {
-          "gravity": 380,
-          "drag": 1.9
+          "gravity": 300,
+          "drag": 1.7
         },
         "modifiers": {
           "flip": [3, 8],
@@ -557,74 +546,6 @@
         }
       },
       {
-        "shape": "beam",
-        "layer": "light",
-        "count": 1,
-        "fixedCount": true,
-        "colors": ["#fff6d5"],
-        "emitter": {
-          "type": "point",
-          "at": [0.08, -0.02]
-        },
-        "velocity": {
-          "speed": 0,
-          "angle": 1.15
-        },
-        "timing": {
-          "delay": 0.95,
-          "life": 2.6
-        },
-        "size": 70,
-        "beam": {
-          "reach": 0.95
-        },
-        "modifiers": {
-          "trail": 0.13
-        },
-        "curves": {
-          "opacityOverLife": [
-            [0, 0],
-            [0.06, 0.7],
-            [0.85, 0.55],
-            [1, 0]
-          ]
-        }
-      },
-      {
-        "shape": "beam",
-        "layer": "light",
-        "count": 1,
-        "fixedCount": true,
-        "colors": ["#fff6d5"],
-        "emitter": {
-          "type": "point",
-          "at": [0.92, -0.02]
-        },
-        "velocity": {
-          "speed": 0,
-          "angle": 2
-        },
-        "timing": {
-          "delay": 0.95,
-          "life": 2.6
-        },
-        "size": 70,
-        "beam": {
-          "reach": 0.95
-        },
-        "modifiers": {
-          "trail": 0.13
-        },
-        "curves": {
-          "opacityOverLife": [
-            [0, 0],
-            [0.06, 0.7],
-            [0.85, 0.55],
-            [1, 0]
-          ]
-        }
-      },
-      {
         "shape": "glyph",
         "layer": "front",
         "count": 10,
@@ -649,6 +570,80 @@
         },
         "modifiers": {
           "spin": [-3, 3]
+        }
+      },
+      {
+        "shape": "flash",
+        "layer": "light",
+        "count": 1,
+        "fixedCount": true,
+        "colors": ["#ffe08a"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.46]
+        },
+        "timing": {
+          "delay": 1.05,
+          "life": 0.4
+        },
+        "size": 280,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        }
+      },
+      {
+        "shape": "spark",
+        "layer": "light",
+        "count": 34,
+        "colors": ["#fff4b0", "#ffd700"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.46]
+        },
+        "timing": {
+          "delay": [1.05, 1.08],
+          "life": [0.5, 1]
+        },
+        "size": [1.4, 2.8],
+        "velocity": {
+          "speed": [260, 620],
+          "angle": [0, 6.2832]
+        },
+        "forces": {
+          "gravity": 260,
+          "drag": 2.2
+        },
+        "modifiers": {
+          "trail": 0.06
+        }
+      },
+      {
+        "shape": "glow",
+        "layer": "back",
+        "count": 1,
+        "fixedCount": true,
+        "colors": ["#ffb800"],
+        "emitter": {
+          "type": "point",
+          "at": [0.5, 0.46]
+        },
+        "timing": {
+          "delay": 1.05,
+          "life": 2.5
+        },
+        "size": 280,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 1],
+            [0.2, 0.7],
+            [0.8, 0.5],
+            [1, 0]
+          ]
         }
       }
     ],

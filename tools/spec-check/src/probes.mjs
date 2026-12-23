@@ -60,7 +60,7 @@ export const CONTEXTS = {
   bloomShape: { ...BASE, visual: { shapes: [{ shape: 'bloom', at: [0.5, 0.5], radius: 110, colors: ['#d81e62', '#ffb3cf'], life: 2 }] } },
   unfoldShape: { ...BASE, visual: { shapes: [{ shape: 'unfold', at: [0.5, 0.5], radius: 120, colors: ['#9db8e8', '#ffffff'], life: 2 }] } },
   ringShape: { ...BASE, visual: { shapes: [{ shape: 'ring', at: [0.5, 0.5], size: 100 }] } },
-  pass: { ...BASE, stage: { backdrop: { opacity: 0.9, color: '#804020' } }, characters: [{ ...HERO, at: [0.3, 0.35], emoji: '🧩' }, FRIEND], visual: { layers: [LAYER], passes: [{ kind: 'ripple', at: [0.5, 0.5], radius: 100, strength: 0.6, start: 0.2, end: 1.8 }] } },
+  pass: { ...BASE, stage: { backdrop: { opacity: 0.9, color: '#804020' } }, characters: [{ ...HERO, at: [0.3, 0.35], emoji: '🧩' }, FRIEND], visual: { layers: [LAYER], passes: [{ kind: 'ripple', at: [0.5, 0.5], radius: 100, strength: 1, start: 0.2, end: 1.8 }] } },
   washes: { ...BASE, visual: { washes: { vignettes: [FLASHES], flashes: [FLASHES], shakes: [{ t: 0.3, amplitude: 8, life: 0.4 }] } } },
   light: { ...BASE, characters: [{ ...HERO, emoji: '🗿' }, FRIEND], visual: { layers: [LAYER], lights: [{ id: 'key', at: [0.5, 0.5], color: '#ffffff', intensity: 1, radius: 160, start: 0.2, end: 1.6 }] } },
   keyed: { ...BASE, characters: [{ ...HERO, keyframes: KEYS }] },

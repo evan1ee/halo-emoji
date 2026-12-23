@@ -55,8 +55,9 @@ fn elementalColor(v: Varying) -> vec4f {
       fbm2(vec3f(p * 2.4 + vec2f(0.0, t * 2.6), t * 0.8), seed),
       fbm2(vec3f(p * 2.4 + vec2f(5.2, t * 2.9), t * 0.8), seed + 7.0));
     let f = fbm3(vec3f((p + warp * 0.42) * 3.0 + vec2f(0.0, t * 3.4), t * 1.1), seed + 13.0) * 0.5 + 0.5;
-    let mask = ramp(1.0, 0.18, r + (f - 0.5) * 0.45);
-    let temp = saturate(mask * (0.65 + 0.75 * f) * (1.15 - s.mid.x * 0.55));
+    // Fire eats into its own edge, more as it burns out: a ball first, then torn licks around holes.
+    let mask = ramp(1.0, 0.12, r + (0.5 - f) * (0.7 + s.mid.x * 1.1) + s.mid.x * 0.12);
+    let temp = saturate(mask * (0.42 + 1.02 * f) * (1.18 - s.mid.x * 0.72));
     // Black-body ramp: deep red, orange, gold, white.
     var col = mix(vec3f(0.45, 0.05, 0.01), vec3f(1.0, 0.36, 0.04), ramp(0.08, 0.45, temp));
     col = mix(col, vec3f(1.0, 0.86, 0.35), ramp(0.45, 0.78, temp));
