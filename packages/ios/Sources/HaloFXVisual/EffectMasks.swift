@@ -18,6 +18,7 @@ extension EffectScene {
             out.scaleBy(x: place.scale, y: place.scale)
         }
         out.translateBy(x: shake.dx, y: shake.dy)
+        if let blur = lens?.blur(tag.depth), blur > 0 { out.addFilter(.blur(radius: blur * 0.6)) }
         return out
     }
 

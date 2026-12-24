@@ -134,14 +134,14 @@ package enum EffectImageQuality {
 
     // MARK: Strobing
 
-    /// How far an emoji moved from one frame to the next, and when.
+    /// How far an emoji jumped from one frame to the next, and when.
     package struct Step: Equatable, Sendable {
         package let character: String, time: Double, points: Double
     }
 
     /// Every step of at least `least` points on screen at 60 frames a second, by the outline and the middle of each visible
-    /// character through the camera. Camera shake is left out: it is meant to jolt. Nothing blurs an emoji along its path
-    /// today; a renderer that does must take the length of that streak off the step here.
+    /// character through the camera. Camera shake is left out: it is meant to jolt. The streaks a fast emoji
+    /// leaves on the two frames (`CharacterShutter`) fill the way between them, so only what they leave open counts.
     package static func steps(_ script: EffectScript, size: CGSize, least: Double) -> [Step] {
         let side = 96.0 * min(size.width, size.height) / EffectLimits.designWidth, reach = 0.39
         func marks(_ track: CharacterTrack, _ time: Double) -> [CGPoint]? {
@@ -162,7 +162,10 @@ package enum EffectImageQuality {
                 defer { before = now }
                 guard let before, let now, on.contains(now[0]) || on.contains(before[0]) else { continue }
                 let moved = zip(before, now).map { hypot($1.x - $0.x, $1.y - $0.y) }.max() ?? 0
-                if moved >= least { found.append(Step(character: track.id, time: time, points: moved)) }
+                guard moved >= least else { continue }
+                let streaks = [time - 1 / framesPerSecond, time].map { CharacterShutter.streak(track, in: script, at: $0, size: size) }
+                let open = moved - (streaks[0] + streaks[1]) / 2
+                if open >= least { found.append(Step(character: track.id, time: time, points: open)) }
             }
         }
         return found

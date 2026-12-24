@@ -29,16 +29,15 @@ package struct CastShadow {
     package var shear: Double
     package var opacity: Double
     package var blur: Double
+    /// Where the glyph's feet are in its square, from the top (`EmojiLandmarks`).
+    package var stand: Double
     package var tag: SceneTag
-
-    /// Where a glyph's feet are in its square, measured: 0.85 standing animals and people, 0.82 faces.
-    package static let feet = 0.845
 }
 
 /// What a frame holds besides its shapes, evaluated the same way for every backend.
 package enum FrameRules {
     /// A character's em box on the design stage, in points.
-    package static let characterDesignSize = 96.0
+    package static let characterDesignSize = CharacterPose.designSide
 
     /// The lights on at `time` (at most 8, as the compositor takes), following their characters.
     package static func activeLights(_ script: EffectScript, at time: TimeInterval, size: CGSize) -> [ActiveLight] {
@@ -57,7 +56,8 @@ package enum FrameRules {
     static func center(of light: EffectScript.PointLight, _ script: EffectScript, at time: TimeInterval, size: CGSize) -> CGPoint {
         guard let id = light.anchorCharacter, let track = script.characters.first(where: { $0.id == id }),
               let pose = track.pose(at: min(max(time, track.start), track.end)) else { return light.position }
-        return CGPoint(x: (pose.x + light.offsetX) * size.width, y: (pose.y + light.offsetY) * size.height)
+        let reach = light.anchorPart.map { pose.reach(to: $0, on: size) } ?? .zero
+        return CGPoint(x: (pose.x + light.offsetX) * size.width + reach.x, y: (pose.y + light.offsetY) * size.height + reach.y)
     }
 
     /// The scene's camera shake at `time`: the sum of the script's decaying shakes.
@@ -84,8 +84,9 @@ package enum FrameRules {
             let from = center(of: light, script, at: time, size: size), radius = light.radius.value(at: time)
             for track in script.characters where track.id != light.anchorCharacter {
                 guard let pose = track.pose(at: time), pose.opacity > 0.01, abs(pose.scaleX) > 0.02 else { continue }
+                let stand = EmojiLandmarks.of(pose.emoji).bottom
                 var feet = CGPoint(x: pose.x * size.width + (0.5 - pose.anchorX) * side * pose.scaleX,
-                                   y: pose.y * size.height + (CastShadow.feet - pose.anchorY) * side * pose.scaleY)
+                                   y: pose.y * size.height + (stand - pose.anchorY) * side * pose.scaleY)
                 let lifted = feet.y
                 if let ground = track.shadow { feet.y = max(feet.y, ground.placement(feet: feet.y / size.height).y * size.height) }
                 let height = feet.y - from.y, away = feet.x - from.x, reach = hypot(height, away)
@@ -97,9 +98,10 @@ package enum FrameRules {
                 let gap = (feet.y - lifted) / side
                 let opacity = dark * level * pose.opacity / (1 + gap * 2)
                 guard opacity > 0.01 else { continue }
+                let soft = min(1, 0.22 + 0.5 * reach / radius + gap)
                 out.append(.init(emoji: pose.emoji, feet: feet, width: abs(pose.scaleX), length: long * abs(pose.scaleY),
                                  shear: min(1.7, max(-1.7, away / height)) * long * 1.1, opacity: opacity,
-                                 blur: min(1, 0.22 + 0.5 * reach / radius + gap), tag: .init(track)))
+                                 blur: soft, stand: stand, tag: .init(track)))
             }
         }
         return out

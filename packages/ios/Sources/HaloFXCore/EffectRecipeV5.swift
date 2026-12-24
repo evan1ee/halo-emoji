@@ -36,6 +36,11 @@ package struct EffectRecipeV5: Sendable {
         package var blur: Double?
         package var wave: Double?
         package var melt: Double?
+        /// Registry revision 28 (`emoji.flex`).
+        package var bend: Double?
+        package var bulge: Double?
+        package var squash: Double?
+        package var squashAngle: Double?
         package var wobble: Double?
         package var swap: String?
         /// The event that fires at this key (`timeline.events`).
@@ -44,6 +49,8 @@ package struct EffectRecipeV5: Sendable {
         var setsLook: Bool {
             [skewX, skewY, tintAmount, glow, blur, wave, melt].contains { $0 != nil } || tint != nil || glowColor != nil
         }
+
+        var setsFlex: Bool { [bend, bulge, squash, squashAngle].contains { $0 != nil } }
     }
 
     /// `characters[].ghost`: afterimages trailing the character (`emoji.ghost`).
@@ -80,6 +87,8 @@ package struct EffectRecipeV5: Sendable {
         package var path: String?
         package var ghost: GhostSpec?
         package var shadow: ShadowSpec?
+        /// How loosely the body follows the feet (`emoji.jiggle`).
+        package var jiggle: Double?
         /// The `visual.masks` shape it is cut to, and how far away it is (0 far, 0.5 the stage plane, 1 near).
         package var mask: String?
         package var depth: Double?
@@ -397,6 +406,7 @@ package struct EffectRecipeV5: Sendable {
 
     package var id: String
     package var stageSpace: String?
+    package var stageLoop: EffectScript.Loop?
     package var stageBackdrop: EffectRecipe.Backdrop?
     package var stageCamera: CameraSpec?
     package var timeline: EffectTimelineSpec?

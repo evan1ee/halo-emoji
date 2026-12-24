@@ -33,14 +33,18 @@ package struct EffectScene {
     package typealias Tag = SceneTag
 
     package let parallax: EffectScript.Parallax?
+    /// What is in focus; nil: everything. The GPU's frame list has it worked in (`FocusRules`), Canvas asks here.
+    package let lens: EffectScript.Camera.Focus.Lens?
     /// The masks as they appear on screen, before the camera moves the whole picture; nil while one cuts nothing.
     package let cuts: [EffectScript.Mask.Cut?]
     package let shake: EffectVector
 
     package init?(_ script: EffectScript, at time: Double, size: CGSize, shake: EffectVector) {
         let parallax = EffectScript.Parallax(script.camera, at: time, size: size)
-        guard !script.masks.isEmpty || parallax != nil else { return nil }
+        let lens = script.camera?.focus?.lens(at: time, size: size)
+        guard !script.masks.isEmpty || parallax != nil || lens != nil else { return nil }
         self.parallax = parallax
+        self.lens = lens
         self.shake = shake
         cuts = script.masks.map { mask in
             guard var cut = mask.cut(at: time) else { return nil }

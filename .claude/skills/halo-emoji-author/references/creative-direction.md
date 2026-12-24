@@ -13,10 +13,13 @@ Ask: what would this object or face physically do, if it were alive for four sec
 |---|---|
 | A container of energy (💣 🧨 🍾 🎁) | Pressure builds visibly (tremble, swell, fuse, cork strain) before it releases |
 | A living body (❤️ 🦋 🐦 🌱) | Breathing, beating, flapping, growing; it reacts to forces (wind, gravity) |
-| A face (😂 😭 😡 😍) | The expression escalates through glyph changes and body language (squash, topple, shake, melt) |
+| A face (😂 😭 😡 😍) | The expression escalates through glyph changes and body language (squash, topple, shake, melt). Bend it: `bend` leans a face into a run or away from a blow, `bulge` puffs it up before a sneeze or a burst, `squash` with `squashAngle` flattens it against what it hits, and `jiggle` on the character lets a soft body lag and settle |
 | A natural force (⚡ 🌊 🌪️ ☄️) | It travels and has a direction, a contact point and consequences where it lands |
 | A symbol of an occasion (🎂 🏮 🎆 🎉) | It performs the ritual of the occasion (candles lit and blown, lanterns released, a launch and bloom) |
 | A gesture (🙏 🫶 👏 🤝) | It performs the gesture with weight and timing, and something answers it |
+
+Put effects where the artwork is: `{ "character": id, "part": "mouth" }` (also `eyes`, `eyeLeft`, `eyeRight`, `top`, `feet`, `left`, `right`)
+moves, turns and bends with the emoji, so tears leave the eyes and dust leaves the feet. With `emitter.follow` they stay there.
 
 ## Exploring directions
 

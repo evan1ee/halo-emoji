@@ -29,7 +29,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     let bloomExtractPipeline: any MTLRenderPipelineState
     let bloomDownPipeline: any MTLRenderPipelineState
     let bloomUpPipeline: any MTLRenderPipelineState
-    let toneMapPipeline: any MTLRenderPipelineState
+    package let toneMapPipeline: any MTLRenderPipelineState
 
     /// The pipelines of a show with masks, depth or liquid, made when the first one is prepared.
     private let sceneLock = NSLock()

@@ -185,6 +185,9 @@
       "emoji.extended-ease" : [
         "characters"
       ],
+      "emoji.flex" : [
+        "characters"
+      ],
       "emoji.ghost" : [
         "characters"
       ],
@@ -192,6 +195,9 @@
         "characters"
       ],
       "emoji.glyph-swap" : [
+        "characters"
+      ],
+      "emoji.jiggle" : [
         "characters"
       ],
       "emoji.keyframes" : [
@@ -206,6 +212,9 @@
       "emoji.particle-glyphs" : [
         "front",
         "glyphs"
+      ],
+      "emoji.parts" : [
+        "light"
       ],
       "emoji.shadow" : [
         "characters"
@@ -869,6 +878,14 @@
         "camera",
         "characters",
         "light"
+      ],
+      "stage.focus" : [
+        "camera",
+        "characters",
+        "light"
+      ],
+      "stage.loop" : [
+        "loop"
       ],
       "text.formation" : [
         "backdrop",
@@ -1978,10 +1995,19 @@
       "characters[].ghost.tint" : [
         "characters"
       ],
+      "characters[].jiggle" : [
+        "characters"
+      ],
       "characters[].keyframes[].at" : [
         "characters"
       ],
+      "characters[].keyframes[].bend" : [
+        "characters"
+      ],
       "characters[].keyframes[].blur" : [
+        "characters"
+      ],
+      "characters[].keyframes[].bulge" : [
         "characters"
       ],
       "characters[].keyframes[].ease" : [
@@ -2021,6 +2047,12 @@
         "characters"
       ],
       "characters[].keyframes[].skewY" : [
+        "characters"
+      ],
+      "characters[].keyframes[].squash" : [
+        "characters"
+      ],
+      "characters[].keyframes[].squashAngle" : [
         "characters"
       ],
       "characters[].keyframes[].swap" : [
@@ -2319,10 +2351,16 @@
       "stage.backdrop.opacity" : [
         "backdrop"
       ],
+      "stage.camera.aperture" : [
+        "camera"
+      ],
       "stage.camera.chromaticAberration" : [
         "camera"
       ],
       "stage.camera.depth" : [
+        "camera"
+      ],
+      "stage.camera.focus" : [
         "camera"
       ],
       "stage.camera.panX" : [
@@ -2338,7 +2376,16 @@
         "camera"
       ],
       "stage.loop" : [
-
+        "loop"
+      ],
+      "stage.loop.from" : [
+        "loop"
+      ],
+      "stage.loop.times" : [
+        "loop"
+      ],
+      "stage.loop.to" : [
+        "loop"
       ],
       "stage.space" : [
         "acousticSpace"

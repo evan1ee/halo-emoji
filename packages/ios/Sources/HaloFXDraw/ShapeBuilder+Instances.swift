@@ -115,7 +115,8 @@ extension ShapeBuilder {
         func pt(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float((p.x + offset.dx) * scale), Float((p.y + offset.dy) * scale)) }
         let hdrBoost: Float = isLight ? 1.85 : 1.0
 
-        for (index, raw) in particles.enumerated() where EffectScript.keeps(raw.kind, index: index, density: density) {
+        for (place, raw) in particles.enumerated() where EffectScript.keeps(raw.kind, index: raw.copyOf ?? place, density: density) {
+            let index = raw.copyOf ?? place
             var p = ShapeBuilder.organic(raw, index: baseIndex + index, at: time, variation: script.variation)
             let age = time - p.delay
             guard age >= 0, age <= p.life else { continue }
@@ -178,8 +179,9 @@ extension ShapeBuilder {
                 let r = Float(p.size * (0.7 + 0.5 * sin(progress * .pi)) * scale)
                 let c = rgba(p.color, alpha: alpha)
                 let pos = pt(center)
-                out.append(ShapeInstance(from: pos, to: pos, radius: r, kind: 7,
-                                         pad: SIMD2(Float(p.spin * age + p.phase), 0),
+                // The tile reaches past the rays' length, where they have faded: at their length they are still bright, and stopped in a square.
+                out.append(ShapeInstance(from: pos, to: pos, radius: r * 1.45, kind: 7,
+                                         pad: SIMD2(Float(p.spin * age + p.phase), r),
                                          inner: c, mid: SIMD4(1, 1, 1, Float(alpha)),
                                          extra: SIMD4(isLight ? 2.0 : 1.15, 1, 0, 0)))
             case .ring where p.flip > 0:

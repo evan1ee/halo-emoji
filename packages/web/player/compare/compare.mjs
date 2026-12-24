@@ -1,12 +1,14 @@
 // The web player against iOS: renders moments of each catalogue recipe with the iOS compositor (HaloFXRender), draws the
 // same moments with the web player in headless Chrome, and measures the difference. Needs macOS, Chrome and a built
 // player (`npm run build`). Usage: node compare/compare.mjs [recipe ids or
-// recipe .json files…]; with none, the whole catalogue.
-import { execFileSync, spawn } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+// recipe .json files…]; with none, the whole catalogue. RESULTS=file.json also compares the sound, and each recipe's
+// `<file>.without.json` as if the web had drawn that instead (a control), and writes every row there.
+import { execFile, execFileSync, spawn } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 const player = fileURLToPath(new URL("..", import.meta.url));
 const root = join(player, "../../..");
@@ -35,25 +37,32 @@ const recipes = wanted.length
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const refused = [];
-const jobs = recipes.flatMap(({ id, path: recipe, loaded }) => {
-  const run = (...args) => execFileSync(tool, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const run = async (...args) => (await promisify(execFile)(tool, args, { encoding: "utf8", maxBuffer: 1 << 26 })).stdout;
+async function reference({ id, path: recipe, loaded }) {
   let inspected;
   try {
-    inspected = JSON.parse(run("inspect", recipe, "--seed", "42", "--width", "390", "--height", "844"));
+    inspected = JSON.parse(await run("inspect", recipe, "--seed", "42", "--width", "390", "--height", "844"));
   } catch {
     inspected = { ok: false };
   }
   // A recipe iOS refuses has no picture to compare.
-  if (!inspected.ok) return refused.push(id), [];
+  if (!inspected.ok) return refused.push(id), undefined;
   const { duration } = inspected;
   const times = MOMENTS.map((m) => Math.round(m * duration * 100) / 100);
   const dir = join(out, id);
   mkdirSync(dir, { recursive: true });
-  run("render", recipe, "--out", dir, "--seed", "42", "--width", "390", "--height", "844", "--scale", "2",
-    "--theme", "dark", "--times", times.join(","));
+  await run("render", recipe, "--out", dir, "--seed", "42", "--width", "390", "--height", "844", "--scale", "2",
+    "--theme", "dark", "--pictures-only", "--times", times.join(","));
+  if (process.env.RESULTS && loaded) await run("sound", recipe, "--out", dir, "--seed", "42");
   if (loaded) copyFileSync(recipe, join(dir, "recipe.json"));
-  return [{ id, loaded, times, frames: readdirSync(dir).filter((f) => f.endsWith(".png")).sort() }];
-});
+  const control = Boolean(process.env.RESULTS && loaded && existsSync(`${recipe}.without.json`));
+  if (control) copyFileSync(`${recipe}.without.json`, join(dir, "without.json"));
+  return { id, loaded, control, sound: Boolean(process.env.RESULTS && loaded), times, frames: readdirSync(dir).filter((f) => f.endsWith(".png")).sort() };
+}
+// Four at a time, in the order given.
+const drawn = [], waiting = recipes.entries();
+await Promise.all(Array.from({ length: 4 }, async () => { for (const [i, recipe] of waiting) drawn[i] = await reference(recipe); }));
+const jobs = drawn.filter(Boolean);
 writeFileSync(join(out, "jobs.json"), JSON.stringify(jobs));
 
 const server = spawn("node", ["--no-warnings=ExperimentalWarning", join(player, "serve.mjs")],
@@ -101,6 +110,7 @@ try {
   while (!(await evaluate("!!window.result"))) await new Promise((r) => setTimeout(r, 200));
   const rows = await evaluate("window.result");
   socket.close();
+  if (process.env.RESULTS) writeFileSync(process.env.RESULTS, JSON.stringify({ limit: LIMIT, refused, rows: rows.map(({ picture, ...row }) => row) }));
   let failed = 0;
   if (refused.length) console.log(`refused by iOS, not compared: ${refused.join(", ")}`);
   for (const row of rows) {

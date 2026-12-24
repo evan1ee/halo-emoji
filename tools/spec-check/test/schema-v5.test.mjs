@@ -14,7 +14,7 @@ test('schema v5: emoji-hello example validates cleanly', () => {
   assert.ok(res.capabilities.includes('emoji.keyframes'));
   assert.ok(res.capabilities.includes('emoji.glyph-swap'));
   assert.equal(res.playable.ios, true);
-  assert.equal(res.playable.web, false);
+  assert.equal(res.playable.web, true);
 });
 
 test('isSingleNativeEmoji handles ZWJ, VS16, flags, keycaps and rejects plain text or multiples', () => {
@@ -123,6 +123,60 @@ test('Phase 5 interaction showcase recipes (emoji-fight, love, rose-presentation
     assert.equal(res.ok, true, `${file}: ${JSON.stringify(res.problems)}`);
     assert.equal(res.playable.ios, true);
   }
+});
+
+test('registry 32: a part that repeats needs its capability, a length and an end', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 32;
+  recipe.stage = { ...recipe.stage, loop: { from: 0.5, to: 1.5, times: 4 } };
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S13' && p.message.includes('`stage.loop`')));
+  recipe.requires.capabilities = [...recipe.requires.capabilities, 'stage.loop'];
+  assert.deepEqual(validateRecipe(recipe, spec).problems, []);
+  recipe.stage.loop = { from: 0.5, to: 0.7, times: 4 };
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S4' && p.path === '/stage/loop'));
+  recipe.stage.loop = { from: 0, to: 3, times: 5 };
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S4' && p.path === '/stage/loop'));
+});
+
+test('registry 31: a focus needs its capability, and a depth it focuses by needs no moving camera', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 31;
+  recipe.stage = { ...recipe.stage, camera: { focus: { curve: [[0, 0.9], [1, 0.1]] }, aperture: 0.6 } };
+  recipe.characters[0].depth = 0.9;
+  const undeclared = validateRecipe(recipe, spec);
+  assert.ok(undeclared.problems.some((p) => p.rule === 'S13' && p.message.includes('`stage.focus`')), JSON.stringify(undeclared.problems));
+  assert.ok(!undeclared.problems.some((p) => p.message.includes('stage.camera-depth')));
+  recipe.requires.capabilities = [...recipe.requires.capabilities, 'stage.focus', 'timeline.curves'];
+  const declared = validateRecipe(recipe, spec);
+  assert.equal(declared.ok, true, JSON.stringify(declared.problems));
+});
+
+test('registry 29: a named place on an emoji needs its capability and a character', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json')), id = recipe.characters[0].id;
+  recipe.requires.registry = 29;
+  recipe.fx = [{ fx: 'fx.fire.smoke', at: { character: id, part: 'mouth' }, start: 0.2, duration: 0.8 }];
+  const undeclared = validateRecipe(recipe, spec);
+  assert.ok(undeclared.problems.some((p) => p.rule === 'S13' && p.message.includes('`emoji.parts`')));
+  recipe.requires.capabilities = [...new Set([...recipe.requires.capabilities, 'fx.fire.smoke', 'emoji.parts'])];
+  const declared = validateRecipe(recipe, spec);
+  assert.equal(declared.ok, true, JSON.stringify(declared.problems));
+  recipe.fx[0].at.part = 'nose';
+  assert.equal(validateRecipe(recipe, spec).ok, false);
+});
+
+test('registry 28: bending a glyph and a loose body each need their capability', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 28;
+  recipe.characters[0].jiggle = 0.6;
+  recipe.characters[0].keyframes = [{ t: 0.4, bend: 0.5, bulge: -0.2 }, { t: 0.8, squash: 0.4, squashAngle: 0.8 }];
+  const needs = ['emoji.flex', 'emoji.jiggle'];
+  const undeclared = validateRecipe(recipe, spec);
+  for (const id of needs) assert.ok(undeclared.problems.some((p) => p.rule === 'S13' && p.message.includes(`\`${id}\``)), id);
+  recipe.requires.capabilities = [...new Set([...recipe.requires.capabilities, ...needs])];
+  const declared = validateRecipe(recipe, spec);
+  assert.equal(declared.ok, true, JSON.stringify(declared.problems));
+  recipe.characters[0].keyframes[0].bend = 1.4;
+  assert.equal(validateRecipe(recipe, spec).ok, false);
 });
 
 test('registry 19: emoji look, wobble, glyph blend, smooth path, ghost, shadow, extended eases and layer glyphs each need their capability', () => {

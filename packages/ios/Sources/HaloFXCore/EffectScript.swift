@@ -33,6 +33,8 @@ package struct EffectScript: Sendable {
         package var chromaticAberration: EffectCurve
         /// How much near and far things move apart (`stage.camera.depth`); nil: one flat plane.
         package var parallax: EffectCurve?
+        /// What is sharp (`stage.camera.focus`); nil: everything.
+        package var focus: Focus?
 
         package init(
             zoom: EffectCurve = .constant(1.0),
@@ -103,6 +105,8 @@ package struct EffectScript: Sendable {
         package var position: CGPoint
         /// Optional character ID to track dynamically at frame evaluation time.
         package var anchorCharacter: String?
+        /// The place on its artwork, before the offsets.
+        package var anchorPart: EmojiPart?
         package var offsetX: Double
         package var offsetY: Double
         package var color: EffectColor
@@ -119,6 +123,7 @@ package struct EffectScript: Sendable {
         package init(
             position: CGPoint,
             anchorCharacter: String? = nil,
+            anchorPart: EmojiPart? = nil,
             offsetX: Double = 0,
             offsetY: Double = 0,
             color: EffectColor,
@@ -131,6 +136,7 @@ package struct EffectScript: Sendable {
         ) {
             self.position = position
             self.anchorCharacter = anchorCharacter
+            self.anchorPart = anchorPart
             self.offsetX = offsetX
             self.offsetY = offsetY
             self.color = color
@@ -309,6 +315,8 @@ package struct EffectScript: Sendable {
     package var backdropHoldEnd: Double?
     package var acousticSpace: AcousticSpace = .outdoor
     package var duration: Double = 0
+    /// The part that plays more than once, if one does.
+    package var loop: Loop?
     /// Named acts, beats and an optional time remap (Choreography).
     package var timeline = EffectTimeline()
     /// Light & Surface passes, already fitted to `tier`.

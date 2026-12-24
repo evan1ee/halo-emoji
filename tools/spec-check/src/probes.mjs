@@ -88,6 +88,8 @@ export const CONTEXTS = {
   hanging: { ...BASE, characters: [HERO, FRIEND], visual: { chains: [{ look: 'rope', at: [0.5, 0.15], carries: { character: 'friend' }, length: 200, angle: 0.5, width: 12 }] } },
   casting: { ...BASE, stage: { backdrop: { opacity: 1, color: '#c8c0b0' } }, characters: [{ ...HERO, emoji: '🗿' }, FRIEND], visual: { lights: [{ at: [0.2, 0.2], color: '#ffffff', intensity: 1.4, radius: 600, start: 0, end: 2.4, casts: true }] } },
   deep: { ...BASE, stage: { camera: { zoom: 1.5, panX: 0.08, depth: 0.8 } }, characters: [{ ...HERO, depth: 0.9 }, FRIEND], visual: { layers: [{ ...LAYER, modifiers: { depth: [0.1, 0.9] } }] } },
+  focused: { ...BASE, stage: { camera: { focus: 0.9, aperture: 0.8 } }, characters: [{ ...HERO, depth: 0.9 }, FRIEND], visual: { layers: [{ ...LAYER, modifiers: { depth: [0.1, 0.9] } }] } },
+  looped: { ...BASE, stage: { loop: { from: 0.4, to: 1.2, times: 3 } }, visual: { layers: [LAYER] } },
   ducked: { ...BASE, audio: { duck: {}, tracks: [{ role: 'ambient', events: [{ t: 0.1, sound: 'fire', gain: 0.8, loop: { until: 2 } }] }, { role: 'impact', events: [{ t: 0.8, sound: 'boom' }] }] } },
   hum: { ...BASE, audio: { tracks: [{ events: [{ t: 0.2, sound: 'fire', gain: 0.8, loop: { until: 1.8 }, curves: { gain: { curve: [[0.2, 0.2], [1.5, 1]] } } }] }] } },
   felt: { ...BASE, haptics: { tracks: [{ events: [{ t: 0.3, kind: 'rumble', intensity: 0.8, duration: 1, curves: { intensity: { curve: [[0.3, 0.2], [1.2, 1]] } } }] }] } },
@@ -101,12 +103,17 @@ const WAG = { '/visual/chains/0/wag': { amplitude: 1, rate: 1 } }, PUSH = { '/vi
 const FIELD_ROWS = [
   // stage, timeline, quality, variation
   ['stage.space', 'stage', '/stage/space', 'intimate', 'cathedral'],
-  ['stage.loop', 'stage', '/stage/loop', null, 'once'],
+  ['stage.loop', 'stage', '/stage/loop', 'once', { from: 0.4, to: 1.2, times: 3 }],
+  ['stage.loop.from', 'looped', '/stage/loop/from', 0.4, 0.6],
+  ['stage.loop.to', 'looped', '/stage/loop/to', 1, 1.4],
+  ['stage.loop.times', 'looped', '/stage/loop/times', 2, 4],
   ['stage.backdrop.opacity', 'stage', '/stage/backdrop/opacity', 0.2, 0.8],
   ['stage.backdrop.color', 'stage', '/stage/backdrop/color', RED, BLUE],
   ['stage.backdrop.holdEnd', 'stage', '/stage/backdrop/holdEnd', 0.5, 2],
   ...['zoom', 'panX', 'panY', 'roll', 'chromaticAberration'].map((k) => [`stage.camera.${k}`, 'stage', `/stage/camera/${k}`, 0.9, 1.3]),
   ['stage.camera.depth', 'deep', '/stage/camera/depth', 0, 1],
+  ['stage.camera.focus', 'focused', '/stage/camera/focus', 0.1, 0.9],
+  ['stage.camera.aperture', 'focused', '/stage/camera/aperture', 0, 1],
   ['timeline.acts[].start', 'timeline', '/timeline/acts/0/start', 0.2, 0.9, { [`${L}/timing/start`]: { act: 'mid', u: 0 } }],
   ['timeline.acts[].end', 'timeline', '/timeline/acts/0/end', 1.2, 1.9, { [`${L}/timing/start`]: { act: 'mid', u: 1 } }],
   ['timeline.beats[].t', 'timeline', '/timeline/beats/0/t', 0.3, 1.1, { [`${L}/timing/start`]: { at: 'drop' } }],
@@ -281,12 +288,14 @@ const FIELD_ROWS = [
   ...[['count', 1, 6], ['spacing', 0.02, 0.2], ['opacity', 0.1, 0.9], ['tint', RED, BLUE]].map(([k, a, b]) => [`characters[].ghost.${k}`, 'ghost', `${C}/ghost/${k}`, a, b]),
   ...[['ground', 0.6, 0.95], ['opacity', 0.1, 0.9]].map(([k, a, b]) => [`characters[].shadow.${k}`, 'ghost', `${C}/shadow/${k}`, a, b, { '/stage': { backdrop: { opacity: 1, color: '#e0e0e0' } } }]),
   ...[['t', 0.6, 1.4], ['at', [0.2, 0.2], [0.8, 0.8]], ['scale', 0.5, 2], ['scaleX', 0.5, 2], ['scaleY', 0.5, 2], ['rotation', 0, 80], ['opacity', 0.1, 1], ['flipX', false, true], ['emoji', '💥', '🌙'],
-    ['skewX', 0, 1], ['skewY', 0, 1], ['glow', 0, 1], ['blur', 0, 1], ['wave', 0, 1], ['melt', 0, 1], ['wobble', 0, 1]]
+    ['skewX', 0, 1], ['skewY', 0, 1], ['glow', 0, 1], ['blur', 0, 1], ['wave', 0, 1], ['melt', 0, 1], ['bend', -1, 1], ['bulge', -1, 1], ['squash', -1, 1], ['wobble', 0, 1]]
     .map(([k, a, b]) => [`characters[].keyframes[].${k}`, 'keyed', `${K}/${k}`, a, b]),
   ['characters[].keyframes[].ease', 'keyed', `${K}/ease`, 'linear', 'easeInOut'],
   ['characters[].keyframes[].tint', 'keyed', `${K}/tint`, RED, BLUE, { [`${K}/tintAmount`]: 0.8 }],
   ['characters[].keyframes[].tintAmount', 'keyed', `${K}/tintAmount`, 0.1, 1, { [`${K}/tint`]: RED }],
   ['characters[].keyframes[].glowColor', 'keyed', `${K}/glowColor`, RED, BLUE, { [`${K}/glow`]: 1 }],
+  ['characters[].keyframes[].squashAngle', 'keyed', `${K}/squashAngle`, 0, 0.8, { [`${K}/squash`]: 0.8 }],
+  ['characters[].jiggle', 'keyed', `${C}/jiggle`, 0, 1],
   ['characters[].keyframes[].swap', 'keyed', `${K}/swap`, 'cut', 'blend', { [`${K}/emoji`]: '🌙' }],
   // expressions
   ['expressions[].id', 'express', `${E}/id`, 'one', 'two'],
@@ -428,7 +437,7 @@ export const NON_RUNTIME = {
   'visual.layers[].id': 'author label', 'visual.liquids[].id': 'author label', 'visual.lights[].id': 'author label', 'visual.layers[].motion[ballistic]': 'the default motion',
 };
 /** Labels and groupings: they name things, so changing one alone is expected to change nothing. */
-export const LABEL_ONLY = new Set(['characters[].role', 'expressions[].id', 'actions[].id', 'fx[].id', 'audio.tracks[].id', 'stage.loop']);
+export const LABEL_ONLY = new Set(['characters[].role', 'expressions[].id', 'actions[].id', 'fx[].id', 'audio.tracks[].id']);
 
 export const fieldProbes = () => FIELD_ROWS.map(([id, context, path, a, b, set]) => ({ id, context, ...(set ? { set } : {}), path, a, b }));
 
@@ -560,7 +569,8 @@ export function capabilityProbes(registry) {
       case 'emoji': {
         const rows = {
           'emoji.character': ['pair', '/characters/1', null, FRIEND], 'emoji.keyframes': ['base', `${C}/keyframes`, null, KEYS], 'emoji.glyph-swap': ['keyed', `${K}/emoji`, null, '🌙'],
-          'emoji.overlay': ['express', `${E}/overlayEmoji`, null, '💧'], 'emoji.look': ['keyed', K, KEYS[1], { ...KEYS[1], glow: 1, tint: BLUE, tintAmount: 0.8, melt: 0.5 }], 'emoji.wobble': ['keyed', `${K}/wobble`, null, 1],
+          'emoji.overlay': ['express', `${E}/overlayEmoji`, null, '💧'], 'emoji.look': ['keyed', K, KEYS[1], { ...KEYS[1], glow: 1, tint: BLUE, tintAmount: 0.8, melt: 0.5 }], 'emoji.flex': ['keyed', K, KEYS[1], { ...KEYS[1], bend: 0.8, bulge: 0.6 }], 'emoji.jiggle': ['keyed', `${C}/jiggle`, null, 1],
+          'emoji.parts': ['keyed', `${L}/emitter/at`, { character: 'hero' }, { character: 'hero', part: 'mouth' }, { '/visual': { layers: [ANCHORED] } }], 'emoji.wobble': ['keyed', `${K}/wobble`, null, 1],
           'emoji.glyph-blend': ['keyed', `${K}/swap`, 'cut', 'blend', { [`${K}/emoji`]: '🌙' }], 'emoji.smooth-path': ['keyed', `${C}/path`, 'linear', 'smooth'], 'emoji.ghost': ['keyed', `${C}/ghost`, null, { count: 4 }],
           'emoji.shadow': ['keyed', `${C}/shadow`, null, { opacity: 0.8 }], 'emoji.extended-ease': ['keyed', `${K}/ease`, 'linear', 'elastic'],
           'emoji.particle-glyphs': ['layer', `${L}/glyphs`, null, ['🌸', '🍀'], { ...plain, [`${L}/shape`]: 'glyph', [`${L}/layer`]: 'front', '/visual/glyphs': ['⭐️'] }],
@@ -588,7 +598,8 @@ export function capabilityProbes(registry) {
         const rows = {
           'visual.lights': ['light', '/visual/lights/0', null, CONTEXTS.light.visual.lights[0]], 'visual.forceFields': ['force', `${L}/forceField`, null, 'swirl'],
           'visual.subEmitters': ['layer', `${L}/subEmitters`, null, [{ trigger: 'onDeath', count: 5, shape: 'star', size: [12, 16] }]], 'visual.colliders': ['solid', `${L}/collides`, null, ['roof']], 'visual.masks': ['masked', `${L}/mask`, null, 'hole'], 'visual.liquid': ['base', '/visual/liquids', null, CONTEXTS.pool.visual.liquids, { '/visual': {} }], 'visual.chains': ['base', '/visual/chains', null, CONTEXTS.rope.visual.chains, { '/visual': {} }],
-          'visual.light-shadows': ['casting', '/visual/lights/0/casts', null, true], 'stage.camera-depth': ['deep', '/stage/camera/depth', null, 0.9],
+          'visual.light-shadows': ['casting', '/visual/lights/0/casts', null, true], 'stage.camera-depth': ['deep', '/stage/camera/depth', null, 0.9], 'stage.focus': ['focused', '/stage/camera/focus', null, 0.1, { '/stage/camera/aperture': null, '/stage/camera/zoom': 1.01 }],
+          'stage.loop': ['layer', '/stage/loop', null, { from: 0.4, to: 1.2, times: 3 }, { '/stage': {} }],
           'stage.camera': ['layer', '/stage/camera', null, { zoom: 1.4, roll: 0.2 }, { '/stage': {} }],
           'visual.layerAnchors': ['keyed', `${L}/emitter/at`, [0.5, 0.5], { character: 'hero' }, { '/visual': { layers: [ANCHORED] } }],
           'visual.generations': ['sub', `${L}/subEmitters/0/subEmitters`, null, [{ trigger: 'onDeath', count: 4, shape: 'star', size: [14, 18] }], { [`${L}/subEmitters/0/life`]: [0.2, 0.3] }],

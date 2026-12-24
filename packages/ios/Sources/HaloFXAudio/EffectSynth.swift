@@ -14,15 +14,31 @@ package enum EffectSynth {
 
     package struct Channels: Sendable { package var left: [Float]; package var right: [Float] }
 
-    /// A few milliseconds of arithmetic, kept off the main thread.
-    @concurrent nonisolated package static func renderOffMain(_ cues: [EffectScript.Cue], duration: Double,
-                                                            space: EffectScript.AcousticSpace) async -> Channels {
-        render(cues, duration: duration, space: space)
+    /// The sound of a whole show, near the level all shows share, and the gain that took: its live sounds take the same.
+    package nonisolated static func show(_ script: EffectScript) -> (channels: Channels, gain: Double) {
+        let script = script.played
+        let mix = mixed(script.cues, duration: script.duration, space: script.acousticSpace), gain = evening(mix)
+        return (finished(mix, gain: gain), gain)
     }
 
+    /// `show`, kept off the main thread.
+    @concurrent nonisolated package static func showOffMain(_ script: EffectScript) async -> (channels: Channels, gain: Double) { show(script) }
+
+    /// `render`, kept off the main thread.
+    @concurrent nonisolated package static func renderOffMain(_ cues: [EffectScript.Cue], duration: Double,
+                                                            space: EffectScript.AcousticSpace, gain: Double = 1) async -> Channels {
+        render(cues, duration: duration, space: space, gain: gain)
+    }
+
+    /// Cues as loud as they are written, times `gain`.
     package nonisolated static func render(_ cues: [EffectScript.Cue], duration: Double,
-                                   space: EffectScript.AcousticSpace = .outdoor) -> Channels {
-        let frames = Int((duration + 0.45) * sampleRate)
+                                   space: EffectScript.AcousticSpace = .outdoor, gain: Double = 1) -> Channels {
+        finished(mixed(cues, duration: duration, space: space), gain: gain)
+    }
+
+    /// The cues in their room, before the master level.
+    private nonisolated static func mixed(_ cues: [EffectScript.Cue], duration: Double, space: EffectScript.AcousticSpace) -> Channels {
+        let room = Room(space), frames = Int((duration + room.ringOut) * sampleRate)
         var left = [Float](repeating: 0, count: frames)
         var right = [Float](repeating: 0, count: frames)
         for cue in cues {
@@ -41,28 +57,26 @@ package enum EffectSynth {
                 right[start + index] += voice[index] * gainRight
             }
         }
-        switch space {
-        case .intimate:
-            echo(&left, delays: [0.031, 0.067], gains: [0.12, 0.06], damping: 0.35)
-            echo(&right, delays: [0.037, 0.073], gains: [0.12, 0.06], damping: 0.35)
-        case .studio:
-            echo(&left, delays: [0.043, 0.089], gains: [0.14, 0.08], damping: 0.42)
-            echo(&right, delays: [0.049, 0.097], gains: [0.14, 0.08], damping: 0.42)
-        case .outdoor:
-            echo(&left, delays: [0.093, 0.151, 0.237], gains: [0.22, 0.15, 0.09], damping: 0.25)
-            echo(&right, delays: [0.107, 0.173, 0.211], gains: [0.22, 0.15, 0.09], damping: 0.25)
-        case .cathedral:
-            echo(&left, delays: [0.079, 0.143, 0.229, 0.347], gains: [0.26, 0.20, 0.14, 0.09], damping: 0.22)
-            echo(&right, delays: [0.089, 0.163, 0.257, 0.373], gains: [0.26, 0.20, 0.14, 0.09], damping: 0.22)
+        var out = placed(Channels(left: left, right: right), in: room)
+        // The picture is gone: what still rings fades with it, to nothing at the last sample.
+        let end = min(frames, max(0, Int(duration * sampleRate)))
+        for index in end..<frames {
+            let left = Float(frames - 1 - index) / Float(max(1, frames - 1 - end)), fade = left * left * (3 - 2 * left)
+            out.left[index] *= fade
+            out.right[index] *= fade
         }
-        for index in 0..<frames {
-            left[index] = tanhf(left[index] * 1.1) * 0.8
-            right[index] = tanhf(right[index] * 1.1) * 0.8
-        }
-        return Channels(left: left, right: right)
+        return out
     }
 
-    /// Tailored stereo low-passed reflections matching each effect's acoustic space.
+    private nonisolated static func finished(_ mix: Channels, gain: Double) -> Channels {
+        var out = gain == 1 ? mix : limited(mix, gain: Float(gain))
+        for index in out.left.indices {
+            out.left[index] = tanhf(out.left[index] * 1.1) * 0.8
+            out.right[index] = tanhf(out.right[index] * 1.1) * 0.8
+        }
+        return out
+    }
+
     /// Loops a voice until `loopUntil` (crossfading each repeat) and applies an attack/release envelope over the result.
     package nonisolated static func shaped(_ voice: [Float], _ shape: EffectScript.Cue.Shape, from start: Double) -> [Float] {
         guard !voice.isEmpty else { return voice }
@@ -107,6 +121,7 @@ package enum EffectSynth {
 
     nonisolated static func trimmed(_ voice: [Float], _ gain: Float) -> [Float] { voice.map { $0 * gain } }
 
+    /// The single echoes inside a voice, such as a boom's roll; the room comes after (`Room`).
     nonisolated static func echo(_ samples: inout [Float], delays: [Double], gains: [Float], damping: Float = 0.25) {
         let dry = samples
         for (delay, gain) in zip(delays, gains) {

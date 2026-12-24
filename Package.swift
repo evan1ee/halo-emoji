@@ -67,7 +67,7 @@ let appleTargets: [Target] = [
     // Local macOS CLI render & inspection host for AI authoring / MCP server (ADR-0029, ADR-0030).
     .executableTarget(
         name: "HaloFXRender",
-        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXVisual"],
+        dependencies: ["HaloFXCore", "HaloFXLibrary", "HaloFXVisual", "HaloFXAudio"],
         path: "\(sources)/HaloFXRender"
     ),
     .testTarget(

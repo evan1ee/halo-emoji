@@ -28,6 +28,8 @@ const ENVIRONMENT_FIELDS = { accumulate: ['layer', 'ground', 'then'], frost: ['e
 const EMOJI_FIELDS = {
   'emoji.character': ['characters[].'], 'emoji.keyframes': ['characters[].keyframes[].'], 'emoji.glyph-swap': ['characters[].keyframes[].emoji', 'expressions[].glyphSwap'],
   'emoji.overlay': ['expressions[].overlayEmoji'], 'emoji.look': ['skewX', 'skewY', 'tint', 'tintAmount', 'glow', 'glowColor', 'blur', 'wave', 'melt'].map((k) => `characters[].keyframes[].${k}`),
+  'emoji.flex': ['bend', 'bulge', 'squash', 'squashAngle'].map((k) => `characters[].keyframes[].${k}`), 'emoji.jiggle': ['characters[].jiggle'],
+  'emoji.parts': ['fx[].at', 'visual.layers[].emitter[point].at', 'visual.lights[].at', 'visual.passes[].at', 'visual.chains[].at'],
   'emoji.wobble': ['characters[].keyframes[].wobble'], 'emoji.glyph-blend': ['characters[].keyframes[].swap'], 'emoji.smooth-path': ['characters[].path'], 'emoji.ghost': ['characters[].ghost.'],
   'emoji.shadow': ['characters[].shadow.'], 'emoji.extended-ease': ['characters[].keyframes[].ease', 'actions[].ease'], 'emoji.particle-glyphs': ['visual.layers[].glyphs', 'visual.glyphs'],
 };
@@ -62,12 +64,12 @@ function ownFields(c) {
     case 'expression': return ['expressions[].'];
     case 'fx': return ['fx[].'];
     case 'interaction-action': return ['actions[].start', 'actions[].duration', 'actions[].ease', 'actions[].persist', 'actions[].emits'];
-    case 'cinematic': return { 'visual.colliders': ['visual.colliders[].', 'visual.layers[].collides', 'visual.layers[].subEmitters[].collides', 'visual.liquids[].collides'], 'visual.masks': ['visual.masks[].', 'visual.layers[].mask', 'visual.shapes[].mask', 'fx[].mask', 'characters[].mask', 'visual.liquids[].mask'], 'visual.liquid': ['visual.liquids[].'], 'visual.chains': ['visual.chains[].'], 'visual.light-shadows': ['visual.lights[].casts'], 'stage.camera-depth': ['stage.camera.depth', 'characters[].depth'],
+    case 'cinematic': return { 'visual.colliders': ['visual.colliders[].', 'visual.layers[].collides', 'visual.layers[].subEmitters[].collides', 'visual.liquids[].collides'], 'visual.masks': ['visual.masks[].', 'visual.layers[].mask', 'visual.shapes[].mask', 'fx[].mask', 'characters[].mask', 'visual.liquids[].mask'], 'visual.liquid': ['visual.liquids[].'], 'visual.chains': ['visual.chains[].'], 'visual.light-shadows': ['visual.lights[].casts'], 'stage.camera-depth': ['stage.camera.depth', 'characters[].depth'], 'stage.focus': ['stage.camera.focus', 'stage.camera.aperture'], 'stage.loop': ['stage.loop.'],
       'visual.lights': ['visual.lights[].'], 'visual.forceFields': ['visual.forceFields[].', 'visual.layers[].forceField'], 'visual.subEmitters': ['visual.layers[].subEmitters[].'], 'visual.layerAnchors': ['visual.layers[].emitter[point].at', 'visual.layers[].emitter[point].follow', 'visual.layers[].motion[spring].to', 'visual.layers[].motion[homing].to', 'visual.layers[].motion[bezier].to'], 'visual.generations': ['curves', 'glyphs', 'forceField', 'subEmitters'].map((k) => `visual.layers[].subEmitters[].${k}`), 'visual.capture': ['visual.forceFields[]', 'visual.fields[]', 'visual.shapes[].then', 'visual.environment[].then'].map((f) => `${f}.attractors[].capture`), 'visual.sceneAnchors': ['visual.passes[].at', 'visual.shapes[].at', 'visual.shapes[].from', 'visual.shapes[].to'], 'stage.camera': ['stage.camera.'], 'recipe.templates': ['templates.', ...['template', 'start', 'at', 'scale', 'intensity', 'colors'].map((k) => `instances[].${k}`)], 'recipe.scenes': ['characters', 'expressions', 'actions', 'shapes', 'passes', 'camera'].map((k) => `templates.*.${k}`), 'recipe.repeat': ['instances[].repeat.'] }[c.id] ?? [];
     default: return [];
   }
 }
-const DRAWN = new Set(['back', 'light', 'front', 'flashes', 'shakes', 'vignettes', 'lights', 'pointLights', 'characters', 'emojiFragments', 'camera', 'masks', 'liquids', 'backdrop', 'passes', 'textParticles', 'glyphs', 'interactions']);
+const DRAWN = new Set(['back', 'light', 'front', 'flashes', 'shakes', 'vignettes', 'lights', 'pointLights', 'loop', 'characters', 'emojiFragments', 'camera', 'masks', 'liquids', 'backdrop', 'passes', 'textParticles', 'glyphs', 'interactions']);
 // Kinds whose output an automated test observes without drawing it: synthesis, and settled plan arithmetic.
 const ENGINE_ONLY = new Set(['quality-tier', 'renderer']);
 const HEARD = new Set(['sound', 'acoustic-space', 'audio']);

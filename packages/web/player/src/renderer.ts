@@ -3,7 +3,7 @@ import type { Engine, Frame } from "./engine.ts";
 import { ARTWORK_SIDE, EMOJI_LEVELS, EMOJI_PIXELS, rasterize } from "./emoji.ts";
 
 const HDR: GPUTextureFormat = "rgba16float";
-const SHAPE_WORDS = 20, SPRITE_WORDS = 44, PASS_WORDS = 20, POST_WORDS = 24;
+const SHAPE_WORDS = 20, SPRITE_WORDS = 52, PASS_WORDS = 20, POST_WORDS = 24;
 // A scene entry is a window of pixels and `SceneUniforms`; uniform offsets come in steps of 256 bytes.
 const PLACE_WORDS = 48, SCENE_WORDS = 44, SCENE_BYTES = SCENE_WORDS * 4, SCENE_STRIDE = 256, LIQUID_WORDS = 20;
 
@@ -251,8 +251,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
       const drawSprites = (words: Uint32Array, offset: number) => {
         for (let i = 0; i < words.length / SPRITE_WORDS; i++) {
           pass.setPipeline(sprites);
-          pass.setBindGroup(0, words[i * SPRITE_WORDS + 41] ? unlitGroup : litGroup, window(words[i * SPRITE_WORDS + 42]));
-          pass.setBindGroup(1, emojiGroup(words[i * SPRITE_WORDS + 40]));
+          pass.setBindGroup(0, words[i * SPRITE_WORDS + 49] ? unlitGroup : litGroup, window(words[i * SPRITE_WORDS + 50]));
+          pass.setBindGroup(1, emojiGroup(words[i * SPRITE_WORDS + 48]));
           pass.draw(4, 1, 0, offset + i);
         }
       };

@@ -12,6 +12,8 @@ package final class EffectHapticsEngine {
     package nonisolated static let spacing = 0.08
     package nonisolated static let fastSpacing = 0.045
     package nonisolated static let limit = 28
+    /// How many shows of the longest plan it lasts: the limits are for one.
+    private nonisolated static func shows(_ script: EffectScript) -> Double { max(1, script.duration / EffectLimits.maximumDuration) }
 
     private let engine: CHHapticEngine
     /// The show's pattern, then one for each touch that follows curves: a parameter curve acts on its whole pattern.
@@ -25,7 +27,7 @@ package final class EffectHapticsEngine {
     /// `scale` (0…1) is the resolved haptic intensity, applied to every event's intensity.
     package init?(script: EffectScript, scale: Double = 1) {
         guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return nil }
-        let scale = Float(min(max(scale, 0), 1))
+        let script = script.played, scale = Float(min(max(scale, 0), 1))
         let events = Self.events(for: script, scale: scale)
         let curved = script.haptics.filter { $0.feel != nil }
         guard scale > 0, !events.isEmpty || !curved.isEmpty, let engine = try? CHHapticEngine() else { return nil }
@@ -34,7 +36,7 @@ package final class EffectHapticsEngine {
             guard let pattern = try? CHHapticPattern(events: events, parameters: []), let player = try? engine.makeAdvancedPlayer(with: pattern) else { return nil }
             players.append(player)
         }
-        for touch in curved.prefix(Self.curvedLimit) {
+        for touch in curved.prefix(Int(Double(Self.curvedLimit) * Self.shows(script))) {
             if let pattern = try? Self.pattern(for: touch, scale: scale), let player = try? engine.makeAdvancedPlayer(with: pattern) { players.append(player) }
         }
         guard !players.isEmpty else { return nil }
@@ -134,6 +136,7 @@ package final class EffectHapticsEngine {
     /// and keeps its last value, so one that fades a swell also silences every touch after it (measured on iPhone 16,
     /// docs/quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md, D1).
     nonisolated private static func events(for script: EffectScript, scale: Float) -> [CHHapticEvent] {
+        let script = script.played, limit = Int(Double(limit) * shows(script))
         var events: [CHHapticEvent] = []
         var transientTimes: [Double] = []
         var taps = 0

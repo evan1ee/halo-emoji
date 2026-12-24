@@ -41,6 +41,10 @@ export function fieldPaths(schema) {
         if (!keys.length) out.push({ path: `${path}[${kind}]`, node: branch });
         for (const [key, child] of keys) visit(child, `${path}[${kind}].${key}`, 0);
       }
+    } else if (target.oneOf?.length === 2 && target.oneOf[0].enum && target.oneOf[1].properties) {
+      // A word, or a block that says more.
+      out.push({ path, node });
+      for (const [key, child] of Object.entries(target.oneOf[1].properties)) visit(child, `${path}.${key}`, 0);
     } else if (target.properties) {
       for (const [key, child] of Object.entries(target.properties)) {
         if (nestedLayer) { if (key !== 'id') out.push({ path: `${path}.${key}`, node: child }); } else visit(child, path ? `${path}.${key}` : key, 0);

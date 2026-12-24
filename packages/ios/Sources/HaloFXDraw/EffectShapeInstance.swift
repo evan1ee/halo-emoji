@@ -65,12 +65,12 @@ package struct EffectShapeInstance {
             return Self(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 3,
                             inner: c, mid: SIMD4(Float(a * EffectSoftShape.nightStops.1), Float(a * EffectSoftShape.nightStops.2),
                                        Float(a * EffectSoftShape.nightStops.3), 0.08))
-        case let .puff(stop, sprite, rotation):
-            // `inner` carries the colour at the stop's alpha, `mid` the sprite layer and the rotation.
+        case let .puff(stop, sprite, rotation, wear, flow):
+            // `inner` carries the colour at the stop's alpha, `mid` the sprite layer, the rotation, the wear and the flow.
             var c = components(EffectSoftShape.Stop(color: stop.color, alpha: 1))
             c.w *= Float(stop.alpha)
             return Self(from: point(shape.from), to: point(shape.to), radius: Float(shape.radius * scale), radial: 5,
-                            inner: c, mid: SIMD4(Float(SpriteSheets.puffLayer(sprite)), Float(rotation), 0, 0))
+                            inner: c, mid: SIMD4(Float(SpriteSheets.puffLayer(sprite)), Float(rotation), Float(wear), Float(flow)))
         case let .soft(stop, _), let .lens(stop), let .fade(stop):
             // One colour, alpha through two movable stops: `inner` carries the colour and centre alpha, `mid` the stops.
             let p = shape.fill.profile ?? (0, 0.5, 0, 0.5, 0)

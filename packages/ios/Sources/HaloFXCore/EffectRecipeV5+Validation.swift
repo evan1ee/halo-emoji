@@ -111,13 +111,13 @@ extension EffectRecipeV5 {
             if FXKind(rawValue: item.fx) == nil {
                 out.append("/fx/\(i)/fx: unknown FX preset `\(item.fx)` (S1)")
             }
-            if case let .character(cid, _, _) = item.at, !seen.contains(cid) {
+            if case let .character(cid, _, _, _) = item.at, !seen.contains(cid) {
                 out.append("/fx/\(i)/at: unknown character `\(cid)` (S19)")
             }
             if case let .event(eid, _, _) = item.at, !knownEvents.contains(eid) {
                 out.append("/fx/\(i)/at: unknown event `\(eid)` (S20)")
             }
-            if case let .character(cid, _, _) = item.target, !seen.contains(cid) {
+            if case let .character(cid, _, _, _) = item.target, !seen.contains(cid) {
                 out.append("/fx/\(i)/target: unknown character `\(cid)` (S19)")
             }
             if case let .event(eid, _, _) = item.target, !knownEvents.contains(eid) {
@@ -133,7 +133,7 @@ extension EffectRecipeV5 {
         func checkAnchor(_ anchor: FXAnchor, at path: String) {
             switch anchor {
             case .point: break
-            case let .character(cid, _, _): if !seen.contains(cid) { out.append("\(path): unknown character `\(cid)` (S19)") }
+            case let .character(cid, _, _, _): if !seen.contains(cid) { out.append("\(path): unknown character `\(cid)` (S19)") }
             case let .event(eid, _, _): if !knownEvents.contains(eid) { out.append("\(path): unknown event `\(eid)` (S20)") }
             }
         }

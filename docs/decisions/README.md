@@ -50,5 +50,13 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0041](ADR-0041-cinematic-look-of-the-shared-renderer.md) | The cinematic look: a bloom chain, blurred glyph auras, a dusk on light pages | Accepted |
 | [0042](ADR-0042-screen-presence-and-comparison-in-authoring.md) | Authored effects are held to the finish of the catalogue: screen presence, strips, a reference | Accepted |
 | [0043](ADR-0043-emoji-edges-rebuilt-once.md) | Emoji edges are rebuilt once from their artwork, and full 3x resolution is earned | Proposed |
+| [0044](ADR-0044-highlights-keep-their-colour.md) | Bright light keeps its colour instead of burning to white, and gradients are dithered | Accepted |
+| [0045](ADR-0045-fast-characters-leave-a-streak.md) | Fast characters are blurred along their way for one frame, worked out from the plan | Proposed |
+| [0046](ADR-0046-emoji-bend-and-follow-through.md) | Emoji bend, puff and squash along any direction, and a loose body follows its feet | Proposed |
+| [0047](ADR-0047-places-on-an-emoji.md) | Eyes, mouth, feet and edges of an emoji are places a recipe can name | Proposed |
+| [0048](ADR-0048-smoke-rolls-and-wears-away.md) | Smoke rolls, dissolves from its edge and laps around a character's feet | Proposed |
+| [0049](ADR-0049-rooms-and-even-loudness.md) | Rooms with a dense tail, and shows brought near one loudness | Proposed |
+| [0050](ADR-0050-depth-of-field.md) | The camera focuses on a depth, and what is nearer or further blurs | Proposed |
+| [0051](ADR-0051-a-part-that-repeats.md) | A part of the show can repeat, past 5 s in all | Proposed |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

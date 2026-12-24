@@ -73,7 +73,8 @@ package enum FXLayerOverride: String, Codable, Sendable, Equatable {
 /// Spatial anchor for an FX cue: fixed stage fraction, moving character pose, or interaction event position.
 package enum FXAnchor: Sendable, Equatable {
     case point(x: Double, y: Double)
-    case character(id: String, offsetX: Double, offsetY: Double)
+    /// `part` names a place on its artwork; without one it is where the character is.
+    case character(id: String, offsetX: Double, offsetY: Double, part: EmojiPart? = nil)
     case event(id: String, offsetX: Double, offsetY: Double)
 
     package func resolve(
@@ -86,11 +87,12 @@ package enum FXAnchor: Sendable, Equatable {
         switch self {
         case let .point(x, y):
             return CGPoint(x: x * width, y: y * height)
-        case let .character(id, ox, oy):
+        case let .character(id, ox, oy, part):
             if let track = characters.first(where: { $0.id == id }) {
                 let clamped = min(max(time, track.start), track.end)
                 if let pose = track.pose(at: clamped) {
-                    return CGPoint(x: (pose.x + ox) * width, y: (pose.y + oy) * height)
+                    let reach = part.map { pose.reach(to: $0, on: CGSize(width: width, height: height)) } ?? .zero
+                    return CGPoint(x: (pose.x + ox) * width + reach.x, y: (pose.y + oy) * height + reach.y)
                 }
             }
             return CGPoint(x: (0.5 + ox) * width, y: (0.5 + oy) * height)

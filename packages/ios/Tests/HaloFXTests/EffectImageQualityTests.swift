@@ -51,19 +51,23 @@ struct EffectImageQualityTests {
         CharacterKeyframe(time: t, x: x, y: 0.5, scaleX: 1, scaleY: 1, rotation: 0, opacity: opacity, flipX: false, emoji: "😀", ease: .linear)
     }
 
-    @Test("steps are the distance on screen between two frames, seen through the camera, of what can be seen")
+    @Test("steps are the distance on screen between two frames that no streak fills, seen through the camera, of what can be seen")
     func steps() throws {
-        // A stage width in half a second: 390 / 30 = 13 points a frame.
-        let fast = Self.script([Self.key(0, x: 0), Self.key(0.5, x: 1), Self.key(1, x: 1)])
-        let found = Quality.steps(fast, size: Self.size, least: 8)
-        #expect(found.count == 30 && found.allSatisfy { $0.character == "a" && abs($0.points - 13) < 0.01 })
-        #expect(Quality.steps(fast, size: Self.size, least: 14).isEmpty)
-        var near = fast
-        near.camera = .init(zoom: .constant(2))
+        // Half a stage width at once, every frame: jumps, which leave no streak.
+        func hopping(_ opacity: Double = 1) -> EffectScript {
+            Self.script((0..<30).flatMap { i -> [CharacterKeyframe] in
+                let t = 0.2 + Double(i) / 60, sides = i.isMultiple(of: 2) ? (0.25, 0.75) : (0.75, 0.25)
+                return [Self.key(t, x: sides.0, opacity: opacity), Self.key(t + 0.001, x: sides.1, opacity: opacity)]
+            })
+        }
+        let found = Quality.steps(hopping(), size: Self.size, least: 8)
+        #expect(found.count >= 28 && found.allSatisfy { $0.character == "a" && abs($0.points - 195) < 0.01 })
+        #expect(Quality.steps(hopping(), size: Self.size, least: 196).isEmpty)
+        var near = hopping()
+        near.camera = .init(zoom: .constant(1.5))
         let first = try #require(Quality.steps(near, size: Self.size, least: 8).first)
-        #expect(abs(first.points - 26) < 0.01)
-        let hidden = Self.script([Self.key(0, x: 0, opacity: 0), Self.key(0.5, x: 1, opacity: 0), Self.key(1, x: 1, opacity: 0)])
-        #expect(Quality.steps(hidden, size: Self.size, least: 8).isEmpty)
+        #expect(abs(first.points - 292.5) < 0.01)
+        #expect(Quality.steps(hopping(0), size: Self.size, least: 8).isEmpty)
         var shaken = Self.script([Self.key(0, x: 0.5), Self.key(1, x: 0.5)])
         shaken.shakes = EffectScript(effect: "bomb_explosion", seed: 1, size: Self.size, in: .haloEmoji).shakes
         shaken.shakes[0].time = 0.1

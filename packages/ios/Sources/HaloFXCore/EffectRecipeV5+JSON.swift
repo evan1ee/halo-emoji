@@ -62,6 +62,9 @@ extension EffectRecipeV5 {
             interaction: interaction,
             poster: ((json["quality"] as? [String: Any])?["poster"]).map(timeRef)
         )
+        if let loop = stageDict?["loop"] as? [String: Any], let from = num(loop["from"]), let to = num(loop["to"]), let times = num(loop["times"]) {
+            recipe.stageLoop = .init(from: from, to: to, times: Int(times))
+        }
         let graph = EventGraph(json)
         recipe.observedEvents = graph.observed
         recipe.parseProblems = templateProblems(in: rawJSON, expanded: json) + graph.problems + ruleProblems(in: json, source: rawJSON, events: graph.events)
@@ -122,7 +125,9 @@ extension EffectRecipeV5 {
             panY: param("panY"),
             roll: param("roll"),
             chromaticAberration: param("chromaticAberration"),
-            depth: param("depth")
+            depth: param("depth"),
+            focus: param("focus"),
+            aperture: param("aperture")
         )
     }
 
@@ -405,7 +410,9 @@ extension EffectRecipeV5 {
         if let pt = point(any) { return .point(x: pt[0], y: pt[1]) }
         if let dict = any as? [String: Any] {
             let off = point(dict["offset"]) ?? [0, 0]
-            if let ch = dict["character"] as? String { return .character(id: ch, offsetX: off[0], offsetY: off[1]) }
+            if let ch = dict["character"] as? String {
+                return .character(id: ch, offsetX: off[0], offsetY: off[1], part: (dict["part"] as? String).flatMap(EmojiPart.init(rawValue:)))
+            }
             if let ev = dict["event"] as? String { return .event(id: ev, offsetX: off[0], offsetY: off[1]) }
         }
         return nil
@@ -466,6 +473,10 @@ extension EffectRecipeV5 {
                 blur: num(kf["blur"]),
                 wave: num(kf["wave"]),
                 melt: num(kf["melt"]),
+                bend: num(kf["bend"]),
+                bulge: num(kf["bulge"]),
+                squash: num(kf["squash"]),
+                squashAngle: num(kf["squashAngle"]),
                 wobble: num(kf["wobble"]),
                 swap: kf["swap"] as? String,
                 emits: kf["emits"] as? String
@@ -493,6 +504,7 @@ extension EffectRecipeV5 {
                           tint: rgba($0["tint"]))
             },
             shadow: (d["shadow"] as? [String: Any]).map { ShadowSpec(ground: num($0["ground"]), opacity: num($0["opacity"])) },
+            jiggle: num(d["jiggle"]),
             mask: d["mask"] as? String,
             depth: num(d["depth"])
         )

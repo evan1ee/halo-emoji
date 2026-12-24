@@ -299,7 +299,7 @@ extension EffectRecipeV5 {
         }
 
         func depth(of anchor: FXAnchor) -> Double? {
-            guard case let .character(id, _, _) = anchor else { return nil }
+            guard case let .character(id, _, _, _) = anchor else { return nil }
             return stage.script.characters.first { $0.id == id }?.planeDepth
         }
 

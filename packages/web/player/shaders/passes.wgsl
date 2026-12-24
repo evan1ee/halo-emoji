@@ -163,10 +163,26 @@ fn bloomUp(v: Varying) -> @location(0) vec4f {
   return (tap(v.uv, 0.0, 0.0) * 4.0 + corners + sides * 2.0) / 16.0 * post.bloomStrength;
 }
 
-// Linear below 0.85, so emoji and UI colours stay faithful, with a soft shoulder above.
-fn highlightRoll(x: vec3f) -> vec3f {
-  let over = max(x - vec3f(0.85), vec3f(0.0));
-  return clamp(min(x, vec3f(0.85)) + 0.15 * tanh(min(over / 0.25, vec3f(8.0))), vec3f(0.0), vec3f(1.0));
+// Brighter than the screen, brought under white with its colour: `rolledHighlights` in EffectCompositor.metal, which explains it.
+const KNEE = 0.85;
+const KEEP = 0.6;
+fn highlightRoll(light: vec3f) -> vec3f {
+  let x = clamp(light, vec3f(0.0), vec3f(4096.0));
+  let top = max(x.r, max(x.g, x.b));
+  let low = min(x.r, min(x.g, x.b));
+  if (top <= KNEE) { return x; }
+  let room = 1.0 - KNEE;
+  let heat = top - KNEE;
+  let over = max(x - KNEE, vec3f(0.0));
+  let rolled = min(x, vec3f(KNEE)) + room * over / (over + room);
+  let kept = (KNEE + room * heat / (heat + room)) * pow(x / top, vec3f(1.0 / (1.0 + log(1.0 + heat * heat / (heat + 0.3)))));
+  let weak = 1.0 - (x - low) / max(top - low, 1e-4);
+  return mix(rolled, kept, KEEP * weak * weak);
+}
+
+// Under half a step of 8-bit colour, against bands in slow gradients: `ditherStep` in EffectCompositor.metal.
+fn ditherStep(pixel: vec2f) -> f32 {
+  return (fract(52.9829189 * fract(dot(floor(pixel), vec2f(0.06711056, 0.00583715)))) - 0.5) * 0.998 / 255.0;
 }
 
 // `smp` mirrors here: past its edge a shaken or pulled-back camera sees the stage run on.
@@ -180,17 +196,16 @@ fn toneMap(v: Varying) -> @location(0) vec4f {
   // Roll in pixels, not in UV, so a tall stage turns instead of shearing.
   let px = (v.uv - 0.5) / post.texelSize;
   let cam = vec2f(px.x * cr - px.y * sr, px.x * sr + px.y * cr) * post.texelSize / max(post.camZoom, 0.25) + 0.5 + post.camPan;
-  var s: vec4f;
-  if (post.chromaAberration > 0.0005) {
-    let dir = (cam - 0.5) * post.chromaAberration * 0.025;
-    let g = scene(cam);
-    s = vec4f(scene(cam + dir).r, g.g, scene(cam - dir).b, g.a);
-  } else {
-    s = scene(cam);
-  }
+  let s = scene(cam);
   var bloom = vec3f(0.0);
   if (post.bloomStrength > 0.001) { bloom = textureSampleLevel(other, smp, cam, 0.0).rgb * post.bloomStrength; }
-  let mapped = highlightRoll(s.rgb * post.exposure + bloom);
+  var mapped = highlightRoll(s.rgb * post.exposure + bloom);
+  if (post.chromaAberration > 0.0005) {
+    // Fringes come after the roll-off, so a white bolt is white with coloured edges.
+    let dir = (cam - 0.5) * post.chromaAberration * 0.025;
+    mapped.r = highlightRoll(scene(cam + dir).rgb * post.exposure + bloom).r;
+    mapped.b = highlightRoll(scene(cam - dir).rgb * post.exposure + bloom).b;
+  }
   let bloomAlpha = saturate(max(bloom.r, max(bloom.g, bloom.b)) * 0.65);
-  return vec4f(mapped, saturate(max(s.a, bloomAlpha)));
+  return saturate(vec4f(mapped, saturate(max(s.a, bloomAlpha))) + ditherStep(v.position.xy));
 }

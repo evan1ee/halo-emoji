@@ -585,8 +585,39 @@
           "description": "Acoustic space name (registry `audio.space.*`)."
         },
         "loop": {
-          "enum": [
-            "once"
+          "description": "`once`, or a part of the show that plays `times` times (seconds in the plan). Particles, sounds and touches carry over the seam; characters, curves and passes have to end the part as they began it.",
+          "oneOf": [
+            {
+              "enum": [
+                "once"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "from",
+                "to",
+                "times"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 4.5
+                },
+                "to": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 5
+                },
+                "times": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 20
+                }
+              }
+            }
           ]
         },
         "backdrop": {
@@ -2524,7 +2555,7 @@
       "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,47}$"
     },
     "anchorPoint": {
-      "description": "Stage fraction `[x, y]`, a character anchor `{ \"character\": id, \"offset\"?: [dx, dy] }`, or an interaction event position `{ \"event\": id, \"offset\"?: [dx, dy] }`.",
+      "description": "Stage fraction `[x, y]`, a character anchor `{ \"character\": id, \"part\"?: name, \"offset\"?: [dx, dy] }`, or an interaction event position `{ \"event\": id, \"offset\"?: [dx, dy] }`.",
       "oneOf": [
         {
           "$ref": "#/$defs/point"
@@ -2538,6 +2569,20 @@
           "properties": {
             "character": {
               "$ref": "#/$defs/label"
+            },
+            "part": {
+              "enum": [
+                "eyes",
+                "eyeLeft",
+                "eyeRight",
+                "mouth",
+                "top",
+                "feet",
+                "left",
+                "right",
+                "middle"
+              ],
+              "description": "A place on the emoji's own artwork, which moves, turns and bends with it (`emoji.parts`). Left and right as the font draws it. Default: where the character is."
             },
             "offset": {
               "$ref": "#/$defs/vector"
@@ -2645,6 +2690,28 @@
         "melt": {
           "$ref": "#/$defs/unit",
           "description": "Downward sag and drip below the glyph's middle (`emoji.look`)."
+        },
+        "bend": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Arches the glyph from its foot: 1 its top leans far right, -1 far left (`emoji.flex`)."
+        },
+        "bulge": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Puffs the glyph's middle out, or below 0 pinches it (`emoji.flex`)."
+        },
+        "squash": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Flattens the glyph along `squashAngle` and widens it across, keeping its area; below 0 stretches it (`emoji.flex`)."
+        },
+        "squashAngle": {
+          "type": "number",
+          "description": "Radians: the direction `squash` works along (0 sideways, 1.57 up and down, the default) (`emoji.flex`)."
         },
         "wobble": {
           "$ref": "#/$defs/unit",
@@ -2809,13 +2876,17 @@
             }
           }
         },
+        "jiggle": {
+          "$ref": "#/$defs/unit",
+          "description": "How loosely the body follows its feet: it lags, swings past and settles as the character moves (`emoji.jiggle`)."
+        },
         "mask": {
           "$ref": "#/$defs/label",
           "description": "The `visual.masks` shape this is cut to (`visual.masks`)."
         },
         "depth": {
           "$ref": "#/$defs/unit",
-          "description": "0 far, 0.5 on the stage plane (default), 1 near: how much `stage.camera.depth` moves it."
+          "description": "0 far, 0.5 on the stage plane (default), 1 near: how much `stage.camera.depth` moves it and `stage.camera.focus` blurs it."
         }
       }
     },
@@ -3303,6 +3374,14 @@
         "depth": {
           "$ref": "#/$defs/param",
           "description": "0 to 1: how much pan and zoom differ between near and far things (`modifiers.depth`, `characters[].depth`). 0 (default) moves everything as one flat plane."
+        },
+        "focus": {
+          "$ref": "#/$defs/param",
+          "description": "0 far to 1 near: the depth that is sharp (default 0.5, the stage plane). Things at other depths (`modifiers.depth`, `characters[].depth`) blur, more the further they are from it."
+        },
+        "aperture": {
+          "$ref": "#/$defs/param",
+          "description": "0 to 1: how strongly things out of focus blur. 0.5 by default once `focus` is given."
         }
       }
     },

@@ -21,7 +21,9 @@ extension EffectSoftShape {
         let baseSide = 96.0 * stageScale
         for track in characters {
             guard let shadow = track.shadow, let pose = track.pose(at: time), pose.opacity > 0.01 else { continue }
-            let feet = pose.y + (1 - pose.anchorY) * baseSide * pose.scaleY / size.height
+            // On a `ground` the bottom of the square is what recipes were tuned to; without one it lies where the artwork ends.
+            let stand = shadow.ground == nil ? EmojiLandmarks.of(pose.emoji).bottom : 1
+            let feet = pose.y + (stand - pose.anchorY) * baseSide * pose.scaleY / size.height
             let place = shadow.placement(feet: feet)
             let alpha = place.alpha * pose.opacity
             guard alpha > 0.01 else { continue }

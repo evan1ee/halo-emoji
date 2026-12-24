@@ -184,6 +184,7 @@ export function validateSemantics(source, index) {
   const checkAnchor = (anchor, path) => {
     if (!anchor || Array.isArray(anchor)) return;
     if ('character' in anchor && !characterIDs.has(anchor.character)) report('S19', path, `unknown character \`${anchor.character}\``);
+    if (anchor.part !== undefined) need('emoji.parts', `${path}/part`, 'emoji capability');
     if ('event' in anchor && !knownEvents.has(anchor.event)) report('S20', path, `unknown event \`${anchor.event}\``);
   };
 
@@ -407,8 +408,11 @@ export function validateSemantics(source, index) {
       if (ch.path === 'smooth') need('emoji.smooth-path', `${p}/path`, 'emoji capability');
       if (ch.ghost) need('emoji.ghost', `${p}/ghost`, 'emoji capability');
       if (ch.shadow) need('emoji.shadow', `${p}/shadow`, 'emoji capability');
+      if (ch.jiggle !== undefined) need('emoji.jiggle', `${p}/jiggle`, 'emoji capability');
       checkMask(ch, p);
-      if (ch.depth !== undefined) used.add('stage.camera-depth');
+      // A depth is for a camera that moves by it, or one that focuses by it.
+      const rig = recipe.stage?.camera ?? {}, focuses = rig.focus !== undefined || rig.aperture !== undefined;
+      if (ch.depth !== undefined) used.add(focuses && rig.depth === undefined ? 'stage.focus' : 'stage.camera-depth');
       const chStart = resolve(ch.start ?? 0);
       if (ch.duration !== undefined) end(chStart + ch.duration);
       if (ch.keyframes?.length) {
@@ -420,6 +424,7 @@ export function validateSemantics(source, index) {
           if (['skewX', 'skewY', 'tint', 'tintAmount', 'glow', 'glowColor', 'blur', 'wave', 'melt'].some((k) => kf[k] !== undefined)) {
             need('emoji.look', kp, 'emoji capability');
           }
+          if (['bend', 'bulge', 'squash', 'squashAngle'].some((k) => kf[k] !== undefined)) need('emoji.flex', kp, 'emoji capability');
           if (kf.wobble !== undefined) need('emoji.wobble', `${kp}/wobble`, 'emoji capability');
           if (kf.swap === 'blend') need('emoji.glyph-blend', `${kp}/swap`, 'emoji capability');
           if (['elastic', 'bounce', 'anticipate', 'outExpo', 'inOutBack'].includes(kf.ease)) need('emoji.extended-ease', `${kp}/ease`, 'emoji capability');
@@ -602,7 +607,7 @@ export function validateSemantics(source, index) {
     checkParam(field.strength, `${p}/strength`);
   });
   for (const [key, param] of Object.entries(recipe.stage?.camera ?? {})) {
-    used.add(key === 'depth' ? 'stage.camera-depth' : 'stage.camera');
+    used.add(key === 'depth' ? 'stage.camera-depth' : ['focus', 'aperture'].includes(key) ? 'stage.focus' : 'stage.camera');
     checkParam(param, `/stage/camera/${key}`);
   }
 
@@ -755,9 +760,18 @@ export function validateSemantics(source, index) {
     if ((ev.timingJitter ?? 0) > lim.maxTimingJitter) report('S8', `${p}/timingJitter`, `timing jitter above ${lim.maxTimingJitter}s`);
     if (CONTINUOUS_HAPTICS.has(ev.kind) && ev.optional !== true) energy += hi(ev.intensity ?? 0.6) * (ev.duration ?? 0.3);
   }));
+  // What repeats is felt each time.
+  const loop = typeof recipe.stage?.loop === 'object' ? recipe.stage.loop : undefined;
+  energy *= loop?.times ?? 1;
   if (energy > limits.haptics.comfortBudget + 1e-9) report('S9', '/haptics', `continuous haptic energy ${energy.toFixed(2)} exceeds the comfort budget ${limits.haptics.comfortBudget}`);
   const timed = [audio.cues, audio.motifs, audio.tracks, haptics.beats, haptics.tracks].some((list) => list?.length);
   if (recipe.timeline?.remap?.length && timed) report('S10', '/timeline/remap', 'audio and haptics cannot be combined with a time remap');
+  if (loop) {
+    used.add('stage.loop');
+    if (loop.to - loop.from < limits.loop.minSeconds - 1e-9) report('S4', '/stage/loop', `a part that repeats lasts at least ${limits.loop.minSeconds} s`);
+    if ((loop.to - loop.from) * (loop.times - 1) > limits.loop.maxAddedSeconds + 1e-9) report('S4', '/stage/loop', `repeats add at most ${limits.loop.maxAddedSeconds} s`);
+    if (recipe.timeline?.remap?.length) report('S10', '/stage/loop', 'a loop cannot be combined with a time remap');
+  }
 
   // Interaction.
   (recipe.interaction ?? []).forEach((it, i) => {
@@ -809,7 +823,8 @@ export function validateSemantics(source, index) {
   const capabilities = [...used].sort();
   const playable = {};
   for (const platform of ['ios', 'web']) {
-    playable[platform] = capabilities.every((id) => ['recipe', 'degraded'].includes(byId.get(id)?.platforms[platform]));
+    // Touch is optional everywhere: a platform without it still plays the show.
+    playable[platform] = capabilities.every((id) => ['haptic', 'haptic-style'].includes(byId.get(id)?.kind) || ['recipe', 'degraded'].includes(byId.get(id)?.platforms[platform]));
   }
   return { problems: distinct, capabilities, playable, estimatedEnd };
 }

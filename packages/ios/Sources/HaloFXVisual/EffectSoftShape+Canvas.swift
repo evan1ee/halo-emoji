@@ -80,7 +80,7 @@ extension EffectSoftShape {
                 context.fill(circle(shape.from, shape.radius), with: .radialGradient(
                     Gradient(colors: [stop.color.swiftUI.opacity(stop.alpha), stop.color.swiftUI.opacity(0)]),
                     center: shape.from, startRadius: 0, endRadius: shape.radius))
-            case let .puff(stop, sprite, rotation):
+            case let .puff(stop, sprite, rotation, _, _):
                 var puff = context
                 puff.opacity *= stop.alpha
                 puff.addFilter(.colorMultiply(stop.color.swiftUI))

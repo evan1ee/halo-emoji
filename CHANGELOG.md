@@ -8,12 +8,36 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- A part of a show can repeat ([ADR-0051](docs/decisions/ADR-0051-a-part-that-repeats.md), registry 32): `stage.loop` with `from`, `to` and `times`, up to
+  10 s longer, on iOS and in the web player. No shipped recipe uses it yet. Not yet run on a phone.
+- Depth of field ([ADR-0050](docs/decisions/ADR-0050-depth-of-field.md), registry 31): `focus` and `aperture` on `stage.camera` blur layers and
+  characters by their depth, on iOS and in the web player (`stage.focus`). Blades, chains, liquids, text and noise-drawn elements stay sharp. No
+  shipped recipe uses it yet. Not yet run on a phone.
+- Emoji that bend ([ADR-0046](docs/decisions/ADR-0046-emoji-bend-and-follow-through.md), registry 28), on iOS and in the web player: `bend`, `bulge`,
+  `squash` with `squashAngle` on a character's keys (`emoji.flex`), and `jiggle` on a character (`emoji.jiggle`), a body that lags,
+  swings past and settles. No shipped recipe uses them yet. Not yet run on a phone.
+- Places on an emoji ([ADR-0047](docs/decisions/ADR-0047-places-on-an-emoji.md), registry 29): `part` on a character anchor names its eyes, mouth,
+  top, feet or sides, and the place moves, turns and bends with the artwork. No shipped recipe uses it yet.
 - Image quality advice in `evaluate_recipe`, `compare_recipes` and `npm run check`: sharpness, clipping and strobing, measured on
   rendered frames. It never blocks and enters no score. Eight gaps in picture quality,
   acting and sound are recorded in the capability catalogue (P4 to P6, proposed).
 
 ### Changed
 
+- The registry's Web column is measured, not planned (registry 33): 290 capabilities play in the web player as on iOS, each against a control. The player is still a
+  development build. Validators now report such recipes as playable on the web; missing touch does not count against them.
+- Sparkles fade out at the ends of their rays instead of stopping in a square, and blurred emoji show no stripes.
+- Rooms have a dense tail that rings out after the picture, and shows are about equally loud: 4 dB apart, from 15
+  ([ADR-0049](docs/decisions/ADR-0049-rooms-and-even-loudness.md)). Every show sounds different; no plan changes. Nobody has listened to all of them yet.
+  `HaloFXRender sound` writes a show's sound as a WAV file.
+- Smoke rolls, breaks up into wisps and laps around a character's feet, on iOS and the web ([ADR-0048](docs/decisions/ADR-0048-smoke-rolls-and-wears-away.md)).
+  21 catalogue recipes look different; no plan changes. Not yet run on a phone.
+- Shadows start at each emoji's own feet. The contact shadow of 12 catalogue recipes moves up to touch the emoji.
+- Fast emoji leave a streak, on iOS and the web ([ADR-0045](docs/decisions/ADR-0045-fast-characters-leave-a-streak.md)), so throws, falls
+  and spins read as speed. Slow ones stay crisp, reduced motion has none, and no plan changes. Not yet run on a phone.
+- Bright light keeps its colour, on iOS and the web ([ADR-0044](docs/decisions/ADR-0044-highlights-keep-their-colour.md)): fire goes to
+  gold and ice to pale cyan where both burned to flat white, and dark gradients no longer show bands. Frames change; no plan does.
+  Not yet run on a phone.
 - Emoji are drawn with crisp edges, on iOS and the web ([ADR-0043](docs/decisions/ADR-0043-emoji-edges-rebuilt-once.md)): each one is
   enlarged once from its own artwork, and a phone with room to spare draws the next show at its full 3x resolution
   (`EffectQualitySettings.renderScale` can now be 1.5). Every frame with an emoji changes; no plan does. Not yet run on a phone.
@@ -47,6 +71,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- The web player and the render tool obey `timeline.remap` (slow motion, freeze, reverse), as the iOS player did.
 - The runtime refuses what the reference validator refuses (`EffectRecipeV5+Rules.swift`). Recipes with unknown shapes,
   sounds, beats or events, incomplete strokes and morphs, or haptics over the comfort budget used to play with parts
   missing; now the fallback plays. Content past the 5 s cap (S12), undeclared capabilities (S13) and mistakes in unplayed

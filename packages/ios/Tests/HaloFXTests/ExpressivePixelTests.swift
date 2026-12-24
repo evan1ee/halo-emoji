@@ -16,7 +16,7 @@ struct ExpressivePixelTests {
     /// One file per part, so the parts can run and record in parallel (`--filter fieldPixels`, `--filter capabilityPixels`).
     static func url(_ part: String) -> URL { ExpressiveProbes.directory.appendingPathComponent("unseen-\(part).json") }
     static let scale = 0.25, block = 2, tolerance = 5.0
-    static let drawn: Set<String> = ["back", "light", "front", "flashes", "shakes", "vignettes", "lights", "pointLights", "characters", "emojiFragments",
+    static let drawn: Set<String> = ["back", "light", "front", "flashes", "shakes", "vignettes", "lights", "pointLights", "loop", "characters", "emojiFragments",
                                      "camera", "backdrop", "backdropDelay", "backdropFadeIn", "backdropHoldEnd", "passes", "textParticles", "glyphs"]
 
     struct Unseen: Codable, Equatable {
@@ -26,8 +26,9 @@ struct ExpressivePixelTests {
         enum CodingKeys: String, CodingKey { case comment = "$comment", sampled, unseen }
     }
 
-    /// Box-averaged RGB of one frame.
-    static func blocks(_ script: EffectScript, at time: Double, backend: EffectBackend) -> [Double]? {
+    /// Box-averaged RGB of the frame at `play` seconds after the start.
+    static func blocks(_ show: EffectScript, at play: Double, backend: EffectBackend) -> [Double]? {
+        let (script, time) = EffectPlayback(show).frame(at: play)
         guard let image = EffectFrameImage.render(script, at: time, size: ExpressiveProbes.size, scale: scale, lightMode: false, backend: backend) else { return nil }
         let width = image.width / block, height = image.height / block
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
@@ -40,7 +41,7 @@ struct ExpressivePixelTests {
 
     static func isSeen(_ a: EffectScript, _ b: EffectScript, end: Double? = nil) throws -> Bool {
         let x = EffectFrameImage.playerBackend(a), y = EffectFrameImage.playerBackend(b)
-        let end = end ?? max(a.duration, b.duration)
+        let end = end ?? max(a.playLength, b.playLength)
         // The likeliest moments first; every further one is paid only by a pair that still looks the same.
         for fraction in [0.25, 0.45, 0.14, 0.65, 0.85, 0.05, 0.18, 0.35, 0.55, 0.75, 0.95, 0.1, 0.22, 0.3, 0.4, 0.5] {
             let left = try #require(blocks(a, at: fraction * end, backend: x)), right = try #require(blocks(b, at: fraction * end, backend: y))

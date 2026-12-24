@@ -1,0 +1,36 @@
+# ADR-0046: Emoji bend, puff and follow through
+
+- **Status:** Proposed
+- **Date:** 2026-12-24
+- **Extends:** [ADR-0030](ADR-0030-halo-emoji-product-direction.md) (characters are native emoji, moved by data)
+
+## Context
+
+An emoji stretched, sheared, rippled and melted, but always as one flat picture. It could not lean into a run, puff up before a
+sneeze or wobble to rest, which is most of what acting is made of.
+
+## Decision
+
+1. **`emoji.flex`** (registry 28), keyed like the look: `bend` arches the glyph from its foot, `bulge` puffs or pinches its middle,
+   and `squash` flattens it along `squashAngle` and widens it across, keeping its area.
+2. **Bend and bulge are worked out backwards, per pixel** (`unflexed` in `EffectCompositor.metal`, twin in `sprites.wgsl`): the middle
+   line follows a circle through the foot, so where a pixel came from is a formula, not a mesh. Canvas draws 72 rows along the same arch.
+3. **A squash is only a scale and a shear**, so it is folded into those and every renderer has it already.
+4. **`emoji.jiggle`**: one number per character. A mass on a spring follows the feet, worked out once when the show is planned
+   (240 steps a second, kept 60 times a second), so a frame still needs no history. Behind to the side it bends, behind up or down it
+   stretches. The feet stay where the recipe put them. A jump is a cut and does not throw the body.
+5. The new parts of a plan are left out of its canonical form while empty, so every plan made before is byte for byte the same.
+
+## Alternatives
+
+- **A grid of points over the glyph**, as first proposed. More to send and draw, and nothing asked for needs more than the formula.
+- **Working the spring out while drawing.** A frame would depend on the frames before it.
+- **Turning jiggle on for every character.** It would change every shipped show.
+
+## Consequences
+
+- No shipped recipe changes; none uses the new fields yet, and the 26 expressions still move in 12 patterns without them.
+- What is fixed to a character (a hat, an aura's light, a mask) follows its place, scale and turn, not its bend. The contact shadow is of the
+  unbent glyph.
+- At full bend a wide emoji folds tightly on its inner side.
+- Not run on a phone, and no person outside this work has reviewed the look.

@@ -67,21 +67,32 @@ package struct SpriteUniforms {
     package var tint: SIMD4<Float>
     package var uvRect: SIMD4<Float> // (uMin, vMin, uMax, vMax)
     /// `CharacterLook` (registry revision 19): (skewX, skewY, margin, time), (tintAmount, glow, blur, wave),
-    /// (melt, 0, 0, 0), tint colour, aura colour. All zero draws the plain glyph.
+    /// (melt, `CharacterFlex.curl`, bulge, 0), tint colour, aura colour. All zero draws the plain glyph.
     package var look0: SIMD4<Float> = .zero
     package var look1: SIMD4<Float> = .zero
     package var look2: SIMD4<Float> = .zero
     package var tintColor: SIMD4<Float> = .zero
     package var glowColor: SIMD4<Float> = .zero
+    /// The streak of a fast glyph (`CharacterShutter`): how far its picture moves while the shutter is open, at its corner and more
+    /// per unit of u and of v, in units of the picture; then its length in pixels and how far the quad grows. All zero: none.
+    package var smear0: SIMD4<Float> = .zero // (at, per u)
+    package var smear1: SIMD4<Float> = .zero // (per v, pixels, growth)
 
     package mutating func apply(_ look: CharacterLook, time: Double) {
         guard !look.isPlain else { return }
         look0 = SIMD4(Float(look.skewX), Float(look.skewY), Float(look.margin), Float(time.truncatingRemainder(dividingBy: 600)))
         look1 = SIMD4(Float(look.tintAmount), Float(look.glow), Float(look.blur), Float(look.wave))
-        look2 = SIMD4(Float(look.melt), 0, 0, 0)
+        look2.x = Float(look.melt)
         tintColor = SIMD4(Float(look.tint.red), Float(look.tint.green), Float(look.tint.blue), Float(look.tint.opacity))
         glowColor = SIMD4(Float(look.glowColor.red), Float(look.glowColor.green), Float(look.glowColor.blue),
                           Float(look.glowColor.opacity))
+    }
+
+    package mutating func apply(_ flex: CharacterFlex) {
+        guard !flex.keepsShape else { return }
+        look0.z += Float(flex.margin)
+        look2.y = Float(flex.curl)
+        look2.z = Float(flex.bulge)
     }
 
     package init(viewport: SIMD2<Float>, center: SIMD2<Float>, size: SIMD2<Float>, anchor: SIMD2<Float>, scale: SIMD2<Float>, rotation: Float, opacity: Float, tint: SIMD4<Float>, uvRect: SIMD4<Float>, look0: SIMD4<Float> = .zero, look1: SIMD4<Float> = .zero, look2: SIMD4<Float> = .zero, tintColor: SIMD4<Float> = .zero, glowColor: SIMD4<Float> = .zero) {

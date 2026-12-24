@@ -21,24 +21,41 @@ window.result = (async () => {
     read.drawImage(source, 0, 0);
     return read.getImageData(0, 0, W, H).data;
   };
+  // How far the web's samples are from iOS's (a 16-bit file), as a share of its loudness; the reader's volume is only a factor.
+  const heard = (web, file) => {
+    const ios = new Int16Array(file, 44);
+    if (!web) return ios.some((x) => x) ? 1 : 0;
+    let both = 0, own = 0, reference = 0;
+    const at = (i) => web[i & 1][i >> 1] ?? 0;
+    for (let i = 0; i < ios.length; i++) (both += at(i) * ios[i]), (own += at(i) ** 2), (reference += ios[i] ** 2);
+    if (!reference) return own ? 1 : 0;
+    if (!own || web[0].length !== ios.length / 2) return 1;
+    return Math.sqrt(Math.max(0, 1 - both ** 2 / (own * reference)));
+  };
+  const png = async (data) => {
+    read.putImageData(new ImageData(data, W, H), 0, 0);
+    const bytes = new Uint8Array(await (await read.canvas.convertToBlob()).arrayBuffer());
+    let text = "";
+    for (const byte of bytes) text += String.fromCharCode(byte);
+    return `data:image/png;base64,${btoa(text)}`;
+  };
   const rows = [];
   // Given by compare.mjs: a moment past these keeps its web picture, to look at beside the iOS one.
   const limit = JSON.parse(new URLSearchParams(location.search).get("limit"));
-  for (const { id, loaded, times, frames } of jobs) {
+  /** Draws one recipe at `times` against the iOS frames. */
+  async function measure(id, load, sound, times, frames) {
     let show = { missing: -1 };
-    if (!loaded) show = engine.prepare(id, 42, W / scale, H / scale, false, 2);
-    else if (engine.load(new Uint8Array(await (await fetch(`../dist/compare/${id}/recipe.json`)).arrayBuffer())).ok)
+    if (!load) show = engine.prepare(id, 42, W / scale, H / scale, false, 2);
+    else if (engine.load(new Uint8Array(await (await fetch(`../dist/compare/${id}/${load}`)).arrayBuffer())).ok)
       show = engine.prepareLoaded(42, W / scale, H / scale, false, 2);
     const row = { id, missing: show.missing, mean: 0, over: 0, worstAt: 0, errors: 0 };
-    rows.push(row);
-    if (show.missing) continue;
+    if (show.missing) return row;
+    if (sound) row.sound = heard(engine.sound(1), await (await fetch(`../dist/compare/${id}/sound.wav`)).arrayBuffer());
     for (let i = 0; i < times.length; i++) {
-      const reference = await createImageBitmap(await (await fetch(`../dist/compare/${id}/${frames[i]}`)).blob());
       const before = lost;
       renderer.draw(engine.frame(times[i], W, H, scale), W, H);
       // Read in the task that drew, while the canvas still holds the picture.
-      const picture = canvas.toDataURL();
-      const web = pixels(canvas), ios = pixels(reference);
+      const web = pixels(canvas), ios = await frames[i];
       let sum = 0, over = 0;
       for (let p = 0; p < ios.length; p += 4) {
         const d = Math.max(Math.abs(ios[p] - web[p]), Math.abs(ios[p + 1] - web[p + 1]), Math.abs(ios[p + 2] - web[p + 2]));
@@ -50,10 +67,18 @@ window.result = (async () => {
       const mean = sum / (W * H), share = (100 * over) / (W * H);
       if (mean > row.mean) {
         (row.mean = mean), (row.worstAt = times[i]);
-        if (mean > limit.mean || share > limit.over) row.picture = picture;
+        if (load !== "without.json" && (mean > limit.mean || share > limit.over)) row.picture = await png(web);
       }
       row.over = Math.max(row.over, share);
     }
+    return row;
+  }
+  for (const { id, loaded, control, sound, times, frames } of jobs) {
+    const ios = [];
+    for (const frame of frames) ios.push(pixels(await createImageBitmap(await (await fetch(`../dist/compare/${id}/${frame}`)).blob())));
+    const row = await measure(id, loaded && "recipe.json", sound, times, ios);
+    if (control) row.without = await measure(id, "without.json", sound, times, ios);
+    rows.push(row);
   }
   return rows;
 })();

@@ -124,20 +124,20 @@ public struct EffectPlayer: View {
                         let _ = meter.take().map { quality.record(frameMilliseconds: $0) }
                         switch visual {
                         case .full:
-                            // Script time: the show's clock through its timeline's remap (identity unless remapped).
-                            let t = show.script.timeline.scriptTime(at: showTime)
-                            let passes = passes(show.script, settings)
+                            // The show's clock through its remap or its loop.
+                            let (script, t) = show.playback.frame(at: showTime)
+                            let passes = passes(script, settings)
                             #if canImport(Metal)
-                            if backend(for: show.script, passes: passes) == .compositor {
-                                compositorPicture(show.script, at: t, showTime: showTime, settings: settings)
+                            if backend(for: script, passes: passes) == .compositor {
+                                compositorPicture(script, at: t, showTime: showTime, settings: settings)
                             } else {
-                                EffectPassLayer(passes: passes, time: t, size: show.size, camera: show.script.camera) {
-                                    picture(show.script, at: t, showTime: showTime, settings: settings)
+                                EffectPassLayer(passes: passes, time: t, size: show.size, camera: script.camera) {
+                                    picture(script, at: t, showTime: showTime, settings: settings)
                                 }
                             }
                             #else
-                            EffectPassLayer(passes: passes, time: t, size: show.size, camera: show.script.camera) {
-                                picture(show.script, at: t, showTime: showTime, settings: settings)
+                            EffectPassLayer(passes: passes, time: t, size: show.size, camera: script.camera) {
+                                picture(script, at: t, showTime: showTime, settings: settings)
                             }
                             #endif
                         case .reduced:
@@ -146,7 +146,7 @@ public struct EffectPlayer: View {
                                                     lightMode: colorScheme == .light)
                             }
                             .modifier(EffectCameraSlot(camera: show.poster.camera, time: show.posterTime, size: show.size))
-                            .opacity(ExperienceSession.stillOpacity(at: showTime, duration: show.script.duration))
+                            .opacity(ExperienceSession.stillOpacity(at: showTime, duration: show.playback.length))
                         }
                     }
                 }

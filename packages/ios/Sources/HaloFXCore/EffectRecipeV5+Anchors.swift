@@ -95,7 +95,7 @@ extension EffectRecipeV5 {
             anchor.resolve(at: t, characters: stage.script.characters, events: events, width: stage.width, height: stage.height)
         }
         pass.center = at(pass.start)
-        guard case let .character(id, _, _) = anchor else { return }
+        guard case let .character(id, _, _, _) = anchor else { return }
         pass.planeDepth = stage.script.characters.first { $0.id == id }?.planeDepth
         let samples = max(1, Int(((min(pass.end, EffectLimits.maximumDuration) - pass.start) / passStep).rounded(.up)))
         pass.centerPath = ParticleTrack(step: passStep, points: (0...samples).map { at(pass.start + Double($0) * passStep) })

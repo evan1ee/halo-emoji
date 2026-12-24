@@ -643,6 +643,8 @@
      "capabilities": [
       "emoji.look",
       "emoji.wobble",
+      "emoji.flex",
+      "emoji.jiggle",
       "modifier.beats"
      ],
      "gaps": [
@@ -915,9 +917,10 @@
      "capabilities": [
       "stage.camera",
       "wash.shake",
-      "stage.camera-depth"
+      "stage.camera-depth",
+      "stage.focus"
      ],
-     "note": "Zoom, pan, roll and fringe, nearer things moving more; no tilt and no focus."
+     "note": "Zoom, pan, roll and fringe, nearer things moving more, and a focus that moves; no tilt."
     },
     {
      "name": "shadow",
@@ -926,10 +929,7 @@
       "emoji.shadow",
       "visual.light-shadows"
      ],
-     "note": "Contact shadows, and silhouettes thrown on the ground by a light; nothing shades another character.",
-     "gaps": [
-      "gap.landmarks"
-     ]
+     "note": "Contact shadows, and silhouettes thrown on the ground by a light; nothing shades another character."
     },
     {
      "name": "depth",
@@ -937,7 +937,8 @@
      "capabilities": [
       "modifier.depth",
       "emoji.character",
-      "stage.camera-depth"
+      "stage.camera-depth",
+      "stage.focus"
      ],
      "note": "Particles sort and scale by depth, and layers and characters part as the camera moves; flat pictures, not solids.",
      "gaps": [
@@ -997,7 +998,8 @@
      "coverage": "strong",
      "capabilities": [
       "motion.ballistic",
-      "interaction.action.recoil"
+      "interaction.action.recoil",
+      "emoji.jiggle"
      ]
     },
     {
@@ -1025,6 +1027,7 @@
      "capabilities": [
       "motion.spring",
       "emoji.wobble",
+      "emoji.jiggle",
       "emoji.extended-ease",
       "visual.chains"
      ],
@@ -1176,9 +1179,11 @@
     },
     {
      "name": "looping",
-     "coverage": "missing",
-     "capabilities": [],
-     "note": "`stage.loop` accepts only `once`, by design (one send, one performance)."
+     "coverage": "partial",
+     "capabilities": [
+      "stage.loop"
+     ],
+     "note": "A part repeats, up to 10 s longer in all; never endless (one send, one performance)."
     },
     {
      "name": "variation",
@@ -1332,7 +1337,8 @@
      "name": "interaction",
      "coverage": "partial",
      "capabilities": [
-      "interaction.action.*"
+      "interaction.action.*",
+      "emoji.parts"
      ],
      "note": "Including absorb, merge, split, shield, carry and throw; their blind review is pending.",
      "gaps": [
@@ -1368,7 +1374,8 @@
       "expression.*",
       "fx.*",
       "visual.layerAnchors",
-      "visual.sceneAnchors"
+      "visual.sceneAnchors",
+      "emoji.parts"
      ],
      "note": "26 expressions over 12 motion patterns.",
      "gaps": [
@@ -1859,94 +1866,94 @@
   },
   {
    "id": "gap.motion-blur",
-   "title": "Motion blur on characters",
+   "title": "Motion blur on emoji particles",
    "type": "quality",
    "phase": "P4 (proposed)",
-   "value": 4,
-   "cost": "M",
-   "today": "Sparks are drawn as the path they flew; an emoji is one sharp copy per frame. 11 of 34 catalogue recipes have a stretch of 0.1 s or more at 12 points a frame or faster (`imageQuality`, strobing).",
-   "proposal": "Blur a character along the path its pose takes while a shutter is open, on the GPU, with samples in proportion to the distance.",
+   "value": 1,
+   "cost": "S",
+   "today": "A fast character is blurred along its way on screen for one frame (ADR-0045), and no catalogue recipe strobes. Emoji particles, shattered pieces and Canvas, the fallback, still show one sharp copy per frame.",
+   "proposal": "Give the emoji particles of a layer the same streak, from their ballistic path.",
    "determinism": "holds: the pose is known at any time",
    "performance": "only while something is fast, over the area of that emoji",
-   "unlocks": "Lunges, throws, falls and spins that read as speed."
+   "unlocks": "Fast swarms of emoji that read as speed."
   },
   {
    "id": "gap.highlights",
-   "title": "Highlights that keep their colour",
+   "title": "Linear light, exposure and HDR output",
    "type": "quality",
    "phase": "P4 (proposed)",
-   "value": 4,
+   "value": 2,
    "cost": "M",
-   "today": "The tone curve clips red, green and blue apart, light is added in gamma space, exposure is fixed at 1, and the output is 8-bit without dithering. 9 of 34 catalogue recipes burn out more than the advisory limit (`imageQuality`, clipping).",
-   "proposal": "First a curve that keeps hue, and dithering; then blending in linear light, an exposure curve, and wide colour or HDR output. It changes every shipped look, so it needs an ADR and a person's review.",
+   "today": "Bright light keeps its colour and gradients are dithered (ADR-0044): all 34 catalogue recipes are within the clipping limit, 25 before. Light is still added in gamma space, exposure is fixed at 1, and the output is 8-bit sRGB. Canvas, the fallback, still clips.",
+   "proposal": "Blending in linear light, an exposure curve, and wide colour or HDR output. Each changes every shipped look, so it needs an ADR and a person's review.",
    "determinism": "holds",
-   "performance": "a few instructions in the last pass; HDR output not measured",
-   "unlocks": "Fire, lightning and explosions with structure in their core."
+   "performance": "HDR output not measured",
+   "unlocks": "Truer mixing of light, and peaks brighter than white on HDR screens."
   },
   {
    "id": "gap.glyph-deform",
-   "title": "Emoji that bend",
+   "title": "Expressions that bend the face",
    "type": "primitive",
    "phase": "P5 (proposed)",
-   "value": 5,
-   "cost": "L",
-   "today": "An emoji stretches, shears, ripples and melts as one flat picture. 26 expressions share 12 movement patterns, and a change of feeling is mostly a change of glyph.",
-   "proposal": "A small grid over the glyph with bend, bulge, squash along any direction, and a jiggle that follows its movement.",
-   "determinism": "holds if the jiggle is baked like chains",
-   "performance": "one grid per character",
-   "unlocks": "Acting: a face that leans into a move, puffs up, flinches, or wobbles to rest."
+   "value": 3,
+   "cost": "M",
+   "today": "A recipe can bend, puff and squash a character by keys, and let its body follow its feet loosely (`emoji.flex`, `emoji.jiggle`, ADR-0046). The 26 expressions do not use them: they still share 12 movement patterns, and no shipped recipe has them yet.",
+   "proposal": "Give expressions their own bend and puff, in a new version so that shipped shows do not change.",
+   "determinism": "holds: functions of time",
+   "performance": "a formula per pixel of the emoji",
+   "unlocks": "A face that acts on its own: it flinches, puffs up or leans in without hand-made keys."
   },
   {
    "id": "gap.landmarks",
-   "title": "Where an emoji has its eyes, mouth and feet",
+   "title": "Expressions and blows that use an emoji's places",
    "type": "primitive",
    "phase": "P5 (proposed)",
-   "value": 4,
-   "cost": "M",
-   "today": "One average foot height serves every emoji's shadow, and tears, steam and hits are placed by hand in each recipe.",
-   "proposal": "A data table for common emoji (eyes, mouth, top, feet, outline of contact) that places can name, with a stated fallback for the rest. Artwork differs between systems, so the values belong to one emoji font.",
+   "value": 2,
+   "cost": "S",
+   "today": "A recipe can place anything at an emoji's eyes, mouth, top, feet or sides (`emoji.parts`, ADR-0047), and shadows start at its feet. The cues of the 26 expressions still sit at a fixed corner, and blows between characters meet at their middles.",
+   "proposal": "Put an expression's tears and sweat at the eyes and the brow, and let actions meet at the outlines, in a new version so that shipped shows do not change.",
    "determinism": "holds: data",
    "performance": "none",
-   "unlocks": "Tears from the eyes, breath from the mouth, blows that meet the outline, shadows under the feet."
+   "unlocks": "Tears from the eyes and blows that meet the outline, without placing them."
   },
   {
    "id": "gap.smoke",
-   "title": "Smoke that changes shape",
+   "title": "Smoke that rolls on the fallback, and is measured on a phone",
    "type": "quality",
    "phase": "P6 (proposed)",
-   "value": 3,
-   "cost": "L",
-   "today": "Smoke is a few ready-made puffs that grow, turn and fade; close up it looks grainy, and it cuts hard where it meets a character. Judged from frames, not measured.",
-   "proposal": "Wear the puffs away with moving noise over their life, and fade them where they meet a character.",
+   "value": 1,
+   "cost": "S",
+   "today": "Closed on iOS and the web player (ADR-0048): puffs roll with moving noise, dissolve from their edge into wisps, and lap around a character's feet. It has not been run on a phone, where smoke is the most drawn material. Canvas, the fallback, only grows and fades its puffs.",
+   "proposal": "Run it on a phone, and take the finer noise out for a hot or slow one.",
    "determinism": "holds: a function of age and seed",
-   "performance": "more work per smoke pixel, the most drawn material",
-   "unlocks": "Explosions, steam and dust that roll and break up."
+   "performance": "two more reads per smoke pixel; about 3 % on a Mac with a whole screen of smoke",
+   "unlocks": "The same smoke on every phone."
   },
   {
    "id": "gap.room",
-   "title": "Real rooms and even loudness",
+   "title": "A listening test of rooms and loudness",
    "type": "quality",
    "phase": "P6 (proposed)",
-   "value": 3,
-   "cost": "M",
-   "today": "A room is two to four echoes a side, `cathedral` included, and nothing evens the loudness of one effect against another. Nobody has listened to the catalogue for this.",
-   "proposal": "A dense, seedless reverb tail per room, and a loudness measured over the plan and set to one level.",
+   "value": 1,
+   "cost": "S",
+   "today": "Closed in the engine (ADR-0049): each room has a dense, seedless tail that rings out after the picture, and shows are measured (ITU-R BS.1770) and brought within 4.4 dB of each other, from 15.4. Checked by measurement only: nobody has listened to the catalogue.",
+   "proposal": "Someone listens to all 34 on a phone and on headphones, and the wet levels and the shared level are set by that.",
    "determinism": "holds: arithmetic over the plan",
    "performance": "more work once, before the show",
-   "unlocks": "Bells, choirs and thunder in a space; effects that arrive equally loud."
+   "unlocks": "Sound a person has judged, not only a meter."
   },
   {
    "id": "gap.focus",
-   "title": "Depth of field",
+   "title": "Focus on everything, and measured on a phone",
    "type": "primitive",
    "phase": "P6 (proposed)",
-   "value": 2,
-   "cost": "M",
-   "today": "The camera has depth, but everything is in focus; only a character can be blurred, by hand.",
-   "proposal": "A focus distance and an aperture on the camera, as curves, that blur layers and characters by their depth.",
+   "value": 1,
+   "cost": "S",
+   "today": "Closed for emoji and most shapes (`stage.focus`, ADR-0050): a focus and an aperture, as curves, blur each thing by its own depth. Blades, chains, liquids, text and the elements drawn from noise stay sharp, and no phone has run it.",
+   "proposal": "Soften the remaining kinds, and measure an open aperture on a phone.",
    "determinism": "holds",
-   "performance": "one more blur per depth in use",
-   "unlocks": "Attention led from one character to another."
+   "performance": "no extra pass; blurred things cover more pixels",
+   "unlocks": "A focus pull over fire, grass and water."
   },
   {
    "id": "gap.live",

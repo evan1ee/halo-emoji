@@ -40,7 +40,8 @@ package enum EffectRenderer {
         func placed(_ particle: EffectScript.Particle, _ context: GraphicsContext) -> GraphicsContext {
             place?.context(.init(particle), in: context, size: size) ?? context
         }
-        for (index, particle) in script.back.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
+        for (slot, particle) in script.back.enumerated() where EffectScript.keeps(particle.kind, index: particle.copyOf ?? slot, density: density) {
+            let index = particle.copyOf ?? slot
             drawCinematic(organic(particle, index), index: index, at: time, lights: lights, in: placed(particle, scene)) {
                 drawBack($0, at: time, in: $1, width: size.width, env: env)
             }
@@ -48,7 +49,8 @@ package enum EffectRenderer {
         var light = scene
         light.blendMode = .plusLighter
         func lightLayer(_ target: GraphicsContext) {
-            for (index, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
+            for (slot, particle) in script.light.enumerated() where EffectScript.keeps(particle.kind, index: particle.copyOf ?? slot, density: density) {
+                let index = particle.copyOf ?? slot
                 drawCinematic(organic(particle, 10_000 + index), index: 10_000 + index, at: time, lights: lights, in: placed(particle, target)) {
                     drawLight($0, index: index, at: time, in: $1, width: size.width, env: env)
                 }
@@ -100,7 +102,8 @@ package enum EffectRenderer {
         drawCharacters(script, at: time, in: scene, size: size, lights: lights, scene: place)
         drawFragments(script, at: time, lights: lights, in: scene, size: size, scene: place)
         let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
-        for (index, particle) in script.front.enumerated() where EffectScript.keeps(particle.kind, index: index, density: density) {
+        for (slot, particle) in script.front.enumerated() where EffectScript.keeps(particle.kind, index: particle.copyOf ?? slot, density: density) {
+            let index = particle.copyOf ?? slot
             drawCinematic(organic(particle, 20_000 + index), index: 20_000 + index, at: time, lights: lights,
                           in: place?.context(.init(particle), in: scene, size: size) ?? scene) {
                 drawFront($0, glyphs: glyphs, at: time, in: $1, env: env)

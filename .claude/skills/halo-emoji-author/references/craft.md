@@ -32,6 +32,11 @@ for the composition. Fields and ranges come from `get_recipe_schema`.
 - **No backdrop** for tender, daylight subjects (a kiss, a hug, a rose): it turns muddy on a light page.
 - **Camera.** Push in slowly during the build (zoom 1.0 → 1.2–1.3), snap back to 1.0 *on* the hit in about 0.06 s
   (`outExpo`), then drift. A little `chromaticAberration` (about 1.4, gone in 0.5 s) sells a real blast. See `bomb_explosion`.
+- **Go on longer.** `stage.loop` `{ "from", "to", "times" }` repeats a part (a dance, snow, cheering) up to 10 s past the plan. Characters, camera, lights and
+  passes must end the part as they began it; particles, sounds and touches carry over by themselves. Most reactions are better short.
+- **Focus.** `stage.camera.focus` (0 far, 1 near) keeps one depth sharp and blurs the rest by `aperture` (0.4 is gentle, 0.8 strong). Give characters a
+  `depth` and move the focus from one to the other over 0.4–0.8 s when the story turns to them; small bright layers far from it become soft discs.
+  Keep whoever acts in focus.
 - **Light the scene.** Give each source of light a `visual.lights` entry that follows it: near nothing before the hit,
   2.5–3.5 at the hit, then a long decay, in the colour of the event. Smoke, glyphs and faces pick it up. In
   `firework_burst` each shell lights the face in its own colour.

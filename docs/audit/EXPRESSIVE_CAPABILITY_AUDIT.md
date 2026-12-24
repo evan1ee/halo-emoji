@@ -76,8 +76,8 @@ alone equal frames drawn in sequence, and the Mac renderer is as fast as before.
 | Haptics | 9 kinds, 5 styles, synchronized; curves (P2) | `light`, `medium` and `rigid` move the phone alike; how it feels is not judged |
 | Character expression | 26 expressions, squash, melt, glow, ghosts | 12 underlying patterns |
 | Multi-emoji | 12 characters, attack/block/dodge/give/hug, and hand-overs (P1.7) | Two-body staging |
-| Recipe schema | 645 documented parameters | Seven are labels that play nothing by design (`stage.loop` only accepts `once`) |
-| Renderer, compiler | Metal compositor, Canvas fallback | Web plays no Schema 5 recipe |
+| Recipe schema | 681 documented parameters | Six are labels that play nothing by design |
+| Renderer, compiler | Metal compositor, Canvas fallback, WebGPU player | The web player is a development build, without touch, gestures, formed text or variation |
 | Seed | Same seed, same performance; versioned per-send variation | None known |
 
 ## What is silently lost
@@ -205,7 +205,7 @@ In order. Each milestone lands alone and must meet the [shared bar](#p1-shared-b
 | P1.6 Events from more than actions | `gap.events` | 4 | M | P1.3 | Keyframes, FX and bounces emit; cycles are refused; event times do not depend on the seed unless documented | **Implemented**; landing, capture and arrival times can depend on the seed (documented in the ADR) |
 | P1.7 Six interactions | `gap.interactions` | 5 | M | P1.1, P1.3 | Absorb, merge, split, shield, carry and throw are told apart in a blind review with names hidden | **Implemented**; the blind review is **not done**, so the criterion is open |
 
-All seven are iOS only: the web runtime plays no Schema 5 recipe, so there each is planned.
+*Implemented* 2026-12-24: the web player, a development build, plays all seven as iOS does. [capabilities.json](../../packages/web/player/compare/capabilities.json) records it for 290 capabilities.
 
 #### P1 shared bar
 
@@ -354,19 +354,19 @@ Left out: cloth and soft bodies, chains that touch each other, a chain that pull
 ### P4 to P6. How well it is drawn (proposed)
 
 P0 to P3 asked what a recipe can express. A review of rendered frames on 2026-12-24 asked how good the result looks, and found that
-the engine lacks picture quality and acting, not effects. The gaps are recorded; **only the first is implemented, in part**. The
+the engine lacks picture quality and acting, not effects. The gaps are recorded; **sharpness, highlights, motion blur, bending, named places, smoke, sound and depth of field are implemented, each in part**, and so is a part that repeats ([ADR-0051](../decisions/ADR-0051-a-part-that-repeats.md)). The
 [image quality advice](../quality/HALO_EMOJI_ACCEPTANCE.md#image-quality-advice-toolsspec-checksrcimage-qualitymjs) measures the first three.
 
 | Item | Phase | Value | Cost | Unlocks |
 |---|---|--:|---|---|
 | `gap.glyph-sharpness` Emoji as crisp as the screen, on every phone. **Mostly closed**, see [ADR-0043](../decisions/ADR-0043-emoji-edges-rebuilt-once.md) | P4 | 2 | S | The last 14 of 34 recipes, which need 3x drawing |
-| `gap.motion-blur` Motion blur on characters | P4 | 4 | M | Lunges, throws, falls and spins that read as speed |
-| `gap.highlights` Highlights that keep their colour | P4 | 4 | M | Fire, lightning and explosions with structure in their core |
-| `gap.glyph-deform` Emoji that bend | P5 | 5 | L | Acting |
-| `gap.landmarks` Where an emoji has its eyes, mouth and feet | P5 | 4 | M | Tears from the eyes, breath from the mouth, true contact |
-| `gap.smoke` Smoke that changes shape | P6 | 3 | L | Explosions, steam and dust that roll |
-| `gap.room` Real rooms and even loudness | P6 | 3 | M | Bells, choirs and thunder in a space |
-| `gap.focus` Depth of field | P6 | 2 | M | Attention led between characters |
+| `gap.motion-blur` Motion blur on emoji particles. On characters it is **done**, see [ADR-0045](../decisions/ADR-0045-fast-characters-leave-a-streak.md) | P4 | 1 | S | Fast swarms of emoji |
+| `gap.highlights` Linear light, exposure and HDR output. The curve and the dither are **done**, see [ADR-0044](../decisions/ADR-0044-highlights-keep-their-colour.md) | P4 | 2 | M | Truer mixing of light, and brighter peaks on HDR screens |
+| `gap.glyph-deform` Expressions that bend the face. Bending itself is **done**, see [ADR-0046](../decisions/ADR-0046-emoji-bend-and-follow-through.md) | P5 | 3 | M | Acting without hand-made keys |
+| `gap.landmarks` Expressions and blows that use an emoji's places. Naming them is **done**, see [ADR-0047](../decisions/ADR-0047-places-on-an-emoji.md) | P5 | 2 | S | Tears and contact without hand-made placing |
+| `gap.smoke` Smoke that rolls on the fallback, and is measured on a phone | P6 | 1 | S | The same smoke on every phone |
+| `gap.room` A listening test of rooms and loudness | P6 | 1 | S | Sound a person has judged, not only a meter |
+| `gap.focus` Focus on everything, and measured on a phone | P6 | 1 | S | A focus pull over fire, grass and water |
 
 ### Not planned
 

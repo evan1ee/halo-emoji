@@ -1,4 +1,5 @@
 import Foundation
+import HaloFXAudio
 import HaloFXCore
 import HaloFXLibrary
 import HaloFXVisual
@@ -33,7 +34,7 @@ struct HaloFXRenderCLI {
     static func main() async {
         let args = Array(CommandLine.arguments.dropFirst())
         guard let command = args.first else {
-            emitError("Usage: HaloFXRender <inspect|render> <recipe.json> [options]")
+            emitError("Usage: HaloFXRender <inspect|render|sound> <recipe.json> [options]")
             exit(2)
         }
         let rest = Array(args.dropFirst())
@@ -42,8 +43,10 @@ struct HaloFXRenderCLI {
             runInspect(rest)
         case "render":
             runRender(rest)
+        case "sound":
+            runSound(rest)
         default:
-            emitError("Unknown command '\(command)'. Expected 'inspect' or 'render'.")
+            emitError("Unknown command '\(command)'. Expected 'inspect', 'render' or 'sound'.")
             exit(2)
         }
     }
@@ -67,6 +70,8 @@ struct HaloFXRenderCLI {
         var times: [Double]?
         /// `--strip N` also writes `strip.png`: N moments of the whole show on one sheet, with their times.
         var strip = 0
+        /// Draws the `--times` and measures nothing.
+        var picturesOnly = false
         /// `--renderer canvas` draws the Canvas fallback; nil draws with the player's own choice.
         var backend: EffectBackend?
     }
@@ -122,6 +127,8 @@ struct HaloFXRenderCLI {
                     let parsed = raw.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
                     if !parsed.isEmpty { opts.times = parsed }
                 }
+            case "--pictures-only":
+                opts.picturesOnly = true
             case "--strip":
                 if let raw = nextValue(), let v = Int(raw), v >= 2, v <= 24 { opts.strip = v }
             case "--renderer":
@@ -233,7 +240,7 @@ struct HaloFXRenderCLI {
             let out: [String: Any] = [
                 "ok": true,
                 "id": definition.id,
-                "duration": round4(script.duration),
+                "duration": round4(script.playLength),
                 "seed": opts.seed, "variation": opts.variation,
                 "size": ["width": opts.width, "height": opts.height],
                 "budget": budgetJSON(script, size: size),
@@ -256,6 +263,52 @@ struct HaloFXRenderCLI {
             ]
             emitJSON(out)
         }
+    }
+
+    // MARK: - Sound Subcommand
+
+    /// Writes the show's sound as `sound.wav` and says how loud it is.
+    private static func runSound(_ args: [String]) {
+        guard let opts = parseOptions(args, requireOut: true), let outDir = opts.outDir else { exit(2) }
+        switch loadAndCompile(opts) {
+        case let .ioError(msg):
+            emitError(msg)
+            exit(1)
+        case let .refused(problems, fallback):
+            var out: [String: Any] = ["ok": false, "problems": problems]
+            if let fallback { out["fallback"] = fallback }
+            emitJSON(out)
+        case let .success(definition, script):
+            let (sound, gain) = EffectSynth.show(script)
+            let peak = max(sound.left.map(abs).max() ?? 0, sound.right.map(abs).max() ?? 0)
+            let folder = URL(fileURLWithPath: outDir), file = folder.appendingPathComponent("sound.wav")
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try wav(sound).write(to: file)
+            } catch {
+                emitError("Could not write \(file.path): \(error.localizedDescription)")
+                exit(1)
+            }
+            var out: [String: Any] = ["ok": true, "id": definition.id, "space": "\(script.acousticSpace)", "cues": script.cues.count,
+                                      "peak": round4(Double(peak)), "gain": round4(20 * log10(gain)), "file": file.path]
+            if let loudness = EffectSynth.loudness(sound) { out["loudness"] = round4(loudness) }
+            emitJSON(out)
+        }
+    }
+
+    /// 16-bit stereo PCM.
+    private static func wav(_ sound: EffectSynth.Channels) -> Data {
+        let rate = UInt32(EffectSynth.sampleRate), bytes = UInt32(sound.left.count * 4)
+        var data = Data()
+        func add<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+        data.append(contentsOf: Array("RIFF".utf8)); add(36 + bytes)
+        data.append(contentsOf: Array("WAVEfmt ".utf8)); add(UInt32(16)); add(UInt16(1)); add(UInt16(2))
+        add(rate); add(rate * 4); add(UInt16(4)); add(UInt16(16))
+        data.append(contentsOf: Array("data".utf8)); add(bytes)
+        for (l, r) in zip(sound.left, sound.right) {
+            add(Int16(max(-1, min(1, l)) * 32767)); add(Int16(max(-1, min(1, r)) * 32767))
+        }
+        return data
     }
 
     // MARK: - Render Subcommand
@@ -289,11 +342,12 @@ struct HaloFXRenderCLI {
             var peakTime = 0.0
             var peakScore = -1.0
             let artwork = EffectImageQuality.artwork(script)
+            let playback = EffectPlayback(script), still = EffectPlayback(artwork)
 
             // Sample full duration at `opts.step` for Q1/Q2/Q4a/Q4b frame metrics.
             var t = 0.0
-            while t <= script.duration + 1e-9 {
-                guard let image = renderCGImage(script, at: t, size: size, scale: 1.0, lightMode: opts.lightMode, backend: backend),
+            while !opts.picturesOnly, t <= script.playLength + 1e-9 {
+                guard let image = renderCGImage(playback, at: t, size: size, scale: 1.0, lightMode: opts.lightMode, backend: backend),
                       let px = downsampleRGBA(image, width: metricWidth, height: metricHeight) else {
                     emitError("Failed to rasterize frame at t=\(t)")
                     exit(1)
@@ -305,7 +359,8 @@ struct HaloFXRenderCLI {
                     peakScore = score
                     peakTime = t
                 }
-                let (emojiHeightPx, emojiClipped) = measureEmojiFraming(script, at: t, size: size)
+                let drawn = playback.frame(at: t)
+                let (emojiHeightPx, emojiClipped) = measureEmojiFraming(drawn.script, at: drawn.time, size: size)
                 var frame: [String: Any] = [
                     "t": round4(t),
                     "lit": round4(metrics.lit),
@@ -314,13 +369,13 @@ struct HaloFXRenderCLI {
                     "boxH": round4(metrics.boxHeight),
                     "flat": round4(metrics.flat),
                     "motion": round4(metrics.motion),
-                    "glyph": round4(glyphShare(script, at: t)),
+                    "glyph": round4(glyphShare(drawn.script, at: drawn.time)),
                     "emojiHeightPx": round4(emojiHeightPx),
                     "emojiClipped": emojiClipped,
                 ]
                 // On a white page white is the page, so burned light is only measured on the dark one.
                 if !opts.lightMode {
-                    guard let bare = renderCGImage(artwork, at: t, size: size, scale: 1.0, lightMode: false, backend: backend),
+                    guard let bare = renderCGImage(still, at: t, size: size, scale: 1.0, lightMode: false, backend: backend),
                           let seen = EffectImageQuality.Pixels(image), let own = EffectImageQuality.Pixels(bare) else {
                         emitError("Failed to measure burned light at t=\(t)")
                         exit(1)
@@ -332,10 +387,10 @@ struct HaloFXRenderCLI {
             }
 
             // Determine keyframe timestamps to export as PNGs.
-            let keyTimes = selectKeyframeTimes(duration: script.duration, count: opts.keyframes, explicit: opts.times, peakTime: peakTime)
+            let keyTimes = selectKeyframeTimes(duration: script.playLength, count: opts.keyframes, explicit: opts.times, peakTime: peakTime)
             var exportedKeyframes: [[String: Any]] = []
             for (idx, kt) in keyTimes.enumerated() {
-                guard let image = renderCGImage(script, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode, backend: backend) else {
+                guard let image = renderCGImage(playback, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode, backend: backend) else {
                     emitError("Failed to render keyframe \(idx) at t=\(kt)")
                     exit(1)
                 }
@@ -355,7 +410,7 @@ struct HaloFXRenderCLI {
             var report: [String: Any] = [
                 "ok": true,
                 "id": definition.id,
-                "duration": round4(script.duration),
+                "duration": round4(script.playLength),
                 "seed": opts.seed, "variation": opts.variation,
                 "theme": opts.lightMode ? "light" : "dark",
                 "size": ["width": opts.width, "height": opts.height],
@@ -363,22 +418,22 @@ struct HaloFXRenderCLI {
                 "renderer": backend.rawValue,
                 "budget": budgetJSON(script, size: size),
                 "metrics": [
-                    "duration": round4(script.duration),
+                    "duration": round4(script.playLength),
                     "peakTime": round4(peakTime),
                     "frames": frameMetrics,
-                    "image": imageJSON(script, artwork: artwork, size: size, backend: backend),
+                    "image": opts.picturesOnly ? [:] : imageJSON(script, artwork: artwork, size: size, backend: backend),
                 ],
                 "keyframes": exportedKeyframes,
             ]
 
             if opts.strip > 0 {
                 // The brightest frame of a light page is the empty one, so there the sheet is evenly spaced.
-                let even = (0..<opts.strip).map { script.duration * (0.1 + 0.8 * Double($0) / Double(opts.strip - 1)) }
+                let even = (0..<opts.strip).map { script.playLength * (0.1 + 0.8 * Double($0) / Double(opts.strip - 1)) }
                 let times = opts.lightMode ? even
-                    : selectKeyframeTimes(duration: script.duration, count: opts.strip, explicit: nil, peakTime: peakTime)
+                    : selectKeyframeTimes(duration: script.playLength, count: opts.strip, explicit: nil, peakTime: peakTime)
                 let url = outURL.appendingPathComponent("strip.png")
                 guard let sheet = contactSheet(times: times, size: size, draw: {
-                    renderCGImage(script, at: $0, size: size, scale: 1, lightMode: opts.lightMode, backend: backend)
+                    renderCGImage(playback, at: $0, size: size, scale: 1, lightMode: opts.lightMode, backend: backend)
                 }), writePNG(sheet, to: url) else {
                     emitError("Failed to draw the strip")
                     exit(1)
@@ -401,16 +456,24 @@ struct HaloFXRenderCLI {
     // MARK: - Real Engine Rendering
 
     #if os(macOS)
-    private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
+    /// The frame `play` seconds after the start.
+    private static func renderCGImage(_ show: EffectPlayback, at play: Double, size: CGSize, scale: Double, lightMode: Bool,
                                       backend: EffectBackend) -> CGImage? {
-        EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend)
+        let (script, time) = show.frame(at: play)
+        return renderCGImage(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend)
+    }
+
+    private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
+                                      backend: EffectBackend, optionalPasses: Bool = true) -> CGImage? {
+        EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend, optionalPasses: optionalPasses)
     }
 
     /// How soft the emoji are as the player draws them, and how far they jump between frames (`EffectImageQuality`). The same
     /// on every page, since it looks at the emoji alone.
     private static func imageJSON(_ script: EffectScript, artwork: EffectScript, size: CGSize, backend: EffectBackend) -> [String: Any] {
         func edge(at time: Double, scale: Double, backend: EffectBackend) -> Double? {
-            renderCGImage(artwork, at: time, size: size, scale: scale, lightMode: false, backend: backend)
+            // Without its streak: a fast emoji is soft on purpose.
+            renderCGImage(artwork, at: time, size: size, scale: scale, lightMode: false, backend: backend, optionalPasses: false)
                 .flatMap(EffectImageQuality.Pixels.init).flatMap(EffectImageQuality.edgeWidth)
         }
         // Each moment as the player draws it, at the screen's full resolution (the quality governor's `sharp`), and with the

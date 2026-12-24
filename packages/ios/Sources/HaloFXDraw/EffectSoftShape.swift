@@ -36,7 +36,8 @@ package struct EffectSoftShape: Sendable, Equatable {
         case night(Stop)
         /// A smoke puff: `EffectPuffSprites` sprite `sprite`, turned `rotation` radians, filling the disc's square, its grey
         /// light multiplied by the colour at the stop's alpha. Discs only.
-        case puff(Stop, sprite: Int, rotation: Double)
+        /// `wear`: how much of its life is over (0 … 1), which breaks up its edge; `flow`: how far its folds have rolled.
+        case puff(Stop, sprite: Int, rotation: Double, wear: Double, flow: Double)
 
         /// One colour whose alpha falls through `alpha` at the centre, (`at1`, `alpha1`), (`at2`, `alpha2`) to 0 at the rim:
         /// how the Metal renderer evaluates `soft` and `lens`. Nil for the other fills.
@@ -331,7 +332,8 @@ package struct EffectSoftShape: Sendable, Equatable {
             // Textured (capability C4): a puff sprite reads as smoke where a soft disc reads as blur. The sprite is denser
             // than the disc's linear falloff only in its body, so the alpha gain keeps the puff's overall weight similar.
             return .disc(lobe, r * 1.25, .puff(Stop(color: particle.color, alpha: min(1, la * 1.7)), sprite: idx + Int(particle.phase * 7),
-                                               rotation: EffectAdvanced.upright(particle.phase * 3 + Double(idx) * 1.3) + age * 0.1))
+                                               rotation: EffectAdvanced.upright(particle.phase * 3 + Double(idx) * 1.3) + age * 0.1,
+                                               wear: progress, flow: age + particle.phase + Double(idx) * 3))
         }
     }
 

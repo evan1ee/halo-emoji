@@ -136,9 +136,9 @@ test('a minimal sparkle recipe fails creatively and every finding points at the 
 
 test('the catalogue reaches the screen presence bar, and the exceptions are named', () => {
   const at = (staging) => Object.entries(evidence.effects).filter(([, e]) => !presence(renderedMeasures(e.dark), staging).pass).map(([id]) => id).sort();
-  // Two are quiet by intent. emoji_fight is not: its emoji are too small and its stage too dark, and a live evaluation, which
-  // also measures motion and the lit box, refuses it too.
-  assert.deepEqual(at('full'), ['emoji_fight', 'heartbreak', 'wilting_rose']);
+  // Both are quiet by intent. emoji_fight is not, and only just passes since its fast emoji leave streaks (0.111 of the show nearly
+  // empty, 0.12 allowed): its emoji are still a little small and its stage too dark.
+  assert.deepEqual(at('full'), ['heartbreak', 'wilting_rose']);
   const fight = presence(renderedMeasures(evidence.effects.emoji_fight.dark));
   assert.equal(fight.checks.find((c) => c.id === 'hero-fills-frame').pass, false);
   assert.equal(fight.checks.find((c) => c.id === 'peak-surges').pass, null, 'not measured is not a failure');

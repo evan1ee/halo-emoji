@@ -18,6 +18,7 @@ package final class ExperienceSession {
 
     package struct Show {
         package let script: EffectScript
+        package let playback: EffectPlayback
         package let size: CGSize
         /// Reduce Motion's still: the script without flashes and shakes, drawn at `posterTime`.
         package let poster: EffectScript
@@ -93,7 +94,7 @@ package final class ExperienceSession {
         let start = ExperienceClock.now() + Self.lead
         clock = ExperienceClock(origin: start)
         visual = resolved.visual
-        show = Show(script: script, size: size, poster: Self.still(script), posterTime: Self.posterTime(script))
+        show = Show(script: script, playback: EffectPlayback(script), size: size, poster: Self.still(script), posterTime: Self.posterTime(script))
         phase = .playing
         if case .full = visual { screenPasses?.publish(script, start: Date.now.addingTimeInterval(Self.lead)) }
         outputs.play(atHost: start)
@@ -102,7 +103,7 @@ package final class ExperienceSession {
 
         // Wait on show time, not wall time: a pause holds the end back by exactly as long as it lasted.
         while !Task.isCancelled {
-            let remaining = script.duration - clock.showTime()
+            let remaining = script.playLength - clock.showTime()
             if remaining <= 0 { break }
             try? await Task.sleep(for: .seconds(min(max(remaining, 0.01), 0.25)))  // best-effort: a cancelled show just ends
         }

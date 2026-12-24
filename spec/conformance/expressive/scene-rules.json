@@ -3386,6 +3386,105 @@
    ]
   },
   {
+   "name": "a part that repeats",
+   "body": {
+    "stage": {
+     "loop": {
+      "from": 0.5,
+      "to": 1.5,
+      "times": 4
+     }
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a part too short to repeat",
+   "body": {
+    "stage": {
+     "loop": {
+      "from": 0.5,
+      "to": 0.8,
+      "times": 3
+     }
+    }
+   },
+   "problems": [
+    "S4 /stage/loop"
+   ]
+  },
+  {
+   "name": "a part that would never end",
+   "body": {
+    "stage": {
+     "loop": {
+      "from": 0,
+      "to": 3,
+      "times": 5
+     }
+    }
+   },
+   "problems": [
+    "S4 /stage/loop"
+   ]
+  },
+  {
+   "name": "a part that repeats under a time remap",
+   "body": {
+    "stage": {
+     "loop": {
+      "from": 0.5,
+      "to": 1.5,
+      "times": 2
+     }
+    },
+    "timeline": {
+     "remap": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       1
+      ]
+     ]
+    }
+   },
+   "problems": [
+    "S10 /stage/loop"
+   ]
+  },
+  {
+   "name": "a touch that would be too much when repeated",
+   "body": {
+    "stage": {
+     "loop": {
+      "from": 0,
+      "to": 1,
+      "times": 10
+     }
+    },
+    "haptics": {
+     "tracks": [
+      {
+       "events": [
+        {
+         "t": 0,
+         "kind": "rumble",
+         "intensity": 0.8,
+         "duration": 0.5
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "problems": [
+    "S9 /haptics"
+   ]
+  },
+  {
    "name": "variation within the ceilings",
    "body": {
     "variation": {

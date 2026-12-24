@@ -1,0 +1,3308 @@
+{
+ "$comment": "Recorded by compare/capabilities.mjs; do not edit. Each capability's probe on the web player against iOS: the largest mean difference (of 255), the largest share of pixels over 24 levels (%), and for sound the share that differs; `without` is the same for a web player that lacks the capability.",
+ "limit": {
+  "mean": 0.25,
+  "over24": 0.3,
+  "sound": 0.02
+ },
+ "results": {
+  "shape.spark": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.907,
+    "over24": 2.769,
+    "sound": 0
+   }
+  },
+  "shape.comet": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 29.458,
+    "over24": 22.301,
+    "sound": 0
+   }
+  },
+  "shape.flash": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.428,
+    "over24": 0.555,
+    "sound": 0
+   }
+  },
+  "shape.confetti": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.935,
+    "over24": 1.209,
+    "sound": 0
+   }
+  },
+  "shape.glyph": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.988,
+    "over24": 1.115,
+    "sound": 0
+   }
+  },
+  "shape.balloon": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.231,
+    "over24": 1.561,
+    "sound": 0
+   }
+  },
+  "shape.flake": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.162,
+    "over24": 3.606,
+    "sound": 0
+   }
+  },
+  "shape.star": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.937,
+    "over24": 3.068,
+    "sound": 0
+   }
+  },
+  "shape.smoke": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.316,
+    "over24": 2.028,
+    "sound": 0
+   }
+  },
+  "shape.glow": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.789,
+    "over24": 1.159,
+    "sound": 0
+   }
+  },
+  "shape.heart": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.764,
+    "over24": 0.834,
+    "sound": 0
+   }
+  },
+  "shape.bubble": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.134,
+    "over24": 4.773,
+    "sound": 0
+   }
+  },
+  "shape.butterfly": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.375,
+    "over24": 2.879,
+    "sound": 0
+   }
+  },
+  "shape.drop": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.419,
+    "over24": 1.245,
+    "sound": 0
+   }
+  },
+  "shape.ring": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.83,
+    "over24": 0.671,
+    "sound": 0
+   }
+  },
+  "shape.burst": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.138,
+    "over24": 2.305,
+    "sound": 0
+   }
+  },
+  "shape.shard": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.963,
+    "over24": 1.805,
+    "sound": 0
+   }
+  },
+  "shape.flame": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.364,
+    "over24": 1.147,
+    "sound": 0
+   }
+  },
+  "shape.note": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.323,
+    "over24": 0.633,
+    "sound": 0
+   }
+  },
+  "shape.stroke": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.852,
+    "over24": 0.343,
+    "sound": 0
+   }
+  },
+  "shape.orb": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 10.542,
+    "over24": 5.289,
+    "sound": 0
+   }
+  },
+  "shape.bokeh": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.894,
+    "over24": 1.731,
+    "sound": 0
+   }
+  },
+  "shape.pixel": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.102,
+    "over24": 1.405,
+    "sound": 0
+   }
+  },
+  "shape.hex": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.984,
+    "over24": 3.59,
+    "sound": 0
+   }
+  },
+  "shape.bolt": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.096,
+    "over24": 0.083,
+    "sound": 0
+   }
+  },
+  "shape.ray": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.03,
+    "over24": 0.05,
+    "sound": 0
+   }
+  },
+  "shape.ribbon": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 15.789,
+    "over24": 11.333,
+    "sound": 0
+   }
+  },
+  "shape.beam": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 22.513,
+    "over24": 32.737,
+    "sound": 0
+   }
+  },
+  "shape.arc": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.081,
+    "over24": 0.953,
+    "sound": 0
+   }
+  },
+  "shape.confetti.rectangle": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.935,
+    "over24": 1.209,
+    "sound": 0
+   }
+  },
+  "shape.confetti.circle": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.018,
+    "over24": 0.631,
+    "sound": 0
+   }
+  },
+  "shape.confetti.streamer": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.297,
+    "over24": 0.8,
+    "sound": 0
+   }
+  },
+  "shape.confetti.petal": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.879,
+    "over24": 0.553,
+    "sound": 0
+   }
+  },
+  "shape.confetti.leaf": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.877,
+    "over24": 1.312,
+    "sound": 0
+   }
+  },
+  "shape.confetti.clover": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.48,
+    "over24": 1.602,
+    "sound": 0
+   }
+  },
+  "shape.confetti.coin": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.631,
+    "over24": 1.747,
+    "sound": 0
+   }
+  },
+  "shape.confetti.banknote": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.171,
+    "over24": 2.157,
+    "sound": 0
+   }
+  },
+  "shape.confetti.candy": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.027,
+    "over24": 1.399,
+    "sound": 0
+   }
+  },
+  "shape.confetti.miniHeart": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.442,
+    "over24": 0.935,
+    "sound": 0
+   }
+  },
+  "shape.confetti.diamond": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.812,
+    "over24": 1.191,
+    "sound": 0
+   }
+  },
+  "shape.confetti.sakura": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.589,
+    "over24": 1.035,
+    "sound": 0
+   }
+  },
+  "shape.confetti.popcorn": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.57,
+    "over24": 1.62,
+    "sound": 0
+   }
+  },
+  "shape.confetti.goldStar": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.826,
+    "over24": 1.223,
+    "sound": 0
+   }
+  },
+  "shape.confetti.hibiscus": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.793,
+    "over24": 1.257,
+    "sound": 0
+   }
+  },
+  "shape.orb.moon": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 9.801,
+    "over24": 5.374,
+    "sound": 0
+   }
+  },
+  "shape.orb.bobaPearl": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.222,
+    "over24": 3.618,
+    "sound": 0
+   }
+  },
+  "shape.orb.blackHole": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 6.793,
+    "over24": 6.426,
+    "sound": 0
+   }
+  },
+  "shape.orb.eclipse": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.869,
+    "over24": 2.679,
+    "sound": 0
+   }
+  },
+  "shape.orb.discoBall": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 6.639,
+    "over24": 5.125,
+    "sound": 0
+   }
+  },
+  "shape.orb.skyLantern": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.926,
+    "over24": 3.24,
+    "sound": 0
+   }
+  },
+  "shape.orb.sunCore": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 13.194,
+    "over24": 9.564,
+    "sound": 0
+   }
+  },
+  "shape.butterfly.butterfly": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.375,
+    "over24": 2.879,
+    "sound": 0
+   }
+  },
+  "shape.butterfly.bat": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.105,
+    "over24": 2.118,
+    "sound": 0
+   }
+  },
+  "shape.butterfly.phoenix": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.017,
+    "over24": 1.669,
+    "sound": 0
+   }
+  },
+  "shape.butterfly.seed": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.834,
+    "over24": 1.154,
+    "sound": 0
+   }
+  },
+  "shape.pixel.cube": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.96,
+    "over24": 1.585,
+    "sound": 0
+   }
+  },
+  "shape.pixel.chevron": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.96,
+    "over24": 1.546,
+    "sound": 0
+   }
+  },
+  "shape.flake.dendrite": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.162,
+    "over24": 3.606,
+    "sound": 0
+   }
+  },
+  "shape.flake.stellarPlate": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.162,
+    "over24": 3.606,
+    "sound": 0
+   }
+  },
+  "shape.flake.fern": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.162,
+    "over24": 3.606,
+    "sound": 0
+   }
+  },
+  "material.combustion": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0.001,
+   "sound": 0,
+   "without": {
+    "mean": 3.701,
+    "over24": 2.225,
+    "sound": 0
+   }
+  },
+  "material.ember": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.372,
+    "over24": 2.769,
+    "sound": 0
+   }
+  },
+  "material.billow": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.718,
+    "over24": 2.769,
+    "sound": 0
+   }
+  },
+  "material.paper": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.308,
+    "over24": 0.532,
+    "sound": 0
+   }
+  },
+  "material.foil": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.864,
+    "over24": 1.177,
+    "sound": 0
+   }
+  },
+  "material.dust": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 19.225,
+    "over24": 9.839,
+    "sound": 0
+   }
+  },
+  "material.defocus": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.573,
+    "over24": 3.543,
+    "sound": 0
+   }
+  },
+  "material.volumetricFire": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.273,
+    "over24": 2.082,
+    "sound": 0
+   }
+  },
+  "material.plasmaRing": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.397,
+    "over24": 3.653,
+    "sound": 0
+   }
+  },
+  "material.causticWater": {
+   "plays": true,
+   "mean": 0.003,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.618,
+    "over24": 3.606,
+    "sound": 0
+   }
+  },
+  "material.iceCrystal": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.07,
+    "over24": 2.779,
+    "sound": 0
+   }
+  },
+  "material.lightShaft": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.226,
+    "over24": 2.705,
+    "sound": 0
+   }
+  },
+  "motion.ballistic": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.897,
+    "over24": 0.372,
+    "sound": 0
+   }
+  },
+  "motion.wave": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.979,
+    "over24": 0.47,
+    "sound": 0
+   }
+  },
+  "motion.orbit": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.508,
+    "over24": 0.702,
+    "sound": 0
+   }
+  },
+  "motion.spring": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.003,
+    "over24": 0.411,
+    "sound": 0
+   }
+  },
+  "motion.homing": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.904,
+    "over24": 0.397,
+    "sound": 0
+   }
+  },
+  "motion.bounce": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.755,
+    "over24": 0.391,
+    "sound": 0
+   }
+  },
+  "motion.figureEight": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.305,
+    "over24": 0.594,
+    "sound": 0
+   }
+  },
+  "motion.bezier": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.189,
+    "over24": 0.588,
+    "sound": 0
+   }
+  },
+  "motion.gust": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.42,
+    "over24": 0.671,
+    "sound": 0
+   }
+  },
+  "modifier.trail": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.241,
+    "over24": 2.25,
+    "sound": 0
+   }
+  },
+  "modifier.spin": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.425,
+    "over24": 0.312,
+    "sound": 0
+   }
+  },
+  "modifier.flip": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.612,
+    "over24": 0.531,
+    "sound": 0
+   }
+  },
+  "modifier.sway": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.459,
+    "over24": 0.975,
+    "sound": 0
+   }
+  },
+  "modifier.swayRate": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.349,
+    "over24": 0.778,
+    "sound": 0
+   }
+  },
+  "modifier.phase": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.599,
+    "over24": 0.567,
+    "sound": 0
+   }
+  },
+  "modifier.bob": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.127,
+    "over24": 0.722,
+    "sound": 0
+   }
+  },
+  "modifier.twinkle": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.582,
+    "over24": 0.674,
+    "sound": 0
+   }
+  },
+  "modifier.beats": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.976,
+    "over24": 0.658,
+    "sound": 0
+   }
+  },
+  "modifier.orient": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.375,
+    "over24": 0.265,
+    "sound": 0
+   }
+  },
+  "modifier.facing": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.032,
+    "over24": 0.036,
+    "sound": 0
+   }
+  },
+  "modifier.depth": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.666,
+    "over24": 1.231,
+    "sound": 0
+   }
+  },
+  "wash.backdrop": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 37.58,
+    "over24": 97.899,
+    "sound": 0
+   }
+  },
+  "wash.vignette": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 60.618,
+    "over24": 88.002,
+    "sound": 0
+   }
+  },
+  "wash.flash": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 86.696,
+    "over24": 97.743,
+    "sound": 0
+   }
+  },
+  "wash.shake": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.843,
+    "over24": 0.971,
+    "sound": 0
+   }
+  },
+  "module.field": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.281,
+    "over24": 0.552,
+    "sound": 0
+   }
+  },
+  "module.shapes.branch": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.928,
+    "over24": 5.43,
+    "sound": 0
+   }
+  },
+  "module.shapes.fragments": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 13.29,
+    "over24": 5.46,
+    "sound": 0
+   }
+  },
+  "module.shapes.morph": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.74,
+    "over24": 1.527,
+    "sound": 0
+   }
+  },
+  "module.shapes.helix": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 7.631,
+    "over24": 5.322,
+    "sound": 0
+   }
+  },
+  "module.shapes.ring": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 7.077,
+    "over24": 6.551,
+    "sound": 0
+   }
+  },
+  "module.shapes.bloom": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 13.13,
+    "over24": 6.03,
+    "sound": 0
+   }
+  },
+  "module.shapes.unfold": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.581,
+    "over24": 2.724,
+    "sound": 0
+   }
+  },
+  "module.environment.accumulate": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.521,
+    "over24": 0.421,
+    "sound": 0
+   }
+  },
+  "module.environment.frost": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.672,
+    "over24": 6.5,
+    "sound": 0
+   }
+  },
+  "module.environment.sky": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 50.982,
+    "over24": 59.978,
+    "sound": 0
+   }
+  },
+  "pass.swirl": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 14.402,
+    "over24": 7.3,
+    "sound": 0
+   }
+  },
+  "pass.lens": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 49.242,
+    "over24": 20.917,
+    "sound": 0
+   }
+  },
+  "pass.shockwave": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.928,
+    "over24": 2.554,
+    "sound": 0
+   }
+  },
+  "pass.ripple": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.308,
+    "over24": 0.347,
+    "sound": 0
+   }
+  },
+  "pass.shimmer": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.318,
+    "over24": 0.351,
+    "sound": 0
+   }
+  },
+  "pass.fog": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.2,
+    "over24": 6.324,
+    "sound": 0
+   }
+  },
+  "pass.ring": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 77.5,
+    "over24": 66.84,
+    "sound": 0
+   }
+  },
+  "pass.sky": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 67.098,
+    "over24": 63.277,
+    "sound": 0
+   }
+  },
+  "pass.tint": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 6.442,
+    "over24": 4.867,
+    "sound": 0
+   }
+  },
+  "pass.dissolve": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 10.745,
+    "over24": 4.875,
+    "sound": 0
+   }
+  },
+  "pass.grade": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.569,
+    "over24": 4.855,
+    "sound": 0
+   }
+  },
+  "pass.bloom": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.631,
+    "over24": 3.162,
+    "sound": 0
+   }
+  },
+  "timeline.acts": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.8,
+    "over24": 0.37,
+    "sound": 0
+   }
+  },
+  "timeline.beats": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.883,
+    "over24": 0.372,
+    "sound": 0
+   }
+  },
+  "timeline.tempo": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.954,
+    "over24": 0.448,
+    "sound": 0
+   }
+  },
+  "timeline.events": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0007,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "timeline.remap": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 10.06,
+    "over24": 4.901,
+    "sound": 0
+   }
+  },
+  "timeline.curves": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.883,
+    "over24": 3.697,
+    "sound": 0
+   }
+  },
+  "audio.sound.launch": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.whistle": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.boom": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.crackle": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.pop": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0007,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.bang": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0006,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.cannon": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.chime": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.heartbeat": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.shimmer": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.swoosh": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.breeze": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.squeeze": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.thunder": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.zap": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0006,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.fizz": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.clap": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.boing": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.fanfare": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.rain": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.lullaby": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.clink": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.siren": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.drumroll": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.arcade": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.bell": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.harp": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.splash": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.fire": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.ice": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.vortex": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.applause": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.bubblePop": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.sparklePing": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.honk": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.glitch": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.gong": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.bassDrop": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.windChime": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.notePluck": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.padSwell": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.kissPop": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.snip": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.lockClick": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.steamHiss": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.corkPop": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0004,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.laughChime": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.roar": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.flutter": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0005,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.discoBeat": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.cameraSnap": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0006,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.sound.crystalChoir": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0003,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.space.intimate": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.space.studio": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.space.outdoor": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.space.cathedral": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.tracks": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 1
+   }
+  },
+  "audio.motion": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.397
+   }
+  },
+  "audio.ducking": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.1555
+   }
+  },
+  "variation.profile.standard": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "variation.profile.fire": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "variation.profile.smoke": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "variation.profile.cosmic": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "variation.profile.weather": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "variation.profile.celebration": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "variation.profile.symbolic": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "variation.profile.neutral": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "variation.performance": {
+   "plays": false,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0.0002,
+   "without": {
+    "mean": 0,
+    "over24": 0,
+    "sound": 0.0002
+   },
+   "why": "looks the same without it"
+  },
+  "emoji.character": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.398,
+    "over24": 4.135,
+    "sound": 0
+   }
+  },
+  "emoji.keyframes": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.997,
+    "over24": 4.115,
+    "sound": 0
+   }
+  },
+  "emoji.glyph-swap": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.102,
+    "over24": 3.666,
+    "sound": 0
+   }
+  },
+  "emoji.overlay": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.155,
+    "over24": 0.115,
+    "sound": 0
+   }
+  },
+  "emoji.look": {
+   "plays": true,
+   "mean": 0.029,
+   "over24": 0.047,
+   "sound": 0,
+   "without": {
+    "mean": 9.013,
+    "over24": 8.119,
+    "sound": 0
+   }
+  },
+  "emoji.wobble": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.692,
+    "over24": 1.092,
+    "sound": 0
+   }
+  },
+  "emoji.flex": {
+   "plays": true,
+   "mean": 0.018,
+   "over24": 0.014,
+   "sound": 0,
+   "without": {
+    "mean": 4.393,
+    "over24": 2.287,
+    "sound": 0
+   }
+  },
+  "emoji.jiggle": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.873,
+    "over24": 2.707,
+    "sound": 0
+   }
+  },
+  "emoji.parts": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.929,
+    "over24": 0.46,
+    "sound": 0
+   }
+  },
+  "emoji.glyph-blend": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.25,
+    "over24": 3.505,
+    "sound": 0
+   }
+  },
+  "emoji.smooth-path": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.759,
+    "over24": 2.595,
+    "sound": 0
+   }
+  },
+  "emoji.ghost": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.843,
+    "over24": 2.606,
+    "sound": 0
+   }
+  },
+  "emoji.shadow": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.554,
+    "over24": 0.826,
+    "sound": 0
+   }
+  },
+  "emoji.extended-ease": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.969,
+    "over24": 4.326,
+    "sound": 0
+   }
+  },
+  "emoji.particle-glyphs": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.465,
+    "over24": 1.007,
+    "sound": 0
+   }
+  },
+  "expression.happy.joy": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.121,
+    "over24": 2.799,
+    "sound": 0
+   }
+  },
+  "expression.happy.excited": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.726,
+    "over24": 3.43,
+    "sound": 0
+   }
+  },
+  "expression.happy.laughing": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.162,
+    "over24": 3.056,
+    "sound": 0
+   }
+  },
+  "expression.angry.angry": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.851,
+    "over24": 1.928,
+    "sound": 0
+   }
+  },
+  "expression.angry.furious": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.981,
+    "over24": 3.084,
+    "sound": 0
+   }
+  },
+  "expression.angry.frustrated": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.948,
+    "over24": 1.593,
+    "sound": 0
+   }
+  },
+  "expression.sad.sad": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.322,
+    "over24": 2.446,
+    "sound": 0
+   }
+  },
+  "expression.sad.crying": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.92,
+    "over24": 2.498,
+    "sound": 0
+   }
+  },
+  "expression.sad.disappointed": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.929,
+    "over24": 2.719,
+    "sound": 0
+   }
+  },
+  "expression.surprise.surprised": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.849,
+    "over24": 0.54,
+    "sound": 0
+   }
+  },
+  "expression.surprise.shocked": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.446,
+    "over24": 0.833,
+    "sound": 0
+   }
+  },
+  "expression.surprise.amazed": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.675,
+    "over24": 0.459,
+    "sound": 0
+   }
+  },
+  "expression.fear.scared": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.068,
+    "over24": 2.554,
+    "sound": 0
+   }
+  },
+  "expression.fear.nervous": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.322,
+    "over24": 1.894,
+    "sound": 0
+   }
+  },
+  "expression.love.loving": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.368,
+    "over24": 1.271,
+    "sound": 0
+   }
+  },
+  "expression.love.shy": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.444,
+    "over24": 1.372,
+    "sound": 0
+   }
+  },
+  "expression.love.affectionate": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.395,
+    "over24": 1.843,
+    "sound": 0
+   }
+  },
+  "expression.confusion.confused": {
+   "plays": true,
+   "mean": 0.003,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.015,
+    "over24": 2.035,
+    "sound": 0
+   }
+  },
+  "expression.confusion.dizzy": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.221,
+    "over24": 2.347,
+    "sound": 0
+   }
+  },
+  "expression.confidence.proud": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.323,
+    "over24": 2.377,
+    "sound": 0
+   }
+  },
+  "expression.confidence.cool": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.867,
+    "over24": 1.589,
+    "sound": 0
+   }
+  },
+  "expression.confidence.determined": {
+   "plays": true,
+   "mean": 0.003,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.259,
+    "over24": 1.836,
+    "sound": 0
+   }
+  },
+  "expression.pain.hurt": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.713,
+    "over24": 0.967,
+    "sound": 0
+   }
+  },
+  "expression.pain.stunned": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.81,
+    "over24": 2.056,
+    "sound": 0
+   }
+  },
+  "expression.mischief.playful": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.096,
+    "over24": 2.77,
+    "sound": 0
+   }
+  },
+  "expression.mischief.teasing": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.841,
+    "over24": 1.941,
+    "sound": 0
+   }
+  },
+  "fx.impact.explosion": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0.003,
+   "sound": 0,
+   "without": {
+    "mean": 7.659,
+    "over24": 4.633,
+    "sound": 0
+   }
+  },
+  "fx.impact.shockwave": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 10.86,
+    "over24": 9.745,
+    "sound": 0
+   }
+  },
+  "fx.impact.sparks": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.047,
+    "over24": 0.82,
+    "sound": 0
+   }
+  },
+  "fx.impact.flash": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 145.802,
+    "over24": 99.205,
+    "sound": 0
+   }
+  },
+  "fx.impact.debris": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.149,
+    "over24": 0.825,
+    "sound": 0
+   }
+  },
+  "fx.fire.flames": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0.002,
+   "sound": 0,
+   "without": {
+    "mean": 3.61,
+    "over24": 1.889,
+    "sound": 0
+   }
+  },
+  "fx.fire.smoke": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 10.003,
+    "over24": 12.468,
+    "sound": 0
+   }
+  },
+  "fx.celebration.confetti": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.179,
+    "over24": 0.729,
+    "sound": 0
+   }
+  },
+  "fx.energy.lightning": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.598,
+    "over24": 2.977,
+    "sound": 0
+   }
+  },
+  "fx.light.glow": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.554,
+    "over24": 5.543,
+    "sound": 0
+   }
+  },
+  "fx.motion.trail": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.071,
+    "over24": 0.677,
+    "sound": 0
+   }
+  },
+  "fx.magic.sparkles": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.128,
+    "over24": 1.154,
+    "sound": 0
+   }
+  },
+  "interaction.move.approach": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.181,
+    "over24": 2.683,
+    "sound": 0
+   }
+  },
+  "interaction.move.retreat": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.302,
+    "over24": 3.705,
+    "sound": 0
+   }
+  },
+  "interaction.move.orbit": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.998,
+    "over24": 2.403,
+    "sound": 0
+   }
+  },
+  "interaction.move.jump": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.95,
+    "over24": 4.04,
+    "sound": 0
+   }
+  },
+  "interaction.move.dodge": {
+   "plays": true,
+   "mean": 0.004,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 7.715,
+    "over24": 3.626,
+    "sound": 0
+   }
+  },
+  "interaction.move.fly": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.189,
+    "over24": 3.616,
+    "sound": 0
+   }
+  },
+  "interaction.relation.face-each-other": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.676,
+    "over24": 3.125,
+    "sound": 0
+   }
+  },
+  "interaction.relation.attract": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 7.42,
+    "over24": 5.687,
+    "sound": 0
+   }
+  },
+  "interaction.relation.repel": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 13.889,
+    "over24": 8.358,
+    "sound": 0
+   }
+  },
+  "interaction.relation.group": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.1,
+    "over24": 6.325,
+    "sound": 0
+   }
+  },
+  "interaction.action.attack": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 6.107,
+    "over24": 2.908,
+    "sound": 0
+   }
+  },
+  "interaction.action.dodge": {
+   "plays": true,
+   "mean": 0.004,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 7.715,
+    "over24": 3.626,
+    "sound": 0
+   }
+  },
+  "interaction.action.block": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.312,
+    "over24": 1.224,
+    "sound": 0
+   }
+  },
+  "interaction.action.hit": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.259,
+    "over24": 0.714,
+    "sound": 0
+   }
+  },
+  "interaction.action.recoil": {
+   "plays": true,
+   "mean": 0.004,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.983,
+    "over24": 2.992,
+    "sound": 0
+   }
+  },
+  "interaction.action.celebrate": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 7.186,
+    "over24": 3.863,
+    "sound": 0
+   }
+  },
+  "interaction.action.hug": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.879,
+    "over24": 1.55,
+    "sound": 0
+   }
+  },
+  "interaction.action.kiss": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.023,
+    "over24": 2.434,
+    "sound": 0
+   }
+  },
+  "interaction.action.give": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 7.565,
+    "over24": 3.593,
+    "sound": 0
+   }
+  },
+  "interaction.action.receive": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 6.571,
+    "over24": 3.462,
+    "sound": 0
+   }
+  },
+  "interaction.fx.shatter": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.651,
+    "over24": 4.505,
+    "sound": 0
+   }
+  },
+  "interaction.fx.dissolve": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.412,
+    "over24": 2.131,
+    "sound": 0
+   }
+  },
+  "interaction.fx.ignite": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.501,
+    "over24": 4.388,
+    "sound": 0
+   }
+  },
+  "interaction.fx.freeze": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 7.129,
+    "over24": 4.396,
+    "sound": 0
+   }
+  },
+  "interaction.fx.assemble": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 8.838,
+    "over24": 4.165,
+    "sound": 0
+   }
+  },
+  "interaction.force.impulse": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 9.453,
+    "over24": 4.138,
+    "sound": 0
+   }
+  },
+  "interaction.move.launch": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.91,
+    "over24": 1.534,
+    "sound": 0
+   }
+  },
+  "interaction.action.absorb": {
+   "plays": true,
+   "mean": 0.001,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.052,
+    "over24": 2.561,
+    "sound": 0
+   }
+  },
+  "interaction.action.merge": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.957,
+    "over24": 3.46,
+    "sound": 0
+   }
+  },
+  "interaction.action.split": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 13.034,
+    "over24": 12.126,
+    "sound": 0
+   }
+  },
+  "interaction.action.shield": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.767,
+    "over24": 2.948,
+    "sound": 0
+   }
+  },
+  "interaction.action.carry": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.003,
+    "over24": 5.096,
+    "sound": 0
+   }
+  },
+  "interaction.action.throw": {
+   "plays": true,
+   "mean": 0.003,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 6.17,
+    "over24": 5.747,
+    "sound": 0
+   }
+  },
+  "visual.lights": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 2.189,
+    "over24": 3.852,
+    "sound": 0
+   }
+  },
+  "visual.forceFields": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.082,
+    "over24": 0.496,
+    "sound": 0
+   }
+  },
+  "visual.subEmitters": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.026,
+    "over24": 3.442,
+    "sound": 0
+   }
+  },
+  "visual.layerAnchors": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.968,
+    "over24": 0.483,
+    "sound": 0
+   }
+  },
+  "visual.generations": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 12.788,
+    "over24": 7.299,
+    "sound": 0
+   }
+  },
+  "visual.capture": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.62,
+    "over24": 0.274,
+    "sound": 0
+   }
+  },
+  "visual.sceneAnchors": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 13.202,
+    "over24": 12.334,
+    "sound": 0
+   }
+  },
+  "stage.camera": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 9.455,
+    "over24": 4.971,
+    "sound": 0
+   }
+  },
+  "stage.camera-depth": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 15.178,
+    "over24": 7.675,
+    "sound": 0
+   }
+  },
+  "stage.loop": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 4.843,
+    "over24": 2.13,
+    "sound": 0
+   }
+  },
+  "stage.focus": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.745,
+    "over24": 7.294,
+    "sound": 0
+   }
+  },
+  "visual.colliders": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.846,
+    "over24": 1.792,
+    "sound": 0
+   }
+  },
+  "visual.masks": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 6.176,
+    "over24": 5.129,
+    "sound": 0
+   }
+  },
+  "visual.chains": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.44,
+    "over24": 1.896,
+    "sound": 0
+   }
+  },
+  "visual.liquid": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 50.106,
+    "over24": 31.868,
+    "sound": 0
+   }
+  },
+  "visual.light-shadows": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.658,
+    "over24": 3.164,
+    "sound": 0
+   }
+  },
+  "recipe.scenes": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.371,
+    "over24": 4.126,
+    "sound": 0
+   }
+  },
+  "recipe.repeat": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.797,
+    "over24": 1.178,
+    "sound": 0
+   }
+  },
+  "recipe.templates": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 1.322,
+    "over24": 1.005,
+    "sound": 0
+   }
+  }
+ }
+}
