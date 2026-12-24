@@ -142,7 +142,7 @@ extension EffectRenderer {
             local.addFilter(.colorMatrix(lookMatrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0])))
             local.addFilter(.blur(radius: side * 0.06 * shadow.blur))
             local.concatenate(CGAffineTransform(a: shadow.width, b: 0, c: -shadow.shear, d: -shadow.length, tx: shadow.feet.x, ty: shadow.feet.y))
-            local.draw(Image(decorative: glyph, scale: 1), in: CGRect(x: -side / 2, y: -side * CastShadow.feet, width: side, height: side))
+            local.draw(Image(decorative: glyph, scale: 1), in: CGRect(x: -side / 2, y: -side * shadow.stand, width: side, height: side))
         }
         #endif
     }

@@ -405,7 +405,9 @@ extension EffectRecipeV5 {
         if let pt = point(any) { return .point(x: pt[0], y: pt[1]) }
         if let dict = any as? [String: Any] {
             let off = point(dict["offset"]) ?? [0, 0]
-            if let ch = dict["character"] as? String { return .character(id: ch, offsetX: off[0], offsetY: off[1]) }
+            if let ch = dict["character"] as? String {
+                return .character(id: ch, offsetX: off[0], offsetY: off[1], part: (dict["part"] as? String).flatMap(EmojiPart.init(rawValue:)))
+            }
             if let ev = dict["event"] as? String { return .event(id: ev, offsetX: off[0], offsetY: off[1]) }
         }
         return nil

@@ -103,6 +103,8 @@ package struct EffectScript: Sendable {
         package var position: CGPoint
         /// Optional character ID to track dynamically at frame evaluation time.
         package var anchorCharacter: String?
+        /// The place on its artwork, before the offsets.
+        package var anchorPart: EmojiPart?
         package var offsetX: Double
         package var offsetY: Double
         package var color: EffectColor
@@ -119,6 +121,7 @@ package struct EffectScript: Sendable {
         package init(
             position: CGPoint,
             anchorCharacter: String? = nil,
+            anchorPart: EmojiPart? = nil,
             offsetX: Double = 0,
             offsetY: Double = 0,
             color: EffectColor,
@@ -131,6 +134,7 @@ package struct EffectScript: Sendable {
         ) {
             self.position = position
             self.anchorCharacter = anchorCharacter
+            self.anchorPart = anchorPart
             self.offsetX = offsetX
             self.offsetY = offsetY
             self.color = color

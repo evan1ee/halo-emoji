@@ -125,6 +125,19 @@ test('Phase 5 interaction showcase recipes (emoji-fight, love, rose-presentation
   }
 });
 
+test('registry 29: a named place on an emoji needs its capability and a character', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json')), id = recipe.characters[0].id;
+  recipe.requires.registry = 29;
+  recipe.fx = [{ fx: 'fx.fire.smoke', at: { character: id, part: 'mouth' }, start: 0.2, duration: 0.8 }];
+  const undeclared = validateRecipe(recipe, spec);
+  assert.ok(undeclared.problems.some((p) => p.rule === 'S13' && p.message.includes('`emoji.parts`')));
+  recipe.requires.capabilities = [...new Set([...recipe.requires.capabilities, 'fx.fire.smoke', 'emoji.parts'])];
+  const declared = validateRecipe(recipe, spec);
+  assert.equal(declared.ok, true, JSON.stringify(declared.problems));
+  recipe.fx[0].at.part = 'nose';
+  assert.equal(validateRecipe(recipe, spec).ok, false);
+});
+
 test('registry 28: bending a glyph and a loose body each need their capability', () => {
   const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
   recipe.requires.registry = 28;

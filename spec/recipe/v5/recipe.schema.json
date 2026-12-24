@@ -2524,7 +2524,7 @@
       "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,47}$"
     },
     "anchorPoint": {
-      "description": "Stage fraction `[x, y]`, a character anchor `{ \"character\": id, \"offset\"?: [dx, dy] }`, or an interaction event position `{ \"event\": id, \"offset\"?: [dx, dy] }`.",
+      "description": "Stage fraction `[x, y]`, a character anchor `{ \"character\": id, \"part\"?: name, \"offset\"?: [dx, dy] }`, or an interaction event position `{ \"event\": id, \"offset\"?: [dx, dy] }`.",
       "oneOf": [
         {
           "$ref": "#/$defs/point"
@@ -2538,6 +2538,20 @@
           "properties": {
             "character": {
               "$ref": "#/$defs/label"
+            },
+            "part": {
+              "enum": [
+                "eyes",
+                "eyeLeft",
+                "eyeRight",
+                "mouth",
+                "top",
+                "feet",
+                "left",
+                "right",
+                "middle"
+              ],
+              "description": "A place on the emoji's own artwork, which moves, turns and bends with it (`emoji.parts`). Left and right as the font draws it. Default: where the character is."
             },
             "offset": {
               "$ref": "#/$defs/vector"

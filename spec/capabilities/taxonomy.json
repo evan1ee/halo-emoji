@@ -928,10 +928,7 @@
       "emoji.shadow",
       "visual.light-shadows"
      ],
-     "note": "Contact shadows, and silhouettes thrown on the ground by a light; nothing shades another character.",
-     "gaps": [
-      "gap.landmarks"
-     ]
+     "note": "Contact shadows, and silhouettes thrown on the ground by a light; nothing shades another character."
     },
     {
      "name": "depth",
@@ -1336,7 +1333,8 @@
      "name": "interaction",
      "coverage": "partial",
      "capabilities": [
-      "interaction.action.*"
+      "interaction.action.*",
+      "emoji.parts"
      ],
      "note": "Including absorb, merge, split, shield, carry and throw; their blind review is pending.",
      "gaps": [
@@ -1372,7 +1370,8 @@
       "expression.*",
       "fx.*",
       "visual.layerAnchors",
-      "visual.sceneAnchors"
+      "visual.sceneAnchors",
+      "emoji.parts"
      ],
      "note": "26 expressions over 12 motion patterns.",
      "gaps": [
@@ -1902,16 +1901,16 @@
   },
   {
    "id": "gap.landmarks",
-   "title": "Where an emoji has its eyes, mouth and feet",
+   "title": "Expressions and blows that use an emoji's places",
    "type": "primitive",
    "phase": "P5 (proposed)",
-   "value": 4,
-   "cost": "M",
-   "today": "One average foot height serves every emoji's shadow, and tears, steam and hits are placed by hand in each recipe.",
-   "proposal": "A data table for common emoji (eyes, mouth, top, feet, outline of contact) that places can name, with a stated fallback for the rest. Artwork differs between systems, so the values belong to one emoji font.",
+   "value": 2,
+   "cost": "S",
+   "today": "A recipe can place anything at an emoji's eyes, mouth, top, feet or sides (`emoji.parts`, ADR-0047), and shadows start at its feet. The cues of the 26 expressions still sit at a fixed corner, and blows between characters meet at their middles.",
+   "proposal": "Put an expression's tears and sweat at the eyes and the brow, and let actions meet at the outlines, in a new version so that shipped shows do not change.",
    "determinism": "holds: data",
    "performance": "none",
-   "unlocks": "Tears from the eyes, breath from the mouth, blows that meet the outline, shadows under the feet."
+   "unlocks": "Tears from the eyes and blows that meet the outline, without placing them."
   },
   {
    "id": "gap.smoke",

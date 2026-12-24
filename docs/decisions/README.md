@@ -53,5 +53,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0044](ADR-0044-highlights-keep-their-colour.md) | Bright light keeps its colour instead of burning to white, and gradients are dithered | Accepted |
 | [0045](ADR-0045-fast-characters-leave-a-streak.md) | Fast characters are blurred along their way for one frame, worked out from the plan | Proposed |
 | [0046](ADR-0046-emoji-bend-and-follow-through.md) | Emoji bend, puff and squash along any direction, and a loose body follows its feet | Proposed |
+| [0047](ADR-0047-places-on-an-emoji.md) | Eyes, mouth, feet and edges of an emoji are places a recipe can name | Proposed |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

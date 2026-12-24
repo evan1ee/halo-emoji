@@ -3268,6 +3268,20 @@
         "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
         "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
       ],
+      "id" : "emoji.parts",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Places on a character's own artwork (`part`: eyes, mouth, top, feet, sides) that FX, layers, lights, passes and chains can stand at, and that move, turn and bend with it."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
       "id" : "emoji.glyph-blend",
       "kind" : "emoji",
       "notes" : "Scheduled for M3 Web runtime.",
@@ -4663,6 +4677,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 28,
+  "registry" : 29,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

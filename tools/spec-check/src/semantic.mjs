@@ -184,6 +184,7 @@ export function validateSemantics(source, index) {
   const checkAnchor = (anchor, path) => {
     if (!anchor || Array.isArray(anchor)) return;
     if ('character' in anchor && !characterIDs.has(anchor.character)) report('S19', path, `unknown character \`${anchor.character}\``);
+    if (anchor.part !== undefined) need('emoji.parts', `${path}/part`, 'emoji capability');
     if ('event' in anchor && !knownEvents.has(anchor.event)) report('S20', path, `unknown event \`${anchor.event}\``);
   };
 

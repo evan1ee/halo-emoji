@@ -207,11 +207,11 @@ extension FrameRules {
         for shadow in castShadows(script, at: time, size: size) {
             // The shader shears about the glyph's middle, so its feet are put back where they stand.
             let shear = -shadow.shear / shadow.width
-            let slip = shear * (CastShadow.feet - 0.5) * Double(baseSide) * shadow.width
+            let slip = shear * (shadow.stand - 0.5) * Double(baseSide) * shadow.width
             var u = SpriteUniforms(
                 viewport: viewport,
                 center: SIMD2(Float((shadow.feet.x + offset.dx) * scale - slip), Float((shadow.feet.y + offset.dy) * scale)),
-                size: SIMD2(baseSide, baseSide), anchor: SIMD2(0.5, Float(CastShadow.feet)),
+                size: SIMD2(baseSide, baseSide), anchor: SIMD2(0.5, Float(shadow.stand)),
                 scale: SIMD2(Float(shadow.width), Float(-shadow.length)), rotation: 0, opacity: Float(shadow.opacity),
                 tint: SIMD4(1, 1, 1, 1), uvRect: SIMD4(0, 0, 1, 1))
             u.look0 = SIMD4(Float(shear), 0, 0.12, 0)

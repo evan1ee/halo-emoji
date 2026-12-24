@@ -18,6 +18,9 @@ Ask: what would this object or face physically do, if it were alive for four sec
 | A symbol of an occasion (🎂 🏮 🎆 🎉) | It performs the ritual of the occasion (candles lit and blown, lanterns released, a launch and bloom) |
 | A gesture (🙏 🫶 👏 🤝) | It performs the gesture with weight and timing, and something answers it |
 
+Put effects where the artwork is: `{ "character": id, "part": "mouth" }` (also `eyes`, `eyeLeft`, `eyeRight`, `top`, `feet`, `left`, `right`)
+moves, turns and bends with the emoji, so tears leave the eyes and dust leaves the feet. With `emitter.follow` they stay there.
+
 ## Exploring directions
 
 For every wish write three directions that differ in **behaviour, story or sensory identity**. Use these lenses to

@@ -38,7 +38,7 @@ extension EffectRecipeV5 {
         package var start: RecipeTimeRef?
         package var end: RecipeTimeRef?
 
-        var holder: String? { if case let .character(id, _, _) = at { id } else { nil } }
+        var holder: String? { if case let .character(id, _, _, _) = at { id } else { nil } }
     }
 
     static func parseChains(_ visual: [String: Any]) -> [ChainSpec] {
@@ -109,13 +109,14 @@ extension EffectRecipeV5 {
     // MARK: Compiling
 
     /// Where `offset` (stage fractions from the middle of the character as it is in `drawn`) is at `t`, and how far it has turned.
-    private static func hold(_ track: CharacterTrack, as drawn: CharacterKeyframe?, _ offset: CGPoint, at t: Double, _ stage: EffectStage) -> ChainSolver.Hold? {
+    /// From a `part` of its artwork, if one is named.
+    private static func hold(_ track: CharacterTrack, as drawn: CharacterKeyframe?, _ offset: CGPoint, _ part: EmojiPart? = nil, at t: Double, _ stage: EffectStage) -> ChainSolver.Hold? {
         guard let drawn, let pose = track.pose(at: min(max(t, track.start), track.end)) else { return nil }
         let flipped = pose.flipX != drawn.flipX
         func grown(_ now: Double, _ then: Double) -> Double { abs(then) > 1e-6 ? now / then : 1 }
         let x = offset.x * stage.width * grown(pose.scaleX, drawn.scaleX) * (flipped ? -1 : 1), y = offset.y * stage.height * grown(pose.scaleY, drawn.scaleY)
-        let c = cos(pose.rotation), s = sin(pose.rotation)
-        return .init(CGPoint(x: pose.x * stage.width + x * c - y * s, y: pose.y * stage.height + x * s + y * c), turn: pose.rotation, mirrored: flipped)
+        let c = cos(pose.rotation), s = sin(pose.rotation), reach = part.map { pose.reach(to: $0, on: CGSize(width: stage.width, height: stage.height)) } ?? .zero
+        return .init(CGPoint(x: pose.x * stage.width + reach.x + x * c - y * s, y: pose.y * stage.height + reach.y + x * s + y * c), turn: pose.rotation, mirrored: flipped)
     }
 
     /// Where a character is held when the recipe does not say: near the edge of its glyph.
@@ -141,12 +142,12 @@ extension EffectRecipeV5 {
 
         /// An end, sampled as often as the chain is and read between samples.
         func sampled(_ anchor: FXAnchor) -> (Double) -> ChainSolver.Hold {
-            guard case let .character(id, dx, dy) = anchor, let track = track(id) else {
+            guard case let .character(id, dx, dy, part) = anchor, let track = track(id) else {
                 let fixed = ChainSolver.Hold(context.point(anchor, start))
                 return { _ in fixed }
             }
             let count = Int(((end - start) / ChainSolver.step).rounded(.up)) + 1
-            let holds = (0...count).map { Self.hold(track, as: track.keyframes.first, CGPoint(x: dx, y: dy), at: start + Double($0) * ChainSolver.step, stage) ?? .init(context.point(anchor, start)) }
+            let holds = (0...count).map { Self.hold(track, as: track.keyframes.first, CGPoint(x: dx, y: dy), part, at: start + Double($0) * ChainSolver.step, stage) ?? .init(context.point(anchor, start)) }
             return { t in
                 let u = min(max((t - start) / ChainSolver.step, 0), Double(count)), i = min(Int(u), count - 1), f = u - Double(i), a = holds[i], b = holds[i + 1]
                 return .init(CGPoint(x: a.point.x + (b.point.x - a.point.x) * f, y: a.point.y + (b.point.y - a.point.y) * f), turn: a.turn + (b.turn - a.turn) * f, mirrored: a.mirrored)
@@ -237,14 +238,14 @@ extension EffectRecipeV5 {
                 let t = solver.start + Double(k) * ChainSolver.step, row = path.points[(k * path.joints)..<((k + 1) * path.joints)]
                 // An entrance, an expression or an action moves what an end is fixed to: the chain goes along, less and less
                 // toward its other end.
-                func off(_ track: CharacterTrack?, _ offset: CGPoint, _ from: SIMD2<Double>) -> SIMD2<Double> {
-                    guard let track, let hand = Self.hold(track, as: still.first { $0.id == track.id }?.keyframes.first, offset, at: t, stage) else { return .zero }
+                func off(_ track: CharacterTrack?, _ offset: CGPoint, _ part: EmojiPart? = nil, _ from: SIMD2<Double>) -> SIMD2<Double> {
+                    guard let track, let hand = Self.hold(track, as: still.first { $0.id == track.id }?.keyframes.first, offset, part, at: t, stage) else { return .zero }
                     return SIMD2(hand.point.x, hand.point.y) - from
                 }
                 var near = SIMD2<Double>.zero, away = near
-                if case let .character(_, dx, dy) = spec.at, t < solver.release ?? .infinity { near = off(holder, CGPoint(x: dx, y: dy), row[row.startIndex]) }
-                if case let .character(id, dx, dy)? = spec.to { away = off(cast.first { $0.id == id }, CGPoint(x: dx, y: dy), row[row.endIndex - 1]) }
-                if load != nil { away = off(load, grip, row[row.endIndex - 1]) }
+                if case let .character(_, dx, dy, part) = spec.at, t < solver.release ?? .infinity { near = off(holder, CGPoint(x: dx, y: dy), part, row[row.startIndex]) }
+                if case let .character(id, dx, dy, part)? = spec.to { away = off(cast.first { $0.id == id }, CGPoint(x: dx, y: dy), part, row[row.endIndex - 1]) }
+                if load != nil { away = off(load, grip, nil, row[row.endIndex - 1]) }
                 for (i, p) in row.enumerated() {
                     let u = Double(i) / Double(path.joints - 1), q = p + near * (1 - u) + away * u
                     points.append(SIMD2(Float(q.x), Float(q.y)))

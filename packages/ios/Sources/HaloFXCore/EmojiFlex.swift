@@ -126,7 +126,7 @@ extension CharacterTrack {
     /// character is known.
     package mutating func loosen(_ amount: Double, on size: CGSize) {
         guard amount > 0 else { return }
-        let side = max(1, 96 * min(size.width, size.height) / EffectLimits.designWidth)
+        let side = max(1, CharacterPose.side(on: size))
         let still = self
         var swing = CharacterSway(from: start, to: end) { time in
             guard let pose = still.pose(at: time) else { return .zero }

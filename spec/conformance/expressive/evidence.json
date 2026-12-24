@@ -213,6 +213,9 @@
         "front",
         "glyphs"
       ],
+      "emoji.parts" : [
+        "light"
+      ],
       "emoji.shadow" : [
         "characters"
       ],

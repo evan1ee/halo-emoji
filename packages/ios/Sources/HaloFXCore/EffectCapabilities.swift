@@ -73,6 +73,7 @@ package enum EffectCapabilities {
         ("wobble", "Keyed jelly impulse: area-keeping squash and stretch that rings out after the key."),
         ("flex", "Keyed bending of the glyph itself: `bend` arches it from its foot, `bulge` puffs or pinches its middle, `squash` flattens it along any direction."),
         ("jiggle", "Follow-through: a character's body lags behind its feet as it moves, swings past and settles."),
+        ("parts", "Places on a character's own artwork (`part`: eyes, mouth, top, feet, sides) that FX, layers, lights, passes and chains can stand at, and that move, turn and bend with it."),
         ("glyph-blend", "A keyed glyph change that dissolves from the previous emoji (`swap: blend`) instead of cutting."),
         ("smooth-path", "A Catmull-Rom curve through a character's keyed positions (`path: smooth`)."),
         ("ghost", "Afterimages trailing a moving character, optionally tinted."),

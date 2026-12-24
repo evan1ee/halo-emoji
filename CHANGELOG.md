@@ -11,12 +11,15 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - Emoji that bend ([ADR-0046](docs/decisions/ADR-0046-emoji-bend-and-follow-through.md), registry 28), on iOS and in the web player: `bend`, `bulge`,
   `squash` with `squashAngle` on a character's keys (`emoji.flex`), and `jiggle` on a character (`emoji.jiggle`), a body that lags,
   swings past and settles. No shipped recipe uses them yet. Not yet run on a phone.
+- Places on an emoji ([ADR-0047](docs/decisions/ADR-0047-places-on-an-emoji.md), registry 29): `part` on a character anchor names its eyes, mouth,
+  top, feet or sides, and the place moves, turns and bends with the artwork. No shipped recipe uses it yet.
 - Image quality advice in `evaluate_recipe`, `compare_recipes` and `npm run check`: sharpness, clipping and strobing, measured on
   rendered frames. It never blocks and enters no score. Eight gaps in picture quality,
   acting and sound are recorded in the capability catalogue (P4 to P6, proposed).
 
 ### Changed
 
+- Shadows start at each emoji's own feet. The contact shadow of 12 catalogue recipes moves up to touch the emoji.
 - Fast emoji leave a streak, on iOS and the web ([ADR-0045](docs/decisions/ADR-0045-fast-characters-leave-a-streak.md)), so throws, falls
   and spins read as speed. Slow ones stay crisp, reduced motion has none, and no plan changes. Not yet run on a phone.
 - Bright light keeps its colour, on iOS and the web ([ADR-0044](docs/decisions/ADR-0044-highlights-keep-their-colour.md)): fire goes to

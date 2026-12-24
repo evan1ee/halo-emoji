@@ -181,8 +181,9 @@ extension EffectRecipeV5 {
             let origin = light.at.resolve(at: startT, characters: stage.script.characters, events: eventCoords,
                                           width: stage.width, height: stage.height)
             var anchorChar: String?
-            var ox = 0.0, oy = 0.0
-            if case let .character(cid, offX, offY) = light.at {
+            var ox = 0.0, oy = 0.0, part: EmojiPart?
+            if case let .character(cid, offX, offY, named) = light.at {
+                part = named
                 anchorChar = cid
                 ox = offX
                 oy = offY
@@ -192,6 +193,7 @@ extension EffectRecipeV5 {
             stage.script.pointLights.append(EffectScript.PointLight(
                 position: origin,
                 anchorCharacter: anchorChar,
+                anchorPart: part,
                 offsetX: ox,
                 offsetY: oy,
                 color: light.color,
