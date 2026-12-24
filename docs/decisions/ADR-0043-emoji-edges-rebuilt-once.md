@@ -34,7 +34,8 @@ and frames are drawn at 2x at most. Edges came out 2.7 times as soft as the artw
 - GPU time per frame at 2x, on a busy Mac over four recipes: from no change to about a tenth more. **Not measured on a phone:** frame time, the cost of the first
   use of an emoji, memory at 3x, and whether shows reach 3x.
 - A thin line that follows an outline, as on 💣, can still show faint beads when magnified.
-- Rim light finds the outline in a smaller copy of the picture; on the crisp one it broke into dots.
+- Rim light and an emoji's own blur read smaller, softer copies of the picture; from the crisp one the rim broke into dots
+  and the blur into stacked outlines.
 - Every frame with an emoji changes. No recipe, plan, sound or haptic does.
 - The web player matches iOS as before (`packages/web/player/compare`).
 - Canvas, the fallback, still draws the old soft picture.

@@ -43,12 +43,6 @@ fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32
   return out;
 }
 
-// Metal samples with clamp-to-zero; outside the glyph's box there is nothing.
-fn texel(uv: vec2f) -> vec4f {
-  let c = textureSampleLevel(sprite, smp, uv, 0.0);
-  return c * f32(all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0)));
-}
-
 // The level of the picture to read for its size on screen: `drawnGlyph` in EffectCompositor.metal, which explains it.
 fn drawnLevel(uv: vec2f) -> f32 {
   let wide = max(length(dpdx(uv)), length(dpdy(uv)));
@@ -101,11 +95,13 @@ fn spriteColor(v: Varying) -> vec4f {
       if (uv.y > top) { uv.y = top + (uv.y - top) / (1.0 + melt * (0.35 + 0.9 * h)); }
     }
     if (blur > 0.0) {
+      // Read from a copy about as soft as the reads are far apart: of the crisp picture, each read shows as an outline.
       let r = blur * 0.06;
-      tex = texel(uv) * 0.2;
+      let soft = max(log2(0.5 * r * f32(textureDimensions(sprite).x)), 0.0);
+      tex = drawn(uv, soft) * 0.2;
       for (var i = 0; i < 8; i++) {
         let a = f32(i) * 0.785398;
-        tex += texel(uv + vec2f(cos(a), sin(a)) * r) * 0.1;
+        tex += drawn(uv + vec2f(cos(a), sin(a)) * r, soft) * 0.1;
       }
     } else {
       tex = drawn(uv, finer);

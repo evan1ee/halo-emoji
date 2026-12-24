@@ -89,6 +89,24 @@ struct EffectImageQualityTests {
         #expect(metal < 1.7 && metal < 0.6 * canvas, "\(metal), Canvas \(canvas)")
     }
 
+    @MainActor
+    @Test("a blurred emoji fades out evenly, with no outline of the reads that blur it",
+          .enabled(if: EffectMetalCompositor.shared != nil, "needs a GPU"), arguments: [0.25, 0.6, 1])
+    func blurred(amount: Double) throws {
+        var script = Self.script([Self.key(0, x: 0.5), Self.key(1, x: 0.5)])
+        for i in script.characters[0].keyframes.indices { (script.characters[0].keyframes[i].scaleX, script.characters[0].keyframes[i].scaleY) = (3, 3) }
+        var look = CharacterLook()
+        look.blur = amount
+        script.characters[0].looks = [.init(time: 0, look: look)]
+        let image = try #require(EffectFrameImage.render(script, at: 0.5, size: CGSize(width: 390, height: 390), scale: 2, lightMode: false, backend: .compositor))
+        let picture = try #require(Quality.Pixels(image))
+        // Along the middle row, from outside to the first full brightness: the largest step between two pixels.
+        let row = (0..<picture.width / 2).map { Double(picture.rgba[(picture.height / 2 * picture.width + $0) * 4]) }
+        let top = try #require(row.max()), end = try #require(row.firstIndex { $0 > 0.9 * top })
+        let step = zip(row[..<end], row[1...]).map { abs($1 - $0) }.max() ?? 0
+        #expect(step < 0.1 * top, "\(step / top)")
+    }
+
     @Test("the pictures emoji are drawn from are bounded, and the ones in use stay", .enabled(if: EffectMetalCompositor.shared != nil, "needs a GPU"))
     func pictures() throws {
         let cache = try #require(EffectGPU.shared.flatMap(EffectMetalCompositor.init(gpu:))).emojiTextures

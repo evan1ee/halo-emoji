@@ -614,7 +614,6 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
                                        constant LightUniforms &lights [[buffer(1)]],
                                        texture2d<float> spriteTex [[texture(0)]],
                                           constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
-    constexpr sampler linear(filter::linear, address::clamp_to_zero);
     constexpr sampler blurred(filter::linear, mip_filter::linear, address::clamp_to_zero);
     float2 uv = in.uv, dx = dfdx(in.uv), dy = dfdy(in.uv);
     float4 tex;
@@ -632,11 +631,13 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
             if (uv.y > top) { uv.y = top + (uv.y - top) / (1.0 + melt * (0.35 + 0.9 * h)); }
         }
         if (blur > 0.0) {
+            // Read from a copy about as soft as the reads are far apart: of the crisp picture, each read shows as an outline.
             float r = blur * 0.06;
-            tex = spriteTex.sample(linear, uv) * 0.2;
+            level soft = level(max(log2(0.5 * r * float(spriteTex.get_width())), 0.0));
+            tex = spriteTex.sample(blurred, uv, soft) * 0.2;
             for (int i = 0; i < 8; i++) {
                 float a = float(i) * 0.785398;
-                tex += spriteTex.sample(linear, uv + float2(cos(a), sin(a)) * r) * 0.1;
+                tex += spriteTex.sample(blurred, uv + float2(cos(a), sin(a)) * r, soft) * 0.1;
             }
         } else {
             tex = drawnGlyph(spriteTex, uv, dx, dy);
