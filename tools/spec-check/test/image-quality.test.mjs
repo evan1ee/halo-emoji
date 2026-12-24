@@ -51,7 +51,7 @@ test('every catalogue recipe is measured, and the baseline is what engine work m
     assert.notEqual(c.pass, null, `${id} ${c.id} was not measured`);
     if (!c.pass) failing[c.id] += 1;
   }
-  assert.deepEqual(failing, { sharpness: 14, clipping: 9, strobing: 11 });
+  assert.deepEqual(failing, { sharpness: 14, clipping: 0, strobing: 11 });
   for (const [id, e] of Object.entries(effects)) assert.ok(imageMeasures(e.dark).softnessFull <= IMAGE.softness, `${id} is soft at full resolution`);
 });
 

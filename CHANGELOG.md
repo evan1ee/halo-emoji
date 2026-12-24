@@ -14,6 +14,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- Bright light keeps its colour, on iOS and the web ([ADR-0044](docs/decisions/ADR-0044-highlights-keep-their-colour.md)): fire goes to
+  gold and ice to pale cyan where both burned to flat white, and dark gradients no longer show bands. Frames change; no plan does.
+  Not yet run on a phone.
 - Emoji are drawn with crisp edges, on iOS and the web ([ADR-0043](docs/decisions/ADR-0043-emoji-edges-rebuilt-once.md)): each one is
   enlarged once from its own artwork, and a phone with room to spare draws the next show at its full 3x resolution
   (`EffectQualitySettings.renderScale` can now be 1.5). Every frame with an emoji changes; no plan does. Not yet run on a phone.

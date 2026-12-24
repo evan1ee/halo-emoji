@@ -912,14 +912,29 @@ fragment float4 haloCompBloomUp(FullVarying in [[stage_in]],
     return sum / 16.0 * u.bloomStrength;
 }
 
-// MARK: Final Composite + Highlight-Preserving Filmic Tone Map
-static float3 filmicHighlightRoll(float3 x) {
-    // Linear below 0.85 to keep SDR emoji & UI colors faithful; smooth highlight shoulder above 0.85.
-    float3 linearPart = min(x, float3(0.85));
-    float3 over = max(x - float3(0.85), float3(0.0));
-    // Fast-math tanh overflows to NaN for large arguments, which turned the hottest channels black; it is 1 by 8.
-    float3 shoulder = 0.15 * tanh(min(over / 0.25, float3(8.0)));
-    return clamp(linearPart + shoulder, 0.0, 1.0);
+// MARK: Final Composite + Highlights That Keep Their Colour
+constant float KNEE = 0.85;  // up to here a colour is shown as it is, so emoji and UI colours stay faithful
+constant float KEEP = 0.6;   // how much of its colour bright light keeps: 0 burns to white, 1 looks flat
+
+// Light brighter than the screen, brought under white. Each channel rolls off on its own, which is what makes fire look hot, but the
+// weakest is held back in proportion to the strongest, so a bright core stays golden or icy instead of turning white.
+// The hotter the light, the less it is held back. Grey stays grey, and more light never makes a channel darker.
+static float3 rolledHighlights(float3 light) {
+    float3 x = clamp(light, 0.0, 4096.0);
+    float top = max(x.r, max(x.g, x.b)), low = min(x.r, min(x.g, x.b));
+    if (top <= KNEE) { return x; }
+    float room = 1.0 - KNEE, heat = top - KNEE;
+    float3 over = max(x - KNEE, 0.0);
+    float3 rolled = min(x, KNEE) + room * over / (over + room);
+    float3 kept = (KNEE + room * heat / (heat + room)) * pow(x / top, 1.0 / (1.0 + log(1.0 + heat * heat / (heat + 0.3))));
+    float3 weak = 1.0 - (x - low) / max(top - low, 1e-4);
+    return mix(rolled, kept, KEEP * weak * weak);
+}
+
+// Under half a step of 8-bit colour, in a fixed pattern over the screen: a slow gradient turns into fine grain instead of bands.
+// A colour that is already an exact step does not change.
+static float ditherStep(float2 pixel) {
+    return (fract(52.9829189 * fract(dot(floor(pixel), float2(0.06711056, 0.00583715)))) - 0.5) * 0.998 / 255.0;
 }
 
 fragment float4 haloCompToneMapFragment(FullVarying in [[stage_in]],
@@ -934,22 +949,18 @@ fragment float4 haloCompToneMapFragment(FullVarying in [[stage_in]],
     // Roll in pixels, not in UV, so a tall stage turns instead of shearing.
     float2 px = centered / u.texelSize;
     float2 camUV = float2(px.x * cr - px.y * sr, px.x * sr + px.y * cr) * u.texelSize / max(u.camZoom, 0.25) + 0.5 + u.camPan;
-    float4 scene;
-    if (u.chromaAberration > 0.0005) {
-        float2 dir = (camUV - 0.5) * u.chromaAberration * 0.025;
-        float r = sceneTex.sample(linear, camUV + dir).r;
-        float4 g = sceneTex.sample(linear, camUV);
-        float b = sceneTex.sample(linear, camUV - dir).b;
-        scene = float4(r, g.g, b, g.a);
-    } else {
-        scene = sceneTex.sample(linear, camUV);
-    }
+    float4 scene = sceneTex.sample(linear, camUV);
     float3 bloom = u.bloomStrength > 0.001 ? bloomTex.sample(linear, camUV).rgb * u.bloomStrength : float3(0.0);
-    float3 hdr = scene.rgb * u.exposure + bloom;
-    float3 mapped = filmicHighlightRoll(hdr);
+    float3 mapped = rolledHighlights(scene.rgb * u.exposure + bloom);
+    if (u.chromaAberration > 0.0005) {
+        // Fringes come after the roll-off, so a white bolt is white with coloured edges.
+        float2 dir = (camUV - 0.5) * u.chromaAberration * 0.025;
+        mapped.r = rolledHighlights(sceneTex.sample(linear, camUV + dir).rgb * u.exposure + bloom).r;
+        mapped.b = rolledHighlights(sceneTex.sample(linear, camUV - dir).rgb * u.exposure + bloom).b;
+    }
     float bloomAlpha = saturate(max(bloom.r, max(bloom.g, bloom.b)) * 0.65);
     float alpha = saturate(max(scene.a, bloomAlpha));
-    return float4(mapped, alpha);
+    return saturate(float4(mapped, alpha) + ditherStep(in.position.xy));
 }
 
 // MARK: - Blades

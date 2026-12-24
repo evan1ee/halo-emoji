@@ -1872,16 +1872,16 @@
   },
   {
    "id": "gap.highlights",
-   "title": "Highlights that keep their colour",
+   "title": "Linear light, exposure and HDR output",
    "type": "quality",
    "phase": "P4 (proposed)",
-   "value": 4,
+   "value": 2,
    "cost": "M",
-   "today": "The tone curve clips red, green and blue apart, light is added in gamma space, exposure is fixed at 1, and the output is 8-bit without dithering. 9 of 34 catalogue recipes burn out more than the advisory limit (`imageQuality`, clipping).",
-   "proposal": "First a curve that keeps hue, and dithering; then blending in linear light, an exposure curve, and wide colour or HDR output. It changes every shipped look, so it needs an ADR and a person's review.",
+   "today": "Bright light keeps its colour and gradients are dithered (ADR-0044): all 34 catalogue recipes are within the clipping limit, 25 before. Light is still added in gamma space, exposure is fixed at 1, and the output is 8-bit sRGB. Canvas, the fallback, still clips.",
+   "proposal": "Blending in linear light, an exposure curve, and wide colour or HDR output. Each changes every shipped look, so it needs an ADR and a person's review.",
    "determinism": "holds",
-   "performance": "a few instructions in the last pass; HDR output not measured",
-   "unlocks": "Fire, lightning and explosions with structure in their core."
+   "performance": "HDR output not measured",
+   "unlocks": "Truer mixing of light, and peaks brighter than white on HDR screens."
   },
   {
    "id": "gap.glyph-deform",
