@@ -272,7 +272,7 @@ struct HaloFXRenderCLI {
             emitJSON(out)
             return
         case let .success(definition, script):
-            #if canImport(SwiftUI) && canImport(CoreGraphics) && canImport(ImageIO) && canImport(UniformTypeIdentifiers)
+            #if os(macOS)
             let outURL = URL(fileURLWithPath: outDirPath, isDirectory: true)
             do {
                 try FileManager.default.createDirectory(at: outURL, withIntermediateDirectories: true)
@@ -392,7 +392,7 @@ struct HaloFXRenderCLI {
             }
             emitJSON(report)
             #else
-            emitError("Rendering requires SwiftUI, CoreGraphics, and ImageIO (macOS).")
+            emitError("Rendering requires macOS.")
             exit(1)
             #endif
         }
@@ -400,7 +400,7 @@ struct HaloFXRenderCLI {
 
     // MARK: - Real Engine Rendering
 
-    #if canImport(SwiftUI) && canImport(CoreGraphics) && canImport(ImageIO) && canImport(UniformTypeIdentifiers)
+    #if os(macOS)
     private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
                                       backend: EffectBackend) -> CGImage? {
         EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend)
