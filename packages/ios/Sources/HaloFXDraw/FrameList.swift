@@ -151,10 +151,39 @@ package struct FrameList {
         }
         characters = FrameRules.sprites(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport,
                                         shutter: optionalPasses)
+        let lapping = FrameRules.lapping(back, script, at: time, size: size, offset: shake, scale: scale)
+        front.insert(contentsOf: lapping.map(\.shape), at: 0)
+        if scene { frontTags.insert(contentsOf: lapping.map { backTags[$0.index] }, at: 0) }
     }
 }
 
 extension FrameRules {
+    /// Smoke that lies behind a character's feet, once more in front of it but only around the feet: a character stands in smoke, it
+    /// is not cut out of it. A copy says where in `pad` (pixels) and how far and how strongly in `extra.y` and `extra.w`.
+    static func lapping(_ back: [ShapeInstance], _ script: EffectScript, at time: Double, size: CGSize, offset: EffectVector, scale: Double) -> [(shape: ShapeInstance, index: Int)] {
+        guard back.contains(where: { $0.kind == 5 }) else { return [] }
+        let feet = script.characters.compactMap { track -> (at: SIMD2<Float>, reach: Float, strength: Float)? in
+            guard let pose = track.pose(at: time), pose.opacity > 0.05 else { return nil }
+            let to = pose.reach(to: .feet, on: size)
+            let x = (pose.x * size.width + to.x + offset.dx) * scale, y = (pose.y * size.height + to.y + offset.dy) * scale
+            return (SIMD2(Float(x), Float(y)), Float(0.62 * CharacterPose.side(on: size) * abs(pose.scaleX) * scale), Float(0.8 * pose.opacity))
+        }
+        var out: [(ShapeInstance, Int)] = []
+        for (index, puff) in back.enumerated() where puff.kind == 5 {
+            for spot in feet {
+                // Only while smoke is around: the most drawn thing there is, so no more of it than shows.
+                guard out.count < 24 else { return out }
+                let way = puff.from - spot.at
+                guard abs(way.x) < puff.radius * 0.8 + spot.reach, abs(way.y) < puff.radius * 0.8 + spot.reach * 0.3 else { continue }
+                var copy = puff
+                copy.pad = spot.at
+                (copy.extra.y, copy.extra.w) = (spot.reach, spot.strength)
+                out.append((copy, index))
+            }
+        }
+        return out
+    }
+
     package static func passUniforms(_ pass: EffectPass, at time: Double, viewport: SIMD2<Float>, scale: Float) -> PassUniforms {
         let center = pass.center(at: time)
         return PassUniforms(

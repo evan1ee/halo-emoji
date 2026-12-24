@@ -381,6 +381,13 @@ fragment float4 haloCompElementalFragment(ShapeVarying in [[stage_in]],
 
 constant bool haloPuffs [[function_constant(0)]];
 
+// Four smooth noises, 0 to 1, in one read.
+static float4 smoothNoise4(float2 p, texture2d<float> noiseTex) {
+    constexpr sampler wrapLinear(filter::linear, address::repeat);
+    float2 i = floor(p), f = p - i;
+    return noiseTex.sample(wrapLinear, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 64.0);
+}
+
 // The last stretch of a glow, 1 to 0, arriving level: a straight ramp ends in a corner, which reads as the rim of a disc.
 static float easeOut(float u) { return (1.0 - u) * (1.0 - u); }
 
@@ -391,6 +398,7 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
                                       texture2d_array<float> puffs [[texture(0)]],
                                       texture2d_array<float> flames [[texture(1)]],
                                       texture2d_array<float> puffNormals [[texture(2)]],
+                                      texture2d<float> noiseTex [[texture(3)]],
                                           constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
     constexpr sampler linear(filter::linear, address::clamp_to_zero);
     Shape s = shapes[in.shape];
@@ -406,7 +414,23 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
         float2 local = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
         float2 uv = local / max(2.0 * s.radius, 1e-4) + 0.5;
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+        // Noise that rises through the puff rolls its folds, and wears it away from the edge in as it ages.
+        float wear = s.mid.z;
+        float2 roll = uv + float2(s.mid.x * 5.3, s.mid.w * 0.17);
+        float4 broad = smoothNoise4(roll * 2.6, noiseTex), fine = smoothNoise4((roll + broad.xy * 0.18) * 7.0 + 17.0, noiseTex);
+        float4 n = (broad * 0.62 + fine.gbra * 0.38) * 2.0 - 1.0;
+        float2 out = uv * 2.0 - 1.0;
+        // Less toward the rim, or the roll would push the picture past its square.
+        uv += n.xy * (0.09 + 0.12 * wear) * saturate(1.15 - dot(out, out));
         float4 t = puffs.sample(linear, uv, uint(s.mid.x));
+        t *= smoothstep(-0.5, 0.15 + 0.75 * wear, t.a + n.z * (0.5 + 0.4 * wear) - wear * (0.35 + 1.1 * dot(out, out)));
+        // Wisps: what is left lies in folds, thicker here and thinner there.
+        t = min(t * (1.0 + wear * 1.1 * n.w), 1.0);
+        t.rgb *= 1.0 + 0.5 * (fine.a * 1.2 + broad.r * 0.8 - 1.0);
+        if (s.extra.w > 0.0) {  // FrameRules.lapping: only around a character's feet.
+            float2 off = (in.pixel - s.pad) / s.extra.y;
+            t *= s.extra.w * (1.0 - smoothstep(0.2, 1.0, length(off * float2(1.0, 3.2)) + 0.25 * n.z));
+        }
         if (t.a < 0.002) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
         float3 dyn = float3(0.0);
         if (lights.count > 0u) {

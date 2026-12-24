@@ -19,6 +19,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- Smoke rolls, breaks up into wisps and laps around a character's feet, on iOS and the web ([ADR-0048](docs/decisions/ADR-0048-smoke-rolls-and-wears-away.md)).
+  21 catalogue recipes look different; no plan changes. Not yet run on a phone.
 - Shadows start at each emoji's own feet. The contact shadow of 12 catalogue recipes moves up to touch the emoji.
 - Fast emoji leave a streak, on iOS and the web ([ADR-0045](docs/decisions/ADR-0045-fast-characters-leave-a-streak.md)), so throws, falls
   and spins read as speed. Slow ones stay crisp, reduced motion has none, and no plan changes. Not yet run on a phone.

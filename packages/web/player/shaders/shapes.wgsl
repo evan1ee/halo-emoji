@@ -88,6 +88,13 @@ fn dynamicLights(pixel: vec2f, normal: vec3f, thickness: f32) -> vec3f {
   return accum;
 }
 
+// Four smooth noises, 0 to 1, in one read.
+fn smoothNoise4(p: vec2f) -> vec4f {
+  let i = floor(p);
+  let f = p - i;
+  return textureSampleLevel(noise, wrap, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 64.0, 0.0);
+}
+
 // Kind 5: puff sprite with a tangent-space normal under the dynamic lights.
 fn puffColor(v: Varying) -> vec4f {
   let s = shapes[v.shape];
@@ -97,9 +104,24 @@ fn puffColor(v: Varying) -> vec4f {
   let cr = cos(s.mid.y);
   let sr = sin(s.mid.y);
   let local = vec2f(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
-  let uv = local / max(2.0 * s.radius, 1e-4) + 0.5;
+  var uv = local / max(2.0 * s.radius, 1e-4) + 0.5;
   if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return vec4f(0.0); }
-  let t = textureSampleLevel(puffs, smp, uv, u32(s.mid.x), 0.0);
+  // Rolling, wearing and wisps: EffectCompositor.metal explains them.
+  let wear = s.mid.z;
+  let roll = uv + vec2f(s.mid.x * 5.3, s.mid.w * 0.17);
+  let broad = smoothNoise4(roll * 2.6);
+  let fine = smoothNoise4((roll + broad.xy * 0.18) * 7.0 + 17.0);
+  let n4 = (broad * 0.62 + fine.gbra * 0.38) * 2.0 - 1.0;
+  let out = uv * 2.0 - 1.0;
+  uv += n4.xy * (0.09 + 0.12 * wear) * saturate(1.15 - dot(out, out));
+  var t = textureSampleLevel(puffs, smp, uv, u32(s.mid.x), 0.0);
+  t *= smoothstep(-0.5, 0.15 + 0.75 * wear, t.a + n4.z * (0.5 + 0.4 * wear) - wear * (0.35 + 1.1 * dot(out, out)));
+  t = min(t * (1.0 + wear * 1.1 * n4.w), vec4f(1.0));
+  t = vec4f(t.rgb * (1.0 + 0.5 * (fine.a * 1.2 + broad.r * 0.8 - 1.0)), t.a);
+  if (s.extra.w > 0.0) {
+    let off = (pixel - s.pad) / s.extra.y;
+    t *= s.extra.w * (1.0 - smoothstep(0.2, 1.0, length(off * vec2f(1.0, 3.2)) + 0.25 * n4.z));
+  }
   if (t.a < 0.002) { return vec4f(0.0); }
   var dyn = vec3f(0.0);
   if (lights.count > 0u) {

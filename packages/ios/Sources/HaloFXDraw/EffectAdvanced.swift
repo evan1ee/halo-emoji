@@ -100,7 +100,7 @@ package enum EffectAdvanced {
                             lightMode: Bool) -> [EffectSoftShape] {
         let radius = particle.size * (0.45 + 1.15 * sqrt(progress))
         // Dense enough at birth that the billows hide each other, thin as air at the end.
-        let density = (lightMode ? 0.24 : 0.23) * pow(1 - progress, 1.25) * min(1, age / 0.12)
+        let density = (lightMode ? 0.24 : 0.23) * pow(1 - progress, 1.05) * min(1, age / 0.12)
         guard radius > 0.5, density > 0.003 else { return [] }
         let tone = smokeTone(particle.color, lightMode: lightMode)
         let roll = 0.4 * age + particle.phase
@@ -116,11 +116,19 @@ package enum EffectAdvanced {
             lx += sin(age * 0.9 + index + particle.phase) * radius * 0.06
             let r = radius * (0.5 + 0.32 * hash01(index + 7, particle.phase)) * (upper ? 1 + 0.18 * progress : 1)
             let la = density * (i == 0 ? 0.95 : 0.62)
+            // The puff is one body lit from above, not five.
+            let lit = 1 - 0.3 * max(-1, min(1, (ly - center.y) / (radius * 0.45)))
             guard r > 0.01, la > 0.0005 else { continue }
-            lobes.append(.disc(CGPoint(x: lx, y: ly), r * 1.25, .puff(.init(color: tone, alpha: min(1, la * (lightMode ? 2.2 : 3.0))), sprite: i + Int(particle.phase * 7),
-                                                                    rotation: upright(particle.phase * 3 + index * 1.3) + age * 0.1)))
+            lobes.append(.disc(CGPoint(x: lx, y: ly), r * 1.25, .puff(.init(color: toned(tone, lit), alpha: min(1, la * (lightMode ? 2.2 : 3.0))), sprite: i + Int(particle.phase * 7),
+                                                                    rotation: upright(particle.phase * 3 + index * 1.3) + age * 0.1, wear: progress, flow: age + particle.phase + index * 3)))
         }
         return lobes
+    }
+
+    /// `color` brighter or darker.
+    private static func toned(_ color: EffectColor, _ k: Double) -> EffectColor {
+        let c = components(color)
+        return EffectColor(red: min(1, c.r * k), green: min(1, c.g * k), blue: min(1, c.b * k))
     }
 
     /// A small lean out of any angle: a puff is painted lit from above, so it must never stand on its head.

@@ -36,7 +36,7 @@ package enum SpriteTextures {
             }
             let billows = (0..<15).map { i -> (x: Double, y: Double, r: Double, z: Double) in
                 let out = (Double(i) / 15).squareRoot() * 0.6, a = Double(i) * 2.39996 + Double(sprite) * 1.7 + random(i, 1) * 0.7
-                let r = 0.2 + 0.16 * (1 - out) + 0.16 * random(i, 2)
+                let r = 0.24 + 0.2 * (1 - out) + 0.14 * random(i, 2)
                 return (cos(a) * out, sin(a) * out, r, 0.42 * (1 - out * out) + 0.16 * random(i, 3))
             }
             // How far the smoke stands out toward the viewer; both its density and its shading come from this.
@@ -46,7 +46,7 @@ package enum SpriteTextures {
                     var u = (Double(x) + 0.5) / Double(side) * 2 - 1, v = (Double(y) + 0.5) / Double(side) * 2 - 1
                     guard u * u + v * v < 1 else { continue }
                     let rim = smoothstep(1, 0.66, (u * u + v * v).squareRoot())
-                    let rough = EffectNoise.fbm(u * 3.2 + 10, v * 3.2 + 10, 0.5, seed, octaves: 4)
+                    let rough = EffectNoise.fbm(u * 3.2 + 10, v * 3.2 + 10, 0.5, seed, octaves: 3)
                     u += 0.2 * EffectNoise.fbm(u * 2.4 + 3, v * 2.4 + 8, 1.5, seed &+ 91, octaves: 3)
                     v += 0.2 * EffectNoise.fbm(u * 2.4 + 13, v * 2.4 + 2, 2.5, seed &+ 92, octaves: 3)
                     var top = 0.0
@@ -54,7 +54,7 @@ package enum SpriteTextures {
                         let d2 = ((u - b.x) * (u - b.x) + (v - b.y) * (v - b.y)) / (b.r * b.r)
                         if d2 < 1 { top = max(top, b.z * (1 - d2 * d2) + b.r * (1 - d2).squareRoot()) }
                     }
-                    height[y * side + x] = max(0, top + 0.27 * rough) * rim
+                    height[y * side + x] = max(0, top + 0.17 * rough) * rim
                 }
             }
             func at(_ x: Int, _ y: Int) -> Double { height[min(max(y, 0), side - 1) * side + min(max(x, 0), side - 1)] }
@@ -63,15 +63,16 @@ package enum SpriteTextures {
                     let h = at(x, y)
                     let density = smoothstep(0.04, 0.72, h) * 0.92
                     var dx = 0.0, dy = 0.0, around = 0.0
-                    for k in -2...2 {
-                        dx += at(x + 2, y + k) - at(x - 2, y + k)
-                        dy += at(x + k, y + 2) - at(x + k, y - 2)
+                    // Over a few pixels, so folds are lit and not their grain: many puffs lie over each other, and grain adds up to wool.
+                    for k in stride(from: -4, through: 4, by: 2) {
+                        dx += at(x + 4, y + k) - at(x - 4, y + k)
+                        dy += at(x + k, y + 4) - at(x + k, y - 4)
                     }
-                    for (ox, oy) in [(-7, 0), (7, 0), (0, -7), (0, 7), (-5, -5), (5, 5), (-5, 5), (5, -5)] { around += at(x + ox, y + oy) }
-                    dx *= 1.7; dy *= 1.7
+                    for (ox, oy) in [(-11, 0), (11, 0), (0, -11), (0, 11), (-8, -8), (8, 8), (-8, 8), (8, -8)] { around += at(x + ox, y + oy) }
+                    dx *= 1.05; dy *= 1.05
                     let facing = (dx * 0.42 + dy * 0.72 + 0.55) / (dx * dx + dy * dy + 1).squareRoot()
                     // A pixel lower than what stands around it sits in a crease, where little light gets.
-                    let open = max(0, min(1, 0.75 + (h - around / 8) * 3))
+                    let open = max(0, min(1, 0.75 + (h - around / 8) * 2.4))
                     let light = max(0.13, min(1, (0.3 + 0.72 * max(0, facing)) * (0.45 + 0.55 * open)))
                     let a = (density * 255).rounded()
                     let g = (light * a).rounded()

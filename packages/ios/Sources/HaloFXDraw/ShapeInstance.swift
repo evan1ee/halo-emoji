@@ -18,7 +18,7 @@ package struct ShapeInstance {
     package var pad: SIMD2<Float> // polyline (start, count) OR (rotation, aspect/frame)
     package var inner: SIMD4<Float>
     package var mid: SIMD4<Float>
-    package var extra: SIMD4<Float> // (hdrGain, unused, lit, unused)
+    package var extra: SIMD4<Float> // (hdrGain, a `lapping` puff's reach, lit, its strength: 0 for others)
 
     package init(from: SIMD2<Float>, to: SIMD2<Float>, radius: Float, kind: Float, pad: SIMD2<Float>, inner: SIMD4<Float>, mid: SIMD4<Float>, extra: SIMD4<Float>) {
         self.from = from

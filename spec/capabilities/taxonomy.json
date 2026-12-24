@@ -1914,16 +1914,16 @@
   },
   {
    "id": "gap.smoke",
-   "title": "Smoke that changes shape",
+   "title": "Smoke that rolls on the fallback, and is measured on a phone",
    "type": "quality",
    "phase": "P6 (proposed)",
-   "value": 3,
-   "cost": "L",
-   "today": "Smoke is a few ready-made puffs that grow, turn and fade; close up it looks grainy, and it cuts hard where it meets a character. Judged from frames, not measured.",
-   "proposal": "Wear the puffs away with moving noise over their life, and fade them where they meet a character.",
+   "value": 1,
+   "cost": "S",
+   "today": "Closed on iOS and the web player (ADR-0048): puffs roll with moving noise, dissolve from their edge into wisps, and lap around a character's feet. It has not been run on a phone, where smoke is the most drawn material. Canvas, the fallback, only grows and fades its puffs.",
+   "proposal": "Run it on a phone, and take the finer noise out for a hot or slow one.",
    "determinism": "holds: a function of age and seed",
-   "performance": "more work per smoke pixel, the most drawn material",
-   "unlocks": "Explosions, steam and dust that roll and break up."
+   "performance": "two more reads per smoke pixel; about 3 % on a Mac with a whole screen of smoke",
+   "unlocks": "The same smoke on every phone."
   },
   {
    "id": "gap.room",
