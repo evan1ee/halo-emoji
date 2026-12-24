@@ -6,6 +6,7 @@
 // in. Thresholds were calibrated on 2026-12-18 against the 30 catalogue recipes rendered with HaloFXRender (dark, seed
 // 42); they are proposed until the blind human review confirms them, like the visual gates.
 
+import { imageQuality } from './image-quality.mjs';
 import { HALO_EMOJI_GATES } from './visual-gates.mjs';
 
 export const QUALITY = {
@@ -285,6 +286,8 @@ export function evaluateQuality(evidence) {
     creative: { mean, thresholds: { minDimension: QUALITY.minDimension, minMean: QUALITY.minMean }, dimensions: creative },
     diversity: diversity ? { verdict: diversity.verdict, maxSimilarity: diversity.maxSimilarity, nearest: diversity.nearest, advice: diversity.advice } : null,
     rendered: dark,
+    // Advisory, so beside the verdict and not in it.
+    imageQuality: imageQuality(renders.dark?.metrics, recipe),
     weakest,
     humanReview: {
       required: ['blind_recognizability'],
@@ -304,6 +307,11 @@ export function compareEvaluations(before, after) {
     accepted: { before: before?.accepted ?? null, after: after?.accepted ?? null },
     mean: { before: before?.creative?.mean ?? null, after: after?.creative?.mean ?? null },
     dimensions: dims,
+    // Lower is better for each; null where a side was not measured.
+    image: Object.fromEntries(['softness', 'burnedPeak', 'burnedSeconds', 'strobes'].map((k) => {
+      const of = (e) => { const v = e?.imageQuality?.measures?.[k] ?? null; return Array.isArray(v) ? v.length : v; };
+      return [k, { before: of(before), after: of(after) }];
+    })),
     fixed: (before?.blocking ?? []).filter((b) => !(after?.blocking ?? []).includes(b)),
     introduced: (after?.blocking ?? []).filter((b) => !(before?.blocking ?? []).includes(b)),
   };

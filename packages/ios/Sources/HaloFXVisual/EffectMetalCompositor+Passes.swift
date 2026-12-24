@@ -111,7 +111,7 @@ extension EffectMetalCompositor {
         encoder.setRenderPipelineState(pipeline)
         encoder.setFragmentBytes(&lights, length: MemoryLayout<LightUniforms>.stride, index: 1)
         for sprite in sprites {
-            guard let tex = emojiTextures.texture(for: sprite.emoji, device: gpu.device) else { continue }
+            guard let tex = emojiTextures.texture(for: sprite.emoji) else { continue }
             if let scene { setSprites(scene, sprite.tag, scale: scale, viewport, plain: pipeline, encoder) }
             var u = sprite.uniforms(viewport: viewport)
             encoder.setVertexBytes(&u, length: MemoryLayout<SpriteUniforms>.stride, index: 0)
@@ -181,7 +181,7 @@ extension EffectMetalCompositor {
         encoder.setRenderPipelineState(pipeline)
         var dark = LightUniforms()
         for sprite in sprites {
-            guard let tex = emojiTextures.texture(for: sprite.emoji, device: gpu.device) else { continue }
+            guard let tex = emojiTextures.texture(for: sprite.emoji) else { continue }
             if let scene { setSprites(scene, sprite.tag, scale: scale, viewport, plain: pipeline, encoder) }
             var u = sprite.uniforms
             if sprite.unlit {

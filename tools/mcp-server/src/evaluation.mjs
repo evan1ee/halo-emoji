@@ -124,6 +124,7 @@ export function evaluateRecipeTool({ recipe, seed = 42, themes = ['dark', 'light
     batch,
     archetypes: fingerprint?.archetypes ?? [],
     rendered: evaluation.rendered,
+    imageQuality: evaluation.imageQuality,
     weakest: evaluation.weakest,
     humanReview: evaluation.humanReview,
     budget: renders.dark?.budget ?? plan?.budget ?? null,

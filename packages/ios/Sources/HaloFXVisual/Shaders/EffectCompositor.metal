@@ -588,14 +588,34 @@ vertex SpriteVarying haloCompSpriteVertex(uint vid [[vertex_id]], constant Sprit
     return out;
 }
 
+// GlyphArtwork.swift: where the character's square lies in the artwork's texture.
+constant float GLYPH_SIDE = 256.0;
+constant float GLYPH_BOX = 160.0 / 0.78;
+constant float GLYPH_REACH = 1.1;  // artwork pixels on each side of an edge that belong to it
+constant float GLYPH_SPREAD = 0.65; // variance of an edge as the cubic below sees it, in artwork pixels squared
+constant float GLYPH_SHADING = 0.66; // share of a colour change within one artwork pixel of its middle: soft shading has less
+constant float GLYPH_EDGE = 0.82;    // and an edge has more
+constant float GLYPH_ALONG = 1.0;    // artwork pixels between the reads along an edge
+constant float GLYPH_FAINT = 0.10;   // change of colour to an artwork pixel: below this it is left as it is
+constant float GLYPH_STRONG = 0.30;  // and from this on it is rebuilt in full
+constant float GLYPH_FINER = 1.0;     // levels
+
+// The enlarged picture has nothing finer than its edges, so it is read a level finer than its size on screen asks for: the level
+// that size asks for would soften each edge by about half a pixel. An emoji drawn smaller than its artwork does have finer
+// detail, which would shimmer. `dx`, `dy`: how far `uv` moves from one screen pixel to the next.
+static float4 drawnGlyph(texture2d<float> tex, float2 uv, float2 dx, float2 dy) {
+    constexpr sampler sized(filter::linear, mip_filter::linear, address::clamp_to_zero);
+    float artwork = max(length(dx), length(dy)) * GLYPH_BOX;
+    return tex.sample(sized, uv, bias(mix(-GLYPH_FINER, -0.5, smoothstep(1.0, 2.0, artwork))));
+}
+
 fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
                                        constant SpriteUniforms &u [[buffer(0)]],
                                        constant LightUniforms &lights [[buffer(1)]],
                                        texture2d<float> spriteTex [[texture(0)]],
                                           constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
-    constexpr sampler linear(filter::linear, address::clamp_to_zero);
     constexpr sampler blurred(filter::linear, mip_filter::linear, address::clamp_to_zero);
-    float2 uv = in.uv;
+    float2 uv = in.uv, dx = dfdx(in.uv), dy = dfdy(in.uv);
     float4 tex;
     float4 aura = float4(0.0);
     bool looked = any(u.look1 != float4(0.0)) || u.look2.x != 0.0;
@@ -611,14 +631,16 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
             if (uv.y > top) { uv.y = top + (uv.y - top) / (1.0 + melt * (0.35 + 0.9 * h)); }
         }
         if (blur > 0.0) {
+            // Read from a copy about as soft as the reads are far apart: of the crisp picture, each read shows as an outline.
             float r = blur * 0.06;
-            tex = spriteTex.sample(linear, uv) * 0.2;
+            level soft = level(max(log2(0.5 * r * float(spriteTex.get_width())), 0.0));
+            tex = spriteTex.sample(blurred, uv, soft) * 0.2;
             for (int i = 0; i < 8; i++) {
                 float a = float(i) * 0.785398;
-                tex += spriteTex.sample(linear, uv + float2(cos(a), sin(a)) * r) * 0.1;
+                tex += spriteTex.sample(blurred, uv + float2(cos(a), sin(a)) * r, soft) * 0.1;
             }
         } else {
-            tex = spriteTex.sample(linear, uv);
+            tex = drawnGlyph(spriteTex, uv, dx, dy);
         }
         // The aura's samples are taken only where they can show: not under an opaque glyph, nor beyond their reach.
         float reach = 0.06 + glow * 0.16;
@@ -627,7 +649,7 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
             // Taps on a sunflower, each reading a small copy of the glyph already blurred to about their spacing, so between
             // them they leave no gap and no copy of the outline shows.
             float r = 0.05 + glow * 0.17, acc = 0.0, wsum = 0.0;
-            float lod = clamp(log2(r * 0.42 * float(spriteTex.get_width())), 0.0, 5.0);
+            float lod = clamp(log2(r * 0.42 * float(spriteTex.get_width())), 0.0, 8.0);
             for (int i = 0; i < 20; i++) {
                 float at = (float(i) + 0.5) / 20.0, a = float(i) * 2.399963, w = exp(-1.4 * at);
                 acc += spriteTex.sample(blurred, uv + float2(cos(a), sin(a)) * r * sqrt(at), level(lod)).a * w;
@@ -642,15 +664,17 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
             tex.rgb = mix(tex.rgb, u.tintColor.rgb * lum * 1.25, tintK);
         }
     } else {
-        tex = spriteTex.sample(linear, uv);
+        tex = drawnGlyph(spriteTex, uv, dx, dy);
     }
     if (tex.a < 0.002 && aura.a < 0.002) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
     float3 rgb = tex.rgb * u.tint.rgb;
     if (lights.count > 0u) {
         // Estimate soft 2D surface normal from glyph alpha gradient for directional rim & bounce lighting.
+        // Read from a copy whose pixels are half a step wide: on the crisp edge itself the four reads jump, and the rim beads.
         float step = 0.015;
-        float ax = spriteTex.sample(linear, uv + float2(step, 0.0)).a - spriteTex.sample(linear, uv - float2(step, 0.0)).a;
-        float ay = spriteTex.sample(linear, uv + float2(0.0, step)).a - spriteTex.sample(linear, uv - float2(0.0, step)).a;
+        level soft = level(log2(0.5 * step * float(spriteTex.get_width())));
+        float ax = spriteTex.sample(blurred, uv + float2(step, 0.0), soft).a - spriteTex.sample(blurred, uv - float2(step, 0.0), soft).a;
+        float ay = spriteTex.sample(blurred, uv + float2(0.0, step), soft).a - spriteTex.sample(blurred, uv - float2(0.0, step), soft).a;
         float3 n = normalize(float3(-ax * 2.5, -ay * 2.5, 0.65));
         float edge = saturate(length(float2(ax, ay)) * 2.2);
         rgb += evalEmojiLights(in.pixel, n, edge, lights) * tex.a;
@@ -659,6 +683,79 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
     float4 glyph = float4(rgb, tex.a);
     float4 outc = glyph + aura * (1.0 - tex.a);
     return haloUseScene ? (outc * u.opacity) * sceneCut(in.position.xy, scene) : (outc * u.opacity);
+}
+
+// MARK: Emoji Artwork, Enlarged Once
+// The emoji's artwork is 160 pixels and is mostly drawn larger. Its edges are rebuilt in a larger picture, once, when the emoji
+// is first needed; every frame then reads that picture.
+static float4 glyphTexel(texture2d<float> tex, int2 at) {
+    return any(at < 0) || any(at >= int(GLYPH_SIDE)) ? float4(0.0) : tex.read(uint2(at));
+}
+
+// Catmull-Rom, kept within the four nearest pixels so that no edge rings. `at`: in artwork pixels.
+static float4 glyphCubic(texture2d<float> tex, float2 at) {
+    float2 s = at - 0.5, f = fract(s);
+    int2 i = int2(floor(s));
+    float2 w[4] = { ((-0.5 * f + 1.0) * f - 0.5) * f, (1.5 * f - 2.5) * f * f + 1.0, ((-1.5 * f + 2.0) * f + 0.5) * f, (0.5 * f - 0.5) * f * f };
+    float4 sum = float4(0.0), low = float4(1.0), high = float4(0.0);
+    for (int y = 0; y < 4; y++) {
+        for (int x = 0; x < 4; x++) {
+            float4 c = glyphTexel(tex, i + int2(x, y) - 1);
+            sum += c * w[x].x * w[y].y;
+            if ((x == 1 || x == 2) && (y == 1 || y == 2)) { low = min(low, c); high = max(high, c); }
+        }
+    }
+    return clamp(sum, low, high);
+}
+
+// The glyph at `at`, in artwork pixels, enlarged. A cubic B-spline gives the colour's slope and curve here; across an edge
+// their ratio says how far away its middle is. The colour is then read as far from the middle as it would be if the edge were
+// one pixel of the new picture wide. Only colours of the artwork itself are read, so there are no halos, and soft shading is left alone.
+// `step`: how far `at` moves from one pixel of the new picture to the next.
+static float4 rebuiltGlyph(texture2d<float> tex, float2 at, float step) {
+    float2 s = at - 0.5, f = fract(s), u = 1.0 - f;
+    int2 i = int2(floor(s));
+    float2 value[4] = { u * u * u / 6.0, (3.0 * f * f * f - 6.0 * f * f + 4.0) / 6.0, (3.0 * u * u * u - 6.0 * u * u + 4.0) / 6.0, f * f * f / 6.0 };
+    float2 slope[4] = { -0.5 * u * u, 1.5 * f * f - 2.0 * f, 2.0 * u - 1.5 * u * u, 0.5 * f * f };
+    float2 curve[4] = { u, 3.0 * f - 2.0, 1.0 - 3.0 * f, f };
+    float4 gx = 0.0, gy = 0.0, xx = 0.0, xy = 0.0, yy = 0.0;
+    for (int y = 0; y < 4; y++) {
+        for (int x = 0; x < 4; x++) {
+            float4 c = glyphTexel(tex, i + int2(x, y) - 1);
+            gx += c * slope[x].x * value[y].y;
+            gy += c * value[x].x * slope[y].y;
+            xx += c * curve[x].x * value[y].y;
+            xy += c * slope[x].x * slope[y].y;
+            yy += c * value[x].x * curve[y].y;
+        }
+    }
+    // The direction in which the four channels together change most.
+    float a = dot(gx, gx), b = dot(gx, gy), d = dot(gy, gy);
+    float most = 0.5 * (a + d + sqrt((a - d) * (a - d) + 4.0 * b * b));
+    if (most < 1e-6) { return glyphCubic(tex, at); }
+    float2 n = a > d ? float2(most - d, b) : float2(b, most - a);
+    n /= max(length(n), 1e-9);
+    float4 g = gx * n.x + gy * n.y, h = xx * n.x * n.x + 2.0 * xy * n.x * n.y + yy * n.y * n.y;
+    float away = -GLYPH_SPREAD * dot(g, h) / max(dot(g, g), 1e-9);
+    if (abs(away) >= GLYPH_REACH) { return glyphCubic(tex, at); }
+    float wanted = GLYPH_REACH * clamp(away / (0.5 * step), -1.0, 1.0);
+    // Soft shading has a middle too, but it is no edge: one artwork pixel to each side sees half the change that two see,
+    // where an edge is nearly over.
+    constexpr sampler linear(filter::linear, address::clamp_to_zero);
+    float2 middle = (at - n * away) / GLYPH_SIDE, one = n / GLYPH_SIDE;
+    float near = length(tex.sample(linear, middle + one) - tex.sample(linear, middle - one));
+    float far = length(tex.sample(linear, middle + 2.0 * one) - tex.sample(linear, middle - 2.0 * one));
+    float sure = smoothstep(GLYPH_FAINT, GLYPH_STRONG, sqrt(most)) * smoothstep(GLYPH_SHADING, GLYPH_EDGE, near / max(far, 1e-4));
+    float2 to = at + n * (wanted - away) * sure;
+    // The distance is a little off from one artwork pixel to the next, which beads a thin line that follows the edge. The mean
+    // of a few reads along the edge does not.
+    float2 along = float2(-n.y, n.x) * GLYPH_ALONG * sure;
+    return 0.25 * (glyphCubic(tex, to - along) + 2.0 * glyphCubic(tex, to) + glyphCubic(tex, to + along));
+}
+
+fragment float4 haloCompGlyphFragment(FullVarying in [[stage_in]], texture2d<float> artwork [[texture(0)]]) {
+    float2 at = (in.uv - 0.5) * GLYPH_BOX + 0.5 * GLYPH_SIDE;
+    return rebuiltGlyph(artwork, at, dfdx(in.uv.x) * GLYPH_BOX);
 }
 
 // MARK: Fullscreen Triangle-Strip Quad

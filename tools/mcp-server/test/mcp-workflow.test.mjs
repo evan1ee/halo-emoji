@@ -80,6 +80,7 @@ test('explore_capabilities leads from the domains to a usable contract', () => {
   }
   const { gaps } = callTool('explore_capabilities', { gaps: true });
   assert.ok(gaps.some((g) => g.id === 'gap.live'));
+  assert.ok(gaps.some((g) => g.id === 'gap.motion-blur' && g.type === 'quality'));
   assert.throws(() => callTool('explore_capabilities', { ids: ['shape.unicorn'] }), /unknown capability/);
   assert.throws(() => callTool('explore_capabilities', { domain: 'motion', family: 'nope' }), /Families:/);
   assert.throws(() => callTool('explore_capabilities', { family: 'forces' }), /needs its `domain`/);

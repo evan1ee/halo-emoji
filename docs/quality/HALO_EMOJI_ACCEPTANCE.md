@@ -17,6 +17,21 @@ Quantity never overrides visual, emotional, or interaction quality (`AGENTS.md` 
 | **Q4a** | No custom clip-art illustrations | Zero deprecated `shape.emblem.*` layers; `assets` is empty (`[]`) |
 | **Q4b** | Native emoji presence & framing | Rendered native emoji height ≥ 48 px on 390 pt stage; zero edge clipping |
 
+## Image Quality Advice (`tools/spec-check/src/image-quality.mjs`)
+
+**Implemented**, measured on rendered dark frames by `packages/ios/Sources/HaloFXVisual/EffectImageQuality.swift`. Advisory: it
+never accepts or refuses a recipe and enters no score, because two of the three faults are the engine's. Limits are proposed;
+no person has confirmed them.
+
+| Check | Measure | Limit | Catalogue, 2026-12-24 |
+|---|---|---|---|
+| `sharpness` | How many times softer the emoji's edges are on a 3x screen than in its own artwork | ≤ 1.5 | 20 of 34 pass, median 1.5; at full 3x resolution 34 of 34, median 1.0 |
+| `clipping` | Share of the stage that light burned to flat white, not counting white artwork | ≤ 5% at worst, and > 1% for at most 0.5 s | 25 of 34 pass |
+| `strobing` | Steps of a character between two frames at 60 fps, camera included, shake not | Fewer than 6 in a row of 12 pt or more | 23 of 34 pass |
+
+Not measured: glyph particles, a real display, and how any of it looks to a person. The engine work each check belongs to is a
+gap in the [catalog](../../spec/capabilities/catalog.json).
+
 ## 5-Dimension Blind Human Review (`tools/spec-check/src/review.mjs`)
 
 Two non-author reviewers score anonymous 60 FPS renders (Dark & Light themes) from 1–5 on `HALO_EMOJI_CRITERIA` (minimum ≥ 3 per criterion, mean ≥ 4):

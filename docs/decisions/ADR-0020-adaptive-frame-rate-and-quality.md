@@ -67,3 +67,8 @@ Revisit either only if a device run shows a Canvas show overloading after L3's t
 
 - **Lower the tier for the next show only (today's design).** Rejected: a 5 s show can stutter throughout.
 - **Change the plan mid-show (recompile with fewer particles).** Rejected: breaks determinism and costs a compile.
+
+## Amendment (2026-12-24, proposed)
+
+[ADR-0043](ADR-0043-emoji-edges-rebuilt-once.md) adds a step above L0: the screen's full resolution, for a show that follows one with
+room for 2.25 times its work.

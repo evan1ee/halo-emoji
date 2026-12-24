@@ -8,6 +8,7 @@ import { checkCatalogue } from '../src/catalogue.mjs';
 import { PORTABLE, checkDeterministicSwift, checkMcpServerSource, checkPortableSource, checkSwiftTargetBoundaries } from '../src/portability.mjs';
 import { checkRegistrySwiftSync } from '../src/registry-sync.mjs';
 import { checkWebCoreSource } from '../src/web-core.mjs';
+import { imageQuality } from '../src/image-quality.mjs';
 import { evaluateFrameMetrics, evaluateHaloEmojiFrameMetrics, staleEvidence } from '../src/visual-gates.mjs';
 import { collectionReport, diversityReport, fingerprintRecipe } from '../src/fingerprint.mjs';
 import { contentHash } from '../src/integrity.mjs';
@@ -219,6 +220,13 @@ else {
     const failing = results.filter((r) => r.failed.length);
     ok(`Halo Emoji visual gates (record only): ${results.length - failing.length} of ${results.length} recipes pass Q1, Q2, Q4a, Q4b in Dark and Light`
       + (failing.length ? `; failing: ${failing.map((r) => `${r.id} ${r.failed.join('+')}`).join(', ')}` : ''));
+    const checks = Object.values(file.effects).flatMap((e) => imageQuality(e.dark)?.checks ?? []);
+    const unmeasured = checks.filter((c) => c.pass === null).length;
+    if (!checks.length || unmeasured) fail(`image quality: ${unmeasured} check(s) without a measurement; re-render the evidence`);
+    else {
+      const names = [...new Set(checks.map((c) => c.id))];
+      ok(`image quality (advisory): of ${library.length} recipes ${names.map((id) => `${checks.filter((c) => c.id === id && c.pass).length} pass ${id}`).join(', ')}`);
+    }
   }
 }
 

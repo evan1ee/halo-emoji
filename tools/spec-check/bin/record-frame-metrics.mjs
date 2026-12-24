@@ -26,7 +26,9 @@ for (const id of ids) {
     const { renderer, budget, metrics } = JSON.parse(stdout);
     effects[id][theme] = {
       renderer, duration: metrics.duration, budget,
-      frames: metrics.frames.map(({ t, lit, energy, emojiHeightPx, emojiClipped }) => ({ t, lit, energy, emojiHeightPx, emojiClipped })),
+      frames: metrics.frames.map(({ t, lit, energy, emojiHeightPx, emojiClipped, burned }) => ({ t, lit, energy, emojiHeightPx, emojiClipped, burned })),
+      // Image quality looks at the emoji alone, which no page changes.
+      ...(theme === 'dark' ? { image: metrics.image } : {}),
     };
   }
 }
@@ -36,7 +38,7 @@ const out = join(ROOT, 'docs/quality/evidence/halo_emoji_v1_frame_metrics.json')
 writeFileSync(out, `${JSON.stringify({
   format: 'halo-emoji.frame-metrics',
   version: 1,
-  $comment: 'Written by tools/spec-check/bin/record-frame-metrics.mjs: recipes/library (EffectLibrary.haloEmoji path) through HaloFXRender with the backend the player uses (`renderer`), seed 42, 390x844 pt read at 98x211, every 0.1 s, Dark and Light. Q4b emoji height and clipping come from character poses seen through the camera. `recipes` holds the content hash of what was rendered; npm run check refuses a stale one. Gates: tools/spec-check/src/visual-gates.mjs (HALO_EMOJI_GATES).',
+  $comment: 'Written by tools/spec-check/bin/record-frame-metrics.mjs: recipes/library (EffectLibrary.haloEmoji path) through HaloFXRender with the backend the player uses (`renderer`), seed 42, 390x844 pt read at 98x211, every 0.1 s, Dark and Light. Q4b emoji height and clipping come from character poses seen through the camera. `burned` (dark only) and `image` are measured by EffectImageQuality.swift and judged, as advice, by tools/spec-check/src/image-quality.mjs. `recipes` holds the content hash of what was rendered; npm run check refuses a stale one. Gates: tools/spec-check/src/visual-gates.mjs (HALO_EMOJI_GATES).',
   recipes,
   effects,
 })}\n`);

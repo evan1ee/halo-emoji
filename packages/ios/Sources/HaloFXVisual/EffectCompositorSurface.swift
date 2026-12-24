@@ -53,69 +53,97 @@ package enum EffectCompositorBlendMode: Int, CaseIterable, Sendable {
     }
 }
 
-/// Thread-safe cache uploading `EmojiGlyphCache` CoreText rasters once into `MTLTexture`s for zero-Canvas emoji rendering.
+/// Thread-safe cache of the pictures emoji are drawn from: each emoji's own artwork (`EmojiGlyphCache.artwork`), enlarged once on
+/// the GPU with its edges rebuilt (`haloCompGlyphFragment`), with smaller copies for the aura and for emoji drawn small.
 package final class EmojiTextureCache: @unchecked Sendable {
+    private let queue: any MTLCommandQueue
+    private let enlarge: any MTLRenderPipelineState
     private let lock = NSLock()
     private var textures: [String: any MTLTexture] = [:]
+    /// The least recently used first.
+    private var order: [String] = []
+    /// Pictures kept, at 3 MB each. A catalogue show uses at most 9.
+    package static let limit = 24
 
-    package init() {}
-
-    package func prewarm(_ emojis: some Sequence<String>, device: any MTLDevice) {
-        for emoji in emojis where !emoji.isEmpty {
-            _ = texture(for: emoji, device: device)
-        }
+    package init(queue: any MTLCommandQueue, enlarge: any MTLRenderPipelineState) {
+        (self.queue, self.enlarge) = (queue, enlarge)
     }
 
-    package func texture(for emoji: String, device: any MTLDevice) -> (any MTLTexture)? {
+    package func prewarm(_ emojis: some Sequence<String>) {
+        for emoji in emojis where !emoji.isEmpty { _ = texture(for: emoji) }
+    }
+
+    package func texture(for emoji: String) -> (any MTLTexture)? {
         lock.lock()
         if let existing = textures[emoji] {
+            if order.last != emoji { order.removeAll { $0 == emoji }; order.append(emoji) }
             lock.unlock()
             return existing
         }
         lock.unlock()
-
-        #if canImport(CoreText) && canImport(CoreGraphics)
-        guard let cgImage = EmojiGlyphCache.shared.image(for: emoji) else { return nil }
-        let width = cgImage.width
-        let height = cgImage.height
-        guard width > 0, width == height else { return nil }
-        var bytes = [UInt8](repeating: 0, count: width * height * 4)
-        let colorSpace = CGColorSpaceCreateDeviceRGB()
-        guard let ctx = CGContext(
-            data: &bytes,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: width * 4,
-            space: colorSpace,
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
-        ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
-
-        // Smaller copies for the aura (`glow`), which reads the glyph blurred.
-        let levels = GlyphMips.levels(bytes, side: width)
-        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: width, height: height, mipmapped: false)
-        desc.mipmapLevelCount = levels.count
-        desc.usage = .shaderRead
-        guard let tex = device.makeTexture(descriptor: desc) else { return nil }
-        for (level, pixels) in levels.enumerated() {
-            let side = width >> level
-            tex.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: level, withBytes: pixels, bytesPerRow: side * 4)
-        }
+        guard let made = artwork(emoji).flatMap(enlarged) else { return nil }
         lock.lock()
-        textures[emoji] = tex
-        lock.unlock()
-        return tex
+        defer { lock.unlock() }
+        // Another thread may have made the same one meanwhile; keep the first, which a frame may already use.
+        if let existing = textures[emoji] { return existing }
+        textures[emoji] = made
+        order.append(emoji)
+        // A frame being drawn holds its own reference to what it uses.
+        if order.count > Self.limit { textures[order.removeFirst()] = nil }
+        return made
+    }
+
+    private func artwork(_ emoji: String) -> (any MTLTexture)? {
+        #if canImport(CoreText) && canImport(CoreGraphics)
+        guard let image = EmojiGlyphCache.artwork(for: emoji) else { return nil }
+        let side = image.width
+        var bytes = [UInt8](repeating: 0, count: side * side * 4)
+        guard let context = CGContext(data: &bytes, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: side, height: side, mipmapped: false)
+        descriptor.usage = .shaderRead
+        let texture = queue.device.makeTexture(descriptor: descriptor)
+        texture?.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0, withBytes: bytes, bytesPerRow: side * 4)
+        return texture
         #else
         return nil
         #endif
     }
 
+    /// Not waited for: frames are drawn on the same queue, after it.
+    private func enlarged(_ artwork: any MTLTexture) -> (any MTLTexture)? {
+        let side = GlyphArtwork.enlarged
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: side, height: side, mipmapped: true)
+        descriptor.usage = [.renderTarget, .shaderRead]
+        descriptor.storageMode = .private
+        let pass = MTLRenderPassDescriptor()
+        guard let texture = queue.device.makeTexture(descriptor: descriptor), let commands = queue.makeCommandBuffer() else { return nil }
+        pass.colorAttachments[0].texture = texture
+        pass.colorAttachments[0].loadAction = .dontCare
+        pass.colorAttachments[0].storeAction = .store
+        guard let draw = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
+        draw.setRenderPipelineState(enlarge)
+        draw.setFragmentTexture(artwork, index: 0)
+        draw.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        draw.endEncoding()
+        guard let copies = commands.makeBlitCommandEncoder() else { return nil }
+        copies.generateMipmaps(for: texture)
+        copies.endEncoding()
+        commands.commit()
+        return texture
+    }
+
     package func purge() {
         lock.lock()
         textures.removeAll()
+        order.removeAll()
         lock.unlock()
     }
+
+    /// Pictures kept now.
+    package var count: Int { lock.withLock { textures.count } }
 }
 
 /// Unified HDR (`rgba16Float`) offscreen Metal compositor (Phase 2).
@@ -297,8 +325,7 @@ package final class EffectCompositorPresenter {
     }
 
     private func applySize() {
-        // Cap base HDR offscreen scale at 2× (780×1688 on iPhone 16) to cut rgba16Float fill-rate & VRAM by 2.25×.
-        let scale = min(screenScale, 2.0) * min(max(renderScale, 0.25), 1)
+        let scale = EffectBackend.scale(screen: screenScale, renderScale: renderScale)
         metalLayer?.contentsScale = scale
         metalLayer?.drawableSize = CGSize(width: size.width * scale, height: size.height * scale)
     }

@@ -14,7 +14,7 @@ package final class EffectMetalCompositor: @unchecked Sendable {
 
     package let gpu: EffectGPU
     private let library: any MTLLibrary
-    package let emojiTextures = EmojiTextureCache()
+    package let emojiTextures: EmojiTextureCache
 
     let shapePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     let elementalPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
@@ -129,8 +129,11 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         return try? device.makeRenderPipelineState(descriptor: desc)
     }
 
-    /// Compiles what `script` needs beyond the plain shaders, ahead of its first frame.
-    package func prewarm(_ script: EffectScript) { if script.usesScene { _ = sceneStates() } }
+    /// Makes what `script` needs beyond the plain shaders, ahead of its first frame: its scene shaders and its emoji.
+    package func prewarm(_ script: EffectScript, emojis: some Sequence<String>) {
+        if script.usesScene { _ = sceneStates() }
+        emojiTextures.prewarm(emojis)
+    }
 
     func sceneStates() -> ScenePipelines? {
         sceneLock.lock()
@@ -182,9 +185,12 @@ package final class EffectMetalCompositor: @unchecked Sendable {
               let bloomExtractF = library.makeFunction(name: "haloCompBloomExtract"),
               let bloomDownF = library.makeFunction(name: "haloCompBloomDown"),
               let bloomUpF = library.makeFunction(name: "haloCompBloomUp"),
-              let toneMapF = library.makeFunction(name: "haloCompToneMapFragment")
+              let toneMapF = library.makeFunction(name: "haloCompToneMapFragment"),
+              let glyphF = library.makeFunction(name: "haloCompGlyphFragment"),
+              let glyphP = Self.pipeline(gpu.device, vertex: fullV, fragment: glyphF, format: .rgba8Unorm, blend: nil)
         else { return nil }
         self.library = library
+        emojiTextures = EmojiTextureCache(queue: gpu.queue, enlarge: glyphP)
 
         func makePipeline(vertex: any MTLFunction, fragment: any MTLFunction, format: MTLPixelFormat, blend: EffectCompositorBlendMode?) -> (any MTLRenderPipelineState)? {
             Self.pipeline(gpu.device, vertex: vertex, fragment: fragment, format: format, blend: blend)

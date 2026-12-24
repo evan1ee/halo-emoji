@@ -129,7 +129,7 @@ actions, and six actions between characters ([ADR-0034](../decisions/ADR-0034-la
 **Was missing, implemented in P2.** Filled growth, liquid, masks, reassembly, colliders, camera depth, moving sound and touch curves
 ([ADR-0036](../decisions/ADR-0036-filled-growth.md), [ADR-0037](../decisions/ADR-0037-scenes-that-cut-collide-flow-and-change.md)).
 
-**Was missing, implemented in P3.** Joints ([ADR-0038](../decisions/ADR-0038-jointed-bodies.md)). No primitive on this roadmap is missing now.
+**Was missing, implemented in P3.** Joints ([ADR-0038](../decisions/ADR-0038-jointed-bodies.md)). No primitive on that roadmap was missing then; [P4 to P6](#p4-to-p6-how-well-it-is-drawn-proposed) were added on 2026-12-24.
 
 | Range asked for | Today |
 |---|---|
@@ -350,6 +350,23 @@ Left out: cloth and soft bodies, chains that touch each other, a chain that pull
   to show it.
 - A first recording struck each short touch once a show and confirmed 9 of 15. Hits fell between samples, so the recording
   kept strikes them eight times. The criterion did not change.
+
+### P4 to P6. How well it is drawn (proposed)
+
+P0 to P3 asked what a recipe can express. A review of rendered frames on 2026-12-24 asked how good the result looks, and found that
+the engine lacks picture quality and acting, not effects. The gaps are recorded; **only the first is implemented, in part**. The
+[image quality advice](../quality/HALO_EMOJI_ACCEPTANCE.md#image-quality-advice-toolsspec-checksrcimage-qualitymjs) measures the first three.
+
+| Item | Phase | Value | Cost | Unlocks |
+|---|---|--:|---|---|
+| `gap.glyph-sharpness` Emoji as crisp as the screen, on every phone. **Mostly closed**, see [ADR-0043](../decisions/ADR-0043-emoji-edges-rebuilt-once.md) | P4 | 2 | S | The last 14 of 34 recipes, which need 3x drawing |
+| `gap.motion-blur` Motion blur on characters | P4 | 4 | M | Lunges, throws, falls and spins that read as speed |
+| `gap.highlights` Highlights that keep their colour | P4 | 4 | M | Fire, lightning and explosions with structure in their core |
+| `gap.glyph-deform` Emoji that bend | P5 | 5 | L | Acting |
+| `gap.landmarks` Where an emoji has its eyes, mouth and feet | P5 | 4 | M | Tears from the eyes, breath from the mouth, true contact |
+| `gap.smoke` Smoke that changes shape | P6 | 3 | L | Explosions, steam and dust that roll |
+| `gap.room` Real rooms and even loudness | P6 | 3 | M | Bells, choirs and thunder in a space |
+| `gap.focus` Depth of field | P6 | 2 | M | Attention led between characters |
 
 ### Not planned
 

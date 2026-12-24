@@ -43,10 +43,17 @@ fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32
   return out;
 }
 
-// Metal samples with clamp-to-zero; outside the glyph's box there is nothing.
-fn texel(uv: vec2f) -> vec4f {
-  let c = textureSampleLevel(sprite, smp, uv, 0.0);
-  return c * f32(all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0)));
+// The level of the picture to read for its size on screen: `drawnGlyph` in EffectCompositor.metal, which explains it.
+fn drawnLevel(uv: vec2f) -> f32 {
+  let wide = max(length(dpdx(uv)), length(dpdy(uv)));
+  let finer = mix(-1.0, -0.5, smoothstep(1.0, 2.0, wide * 160.0 / 0.78));
+  return max(log2(max(wide * f32(textureDimensions(sprite).x), 1e-6)) + finer, 0.0);
+}
+
+fn drawn(uv: vec2f, level: f32) -> vec4f {
+  let size = vec2f(textureDimensions(sprite)) / exp2(level);
+  let kept = saturate(min(uv, 1.0 - uv) * size + 0.5);
+  return textureSampleLevel(sprite, smp, uv, level) * kept.x * kept.y;
 }
 
 // The glyph's alpha in one of its smaller copies, fading to nothing past its box as clamp-to-zero does.
@@ -69,6 +76,7 @@ fn emojiLights(pixel: vec2f, normal: vec3f, edge: f32) -> vec3f {
 fn spriteColor(v: Varying) -> vec4f {
   let u = sprites[v.index];
   var uv = v.uv;
+  let finer = drawnLevel(v.uv);
   var tex: vec4f;
   var aura = vec4f(0.0);
   if (any(u.look1 != vec4f(0.0)) || u.look2.x != 0.0) {
@@ -87,21 +95,23 @@ fn spriteColor(v: Varying) -> vec4f {
       if (uv.y > top) { uv.y = top + (uv.y - top) / (1.0 + melt * (0.35 + 0.9 * h)); }
     }
     if (blur > 0.0) {
+      // Read from a copy about as soft as the reads are far apart: of the crisp picture, each read shows as an outline.
       let r = blur * 0.06;
-      tex = texel(uv) * 0.2;
+      let soft = max(log2(0.5 * r * f32(textureDimensions(sprite).x)), 0.0);
+      tex = drawn(uv, soft) * 0.2;
       for (var i = 0; i < 8; i++) {
         let a = f32(i) * 0.785398;
-        tex += texel(uv + vec2f(cos(a), sin(a)) * r) * 0.1;
+        tex += drawn(uv + vec2f(cos(a), sin(a)) * r, soft) * 0.1;
       }
     } else {
-      tex = texel(uv);
+      tex = drawn(uv, finer);
     }
     let reach = 0.06 + glow * 0.16;
     let near_ = all(uv > vec2f(-reach)) && all(uv < vec2f(1.0 + reach));
     if (glow > 0.0 && near_ && tex.a < 0.9995) {
       // Taps on a sunflower, each reading a small copy of the glyph already blurred to about their spacing.
       let r = 0.05 + glow * 0.17;
-      let lod = clamp(log2(r * 0.42 * f32(textureDimensions(sprite).x)), 0.0, 5.0);
+      let lod = clamp(log2(r * 0.42 * f32(textureDimensions(sprite).x)), 0.0, 8.0);
       var acc = 0.0;
       var wsum = 0.0;
       for (var i = 0; i < 20; i++) {
@@ -120,15 +130,17 @@ fn spriteColor(v: Varying) -> vec4f {
       tex = vec4f(mix(tex.rgb, u.tintColor.rgb * lum * 1.25, tintK), tex.a);
     }
   } else {
-    tex = texel(uv);
+    tex = drawn(uv, finer);
   }
   if (tex.a < 0.002 && aura.a < 0.002) { return vec4f(0.0); }
   var rgb = tex.rgb * u.tint.rgb;
   if (lights.count > 0u) {
     // A soft surface normal from the glyph's alpha gradient, for rim and bounce light.
+    // Read from a copy whose pixels are half a step wide: on the crisp edge itself the four reads jump, and the rim beads.
     let e = 0.015;
-    let ax = texel(uv + vec2f(e, 0.0)).a - texel(uv - vec2f(e, 0.0)).a;
-    let ay = texel(uv + vec2f(0.0, e)).a - texel(uv - vec2f(0.0, e)).a;
+    let soft = log2(0.5 * e * f32(textureDimensions(sprite).x));
+    let ax = blurred(uv + vec2f(e, 0.0), soft) - blurred(uv - vec2f(e, 0.0), soft);
+    let ay = blurred(uv + vec2f(0.0, e), soft) - blurred(uv - vec2f(0.0, e), soft);
     let n = normalize(vec3f(-ax * 2.5, -ay * 2.5, 0.65));
     let edge = saturate(length(vec2f(ax, ay)) * 2.2);
     rgb += emojiLights(v.pixel, n, edge) * tex.a;

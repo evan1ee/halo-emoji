@@ -104,7 +104,8 @@ Call `fingerprint_recipe` as soon as the composition exists, before polishing: a
 the strategy is wrong, and polishing will not fix it. Then `evaluate_recipe`. **Look at the strips first**
 and answer the questions under "Judge the strip" in craft.md: the whole show on a dark page, on a light page, and a polished
 catalogue recipe to hold it against. Then read `blocking` → `technical.gates` → `weakest` → `diversity`. For a closer look at
-a moment, call `render_recipe` with `times`. Scores are evidence, not taste; if the frames contradict the scores, trust the frames and say so.
+a moment, call `render_recipe` with `times`. `imageQuality` is advice: act on `clipping` if the
+strip shows it, and leave findings with `cause: engine` alone. Scores are evidence, not taste; if the frames contradict the scores, trust the frames and say so.
 
 ### 10. Refine
 
@@ -143,6 +144,6 @@ the sound, the touch and the light on it.
 
 ## When the engine cannot do it
 
-`explore_capabilities` with `gaps: true` lists what is known to be missing. If a concept needs something the engine does not offer, do not fake it with a different capability. Pick
+`explore_capabilities` with `gaps: true` lists what is known to be missing. A gap of type `quality` is how the engine draws or sounds for every recipe: do not shrink, slow or drop anything to hide it, and do not promise it is solved. If a concept needs something the engine does not offer, do not fake it with a different capability. Pick
 another direction, or tell the user which capability is missing; new capabilities enter through `spec/` first
 (AGENTS.md rule 1), never through a recipe.

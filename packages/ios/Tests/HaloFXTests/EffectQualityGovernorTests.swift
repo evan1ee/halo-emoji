@@ -122,6 +122,70 @@ struct EffectQualityGovernorTests {
         #expect(r9)
     }
 
+    /// A show of `ms` frames: starts, plays three seconds, ends. Returns when it ended.
+    static func show(_ g: inout EffectQualityGovernor, ms: Double, at t: Double) -> Double {
+        g.showStarted(at: t)
+        let end = play(&g, ms: ms, from: t, seconds: 3)
+        g.showEnded(at: end)
+        return end
+    }
+
+    @Test("full resolution is earned by a show with room for 2.25 times its work, from the next show on")
+    func sharp() {
+        var g = EffectQualityGovernor()
+        var t = Self.show(&g, ms: 2.4, at: 0)
+        #expect(!g.sharp && g.settings == .full, "never on the first show, and never mid-show")
+        let changed = g.showStarted(at: t + 1)
+        #expect(changed && g.sharp && g.settings.renderScale == 1.5 && g.settings.frameRate == 60)
+        t = Self.play(&g, ms: 5.4, from: t + 1, seconds: 3)
+        g.showEnded(at: t)
+        let again = g.showStarted(at: t + 1)
+        #expect(!again && g.sharp, "it stays while it fits")
+
+        var busy = EffectQualityGovernor()
+        t = Self.show(&busy, ms: 2.6, at: 0)
+        busy.showStarted(at: t + 1)
+        #expect(!busy.sharp, "2.6 ms leaves no room")
+    }
+
+    @Test("an overload at full resolution gives that up first, and it is not tried again for a minute")
+    func sharpOverload() {
+        var g = EffectQualityGovernor()
+        var t = Self.show(&g, ms: 2, at: 0)
+        t = Self.show(&g, ms: 12, at: t + 1)
+        #expect(!g.sharp && g.rung == .l0 && g.stepsDown == 1)
+        t = Self.show(&g, ms: 2, at: t + 1)
+        g.showStarted(at: t + 1)
+        #expect(!g.sharp)
+        g.showEnded(at: t + 1)
+        t = Self.show(&g, ms: 2, at: t + 60)
+        g.showStarted(at: t + 1)
+        #expect(g.sharp)
+    }
+
+    @Test("full resolution needs a cool phone, and is off below the top of the ladder")
+    func sharpThermal() {
+        var g = EffectQualityGovernor()
+        var t = Self.show(&g, ms: 2, at: 0)
+        g.thermal(1, at: t)
+        g.showStarted(at: t + 1)
+        #expect(!g.sharp, "a warm phone does not start it")
+        g.showEnded(at: t + 1)
+        g.thermal(0, at: t)
+        t = Self.show(&g, ms: 2, at: t + 2)
+        g.showStarted(at: t + 1)
+        #expect(g.sharp)
+        g.thermal(2, at: t + 2)
+        #expect(!g.sharp && g.rung == .l2 && g.settings.renderScale == 0.75)
+    }
+
+    @Test("the layer never has more pixels than the screen")
+    func layerScale() {
+        #expect(EffectBackend.scale(screen: 3, renderScale: 1) == 2 && EffectBackend.scale(screen: 3, renderScale: 1.5) == 3)
+        #expect(EffectBackend.scale(screen: 2, renderScale: 1.5) == 2 && EffectBackend.scale(screen: 1, renderScale: 1.5) == 1)
+        #expect(EffectBackend.scale(screen: 3, renderScale: 0.75) == 1.5 && EffectBackend.scale(screen: 1, renderScale: 0.5) == 0.5)
+    }
+
     @Test("the floor is L3")
     func floor() {
         var g = EffectQualityGovernor()
