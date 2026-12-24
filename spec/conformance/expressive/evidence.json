@@ -879,6 +879,11 @@
         "characters",
         "light"
       ],
+      "stage.focus" : [
+        "camera",
+        "characters",
+        "light"
+      ],
       "text.formation" : [
         "backdrop",
         "backdropColor",
@@ -2343,10 +2348,16 @@
       "stage.backdrop.opacity" : [
         "backdrop"
       ],
+      "stage.camera.aperture" : [
+        "camera"
+      ],
       "stage.camera.chromaticAberration" : [
         "camera"
       ],
       "stage.camera.depth" : [
+        "camera"
+      ],
+      "stage.camera.focus" : [
         "camera"
       ],
       "stage.camera.panX" : [

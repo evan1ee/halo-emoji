@@ -917,9 +917,10 @@
      "capabilities": [
       "stage.camera",
       "wash.shake",
-      "stage.camera-depth"
+      "stage.camera-depth",
+      "stage.focus"
      ],
-     "note": "Zoom, pan, roll and fringe, nearer things moving more; no tilt and no focus."
+     "note": "Zoom, pan, roll and fringe, nearer things moving more, and a focus that moves; no tilt."
     },
     {
      "name": "shadow",
@@ -936,7 +937,8 @@
      "capabilities": [
       "modifier.depth",
       "emoji.character",
-      "stage.camera-depth"
+      "stage.camera-depth",
+      "stage.focus"
      ],
      "note": "Particles sort and scale by depth, and layers and characters part as the camera moves; flat pictures, not solids.",
      "gaps": [
@@ -1940,16 +1942,16 @@
   },
   {
    "id": "gap.focus",
-   "title": "Depth of field",
+   "title": "Focus on everything, and measured on a phone",
    "type": "primitive",
    "phase": "P6 (proposed)",
-   "value": 2,
-   "cost": "M",
-   "today": "The camera has depth, but everything is in focus; only a character can be blurred, by hand.",
-   "proposal": "A focus distance and an aperture on the camera, as curves, that blur layers and characters by their depth.",
+   "value": 1,
+   "cost": "S",
+   "today": "Closed for emoji and most shapes (`stage.focus`, ADR-0050): a focus and an aperture, as curves, blur each thing by its own depth. Blades, chains, liquids, text and the elements drawn from noise stay sharp, and no phone has run it.",
+   "proposal": "Soften the remaining kinds, and measure an open aperture on a phone.",
    "determinism": "holds",
-   "performance": "one more blur per depth in use",
-   "unlocks": "Attention led from one character to another."
+   "performance": "no extra pass; blurred things cover more pixels",
+   "unlocks": "A focus pull over fire, grass and water."
   },
   {
    "id": "gap.live",

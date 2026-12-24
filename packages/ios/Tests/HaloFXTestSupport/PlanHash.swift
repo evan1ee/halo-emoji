@@ -57,7 +57,7 @@ package enum PlanHash {
         "camera", "events", "pointLights", "emojiFragments", "stretch", "sizeCurve", "opacityCurve", "colorCurve",
         "performance", "layerExtras", "glyphTable", "centerPath", "captured", "blade", "chain",
         "hits", "maskIndex", "planeDepth", "masks", "liquids", "assembly", "casts", "parallax", "changes", "feel",
-        "flexes", "sway", "anchorPart", "part",
+        "flexes", "sway", "anchorPart", "part", "focus",
     ]
 
     /// Extra leaf types a caller can teach the hasher (the RGBA colour type after D1 registers itself here).

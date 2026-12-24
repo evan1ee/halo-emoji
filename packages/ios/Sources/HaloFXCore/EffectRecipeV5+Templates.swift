@@ -18,9 +18,15 @@ extension EffectRecipeV5 {
         package var roll: EffectParam?
         package var chromaticAberration: EffectParam?
         package var depth: EffectParam?
+        package var focus: EffectParam?
+        package var aperture: EffectParam?
+
+        /// Whether things need to know their depth.
+        package var tellsDepth: Bool { depth != nil || focus != nil || aperture != nil }
 
         package var params: [(key: String, param: EffectParam?)] {
-            [("zoom", zoom), ("panX", panX), ("panY", panY), ("roll", roll), ("chromaticAberration", chromaticAberration), ("depth", depth)]
+            [("zoom", zoom), ("panX", panX), ("panY", panY), ("roll", roll), ("chromaticAberration", chromaticAberration), ("depth", depth),
+             ("focus", focus), ("aperture", aperture)]
         }
     }
 
@@ -467,6 +473,10 @@ extension EffectRecipeV5 {
             chromaticAberration: cam.chromaticAberration?.resolve(timeline, named: stage.namedCurves, unit: 1.0) ?? .constant(0.0)
         )
         stage.script.camera?.parallax = cam.depth?.resolve(timeline, named: stage.namedCurves, unit: 1.0)
+        if cam.focus != nil || cam.aperture != nil {
+            stage.script.camera?.focus = .init(depth: cam.focus?.resolve(timeline, named: stage.namedCurves, unit: 1.0) ?? .constant(0.5),
+                                               aperture: cam.aperture?.resolve(timeline, named: stage.namedCurves, unit: 1.0) ?? .constant(0.5))
+        }
     }
 
     /// Synthesizes deterministic procedural FX & UV-clipped emoji fragments for physical/elemental actions

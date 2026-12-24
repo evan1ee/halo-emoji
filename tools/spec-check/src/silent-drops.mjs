@@ -40,7 +40,7 @@ export function silentDrops(recipe, evidence, taxonomy) {
     const what = parts[0] === 'refused' ? 'is refused by the runtime' : 'is ignored by the runtime (the time falls back to its default)';
     for (const use of usesOf(recipe, path)) if (isReference(use.value) && formOf(use.value) === form) out.push({ path: use.at, message: `a ${form} reference here ${what}; write seconds` });
   }
-  const hosts = { 'stage.camera': ['zoom', 'panX', 'panY', 'roll', 'chromaticAberration'], 'visual.lights[]': ['intensity', 'radius'], 'visual.passes[]': ['strength', 'radius'], 'visual.forceFields[]': ['strength'] };
+  const hosts = { 'stage.camera': ['zoom', 'panX', 'panY', 'roll', 'chromaticAberration', 'focus', 'aperture'], 'visual.lights[]': ['intensity', 'radius'], 'visual.passes[]': ['strength', 'radius'], 'visual.forceFields[]': ['strength'] };
   for (const [host, params] of Object.entries(hosts)) for (const param of params) for (const { value, at } of usesOf(recipe, `${host}.${param}`)) {
     for (const [i, key] of (value?.curve ?? []).entries()) {
       const [verdict] = evidence.changes.eases[`${host} (curve ease) ${key[2]}`] ?? [];

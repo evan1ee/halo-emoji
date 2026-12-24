@@ -19,6 +19,8 @@ package struct GlyphSprite {
     package var opacity: Float
     package var flip: Bool
     package var tag = SceneTag.plain
+    /// Pixels out of focus.
+    package var blur: Float = 0
 
     /// Nil when the glyph is lettering rather than an emoji (lettering stays on Canvas, `EffectBackend.isComposited`).
     package init?(_ p: EffectScript.Particle, glyphs: [String], age: Double, progress: Double, center: CGPoint, offset: EffectVector,
@@ -44,9 +46,11 @@ package struct GlyphSprite {
 
     /// The quad the sprite pipeline draws.
     package func uniforms(viewport: SIMD2<Float>) -> SpriteUniforms {
-        SpriteUniforms(viewport: viewport, center: center, size: SIMD2(side, side), anchor: SIMD2(0.5, 0.5),
-                       scale: SIMD2(flip ? -1 : 1, 1), rotation: rotation, opacity: opacity, tint: SIMD4(1, 1, 1, 1),
-                       uvRect: SIMD4(0, 0, 1, 1))
+        var u = SpriteUniforms(viewport: viewport, center: center, size: SIMD2(side, side), anchor: SIMD2(0.5, 0.5),
+                               scale: SIMD2(flip ? -1 : 1, 1), rotation: rotation, opacity: opacity, tint: SIMD4(1, 1, 1, 1),
+                               uvRect: SIMD4(0, 0, 1, 1))
+        u.defocus(blur)
+        return u
     }
 
     package static func isEmoji(_ glyph: String) -> Bool {

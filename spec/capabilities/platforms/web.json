@@ -1206,6 +1206,9 @@
   "stage.camera-depth": {
    "status": "planned"
   },
+  "stage.focus": {
+   "status": "planned"
+  },
   "audio.motion": {
    "status": "planned"
   },

@@ -20,7 +20,8 @@ struct Varying { @builtin(position) position: vec4f, @location(0) @interpolate(f
 @vertex
 fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32) -> Varying {
   let s = shapes[iid];
-  let pad = s.radius + 2.0;
+  // `extra.y` of a solid shape: how many pixels wide its edge is, more than 1 when it is out of focus (FocusRules.swift).
+  let pad = s.radius + 2.0 + select(0.0, max(s.extra.y - 1.0, 0.0) * 0.5, s.kind < 0.5);
   let lo = min(s.from_, s.to) - pad;
   let hi = max(s.from_, s.to) + pad;
   var corner = vec2f(select(lo.x, hi.x, (vid & 1u) != 0u), select(lo.y, hi.y, (vid & 2u) != 0u));
@@ -155,6 +156,25 @@ fn pastJoint(p: vec2f, a: vec2f, j: vec2f, b: vec2f) -> bool {
   return dot(p - j, u / max(length(u), 1e-4) + v / max(length(v), 1e-4)) >= 0.0137;
 }
 
+// How much of a pixel `inside` pixels within the edge is covered, for an edge `width` pixels wide.
+fn edgeCover(inside: f32, width: f32) -> f32 {
+  if (width <= 1.0) { return clamp(inside + 0.5, 0.0, 1.0); }
+  let u = clamp(inside / width + 0.5, 0.0, 1.0);
+  return u * u * (3.0 - 2.0 * u);
+}
+
+// A flame picture, read once, or nine times over `reach` when it is out of focus.
+fn softFlame(uv: vec2f, reach: vec2f, frame: u32) -> vec4f {
+  var sum = textureSampleLevel(flames, smp, uv, frame, 0.0);
+  if (max(reach.x, reach.y) < 0.02) { return sum; }
+  for (var i = 0u; i < 8u; i++) {
+    let a = f32(i) * 0.785398;
+    let at = uv + vec2f(cos(a), sin(a)) * reach * select(0.6, 1.0, i % 2u == 0u);
+    if (at.x >= 0.0 && at.x <= 1.0 && at.y >= 0.0 && at.y <= 1.0) { sum += textureSampleLevel(flames, smp, at, frame, 0.0); }
+  }
+  return sum / 9.0;
+}
+
 fn premultiplied(rgb: vec3f, a: f32) -> vec4f { return vec4f(rgb * a, a); }
 
 fn shapeColor(v: Varying) -> vec4f {
@@ -166,8 +186,9 @@ fn shapeColor(v: Varying) -> vec4f {
   if (s.kind > 5.5 && s.kind < 6.5) {
     let halfW = max(s.pad.y * 0.5, 0.75);
     let d = abs(length(pixel - s.from_) - s.pad.x) - halfW;
-    let core = 1.0 - smoothstep(-0.75, 1.0, d);
-    let glow = exp(-max(d, 0.0) / max(halfW * 2.4, 1.0)) * 0.5;
+    let edge = max(s.extra.y * 0.5, 1.0);
+    let core = 1.0 - smoothstep(-0.75 * edge, edge, d);
+    let glow = exp(-max(d, 0.0) / max(halfW * 2.4, edge)) * 0.5;
     let a = saturate((core + glow) * s.inner.a);
     return premultiplied(mix(s.inner.rgb, vec3f(1.0), core * 0.45) * gain, a);
   }
@@ -176,10 +197,16 @@ fn shapeColor(v: Varying) -> vec4f {
     let q = pixel - s.from_;
     let cr = cos(s.pad.x);
     let sr = sin(s.pad.x);
-    let p = vec2f(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
-    let spike = max(exp(-abs(p.x) * 7.0) * exp(-abs(p.y) * 1.4), exp(-abs(p.y) * 7.0) * exp(-abs(p.x) * 1.4));
-    let core = exp(-dot(p, p) * 6.5);
-    let a = saturate((spike * 0.75 + core) * s.inner.a);
+    let p = vec2f(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.pad.y, 1e-3);
+    // Out of focus its rays and its core spread, and thin by as much.
+    let w = max(s.extra.y - 1.0, 0.0) * 0.5 / max(s.pad.y, 1e-3);
+    let across = 7.0 / (1.0 + 7.0 * w);
+    let along = 1.4 / (1.0 + 1.4 * w);
+    let round = 6.5 / (1.0 + 4.7 * w * w);
+    let spike = max(exp(-abs(p.x) * across) * exp(-abs(p.y) * along), exp(-abs(p.y) * across) * exp(-abs(p.x) * along)) * across * along / 9.8;
+    let core = exp(-dot(p, p) * round) * round / 6.5;
+    // Gone before the tile ends, or the rays stop in a square.
+    let a = saturate((spike * 0.75 + core) * s.inner.a) * (1.0 - smoothstep(0.65, 1.0, length(q) / max(s.radius, 1e-3)));
     return premultiplied(mix(s.inner.rgb, vec3f(1.0), saturate(core * 0.8)) * gain, a);
   }
   // Kind 8: flame sprite.
@@ -188,7 +215,7 @@ fn shapeColor(v: Varying) -> vec4f {
     if (s.mid.w > 0.5) {
       let cuv = vec2f((q.x - s.mid.z * q.y) / max(s.mid.x, 1e-4) + 0.5, q.y / max(s.mid.y, 1e-4) + 0.5);
       if (cuv.x < 0.0 || cuv.x > 1.0 || cuv.y < 0.0 || cuv.y > 1.0) { return vec4f(0.0); }
-      let c = textureSampleLevel(flames, smp, cuv, u32(s.pad.y) & 15u, 0.0);
+      let c = softFlame(cuv, s.extra.y * 0.45 / s.mid.xy, u32(s.pad.y) & 15u);
       return vec4f(c.rgb * s.inner.rgb * s.inner.a * gain, c.a * s.inner.a);
     }
     let cr = cos(s.pad.x);
@@ -196,7 +223,7 @@ fn shapeColor(v: Varying) -> vec4f {
     let local = vec2f(q.x * cr + q.y * sr, -q.x * sr + q.y * cr);
     let uv = vec2f(local.x / max(s.radius * 1.15, 1e-4) + 0.5, local.y / max(s.radius * 2.1, 1e-4) + 0.5);
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return vec4f(0.0); }
-    let t = textureSampleLevel(flames, smp, uv, u32(s.pad.y) & 7u, 0.0);
+    let t = softFlame(uv, s.extra.y * 0.45 / (s.radius * vec2f(1.15, 2.1)), u32(s.pad.y) & 7u);
     if (t.a < 0.002) { return vec4f(0.0); }
     return vec4f(t.rgb * mix(vec3f(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, t.a * s.inner.a);
   }
@@ -233,7 +260,7 @@ fn shapeColor(v: Varying) -> vec4f {
 
   if (s.kind > 8.5) {
     // Gradient polygon: a four-stop profile along the ramp axis stored after the outline.
-    let cov = clamp(0.5 - d, 0.0, 1.0);
+    let cov = edgeCover(-d, s.extra.y);
     if (cov <= 0.0) { return vec4f(0.0); }
     let ra = points[first + count];
     let rb = points[first + count + 1u];
@@ -247,7 +274,7 @@ fn shapeColor(v: Varying) -> vec4f {
   // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
   let links = u32(s.extra.w);
   if (s.kind < 3.5 && count > 0u && links > 0u) {
-    if (d > s.radius + 0.5) { return vec4f(0.0); }
+    if (d > s.radius + select(0.5, max(s.extra.y, 1.0) * 0.5, s.kind < 0.5)) { return vec4f(0.0); }
     let last = first + count - 1u;
     if ((links & 1u) != 0u) {
       if (segmentDist(pixel, points[first - 1u], points[first]) <= d + 0.01 && !pastJoint(pixel, points[first - 1u], points[first], points[first + 1u])) { return vec4f(0.0); }
@@ -257,8 +284,7 @@ fn shapeColor(v: Varying) -> vec4f {
     }
   }
   if (s.kind > 3.5 || s.kind < 0.5) {
-    var cov = clamp(0.5 - d, 0.0, 1.0);
-    if (s.kind < 0.5) { cov = clamp(s.radius - d + 0.5, 0.0, 1.0); }
+    let cov = edgeCover(select(0.0, s.radius, s.kind < 0.5) - d, s.extra.y);
     if (cov <= 0.0) { return vec4f(0.0); }
     var lit = s.inner.rgb;
     if (s.extra.z > 0.5 && lights.count > 0u) {

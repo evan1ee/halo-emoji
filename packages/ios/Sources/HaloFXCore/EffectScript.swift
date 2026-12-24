@@ -33,6 +33,8 @@ package struct EffectScript: Sendable {
         package var chromaticAberration: EffectCurve
         /// How much near and far things move apart (`stage.camera.depth`); nil: one flat plane.
         package var parallax: EffectCurve?
+        /// What is sharp (`stage.camera.focus`); nil: everything.
+        package var focus: Focus?
 
         package init(
             zoom: EffectCurve = .constant(1.0),

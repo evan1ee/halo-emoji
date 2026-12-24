@@ -4455,6 +4455,19 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectScript+Focus.swift",
+        "packages/ios/Sources/HaloFXDraw/FocusRules.swift"
+      ],
+      "id" : "stage.focus",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Depth of field (`stage.camera.focus`, `aperture`): layers and characters blur by how far their depth is from the one in focus, which can move."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/Modules/CollisionModule.swift"
       ],
       "id" : "visual.colliders",
@@ -4677,6 +4690,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 30,
+  "registry" : 31,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

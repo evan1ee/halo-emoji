@@ -8,6 +8,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Depth of field ([ADR-0050](docs/decisions/ADR-0050-depth-of-field.md), registry 31): `focus` and `aperture` on `stage.camera` blur layers and
+  characters by their depth, on iOS and in the web player (`stage.focus`). Blades, chains, liquids, text and noise-drawn elements stay sharp. No
+  shipped recipe uses it yet. Not yet run on a phone.
 - Emoji that bend ([ADR-0046](docs/decisions/ADR-0046-emoji-bend-and-follow-through.md), registry 28), on iOS and in the web player: `bend`, `bulge`,
   `squash` with `squashAngle` on a character's keys (`emoji.flex`), and `jiggle` on a character (`emoji.jiggle`), a body that lags,
   swings past and settles. No shipped recipe uses them yet. Not yet run on a phone.
@@ -19,6 +22,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- Sparkles fade out at the ends of their rays instead of stopping in a square, and blurred emoji show no stripes.
 - Rooms have a dense tail that rings out after the picture, and shows are about equally loud: 4 dB apart, from 15
   ([ADR-0049](docs/decisions/ADR-0049-rooms-and-even-loudness.md)). Every show sounds different; no plan changes. Nobody has listened to all of them yet.
   `HaloFXRender sound` writes a show's sound as a WAV file.

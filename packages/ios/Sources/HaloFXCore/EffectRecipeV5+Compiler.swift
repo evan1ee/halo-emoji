@@ -50,7 +50,7 @@ extension EffectRecipeV5 {
         let context = SceneContext(stage: stage, events: events, timeline: timeline, coords: events.mapValues { (t: $0.time, x: $0.x, y: $0.y) })
         compileMasks(into: &stage, context)
         let world = collisionWorld(context)
-        stage.keepsDepth = stageCamera?.depth != nil
+        stage.keepsDepth = stageCamera?.tellsDepth == true
 
         // The visuals. The order is part of the result: it decides what is drawn over what and which draws each block gets.
         // Capability modules run after plain layers, matching Schema 4 (`EffectStage.perform(_:)`).
@@ -206,7 +206,7 @@ extension EffectRecipeV5 {
             track.ghost = CharacterGhost(count: g.count ?? 3, spacing: g.spacing ?? 0.05, opacity: g.opacity ?? 0.4, tint: color(g.tint))
         }
         track.maskIndex = maskIndex(ch.mask)
-        if stageCamera?.depth != nil { track.planeDepth = ch.depth ?? 0.5 }
+        if stageCamera?.tellsDepth == true { track.planeDepth = ch.depth ?? 0.5 }
         if let sh = ch.shadow { track.shadow = CharacterShadow(ground: sh.ground, opacity: sh.opacity ?? 0.35) }
         return track
     }

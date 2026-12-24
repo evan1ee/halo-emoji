@@ -185,7 +185,8 @@ vertex ShapeVarying haloCompShapeVertex(uint vid [[vertex_id]], uint iid [[insta
                                         const device float2 *points [[buffer(2)]],
                                           constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
     Shape s = shapes[iid];
-    float pad = s.radius + 2.0;
+    // `extra.y` of a solid shape: how many pixels wide its edge is, more than 1 when it is out of focus (FocusRules.swift).
+    float pad = s.radius + 2.0 + (s.kind < 0.5 ? max(s.extra.y - 1.0, 0.0) * 0.5 : 0.0);
     float2 lo = min(s.from, s.to) - pad, hi = max(s.from, s.to) + pad;
     float2 corner = float2(vid & 1 ? hi.x : lo.x, vid & 2 ? hi.y : lo.y);
     // Lines and polygons (kinds 0 to 4 and 9) get a box turned along their longest edge when it is smaller: an upright
@@ -389,6 +390,25 @@ static float4 smoothNoise4(float2 p, texture2d<float> noiseTex) {
 }
 
 // The last stretch of a glow, 1 to 0, arriving level: a straight ramp ends in a corner, which reads as the rim of a disc.
+// How much of a pixel `inside` pixels within the edge is covered, for an edge `width` pixels wide.
+static float edgeCover(float inside, float width) {
+    if (width <= 1.0) { return clamp(inside + 0.5, 0.0, 1.0); }
+    float u = clamp(inside / width + 0.5, 0.0, 1.0);
+    return u * u * (3.0 - 2.0 * u);
+}
+
+// A flame picture, read once, or nine times over `reach` when it is out of focus.
+static float4 softFlame(texture2d_array<float> flames, float2 uv, float2 reach, uint frame) {
+    constexpr sampler linear(filter::linear, address::clamp_to_zero);
+    float4 sum = flames.sample(linear, uv, frame);
+    if (max(reach.x, reach.y) < 0.02) { return sum; }
+    for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.785398;
+        sum += flames.sample(linear, uv + float2(cos(a), sin(a)) * reach * (i % 2 == 0 ? 1.0 : 0.6), frame);
+    }
+    return sum / 9.0;
+}
+
 static float easeOut(float u) { return (1.0 - u) * (1.0 - u); }
 
 fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
@@ -453,8 +473,9 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
         float ringR = s.pad.x;
         float halfW = max(s.pad.y * 0.5, 0.75);
         float d = abs(dist - ringR) - halfW;
-        float core = 1.0 - smoothstep(-0.75, 1.0, d);
-        float glow = exp(-max(d, 0.0) / max(halfW * 2.4, 1.0)) * 0.5;
+        float edge = max(s.extra.y * 0.5, 1.0);
+        float core = 1.0 - smoothstep(-0.75 * edge, edge, d);
+        float glow = exp(-max(d, 0.0) / max(halfW * 2.4, edge)) * 0.5;
         float a = saturate((core + glow) * s.inner.a);
         float3 rgb = mix(s.inner.rgb, float3(1.0), core * 0.45) * gain;
         return haloUseScene ? (float4(rgb * a, a)) * sceneCut(in.position.xy, scene) : (float4(rgb * a, a));
@@ -464,11 +485,15 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
     if (s.kind > 6.5 && s.kind < 7.5) {
         float2 q = in.pixel - s.from;
         float cr = cos(s.pad.x), sr = sin(s.pad.x);
-        float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.radius, 1e-3);
-        float spike = max(exp(-abs(p.x) * 7.0) * exp(-abs(p.y) * 1.4),
-                          exp(-abs(p.y) * 7.0) * exp(-abs(p.x) * 1.4));
-        float core = exp(-dot(p, p) * 6.5);
-        float a = saturate((spike * 0.75 + core) * s.inner.a);
+        float2 p = float2(q.x * cr + q.y * sr, -q.x * sr + q.y * cr) / max(s.pad.y, 1e-3);
+        // Out of focus its rays and its core spread, and thin by as much.
+        float w = max(s.extra.y - 1.0, 0.0) * 0.5 / max(s.pad.y, 1e-3);
+        float across = 7.0 / (1.0 + 7.0 * w), along = 1.4 / (1.0 + 1.4 * w), round = 6.5 / (1.0 + 4.7 * w * w);
+        float spike = max(exp(-abs(p.x) * across) * exp(-abs(p.y) * along),
+                          exp(-abs(p.y) * across) * exp(-abs(p.x) * along)) * across * along / 9.8;
+        float core = exp(-dot(p, p) * round) * round / 6.5;
+        // Gone before the tile ends, or the rays stop in a square.
+        float a = saturate((spike * 0.75 + core) * s.inner.a) * (1.0 - smoothstep(0.65, 1.0, length(q) / max(s.radius, 1e-3)));
         float3 rgb = mix(s.inner.rgb, float3(1.0), saturate(core * 0.8)) * gain;
         return haloUseScene ? (float4(rgb * a, a)) * sceneCut(in.position.xy, scene) : (float4(rgb * a, a));
     }
@@ -480,7 +505,7 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
             // Combustion: one leaned sprite of the layered flame, `mid` = (width, height, lean, 1).
             float2 cuv = float2((q.x - s.mid.z * q.y) / max(s.mid.x, 1e-4) + 0.5, q.y / max(s.mid.y, 1e-4) + 0.5);
             if (cuv.x < 0.0 || cuv.x > 1.0 || cuv.y < 0.0 || cuv.y > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
-            float4 c = flames.sample(linear, cuv, uint(s.pad.y) & 15u);
+            float4 c = softFlame(flames, cuv, s.extra.y * 0.45 / s.mid.xy, uint(s.pad.y) & 15u);
             return haloUseScene ? (float4(c.rgb * s.inner.rgb * s.inner.a * gain, c.a * s.inner.a)) * sceneCut(in.position.xy, scene) : (float4(c.rgb * s.inner.rgb * s.inner.a * gain, c.a * s.inner.a));
         }
         float cr = cos(s.pad.x), sr = sin(s.pad.x);
@@ -488,7 +513,7 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
         float2 uv = float2(local.x / max(s.radius * 1.15, 1e-4) + 0.5,
                            local.y / max(s.radius * 2.1, 1e-4) + 0.5);
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
-        float4 t = flames.sample(linear, uv, uint(s.pad.y) & 7u);
+        float4 t = softFlame(flames, uv, s.extra.y * 0.45 / (s.radius * float2(1.15, 2.1)), uint(s.pad.y) & 7u);
         if (t.a < 0.002) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
         float a = t.a * s.inner.a;
         return haloUseScene ? (float4(t.rgb * mix(float3(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, a)) * sceneCut(in.position.xy, scene) : (float4(t.rgb * mix(float3(1.0), s.inner.rgb, 0.35) * s.inner.a * gain, a));
@@ -522,7 +547,7 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
 
     if (s.kind > 8.5) {
         // Kind 9: gradient polygon. Alpha follows a four-stop profile along the ramp axis stored after the outline.
-        float cov = clamp(0.5 - d, 0.0, 1.0);
+        float cov = edgeCover(-d, s.extra.y);
         if (cov <= 0.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
         uint first = uint(s.pad.x);
         float2 ra = points[first + count], rb = points[first + count + 1];
@@ -539,7 +564,7 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
         return haloUseScene ? (float4(s.inner.rgb * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(s.inner.rgb * gain * a, a));
     }
     if (s.kind > 3.5) {
-        float cov = clamp(0.5 - d, 0.0, 1.0);
+        float cov = edgeCover(-d, s.extra.y);
         if (cov <= 0.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
         float3 lit = s.inner.rgb;
         if (s.extra.z > 0.5 && lights.count > 0u) {
@@ -550,7 +575,7 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
         float a = s.inner.a * cov;
         return haloUseScene ? (float4(lit * gain * a, a)) * sceneCut(in.position.xy, scene) : (float4(lit * gain * a, a));
     }
-    if (d > s.radius + 0.5) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
+    if (d > s.radius + (s.kind < 0.5 ? max(s.extra.y, 1.0) * 0.5 : 0.5)) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
     // One quad of a longer line: pixels nearer to the neighbouring quad's segment are that quad's to draw.
     uint links = uint(s.extra.w);
     if (count > 0 && links > 0u) {
@@ -561,7 +586,7 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
             && pastJoint(in.pixel, points[last - 1], points[last], points[last + 1])) { return float4(0.0); }
     }
     if (s.kind < 0.5) {
-        float cov = clamp(s.radius - d + 0.5, 0.0, 1.0);
+        float cov = edgeCover(s.radius - d, s.extra.y);
         if (cov <= 0.0) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
         float3 lit = s.inner.rgb;
         if (s.extra.z > 0.5 && lights.count > 0u) {
@@ -693,11 +718,12 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
         if (blur > 0.0) {
             // Read from a copy about as soft as the reads are far apart: of the crisp picture, each read shows as an outline.
             float r = blur * 0.06;
-            level soft = level(max(log2(0.5 * r * float(spriteTex.get_width())), 0.0));
-            tex = spriteTex.sample(blurred, uv, soft) * 0.2;
-            for (int i = 0; i < 8; i++) {
-                float a = float(i) * 0.785398;
-                tex += spriteTex.sample(blurred, uv + float2(cos(a), sin(a)) * r + way * (float(i * 3 % 8) / 7.0 - 0.5), soft) * 0.1;
+            level soft = level(max(log2(0.55 * r * float(spriteTex.get_width())), 0.0));
+            tex = float4(0.0);
+            for (int i = 0; i < 16; i++) {
+                float a = float(i) * 2.399963;
+                float2 at = float2(cos(a), sin(a)) * r * 1.25 * sqrt((float(i) + 0.5) / 16.0);
+                tex += spriteTex.sample(blurred, uv + at + way * ((float(i * 7 % 16) + 0.5) / 16.0 - 0.5), soft) / 16.0;
             }
         } else {
             tex = fast ? smearedGlyph(spriteTex, uv, way, u.smear1.z, dx, dy) : drawnGlyph(spriteTex, uv, dx, dy);

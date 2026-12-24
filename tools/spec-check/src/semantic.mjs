@@ -410,7 +410,9 @@ export function validateSemantics(source, index) {
       if (ch.shadow) need('emoji.shadow', `${p}/shadow`, 'emoji capability');
       if (ch.jiggle !== undefined) need('emoji.jiggle', `${p}/jiggle`, 'emoji capability');
       checkMask(ch, p);
-      if (ch.depth !== undefined) used.add('stage.camera-depth');
+      // A depth is for a camera that moves by it, or one that focuses by it.
+      const rig = recipe.stage?.camera ?? {}, focuses = rig.focus !== undefined || rig.aperture !== undefined;
+      if (ch.depth !== undefined) used.add(focuses && rig.depth === undefined ? 'stage.focus' : 'stage.camera-depth');
       const chStart = resolve(ch.start ?? 0);
       if (ch.duration !== undefined) end(chStart + ch.duration);
       if (ch.keyframes?.length) {
@@ -605,7 +607,7 @@ export function validateSemantics(source, index) {
     checkParam(field.strength, `${p}/strength`);
   });
   for (const [key, param] of Object.entries(recipe.stage?.camera ?? {})) {
-    used.add(key === 'depth' ? 'stage.camera-depth' : 'stage.camera');
+    used.add(key === 'depth' ? 'stage.camera-depth' : ['focus', 'aperture'].includes(key) ? 'stage.focus' : 'stage.camera');
     checkParam(param, `/stage/camera/${key}`);
   }
 

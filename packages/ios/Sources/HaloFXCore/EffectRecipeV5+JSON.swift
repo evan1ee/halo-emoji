@@ -122,7 +122,9 @@ extension EffectRecipeV5 {
             panY: param("panY"),
             roll: param("roll"),
             chromaticAberration: param("chromaticAberration"),
-            depth: param("depth")
+            depth: param("depth"),
+            focus: param("focus"),
+            aperture: param("aperture")
         )
     }
 

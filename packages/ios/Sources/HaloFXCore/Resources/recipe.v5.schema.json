@@ -2855,7 +2855,7 @@
         },
         "depth": {
           "$ref": "#/$defs/unit",
-          "description": "0 far, 0.5 on the stage plane (default), 1 near: how much `stage.camera.depth` moves it."
+          "description": "0 far, 0.5 on the stage plane (default), 1 near: how much `stage.camera.depth` moves it and `stage.camera.focus` blurs it."
         }
       }
     },
@@ -3343,6 +3343,14 @@
         "depth": {
           "$ref": "#/$defs/param",
           "description": "0 to 1: how much pan and zoom differ between near and far things (`modifiers.depth`, `characters[].depth`). 0 (default) moves everything as one flat plane."
+        },
+        "focus": {
+          "$ref": "#/$defs/param",
+          "description": "0 far to 1 near: the depth that is sharp (default 0.5, the stage plane). Things at other depths (`modifiers.depth`, `characters[].depth`) blur, more the further they are from it."
+        },
+        "aperture": {
+          "$ref": "#/$defs/param",
+          "description": "0 to 1: how strongly things out of focus blur. 0.5 by default once `focus` is given."
         }
       }
     },

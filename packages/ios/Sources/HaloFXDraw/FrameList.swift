@@ -11,7 +11,7 @@ import HaloFXCore
 
 extension EffectScript {
     /// Whether the show has masks, liquid, or a camera that tells near from far.
-    package var usesScene: Bool { !masks.isEmpty || !liquids.isEmpty || camera?.parallax != nil }
+    package var usesScene: Bool { !masks.isEmpty || !liquids.isEmpty || camera?.parallax != nil || camera?.focus != nil }
 }
 
 extension EffectScript.Parallax {
@@ -151,6 +151,8 @@ package struct FrameList {
         }
         characters = FrameRules.sprites(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport,
                                         shutter: optionalPasses)
+        if scene, let lens = script.camera?.focus?.lens(at: time, size: size) { focus(through: lens, scale: scale) }
+        if scene, script.camera?.parallax == nil { flatten() }
         let lapping = FrameRules.lapping(back, script, at: time, size: size, offset: shake, scale: scale)
         front.insert(contentsOf: lapping.map(\.shape), at: 0)
         if scene { frontTags.insert(contentsOf: lapping.map { backTags[$0.index] }, at: 0) }

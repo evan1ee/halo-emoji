@@ -128,11 +128,12 @@ fn spriteColor(v: Varying) -> vec4f {
     if (blur > 0.0) {
       // Read from a copy about as soft as the reads are far apart: of the crisp picture, each read shows as an outline.
       let r = blur * 0.06;
-      let soft = max(log2(0.5 * r * f32(textureDimensions(sprite).x)), 0.0);
-      tex = drawn(uv, soft) * 0.2;
-      for (var i = 0; i < 8; i++) {
-        let a = f32(i) * 0.785398;
-        tex += drawn(uv + vec2f(cos(a), sin(a)) * r + way * (f32(i * 3 % 8) / 7.0 - 0.5), soft) * 0.1;
+      let soft = max(log2(0.55 * r * f32(textureDimensions(sprite).x)), 0.0);
+      tex = vec4f(0.0);
+      for (var i = 0; i < 16; i++) {
+        let a = f32(i) * 2.399963;
+        let at = vec2f(cos(a), sin(a)) * r * 1.25 * sqrt((f32(i) + 0.5) / 16.0);
+        tex += drawn(uv + at + way * ((f32(i * 7 % 16) + 0.5) / 16.0 - 0.5), soft) / 16.0;
       }
     } else if (fast) {
       tex = smeared(uv, way, u.smear1.z, wide);

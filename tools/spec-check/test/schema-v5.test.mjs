@@ -125,6 +125,19 @@ test('Phase 5 interaction showcase recipes (emoji-fight, love, rose-presentation
   }
 });
 
+test('registry 31: a focus needs its capability, and a depth it focuses by needs no moving camera', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 31;
+  recipe.stage = { ...recipe.stage, camera: { focus: { curve: [[0, 0.9], [1, 0.1]] }, aperture: 0.6 } };
+  recipe.characters[0].depth = 0.9;
+  const undeclared = validateRecipe(recipe, spec);
+  assert.ok(undeclared.problems.some((p) => p.rule === 'S13' && p.message.includes('`stage.focus`')), JSON.stringify(undeclared.problems));
+  assert.ok(!undeclared.problems.some((p) => p.message.includes('stage.camera-depth')));
+  recipe.requires.capabilities = [...recipe.requires.capabilities, 'stage.focus', 'timeline.curves'];
+  const declared = validateRecipe(recipe, spec);
+  assert.equal(declared.ok, true, JSON.stringify(declared.problems));
+});
+
 test('registry 29: a named place on an emoji needs its capability and a character', () => {
   const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json')), id = recipe.characters[0].id;
   recipe.requires.registry = 29;
