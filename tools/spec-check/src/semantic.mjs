@@ -823,7 +823,8 @@ export function validateSemantics(source, index) {
   const capabilities = [...used].sort();
   const playable = {};
   for (const platform of ['ios', 'web']) {
-    playable[platform] = capabilities.every((id) => ['recipe', 'degraded'].includes(byId.get(id)?.platforms[platform]));
+    // Touch is optional everywhere: a platform without it still plays the show.
+    playable[platform] = capabilities.every((id) => ['haptic', 'haptic-style'].includes(byId.get(id)?.kind) || ['recipe', 'degraded'].includes(byId.get(id)?.platforms[platform]));
   }
   return { problems: distinct, capabilities, playable, estimatedEnd };
 }

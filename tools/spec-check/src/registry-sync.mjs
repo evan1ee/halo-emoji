@@ -50,6 +50,14 @@ export function checkRegistrySwiftSync(root, registry) {
     }
   }
 
+  // 3b. The Web column says `recipe` for exactly what was measured to play there as on iOS.
+  const measured = JSON.parse(readFileSync(join(root, 'packages/web/player/compare/capabilities.json'), 'utf8')).results;
+  for (const id of new Set([...Object.keys(webMap), ...Object.keys(measured)])) {
+    if ((webMap[id]?.status === 'recipe') !== Boolean(measured[id]?.plays)) {
+      problems.push(`platforms/web.json: \`${id}\` does not match packages/web/player/compare/capabilities.json; run node packages/web/player/compare/capabilities.mjs`);
+    }
+  }
+
   // 4. Every capability ID listed in FXLibrary.swift requiredPrimitives must exist in registry.json.
   const fxSrc = readFileSync(join(root, 'packages/ios/Sources/HaloFXCore/FXLibrary.swift'), 'utf8');
   const reqIdx = fxSrc.indexOf('var requiredPrimitives');

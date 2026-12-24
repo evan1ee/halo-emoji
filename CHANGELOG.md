@@ -24,6 +24,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- The registry's Web column is measured, not planned (registry 33): 290 capabilities play in the web player as on iOS, each against a control. The player is still a
+  development build. Validators now report such recipes as playable on the web; missing touch does not count against them.
 - Sparkles fade out at the ends of their rays instead of stopping in a square, and blurred emoji show no stripes.
 - Rooms have a dense tail that rings out after the picture, and shows are about equally loud: 4 dB apart, from 15
   ([ADR-0049](docs/decisions/ADR-0049-rooms-and-even-loudness.md)). Every show sounds different; no plan changes. Nobody has listened to all of them yet.

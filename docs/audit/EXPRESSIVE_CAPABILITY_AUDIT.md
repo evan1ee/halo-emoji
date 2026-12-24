@@ -76,8 +76,8 @@ alone equal frames drawn in sequence, and the Mac renderer is as fast as before.
 | Haptics | 9 kinds, 5 styles, synchronized; curves (P2) | `light`, `medium` and `rigid` move the phone alike; how it feels is not judged |
 | Character expression | 26 expressions, squash, melt, glow, ghosts | 12 underlying patterns |
 | Multi-emoji | 12 characters, attack/block/dodge/give/hug, and hand-overs (P1.7) | Two-body staging |
-| Recipe schema | 645 documented parameters | Six are labels that play nothing by design |
-| Renderer, compiler | Metal compositor, Canvas fallback | Web plays no Schema 5 recipe |
+| Recipe schema | 681 documented parameters | Six are labels that play nothing by design |
+| Renderer, compiler | Metal compositor, Canvas fallback, WebGPU player | The web player is a development build, without touch, gestures, formed text or variation |
 | Seed | Same seed, same performance; versioned per-send variation | None known |
 
 ## What is silently lost
@@ -205,7 +205,7 @@ In order. Each milestone lands alone and must meet the [shared bar](#p1-shared-b
 | P1.6 Events from more than actions | `gap.events` | 4 | M | P1.3 | Keyframes, FX and bounces emit; cycles are refused; event times do not depend on the seed unless documented | **Implemented**; landing, capture and arrival times can depend on the seed (documented in the ADR) |
 | P1.7 Six interactions | `gap.interactions` | 5 | M | P1.1, P1.3 | Absorb, merge, split, shield, carry and throw are told apart in a blind review with names hidden | **Implemented**; the blind review is **not done**, so the criterion is open |
 
-All seven are iOS only: the web runtime plays no Schema 5 recipe, so there each is planned.
+*Implemented* 2026-12-24: the web player, a development build, plays all seven as iOS does. [capabilities.json](../../packages/web/player/compare/capabilities.json) records it for 290 capabilities.
 
 #### P1 shared bar
 

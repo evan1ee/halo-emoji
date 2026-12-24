@@ -70,6 +70,8 @@ struct HaloFXRenderCLI {
         var times: [Double]?
         /// `--strip N` also writes `strip.png`: N moments of the whole show on one sheet, with their times.
         var strip = 0
+        /// Draws the `--times` and measures nothing.
+        var picturesOnly = false
         /// `--renderer canvas` draws the Canvas fallback; nil draws with the player's own choice.
         var backend: EffectBackend?
     }
@@ -125,6 +127,8 @@ struct HaloFXRenderCLI {
                     let parsed = raw.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
                     if !parsed.isEmpty { opts.times = parsed }
                 }
+            case "--pictures-only":
+                opts.picturesOnly = true
             case "--strip":
                 if let raw = nextValue(), let v = Int(raw), v >= 2, v <= 24 { opts.strip = v }
             case "--renderer":
@@ -342,7 +346,7 @@ struct HaloFXRenderCLI {
 
             // Sample full duration at `opts.step` for Q1/Q2/Q4a/Q4b frame metrics.
             var t = 0.0
-            while t <= script.playLength + 1e-9 {
+            while !opts.picturesOnly, t <= script.playLength + 1e-9 {
                 guard let image = renderCGImage(playback, at: t, size: size, scale: 1.0, lightMode: opts.lightMode, backend: backend),
                       let px = downsampleRGBA(image, width: metricWidth, height: metricHeight) else {
                     emitError("Failed to rasterize frame at t=\(t)")
@@ -417,7 +421,7 @@ struct HaloFXRenderCLI {
                     "duration": round4(script.playLength),
                     "peakTime": round4(peakTime),
                     "frames": frameMetrics,
-                    "image": imageJSON(script, artwork: artwork, size: size, backend: backend),
+                    "image": opts.picturesOnly ? [:] : imageJSON(script, artwork: artwork, size: size, backend: backend),
                 ],
                 "keyframes": exportedKeyframes,
             ]

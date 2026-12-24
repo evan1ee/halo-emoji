@@ -48,6 +48,19 @@ show that needs something it does not draw:
 - passes that move a host app's own content (there is none behind the player);
 - clip-art emblems and lettering glyphs (Schema 5 accepts neither).
 
+## What it can do
+
+`compare/capabilities.mjs` draws and sounds the probe of each recipe capability here and on iOS, and once without the capability, as a control. It writes
+`compare/capabilities.json` and the Web column of the registry (`spec/capabilities/platforms/web.json`); `npm run check` fails when the two disagree. Run it
+after adding a capability (about 1.5 minutes), then regenerate the registry:
+
+```bash
+node packages/web/player/compare/capabilities.mjs
+```
+
+290 of the 338 that an iOS recipe can use are proven. Missing: touch, gestures, text formed from a message, and per-send variation. Not measured: the
+drawn emblems that Schema 5 refuses, and the quality tiers.
+
 ## Compare with iOS
 
 No workflow runs this: do it before merging a change to drawing. On a Mac with Chrome, after a build:

@@ -31,10 +31,10 @@ const base = () => ({
 });
 const rules = (recipe) => validateRecipe(recipe, spec).problems.map((p) => p.rule);
 
-test('the minimal example is valid and playable on iOS only (no Web recipe interpreter yet)', () => {
+test('the minimal example is valid and playable on iOS and in the web player', () => {
   const result = validateRecipe(base(), spec);
   assert.equal(result.ok, true, JSON.stringify(result.problems));
-  assert.deepEqual(result.playable, { ios: true, web: false });
+  assert.deepEqual(result.playable, { ios: true, web: true });
 });
 
 test('schema: unknown top-level keys are rejected', () => {

@@ -14,7 +14,7 @@ test('schema v5: emoji-hello example validates cleanly', () => {
   assert.ok(res.capabilities.includes('emoji.keyframes'));
   assert.ok(res.capabilities.includes('emoji.glyph-swap'));
   assert.equal(res.playable.ios, true);
-  assert.equal(res.playable.web, false);
+  assert.equal(res.playable.web, true);
 });
 
 test('isSingleNativeEmoji handles ZWJ, VS16, flags, keycaps and rejects plain text or multiples', () => {

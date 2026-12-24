@@ -1,139 +1,271 @@
 {
- "$comment": "The Web column of the Capability Registry, reflecting what ships in this repository (@halo-fx/core implements variation.profile.* and variation.performance primitives; the full Web engine and recipe runner are planned for M3, ADR-0005). Every evidence path must exist in this repository.",
+ "$comment": "The Web column of the Capability Registry. `recipe`: the web player (packages/web/player, a development build that is not published) plays the capability's probe as iOS does, measured by packages/web/player/compare/capabilities.mjs, which writes these entries. It has no touch output, answers no gesture, takes no message and applies no variation; those stay planned, or `engine` where only @halo-fx/core has them (ADR-0005, ADR-0040). Every evidence path must exist in this repository.",
  "format": "halo-fx.capabilities.platform",
  "platform": "web",
  "capabilities": {
   "shape.spark": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.comet": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.flash": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.glyph": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.balloon": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.flake": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.star": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.smoke": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.glow": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.heart": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.bubble": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.butterfly": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.drop": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.ring": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.burst": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.shard": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.flame": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.note": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.stroke": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.orb": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.bokeh": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.pixel": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.hex": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.bolt": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.ray": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.ribbon": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.beam": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.arc": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.rectangle": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.circle": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.streamer": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.petal": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.leaf": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.clover": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.coin": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.banknote": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.candy": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.miniHeart": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.diamond": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.sakura": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.popcorn": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.goldStar": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.confetti.hibiscus": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.emblem": {
    "status": "planned"
@@ -187,346 +319,688 @@
    "status": "planned"
   },
   "material.combustion": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.ember": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.billow": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.paper": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.foil": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.dust": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.defocus": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.ballistic": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.wave": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.orbit": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.spring": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.homing": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.bounce": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.figureEight": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.bezier": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "motion.gust": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.trail": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.spin": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.flip": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.sway": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.swayRate": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.phase": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.bob": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.twinkle": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.beats": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.orient": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.facing": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "modifier.depth": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "wash.backdrop": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "wash.vignette": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "wash.flash": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "wash.shake": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.field": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.shapes.branch": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.shapes.fragments": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.shapes.morph": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.shapes.helix": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.shapes.ring": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.environment.accumulate": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.environment.frost": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.environment.sky": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.swirl": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.lens": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.shockwave": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.ripple": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.shimmer": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.fog": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.sky": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.ring": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.tint": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.dissolve": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.bloom": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "pass.grade": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "timeline.acts": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "timeline.beats": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "timeline.remap": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "timeline.curves": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.launch": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.whistle": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.boom": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.crackle": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.pop": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.bang": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.cannon": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.chime": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.heartbeat": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.shimmer": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.swoosh": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.breeze": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.squeeze": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.thunder": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.zap": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.fizz": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.clap": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.boing": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.fanfare": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.rain": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.lullaby": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.clink": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.siren": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.drumroll": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.arcade": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.bell": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.harp": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.splash": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.fire": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.ice": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.vortex": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.applause": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.bubblePop": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.sparklePing": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.honk": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.glitch": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.gong": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.bassDrop": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.windChime": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.notePluck": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.padSwell": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.kissPop": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.snip": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.lockClick": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.steamHiss": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.corkPop": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.laughChime": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.roar": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.flutter": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.discoBeat": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.cameraSnap": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.sound.crystalChoir": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.space.intimate": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.space.studio": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.space.outdoor": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.space.cathedral": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.tracks": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "haptic.tap": {
    "status": "planned",
@@ -648,7 +1122,10 @@
    "status": "unsupported"
   },
   "render.webgpu": {
-   "status": "planned"
+   "status": "engine",
+   "evidence": [
+    "packages/web/player/src/renderer.ts"
+   ]
   },
   "simulation.gpu-live": {
    "status": "planned"
@@ -657,483 +1134,643 @@
    "status": "planned"
   },
   "shape.orb.moon": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.orb.bobaPearl": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.orb.blackHole": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.orb.eclipse": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.orb.discoBall": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.orb.skyLantern": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.orb.sunCore": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.butterfly.butterfly": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.butterfly.bat": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.butterfly.phoenix": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.butterfly.seed": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.pixel.cube": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.pixel.chevron": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.flake.dendrite": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.flake.stellarPlate": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "shape.flake.fern": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.character": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.keyframes": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.glyph-swap": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.overlay": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.look": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.wobble": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.flex": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.jiggle": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.parts": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.glyph-blend": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.smooth-path": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.ghost": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.shadow": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.extended-ease": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "emoji.particle-glyphs": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.happy.joy": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.happy.excited": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.happy.laughing": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.angry.angry": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.angry.furious": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.angry.frustrated": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.sad.sad": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.sad.crying": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.sad.disappointed": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.surprise.surprised": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.surprise.shocked": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.surprise.amazed": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.fear.scared": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.fear.nervous": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.love.loving": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.love.shy": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.love.affectionate": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.confusion.confused": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.confusion.dizzy": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.confidence.proud": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.confidence.cool": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.confidence.determined": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.pain.hurt": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.pain.stunned": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.mischief.playful": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "expression.mischief.teasing": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.impact.explosion": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.impact.shockwave": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.impact.sparks": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.impact.flash": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.impact.debris": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.fire.flames": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.fire.smoke": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.celebration.confetti": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.energy.lightning": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.light.glow": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.motion.trail": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "fx.magic.sparkles": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.move.approach": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.move.retreat": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.move.orbit": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.move.jump": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.move.dodge": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.move.fly": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.relation.face-each-other": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.relation.attract": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.relation.repel": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.relation.group": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.attack": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.dodge": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.block": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.hit": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.recoil": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.celebrate": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.hug": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.kiss": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.give": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.receive": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "render.metal.compositor": {
    "status": "unsupported"
   },
   "material.volumetricFire": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.plasmaRing": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.causticWater": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.iceCrystal": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "material.lightShaft": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.lights": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.forceFields": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.subEmitters": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.layerAnchors": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.fx.shatter": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.fx.dissolve": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.fx.ignite": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.fx.freeze": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.force.impulse": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.move.launch": {
-   "status": "planned",
-   "evidence": [],
-   "notes": "Scheduled for M3 Web runtime."
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "stage.camera": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "recipe.templates": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "variation.performance": {
    "status": "planned",
@@ -1144,85 +1781,163 @@
    "notes": "@halo-fx/core derives the version 2 performance and applies it to a plan bit-exact with iOS (spec/conformance/send_seed_v1.json, including plan vectors); whole-plan composition on the Web waits for the Web planner (M3)."
   },
   "visual.sceneAnchors": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.capture": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.generations": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "recipe.scenes": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "recipe.repeat": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "timeline.tempo": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "timeline.events": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.absorb": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.merge": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.split": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.shield": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.carry": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.action.throw": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.shapes.bloom": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "module.shapes.unfold": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.colliders": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.masks": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.chains": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.liquid": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.light-shadows": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "stage.camera-depth": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "stage.focus": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "stage.loop": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.motion": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "audio.ducking": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "haptics.curves": {
    "status": "planned"
   },
   "interaction.fx.assemble": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   }
  }
 }
