@@ -125,6 +125,19 @@ test('Phase 5 interaction showcase recipes (emoji-fight, love, rose-presentation
   }
 });
 
+test('registry 32: a part that repeats needs its capability, a length and an end', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 32;
+  recipe.stage = { ...recipe.stage, loop: { from: 0.5, to: 1.5, times: 4 } };
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S13' && p.message.includes('`stage.loop`')));
+  recipe.requires.capabilities = [...recipe.requires.capabilities, 'stage.loop'];
+  assert.deepEqual(validateRecipe(recipe, spec).problems, []);
+  recipe.stage.loop = { from: 0.5, to: 0.7, times: 4 };
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S4' && p.path === '/stage/loop'));
+  recipe.stage.loop = { from: 0, to: 3, times: 5 };
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S4' && p.path === '/stage/loop'));
+});
+
 test('registry 31: a focus needs its capability, and a depth it focuses by needs no moving camera', () => {
   const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
   recipe.requires.registry = 31;

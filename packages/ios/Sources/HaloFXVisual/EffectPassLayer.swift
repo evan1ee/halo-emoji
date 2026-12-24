@@ -163,7 +163,7 @@ package struct ColorSlot: ViewModifier {
 public final class EffectScreenPassSource {
     package struct Running {
         package var passes: [EffectPass]
-        package var timeline: EffectTimeline
+        package var playback: EffectPlayback
         package var start: Date
     }
 
@@ -173,7 +173,7 @@ public final class EffectScreenPassSource {
 
     package func publish(_ script: EffectScript, start: Date) {
         let passes = script.passes.filter { $0.target == .timeline && $0.kind.stage == .distort }
-        running = passes.isEmpty ? nil : Running(passes: passes, timeline: script.timeline, start: start)
+        running = passes.isEmpty ? nil : Running(passes: passes, playback: EffectPlayback(script), start: start)
     }
 
     package func clear() { running = nil }
@@ -192,7 +192,7 @@ private struct EffectScreenPasses: ViewModifier {
         // changes when a show starts or ends.
         let running = source.running
         TimelineView(AnimationTimelineSchedule(paused: running == nil)) { context in
-            let t = running.map { $0.timeline.scriptTime(at: context.date.timeIntervalSince($0.start)) } ?? 0
+            let t = running.map { $0.playback.frame(at: context.date.timeIntervalSince($0.start)).time } ?? 0
             let active = running?.passes.first { $0.isActive(at: t) }
             content.modifier(DistortSlot(pass: active, time: t))
         }

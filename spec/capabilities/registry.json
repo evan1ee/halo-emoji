@@ -4455,6 +4455,18 @@
     },
     {
       "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EffectScript+Loop.swift"
+      ],
+      "id" : "stage.loop",
+      "kind" : "cinematic",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "A part of the show that plays more than once (`stage.loop`), up to 10 s longer. Particles, sounds and touches carry over the seam."
+    },
+    {
+      "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectScript+Focus.swift",
         "packages/ios/Sources/HaloFXDraw/FocusRules.swift"
       ],
@@ -4659,6 +4671,10 @@
       "defaultResponses" : 12,
       "maxResponsesPerGesture" : 48
     },
+    "loop" : {
+      "maxAddedSeconds" : 10,
+      "minSeconds" : 0.5
+    },
     "maxDurationSeconds" : 5,
     "messageMaxLength" : 200,
     "variationCeilings" : {
@@ -4690,6 +4706,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 31,
+  "registry" : 32,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

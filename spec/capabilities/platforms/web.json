@@ -1209,6 +1209,9 @@
   "stage.focus": {
    "status": "planned"
   },
+  "stage.loop": {
+   "status": "planned"
+  },
   "audio.motion": {
    "status": "planned"
   },

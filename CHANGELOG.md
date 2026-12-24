@@ -8,6 +8,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- A part of a show can repeat ([ADR-0051](docs/decisions/ADR-0051-a-part-that-repeats.md), registry 32): `stage.loop` with `from`, `to` and `times`, up to
+  10 s longer, on iOS and in the web player. No shipped recipe uses it yet. Not yet run on a phone.
 - Depth of field ([ADR-0050](docs/decisions/ADR-0050-depth-of-field.md), registry 31): `focus` and `aperture` on `stage.camera` blur layers and
   characters by their depth, on iOS and in the web player (`stage.focus`). Blades, chains, liquids, text and noise-drawn elements stay sharp. No
   shipped recipe uses it yet. Not yet run on a phone.
@@ -67,6 +69,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- The web player and the render tool obey `timeline.remap` (slow motion, freeze, reverse), as the iOS player did.
 - The runtime refuses what the reference validator refuses (`EffectRecipeV5+Rules.swift`). Recipes with unknown shapes,
   sounds, beats or events, incomplete strokes and morphs, or haptics over the comfort budget used to play with parts
   missing; now the fallback plays. Content past the 5 s cap (S12), undeclared capabilities (S13) and mistakes in unplayed

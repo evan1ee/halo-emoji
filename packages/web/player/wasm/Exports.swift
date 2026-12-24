@@ -17,7 +17,8 @@ import HaloFXLibrary
 //
 // Buffer: one (offset, length) pair of words for each section, in the order of `Web.frame`, then the sections.
 enum Web {
-    nonisolated(unsafe) static var script = EffectScript()
+    nonisolated(unsafe) static var script = EffectScript() { didSet { playback = EffectPlayback(script) } }
+    nonisolated(unsafe) static var playback = EffectPlayback(EffectScript())
     /// The recipe the host handed in (`hf_load`), as index -1.
     nonisolated(unsafe) static var loaded: (library: EffectLibrary, id: String)?
     nonisolated(unsafe) static var input: [UInt8] = []
@@ -51,7 +52,8 @@ enum Web {
     static func frame(at time: Double, width: Int, height: Int, scale: Double) {
         let viewport = SIMD2<Float>(Float(width), Float(height))
         let size = CGSize(width: Double(width) / scale, height: Double(height) / scale)
-        let list = FrameList(script, at: reduced ? script.stillTime : time, size: size, viewport: viewport, scale: scale,
+        let (script, time) = reduced ? (script, script.stillTime) : playback.frame(at: time)
+        let list = FrameList(script, at: time, size: size, viewport: viewport, scale: scale,
                              optionalPasses: !reduced)
         let sectionCount = 22
         // How each tag is cut and placed this frame: entry 0 leaves a thing as it is. Each entry is the window of pixels to
@@ -150,7 +152,7 @@ func prepare(_ index: Int32, _ seed: UInt32, _ width: Double, _ height: Double, 
 @_expose(wasm, "hf_opacity")
 @_cdecl("hf_opacity")
 func opacity(_ time: Double) -> Double {
-    Web.reduced ? EffectScript.stillOpacity(at: time, duration: Web.script.duration) : 1
+    Web.reduced ? EffectScript.stillOpacity(at: time, duration: Web.playback.length) : 1
 }
 
 /// Room for `length` bytes of recipe JSON.
@@ -206,7 +208,7 @@ func nameBuffer() -> Int32 { Web.address(Web.name) }
 
 @_expose(wasm, "hf_duration")
 @_cdecl("hf_duration")
-func duration() -> Double { Web.script.duration }
+func duration() -> Double { Web.playback.length }
 
 /// Renders the show's sound with the synthesis iOS plays, at `volume` (0…1). Returns the samples in each channel, 0 when
 /// the preference rules allow none. The host asks only after the reader has turned sound on.

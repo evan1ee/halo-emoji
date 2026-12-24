@@ -89,6 +89,7 @@ export const CONTEXTS = {
   casting: { ...BASE, stage: { backdrop: { opacity: 1, color: '#c8c0b0' } }, characters: [{ ...HERO, emoji: '🗿' }, FRIEND], visual: { lights: [{ at: [0.2, 0.2], color: '#ffffff', intensity: 1.4, radius: 600, start: 0, end: 2.4, casts: true }] } },
   deep: { ...BASE, stage: { camera: { zoom: 1.5, panX: 0.08, depth: 0.8 } }, characters: [{ ...HERO, depth: 0.9 }, FRIEND], visual: { layers: [{ ...LAYER, modifiers: { depth: [0.1, 0.9] } }] } },
   focused: { ...BASE, stage: { camera: { focus: 0.9, aperture: 0.8 } }, characters: [{ ...HERO, depth: 0.9 }, FRIEND], visual: { layers: [{ ...LAYER, modifiers: { depth: [0.1, 0.9] } }] } },
+  looped: { ...BASE, stage: { loop: { from: 0.4, to: 1.2, times: 3 } }, visual: { layers: [LAYER] } },
   ducked: { ...BASE, audio: { duck: {}, tracks: [{ role: 'ambient', events: [{ t: 0.1, sound: 'fire', gain: 0.8, loop: { until: 2 } }] }, { role: 'impact', events: [{ t: 0.8, sound: 'boom' }] }] } },
   hum: { ...BASE, audio: { tracks: [{ events: [{ t: 0.2, sound: 'fire', gain: 0.8, loop: { until: 1.8 }, curves: { gain: { curve: [[0.2, 0.2], [1.5, 1]] } } }] }] } },
   felt: { ...BASE, haptics: { tracks: [{ events: [{ t: 0.3, kind: 'rumble', intensity: 0.8, duration: 1, curves: { intensity: { curve: [[0.3, 0.2], [1.2, 1]] } } }] }] } },
@@ -102,7 +103,10 @@ const WAG = { '/visual/chains/0/wag': { amplitude: 1, rate: 1 } }, PUSH = { '/vi
 const FIELD_ROWS = [
   // stage, timeline, quality, variation
   ['stage.space', 'stage', '/stage/space', 'intimate', 'cathedral'],
-  ['stage.loop', 'stage', '/stage/loop', null, 'once'],
+  ['stage.loop', 'stage', '/stage/loop', 'once', { from: 0.4, to: 1.2, times: 3 }],
+  ['stage.loop.from', 'looped', '/stage/loop/from', 0.4, 0.6],
+  ['stage.loop.to', 'looped', '/stage/loop/to', 1, 1.4],
+  ['stage.loop.times', 'looped', '/stage/loop/times', 2, 4],
   ['stage.backdrop.opacity', 'stage', '/stage/backdrop/opacity', 0.2, 0.8],
   ['stage.backdrop.color', 'stage', '/stage/backdrop/color', RED, BLUE],
   ['stage.backdrop.holdEnd', 'stage', '/stage/backdrop/holdEnd', 0.5, 2],
@@ -433,7 +437,7 @@ export const NON_RUNTIME = {
   'visual.layers[].id': 'author label', 'visual.liquids[].id': 'author label', 'visual.lights[].id': 'author label', 'visual.layers[].motion[ballistic]': 'the default motion',
 };
 /** Labels and groupings: they name things, so changing one alone is expected to change nothing. */
-export const LABEL_ONLY = new Set(['characters[].role', 'expressions[].id', 'actions[].id', 'fx[].id', 'audio.tracks[].id', 'stage.loop']);
+export const LABEL_ONLY = new Set(['characters[].role', 'expressions[].id', 'actions[].id', 'fx[].id', 'audio.tracks[].id']);
 
 export const fieldProbes = () => FIELD_ROWS.map(([id, context, path, a, b, set]) => ({ id, context, ...(set ? { set } : {}), path, a, b }));
 
@@ -595,6 +599,7 @@ export function capabilityProbes(registry) {
           'visual.lights': ['light', '/visual/lights/0', null, CONTEXTS.light.visual.lights[0]], 'visual.forceFields': ['force', `${L}/forceField`, null, 'swirl'],
           'visual.subEmitters': ['layer', `${L}/subEmitters`, null, [{ trigger: 'onDeath', count: 5, shape: 'star', size: [12, 16] }]], 'visual.colliders': ['solid', `${L}/collides`, null, ['roof']], 'visual.masks': ['masked', `${L}/mask`, null, 'hole'], 'visual.liquid': ['base', '/visual/liquids', null, CONTEXTS.pool.visual.liquids, { '/visual': {} }], 'visual.chains': ['base', '/visual/chains', null, CONTEXTS.rope.visual.chains, { '/visual': {} }],
           'visual.light-shadows': ['casting', '/visual/lights/0/casts', null, true], 'stage.camera-depth': ['deep', '/stage/camera/depth', null, 0.9], 'stage.focus': ['focused', '/stage/camera/focus', null, 0.1, { '/stage/camera/aperture': null, '/stage/camera/zoom': 1.01 }],
+          'stage.loop': ['layer', '/stage/loop', null, { from: 0.4, to: 1.2, times: 3 }, { '/stage': {} }],
           'stage.camera': ['layer', '/stage/camera', null, { zoom: 1.4, roll: 0.2 }, { '/stage': {} }],
           'visual.layerAnchors': ['keyed', `${L}/emitter/at`, [0.5, 0.5], { character: 'hero' }, { '/visual': { layers: [ANCHORED] } }],
           'visual.generations': ['sub', `${L}/subEmitters/0/subEmitters`, null, [{ trigger: 'onDeath', count: 4, shape: 'star', size: [14, 18] }], { [`${L}/subEmitters/0/life`]: [0.2, 0.3] }],

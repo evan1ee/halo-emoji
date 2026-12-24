@@ -97,6 +97,7 @@ extension EffectRecipeV5 {
         if let stageSpace, let space = EffectRecipe.spaces[stageSpace] {
             stage.script.acousticSpace = space
         }
+        stage.script.loop = stageLoop
         if let backdrop = stageBackdrop {
             stage.script.backdrop = backdrop.opacity
             stage.script.backdropColor = backdrop.color.color

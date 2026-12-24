@@ -16,6 +16,7 @@ package enum EffectSynth {
 
     /// The sound of a whole show, near the level all shows share, and the gain that took: its live sounds take the same.
     package nonisolated static func show(_ script: EffectScript) -> (channels: Channels, gain: Double) {
+        let script = script.played
         let mix = mixed(script.cues, duration: script.duration, space: script.acousticSpace), gain = evening(mix)
         return (finished(mix, gain: gain), gain)
     }

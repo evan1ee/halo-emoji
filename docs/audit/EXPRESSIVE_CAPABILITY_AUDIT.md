@@ -76,7 +76,7 @@ alone equal frames drawn in sequence, and the Mac renderer is as fast as before.
 | Haptics | 9 kinds, 5 styles, synchronized; curves (P2) | `light`, `medium` and `rigid` move the phone alike; how it feels is not judged |
 | Character expression | 26 expressions, squash, melt, glow, ghosts | 12 underlying patterns |
 | Multi-emoji | 12 characters, attack/block/dodge/give/hug, and hand-overs (P1.7) | Two-body staging |
-| Recipe schema | 645 documented parameters | Seven are labels that play nothing by design (`stage.loop` only accepts `once`) |
+| Recipe schema | 645 documented parameters | Six are labels that play nothing by design |
 | Renderer, compiler | Metal compositor, Canvas fallback | Web plays no Schema 5 recipe |
 | Seed | Same seed, same performance; versioned per-send variation | None known |
 
@@ -354,7 +354,7 @@ Left out: cloth and soft bodies, chains that touch each other, a chain that pull
 ### P4 to P6. How well it is drawn (proposed)
 
 P0 to P3 asked what a recipe can express. A review of rendered frames on 2026-12-24 asked how good the result looks, and found that
-the engine lacks picture quality and acting, not effects. The gaps are recorded; **sharpness, highlights, motion blur, bending, named places, smoke, sound and depth of field are implemented, each in part**. The
+the engine lacks picture quality and acting, not effects. The gaps are recorded; **sharpness, highlights, motion blur, bending, named places, smoke, sound and depth of field are implemented, each in part**, and so is a part that repeats ([ADR-0051](../decisions/ADR-0051-a-part-that-repeats.md)). The
 [image quality advice](../quality/HALO_EMOJI_ACCEPTANCE.md#image-quality-advice-toolsspec-checksrcimage-qualitymjs) measures the first three.
 
 | Item | Phase | Value | Cost | Unlocks |

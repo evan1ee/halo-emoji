@@ -96,6 +96,10 @@ private struct RecipeRules {
         let timed = [("audio", ["cues", "motifs", "tracks"]), ("haptics", ["beats", "tracks"])]
             .contains { block, lists in lists.contains { ((json[block] as? Item)?[$0] as? [Any])?.isEmpty == false } }
         if (timeline?["remap"] as? [Any])?.isEmpty == false, timed { report("S10", "/timeline/remap", "audio and haptics cannot be combined with a time remap") }
+        guard let loop = (json["stage"] as? Item)?["loop"] as? Item, let from = num(loop["from"]), let to = num(loop["to"]), let times = num(loop["times"]) else { return }
+        if to - from < EffectScript.Loop.shortest - 1e-9 { report("S4", "/stage/loop", "a part that repeats lasts at least \(EffectScript.Loop.shortest) s") }
+        if (to - from) * (times - 1) > EffectScript.Loop.longest + 1e-9 { report("S4", "/stage/loop", "repeats add at most \(EffectScript.Loop.longest) s") }
+        if (timeline?["remap"] as? [Any])?.isEmpty == false { report("S10", "/stage/loop", "a loop cannot be combined with a time remap") }
     }
 
     // MARK: Visual
@@ -226,6 +230,8 @@ private struct RecipeRules {
             rules.jitter(event["timingJitter"], EffectRecipe.maxTimingJitter, "\(path)/timingJitter")
             if lasts, event["optional"] as? Bool != true { energy += (rules.high(event["intensity"]) ?? 0.6) * (rules.num(event["duration"]) ?? 0.3) }
         }
+        // What repeats is felt each time.
+        energy *= num(((json["stage"] as? Item)?["loop"] as? Item)?["times"]) ?? 1
         if energy > EffectRecipe.hapticComfortBudget + 1e-9 { report("S9", "/haptics", "continuous haptic energy \(energy) exceeds the comfort budget \(EffectRecipe.hapticComfortBudget)") }
     }
 

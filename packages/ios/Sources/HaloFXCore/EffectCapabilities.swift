@@ -238,6 +238,7 @@ package enum EffectCapabilities {
         "visual.liquid": "Bodies of liquid: a rippling surface and drops that join, part, fall in and strike waves, refracting what is behind.",
         "visual.chains": "Jointed bodies: strings, ropes, ribbons, metal chains and tails that hang, swing, trail, wag, lie on colliders and blow in the wind, held at one end or two, and may carry a character.",
         "visual.light-shadows": "Characters throw a shadow away from a light that `casts`, longer and fainter as the light moves off.",
+        "stage.loop": "A part of the show that plays more than once (`stage.loop`), up to 10 s longer. Particles, sounds and touches carry over the seam.",
         "stage.focus": "Depth of field (`stage.camera.focus`, `aperture`): layers and characters blur by how far their depth is from the one in focus, which can move.",
         "stage.camera-depth": "The camera tells near from far (`stage.camera.depth`): nearer layers and characters zoom and pan more.",
         "audio.motion": "A sound that changes while it lasts: loudness, place, pitch and brightness over time (`curves`), or a place that follows a character (`at`).",
@@ -438,6 +439,7 @@ package enum EffectCapabilities {
         add("visual.sceneAnchors", "cinematic", summary("visual.sceneAnchors"), "recipe", [core + "EffectRecipeV5+Anchors.swift", visual + "EffectMetalCompositor.swift"])
         add("stage.camera", "cinematic", summary("stage.camera"), "recipe", [core + "EffectScript.swift", visual + "EffectMetalCompositor.swift"])
         add("stage.camera-depth", "cinematic", summary("stage.camera-depth"), "recipe", [core + "EffectScript+Scene.swift", visual + "EffectMetalCompositor.swift"])
+        add("stage.loop", "cinematic", summary("stage.loop"), "recipe", [core + "EffectScript+Loop.swift"])
         add("stage.focus", "cinematic", summary("stage.focus"), "recipe", [core + "EffectScript+Focus.swift", draw + "FocusRules.swift"])
         add("visual.colliders", "cinematic", summary("visual.colliders"), "recipe", [core + "Modules/CollisionModule.swift"])
         add("visual.masks", "cinematic", summary("visual.masks"), "recipe", [core + "EffectRecipeV5+Scene.swift", visual + "EffectMasks.swift"])
@@ -487,6 +489,7 @@ package enum EffectCapabilities {
                 "maxPitchJitter": EffectRecipe.maxPitchJitter, "maxTimingJitter": EffectRecipe.maxTimingJitter,
                 "maxGainJitter": EffectRecipe.maxGainJitter, "pitchRange": [EffectRecipe.pitchRange.lowerBound, EffectRecipe.pitchRange.upperBound],
             ] as [String: Any],
+            "loop": ["minSeconds": EffectScript.Loop.shortest, "maxAddedSeconds": EffectScript.Loop.longest],
             "haptics": ["comfortBudget": EffectRecipe.hapticComfortBudget, "minSpacingSeconds": EffectHapticTiming.fastSpacing],
             "variationCeilings": [
                 "energy": c.energy, "eventJitter": c.eventJitter, "hue": c.hue, "warmth": c.warmth, "wind": c.wind, "flicker": c.flicker,

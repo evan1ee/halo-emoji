@@ -113,6 +113,8 @@ extension EffectScript {
         package var maskIndex: Int?
         /// 0 far … 1 near, kept only for a camera that tells them apart.
         package var planeDepth: Double?
+        /// The place in its layer of the particle this one repeats (`EffectPlayback`); never in a plan.
+        package var copyOf: Int?
 
         package struct Hit: Sendable, Equatable {
             package var age: Double

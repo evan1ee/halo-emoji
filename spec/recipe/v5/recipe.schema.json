@@ -585,8 +585,39 @@
           "description": "Acoustic space name (registry `audio.space.*`)."
         },
         "loop": {
-          "enum": [
-            "once"
+          "description": "`once`, or a part of the show that plays `times` times (seconds in the plan). Particles, sounds and touches carry over the seam; characters, curves and passes have to end the part as they began it.",
+          "oneOf": [
+            {
+              "enum": [
+                "once"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "from",
+                "to",
+                "times"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 4.5
+                },
+                "to": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 5
+                },
+                "times": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 20
+                }
+              }
+            }
           ]
         },
         "backdrop": {

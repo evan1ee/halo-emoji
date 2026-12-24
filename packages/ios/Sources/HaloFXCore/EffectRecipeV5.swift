@@ -406,6 +406,7 @@ package struct EffectRecipeV5: Sendable {
 
     package var id: String
     package var stageSpace: String?
+    package var stageLoop: EffectScript.Loop?
     package var stageBackdrop: EffectRecipe.Backdrop?
     package var stageCamera: CameraSpec?
     package var timeline: EffectTimelineSpec?

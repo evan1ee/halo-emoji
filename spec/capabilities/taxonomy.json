@@ -1179,9 +1179,11 @@
     },
     {
      "name": "looping",
-     "coverage": "missing",
-     "capabilities": [],
-     "note": "`stage.loop` accepts only `once`, by design (one send, one performance)."
+     "coverage": "partial",
+     "capabilities": [
+      "stage.loop"
+     ],
+     "note": "A part repeats, up to 10 s longer in all; never endless (one send, one performance)."
     },
     {
      "name": "variation",

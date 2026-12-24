@@ -760,9 +760,18 @@ export function validateSemantics(source, index) {
     if ((ev.timingJitter ?? 0) > lim.maxTimingJitter) report('S8', `${p}/timingJitter`, `timing jitter above ${lim.maxTimingJitter}s`);
     if (CONTINUOUS_HAPTICS.has(ev.kind) && ev.optional !== true) energy += hi(ev.intensity ?? 0.6) * (ev.duration ?? 0.3);
   }));
+  // What repeats is felt each time.
+  const loop = typeof recipe.stage?.loop === 'object' ? recipe.stage.loop : undefined;
+  energy *= loop?.times ?? 1;
   if (energy > limits.haptics.comfortBudget + 1e-9) report('S9', '/haptics', `continuous haptic energy ${energy.toFixed(2)} exceeds the comfort budget ${limits.haptics.comfortBudget}`);
   const timed = [audio.cues, audio.motifs, audio.tracks, haptics.beats, haptics.tracks].some((list) => list?.length);
   if (recipe.timeline?.remap?.length && timed) report('S10', '/timeline/remap', 'audio and haptics cannot be combined with a time remap');
+  if (loop) {
+    used.add('stage.loop');
+    if (loop.to - loop.from < limits.loop.minSeconds - 1e-9) report('S4', '/stage/loop', `a part that repeats lasts at least ${limits.loop.minSeconds} s`);
+    if ((loop.to - loop.from) * (loop.times - 1) > limits.loop.maxAddedSeconds + 1e-9) report('S4', '/stage/loop', `repeats add at most ${limits.loop.maxAddedSeconds} s`);
+    if (recipe.timeline?.remap?.length) report('S10', '/stage/loop', 'a loop cannot be combined with a time remap');
+  }
 
   // Interaction.
   (recipe.interaction ?? []).forEach((it, i) => {

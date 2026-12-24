@@ -115,7 +115,8 @@ extension ShapeBuilder {
         func pt(_ p: CGPoint) -> SIMD2<Float> { SIMD2(Float((p.x + offset.dx) * scale), Float((p.y + offset.dy) * scale)) }
         let hdrBoost: Float = isLight ? 1.85 : 1.0
 
-        for (index, raw) in particles.enumerated() where EffectScript.keeps(raw.kind, index: index, density: density) {
+        for (place, raw) in particles.enumerated() where EffectScript.keeps(raw.kind, index: raw.copyOf ?? place, density: density) {
+            let index = raw.copyOf ?? place
             var p = ShapeBuilder.organic(raw, index: baseIndex + index, at: time, variation: script.variation)
             let age = time - p.delay
             guard age >= 0, age <= p.life else { continue }

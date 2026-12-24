@@ -884,6 +884,9 @@
         "characters",
         "light"
       ],
+      "stage.loop" : [
+        "loop"
+      ],
       "text.formation" : [
         "backdrop",
         "backdropColor",
@@ -2373,7 +2376,16 @@
         "camera"
       ],
       "stage.loop" : [
-
+        "loop"
+      ],
+      "stage.loop.from" : [
+        "loop"
+      ],
+      "stage.loop.times" : [
+        "loop"
+      ],
+      "stage.loop.to" : [
+        "loop"
       ],
       "stage.space" : [
         "acousticSpace"

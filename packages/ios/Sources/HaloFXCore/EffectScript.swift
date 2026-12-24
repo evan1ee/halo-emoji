@@ -315,6 +315,8 @@ package struct EffectScript: Sendable {
     package var backdropHoldEnd: Double?
     package var acousticSpace: AcousticSpace = .outdoor
     package var duration: Double = 0
+    /// The part that plays more than once, if one does.
+    package var loop: Loop?
     /// Named acts, beats and an optional time remap (Choreography).
     package var timeline = EffectTimeline()
     /// Light & Surface passes, already fitted to `tier`.

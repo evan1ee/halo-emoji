@@ -236,7 +236,7 @@ struct HaloFXRenderCLI {
             let out: [String: Any] = [
                 "ok": true,
                 "id": definition.id,
-                "duration": round4(script.duration),
+                "duration": round4(script.playLength),
                 "seed": opts.seed, "variation": opts.variation,
                 "size": ["width": opts.width, "height": opts.height],
                 "budget": budgetJSON(script, size: size),
@@ -338,11 +338,12 @@ struct HaloFXRenderCLI {
             var peakTime = 0.0
             var peakScore = -1.0
             let artwork = EffectImageQuality.artwork(script)
+            let playback = EffectPlayback(script), still = EffectPlayback(artwork)
 
             // Sample full duration at `opts.step` for Q1/Q2/Q4a/Q4b frame metrics.
             var t = 0.0
-            while t <= script.duration + 1e-9 {
-                guard let image = renderCGImage(script, at: t, size: size, scale: 1.0, lightMode: opts.lightMode, backend: backend),
+            while t <= script.playLength + 1e-9 {
+                guard let image = renderCGImage(playback, at: t, size: size, scale: 1.0, lightMode: opts.lightMode, backend: backend),
                       let px = downsampleRGBA(image, width: metricWidth, height: metricHeight) else {
                     emitError("Failed to rasterize frame at t=\(t)")
                     exit(1)
@@ -354,7 +355,8 @@ struct HaloFXRenderCLI {
                     peakScore = score
                     peakTime = t
                 }
-                let (emojiHeightPx, emojiClipped) = measureEmojiFraming(script, at: t, size: size)
+                let drawn = playback.frame(at: t)
+                let (emojiHeightPx, emojiClipped) = measureEmojiFraming(drawn.script, at: drawn.time, size: size)
                 var frame: [String: Any] = [
                     "t": round4(t),
                     "lit": round4(metrics.lit),
@@ -363,13 +365,13 @@ struct HaloFXRenderCLI {
                     "boxH": round4(metrics.boxHeight),
                     "flat": round4(metrics.flat),
                     "motion": round4(metrics.motion),
-                    "glyph": round4(glyphShare(script, at: t)),
+                    "glyph": round4(glyphShare(drawn.script, at: drawn.time)),
                     "emojiHeightPx": round4(emojiHeightPx),
                     "emojiClipped": emojiClipped,
                 ]
                 // On a white page white is the page, so burned light is only measured on the dark one.
                 if !opts.lightMode {
-                    guard let bare = renderCGImage(artwork, at: t, size: size, scale: 1.0, lightMode: false, backend: backend),
+                    guard let bare = renderCGImage(still, at: t, size: size, scale: 1.0, lightMode: false, backend: backend),
                           let seen = EffectImageQuality.Pixels(image), let own = EffectImageQuality.Pixels(bare) else {
                         emitError("Failed to measure burned light at t=\(t)")
                         exit(1)
@@ -381,10 +383,10 @@ struct HaloFXRenderCLI {
             }
 
             // Determine keyframe timestamps to export as PNGs.
-            let keyTimes = selectKeyframeTimes(duration: script.duration, count: opts.keyframes, explicit: opts.times, peakTime: peakTime)
+            let keyTimes = selectKeyframeTimes(duration: script.playLength, count: opts.keyframes, explicit: opts.times, peakTime: peakTime)
             var exportedKeyframes: [[String: Any]] = []
             for (idx, kt) in keyTimes.enumerated() {
-                guard let image = renderCGImage(script, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode, backend: backend) else {
+                guard let image = renderCGImage(playback, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode, backend: backend) else {
                     emitError("Failed to render keyframe \(idx) at t=\(kt)")
                     exit(1)
                 }
@@ -404,7 +406,7 @@ struct HaloFXRenderCLI {
             var report: [String: Any] = [
                 "ok": true,
                 "id": definition.id,
-                "duration": round4(script.duration),
+                "duration": round4(script.playLength),
                 "seed": opts.seed, "variation": opts.variation,
                 "theme": opts.lightMode ? "light" : "dark",
                 "size": ["width": opts.width, "height": opts.height],
@@ -412,7 +414,7 @@ struct HaloFXRenderCLI {
                 "renderer": backend.rawValue,
                 "budget": budgetJSON(script, size: size),
                 "metrics": [
-                    "duration": round4(script.duration),
+                    "duration": round4(script.playLength),
                     "peakTime": round4(peakTime),
                     "frames": frameMetrics,
                     "image": imageJSON(script, artwork: artwork, size: size, backend: backend),
@@ -422,12 +424,12 @@ struct HaloFXRenderCLI {
 
             if opts.strip > 0 {
                 // The brightest frame of a light page is the empty one, so there the sheet is evenly spaced.
-                let even = (0..<opts.strip).map { script.duration * (0.1 + 0.8 * Double($0) / Double(opts.strip - 1)) }
+                let even = (0..<opts.strip).map { script.playLength * (0.1 + 0.8 * Double($0) / Double(opts.strip - 1)) }
                 let times = opts.lightMode ? even
-                    : selectKeyframeTimes(duration: script.duration, count: opts.strip, explicit: nil, peakTime: peakTime)
+                    : selectKeyframeTimes(duration: script.playLength, count: opts.strip, explicit: nil, peakTime: peakTime)
                 let url = outURL.appendingPathComponent("strip.png")
                 guard let sheet = contactSheet(times: times, size: size, draw: {
-                    renderCGImage(script, at: $0, size: size, scale: 1, lightMode: opts.lightMode, backend: backend)
+                    renderCGImage(playback, at: $0, size: size, scale: 1, lightMode: opts.lightMode, backend: backend)
                 }), writePNG(sheet, to: url) else {
                     emitError("Failed to draw the strip")
                     exit(1)
@@ -450,6 +452,13 @@ struct HaloFXRenderCLI {
     // MARK: - Real Engine Rendering
 
     #if os(macOS)
+    /// The frame `play` seconds after the start.
+    private static func renderCGImage(_ show: EffectPlayback, at play: Double, size: CGSize, scale: Double, lightMode: Bool,
+                                      backend: EffectBackend) -> CGImage? {
+        let (script, time) = show.frame(at: play)
+        return renderCGImage(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend)
+    }
+
     private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
                                       backend: EffectBackend, optionalPasses: Bool = true) -> CGImage? {
         EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend, optionalPasses: optionalPasses)

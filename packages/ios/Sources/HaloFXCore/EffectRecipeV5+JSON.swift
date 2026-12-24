@@ -62,6 +62,9 @@ extension EffectRecipeV5 {
             interaction: interaction,
             poster: ((json["quality"] as? [String: Any])?["poster"]).map(timeRef)
         )
+        if let loop = stageDict?["loop"] as? [String: Any], let from = num(loop["from"]), let to = num(loop["to"]), let times = num(loop["times"]) {
+            recipe.stageLoop = .init(from: from, to: to, times: Int(times))
+        }
         let graph = EventGraph(json)
         recipe.observedEvents = graph.observed
         recipe.parseProblems = templateProblems(in: rawJSON, expanded: json) + graph.problems + ruleProblems(in: json, source: rawJSON, events: graph.events)
