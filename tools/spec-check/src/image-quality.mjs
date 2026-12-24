@@ -6,7 +6,7 @@
 // Limits proposed on 2026-12-24 from the 34 catalogue recipes on one Mac; no person has confirmed them.
 
 export const IMAGE = {
-  softness: 1.5, // edges on a 3x screen may be this many times softer than the emoji's own artwork
+  softness: 1.5, // edges on a 3x screen may be this many times softer than the emoji's own artwork; drawn at 2x, 1.5 is as good as it gets
   burnedPeak: 0.05, // share of the stage that may be burned to flat white in the worst frame
   burned: 0.01, // a frame with more burned than this counts toward the time below
   burnedSeconds: 0.5, // a hit may burn out; it may not stay so for longer than this
@@ -43,6 +43,8 @@ export function imageMeasures(metrics, limits = IMAGE) {
   const worst = lit.reduce((best, f) => (best === null || f.burned > best.burned ? f : best), null);
   return {
     softness: typeof image?.softness === 'number' ? round(image.softness, 2) : null,
+    // Drawn at the screen's full resolution, which the quality governor allows on a phone with room for it. Not judged.
+    softnessFull: typeof image?.softnessFull === 'number' ? round(image.softnessFull, 2) : null,
     burnedPeak: worst && round(worst.burned, 4),
     burnedAt: worst && worst.t,
     burnedSeconds: lit.length ? round(lit.filter((f) => f.burned > limits.burned).length * step, 2) : null,
@@ -59,8 +61,8 @@ export function imageQuality(metrics, recipe = null, limits = IMAGE) {
   const checks = [
     {
       id: 'sharpness', pass: m.softness === null ? null : m.softness <= limits.softness, cause: 'engine', gap: 'gap.glyph-sharpness',
-      evidence: m.softness === null ? 'not measured' : `edges ${m.softness}x as soft as the artwork, wants ${limits.softness}x`,
-      fail: 'The emoji is enlarged past its artwork and looks soft. The engine draws it so: do not shrink the emoji.', paths: [],
+      evidence: m.softness === null ? 'not measured' : `edges ${m.softness}x as soft as the artwork, wants ${limits.softness}x${m.softnessFull === null ? '' : `; ${m.softnessFull}x at full resolution`}`,
+      fail: 'The emoji looks softer than its artwork where the engine draws at 2x. Do not shrink the emoji.', paths: [],
     },
     {
       id: 'clipping', pass: m.burnedPeak === null ? null : m.burnedPeak <= limits.burnedPeak && m.burnedSeconds <= limits.burnedSeconds, cause: 'recipe', gap: 'gap.highlights',

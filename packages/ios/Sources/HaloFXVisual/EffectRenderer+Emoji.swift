@@ -13,7 +13,11 @@ extension EffectRenderer {
     /// so live frames never stall on CoreText Apple Color Emoji rasterization.
     package static func prewarmCharacters(in script: EffectScript) {
         #if canImport(CoreText) && canImport(CoreGraphics)
-        guard !script.characters.isEmpty else { return }
+        EmojiGlyphCache.shared.prewarm(characterEmojis(script))
+        #endif
+    }
+
+    private static func characterEmojis(_ script: EffectScript) -> [String] {
         var emojis: [String] = []
         emojis.reserveCapacity(script.characters.count * 3)
         for track in script.characters {
@@ -26,8 +30,7 @@ extension EffectRenderer {
                 }
             }
         }
-        EmojiGlyphCache.shared.prewarm(emojis)
-        #endif
+        return emojis
     }
 
     /// Builds, ahead of the show's clock, every lazily generated resource `script` draws with, so the first frame that
@@ -41,7 +44,7 @@ extension EffectRenderer {
         if usesSpriteFlames { _ = EffectFlameSprites.images }
         prewarmCharacters(in: script)
         #if canImport(Metal)
-        if script.usesScene { EffectMetalCompositor.shared?.prewarm(script) }
+        EffectMetalCompositor.shared?.prewarm(script, emojis: characterEmojis(script) + script.glyphs.filter(GlyphSprite.isEmoji))
         #endif
     }
 

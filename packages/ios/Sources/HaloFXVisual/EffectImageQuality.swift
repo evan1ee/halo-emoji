@@ -2,6 +2,7 @@
 import CoreGraphics
 import Foundation
 import HaloFXCore
+import HaloFXDraw
 
 /// What a finished picture is worth, measured on its pixels: how crisp the emoji are drawn, how much of the light has
 /// burned out to flat white, and how far an emoji jumps between two frames. For the render CLI and the tests; it reads
@@ -120,9 +121,8 @@ package enum EffectImageQuality {
         return widths[widths.count / 4]
     }
 
-    /// An emoji's square, in pixels, at which its artwork is drawn one to one: Apple Color Emoji has no picture larger than
-    /// 160 pixels, and the artwork fills 0.78 of the square (`EmojiGlyphCache`).
-    package static let artworkBox = 160 / 0.78
+    /// An emoji's square, in pixels, at which its artwork is drawn one to one.
+    package static let artworkBox = GlyphArtwork.box
     /// Pixels per point of the screen the shows are judged on (iPhone 16).
     package static let screenScale = 3.0
 

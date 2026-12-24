@@ -409,23 +409,33 @@ struct HaloFXRenderCLI {
     /// How soft the emoji are as the player draws them, and how far they jump between frames (`EffectImageQuality`). The same
     /// on every page, since it looks at the emoji alone.
     private static func imageJSON(_ script: EffectScript, artwork: EffectScript, size: CGSize, backend: EffectBackend) -> [String: Any] {
-        func edge(at time: Double, scale: Double) -> Double? {
+        func edge(at time: Double, scale: Double, backend: EffectBackend) -> Double? {
             renderCGImage(artwork, at: time, size: size, scale: scale, lightMode: false, backend: backend)
                 .flatMap(EffectImageQuality.Pixels.init).flatMap(EffectImageQuality.edgeWidth)
         }
-        // Each moment twice: as the player draws it, and with the largest emoji as large as its own artwork.
-        let softness = [0.2, 0.35, 0.5, 0.65, 0.8].compactMap { share -> Double? in
+        // Each moment as the player draws it, at the screen's full resolution (the quality governor's `sharp`), and with the
+        // largest emoji as large as its own artwork. Canvas draws the last, so that a change to the compositor cannot move what
+        // it is measured against.
+        let edges = [0.2, 0.35, 0.5, 0.65, 0.8].compactMap { share -> (usual: Double, full: Double, points: Double)? in
             let time = script.duration * share, height = measureEmojiFraming(script, at: time, size: size).0
-            guard height > 40, let drawn = edge(at: time, scale: EffectBackend.maximumScale),
-                  let own = edge(at: time, scale: EffectImageQuality.artworkBox / height) else { return nil }
-            return EffectImageQuality.softness(drawn: drawn, scale: EffectBackend.maximumScale, own: own)
-        }.sorted()
+            guard height > 40, let drawn = edge(at: time, scale: EffectBackend.maximumScale, backend: backend),
+                  let full = edge(at: time, scale: EffectImageQuality.screenScale, backend: backend),
+                  let own = edge(at: time, scale: EffectImageQuality.artworkBox / height, backend: .canvas) else { return nil }
+            return (EffectImageQuality.softness(drawn: drawn, scale: EffectBackend.maximumScale, own: own),
+                    EffectImageQuality.softness(drawn: full, scale: EffectImageQuality.screenScale, own: own), drawn / EffectBackend.maximumScale)
+        }
+        func middle(_ values: [Double]) -> Double { values.sorted()[values.count / 2] }
         var out: [String: Any] = [
             "steps": EffectImageQuality.steps(script, size: size, least: leastStep).map {
                 ["character": $0.character, "t": round4($0.time), "points": round4($0.points)] as [String: Any]
             },
         ]
-        if !softness.isEmpty { out["softness"] = round4(softness[softness.count / 2]) }
+        if !edges.isEmpty {
+            out["softness"] = round4(middle(edges.map(\.usual)))
+            out["softnessFull"] = round4(middle(edges.map(\.full)))
+            // The same edges on their own, in points: what the ratio rests on.
+            out["edgePoints"] = round4(middle(edges.map(\.points)))
+        }
         return out
     }
 

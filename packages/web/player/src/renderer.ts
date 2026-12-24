@@ -1,6 +1,6 @@
 // Draws one `FrameList` with WebGPU, in the order of HaloFXVisual/EffectMetalCompositor.swift. No rules of its own.
 import type { Engine, Frame } from "./engine.ts";
-import { EMOJI_PIXELS, halvedAlpha, rasterize } from "./emoji.ts";
+import { ARTWORK_SIDE, EMOJI_LEVELS, EMOJI_PIXELS, rasterize } from "./emoji.ts";
 
 const HDR: GPUTextureFormat = "rgba16float";
 const SHAPE_WORDS = 20, SPRITE_WORDS = 44, PASS_WORDS = 20, POST_WORDS = 24;
@@ -19,8 +19,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
   context.configure({ device, format: output, alphaMode: "premultiplied" });
 
   const source = async (name: string) => (await (await fetch(new URL(name, shaders))).text());
-  const [lightsCode, sceneCode, shapesCode, elementalCode, figuresCode, spritesCode, liquidCode, passesCode] = await Promise.all(
-    ["lights.wgsl", "scene.wgsl", "shapes.wgsl", "elemental.wgsl", "figures.wgsl", "sprites.wgsl", "liquid.wgsl", "passes.wgsl"]
+  const [lightsCode, sceneCode, shapesCode, elementalCode, figuresCode, spritesCode, liquidCode, passesCode, glyphCode] = await Promise.all(
+    ["lights.wgsl", "scene.wgsl", "shapes.wgsl", "elemental.wgsl", "figures.wgsl", "sprites.wgsl", "liquid.wgsl", "passes.wgsl", "glyph.wgsl"]
       .map(source));
   device.pushErrorScope("validation");
   const shapesModule = device.createShaderModule({ code:
@@ -28,6 +28,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
   const spritesModule = device.createShaderModule({ code: lightsCode + sceneCode + spritesCode });
   const liquidModule = device.createShaderModule({ code: lightsCode + sceneCode + liquidCode });
   const passesModule = device.createShaderModule({ code: passesCode });
+  const glyphModule = device.createShaderModule({ code: glyphCode });
 
   const over: GPUBlendState = {
     color: { srcFactor: "one", dstFactor: "one-minus-src-alpha" }, alpha: { srcFactor: "one", dstFactor: "one-minus-src-alpha" },
@@ -63,6 +64,10 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
     chain: pipeline(shapesModule, [shapeLayout], "chainMain", HDR, blend, "chainVertex"),
   }));
   const sprites = pipeline(spritesModule, [spriteLayout, emojiLayout], "fragmentMain", HDR, over);
+
+  const glyphLayout = layout([texture(0), sampling(1)]);
+  const enlarge = pipeline(glyphModule, [glyphLayout], "enlarge", "rgba8unorm");
+  const halve = pipeline(glyphModule, [glyphLayout], "halve", "rgba8unorm");
 
   const liquidLayout = layout([uniform(0), storage(1), storage(2), uniform(3), uniform(4), texture(5), sampling(6)]);
   // A liquid that bends the picture behind writes the whole pixel; one that can't is laid over it.
@@ -110,16 +115,23 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
   const emoji: GPUBindGroup[] = [];
   function emojiGroup(index: number) {
     if (!emoji[index]) {
-      const made = device.createTexture({
-        size: [EMOJI_PIXELS, EMOJI_PIXELS], format: "rgba8unorm", mipLevelCount: 6,
-        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
-      });
-      const picture = rasterize(engine.emoji(index));
-      device.queue.copyExternalImageToTexture({ source: picture }, { texture: made, premultipliedAlpha: true }, [EMOJI_PIXELS, EMOJI_PIXELS]);
-      halvedAlpha(picture, 5).forEach((pixels, i) => {
-        const side = EMOJI_PIXELS >> (i + 1);
-        device.queue.writeTexture({ texture: made, mipLevel: i + 1 }, pixels, { bytesPerRow: side * 4 }, [side, side]);
-      });
+      const usage = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT;
+      const artwork = device.createTexture({ size: [ARTWORK_SIDE, ARTWORK_SIDE], format: "rgba8unorm", usage: usage | GPUTextureUsage.COPY_DST });
+      device.queue.copyExternalImageToTexture({ source: rasterize(engine.emoji(index)) }, { texture: artwork, premultipliedAlpha: true }, [ARTWORK_SIDE, ARTWORK_SIDE]);
+      // Enlarged once with its edges rebuilt, then halved for the aura and for emoji drawn small.
+      const made = device.createTexture({ size: [EMOJI_PIXELS, EMOJI_PIXELS], format: "rgba8unorm", mipLevelCount: EMOJI_LEVELS, usage });
+      const level = (baseMipLevel: number) => made.createView({ baseMipLevel, mipLevelCount: 1 });
+      const commands = device.createCommandEncoder();
+      for (let i = 0; i < EMOJI_LEVELS; i++) {
+        const pass = commands.beginRenderPass({ colorAttachments: [{ view: level(i), loadOp: "clear", storeOp: "store" }] });
+        pass.setPipeline(i ? halve : enlarge);
+        pass.setBindGroup(0, device.createBindGroup({ layout: glyphLayout,
+          entries: [{ binding: 0, resource: i ? level(i - 1) : artwork.createView() }, { binding: 1, resource: clamp }] }));
+        pass.draw(4);
+        pass.end();
+      }
+      device.queue.submit([commands.finish()]);
+      artwork.destroy();
       emoji[index] = device.createBindGroup({ layout: emojiLayout, entries: [{ binding: 0, resource: made.createView() }] });
     }
     return emoji[index];

@@ -1319,16 +1319,16 @@
  "gaps": [
   {
    "id": "gap.glyph-sharpness",
-   "title": "Emoji as crisp as the screen",
+   "title": "Emoji as crisp as the screen, on every phone",
    "type": "quality",
    "phase": "P4 (proposed)",
-   "value": 5,
-   "cost": "M",
-   "today": "Apple Color Emoji has no picture larger than 160 pixels; a typical lead fills a square of about 245 points, which enlarges that picture 3.6 times on a 3x screen, and frames are drawn at 2x at most. Edges come out 1.4 to 3.8 times as soft as the artwork (`imageQuality`, sharpness).",
-   "proposal": "Rebuild the outline and sharpen when the glyph is cached; read smaller copies for small glyphs; try drawing at 3x where the device can.",
-   "determinism": "none lost: done once per glyph, the same every time",
-   "performance": "work when a glyph is first cached; 3x drawing costs 2.25 times the pixels, so measure it on a phone first",
-   "unlocks": "Every recipe with a large emoji: 33 of 34 in the catalogue."
+   "value": 2,
+   "cost": "S",
+   "today": "Mostly closed (ADR-0043). Edges are rebuilt when an emoji is first needed, and the median recipe went from 2.7 to 1.5 times as soft as the artwork. Frames are still drawn at 2x, which leaves 14 of 34 recipes over the 1.5 limit on a 3x screen. At 3x all 34 pass; the quality governor allows it on a cool phone whose last show left room, which has not been run on a phone. Canvas, the fallback, still draws the old soft picture.",
+   "proposal": "Run it on a phone, then decide whether 3x can start with the first show.",
+   "determinism": "holds: resolution never changes the plan",
+   "performance": "3x fills 2.25 times the pixels; on a Mac about twice the GPU time",
+   "unlocks": "The last 14 of 34 catalogue recipes."
   },
   {
    "id": "gap.motion-blur",

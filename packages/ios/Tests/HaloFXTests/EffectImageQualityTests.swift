@@ -72,22 +72,32 @@ struct EffectImageQualityTests {
 
     #if canImport(Metal)
     @MainActor
-    @Test("a larger emoji is softer than its artwork, one at the size of its artwork is not",
+    @Test("an emoji four times as large as its artwork keeps its crisp edges, which Canvas does not",
           .enabled(if: EffectMetalCompositor.shared != nil, "needs a GPU"))
-    func softness() throws {
-        func soft(_ scale: Double) throws -> Double {
-            var script = Self.script([Self.key(0, x: 0.5), Self.key(1, x: 0.5)])
-            for i in script.characters[0].keyframes.indices { (script.characters[0].keyframes[i].scaleX, script.characters[0].keyframes[i].scaleY) = (scale, scale) }
-            func edge(_ pixels: Double) throws -> Double {
-                let image = try #require(EffectFrameImage.render(script, at: 0.5, size: Self.size, scale: pixels, lightMode: false, backend: .compositor))
-                let picture = try #require(Quality.Pixels(image))
-                return try #require(Quality.edgeWidth(picture))
-            }
-            return Quality.softness(drawn: try edge(2), scale: 2, own: try edge(Quality.artworkBox / (96 * scale)))
+    func enlarged() throws {
+        let stage = CGSize(width: 390, height: 390), scale = Quality.artworkBox / 3 / 96 * 4
+        var script = Self.script([Self.key(0, x: 0.5), Self.key(1, x: 0.5)])
+        for i in script.characters[0].keyframes.indices { (script.characters[0].keyframes[i].scaleX, script.characters[0].keyframes[i].scaleY) = (scale, scale) }
+        func edge(_ pixels: Double, _ backend: EffectBackend) throws -> Double {
+            let image = try #require(EffectFrameImage.render(script, at: 0.5, size: stage, scale: pixels, lightMode: false, backend: backend))
+            let picture = try #require(Quality.Pixels(image))
+            return try #require(Quality.edgeWidth(picture))
         }
-        // At 205 / 3 points the artwork meets a 3x screen one to one; 2x drawing leaves it at most half as soft again.
-        let own = try soft(Quality.artworkBox / 3 / 96), twice = try soft(Quality.artworkBox / 3 / 96 * 2), four = try soft(Quality.artworkBox / 3 / 96 * 4)
-        #expect(own < 1.8 && own < twice && twice < four && four > 2, "\(own) \(twice) \(four)")
+        let own = try edge(Quality.artworkBox / (96 * scale), .canvas)
+        let metal = Quality.softness(drawn: try edge(2, .compositor), scale: 2, own: own)
+        let canvas = Quality.softness(drawn: try edge(2, .canvas), scale: 2, own: own)
+        #expect(metal < 1.7 && metal < 0.6 * canvas, "\(metal), Canvas \(canvas)")
+    }
+
+    @Test("the pictures emoji are drawn from are bounded, and the ones in use stay", .enabled(if: EffectMetalCompositor.shared != nil, "needs a GPU"))
+    func pictures() throws {
+        let cache = try #require(EffectGPU.shared.flatMap(EffectMetalCompositor.init(gpu:))).emojiTextures
+        let first = try #require(cache.texture(for: "😀"))
+        for scalar in 0x1F400..<(0x1F400 + EmojiTextureCache.limit + 6) {
+            _ = cache.texture(for: String(try #require(Unicode.Scalar(UInt32(scalar)))))
+            #expect(cache.texture(for: "😀") === first)
+        }
+        #expect(cache.count == EmojiTextureCache.limit)
     }
     #endif
 

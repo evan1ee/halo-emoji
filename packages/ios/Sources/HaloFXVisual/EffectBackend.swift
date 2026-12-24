@@ -10,8 +10,15 @@ package enum EffectBackend: String, Sendable, CaseIterable {
     /// `EffectRenderer` in a `Canvas`, inside `EffectPassLayer`.
     case canvas
 
-    /// Most pixels per point the player's compositor draws at, whatever the screen has; the display enlarges the rest.
+    /// Most pixels per point the player's compositor draws at unless the quality governor finds room for more; the display
+    /// enlarges the rest. On a 3x screen that is 2.25 times fewer pixels to fill and to keep.
     package static let maximumScale = 2.0
+
+    /// Pixels per point of the compositor's layer. `renderScale` below 1 lowers it; above 1 it raises the most, never past the
+    /// screen's own.
+    package static func scale(screen: Double, renderScale: Double) -> Double {
+        min(screen, maximumScale * max(renderScale, 1)) * min(max(renderScale, 0.25), 1)
+    }
 
     /// The best backend that draws all of `script` with `passes` (already fitted to the quality level). Canvas draws every
     /// show, so a kind the compositor has no shape for is never drawn as something else.
