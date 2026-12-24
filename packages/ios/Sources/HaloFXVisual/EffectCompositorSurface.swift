@@ -298,7 +298,7 @@ package final class EffectCompositorPresenter {
 
     private func applySize() {
         // Cap base HDR offscreen scale at 2× (780×1688 on iPhone 16) to cut rgba16Float fill-rate & VRAM by 2.25×.
-        let scale = min(screenScale, 2.0) * min(max(renderScale, 0.25), 1)
+        let scale = min(screenScale, EffectBackend.maximumScale) * min(max(renderScale, 0.25), 1)
         metalLayer?.contentsScale = scale
         metalLayer?.drawableSize = CGSize(width: size.width * scale, height: size.height * scale)
     }

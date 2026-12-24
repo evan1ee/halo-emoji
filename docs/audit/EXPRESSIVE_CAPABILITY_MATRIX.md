@@ -57,7 +57,7 @@ Coverage is a judgement about expressive range, kept in [taxonomy.json](../../sp
 | attraction | strong | `interaction.relation.attract`, `motion.homing`, `motion.spring`, `visual.forceFields`, `visual.capture` | Pulls, and swallows what comes inside a `capture` radius. |  |
 | repulsion | partial | `interaction.relation.repel`, `visual.forceFields`, `interaction.force.impulse` | `repel`, `impulse` and force fields push; nothing reacts to who comes near. |  |
 | collision | strong | `motion.bounce`, `module.environment.accumulate`, `visual.colliders` | Floors, circles, capsules and slopes, which may move with a character; particles do not touch each other. |  |
-| deformation | strong | `emoji.look`, `emoji.wobble`, `modifier.beats` |  |  |
+| deformation | strong | `emoji.look`, `emoji.wobble`, `modifier.beats` |  | `gap.glyph-deform` |
 | fluid | strong | `visual.liquid`, `visual.colliders` | Drops that join, part, fall in and strike waves; one body has one surface, and it does not fill a container. |  |
 | combustion | strong | `fx.fire.*`, `interaction.fx.ignite`, `material.combustion`, `material.volumetricFire` |  |  |
 | dissipation | strong | `interaction.fx.dissolve`, `pass.dissolve`, `fx.fire.smoke`, `material.billow` |  |  |
@@ -70,13 +70,13 @@ Coverage is a judgement about expressive range, kept in [taxonomy.json](../../sp
 | Family | Coverage | Built from | What is missing | Gaps |
 |---|---|---|---|---|
 | particles | strong | `shape.*`, `motion.*`, `modifier.*` |  |  |
-| explosion | strong | `fx.impact.*`, `module.shapes.fragments`, `interaction.fx.shatter` |  |  |
+| explosion | strong | `fx.impact.*`, `module.shapes.fragments`, `interaction.fx.shatter` |  | `gap.highlights` |
 | fire | strong | `fx.fire.flames`, `material.volumetricFire`, `material.combustion`, `shape.flame` |  |  |
-| smoke | strong | `fx.fire.smoke`, `material.billow`, `shape.smoke`, `pass.fog` |  |  |
+| smoke | strong | `fx.fire.smoke`, `material.billow`, `shape.smoke`, `pass.fog` |  | `gap.smoke` |
 | fluid | strong | `shape.drop`, `material.causticWater`, `pass.ripple`, `visual.liquid` | A shaded body with refraction, besides separate droplets, a water texture and a screen ripple. |  |
 | weather | strong | `shape.flake`, `shape.drop`, `shape.confetti.leaf`, `module.environment.accumulate`, `module.environment.frost` |  |  |
 | atmosphere | strong | `pass.sky`, `pass.fog`, `wash.*`, `module.environment.sky`, `material.dust` |  |  |
-| lighting | partial | `visual.lights`, `shape.beam`, `shape.ray`, `fx.light.glow`, `material.lightShaft`, `pass.bloom` | Eight moving point lights with a rim on emoji; nothing casts a shadow from a light. |  |
+| lighting | partial | `visual.lights`, `shape.beam`, `shape.ray`, `fx.light.glow`, `material.lightShaft`, `pass.bloom` | Eight moving point lights with a rim on emoji; nothing casts a shadow from a light. | `gap.highlights` |
 | energy | strong | `fx.energy.lightning`, `module.shapes.branch`, `material.plasmaRing`, `shape.arc` |  |  |
 | organic | strong | `module.shapes.bloom`, `module.shapes.unfold`, `shape.confetti.petal`, `shape.butterfly`, `shape.confetti.leaf` | Flowers, leaves, wings and ice open filled and shaded; petals and butterflies as particles. |  |
 | biological | strong | `expression.*`, `modifier.beats`, `emoji.wobble`, `visual.chains` | Breathing and heartbeat on characters, and tails that trail and wag; a glyph's own limbs do not bend. |  |
@@ -87,15 +87,15 @@ Coverage is a judgement about expressive range, kept in [taxonomy.json](../../sp
 | geometric graphics | partial | `shape.hex`, `shape.pixel`, `shape.ring`, `shape.arc`, `shape.stroke`, `module.shapes.ring`, `module.shapes.unfold` | Outlines, fixed figures and filled fans; no free filled path or boolean. |  |
 | motion graphics | strong | `module.shapes.*`, `shape.stroke`, `text.formation`, `recipe.repeat`, `visual.masks` | Draw-on strokes, morphs, repeats and animated masks; no trim of a drawn path. |  |
 | camera | strong | `stage.camera`, `wash.shake`, `stage.camera-depth` | Zoom, pan, roll and fringe, nearer things moving more; no tilt and no focus. |  |
-| shadow | strong | `emoji.shadow`, `visual.light-shadows` | Contact shadows, and silhouettes thrown on the ground by a light; nothing shades another character. |  |
-| depth | strong | `modifier.depth`, `emoji.character`, `stage.camera-depth` | Particles sort and scale by depth, and layers and characters part as the camera moves; flat pictures, not solids. |  |
+| shadow | strong | `emoji.shadow`, `visual.light-shadows` | Contact shadows, and silhouettes thrown on the ground by a light; nothing shades another character. | `gap.landmarks` |
+| depth | strong | `modifier.depth`, `emoji.character`, `stage.camera-depth` | Particles sort and scale by depth, and layers and characters part as the camera moves; flat pictures, not solids. | `gap.focus` |
 | temporal | strong | `timeline.*`, `emoji.ghost`, `modifier.trail`, `fx.motion.trail` |  |  |
 
 ### C. Motion & physics
 
 | Family | Coverage | Built from | What is missing | Gaps |
 |---|---|---|---|---|
-| kinematics | strong | `motion.ballistic`, `motion.bezier`, `emoji.keyframes`, `emoji.extended-ease` |  |  |
+| kinematics | strong | `motion.ballistic`, `motion.bezier`, `emoji.keyframes`, `emoji.extended-ease` |  | `gap.motion-blur` |
 | forces | strong | `visual.forceFields`, `module.field`, `motion.gust`, `interaction.force.impulse` |  |  |
 | gravity | strong | `motion.ballistic`, `interaction.move.jump` |  |  |
 | inertia | strong | `motion.ballistic`, `interaction.action.recoil` |  |  |
@@ -129,7 +129,7 @@ Coverage is a judgement about expressive range, kept in [taxonomy.json](../../sp
 
 | Family | Coverage | Built from | What is missing | Gaps |
 |---|---|---|---|---|
-| audio | strong | `audio.sound.*`, `audio.tracks` |  |  |
+| audio | strong | `audio.sound.*`, `audio.tracks` |  | `gap.room` |
 | sound layering | strong | `audio.tracks` |  |  |
 | spatial audio | strong | `audio.space.*`, `audio.motion` | Four rooms, and a place that moves by a curve or with a character; left and right only. |  |
 | dynamic mixing | strong | `audio.ducking`, `audio.motion` | Loudness, pitch and a low-pass by curves, and ducking under impacts; no buses. |  |
@@ -141,16 +141,16 @@ Coverage is a judgement about expressive range, kept in [taxonomy.json](../../sp
 
 | Family | Coverage | Built from | What is missing | Gaps |
 |---|---|---|---|---|
-| presence | strong | `emoji.character`, `emoji.look`, `emoji.shadow` |  |  |
+| presence | strong | `emoji.character`, `emoji.look`, `emoji.shadow` |  | `gap.glyph-sharpness` |
 | anticipation | strong | `emoji.extended-ease`, `expression.*` |  |  |
 | pulse | strong | `modifier.beats`, `expression.love.*`, `fx.light.glow` |  |  |
 | reaction | strong | `expression.surprise.*`, `expression.pain.*`, `interaction.action.hit` |  |  |
 | recoil | strong | `interaction.action.recoil` |  |  |
 | attraction | strong | `interaction.relation.attract`, `expression.love.*` |  |  |
-| interaction | partial | `interaction.action.*` | Including absorb, merge, split, shield, carry and throw; their blind review is pending. |  |
+| interaction | partial | `interaction.action.*` | Including absorb, merge, split, shield, carry and throw; their blind review is pending. | `gap.landmarks` |
 | protection | strong | `interaction.action.block`, `interaction.action.shield`, `visual.colliders` | `shield` steps in and takes the blow, and a collider on the actor stops the particles. |  |
 | empowerment | strong | `visual.layerAnchors`, `emoji.look`, `visual.lights`, `module.shapes.helix`, `visual.sceneAnchors` | Particles, passes and helices follow a moving character. |  |
-| emotion through surrounding FX | partial | `expression.*`, `fx.*`, `visual.layerAnchors`, `visual.sceneAnchors` | 26 expressions over 12 motion patterns. |  |
+| emotion through surrounding FX | partial | `expression.*`, `fx.*`, `visual.layerAnchors`, `visual.sceneAnchors` | 26 expressions over 12 motion patterns. | `gap.glyph-deform`, `gap.landmarks` |
 
 ### G. Advanced interactions
 

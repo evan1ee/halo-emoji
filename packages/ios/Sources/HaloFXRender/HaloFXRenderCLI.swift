@@ -27,6 +27,8 @@ struct HaloFXRenderCLI {
     static let metricWidth = 98
     static let metricHeight = 211
     static let emojiBaseDesignSize = 96.0
+    /// Shorter steps between two frames are not reported.
+    static let leastStep = 8.0
 
     static func main() async {
         let args = Array(CommandLine.arguments.dropFirst())
@@ -286,6 +288,7 @@ struct HaloFXRenderCLI {
             var previousLumas: [Double]?
             var peakTime = 0.0
             var peakScore = -1.0
+            let artwork = EffectImageQuality.artwork(script)
 
             // Sample full duration at `opts.step` for Q1/Q2/Q4a/Q4b frame metrics.
             var t = 0.0
@@ -303,7 +306,7 @@ struct HaloFXRenderCLI {
                     peakTime = t
                 }
                 let (emojiHeightPx, emojiClipped) = measureEmojiFraming(script, at: t, size: size)
-                frameMetrics.append([
+                var frame: [String: Any] = [
                     "t": round4(t),
                     "lit": round4(metrics.lit),
                     "energy": round4(metrics.energy),
@@ -314,7 +317,17 @@ struct HaloFXRenderCLI {
                     "glyph": round4(glyphShare(script, at: t)),
                     "emojiHeightPx": round4(emojiHeightPx),
                     "emojiClipped": emojiClipped,
-                ])
+                ]
+                // On a white page white is the page, so burned light is only measured on the dark one.
+                if !opts.lightMode {
+                    guard let bare = renderCGImage(artwork, at: t, size: size, scale: 1.0, lightMode: false, backend: backend),
+                          let seen = EffectImageQuality.Pixels(image), let own = EffectImageQuality.Pixels(bare) else {
+                        emitError("Failed to measure burned light at t=\(t)")
+                        exit(1)
+                    }
+                    frame["burned"] = round4(EffectImageQuality.burned(seen, artwork: own))
+                }
+                frameMetrics.append(frame)
                 t += opts.step
             }
 
@@ -353,6 +366,7 @@ struct HaloFXRenderCLI {
                     "duration": round4(script.duration),
                     "peakTime": round4(peakTime),
                     "frames": frameMetrics,
+                    "image": imageJSON(script, artwork: artwork, size: size, backend: backend),
                 ],
                 "keyframes": exportedKeyframes,
             ]
@@ -390,6 +404,29 @@ struct HaloFXRenderCLI {
     private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
                                       backend: EffectBackend) -> CGImage? {
         EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend)
+    }
+
+    /// How soft the emoji are as the player draws them, and how far they jump between frames (`EffectImageQuality`). The same
+    /// on every page, since it looks at the emoji alone.
+    private static func imageJSON(_ script: EffectScript, artwork: EffectScript, size: CGSize, backend: EffectBackend) -> [String: Any] {
+        func edge(at time: Double, scale: Double) -> Double? {
+            renderCGImage(artwork, at: time, size: size, scale: scale, lightMode: false, backend: backend)
+                .flatMap(EffectImageQuality.Pixels.init).flatMap(EffectImageQuality.edgeWidth)
+        }
+        // Each moment twice: as the player draws it, and with the largest emoji as large as its own artwork.
+        let softness = [0.2, 0.35, 0.5, 0.65, 0.8].compactMap { share -> Double? in
+            let time = script.duration * share, height = measureEmojiFraming(script, at: time, size: size).0
+            guard height > 40, let drawn = edge(at: time, scale: EffectBackend.maximumScale),
+                  let own = edge(at: time, scale: EffectImageQuality.artworkBox / height) else { return nil }
+            return EffectImageQuality.softness(drawn: drawn, scale: EffectBackend.maximumScale, own: own)
+        }.sorted()
+        var out: [String: Any] = [
+            "steps": EffectImageQuality.steps(script, size: size, least: leastStep).map {
+                ["character": $0.character, "t": round4($0.time), "points": round4($0.points)] as [String: Any]
+            },
+        ]
+        if !softness.isEmpty { out["softness"] = round4(softness[softness.count / 2]) }
+        return out
     }
 
     private static func downsampleRGBA(_ image: CGImage, width: Int, height: Int) -> [UInt8]? {

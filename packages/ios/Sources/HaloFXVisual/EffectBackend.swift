@@ -10,6 +10,9 @@ package enum EffectBackend: String, Sendable, CaseIterable {
     /// `EffectRenderer` in a `Canvas`, inside `EffectPassLayer`.
     case canvas
 
+    /// Most pixels per point the player's compositor draws at, whatever the screen has; the display enlarges the rest.
+    package static let maximumScale = 2.0
+
     /// The best backend that draws all of `script` with `passes` (already fitted to the quality level). Canvas draws every
     /// show, so a kind the compositor has no shape for is never drawn as something else.
     package static func pick(_ script: EffectScript, passes: [EffectPass], allowsMetal: Bool,

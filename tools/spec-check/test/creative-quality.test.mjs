@@ -45,6 +45,18 @@ test('a catalogue recipe with passing evidence is accepted and scored on every d
   assert.deepEqual(e.humanReview.required, ['blind_recognizability']);
 });
 
+test('image quality is reported beside the verdict and never changes it', () => {
+  const clean = evaluateLibrary('meteor_impact');
+  const poor = structuredClone(evidence.effects.meteor_impact.dark);
+  poor.image = { softness: 9, steps: Array.from({ length: 60 }, (_, i) => ({ character: 'x', t: i / 60, points: 90 })) };
+  for (const f of poor.frames) f.burned = 0.5;
+  const e = evaluateLibrary('meteor_impact', { evidence: { renders: { dark: { metrics: poor, budget: plan().budget } } } });
+  assert.equal(e.imageQuality.findings.length, 3);
+  assert.equal(e.accepted, clean.accepted);
+  assert.deepEqual(e.blocking, clean.blocking);
+  assert.deepEqual(e.creative, clean.creative);
+});
+
 test('a value that will not play lowers the dimension it was meant for, and nothing else', () => {
   const clean = evaluateLibrary('meteor_impact');
   const losses = [

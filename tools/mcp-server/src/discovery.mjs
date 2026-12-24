@@ -130,7 +130,7 @@ export function exploreCapabilities({ domain, family, query, ids, combine: pair,
       gaps: catalog.gaps.filter((g) => named.has(g.id)).map(({ id, title, today }) => ({ id, title, today })),
     };
   }
-  if (gaps) return { note: 'None of this is available. Do not imitate it with another capability: choose a different idea, or tell the user what is missing.', gaps: catalog.gaps.map(({ id, title, type, phase, today, unlocks }) => ({ id, title, type, phase, today, unlocks })) };
+  if (gaps) return { note: 'None of this is available. Type `primitive`: do not imitate it with another capability; choose a different idea, or tell the user what is missing. Type `quality`: the engine draws or sounds this way for every recipe, so do not shrink, slow or drop anything to hide it.', gaps: catalog.gaps.map(({ id, title, type, phase, today, unlocks }) => ({ id, title, type, phase, today, unlocks })) };
   if (query || status) {
     const words = (query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
     found = found.filter((c) => (!status || c.status === status) && words.every((w) => `${c.id} ${c.name} ${c.description} ${c.domains.join(' ')}`.toLowerCase().includes(w)));

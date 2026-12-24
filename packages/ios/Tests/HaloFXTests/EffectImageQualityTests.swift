@@ -1,0 +1,111 @@
+#if os(macOS)
+import Foundation
+import HaloFXCore
+import HaloFXLibrary
+import HaloFXVisual
+import Testing
+
+/// The image measures move with the fault they name, and with nothing else.
+@Suite("Image quality measures")
+struct EffectImageQualityTests {
+    typealias Quality = EffectImageQuality
+    static let size = CGSize(width: 390, height: 844)
+
+    /// A 64 x 64 grey picture from a function of the pixel.
+    static func picture(_ level: (Int, Int) -> Double) -> Quality.Pixels {
+        var rgba: [UInt8] = []
+        for y in 0..<64 { for x in 0..<64 { let v = UInt8(min(255, max(0, level(x, y)))); rgba += [v, v, v, 255] } }
+        return .init(width: 64, height: 64, rgba: rgba)
+    }
+
+    /// A dark-to-light edge `width` pixels wide.
+    static func edge(_ width: Double, from low: Double = 20, to high: Double = 220) -> Quality.Pixels {
+        picture { x, _ in low + (high - low) * min(1, max(0, (Double(x) - 30) / width)) }
+    }
+
+    @Test("an edge is as wide as it was drawn, whatever its contrast; a flat picture has none")
+    func edges() throws {
+        for width in [1.0, 2, 4, 8] {
+            let strong = try #require(Quality.edgeWidth(Self.edge(width))), faint = try #require(Quality.edgeWidth(Self.edge(width, from: 60, to: 140)))
+            #expect(abs(strong - width) < 0.15 * width && abs(faint - width) < 0.2 * width, "\(width): \(strong), \(faint)")
+        }
+        #expect(Quality.edgeWidth(Self.picture { _, _ in 120 }) == nil)
+    }
+
+    @Test("burned light is the effect's white, not the artwork's")
+    func burned() {
+        let half = Self.picture { x, _ in x < 32 ? 255 : 90 }, dark = Self.picture { _, _ in 0 }
+        #expect(Quality.burned(half, artwork: dark) == 0.5)
+        #expect(Quality.burned(half, artwork: half) == 0, "a white emoji is not burned")
+        #expect(Quality.burned(Self.picture { _, _ in 240 }, artwork: dark) == 0)
+    }
+
+    static func script(_ keys: [CharacterKeyframe]) -> EffectScript {
+        var script = EffectScript()
+        script.duration = 1
+        script.characters = [CharacterTrack(id: "a", start: 0, end: 1, enterStyle: .none, exitStyle: .none, keyframes: keys)]
+        return script
+    }
+
+    static func key(_ t: Double, x: Double, opacity: Double = 1) -> CharacterKeyframe {
+        CharacterKeyframe(time: t, x: x, y: 0.5, scaleX: 1, scaleY: 1, rotation: 0, opacity: opacity, flipX: false, emoji: "😀", ease: .linear)
+    }
+
+    @Test("steps are the distance on screen between two frames, seen through the camera, of what can be seen")
+    func steps() throws {
+        // A stage width in half a second: 390 / 30 = 13 points a frame.
+        let fast = Self.script([Self.key(0, x: 0), Self.key(0.5, x: 1), Self.key(1, x: 1)])
+        let found = Quality.steps(fast, size: Self.size, least: 8)
+        #expect(found.count == 30 && found.allSatisfy { $0.character == "a" && abs($0.points - 13) < 0.01 })
+        #expect(Quality.steps(fast, size: Self.size, least: 14).isEmpty)
+        var near = fast
+        near.camera = .init(zoom: .constant(2))
+        let first = try #require(Quality.steps(near, size: Self.size, least: 8).first)
+        #expect(abs(first.points - 26) < 0.01)
+        let hidden = Self.script([Self.key(0, x: 0, opacity: 0), Self.key(0.5, x: 1, opacity: 0), Self.key(1, x: 1, opacity: 0)])
+        #expect(Quality.steps(hidden, size: Self.size, least: 8).isEmpty)
+        var shaken = Self.script([Self.key(0, x: 0.5), Self.key(1, x: 0.5)])
+        shaken.shakes = EffectScript(effect: "bomb_explosion", seed: 1, size: Self.size, in: .haloEmoji).shakes
+        shaken.shakes[0].time = 0.1
+        #expect(Quality.steps(shaken, size: Self.size, least: 8).isEmpty, "a shake is meant to jolt")
+    }
+
+    #if canImport(Metal)
+    @MainActor
+    @Test("a larger emoji is softer than its artwork, one at the size of its artwork is not",
+          .enabled(if: EffectMetalCompositor.shared != nil, "needs a GPU"))
+    func softness() throws {
+        func soft(_ scale: Double) throws -> Double {
+            var script = Self.script([Self.key(0, x: 0.5), Self.key(1, x: 0.5)])
+            for i in script.characters[0].keyframes.indices { (script.characters[0].keyframes[i].scaleX, script.characters[0].keyframes[i].scaleY) = (scale, scale) }
+            func edge(_ pixels: Double) throws -> Double {
+                let image = try #require(EffectFrameImage.render(script, at: 0.5, size: Self.size, scale: pixels, lightMode: false, backend: .compositor))
+                let picture = try #require(Quality.Pixels(image))
+                return try #require(Quality.edgeWidth(picture))
+            }
+            return Quality.softness(drawn: try edge(2), scale: 2, own: try edge(Quality.artworkBox / (96 * scale)))
+        }
+        // At 205 / 3 points the artwork meets a 3x screen one to one; 2x drawing leaves it at most half as soft again.
+        let own = try soft(Quality.artworkBox / 3 / 96), twice = try soft(Quality.artworkBox / 3 / 96 * 2), four = try soft(Quality.artworkBox / 3 / 96 * 4)
+        #expect(own < 1.8 && own < twice && twice < four && four > 2, "\(own) \(twice) \(four)")
+    }
+    #endif
+
+    @Test("the artwork alone keeps poses and camera, and drops every effect and light")
+    func artwork() {
+        var script = Self.script([Self.key(0, x: 0.2), Self.key(1, x: 0.8)])
+        var look = CharacterLook()
+        (look.glow, look.blur, look.tintAmount, look.skewX) = (1, 1, 1, 0.3)
+        script.characters[0].looks = [.init(time: 0, look: look)]
+        script.camera = .init(zoom: .constant(1.4), chromaticAberration: .constant(1))
+        script.flashes = [.init(time: 0.2, color: .init(red: 1, green: 1, blue: 1), strength: 0.2, life: 0.1)]
+        script.backdrop = 0.6
+        let bare = Quality.artwork(script)
+        #expect(bare.flashes.isEmpty && bare.backdrop == 0 && bare.camera?.zoom == script.camera?.zoom)
+        #expect(bare.camera?.chromaticAberration.value(at: 0) == 0)
+        #expect(bare.characters[0].keyframes == script.characters[0].keyframes)
+        let left = bare.characters[0].looks[0].look
+        #expect(left.glow == 0 && left.blur == 0 && left.tintAmount == 0 && left.skewX == 0.3)
+    }
+}
+#endif

@@ -8,6 +8,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Image quality advice in `evaluate_recipe`, `compare_recipes` and `npm run check`: sharpness, clipping and strobing, measured on
+  rendered frames. It never blocks and enters no score, and nothing is drawn differently. Eight gaps in picture quality,
+  acting and sound are recorded in the capability catalogue (P4 to P6, proposed).
 - Authoring to the finish of the catalogue ([ADR-0042](docs/decisions/ADR-0042-screen-presence-and-comparison-in-authoring.md)): a
   blocking `screen_presence` score, strips of the whole show beside a polished catalogue recipe in `evaluate_recipe`,
   `HaloFXRender render --strip`, and a craft guide in the `halo-emoji-author` skill. Three drafts made with it: 🌋, ⚽ and 🌙.
