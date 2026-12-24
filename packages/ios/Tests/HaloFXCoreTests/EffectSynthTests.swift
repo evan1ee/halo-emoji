@@ -14,7 +14,7 @@ struct EffectSynthTests {
           arguments: effects)
     func sound(effect: String) {
         let script = EffectScript(effect: effect, seed: 3, size: Self.phone)
-        let channels = EffectSynth.render(script.cues, duration: script.duration, space: script.acousticSpace)
+        let channels = EffectSynth.show(script).channels
         #expect(channels.left.count == channels.right.count)
         let peak = max(channels.left.map(abs).max() ?? 0, channels.right.map(abs).max() ?? 0)
         #expect(peak > 0.02 && peak <= 0.8, "\(effect) peak \(peak)")
@@ -56,7 +56,7 @@ struct EffectSynthTests {
           arguments: HaloEmojiCatalogueBook.orderedIDs)
     func catalogueHeadroom(effect: String) {
         let script = EffectScript(effect: effect, seed: 42, size: Self.phone, in: .haloEmoji)
-        let out = EffectSynth.render(script.cues, duration: script.duration, space: script.acousticSpace)
+        let out = EffectSynth.show(script).channels
         let levels = Self.preClip(out)
         let saturated = Double(levels.count { $0 > 1 }) / Double(max(levels.count, 1))
         #expect(saturated <= 0.01, "\(effect): \(saturated * 100)% of samples saturated")

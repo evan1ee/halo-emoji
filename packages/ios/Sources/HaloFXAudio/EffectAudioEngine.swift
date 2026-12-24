@@ -6,7 +6,7 @@ import Foundation
 
 /// The engine's audio: the sound of a show, synthesised from its script's cues (no bundled audio): booms with a
 /// low thump and a rolling tail, crackle, rocket hiss and whistle, firecracker pops, confetti poppers, chimes, heartbeats,
-/// meteor rushes, wind, a hug's warm hum, thunder, fizz, claps, boings, fanfares, rain and a lullaby, panned to where they happen and given a little room echo. Rendered once, off the main thread, before the show starts, then played by one
+/// meteor rushes, wind, a hug's warm hum, thunder, fizz, claps, boings, fanfares, rain and a lullaby, panned to where they happen and placed in a room. Rendered once, off the main thread, before the show starts, then played by one
 /// `AVAudioPlayerNode` started together with the picture and the haptics.
 ///
 /// It is polite: the `.ambient` category follows the Ring/Silent switch and mixes with other audio, and nothing plays while
@@ -19,6 +19,8 @@ package final class EffectAudioEngine {
     private var live: AVAudioPlayerNode?
     private let format: AVAudioFormat
     private let space: EffectScript.AcousticSpace
+    /// What the show was turned up or down by; its live sounds are too.
+    private let evening: Double
     private var observers: [any NSObjectProtocol] = []
     /// Called once if the system takes the sound away (interruption, route change, engine reset). The show plays on silently.
     package var onStopped: (() -> Void)?
@@ -27,16 +29,22 @@ package final class EffectAudioEngine {
     /// buffer. Called on an audio thread. Nil outside the device harness, and then no tap is installed.
     package static var onAnyOutput: (@Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void)?
 
-    /// Ready to `play(atHost:)`, or nil when sound shouldn't or can't play now. `gain` (0…1) is the resolved volume.
-    package init?(script: EffectScript, gain: Double = 1) async {
+    /// Ready to `play(atHost:)`, or nil when sound shouldn't or can't play now. `gain` (0…1) is the resolved volume. `evened`: a show,
+    /// brought near the level all shows share; false for an app's own cues, which stay as loud as it asks.
+    package init?(script: EffectScript, gain: Double = 1, evened: Bool = true) async {
         let session = AVAudioSession.sharedInstance()
         guard !session.isOtherAudioPlaying, session.category == .soloAmbient || session.category == .ambient else { return nil }
         do { try session.setCategory(.ambient, mode: .default, options: [.mixWithOthers]) } catch { return nil }
-        let cues = script.cues, duration = script.duration, space = script.acousticSpace
         guard let format = AVAudioFormat(standardFormatWithSampleRate: EffectSynth.sampleRate, channels: 2) else { return nil }
         self.format = format
-        self.space = space
-        let channels = await EffectSynth.renderOffMain(cues, duration: duration, space: space)
+        space = script.acousticSpace
+        let channels: EffectSynth.Channels
+        if evened {
+            (channels, evening) = await EffectSynth.showOffMain(script)
+        } else {
+            channels = await EffectSynth.renderOffMain(script.cues, duration: script.duration, space: script.acousticSpace)
+            evening = 1
+        }
         guard let buffer = Self.buffer(channels, format: format) else { return nil }
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
@@ -123,7 +131,7 @@ package final class EffectAudioEngine {
     package func playLive(_ cue: EffectScript.Cue) async {
         guard !isStopped else { return }
         let space = space, format = format
-        let channels = await EffectSynth.renderOffMain([cue], duration: 0.6, space: space)
+        let channels = await EffectSynth.renderOffMain([cue], duration: 0.6, space: space, gain: evening)
         guard !isStopped, let buffer = Self.buffer(channels, format: format) else { return }
         let node: AVAudioPlayerNode
         if let live {

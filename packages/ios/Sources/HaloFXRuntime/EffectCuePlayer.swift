@@ -10,7 +10,7 @@ import HaloFXVisual
 /// haptics choices; this never decides them. Does nothing on platforms without the engines.
 @MainActor
 public final class EffectCuePlayer {
-    private let outputs = ExperienceOutputs()
+    private let outputs = ExperienceOutputs(engines: .cues)
 
     public init() {}
 

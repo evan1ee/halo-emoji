@@ -19,6 +19,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- Rooms have a dense tail that rings out after the picture, and shows are about equally loud: 4 dB apart, from 15
+  ([ADR-0049](docs/decisions/ADR-0049-rooms-and-even-loudness.md)). Every show sounds different; no plan changes. Nobody has listened to all of them yet.
+  `HaloFXRender sound` writes a show's sound as a WAV file.
 - Smoke rolls, breaks up into wisps and laps around a character's feet, on iOS and the web ([ADR-0048](docs/decisions/ADR-0048-smoke-rolls-and-wears-away.md)).
   21 catalogue recipes look different; no plan changes. Not yet run on a phone.
 - Shadows start at each emoji's own feet. The contact shadow of 12 catalogue recipes moves up to touch the emoji.

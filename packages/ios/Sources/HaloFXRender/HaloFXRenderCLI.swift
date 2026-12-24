@@ -1,4 +1,5 @@
 import Foundation
+import HaloFXAudio
 import HaloFXCore
 import HaloFXLibrary
 import HaloFXVisual
@@ -33,7 +34,7 @@ struct HaloFXRenderCLI {
     static func main() async {
         let args = Array(CommandLine.arguments.dropFirst())
         guard let command = args.first else {
-            emitError("Usage: HaloFXRender <inspect|render> <recipe.json> [options]")
+            emitError("Usage: HaloFXRender <inspect|render|sound> <recipe.json> [options]")
             exit(2)
         }
         let rest = Array(args.dropFirst())
@@ -42,8 +43,10 @@ struct HaloFXRenderCLI {
             runInspect(rest)
         case "render":
             runRender(rest)
+        case "sound":
+            runSound(rest)
         default:
-            emitError("Unknown command '\(command)'. Expected 'inspect' or 'render'.")
+            emitError("Unknown command '\(command)'. Expected 'inspect', 'render' or 'sound'.")
             exit(2)
         }
     }
@@ -256,6 +259,52 @@ struct HaloFXRenderCLI {
             ]
             emitJSON(out)
         }
+    }
+
+    // MARK: - Sound Subcommand
+
+    /// Writes the show's sound as `sound.wav` and says how loud it is.
+    private static func runSound(_ args: [String]) {
+        guard let opts = parseOptions(args, requireOut: true), let outDir = opts.outDir else { exit(2) }
+        switch loadAndCompile(opts) {
+        case let .ioError(msg):
+            emitError(msg)
+            exit(1)
+        case let .refused(problems, fallback):
+            var out: [String: Any] = ["ok": false, "problems": problems]
+            if let fallback { out["fallback"] = fallback }
+            emitJSON(out)
+        case let .success(definition, script):
+            let (sound, gain) = EffectSynth.show(script)
+            let peak = max(sound.left.map(abs).max() ?? 0, sound.right.map(abs).max() ?? 0)
+            let folder = URL(fileURLWithPath: outDir), file = folder.appendingPathComponent("sound.wav")
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try wav(sound).write(to: file)
+            } catch {
+                emitError("Could not write \(file.path): \(error.localizedDescription)")
+                exit(1)
+            }
+            var out: [String: Any] = ["ok": true, "id": definition.id, "space": "\(script.acousticSpace)", "cues": script.cues.count,
+                                      "peak": round4(Double(peak)), "gain": round4(20 * log10(gain)), "file": file.path]
+            if let loudness = EffectSynth.loudness(sound) { out["loudness"] = round4(loudness) }
+            emitJSON(out)
+        }
+    }
+
+    /// 16-bit stereo PCM.
+    private static func wav(_ sound: EffectSynth.Channels) -> Data {
+        let rate = UInt32(EffectSynth.sampleRate), bytes = UInt32(sound.left.count * 4)
+        var data = Data()
+        func add<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+        data.append(contentsOf: Array("RIFF".utf8)); add(36 + bytes)
+        data.append(contentsOf: Array("WAVEfmt ".utf8)); add(UInt32(16)); add(UInt16(1)); add(UInt16(2))
+        add(rate); add(rate * 4); add(UInt16(4)); add(UInt16(16))
+        data.append(contentsOf: Array("data".utf8)); add(bytes)
+        for (l, r) in zip(sound.left, sound.right) {
+            add(Int16(max(-1, min(1, l)) * 32767)); add(Int16(max(-1, min(1, r)) * 32767))
+        }
+        return data
     }
 
     // MARK: - Render Subcommand

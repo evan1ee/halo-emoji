@@ -217,7 +217,7 @@ func sound(_ volume: Double) -> Int32 {
     guard let gain = ExperiencePreferenceResolver.resolve(preferences, system: .init(hapticsSupported: false),
                                                           defaults: Web.script.defaults).audio?.gain
     else { return 0 }
-    var channels = EffectSynth.render(Web.script.cues, duration: Web.script.duration, space: Web.script.acousticSpace)
+    var channels = EffectSynth.show(Web.script).channels
     for i in channels.left.indices { channels.left[i] *= Float(gain) }
     for i in channels.right.indices { channels.right[i] *= Float(gain) }
     Web.sound = (channels.left, channels.right)

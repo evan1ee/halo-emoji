@@ -24,7 +24,7 @@ extension HaloFXProfiler {
     /// The sound of `effect` as synthesised, left channel, first sample at show time 0.
     @MainActor public static func synthesised(_ effect: String, seed: UInt64 = 42, size: CGSize = stage, library: EffectLibrary) async -> (rate: Double, left: [Float]) {
         let script = script(effect, seed: seed, size: size, library: library)
-        return (EffectSynth.sampleRate, await EffectSynth.renderOffMain(script.cues, duration: script.duration, space: script.acousticSpace).left)
+        return (EffectSynth.sampleRate, await EffectSynth.showOffMain(script).channels.left)
     }
 
     /// `base` with more recipes in it, for timing what no library ships (probes, drafts). Throws what makes one unplayable.

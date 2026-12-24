@@ -2678,7 +2678,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth+Room.swift"
       ],
       "id" : "audio.space.intimate",
       "kind" : "acoustic-space",
@@ -2690,7 +2690,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth+Room.swift"
       ],
       "id" : "audio.space.studio",
       "kind" : "acoustic-space",
@@ -2702,7 +2702,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth+Room.swift"
       ],
       "id" : "audio.space.outdoor",
       "kind" : "acoustic-space",
@@ -2714,7 +2714,7 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXAudio/EffectSynth.swift"
+        "packages/ios/Sources/HaloFXAudio/EffectSynth+Room.swift"
       ],
       "id" : "audio.space.cathedral",
       "kind" : "acoustic-space",
@@ -4677,6 +4677,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 29,
+  "registry" : 30,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

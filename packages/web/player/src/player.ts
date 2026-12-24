@@ -60,8 +60,9 @@ async function start() {
     scrub.value = String(at);
     status.textContent = `${recipe}${show.still ? " · still" : ""} · ${at.toFixed(2)} of ${show.duration.toFixed(2)} s · ${times.at(-1)!.toFixed(1)} ms CPU`;
   }
-  function stop() {
-    sound.stop();
+  /** `ringOut`: the picture ended by itself, and its sound may finish in its room. */
+  function stop(ringOut = false) {
+    if (!ringOut) sound.stop();
     cancelAnimationFrame(running);
     running = 0;
     play.textContent = "Play";
@@ -77,7 +78,7 @@ async function start() {
       const at = Math.min((performance.now() - began) / 1000, show.duration);
       draw(at);
       if (at < show.duration) running = requestAnimationFrame(tick);
-      else stop();
+      else stop(true);
     };
     tick();
   };

@@ -354,7 +354,7 @@ Left out: cloth and soft bodies, chains that touch each other, a chain that pull
 ### P4 to P6. How well it is drawn (proposed)
 
 P0 to P3 asked what a recipe can express. A review of rendered frames on 2026-12-24 asked how good the result looks, and found that
-the engine lacks picture quality and acting, not effects. The gaps are recorded; **sharpness, highlights, motion blur, bending, named places and smoke are implemented, each in part**. The
+the engine lacks picture quality and acting, not effects. The gaps are recorded; **sharpness, highlights, motion blur, bending, named places, smoke and sound are implemented, each in part**. The
 [image quality advice](../quality/HALO_EMOJI_ACCEPTANCE.md#image-quality-advice-toolsspec-checksrcimage-qualitymjs) measures the first three.
 
 | Item | Phase | Value | Cost | Unlocks |
@@ -365,7 +365,7 @@ the engine lacks picture quality and acting, not effects. The gaps are recorded;
 | `gap.glyph-deform` Expressions that bend the face. Bending itself is **done**, see [ADR-0046](../decisions/ADR-0046-emoji-bend-and-follow-through.md) | P5 | 3 | M | Acting without hand-made keys |
 | `gap.landmarks` Expressions and blows that use an emoji's places. Naming them is **done**, see [ADR-0047](../decisions/ADR-0047-places-on-an-emoji.md) | P5 | 2 | S | Tears and contact without hand-made placing |
 | `gap.smoke` Smoke that rolls on the fallback, and is measured on a phone | P6 | 1 | S | The same smoke on every phone |
-| `gap.room` Real rooms and even loudness | P6 | 3 | M | Bells, choirs and thunder in a space |
+| `gap.room` A listening test of rooms and loudness | P6 | 1 | S | Sound a person has judged, not only a meter |
 | `gap.focus` Depth of field | P6 | 2 | M | Attention led between characters |
 
 ### Not planned

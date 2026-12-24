@@ -381,7 +381,7 @@ package enum EffectCapabilities {
         for space in EffectScript.AcousticSpace.allCases {
             let name = "\(space)"
             add("audio.space.\(name)", "acoustic-space", "Room reverb `\(name)`.", EffectRecipe.spaces[name] == nil ? "engine" : "recipe",
-                [audio + "EffectSynth.swift"])
+                [audio + "EffectSynth+Room.swift"])
         }
         add("audio.tracks", "audio", summary("audio.tracks"), "recipe", [core + "EffectRecipe+Experience.swift"])
         for id in ["audio.motion", "audio.ducking"] {

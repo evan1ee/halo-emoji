@@ -55,5 +55,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0046](ADR-0046-emoji-bend-and-follow-through.md) | Emoji bend, puff and squash along any direction, and a loose body follows its feet | Proposed |
 | [0047](ADR-0047-places-on-an-emoji.md) | Eyes, mouth, feet and edges of an emoji are places a recipe can name | Proposed |
 | [0048](ADR-0048-smoke-rolls-and-wears-away.md) | Smoke rolls, dissolves from its edge and laps around a character's feet | Proposed |
+| [0049](ADR-0049-rooms-and-even-loudness.md) | Rooms with a dense tail, and shows brought near one loudness | Proposed |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).
