@@ -11,6 +11,17 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - Image quality advice in `evaluate_recipe`, `compare_recipes` and `npm run check`: sharpness, clipping and strobing, measured on
   rendered frames. It never blocks and enters no score. Eight gaps in picture quality,
   acting and sound are recorded in the capability catalogue (P4 to P6, proposed).
+
+### Changed
+
+- Emoji are drawn with crisp edges, on iOS and the web ([ADR-0043](docs/decisions/ADR-0043-emoji-edges-rebuilt-once.md)): each one is
+  enlarged once from its own artwork, and a phone with room to spare draws the next show at its full 3x resolution
+  (`EffectQualitySettings.renderScale` can now be 1.5). Every frame with an emoji changes; no plan does. Not yet run on a phone.
+
+## [0.6.0] - 2026-12-24
+
+### Added
+
 - Authoring to the finish of the catalogue ([ADR-0042](docs/decisions/ADR-0042-screen-presence-and-comparison-in-authoring.md)): a
   blocking `screen_presence` score, strips of the whole show beside a polished catalogue recipe in `evaluate_recipe`,
   `HaloFXRender render --strip`, and a craft guide in the `halo-emoji-author` skill. Three drafts made with it: 🌋, ⚽ and 🌙.
@@ -22,9 +33,6 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
-- Emoji are drawn with crisp edges, on iOS and the web ([ADR-0043](docs/decisions/ADR-0043-emoji-edges-rebuilt-once.md)): each one is
-  enlarged once from its own artwork, and a phone with room to spare draws the next show at its full 3x resolution
-  (`EffectQualitySettings.renderScale` can now be 1.5). Every frame with an emoji changes; no plan does. Not yet run on a phone.
 - All 34 catalogue recipes are directed again: staging, camera, acting, light, timing, sound and haptics. Emoji stay inside
   the frame, flashes stay at or under 0.2, and every haptic hit sits on its sound. Reviewed in rendered frames by the
   author tooling only: no human blind review and no device measurement yet.
