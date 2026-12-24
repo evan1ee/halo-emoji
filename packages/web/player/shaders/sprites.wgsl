@@ -5,6 +5,7 @@ struct Sprite {
   tint: vec4f, uvRect: vec4f,
   look0: vec4f, look1: vec4f, look2: vec4f,
   tintColor: vec4f, glowColor: vec4f,
+  smear0: vec4f, smear1: vec4f,
   texture_: u32, unlit: u32, pad0: u32, pad1: u32,
 }
 
@@ -24,7 +25,7 @@ struct Varying {
 @vertex
 fn vertexMain(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u32) -> Varying {
   let u = sprites[iid];
-  let m = u.look0.z;
+  let m = u.look0.z + u.smear1.w;
   let quad = vec2f(f32(vid & 1u), f32((vid & 2u) >> 1u)) * (1.0 + 2.0 * m) - m;
   // Shear about the glyph's middle, in its own box, before scale and turn.
   var box = (quad - u.anchor) * u.size;
@@ -56,6 +57,18 @@ fn drawn(uv: vec2f, level: f32) -> vec4f {
   return textureSampleLevel(sprite, smp, uv, level) * kept.x * kept.y;
 }
 
+// A glyph seen all along its way while the shutter is open: `smearedGlyph` in EffectCompositor.metal, which explains it.
+fn smeared(uv: vec2f, way: vec2f, pixels: f32, wide: f32) -> vec4f {
+  let width = f32(textureDimensions(sprite).x);
+  let reads = i32(clamp(ceil(pixels / 3.0), 4.0, 24.0));
+  let usual = log2(max(wide * width, 1e-6)) - 1.0;
+  let apart = log2(max(length(way) / f32(reads) * width, 1e-6));
+  let level = max(max(usual, apart), 0.0);
+  var sum = vec4f(0.0);
+  for (var i = 0; i < reads; i++) { sum += drawn(uv + way * ((f32(i) + 0.5) / f32(reads) - 0.5), level); }
+  return sum / f32(reads);
+}
+
 // The glyph's alpha in one of its smaller copies, fading to nothing past its box as clamp-to-zero does.
 fn blurred(uv: vec2f, lod: f32) -> f32 {
   let size = vec2f(textureDimensions(sprite)) / exp2(lod);
@@ -77,6 +90,9 @@ fn spriteColor(v: Varying) -> vec4f {
   let u = sprites[v.index];
   var uv = v.uv;
   let finer = drawnLevel(v.uv);
+  let wide = max(length(dpdx(v.uv)), length(dpdy(v.uv)));
+  let fast = u.smear1.z > 0.0;
+  let way = select(vec2f(0.0), u.smear0.xy + u.smear0.zw * v.uv.x + u.smear1.xy * v.uv.y, fast);
   var tex: vec4f;
   var aura = vec4f(0.0);
   if (any(u.look1 != vec4f(0.0)) || u.look2.x != 0.0) {
@@ -101,13 +117,16 @@ fn spriteColor(v: Varying) -> vec4f {
       tex = drawn(uv, soft) * 0.2;
       for (var i = 0; i < 8; i++) {
         let a = f32(i) * 0.785398;
-        tex += drawn(uv + vec2f(cos(a), sin(a)) * r, soft) * 0.1;
+        tex += drawn(uv + vec2f(cos(a), sin(a)) * r + way * (f32(i * 3 % 8) / 7.0 - 0.5), soft) * 0.1;
       }
+    } else if (fast) {
+      tex = smeared(uv, way, u.smear1.z, wide);
     } else {
       tex = drawn(uv, finer);
     }
     let reach = 0.06 + glow * 0.16;
-    let near_ = all(uv > vec2f(-reach)) && all(uv < vec2f(1.0 + reach));
+    let far = reach + 0.5 * abs(way);
+    let near_ = all(uv > -far) && all(uv < 1.0 + far);
     if (glow > 0.0 && near_ && tex.a < 0.9995) {
       // Taps on a sunflower, each reading a small copy of the glyph already blurred to about their spacing.
       let r = 0.05 + glow * 0.17;
@@ -118,7 +137,8 @@ fn spriteColor(v: Varying) -> vec4f {
         let at = (f32(i) + 0.5) / 20.0;
         let a = f32(i) * 2.399963;
         let w = exp(-1.4 * at);
-        acc += blurred(uv + vec2f(cos(a), sin(a)) * r * sqrt(at), lod) * w;
+        let along = way * ((f32(i * 7 % 20) + 0.5) / 20.0 - 0.5);
+        acc += blurred(uv + along + vec2f(cos(a), sin(a)) * r * sqrt(at), lod) * w;
         wsum += w;
       }
       let n = acc / wsum;
@@ -129,6 +149,8 @@ fn spriteColor(v: Varying) -> vec4f {
       let lum = dot(tex.rgb, vec3f(0.299, 0.587, 0.114));
       tex = vec4f(mix(tex.rgb, u.tintColor.rgb * lum * 1.25, tintK), tex.a);
     }
+  } else if (fast) {
+    tex = smeared(uv, way, u.smear1.z, wide);
   } else {
     tex = drawn(uv, finer);
   }
@@ -137,10 +159,19 @@ fn spriteColor(v: Varying) -> vec4f {
   if (lights.count > 0u) {
     // A soft surface normal from the glyph's alpha gradient, for rim and bounce light.
     // Read from a copy whose pixels are half a step wide: on the crisp edge itself the four reads jump, and the rim beads.
-    let e = 0.015;
+    // A fast glyph's outline is read at four moments, each soft enough to reach the next.
+    let e = max(0.015, length(way) / 6.0);
     let soft = log2(0.5 * e * f32(textureDimensions(sprite).x));
-    let ax = blurred(uv + vec2f(e, 0.0), soft) - blurred(uv - vec2f(e, 0.0), soft);
-    let ay = blurred(uv + vec2f(0.0, e), soft) - blurred(uv - vec2f(0.0, e), soft);
+    var ax = 0.0;
+    var ay = 0.0;
+    let moments = select(1, 4, fast);
+    for (var i = 0; i < moments; i++) {
+      let at = uv + way * ((f32(i) + 0.5) / f32(moments) - 0.5);
+      ax += blurred(at + vec2f(e, 0.0), soft) - blurred(at - vec2f(e, 0.0), soft);
+      ay += blurred(at + vec2f(0.0, e), soft) - blurred(at - vec2f(0.0, e), soft);
+    }
+    ax /= f32(moments);
+    ay /= f32(moments);
     let n = normalize(vec3f(-ax * 2.5, -ay * 2.5, 0.65));
     let edge = saturate(length(vec2f(ax, ay)) * 2.2);
     rgb += emojiLights(v.pixel, n, edge) * tex.a;

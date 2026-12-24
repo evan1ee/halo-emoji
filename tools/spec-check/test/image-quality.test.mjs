@@ -40,7 +40,7 @@ test('a finding names who can fix it and a gap that is recorded', () => {
   const recipe = { characters: [{ id: 'z' }, { id: 'a' }] };
   const q = imageQuality(metrics({ softness: 4, burned: [0.2], moves: steps('a', 0.5, 10) }), recipe);
   assert.equal(q.advisory, true);
-  assert.deepEqual(q.findings.map((f) => [f.id, f.cause]), [['sharpness', 'engine'], ['clipping', 'recipe'], ['strobing', 'engine']]);
+  assert.deepEqual(q.findings.map((f) => [f.id, f.cause]), [['sharpness', 'engine'], ['clipping', 'recipe'], ['strobing', 'recipe']]);
   for (const f of q.findings) assert.ok(gaps.has(f.gap), f.gap);
   assert.deepEqual(q.findings[2].paths, ['/characters/1']);
 });
@@ -51,7 +51,7 @@ test('every catalogue recipe is measured, and the baseline is what engine work m
     assert.notEqual(c.pass, null, `${id} ${c.id} was not measured`);
     if (!c.pass) failing[c.id] += 1;
   }
-  assert.deepEqual(failing, { sharpness: 14, clipping: 0, strobing: 11 });
+  assert.deepEqual(failing, { sharpness: 14, clipping: 0, strobing: 0 });
   for (const [id, e] of Object.entries(effects)) assert.ok(imageMeasures(e.dark).softnessFull <= IMAGE.softness, `${id} is soft at full resolution`);
 });
 

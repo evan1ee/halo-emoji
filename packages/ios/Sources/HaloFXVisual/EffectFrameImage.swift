@@ -18,17 +18,18 @@ package enum EffectFrameImage {
         return .pick(script, passes: script.passes, allowsMetal: true, compositorAvailable: compositor)
     }
 
-    /// Nil when the backend cannot draw here: never a frame from another backend.
+    /// Nil when the backend cannot draw here: never a frame from another backend. `optionalPasses` false leaves out what a phone short
+    /// of time does, the streak of a fast emoji included.
     @MainActor
     package static func render(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
-                               backend: EffectBackend) -> CGImage? {
+                               backend: EffectBackend, optionalPasses: Bool = true) -> CGImage? {
         let page = lightMode ? Color.white : Color.black
         let view: AnyView
         if backend == .compositor {
             #if canImport(Metal)
             let width = Int((size.width * scale).rounded()), height = Int((size.height * scale).rounded())
             guard var pixels = EffectMetalCompositor.shared?.renderPixels(script, at: time, width: width, height: height, scale: scale,
-                                                                          lightMode: lightMode) else { return nil }
+                                                                          lightMode: lightMode, optionalPasses: optionalPasses) else { return nil }
             // Over the page by hand, as the display does: added light leaves colour above its alpha, which Core Graphics
             // does not composite reliably.
             for i in stride(from: 0, to: pixels.count, by: 4) {

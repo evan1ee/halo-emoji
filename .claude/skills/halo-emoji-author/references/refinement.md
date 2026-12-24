@@ -39,7 +39,7 @@ Technical gate failures (`T*`) come before any creative work; a high creative sc
 | `sound-identity` | Too few cues, nothing on the peak, one sound family | A phrase (tell → build → hit → tail) from two or more families chosen by meaning; a cue on the peak | Visual timing (move sound to the picture, not the reverse) |
 | `haptic-meaning` | No haptic on the peak; buzz away from the beats | One strong haptic at the climax, lighter ones on sound beats, none in silence | Audio |
 | `plays-as-written` | A value the engine ignores; the same text is in `warnings` | Correct the value, use a field that plays, or remove it. Never leave it in as a wish | Everything that plays |
-| `image-quality` | Advice in `imageQuality`, never blocking | `clipping` only: overlap fewer bright layers at that moment, or lower their light and bloom. `sharpness` and `strobing` have `cause: engine`: change nothing | Hero scale and speed. Never shrink or slow the emoji to pass these |
+| `image-quality` | Advice in `imageQuality`, never blocking | `clipping` only: overlap fewer bright layers at that moment, or lower their light and bloom. `sharpness` has `cause: engine`: change nothing. `strobing`: an emoji jumps between keys with no time between them for its streak; give that way time | Hero scale and speed. Never shrink or slow the emoji to pass these |
 | `composition-strategy` | Diversity `similar`/`duplicate`, or several anti-patterns | Change the underlying strategy in the shared facets the report names (behaviour, spatial layout, pacing, sound identity). If the strategy is the concept, return to step 2 and pick another direction | The emoji and the user's wish |
 
 ## When to stop refining

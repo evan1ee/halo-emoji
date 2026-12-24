@@ -1332,16 +1332,16 @@
   },
   {
    "id": "gap.motion-blur",
-   "title": "Motion blur on characters",
+   "title": "Motion blur on emoji particles",
    "type": "quality",
    "phase": "P4 (proposed)",
-   "value": 4,
-   "cost": "M",
-   "today": "Sparks are drawn as the path they flew; an emoji is one sharp copy per frame. 11 of 34 catalogue recipes have a stretch of 0.1 s or more at 12 points a frame or faster (`imageQuality`, strobing).",
-   "proposal": "Blur a character along the path its pose takes while a shutter is open, on the GPU, with samples in proportion to the distance.",
+   "value": 1,
+   "cost": "S",
+   "today": "A fast character is blurred along its way on screen for one frame (ADR-0045), and no catalogue recipe strobes. Emoji particles, shattered pieces and Canvas, the fallback, still show one sharp copy per frame.",
+   "proposal": "Give the emoji particles of a layer the same streak, from their ballistic path.",
    "determinism": "holds: the pose is known at any time",
    "performance": "only while something is fast, over the area of that emoji",
-   "unlocks": "Lunges, throws, falls and spins that read as speed."
+   "unlocks": "Fast swarms of emoji that read as speed."
   },
   {
    "id": "gap.highlights",

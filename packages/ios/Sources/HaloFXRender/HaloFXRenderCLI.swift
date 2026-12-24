@@ -402,15 +402,16 @@ struct HaloFXRenderCLI {
 
     #if os(macOS)
     private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
-                                      backend: EffectBackend) -> CGImage? {
-        EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend)
+                                      backend: EffectBackend, optionalPasses: Bool = true) -> CGImage? {
+        EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend, optionalPasses: optionalPasses)
     }
 
     /// How soft the emoji are as the player draws them, and how far they jump between frames (`EffectImageQuality`). The same
     /// on every page, since it looks at the emoji alone.
     private static func imageJSON(_ script: EffectScript, artwork: EffectScript, size: CGSize, backend: EffectBackend) -> [String: Any] {
         func edge(at time: Double, scale: Double, backend: EffectBackend) -> Double? {
-            renderCGImage(artwork, at: time, size: size, scale: scale, lightMode: false, backend: backend)
+            // Without its streak: a fast emoji is soft on purpose.
+            renderCGImage(artwork, at: time, size: size, scale: scale, lightMode: false, backend: backend, optionalPasses: false)
                 .flatMap(EffectImageQuality.Pixels.init).flatMap(EffectImageQuality.edgeWidth)
         }
         // Each moment as the player draws it, at the screen's full resolution (the quality governor's `sharp`), and with the

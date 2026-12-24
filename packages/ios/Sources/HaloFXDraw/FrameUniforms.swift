@@ -73,6 +73,10 @@ package struct SpriteUniforms {
     package var look2: SIMD4<Float> = .zero
     package var tintColor: SIMD4<Float> = .zero
     package var glowColor: SIMD4<Float> = .zero
+    /// The streak of a fast glyph (`CharacterShutter`): how far its picture moves while the shutter is open, at its corner and more
+    /// per unit of u and of v, in units of the picture; then its length in pixels and how far the quad grows. All zero: none.
+    package var smear0: SIMD4<Float> = .zero // (at, per u)
+    package var smear1: SIMD4<Float> = .zero // (per v, pixels, growth)
 
     package mutating func apply(_ look: CharacterLook, time: Double) {
         guard !look.isPlain else { return }

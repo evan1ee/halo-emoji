@@ -354,13 +354,13 @@ Left out: cloth and soft bodies, chains that touch each other, a chain that pull
 ### P4 to P6. How well it is drawn (proposed)
 
 P0 to P3 asked what a recipe can express. A review of rendered frames on 2026-12-24 asked how good the result looks, and found that
-the engine lacks picture quality and acting, not effects. The gaps are recorded; **only sharpness and highlights are implemented, each in part**. The
+the engine lacks picture quality and acting, not effects. The gaps are recorded; **sharpness, highlights and motion blur are implemented, each in part**. The
 [image quality advice](../quality/HALO_EMOJI_ACCEPTANCE.md#image-quality-advice-toolsspec-checksrcimage-qualitymjs) measures the first three.
 
 | Item | Phase | Value | Cost | Unlocks |
 |---|---|--:|---|---|
 | `gap.glyph-sharpness` Emoji as crisp as the screen, on every phone. **Mostly closed**, see [ADR-0043](../decisions/ADR-0043-emoji-edges-rebuilt-once.md) | P4 | 2 | S | The last 14 of 34 recipes, which need 3x drawing |
-| `gap.motion-blur` Motion blur on characters | P4 | 4 | M | Lunges, throws, falls and spins that read as speed |
+| `gap.motion-blur` Motion blur on emoji particles. On characters it is **done**, see [ADR-0045](../decisions/ADR-0045-fast-characters-leave-a-streak.md) | P4 | 1 | S | Fast swarms of emoji |
 | `gap.highlights` Linear light, exposure and HDR output. The curve and the dither are **done**, see [ADR-0044](../decisions/ADR-0044-highlights-keep-their-colour.md) | P4 | 2 | M | Truer mixing of light, and brighter peaks on HDR screens |
 | `gap.glyph-deform` Emoji that bend | P5 | 5 | L | Acting |
 | `gap.landmarks` Where an emoji has its eyes, mouth and feet | P5 | 4 | M | Tears from the eyes, breath from the mouth, true contact |

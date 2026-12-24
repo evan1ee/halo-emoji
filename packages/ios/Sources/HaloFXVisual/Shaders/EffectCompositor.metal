@@ -73,6 +73,8 @@ struct SpriteUniforms {
     float4 look2;     // (melt, -, -, -)
     float4 tintColor;
     float4 glowColor;
+    float4 smear0;    // how far the picture moves while the shutter is open: (at its corner, more per u)
+    float4 smear1;    // (more per v, pixels, growth of the quad)
 };
 
 struct PointLightGPU {
@@ -570,7 +572,7 @@ fragment float4 haloCompShapeFragment(ShapeVarying in [[stage_in]],
 // MARK: Native Emoji Textured Quads with Dynamic Rim & Bounce Lighting
 vertex SpriteVarying haloCompSpriteVertex(uint vid [[vertex_id]], constant SpriteUniforms &u [[buffer(0)]],
                                           constant SceneUniforms &scene [[buffer(5), function_constant(haloUseScene)]]) {
-    float m = u.look0.z;
+    float m = u.look0.z + u.smear1.w;
     float2 quad = float2(vid & 1 ? 1.0 : 0.0, vid & 2 ? 1.0 : 0.0) * (1.0 + 2.0 * m) - m;
     // Shear about the glyph's middle, in its own box, before scale and turn.
     float2 box = (quad - u.anchor) * u.size;
@@ -609,6 +611,22 @@ static float4 drawnGlyph(texture2d<float> tex, float2 uv, float2 dx, float2 dy) 
     return tex.sample(sized, uv, bias(mix(-GLYPH_FINER, -0.5, smoothstep(1.0, 2.0, artwork))));
 }
 
+// The way of the picture under a pixel while the shutter is open, in units of the picture.
+static float2 smearAt(float2 uv, constant SpriteUniforms &u) { return u.smear0.xy + u.smear0.zw * uv.x + u.smear1.xy * uv.y; }
+
+// A glyph seen all along its way (CharacterShutter.swift): the mean of reads about three pixels apart, each from a copy about as soft
+// as they are far apart, so between them they leave no gap and no copy of the outline shows.
+static float4 smearedGlyph(texture2d<float> tex, float2 uv, float2 way, float pixels, float2 dx, float2 dy) {
+    constexpr sampler sized(filter::linear, mip_filter::linear, address::clamp_to_zero);
+    float width = float(tex.get_width()), wide = max(length(dx), length(dy));
+    int reads = int(clamp(ceil(pixels / 3.0), 4.0, 24.0));
+    float usual = log2(max(wide * width, 1e-6)) - GLYPH_FINER, apart = log2(max(length(way) / float(reads) * width, 1e-6));
+    level at = level(max(max(usual, apart), 0.0));
+    float4 sum = float4(0.0);
+    for (int i = 0; i < reads; i++) { sum += tex.sample(sized, uv + way * ((float(i) + 0.5) / float(reads) - 0.5), at); }
+    return sum / float(reads);
+}
+
 fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
                                        constant SpriteUniforms &u [[buffer(0)]],
                                        constant LightUniforms &lights [[buffer(1)]],
@@ -618,6 +636,8 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
     float2 uv = in.uv, dx = dfdx(in.uv), dy = dfdy(in.uv);
     float4 tex;
     float4 aura = float4(0.0);
+    bool fast = u.smear1.z > 0.0;
+    float2 way = fast ? smearAt(in.uv, u) : float2(0.0);
     bool looked = any(u.look1 != float4(0.0)) || u.look2.x != 0.0;
     if (looked) {
         float tintK = u.look1.x, glow = u.look1.y, blur = u.look1.z, wave = u.look1.w, melt = u.look2.x;
@@ -637,14 +657,15 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
             tex = spriteTex.sample(blurred, uv, soft) * 0.2;
             for (int i = 0; i < 8; i++) {
                 float a = float(i) * 0.785398;
-                tex += spriteTex.sample(blurred, uv + float2(cos(a), sin(a)) * r, soft) * 0.1;
+                tex += spriteTex.sample(blurred, uv + float2(cos(a), sin(a)) * r + way * (float(i * 3 % 8) / 7.0 - 0.5), soft) * 0.1;
             }
         } else {
-            tex = drawnGlyph(spriteTex, uv, dx, dy);
+            tex = fast ? smearedGlyph(spriteTex, uv, way, u.smear1.z, dx, dy) : drawnGlyph(spriteTex, uv, dx, dy);
         }
         // The aura's samples are taken only where they can show: not under an opaque glyph, nor beyond their reach.
         float reach = 0.06 + glow * 0.16;
-        bool near = all(uv > -reach) && all(uv < 1.0 + reach);
+        float2 far = reach + 0.5 * abs(way);
+        bool near = all(uv > -far) && all(uv < 1.0 + far);
         if (glow > 0.0 && near && tex.a < 0.9995) {
             // Taps on a sunflower, each reading a small copy of the glyph already blurred to about their spacing, so between
             // them they leave no gap and no copy of the outline shows.
@@ -652,7 +673,9 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
             float lod = clamp(log2(r * 0.42 * float(spriteTex.get_width())), 0.0, 8.0);
             for (int i = 0; i < 20; i++) {
                 float at = (float(i) + 0.5) / 20.0, a = float(i) * 2.399963, w = exp(-1.4 * at);
-                acc += spriteTex.sample(blurred, uv + float2(cos(a), sin(a)) * r * sqrt(at), level(lod)).a * w;
+                // Along the way of a fast glyph too, in an order that is not the sunflower's.
+                float2 along = way * ((float(i * 7 % 20) + 0.5) / 20.0 - 0.5);
+                acc += spriteTex.sample(blurred, uv + along + float2(cos(a), sin(a)) * r * sqrt(at), level(lod)).a * w;
                 wsum += w;
             }
             float near01 = acc / wsum;
@@ -664,17 +687,25 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
             tex.rgb = mix(tex.rgb, u.tintColor.rgb * lum * 1.25, tintK);
         }
     } else {
-        tex = drawnGlyph(spriteTex, uv, dx, dy);
+        tex = fast ? smearedGlyph(spriteTex, uv, way, u.smear1.z, dx, dy) : drawnGlyph(spriteTex, uv, dx, dy);
     }
     if (tex.a < 0.002 && aura.a < 0.002) { return haloUseScene ? (float4(0.0)) * sceneCut(in.position.xy, scene) : (float4(0.0)); }
     float3 rgb = tex.rgb * u.tint.rgb;
     if (lights.count > 0u) {
         // Estimate soft 2D surface normal from glyph alpha gradient for directional rim & bounce lighting.
         // Read from a copy whose pixels are half a step wide: on the crisp edge itself the four reads jump, and the rim beads.
-        float step = 0.015;
+        // A fast glyph's outline is read at four moments, each soft enough to reach the next.
+        float step = max(0.015, length(way) / 6.0);
         level soft = level(log2(0.5 * step * float(spriteTex.get_width())));
-        float ax = spriteTex.sample(blurred, uv + float2(step, 0.0), soft).a - spriteTex.sample(blurred, uv - float2(step, 0.0), soft).a;
-        float ay = spriteTex.sample(blurred, uv + float2(0.0, step), soft).a - spriteTex.sample(blurred, uv - float2(0.0, step), soft).a;
+        float ax = 0.0, ay = 0.0;
+        int moments = fast ? 4 : 1;
+        for (int i = 0; i < moments; i++) {
+            float2 at = uv + way * ((float(i) + 0.5) / float(moments) - 0.5);
+            ax += spriteTex.sample(blurred, at + float2(step, 0.0), soft).a - spriteTex.sample(blurred, at - float2(step, 0.0), soft).a;
+            ay += spriteTex.sample(blurred, at + float2(0.0, step), soft).a - spriteTex.sample(blurred, at - float2(0.0, step), soft).a;
+        }
+        ax /= float(moments);
+        ay /= float(moments);
         float3 n = normalize(float3(-ax * 2.5, -ay * 2.5, 0.65));
         float edge = saturate(length(float2(ax, ay)) * 2.2);
         rgb += evalEmojiLights(in.pixel, n, edge, lights) * tex.a;

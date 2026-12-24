@@ -14,6 +14,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Changed
 
+- Fast emoji leave a streak, on iOS and the web ([ADR-0045](docs/decisions/ADR-0045-fast-characters-leave-a-streak.md)), so throws, falls
+  and spins read as speed. Slow ones stay crisp, reduced motion has none, and no plan changes. Not yet run on a phone.
 - Bright light keeps its colour, on iOS and the web ([ADR-0044](docs/decisions/ADR-0044-highlights-keep-their-colour.md)): fire goes to
   gold and ice to pale cyan where both burned to flat white, and dark gradients no longer show bands. Frames change; no plan does.
   Not yet run on a phone.

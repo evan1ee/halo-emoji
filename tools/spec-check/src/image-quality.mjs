@@ -1,7 +1,6 @@
 // Image quality: how well the picture itself is made, whatever the idea. Three advisory checks over what HaloFXRender measures
 // on rendered frames (packages/ios/Sources/HaloFXVisual/EffectImageQuality.swift). They never accept or refuse a recipe and
-// enter no score: two of the three faults are the engine's, and a recipe could only avoid them by shrinking or slowing its
-// emoji, which would make it worse. They say what the picture lacks and give engine work a number to move.
+// enter no score. They say what the picture lacks and give engine work a number to move.
 //
 // Limits proposed on 2026-12-24 from the 34 catalogue recipes on one Mac; no person has confirmed them.
 
@@ -10,7 +9,7 @@ export const IMAGE = {
   burnedPeak: 0.05, // share of the stage that may be burned to flat white in the worst frame
   burned: 0.01, // a frame with more burned than this counts toward the time below
   burnedSeconds: 0.5, // a hit may burn out; it may not stay so for longer than this
-  step: 12, // points an emoji may move between two frames at 60 fps before its edges are seen apart
+  step: 12, // points an emoji may jump between two frames at 60 fps, past the streak it leaves, before its edges are seen apart
   run: 6, // this many such steps in a row (0.1 s) read as strobing; fewer are a pop or a hit
 };
 
@@ -70,9 +69,9 @@ export function imageQuality(metrics, recipe = null, limits = IMAGE) {
       fail: 'Light burns out to flat white and hides colour and shape. Overlap fewer bright layers, or lower the light and bloom there.', paths: ['/visual/layers', '/visual/lights', '/visual/passes'],
     },
     {
-      id: 'strobing', pass: m.strobes === null ? null : m.strobes.length === 0, cause: 'engine', gap: 'gap.motion-blur',
+      id: 'strobing', pass: m.strobes === null ? null : m.strobes.length === 0, cause: 'recipe', gap: 'gap.motion-blur',
       evidence: m.strobes === null ? 'not measured' : run ? `\`${run.character}\` jumps up to ${run.points}pt a frame for ${run.frames} frames from ${run.from}s (${m.strobes.length} such stretch(es))` : 'no fast stretch',
-      fail: 'A fast emoji is seen as separate copies. The engine cannot blur it along its path yet: keep the speed the story needs.', paths: run ? [`/characters/${actor}`] : [],
+      fail: 'The emoji jumps from place to place, which leaves no streak, so it is seen as separate copies. Give the way between those keys some time, or hide the emoji while it jumps.', paths: run ? [`/characters/${actor}`] : [],
     },
   ];
   return {

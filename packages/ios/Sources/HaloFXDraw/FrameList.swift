@@ -149,7 +149,8 @@ package struct FrameList {
                 shadowTags += Array(repeating: .init(track), count: own.count)
             }
         }
-        characters = FrameRules.sprites(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport)
+        characters = FrameRules.sprites(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport,
+                                        shutter: optionalPasses)
     }
 }
 
@@ -194,9 +195,9 @@ extension FrameRules {
         return u
     }
 
-    /// Cast shadows, then the characters with their ghosts and overlays, then shattered pieces.
+    /// Cast shadows, then the characters with their ghosts and overlays, then shattered pieces. `shutter`: fast ones streak.
     package static func sprites(_ script: EffectScript, at time: Double, size: CGSize, offset: EffectVector, scale: Double,
-                                viewport: SIMD2<Float>) -> [SpriteDraw] {
+                                viewport: SIMD2<Float>, shutter: Bool) -> [SpriteDraw] {
         guard !script.characters.isEmpty || !script.emojiFragments.isEmpty else { return [] }
         var out: [SpriteDraw] = []
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
@@ -222,8 +223,7 @@ extension FrameRules {
         for track in script.characters {
             guard let pose = track.pose(at: time), pose.opacity > 0.002 else { continue }
             let tag = SceneTag(track)
-            func glyph(_ emoji: String, _ pose: CharacterPose, opacity: Double) {
-                guard opacity > 0.002 else { return }
+            func main(_ emoji: String, _ pose: CharacterPose, at time: Double, opacity: Double) -> SpriteUniforms {
                 var u = SpriteUniforms(
                     viewport: viewport,
                     center: SIMD2(Float((pose.x * size.width + offset.dx) * scale), Float((pose.y * size.height + offset.dy) * scale)),
@@ -236,31 +236,48 @@ extension FrameRules {
                     uvRect: SIMD4(0, 0, 1, 1)
                 )
                 u.apply(pose.look, time: time)
-                out.append(SpriteDraw(emoji: emoji, uniforms: u, tag: tag))
+                return u
             }
-            func draw(_ pose: CharacterPose) {
+            func view(_ time: Double) -> CharacterShutter.Affine {
+                CharacterShutter.view(script, track.planeDepth, at: time, size: size, scale: scale)
+            }
+            /// `shown`: when this pose is struck, which for an echo is before `time`.
+            func draw(_ pose: CharacterPose, shown: Double) {
+                var streak = main(pose.emoji, pose, at: time, opacity: 1)
+                if shutter {
+                    CharacterShutter.smear(&streak, view: view(time), at: 0, scale: scale) { by in
+                        track.pose(at: shown + by).map { (main($0.emoji, $0, at: time, opacity: 1), view(time + by)) }
+                    }
+                }
+                func glyph(_ emoji: String, opacity: Double) {
+                    guard opacity > 0.002 else { return }
+                    var u = main(emoji, pose, at: time, opacity: opacity)
+                    (u.smear0, u.smear1) = (streak.smear0, streak.smear1)
+                    out.append(SpriteDraw(emoji: emoji, uniforms: u, tag: tag))
+                }
                 if let from = pose.blendFrom, pose.blend < 1 {
-                    glyph(from, pose, opacity: pose.opacity * (1 - pose.blend))
-                    glyph(pose.emoji, pose, opacity: pose.opacity * pose.blend)
+                    glyph(from, opacity: pose.opacity * (1 - pose.blend))
+                    glyph(pose.emoji, opacity: pose.opacity * pose.blend)
                 } else {
-                    glyph(pose.emoji, pose, opacity: pose.opacity)
+                    glyph(pose.emoji, opacity: pose.opacity)
                 }
             }
             if let ghost = track.ghost {
                 for i in stride(from: ghost.count, through: 1, by: -1) {
-                    guard var echo = track.pose(at: time - Double(i) * ghost.spacing) else { continue }
+                    let shown = time - Double(i) * ghost.spacing
+                    guard var echo = track.pose(at: shown) else { continue }
                     echo.opacity *= ghost.opacity * (1 - Double(i - 1) / Double(ghost.count + 1))
                     if let tint = ghost.tint { echo.look.tint = tint; echo.look.tintAmount = max(echo.look.tintAmount, 0.65) }
-                    draw(echo)
+                    draw(echo, shown: shown)
                 }
             }
-            draw(pose)
-            for overlay in pose.overlays where overlay.opacity > 0.002 {
+            draw(pose, shown: time)
+            func worn(_ overlay: CharacterOverlayPose, _ pose: CharacterPose) -> SpriteUniforms {
                 let flipSign = pose.flipX ? -1.0 : 1.0
                 let ox = pose.x * size.width + overlay.offsetX * (characterDesignSize * stageScale) * pose.scaleX * flipSign + offset.dx
                 let oy = pose.y * size.height + overlay.offsetY * (characterDesignSize * stageScale) * pose.scaleY + offset.dy
                 let side = Float(characterDesignSize * stageScale * overlay.scale * scale)
-                let u = SpriteUniforms(
+                return SpriteUniforms(
                     viewport: viewport,
                     center: SIMD2(Float(ox * scale), Float(oy * scale)),
                     size: SIMD2(side, side),
@@ -271,6 +288,16 @@ extension FrameRules {
                     tint: SIMD4(1, 1, 1, 1),
                     uvRect: SIMD4(0, 0, 1, 1)
                 )
+            }
+            for (i, overlay) in pose.overlays.enumerated() where overlay.opacity > 0.002 {
+                var u = worn(overlay, pose)
+                if shutter {
+                    CharacterShutter.smear(&u, view: view(time), at: 0, scale: scale) { by in
+                        guard let there = track.pose(at: time + by), there.overlays.indices.contains(i),
+                              there.overlays[i].emoji == overlay.emoji else { return nil }
+                        return (worn(there.overlays[i], there), view(time + by))
+                    }
+                }
                 out.append(SpriteDraw(emoji: overlay.emoji, uniforms: u, tag: tag))
             }
         }
