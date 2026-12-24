@@ -125,6 +125,21 @@ test('Phase 5 interaction showcase recipes (emoji-fight, love, rose-presentation
   }
 });
 
+test('registry 28: bending a glyph and a loose body each need their capability', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 28;
+  recipe.characters[0].jiggle = 0.6;
+  recipe.characters[0].keyframes = [{ t: 0.4, bend: 0.5, bulge: -0.2 }, { t: 0.8, squash: 0.4, squashAngle: 0.8 }];
+  const needs = ['emoji.flex', 'emoji.jiggle'];
+  const undeclared = validateRecipe(recipe, spec);
+  for (const id of needs) assert.ok(undeclared.problems.some((p) => p.rule === 'S13' && p.message.includes(`\`${id}\``)), id);
+  recipe.requires.capabilities = [...new Set([...recipe.requires.capabilities, ...needs])];
+  const declared = validateRecipe(recipe, spec);
+  assert.equal(declared.ok, true, JSON.stringify(declared.problems));
+  recipe.characters[0].keyframes[0].bend = 1.4;
+  assert.equal(validateRecipe(recipe, spec).ok, false);
+});
+
 test('registry 19: emoji look, wobble, glyph blend, smooth path, ghost, shadow, extended eases and layer glyphs each need their capability', () => {
   const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
   recipe.requires.registry = 19;

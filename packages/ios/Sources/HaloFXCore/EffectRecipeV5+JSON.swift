@@ -466,6 +466,10 @@ extension EffectRecipeV5 {
                 blur: num(kf["blur"]),
                 wave: num(kf["wave"]),
                 melt: num(kf["melt"]),
+                bend: num(kf["bend"]),
+                bulge: num(kf["bulge"]),
+                squash: num(kf["squash"]),
+                squashAngle: num(kf["squashAngle"]),
                 wobble: num(kf["wobble"]),
                 swap: kf["swap"] as? String,
                 emits: kf["emits"] as? String
@@ -493,6 +497,7 @@ extension EffectRecipeV5 {
                           tint: rgba($0["tint"]))
             },
             shadow: (d["shadow"] as? [String: Any]).map { ShadowSpec(ground: num($0["ground"]), opacity: num($0["opacity"])) },
+            jiggle: num(d["jiggle"]),
             mask: d["mask"] as? String,
             depth: num(d["depth"])
         )

@@ -8,6 +8,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Emoji that bend ([ADR-0046](docs/decisions/ADR-0046-emoji-bend-and-follow-through.md), registry 28), on iOS and in the web player: `bend`, `bulge`,
+  `squash` with `squashAngle` on a character's keys (`emoji.flex`), and `jiggle` on a character (`emoji.jiggle`), a body that lags,
+  swings past and settles. No shipped recipe uses them yet. Not yet run on a phone.
 - Image quality advice in `evaluate_recipe`, `compare_recipes` and `npm run check`: sharpness, clipping and strobing, measured on
   rendered frames. It never blocks and enters no score. Eight gaps in picture quality,
   acting and sound are recorded in the capability catalogue (P4 to P6, proposed).

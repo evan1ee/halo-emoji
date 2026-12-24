@@ -57,6 +57,20 @@ fn drawn(uv: vec2f, level: f32) -> vec4f {
   return textureSampleLevel(sprite, smp, uv, level) * kept.x * kept.y;
 }
 
+// Where in the picture a pixel of the bent glyph comes from: `unflexed` in EffectCompositor.metal, which explains it.
+fn unflexed(at: vec2f, curl: f32, bulge: f32) -> vec2f {
+  var uv = at;
+  if (abs(curl) > 0.002) {
+    let radius = 1.0 / abs(curl);
+    let side = sign(curl);
+    let from_ = vec2f(radius - (uv.x - 0.5) * side, 0.89 - uv.y);
+    uv = vec2f(0.5 + side * (radius - length(from_)), 0.89 - radius * atan2(from_.y, from_.x));
+  }
+  let row = cos(3.14159265 * clamp(uv.y - 0.5, -0.5, 0.5));
+  uv.x = 0.5 + (uv.x - 0.5) / (1.0 + 0.35 * bulge * row);
+  return uv;
+}
+
 // A glyph seen all along its way while the shutter is open: `smearedGlyph` in EffectCompositor.metal, which explains it.
 fn smeared(uv: vec2f, way: vec2f, pixels: f32, wide: f32) -> vec4f {
   let width = f32(textureDimensions(sprite).x);
@@ -95,12 +109,13 @@ fn spriteColor(v: Varying) -> vec4f {
   let way = select(vec2f(0.0), u.smear0.xy + u.smear0.zw * v.uv.x + u.smear1.xy * v.uv.y, fast);
   var tex: vec4f;
   var aura = vec4f(0.0);
-  if (any(u.look1 != vec4f(0.0)) || u.look2.x != 0.0) {
+  if (any(u.look1 != vec4f(0.0)) || any(u.look2 != vec4f(0.0))) {
     let tintK = u.look1.x;
     let glow = u.look1.y;
     let blur = u.look1.z;
     let wave = u.look1.w;
     let melt = u.look2.x;
+    if (u.look2.y != 0.0 || u.look2.z != 0.0) { uv = unflexed(uv, u.look2.y, u.look2.z); }
     // Wave: rows slide sideways. Melt: below 35 % each column stretches down by its own amount.
     uv.x -= wave * 0.07 * sin(uv.y * 14.0 + u.look0.w * 9.0);
     if (melt > 0.0) {

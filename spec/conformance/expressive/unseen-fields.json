@@ -1,6 +1,6 @@
 {
   "$comment" : "Recorded by ExpressivePixelTests (HALO_WRITE_EXPRESSIVE=1); do not edit. Probes that change drawn parts of the plan but no frame.",
-  "sampled" : 433,
+  "sampled" : 438,
   "unseen" : [
     "fields/characters[].role",
     "fields/expressions[].id",

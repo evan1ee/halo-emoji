@@ -185,6 +185,9 @@
       "emoji.extended-ease" : [
         "characters"
       ],
+      "emoji.flex" : [
+        "characters"
+      ],
       "emoji.ghost" : [
         "characters"
       ],
@@ -192,6 +195,9 @@
         "characters"
       ],
       "emoji.glyph-swap" : [
+        "characters"
+      ],
+      "emoji.jiggle" : [
         "characters"
       ],
       "emoji.keyframes" : [
@@ -1978,10 +1984,19 @@
       "characters[].ghost.tint" : [
         "characters"
       ],
+      "characters[].jiggle" : [
+        "characters"
+      ],
       "characters[].keyframes[].at" : [
         "characters"
       ],
+      "characters[].keyframes[].bend" : [
+        "characters"
+      ],
       "characters[].keyframes[].blur" : [
+        "characters"
+      ],
+      "characters[].keyframes[].bulge" : [
         "characters"
       ],
       "characters[].keyframes[].ease" : [
@@ -2021,6 +2036,12 @@
         "characters"
       ],
       "characters[].keyframes[].skewY" : [
+        "characters"
+      ],
+      "characters[].keyframes[].squash" : [
+        "characters"
+      ],
+      "characters[].keyframes[].squashAngle" : [
         "characters"
       ],
       "characters[].keyframes[].swap" : [

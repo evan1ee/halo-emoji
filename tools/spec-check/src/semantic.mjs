@@ -407,6 +407,7 @@ export function validateSemantics(source, index) {
       if (ch.path === 'smooth') need('emoji.smooth-path', `${p}/path`, 'emoji capability');
       if (ch.ghost) need('emoji.ghost', `${p}/ghost`, 'emoji capability');
       if (ch.shadow) need('emoji.shadow', `${p}/shadow`, 'emoji capability');
+      if (ch.jiggle !== undefined) need('emoji.jiggle', `${p}/jiggle`, 'emoji capability');
       checkMask(ch, p);
       if (ch.depth !== undefined) used.add('stage.camera-depth');
       const chStart = resolve(ch.start ?? 0);
@@ -420,6 +421,7 @@ export function validateSemantics(source, index) {
           if (['skewX', 'skewY', 'tint', 'tintAmount', 'glow', 'glowColor', 'blur', 'wave', 'melt'].some((k) => kf[k] !== undefined)) {
             need('emoji.look', kp, 'emoji capability');
           }
+          if (['bend', 'bulge', 'squash', 'squashAngle'].some((k) => kf[k] !== undefined)) need('emoji.flex', kp, 'emoji capability');
           if (kf.wobble !== undefined) need('emoji.wobble', `${kp}/wobble`, 'emoji capability');
           if (kf.swap === 'blend') need('emoji.glyph-blend', `${kp}/swap`, 'emoji capability');
           if (['elastic', 'bounce', 'anticipate', 'outExpo', 'inOutBack'].includes(kf.ease)) need('emoji.extended-ease', `${kp}/ease`, 'emoji capability');

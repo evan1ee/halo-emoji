@@ -175,7 +175,7 @@ function castMotion(characters, resolveTime) {
     else if (range >= 1.35) tokens.add(`${who}:${scales[scales.length - 1] >= scales[0] ? 'grows' : 'shrinks'}`);
     if (kfs.some((k) => isNum(k.rotation) && Math.abs(k.rotation - (ch.rotation ?? 0)) > 0.6)) tokens.add(`${who}:turns`);
     if (kfs.some((k) => isNum(k.scaleX) || isNum(k.scaleY) || isNum(k.skewX) || isNum(k.skewY))) tokens.add(`${who}:squash`);
-    if (kfs.some((k) => k.wobble || k.wave || k.melt)) tokens.add(`${who}:deforms`);
+    if (kfs.some((k) => k.wobble || k.wave || k.melt || k.bend || k.bulge || k.squash) || ch.jiggle) tokens.add(`${who}:deforms`);
     if (kfs.some((k) => k.flipX !== undefined)) tokens.add(`${who}:flips`);
     if (kfs.some((k) => isNum(k.opacity) && k.opacity < 0.5)) tokens.add(`${who}:vanishes`);
     if (kfs.some((k) => k.tint || isNum(k.glow))) tokens.add(`${who}:lights-up`);
@@ -418,7 +418,7 @@ function detectArchetypes(recipe, ctx) {
     const leadIndex = (recipe.characters ?? []).indexOf(lead);
     const centred = Math.abs((lead.at?.[0] ?? 0.5) - 0.5) < 0.12 && Math.abs((lead.at?.[1] ?? 0.5) - 0.5) < 0.15;
     const kfs = lead.keyframes ?? [];
-    const acted = kfs.some((k) => Array.isArray(k.at) || k.emoji || (isNum(k.scale) && Math.abs(k.scale - (lead.scale ?? 1)) > 0.15) || isNum(k.rotation) || k.wobble || k.melt || k.wave || isNum(k.scaleX) || isNum(k.scaleY))
+    const acted = kfs.some((k) => Array.isArray(k.at) || k.emoji || (isNum(k.scale) && Math.abs(k.scale - (lead.scale ?? 1)) > 0.15) || isNum(k.rotation) || k.wobble || k.melt || k.wave || k.bend || k.bulge || k.squash || isNum(k.scaleX) || isNum(k.scaleY))
       || (recipe.expressions ?? []).some((e) => e.character === lead.id) || (recipe.actions ?? []).some((a) => a.actor === lead.id || a.actors?.includes(lead.id)) || lead.path;
     if (centred && !acted) {
       found.push({ id: 'static-centred-hero', message: 'The hero sits centred and nothing happens to it; the effect happens around the emoji instead of through it.', paths: [`/characters/${leadIndex}`] });

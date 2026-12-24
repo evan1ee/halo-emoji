@@ -2646,6 +2646,28 @@
           "$ref": "#/$defs/unit",
           "description": "Downward sag and drip below the glyph's middle (`emoji.look`)."
         },
+        "bend": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Arches the glyph from its foot: 1 its top leans far right, -1 far left (`emoji.flex`)."
+        },
+        "bulge": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Puffs the glyph's middle out, or below 0 pinches it (`emoji.flex`)."
+        },
+        "squash": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Flattens the glyph along `squashAngle` and widens it across, keeping its area; below 0 stretches it (`emoji.flex`)."
+        },
+        "squashAngle": {
+          "type": "number",
+          "description": "Radians: the direction `squash` works along (0 sideways, 1.57 up and down, the default) (`emoji.flex`)."
+        },
         "wobble": {
           "$ref": "#/$defs/unit",
           "description": "Jelly impulse at this key (`emoji.wobble`)."
@@ -2808,6 +2830,10 @@
               "$ref": "#/$defs/unit"
             }
           }
+        },
+        "jiggle": {
+          "$ref": "#/$defs/unit",
+          "description": "How loosely the body follows its feet: it lags, swings past and settles as the character moves (`emoji.jiggle`)."
         },
         "mask": {
           "$ref": "#/$defs/label",

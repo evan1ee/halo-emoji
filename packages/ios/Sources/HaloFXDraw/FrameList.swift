@@ -236,6 +236,7 @@ extension FrameRules {
                     uvRect: SIMD4(0, 0, 1, 1)
                 )
                 u.apply(pose.look, time: time)
+                u.apply(pose.flex)
                 return u
             }
             func view(_ time: Double) -> CharacterShutter.Affine {

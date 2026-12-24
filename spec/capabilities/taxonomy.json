@@ -643,6 +643,8 @@
      "capabilities": [
       "emoji.look",
       "emoji.wobble",
+      "emoji.flex",
+      "emoji.jiggle",
       "modifier.beats"
      ],
      "gaps": [
@@ -997,7 +999,8 @@
      "coverage": "strong",
      "capabilities": [
       "motion.ballistic",
-      "interaction.action.recoil"
+      "interaction.action.recoil",
+      "emoji.jiggle"
      ]
     },
     {
@@ -1025,6 +1028,7 @@
      "capabilities": [
       "motion.spring",
       "emoji.wobble",
+      "emoji.jiggle",
       "emoji.extended-ease",
       "visual.chains"
      ],
@@ -1885,16 +1889,16 @@
   },
   {
    "id": "gap.glyph-deform",
-   "title": "Emoji that bend",
+   "title": "Expressions that bend the face",
    "type": "primitive",
    "phase": "P5 (proposed)",
-   "value": 5,
-   "cost": "L",
-   "today": "An emoji stretches, shears, ripples and melts as one flat picture. 26 expressions share 12 movement patterns, and a change of feeling is mostly a change of glyph.",
-   "proposal": "A small grid over the glyph with bend, bulge, squash along any direction, and a jiggle that follows its movement.",
-   "determinism": "holds if the jiggle is baked like chains",
-   "performance": "one grid per character",
-   "unlocks": "Acting: a face that leans into a move, puffs up, flinches, or wobbles to rest."
+   "value": 3,
+   "cost": "M",
+   "today": "A recipe can bend, puff and squash a character by keys, and let its body follow its feet loosely (`emoji.flex`, `emoji.jiggle`, ADR-0046). The 26 expressions do not use them: they still share 12 movement patterns, and no shipped recipe has them yet.",
+   "proposal": "Give expressions their own bend and puff, in a new version so that shipped shows do not change.",
+   "determinism": "holds: functions of time",
+   "performance": "a formula per pixel of the emoji",
+   "unlocks": "A face that acts on its own: it flinches, puffs up or leans in without hand-made keys."
   },
   {
    "id": "gap.landmarks",

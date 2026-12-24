@@ -153,6 +153,8 @@ package struct CharacterPose: Sendable, Equatable {
     package var overlays: [CharacterOverlayPose] = []
     /// Shear, tint, aura, blur and warps (`CharacterLook.plain` when none).
     package var look: CharacterLook = .plain
+    /// How the glyph is bent and puffed; a squash is in the scale and the look's shear already.
+    package var flex = CharacterFlex()
     /// While a glyph change dissolves: the outgoing glyph, drawn at `1 − blend` under `emoji` at `blend`.
     package var blendFrom: String?
     package var blend: Double = 1
@@ -181,6 +183,9 @@ package struct CharacterTrack: Sendable, Equatable {
     package var smoothPath = false
     package var ghost: CharacterGhost?
     package var shadow: CharacterShadow?
+    /// Registry revision 28: flex keys, and how far the body is behind the feet.
+    package var flexes: [CharacterFlexKey] = []
+    package var sway: CharacterSway?
     package var maskIndex: Int?
     package var planeDepth: Double?
 
@@ -330,6 +335,11 @@ package struct CharacterTrack: Sendable, Equatable {
             }
         }
 
+        var look = looks.isEmpty ? CharacterLook.plain : look(at: time)
+        var flex = flex(at: time)
+        flex.squashed(&sx, &sy, &look)
+        swing(&flex, &sx, &sy, rotation: rot, flipped: base.flipX, at: time)
+
         return CharacterPose(
             id: id,
             emoji: activeEmoji,
@@ -344,7 +354,8 @@ package struct CharacterTrack: Sendable, Equatable {
             anchorX: anchorX,
             anchorY: anchorY,
             overlays: overlays,
-            look: looks.isEmpty ? .plain : look(at: time),
+            look: look,
+            flex: flex,
             blendFrom: blendFrom,
             blend: blend
         )

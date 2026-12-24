@@ -134,6 +134,8 @@ extension EffectRecipeV5 {
         let usesLook = sortedKeys.contains(where: \.kf.setsLook)
         var curLook = CharacterLook.plain
         var looks: [CharacterLookKey] = usesLook ? [CharacterLookKey(time: start, look: .plain, ease: .linear)] : []
+        var curFlex = CharacterFlex()
+        var flexes: [CharacterFlexKey] = sortedKeys.contains(where: \.kf.setsFlex) ? [CharacterFlexKey(time: start, flex: curFlex, ease: .linear)] : []
         var wobbles: [CharacterWobble] = []
         var blends: [CharacterGlyphBlend] = []
         func color(_ v: [Double]?) -> EffectColor? {
@@ -155,6 +157,11 @@ extension EffectRecipeV5 {
             if let v = kf.wave { curLook.wave = clampUnit(v) }
             if let v = kf.melt { curLook.melt = clampUnit(v) }
             if usesLook { looks.append(CharacterLookKey(time: max(start, t), look: curLook, ease: kf.ease ?? .easeInOut)) }
+            if let v = kf.bend { curFlex.bend = min(max(v, -1), 1) }
+            if let v = kf.bulge { curFlex.bulge = min(max(v, -1), 1) }
+            if let v = kf.squash { curFlex.squash = min(max(v, -1), 1) }
+            if let v = kf.squashAngle { curFlex.squashAngle = v }
+            if kf.setsFlex { flexes.append(CharacterFlexKey(time: max(start, t), flex: curFlex, ease: kf.ease ?? .easeInOut)) }
             if let w = kf.wobble, w > 0 { wobbles.append(CharacterWobble(time: max(start, t), amount: clampUnit(w))) }
             if let e = kf.emoji, e != previousEmoji, kf.swap == "blend", t > previousTime {
                 blends.append(CharacterGlyphBlend(start: previousTime, end: t, from: previousEmoji, to: e))
@@ -167,10 +174,10 @@ extension EffectRecipeV5 {
             if let o = kf.opacity { curOpacity = o }
             if let f = kf.flipX { curFlip = f }
             if let e = kf.emoji { curEmoji = e }
-            // A key that sets only the look or a jelly impulse leaves the transform's segments as they are.
+            // A key that sets only the look, the flex or a jelly impulse leaves the transform's segments as they are.
             let movesTransform = kf.at != nil || kf.scale != nil || kf.scaleX != nil || kf.scaleY != nil || kf.rotation != nil
                 || kf.opacity != nil || kf.flipX != nil || kf.emoji != nil
-            if !movesTransform, kf.setsLook || kf.wobble != nil { continue }
+            if !movesTransform, kf.setsLook || kf.setsFlex || kf.wobble != nil { continue }
             frames.append(CharacterKeyframe(
                 time: max(start, t), x: curX, y: curY, scaleX: curSX, scaleY: curSY,
                 rotation: curRot, opacity: curOpacity, flipX: curFlip, emoji: curEmoji, ease: kf.ease ?? .easeInOut
@@ -191,6 +198,7 @@ extension EffectRecipeV5 {
             keyframes: frames
         )
         track.looks = looks
+        track.flexes = flexes
         track.wobbles = wobbles
         track.glyphBlends = blends
         track.smoothPath = ch.path == "smooth"
@@ -242,6 +250,8 @@ extension EffectRecipeV5 {
                 )
             }
             track.expressions = charExpressions
+            // Last, since it follows everything else that moves the character.
+            if let loose = characters.first(where: { $0.id == track.id })?.jiggle { track.loosen(min(max(loose, 0), 1), on: CGSize(width: stage.width, height: stage.height)) }
             finalTracks.append(track)
         }
         finalTracks.sort { $0.zIndex < $1.zIndex }

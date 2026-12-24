@@ -4,9 +4,10 @@ import HaloFXDraw
 
 /// Canvas drawing of `CharacterLook` (registry revision 19): shear, luminance-keeping tint, silhouette aura, defocus, and
 /// the wave (row slices) and melt (column slices) warps; and the characters' contact shadows. The compositor draws the
-/// same look in `haloCompSpriteFragment`; where both warps are keyed, Canvas draws the melt only.
+/// same look in `haloCompSpriteFragment`; where several warps are keyed, Canvas draws one: the flex
+/// (registry revision 28), else the melt, else the wave.
 extension EffectRenderer {
-    static func drawLookGlyph(_ emoji: String, in rect: CGRect, look: CharacterLook, time: Double, context: GraphicsContext) {
+    static func drawLookGlyph(_ emoji: String, in rect: CGRect, look: CharacterLook, flex: CharacterFlex = .init(), time: Double, context: GraphicsContext) {
         var ctx = context
         let side = rect.width
         if look.skewX != 0 || look.skewY != 0 {
@@ -21,7 +22,7 @@ extension EffectRenderer {
             return
         }
         let image = Image(decorative: cgImage, scale: 1.0)
-        if look.isPlain {
+        if look.isPlain, flex.keepsShape {
             ctx.draw(image, in: rect)
             return
         }
@@ -46,6 +47,25 @@ extension EffectRenderer {
             }
             let r = row(t.red, 0), g = row(t.green, 1), b = row(t.blue, 2)
             ctx.addFilter(.colorMatrix(lookMatrix([r.0, r.1, r.2, 0, 0, g.0, g.1, g.2, 0, 0, b.0, b.1, b.2, 0, 0, 0, 0, 0, 1, 0])))
+        }
+        if !flex.keepsShape {
+            // Rows along the arch, each turned and widened on its own.
+            let rows = 72, curl = flex.curl, h = side / Double(rows)
+            let foot = CGPoint(x: rect.midX, y: rect.minY + side * CharacterFlex.foot)
+            for i in 0..<rows {
+                let v = (Double(i) + 0.5) / Double(rows), up = CharacterFlex.foot - v, turn = curl * up
+                // Along a circle of radius 1 / curl through the foot.
+                let x = abs(curl) > 0.002 ? (1 - cos(turn)) / curl : 0, y = abs(curl) > 0.002 ? sin(turn) / curl : up
+                var strip = ctx
+                strip.translateBy(x: foot.x + side * x, y: foot.y - side * y)
+                strip.rotate(by: .radians(turn))
+                strip.scaleBy(x: flex.width(at: v), y: 1)
+                // The outer side of the arch is longer than its middle: the rows overlap there by what it lacks.
+                let overlap = h * (0.5 + 0.5 * abs(curl)) + 0.5
+                strip.clip(to: Path(CGRect(x: -side, y: -overlap, width: 2 * side, height: 2 * overlap)))
+                strip.draw(image, in: CGRect(x: -side / 2, y: -v * side, width: side, height: side))
+            }
+            return
         }
         if look.melt > 0.004 {
             // Columns sag from 35 % down, each by its own amount, so the lower half drips.

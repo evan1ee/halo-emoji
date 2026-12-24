@@ -281,12 +281,14 @@ const FIELD_ROWS = [
   ...[['count', 1, 6], ['spacing', 0.02, 0.2], ['opacity', 0.1, 0.9], ['tint', RED, BLUE]].map(([k, a, b]) => [`characters[].ghost.${k}`, 'ghost', `${C}/ghost/${k}`, a, b]),
   ...[['ground', 0.6, 0.95], ['opacity', 0.1, 0.9]].map(([k, a, b]) => [`characters[].shadow.${k}`, 'ghost', `${C}/shadow/${k}`, a, b, { '/stage': { backdrop: { opacity: 1, color: '#e0e0e0' } } }]),
   ...[['t', 0.6, 1.4], ['at', [0.2, 0.2], [0.8, 0.8]], ['scale', 0.5, 2], ['scaleX', 0.5, 2], ['scaleY', 0.5, 2], ['rotation', 0, 80], ['opacity', 0.1, 1], ['flipX', false, true], ['emoji', '💥', '🌙'],
-    ['skewX', 0, 1], ['skewY', 0, 1], ['glow', 0, 1], ['blur', 0, 1], ['wave', 0, 1], ['melt', 0, 1], ['wobble', 0, 1]]
+    ['skewX', 0, 1], ['skewY', 0, 1], ['glow', 0, 1], ['blur', 0, 1], ['wave', 0, 1], ['melt', 0, 1], ['bend', -1, 1], ['bulge', -1, 1], ['squash', -1, 1], ['wobble', 0, 1]]
     .map(([k, a, b]) => [`characters[].keyframes[].${k}`, 'keyed', `${K}/${k}`, a, b]),
   ['characters[].keyframes[].ease', 'keyed', `${K}/ease`, 'linear', 'easeInOut'],
   ['characters[].keyframes[].tint', 'keyed', `${K}/tint`, RED, BLUE, { [`${K}/tintAmount`]: 0.8 }],
   ['characters[].keyframes[].tintAmount', 'keyed', `${K}/tintAmount`, 0.1, 1, { [`${K}/tint`]: RED }],
   ['characters[].keyframes[].glowColor', 'keyed', `${K}/glowColor`, RED, BLUE, { [`${K}/glow`]: 1 }],
+  ['characters[].keyframes[].squashAngle', 'keyed', `${K}/squashAngle`, 0, 0.8, { [`${K}/squash`]: 0.8 }],
+  ['characters[].jiggle', 'keyed', `${C}/jiggle`, 0, 1],
   ['characters[].keyframes[].swap', 'keyed', `${K}/swap`, 'cut', 'blend', { [`${K}/emoji`]: '🌙' }],
   // expressions
   ['expressions[].id', 'express', `${E}/id`, 'one', 'two'],
@@ -560,7 +562,7 @@ export function capabilityProbes(registry) {
       case 'emoji': {
         const rows = {
           'emoji.character': ['pair', '/characters/1', null, FRIEND], 'emoji.keyframes': ['base', `${C}/keyframes`, null, KEYS], 'emoji.glyph-swap': ['keyed', `${K}/emoji`, null, '🌙'],
-          'emoji.overlay': ['express', `${E}/overlayEmoji`, null, '💧'], 'emoji.look': ['keyed', K, KEYS[1], { ...KEYS[1], glow: 1, tint: BLUE, tintAmount: 0.8, melt: 0.5 }], 'emoji.wobble': ['keyed', `${K}/wobble`, null, 1],
+          'emoji.overlay': ['express', `${E}/overlayEmoji`, null, '💧'], 'emoji.look': ['keyed', K, KEYS[1], { ...KEYS[1], glow: 1, tint: BLUE, tintAmount: 0.8, melt: 0.5 }], 'emoji.flex': ['keyed', K, KEYS[1], { ...KEYS[1], bend: 0.8, bulge: 0.6 }], 'emoji.jiggle': ['keyed', `${C}/jiggle`, null, 1], 'emoji.wobble': ['keyed', `${K}/wobble`, null, 1],
           'emoji.glyph-blend': ['keyed', `${K}/swap`, 'cut', 'blend', { [`${K}/emoji`]: '🌙' }], 'emoji.smooth-path': ['keyed', `${C}/path`, 'linear', 'smooth'], 'emoji.ghost': ['keyed', `${C}/ghost`, null, { count: 4 }],
           'emoji.shadow': ['keyed', `${C}/shadow`, null, { opacity: 0.8 }], 'emoji.extended-ease': ['keyed', `${K}/ease`, 'linear', 'elastic'],
           'emoji.particle-glyphs': ['layer', `${L}/glyphs`, null, ['🌸', '🍀'], { ...plain, [`${L}/shape`]: 'glyph', [`${L}/layer`]: 'front', '/visual/glyphs': ['⭐️'] }],

@@ -70,7 +70,7 @@ struct SpriteUniforms {
     float4 uvRect;
     float4 look0;     // (skewX, skewY, margin, time)
     float4 look1;     // (tintAmount, glow, blur, wave)
-    float4 look2;     // (melt, -, -, -)
+    float4 look2;     // (melt, curl, bulge, -)
     float4 tintColor;
     float4 glowColor;
     float4 smear0;    // how far the picture moves while the shutter is open: (at its corner, more per u)
@@ -611,6 +611,21 @@ static float4 drawnGlyph(texture2d<float> tex, float2 uv, float2 dx, float2 dy) 
     return tex.sample(sized, uv, bias(mix(-GLYPH_FINER, -0.5, smoothstep(1.0, 2.0, artwork))));
 }
 
+// Where in the picture a pixel of the bent glyph comes from (CharacterFlex in EmojiFlex.swift): off the arch its middle line follows,
+// from the foot up, then out of the puffed rows.
+constant float FLEX_FOOT = 0.89;
+constant float FLEX_PUFF = 0.35;
+static float2 unflexed(float2 uv, float curl, float bulge) {
+    if (abs(curl) > 0.002) {
+        float radius = 1.0 / abs(curl), side = sign(curl);
+        float2 from = float2(radius - (uv.x - 0.5) * side, FLEX_FOOT - uv.y);
+        uv = float2(0.5 + side * (radius - length(from)), FLEX_FOOT - radius * atan2(from.y, from.x));
+    }
+    float row = cos(3.14159265 * clamp(uv.y - 0.5, -0.5, 0.5));
+    uv.x = 0.5 + (uv.x - 0.5) / (1.0 + FLEX_PUFF * bulge * row);
+    return uv;
+}
+
 // The way of the picture under a pixel while the shutter is open, in units of the picture.
 static float2 smearAt(float2 uv, constant SpriteUniforms &u) { return u.smear0.xy + u.smear0.zw * uv.x + u.smear1.xy * uv.y; }
 
@@ -638,9 +653,10 @@ fragment float4 haloCompSpriteFragment(SpriteVarying in [[stage_in]],
     float4 aura = float4(0.0);
     bool fast = u.smear1.z > 0.0;
     float2 way = fast ? smearAt(in.uv, u) : float2(0.0);
-    bool looked = any(u.look1 != float4(0.0)) || u.look2.x != 0.0;
+    bool looked = any(u.look1 != float4(0.0)) || any(u.look2 != float4(0.0));
     if (looked) {
         float tintK = u.look1.x, glow = u.look1.y, blur = u.look1.z, wave = u.look1.w, melt = u.look2.x;
+        if (u.look2.y != 0.0 || u.look2.z != 0.0) { uv = unflexed(uv, u.look2.y, u.look2.z); }
         // Wave: rows slide sideways. Melt: below 35 % each column stretches down by its own amount.
         uv.x -= wave * 0.07 * sin(uv.y * 14.0 + u.look0.w * 9.0);
         if (melt > 0.0) {

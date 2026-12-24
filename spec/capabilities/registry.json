@@ -3240,6 +3240,34 @@
         "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
         "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
       ],
+      "id" : "emoji.flex",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Keyed bending of the glyph itself: `bend` arches it from its foot, `bulge` puffs or pinches its middle, `squash` flattens it along any direction."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
+      "id" : "emoji.jiggle",
+      "kind" : "emoji",
+      "notes" : "Scheduled for M3 Web runtime.",
+      "platforms" : {
+        "ios" : "recipe",
+        "web" : "planned"
+      },
+      "summary" : "Follow-through: a character's body lags behind its feet as it moves, swings past and settles."
+    },
+    {
+      "evidence" : [
+        "packages/ios/Sources/HaloFXCore/EmojiLibrary.swift",
+        "packages/ios/Sources/HaloFXVisual/EffectRenderer+Emoji.swift"
+      ],
       "id" : "emoji.glyph-blend",
       "kind" : "emoji",
       "notes" : "Scheduled for M3 Web runtime.",
@@ -4635,6 +4663,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 27,
+  "registry" : 28,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

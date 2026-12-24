@@ -121,12 +121,12 @@ extension EffectRenderer {
             if let from = pose.blendFrom, pose.blend < 1 {
                 var out = local
                 out.opacity *= 1 - pose.blend
-                drawLookGlyph(from, in: rect, look: pose.look, time: time, context: out)
+                drawLookGlyph(from, in: rect, look: pose.look, flex: pose.flex, time: time, context: out)
                 var into = local
                 into.opacity *= pose.blend
-                drawLookGlyph(pose.emoji, in: rect, look: pose.look, time: time, context: into)
+                drawLookGlyph(pose.emoji, in: rect, look: pose.look, flex: pose.flex, time: time, context: into)
             } else {
-                drawLookGlyph(pose.emoji, in: rect, look: pose.look, time: time, context: local)
+                drawLookGlyph(pose.emoji, in: rect, look: pose.look, flex: pose.flex, time: time, context: local)
             }
         }
     }
