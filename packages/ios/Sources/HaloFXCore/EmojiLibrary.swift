@@ -186,6 +186,8 @@ package struct CharacterTrack: Sendable, Equatable {
     /// Registry revision 28: flex keys, and how far the body is behind the feet.
     package var flexes: [CharacterFlexKey] = []
     package var sway: CharacterSway?
+    /// Registry revision 35: what touching other characters does to it.
+    package var press: CharacterPress?
     package var maskIndex: Int?
     package var planeDepth: Double?
 
@@ -347,6 +349,7 @@ package struct CharacterTrack: Sendable, Equatable {
         flex.bend = min(max(flex.bend + played.bend, -1), 1)
         flex.bulge = min(max(flex.bulge + played.bulge, -1), 1)
         swing(&flex, &sx, &sy, rotation: rot, flipped: base.flipX, at: time)
+        pressed(&x, &y, &sx, &sy, &look, rotation: rot, flipped: base.flipX, at: time)
 
         var pose = CharacterPose(
             id: id,

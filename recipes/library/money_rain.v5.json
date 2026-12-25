@@ -8,7 +8,7 @@
     "summary": "A greedy 🤑 crouches and flings fistfuls of cash into the air three times, each toss bigger with a cash-register ka-ching; banknotes flip and see-saw down across the whole screen while two 💸 bills sprout wings and flap away for good.",
     "category": "wealth",
     "tags": ["emoji", "money", "wealth", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.studio",
       "text.formation",
@@ -48,7 +48,10 @@
       "audio.sound.clink",
       "haptic.impact",
       "haptic.style.medium",
-      "haptic.pattern"
+      "haptic.pattern",
+      "emoji.flex",
+      "emoji.acting",
+      "expression.happy.joy"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -94,12 +97,19 @@
       },
       "keyframes": [
         {
+          "t": 0.1,
+          "bulge": 0,
+          "bend": 0
+        },
+        {
           "t": 0.21,
           "at": [0.5, 0.66],
           "scaleX": 2.48,
           "scaleY": 2.184,
           "rotation": 0,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.4,
+          "bend": -0.18
         },
         {
           "t": 0.35,
@@ -110,14 +120,18 @@
           "ease": "easeOut",
           "wobble": 0.6,
           "glow": 0.4,
-          "glowColor": "#7dff9a"
+          "glowColor": "#7dff9a",
+          "bulge": -0.2,
+          "bend": 0.5
         },
         {
           "t": 0.6,
           "at": [0.5, 0.64],
           "scale": 2.34,
           "rotation": 0,
-          "ease": "outBack"
+          "ease": "outBack",
+          "bulge": 0.25,
+          "bend": 0
         },
         {
           "t": 0.81,
@@ -125,7 +139,9 @@
           "scaleX": 2.527,
           "scaleY": 2.132,
           "rotation": 0,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.5,
+          "bend": 0.2
         },
         {
           "t": 0.95,
@@ -135,14 +151,18 @@
           "rotation": -0.1,
           "ease": "easeOut",
           "wobble": 0.6,
-          "glow": 0.6
+          "glow": 0.6,
+          "bulge": -0.25,
+          "bend": -0.6
         },
         {
           "t": 1.2,
           "at": [0.5, 0.64],
           "scale": 2.34,
           "rotation": 0,
-          "ease": "outBack"
+          "ease": "outBack",
+          "bulge": 0.3,
+          "bend": 0
         },
         {
           "t": 1.36,
@@ -150,7 +170,9 @@
           "scaleX": 2.574,
           "scaleY": 2.08,
           "rotation": 0,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.6,
+          "bend": 0.2
         },
         {
           "t": 1.5,
@@ -161,14 +183,22 @@
           "ease": "easeOut",
           "wobble": 0.8,
           "glow": 0.9,
-          "glowColor": "#ffe066"
+          "glowColor": "#ffe066",
+          "bulge": -0.3,
+          "bend": -0.7
         },
         {
           "t": 1.75,
           "at": [0.5, 0.64],
           "scale": 2.34,
           "rotation": 0,
-          "ease": "outBack"
+          "ease": "outBack",
+          "bulge": 0.35,
+          "bend": 0
+        },
+        {
+          "t": 2.0,
+          "bulge": 0.1
         },
         {
           "t": 2.2,
@@ -217,7 +247,8 @@
           "scale": 1.235,
           "opacity": 1,
           "at": [0.5, 0.45],
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0
         },
         {
           "t": 1.2,
@@ -225,7 +256,8 @@
           "scaleX": 1.235,
           "scaleY": 0.91,
           "rotation": -0.1,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.5
         },
         {
           "t": 1.42,
@@ -233,7 +265,8 @@
           "scaleX": 1.235,
           "scaleY": 1.235,
           "rotation": -0.15,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.35
         },
         {
           "t": 1.64,
@@ -241,7 +274,8 @@
           "scaleX": 1.235,
           "scaleY": 0.91,
           "rotation": -0.2,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.5
         },
         {
           "t": 1.86,
@@ -249,7 +283,8 @@
           "scaleX": 1.235,
           "scaleY": 1.235,
           "rotation": -0.25,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.35
         },
         {
           "t": 2.08,
@@ -257,7 +292,8 @@
           "scaleX": 1.235,
           "scaleY": 0.91,
           "rotation": -0.3,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.5
         },
         {
           "t": 2.45,
@@ -291,7 +327,8 @@
           "scale": 1.235,
           "opacity": 1,
           "at": [0.5, 0.45],
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0
         },
         {
           "t": 1.75,
@@ -299,7 +336,8 @@
           "scaleX": 1.235,
           "scaleY": 0.91,
           "rotation": 0.1,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.5
         },
         {
           "t": 1.97,
@@ -307,7 +345,8 @@
           "scaleX": 1.235,
           "scaleY": 1.235,
           "rotation": 0.15,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.35
         },
         {
           "t": 2.19,
@@ -315,7 +354,8 @@
           "scaleX": 1.235,
           "scaleY": 0.91,
           "rotation": 0.2,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.5
         },
         {
           "t": 2.41,
@@ -323,7 +363,8 @@
           "scaleX": 1.235,
           "scaleY": 1.235,
           "rotation": 0.25,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.35
         },
         {
           "t": 2.63,
@@ -331,7 +372,8 @@
           "scaleX": 1.235,
           "scaleY": 0.91,
           "rotation": 0.3,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.5
         },
         {
           "t": 3,
@@ -341,6 +383,18 @@
           "ease": "easeIn"
         }
       ]
+    }
+  ],
+  "expressions": [
+    {
+      "character": "tycoon",
+      "expression": "expression.happy.joy",
+      "start": 1.8,
+      "duration": 1.75,
+      "intensity": 0.8,
+      "acting": 1,
+      "blendIn": 0.25,
+      "blendOut": 0.4
     }
   ],
   "visual": {

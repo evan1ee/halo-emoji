@@ -8,7 +8,7 @@
     "summary": "A grey 🌧️ cloud drifts in and parks over a 😢; rain falls on that one head alone, splashing off it, until the face crumples into 😭 and two streams of tears arc out and puddle on the floor, rings spreading in the puddle as the rain thins.",
     "category": "reaction",
     "tags": ["emoji", "crying", "tears", "reaction", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.intimate",
       "wash.backdrop",
@@ -47,7 +47,12 @@
       "haptic.pulse",
       "modifier.flip",
       "shape.smoke",
-      "stage.camera"
+      "stage.camera",
+      "visual.layerAnchors",
+      "emoji.parts",
+      "emoji.flex",
+      "emoji.acting",
+      "expression.sad.sad"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -98,29 +103,56 @@
           "blur": 0.25,
           "tint": "#7d8597",
           "tintAmount": 0.45,
-          "at": [0.66, 0.26]
+          "at": [0.66, 0.26],
+          "bend": 0
+        },
+        {
+          "t": 0.4,
+          "bend": 0.35,
+          "ease": "easeOut"
         },
         {
           "t": 0.65,
           "at": [0.5, 0.2673],
           "opacity": 1,
           "scale": 2.093,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": -0.2,
+          "bulge": 0
+        },
+        {
+          "t": 0.85,
+          "bend": 0,
+          "bulge": 0.3,
+          "ease": "easeInOut"
         },
         {
           "t": 1.4,
           "at": [0.51, 0.2715],
+          "ease": "easeInOut",
+          "bulge": 0
+        },
+        {
+          "t": 1.8,
+          "bulge": 0.3,
           "ease": "easeInOut"
         },
         {
           "t": 2.2,
           "at": [0.49, 0.2776],
+          "ease": "easeInOut",
+          "bulge": 0
+        },
+        {
+          "t": 2.6,
+          "bulge": 0.2,
           "ease": "easeInOut"
         },
         {
           "t": 3,
           "at": [0.5, 0.2818],
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bulge": 0
         },
         {
           "t": 3.4,
@@ -150,7 +182,10 @@
         {
           "t": 0.3,
           "tint": "#5aa9ff",
-          "tintAmount": 0
+          "tintAmount": 0,
+          "bend": 0,
+          "bulge": 0,
+          "squash": 0
         },
         {
           "t": 0.4,
@@ -165,10 +200,18 @@
           "ease": "easeInOut"
         },
         {
+          "t": 1.0,
+          "bulge": 0.1,
+          "bend": 0
+        },
+        {
           "t": 1.17,
           "scaleX": 2.25,
           "scaleY": 2.025,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.3,
+          "bulge": -0.2,
+          "squash": 0.15
         },
         {
           "t": 1.2,
@@ -181,77 +224,107 @@
           "scaleY": 2.325,
           "at": [0.5, 0.59],
           "ease": "easeOut",
-          "swap": "blend"
+          "swap": "blend",
+          "bend": -0.4,
+          "bulge": 0.3,
+          "squash": -0.12
         },
         {
           "t": 1.5,
-          "wave": 0.35
+          "wave": 0.15
         },
         {
           "t": 1.6,
           "at": [0.5, 0.6],
           "scaleX": 2.275,
           "scaleY": 2.1,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.38,
+          "bulge": -0.08,
+          "squash": 0.12
         },
         {
           "t": 1.74,
           "at": [0.5, 0.59],
           "scaleX": 2.15,
           "scaleY": 2.25,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": -0.3,
+          "bulge": 0.3,
+          "squash": -0.08
         },
         {
           "t": 1.95,
           "at": [0.5, 0.6],
           "scaleX": 2.275,
           "scaleY": 2.1,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": -0.38,
+          "bulge": -0.08,
+          "squash": 0.12
         },
         {
           "t": 2.09,
           "at": [0.5, 0.59],
           "scaleX": 2.15,
           "scaleY": 2.225,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0.25,
+          "bulge": 0.28,
+          "squash": -0.08
         },
         {
           "t": 2.3,
           "at": [0.5, 0.6],
           "scaleX": 2.275,
           "scaleY": 2.1,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.38,
+          "bulge": -0.08,
+          "squash": 0.12
         },
         {
           "t": 2.44,
           "at": [0.5, 0.59],
           "scaleX": 2.15,
           "scaleY": 2.2,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": -0.2,
+          "bulge": 0.22,
+          "squash": -0.05
         },
         {
           "t": 2.6,
-          "wave": 0.15
+          "wave": 0.08
         },
         {
           "t": 2.65,
           "at": [0.5, 0.6],
           "scaleX": 2.275,
           "scaleY": 2.1,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.4,
+          "bulge": -0.12,
+          "squash": 0.12
         },
         {
           "t": 2.79,
           "at": [0.5, 0.59],
           "scaleX": 2.15,
           "scaleY": 2.175,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0.1,
+          "bulge": 0.12,
+          "squash": 0
         },
         {
           "t": 3.2,
           "at": [0.5, 0.61],
           "scale": 2.15,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.5,
+          "bulge": -0.2,
+          "squash": 0.16
         },
         {
           "t": 3.3,
@@ -262,6 +335,18 @@
       "shadow": {
         "opacity": 0.3
       }
+    }
+  ],
+  "expressions": [
+    {
+      "character": "crier",
+      "expression": "expression.sad.sad",
+      "start": 0.3,
+      "duration": 0.95,
+      "intensity": 0.9,
+      "acting": 1,
+      "blendIn": 0.25,
+      "blendOut": 0.1
     }
   ],
   "visual": {
@@ -331,7 +416,10 @@
         "colors": ["#6ec6ff", "#a8dcff", "#e8f6ff"],
         "emitter": {
           "type": "point",
-          "at": [0.435, 0.575]
+          "at": {
+            "character": "crier",
+            "part": "eyeLeft"
+          }
         },
         "timing": {
           "delay": [1.25, 2.9],
@@ -357,7 +445,10 @@
         "colors": ["#6ec6ff", "#a8dcff", "#e8f6ff"],
         "emitter": {
           "type": "point",
-          "at": [0.565, 0.575]
+          "at": {
+            "character": "crier",
+            "part": "eyeRight"
+          }
         },
         "timing": {
           "delay": [1.25, 2.9],

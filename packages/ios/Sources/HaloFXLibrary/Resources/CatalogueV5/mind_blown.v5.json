@@ -8,7 +8,7 @@
     "summary": "A 😮 stares as the world slowly pushes in on it and glittering thoughts spiral into its head; with a glitch and a sub-bass drop the top of its head erupts as 🤯 in a cosmic plume of nebula, stars and stardust, leaving it reeling as a dizzy 😵‍💫 under orbiting 💫.",
     "category": "reaction",
     "tags": ["emoji", "mind-blown", "shock", "reaction", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.cathedral",
       "text.formation",
@@ -58,7 +58,12 @@
       "haptic.impact",
       "haptic.style.heavy",
       "haptic.swell",
-      "wash.backdrop"
+      "wash.backdrop",
+      "emoji.flex",
+      "emoji.acting",
+      "emoji.parts",
+      "visual.layerAnchors",
+      "expression.confusion.dizzy"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -113,24 +118,32 @@
       "keyframes": [
         {
           "t": 0.2,
-          "wave": 0
+          "wave": 0,
+          "bend": 0,
+          "bulge": 0
         },
         {
           "t": 0.5,
           "scale": 1.8,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.15,
+          "bulge": 0.08
         },
         {
           "t": 0.85,
           "scale": 1.82,
           "rotation": 0.02,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.15,
+          "bulge": 0.25
         },
         {
           "t": 1,
           "rotation": -0.02,
           "ease": "easeIn",
-          "wave": 0.3
+          "wave": 0.08,
+          "bend": -0.12,
+          "bulge": 0.4
         },
         {
           "t": 1.06,
@@ -140,14 +153,17 @@
         {
           "t": 1.12,
           "rotation": -0.03,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0,
+          "bulge": 0.55
         },
         {
           "t": 1.17,
           "scaleX": 1.72,
           "scaleY": 1.95,
           "rotation": 0,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": -0.1
         },
         {
           "t": 1.2,
@@ -159,13 +175,30 @@
           "wave": 0,
           "glow": 1,
           "glowColor": "#b388ff",
-          "wobble": 1
+          "wobble": 1,
+          "bulge": 0.4,
+          "squash": 0.05
+        },
+        {
+          "t": 1.3,
+          "bulge": -0.35,
+          "squash": -0.12,
+          "ease": "easeOut"
         },
         {
           "t": 1.5,
           "scale": 1.85,
           "at": [0.5, 0.6],
-          "ease": "outBack"
+          "ease": "outBack",
+          "bulge": 0.15,
+          "squash": 0.08
+        },
+        {
+          "t": 1.68,
+          "bend": -0.3,
+          "bulge": 0,
+          "squash": 0,
+          "ease": "easeInOut"
         },
         {
           "t": 1.8,
@@ -176,7 +209,8 @@
           "emoji": "😵‍💫",
           "rotation": 0.12,
           "ease": "easeInOut",
-          "swap": "blend"
+          "swap": "blend",
+          "bend": 0
         },
         {
           "t": 2.1,
@@ -205,63 +239,18 @@
           "glow": 0.1
         }
       ]
-    },
+    }
+  ],
+  "expressions": [
     {
-      "id": "stars",
-      "role": "accent",
-      "emoji": "💫",
-      "at": [0.5, 0.44],
-      "scale": 0.3,
-      "opacity": 0,
-      "zIndex": 4,
-      "start": 1.9,
-      "duration": 1.5,
-      "enter": {
-        "style": "none"
-      },
-      "exit": {
-        "style": "fade",
-        "duration": 0.3
-      },
-      "keyframes": [
-        {
-          "t": 2,
-          "scale": 0.75,
-          "opacity": 1,
-          "at": [0.36, 0.46],
-          "ease": "easeOut"
-        },
-        {
-          "t": 2.22,
-          "at": [0.36, 0.46],
-          "scale": 0.75,
-          "ease": "easeInOut"
-        },
-        {
-          "t": 2.44,
-          "at": [0.4762, 0.4354],
-          "scale": 0.8485,
-          "ease": "easeInOut"
-        },
-        {
-          "t": 2.66,
-          "at": [0.6319, 0.4516],
-          "scale": 0.7835,
-          "ease": "easeInOut"
-        },
-        {
-          "t": 2.88,
-          "at": [0.5686, 0.4818],
-          "scale": 0.6628,
-          "ease": "easeInOut"
-        },
-        {
-          "t": 3.1,
-          "at": [0.3914, 0.4758],
-          "scale": 0.6869,
-          "ease": "easeInOut"
-        }
-      ]
+      "character": "thinker",
+      "expression": "expression.confusion.dizzy",
+      "start": 1.95,
+      "duration": 1.6,
+      "intensity": 0.55,
+      "acting": 0.8,
+      "blendIn": 0.25,
+      "blendOut": 0.3
     }
   ],
   "visual": {
@@ -314,7 +303,10 @@
         "colors": ["#5b2dbf", "#9b4dff", "#3aa0ff", "#ff5fc8"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.5],
+          "at": {
+            "character": "thinker",
+            "part": "top"
+          },
           "offsetX": [-20, 20]
         },
         "timing": {
@@ -349,7 +341,10 @@
         "colors": ["#8a5cff", "#d06bff", "#4fd1ff", "#ff6fd8", "#ffffff"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.5]
+          "at": {
+            "character": "thinker",
+            "part": "top"
+          }
         },
         "timing": {
           "delay": [1.2, 1.32],
@@ -376,7 +371,10 @@
         "colors": ["#ffffff", "#cfe8ff", "#ffd6ff"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.5]
+          "at": {
+            "character": "thinker",
+            "part": "top"
+          }
         },
         "timing": {
           "delay": [1.2, 1.26],

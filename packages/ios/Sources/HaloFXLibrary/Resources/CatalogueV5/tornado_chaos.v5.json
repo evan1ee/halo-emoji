@@ -8,7 +8,7 @@
     "summary": "A 🌪️ spins up out of the dust and wanders across the stage, leaning and wobbling, sucking leaves and dirt into a whirling skirt; a startled 🐄 gets swept up and circles it twice, and when the twister unravels the cow drops out of the sky and bounces, dazed.",
     "category": "elemental",
     "tags": ["emoji", "tornado", "wind", "elemental", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.outdoor",
       "wash.backdrop",
@@ -50,7 +50,8 @@
       "material.billow",
       "modifier.spin",
       "shape.shard",
-      "wash.shake"
+      "wash.shake",
+      "emoji.flex"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -100,31 +101,37 @@
       "keyframes": [
         {
           "t": 0.2,
-          "wave": 0.5
+          "wave": 0.5,
+          "bend": 0
         },
         {
           "t": 0.25,
           "at": [0.5, 0.5],
           "scale": 2.94,
           "opacity": 1,
-          "rotation": -0.12,
-          "ease": "easeInOut"
+          "rotation": -0.024,
+          "ease": "easeInOut",
+          "bend": -0.3
         },
         {
           "t": 0.7,
           "at": [0.5, 0.5],
           "scale": 3.888,
           "opacity": 1,
-          "rotation": 0.12,
-          "ease": "easeInOut"
+          "rotation": 0.024,
+          "ease": "easeInOut",
+          "bend": 0.45,
+          "bulge": 0.1
         },
         {
           "t": 1.2,
           "at": [0.5, 0.5],
           "scale": 3.888,
           "opacity": 1,
-          "rotation": -0.12,
-          "ease": "easeInOut"
+          "rotation": -0.024,
+          "ease": "easeInOut",
+          "bend": -0.5,
+          "bulge": 0
         },
         {
           "t": 1.4,
@@ -136,8 +143,10 @@
           "at": [0.5, 0.5],
           "scale": 3.888,
           "opacity": 1,
-          "rotation": 0.12,
-          "ease": "easeInOut"
+          "rotation": 0.024,
+          "ease": "easeInOut",
+          "bend": 0.5,
+          "bulge": 0.1
         },
         {
           "t": 2,
@@ -149,16 +158,19 @@
           "at": [0.5, 0.5],
           "scale": 3.888,
           "opacity": 1,
-          "rotation": -0.12,
-          "ease": "easeInOut"
+          "rotation": -0.024,
+          "ease": "easeInOut",
+          "bend": -0.5,
+          "bulge": 0
         },
         {
           "t": 2.45,
           "at": [0.52, 0.5],
           "scale": 2.94,
           "opacity": 1,
-          "rotation": 0.12,
-          "ease": "easeInOut"
+          "rotation": 0.024,
+          "ease": "easeInOut",
+          "bend": 0.35
         },
         {
           "t": 2.6,
@@ -172,7 +184,8 @@
           "scaleY": 3.36,
           "opacity": 0,
           "rotation": 0.3,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.6
         }
       ]
     },
@@ -195,10 +208,26 @@
       },
       "keyframes": [
         {
+          "t": 0.25,
+          "bend": 0,
+          "squash": 0
+        },
+        {
+          "t": 0.45,
+          "bend": 0.45
+        },
+        {
           "t": 0.55,
           "at": [0.72, 0.76],
           "rotation": -0.15,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.5,
+          "squash": 0.1
+        },
+        {
+          "t": 0.66,
+          "bend": -0.7,
+          "squash": -0.35
         },
         {
           "t": 0.75,
@@ -211,14 +240,18 @@
           "at": [0.636, 0.42],
           "rotation": 0,
           "scale": 1.28,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.2,
+          "squash": 0.1
         },
         {
           "t": 0.91,
           "at": [0.576, 0.447],
           "rotation": 1.05,
           "scale": 1.552,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.3,
+          "squash": 0.3
         },
         {
           "t": 1.02,
@@ -232,7 +265,9 @@
           "at": [0.355, 0.396],
           "rotation": 3.14,
           "scale": 1.28,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.3,
+          "squash": 0.1
         },
         {
           "t": 1.24,
@@ -246,7 +281,9 @@
           "at": [0.638, 0.345],
           "rotation": 5.24,
           "scale": 1.008,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.3,
+          "squash": 0.1
         },
         {
           "t": 1.46,
@@ -260,7 +297,9 @@
           "at": [0.576, 0.399],
           "rotation": 7.33,
           "scale": 1.552,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.3,
+          "squash": 0.3
         },
         {
           "t": 1.68,
@@ -274,7 +313,9 @@
           "at": [0.254, 0.348],
           "rotation": 9.42,
           "scale": 1.28,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.3,
+          "squash": 0.1
         },
         {
           "t": 1.9,
@@ -288,27 +329,45 @@
           "at": [0.59, 0.297],
           "rotation": 11.52,
           "scale": 1.008,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.3,
+          "squash": 0.1
         },
         {
           "t": 2.12,
           "at": [0.707, 0.324],
           "rotation": 12.57,
           "scale": 1.28,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.3,
+          "squash": 0.2
         },
         {
           "t": 2.45,
           "at": [0.52, 0.28],
           "rotation": 3,
           "scale": 1.36,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0.5,
+          "squash": -0.1
+        },
+        {
+          "t": 2.75,
+          "bend": 0,
+          "squash": -0.4
         },
         {
           "t": 2.85,
           "at": [0.6, 0.76],
           "rotation": 6.2,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": -0.25
+        },
+        {
+          "t": 2.89,
+          "at": [0.606, 0.78],
+          "squash": 0.6,
+          "ease": "easeOut"
         },
         {
           "t": 2.95,
@@ -320,19 +379,31 @@
           "rotation": 6.28,
           "scaleX": 1.6,
           "scaleY": 1.28,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "squash": -0.2
         },
         {
           "t": 3.1,
           "at": [0.63, 0.76],
           "scale": 1.44,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": 0.25
+        },
+        {
+          "t": 3.18,
+          "squash": 0,
+          "bend": 0.3
         },
         {
           "t": 3.3,
           "at": [0.63, 0.76],
           "rotation": 6.4,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.3
+        },
+        {
+          "t": 3.45,
+          "bend": 0.12
         }
       ],
       "path": "smooth",
@@ -513,10 +584,10 @@
         "colors": ["#9c9a8c", "#b8b5a3", "#7d7b6e", "#d0cbb4"],
         "emitter": {
           "type": "point",
-          "at": [0.62, 0.8]
+          "at": [0.62, 0.822]
         },
         "timing": {
-          "delay": [2.95, 3],
+          "delay": [2.88, 2.93],
           "life": [0.5, 0.7]
         },
         "size": [12, 18],
@@ -565,15 +636,15 @@
       },
       {
         "shape": "smoke",
-        "layer": "front",
+        "layer": "back",
         "count": 12,
         "colors": ["#a89c84", "#857a66", "#c2b8a0"],
         "emitter": {
           "type": "point",
-          "at": [0.62, 0.8]
+          "at": [0.62, 0.822]
         },
         "timing": {
-          "delay": [2.95, 3.02],
+          "delay": [2.88, 2.95],
           "life": [0.6, 0.9]
         },
         "size": [20, 34],

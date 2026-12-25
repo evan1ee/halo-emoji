@@ -42,7 +42,8 @@ extension EffectRecipeV5 {
         stage.script.timeline.events = solved.events.mapValues(\.time)
         let timeline = stage.script.timeline
         addCharacters(solved.tracks, events: solved.events, timeline: timeline, into: &stage)
-        let events = placed(timed, in: solved.events, characters: stage.script.characters)
+        let met = meetings(in: solved.events, characters: stage.script.characters, on: CGSize(width: stage.width, height: stage.height))
+        let events = placed(timed, in: met, characters: stage.script.characters)
 
         // What the rest of the show refers to: emoji, curves, masks and colliders.
         stage.script.glyphs = visualGlyphs
@@ -251,12 +252,39 @@ extension EffectRecipeV5 {
                 )
             }
             track.expressions = charExpressions
-            // Last, since it follows everything else that moves the character.
-            if let loose = characters.first(where: { $0.id == track.id })?.jiggle { track.loosen(min(max(loose, 0), 1), on: CGSize(width: stage.width, height: stage.height)) }
             finalTracks.append(track)
+        }
+        let size = CGSize(width: stage.width, height: stage.height)
+        CharacterTrack.touch(&finalTracks, softness: softness, on: size)
+        // Last, since it follows everything else that moves the character.
+        for i in finalTracks.indices {
+            if let loose = characters.first(where: { $0.id == finalTracks[i].id })?.jiggle { finalTracks[i].loosen(min(max(loose, 0), 1), on: size) }
         }
         finalTracks.sort { $0.zIndex < $1.zIndex }
         stage.script.characters.append(contentsOf: finalTracks)
+    }
+
+    /// The characters that touch each other, and how soft each is.
+    private var softness: [String: Double] {
+        var out: [String: Double] = [:]
+        for ch in characters { if let soft = ch.contact { out[ch.id] = min(max(soft, 0), 1) } }
+        return out
+    }
+
+    /// `solved` with an action between two characters that touch placed where their outlines meet, not half way between their middles.
+    private func meetings(
+        in solved: [String: InteractionEvent], characters: [CharacterTrack], on size: CGSize
+    ) -> [String: InteractionEvent] {
+        let soft = softness
+        guard soft.count > 1 else { return solved }
+        return solved.mapValues { event in
+            let pair = event.actors.compactMap { id in soft[id] == nil ? nil : characters.first { $0.id == id }?.pose(at: event.time) }
+            guard event.actors.count == 2, pair.count == 2, pair[0].id != pair[1].id else { return event }
+            let at = CharacterPress.meeting(.init(pair[0], on: size), .init(pair[1], on: size))
+            var out = event
+            (out.x, out.y) = (at.x / Double(size.width), at.y / Double(size.height))
+            return out
+        }
     }
 
     /// `solved` with the places where keys and FX cues fire, now that the characters have moved. One may be placed at another,

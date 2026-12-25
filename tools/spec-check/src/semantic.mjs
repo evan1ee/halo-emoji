@@ -409,6 +409,7 @@ export function validateSemantics(source, index) {
       if (ch.ghost) need('emoji.ghost', `${p}/ghost`, 'emoji capability');
       if (ch.shadow) need('emoji.shadow', `${p}/shadow`, 'emoji capability');
       if (ch.jiggle !== undefined) need('emoji.jiggle', `${p}/jiggle`, 'emoji capability');
+      if (ch.contact !== undefined) need('emoji.contact', `${p}/contact`, 'emoji capability');
       checkMask(ch, p);
       // A depth is for a camera that moves by it, or one that focuses by it.
       const rig = recipe.stage?.camera ?? {}, focuses = rig.focus !== undefined || rig.aperture !== undefined;

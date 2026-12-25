@@ -505,6 +505,7 @@ extension EffectRecipeV5 {
             },
             shadow: (d["shadow"] as? [String: Any]).map { ShadowSpec(ground: num($0["ground"]), opacity: num($0["opacity"])) },
             jiggle: num(d["jiggle"]),
+            contact: num(d["contact"]),
             mask: d["mask"] as? String,
             depth: num(d["depth"])
         )

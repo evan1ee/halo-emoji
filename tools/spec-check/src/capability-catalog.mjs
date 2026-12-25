@@ -28,7 +28,7 @@ const ENVIRONMENT_FIELDS = { accumulate: ['layer', 'ground', 'then'], frost: ['e
 const EMOJI_FIELDS = {
   'emoji.character': ['characters[].'], 'emoji.keyframes': ['characters[].keyframes[].'], 'emoji.glyph-swap': ['characters[].keyframes[].emoji', 'expressions[].glyphSwap'],
   'emoji.overlay': ['expressions[].overlayEmoji'], 'emoji.look': ['skewX', 'skewY', 'tint', 'tintAmount', 'glow', 'glowColor', 'blur', 'wave', 'melt'].map((k) => `characters[].keyframes[].${k}`),
-  'emoji.flex': ['bend', 'bulge', 'squash', 'squashAngle'].map((k) => `characters[].keyframes[].${k}`), 'emoji.jiggle': ['characters[].jiggle'], 'emoji.acting': ['expressions[].acting'],
+  'emoji.flex': ['bend', 'bulge', 'squash', 'squashAngle'].map((k) => `characters[].keyframes[].${k}`), 'emoji.jiggle': ['characters[].jiggle'], 'emoji.contact': ['characters[].contact'], 'emoji.acting': ['expressions[].acting'],
   'emoji.parts': ['fx[].at', 'visual.layers[].emitter[point].at', 'visual.lights[].at', 'visual.passes[].at', 'visual.chains[].at'],
   'emoji.wobble': ['characters[].keyframes[].wobble'], 'emoji.glyph-blend': ['characters[].keyframes[].swap'], 'emoji.smooth-path': ['characters[].path'], 'emoji.ghost': ['characters[].ghost.'],
   'emoji.shadow': ['characters[].shadow.'], 'emoji.extended-ease': ['characters[].keyframes[].ease', 'actions[].ease'], 'emoji.particle-glyphs': ['visual.layers[].glyphs', 'visual.glyphs'],

@@ -8,7 +8,7 @@
     "summary": "😠 trembles, steam leaks from its ears, it swells into 😡 as a kettle whistle climbs, sucks everything in for one beat and blows its top as 🤬: a column of fire out of its head, steam screaming out both sides, before it sags into a huffing 😤.",
     "category": "reaction",
     "tags": ["emoji", "angry", "rage", "reaction", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.studio",
       "text.formation",
@@ -64,7 +64,10 @@
       "shape.flame",
       "shape.flash",
       "wash.backdrop",
-      "wash.flash"
+      "wash.flash",
+      "visual.layerAnchors",
+      "emoji.parts",
+      "emoji.flex"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -136,7 +139,9 @@
           "t": 0.1,
           "tint": "#ff1a00",
           "tintAmount": 0,
-          "glowColor": "#ff2a0a"
+          "glowColor": "#ff2a0a",
+          "bend": 0,
+          "bulge": 0
         },
         {
           "t": 0.24,
@@ -144,7 +149,9 @@
           "at": [0.5026, 0.6],
           "rotation": 0.022,
           "scale": 2.3,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.12,
+          "bulge": 0.05
         },
         {
           "t": 0.34,
@@ -184,7 +191,9 @@
           "at": [0.4974, 0.6],
           "rotation": -0.022,
           "scale": 2.4,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.25,
+          "bulge": 0.2
         },
         {
           "t": 0.75,
@@ -204,7 +213,9 @@
           "at": [0.4946, 0.6],
           "rotation": -0.045,
           "scale": 2.553,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0,
+          "bulge": 0.45
         },
         {
           "t": 0.874,
@@ -236,7 +247,9 @@
           "at": [0.4946, 0.6],
           "rotation": -0.045,
           "scale": 2.763,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0,
+          "bulge": 0.45
         },
         {
           "t": 1.122,
@@ -268,7 +281,8 @@
           "at": [0.4946, 0.6],
           "rotation": -0.045,
           "scale": 2.973,
-          "ease": "linear"
+          "ease": "linear",
+          "bulge": 0.7
         },
         {
           "t": 1.32,
@@ -281,7 +295,8 @@
           "scaleY": 1.903,
           "at": [0.5, 0.63],
           "rotation": 0,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bulge": 0.4
         },
         {
           "t": 1.5,
@@ -290,7 +305,8 @@
           "at": [0.5, 0.635],
           "tintAmount": 0.8,
           "glow": 0.8,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.5
         },
         {
           "t": 1.56,
@@ -300,7 +316,9 @@
           "at": [0.5, 0.56],
           "glow": 1,
           "glowColor": "#ff5a1f",
-          "ease": "outExpo"
+          "ease": "outExpo",
+          "bulge": -0.15,
+          "bend": 0
         },
         {
           "t": 1.62,
@@ -308,7 +326,9 @@
           "rotation": 0.07,
           "scaleX": 3.17,
           "scaleY": 3.0,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.45,
+          "bulge": 0.35
         },
         {
           "t": 1.69,
@@ -316,7 +336,9 @@
           "rotation": -0.07,
           "scaleX": 2.9299999999999997,
           "scaleY": 3.2,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.4275,
+          "bulge": 0.095
         },
         {
           "t": 1.76,
@@ -324,7 +346,9 @@
           "rotation": 0.07,
           "scaleX": 3.17,
           "scaleY": 3.0,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.405,
+          "bulge": 0.315
         },
         {
           "t": 1.83,
@@ -332,7 +356,9 @@
           "rotation": -0.07,
           "scaleX": 2.9299999999999997,
           "scaleY": 3.2,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.3825,
+          "bulge": 0.085
         },
         {
           "t": 1.9,
@@ -340,7 +366,9 @@
           "rotation": 0.07,
           "scaleX": 3.17,
           "scaleY": 3.0,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.36000000000000004,
+          "bulge": 0.27999999999999997
         },
         {
           "t": 1.97,
@@ -348,7 +376,9 @@
           "rotation": -0.07,
           "scaleX": 2.9299999999999997,
           "scaleY": 3.2,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.3375,
+          "bulge": 0.07500000000000001
         },
         {
           "t": 2.04,
@@ -356,7 +386,9 @@
           "rotation": 0.07,
           "scaleX": 3.17,
           "scaleY": 3.0,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.315,
+          "bulge": 0.24499999999999997
         },
         {
           "t": 2.11,
@@ -364,7 +396,9 @@
           "rotation": -0.07,
           "scaleX": 2.9299999999999997,
           "scaleY": 3.2,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.2925,
+          "bulge": 0.06499999999999999
         },
         {
           "t": 2.18,
@@ -372,7 +406,9 @@
           "rotation": 0.07,
           "scaleX": 3.17,
           "scaleY": 3.0,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.27,
+          "bulge": 0.21
         },
         {
           "t": 2.25,
@@ -380,7 +416,9 @@
           "rotation": -0.07,
           "scaleX": 2.9299999999999997,
           "scaleY": 3.2,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": -0.24750000000000003,
+          "bulge": 0.05500000000000001
         },
         {
           "t": 2.32,
@@ -388,7 +426,9 @@
           "rotation": 0.07,
           "scaleX": 3.17,
           "scaleY": 3.0,
-          "ease": "linear"
+          "ease": "linear",
+          "bend": 0.225,
+          "bulge": 0.175
         },
         {
           "t": 2.36,
@@ -403,37 +443,49 @@
           "rotation": 0,
           "tintAmount": 0.35,
           "glow": 0.3,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0.55,
+          "bulge": -0.35
         },
         {
           "t": 2.72,
           "scale": 2.4,
           "at": [0.5, 0.6],
-          "ease": "outBack"
+          "ease": "outBack",
+          "bend": -0.15,
+          "bulge": 0.5
         },
         {
           "t": 2.88,
           "scaleX": 2.65,
           "scaleY": 2.2,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.35,
+          "bulge": -0.2
         },
         {
           "t": 3.1,
           "scale": 2.4,
           "ease": "easeOut",
-          "tintAmount": 0.15
+          "tintAmount": 0.15,
+          "bend": -0.1,
+          "bulge": 0.4
         },
         {
           "t": 3.3,
           "scaleX": 2.55,
           "scaleY": 2.25,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.3,
+          "bulge": -0.2
         },
         {
           "t": 3.55,
           "scale": 2.35,
           "tintAmount": 0,
-          "glow": 0
+          "glow": 0,
+          "bend": 0.1,
+          "bulge": 0
         }
       ]
     },
@@ -535,7 +587,10 @@
         "colors": ["#ffffff", "#f1e7e7", "#d9cccc"],
         "emitter": {
           "type": "point",
-          "at": [0.27, 0.57]
+          "at": {
+            "character": "face",
+            "part": "left"
+          }
         },
         "timing": {
           "delay": [0.36, 0.48],
@@ -569,7 +624,10 @@
         "colors": ["#ffffff", "#f1e7e7", "#d9cccc"],
         "emitter": {
           "type": "point",
-          "at": [0.73, 0.57]
+          "at": {
+            "character": "face",
+            "part": "right"
+          }
         },
         "timing": {
           "delay": [0.5, 0.62],
@@ -603,7 +661,10 @@
         "colors": ["#ffffff", "#f1e7e7", "#d9cccc"],
         "emitter": {
           "type": "point",
-          "at": [0.27, 0.57]
+          "at": {
+            "character": "face",
+            "part": "left"
+          }
         },
         "timing": {
           "delay": [0.78, 1.34],
@@ -637,7 +698,10 @@
         "colors": ["#ffffff", "#f1e7e7", "#d9cccc"],
         "emitter": {
           "type": "point",
-          "at": [0.73, 0.57]
+          "at": {
+            "character": "face",
+            "part": "right"
+          }
         },
         "timing": {
           "delay": [0.78, 1.34],

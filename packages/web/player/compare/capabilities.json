@@ -2259,6 +2259,17 @@
     "sound": 0
    }
   },
+  "emoji.contact": {
+   "plays": true,
+   "mean": 0.002,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 5.448,
+    "over24": 4.377,
+    "sound": 0
+   }
+  },
   "emoji.glyph-blend": {
    "plays": true,
    "mean": 0,

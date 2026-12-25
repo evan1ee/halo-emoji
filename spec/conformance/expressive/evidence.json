@@ -185,6 +185,9 @@
       "emoji.character" : [
         "characters"
       ],
+      "emoji.contact" : [
+        "characters"
+      ],
       "emoji.extended-ease" : [
         "characters"
       ],
@@ -1959,6 +1962,9 @@
         "characters"
       ],
       "characters[].at" : [
+        "characters"
+      ],
+      "characters[].contact" : [
         "characters"
       ],
       "characters[].depth" : [

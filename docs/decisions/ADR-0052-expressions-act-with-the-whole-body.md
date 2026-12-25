@@ -31,6 +31,6 @@ language. Their cue emoji sat at a fixed corner beside the head. No catalogue sh
 
 - Three plans change, listed in the changelog. The other 31 catalogue plans and all examples are byte for byte the same.
 - The fast shake of anger and fear is still the old pattern under the new body.
-- Blows between characters still meet at their middles.
+- Blows between characters still met at their middles; [ADR-0053](ADR-0053-characters-that-touch.md) gives that an option.
 - Emoji edges measure softer (advisory): about 10 % in `laugh_explosion` and `heart_explosion`, 2 % in `emoji_fight`.
 - The owner accepted the look from rendered frames on 2026-12-25. Not run on a phone.

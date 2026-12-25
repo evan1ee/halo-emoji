@@ -89,6 +89,8 @@ package struct EffectRecipeV5: Sendable {
         package var shadow: ShadowSpec?
         /// How loosely the body follows the feet (`emoji.jiggle`).
         package var jiggle: Double?
+        /// How soft it is to the other characters that have one, which it presses on instead of passing through (`emoji.contact`).
+        package var contact: Double?
         /// The `visual.masks` shape it is cut to, and how far away it is (0 far, 0.5 the stage plane, 1 near).
         package var mask: String?
         package var depth: Double?

@@ -33,4 +33,5 @@ with the face and was wrong as soon as the face changed. Every shadow used one a
 - The numbers belong to Apple Color Emoji. With another font they are roughly right at best.
 - The contact shadow of 12 catalogue recipes, those without a `ground`, moves up to touch the emoji. No plan changes.
 - No shipped recipe named a part until [ADR-0052](ADR-0052-expressions-act-with-the-whole-body.md). `wave` and `melt` do not move the places.
-- Blows between characters still meet at their middles unless a recipe names `left` or `right`.
+- Blows between characters meet at their middles unless a recipe names `left` or `right`, or gives both `contact`
+  ([ADR-0053](ADR-0053-characters-that-touch.md)).

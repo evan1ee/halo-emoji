@@ -59,5 +59,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0050](ADR-0050-depth-of-field.md) | The camera focuses on a depth, and what is nearer or further blurs | Proposed |
 | [0051](ADR-0051-a-part-that-repeats.md) | A part of the show can repeat, past 5 s in all | Proposed |
 | [0052](ADR-0052-expressions-act-with-the-whole-body.md) | Each expression bends, puffs and squashes in its own rhythm, and its cue comes from the face | Accepted |
+| [0053](ADR-0053-characters-that-touch.md) | Two characters with `contact` press on each other where their outlines meet instead of passing through | Accepted |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

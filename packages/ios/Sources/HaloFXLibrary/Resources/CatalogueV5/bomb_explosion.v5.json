@@ -8,7 +8,7 @@
     "summary": "A 💣 trembles harder as its fuse spits; the fuse goes in, everything holds its breath, then 💥: a fireball tears open, dust races along the ground, smoking chunks arc out and a dark column rolls up lit from below, until only embers and a glowing scorch are left.",
     "category": "power",
     "tags": ["emoji", "bomb", "explosion", "power", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.outdoor",
       "text.formation",
@@ -70,7 +70,10 @@
       "shape.glow",
       "variation.profile.fire",
       "visual.subEmitters",
-      "wash.backdrop"
+      "wash.backdrop",
+      "emoji.flex",
+      "emoji.parts",
+      "visual.layerAnchors"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -138,73 +141,97 @@
         {
           "t": 0.1,
           "tint": "#ff3b1f",
-          "tintAmount": 0
+          "tintAmount": 0,
+          "squash": 0,
+          "skewX": 0
         },
         {
           "t": 0.3,
           "rotation": 0.02,
           "scale": 2.54,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": -0.06,
+          "squash": 0.05
         },
         {
           "t": 0.408,
           "rotation": -0.025,
           "scale": 2.55,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": 0.07,
+          "squash": -0.05
         },
         {
           "t": 0.511,
           "rotation": 0.029,
           "scale": 2.56,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": -0.08,
+          "squash": 0.08
         },
         {
           "t": 0.609,
           "rotation": -0.034,
           "scale": 2.57,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": 0.09,
+          "squash": -0.08
         },
         {
           "t": 0.702,
           "rotation": 0.038,
           "scale": 2.58,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": -0.1,
+          "squash": 0.11
         },
         {
           "t": 0.79,
           "rotation": -0.042,
           "scale": 2.58,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": 0.11,
+          "squash": -0.1
         },
         {
           "t": 0.874,
           "rotation": 0.047,
           "scale": 2.59,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": -0.12,
+          "squash": 0.13
         },
         {
           "t": 0.952,
           "rotation": -0.051,
           "scale": 2.6,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": 0.13,
+          "squash": -0.12
         },
         {
           "t": 1.025,
           "rotation": 0.056,
           "scale": 2.61,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": -0.14,
+          "squash": 0.16
         },
         {
           "t": 1.094,
           "rotation": -0.06,
           "scale": 2.62,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": 0.15,
+          "squash": -0.15
         },
         {
           "t": 1.157,
           "rotation": 0.065,
           "scale": 2.63,
-          "ease": "linear"
+          "ease": "linear",
+          "skewX": -0.16,
+          "squash": 0.19
         },
         {
           "t": 1.2,
@@ -214,6 +241,15 @@
           "glow": 0.35,
           "glowColor": "#ff7a1a",
           "tintAmount": 0.25,
+          "ease": "easeOut",
+          "squash": 0,
+          "skewX": 0,
+          "bulge": 0
+        },
+        {
+          "t": 1.29,
+          "bulge": 0.55,
+          "squash": 0,
           "ease": "easeOut"
         },
         {
@@ -222,7 +258,9 @@
           "scaleY": 2.95,
           "glow": 1,
           "tintAmount": 0.85,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.12,
+          "bulge": 1
         },
         {
           "t": 1.4,
@@ -230,7 +268,10 @@
           "scale": 2.99,
           "glowColor": "#ffd36a",
           "tintAmount": 0,
-          "ease": "hold"
+          "ease": "hold",
+          "bend": 0,
+          "bulge": 0,
+          "squash": 0
         },
         {
           "t": 1.48,
@@ -269,16 +310,20 @@
         "colors": ["#fff3b0", "#ffc94d", "#ff8a1f"],
         "emitter": {
           "type": "point",
-          "at": [0.612, 0.468]
+          "at": {
+            "character": "bomb",
+            "part": "right",
+            "offset": [-0.015, -0.015]
+          }
         },
         "timing": {
           "delay": [0.1, 0.5],
           "life": [0.14, 0.34]
         },
-        "size": [1.2, 2.2],
+        "size": [1.5, 2.75],
         "velocity": {
           "speed": [90, 240],
-          "angle": [-2.9, -0.1]
+          "angle": [-1.8, 0.5]
         },
         "forces": {
           "gravity": 620,
@@ -295,16 +340,20 @@
         "colors": ["#fff3b0", "#ffc94d", "#ff8a1f"],
         "emitter": {
           "type": "point",
-          "at": [0.612, 0.468]
+          "at": {
+            "character": "bomb",
+            "part": "right",
+            "offset": [-0.015, -0.015]
+          }
         },
         "timing": {
           "delay": [0.5, 0.9],
           "life": [0.14, 0.34]
         },
-        "size": [1.3, 2.5],
+        "size": [1.62, 3.12],
         "velocity": {
           "speed": [120, 320],
-          "angle": [-2.9, -0.1]
+          "angle": [-1.8, 0.5]
         },
         "forces": {
           "gravity": 620,
@@ -321,16 +370,20 @@
         "colors": ["#fff3b0", "#ffc94d", "#ff8a1f"],
         "emitter": {
           "type": "point",
-          "at": [0.612, 0.468]
+          "at": {
+            "character": "bomb",
+            "part": "right",
+            "offset": [-0.015, -0.015]
+          }
         },
         "timing": {
           "delay": [0.85, 1.19],
           "life": [0.14, 0.34]
         },
-        "size": [1.4, 2.8],
+        "size": [1.75, 3.5],
         "velocity": {
           "speed": [160, 420],
-          "angle": [-2.9, -0.1]
+          "angle": [-1.8, 0.5]
         },
         "forces": {
           "gravity": 620,
@@ -347,7 +400,11 @@
         "colors": ["#8a8a8a", "#6b6b6b"],
         "emitter": {
           "type": "point",
-          "at": [0.612, 0.468]
+          "at": {
+            "character": "bomb",
+            "part": "right",
+            "offset": [-0.015, -0.015]
+          }
         },
         "timing": {
           "delay": [0.15, 1.1],

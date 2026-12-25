@@ -8,7 +8,7 @@
     "summary": "😘 winds up and blows a kiss: a 💋 sails across in a high arc, trailing tiny hearts, and lands on 😊 with a smack; the receiver puckers back into 😚 and is left wearing the lipstick mark while hearts pop off the cheek.",
     "category": "love",
     "tags": ["emoji", "kiss", "love", "interaction", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 35,
     "capabilities": [
       "audio.space.intimate",
       "text.formation",
@@ -49,7 +49,10 @@
       "audio.sound.bubblePop",
       "haptic.tap",
       "haptic.impact",
-      "haptic.style.soft"
+      "haptic.style.soft",
+      "emoji.flex",
+      "emoji.acting",
+      "expression.love.shy"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -98,12 +101,18 @@
       },
       "keyframes": [
         {
+          "t": 0.2,
+          "bend": 0
+        },
+        {
           "t": 0.38,
           "rotation": -0.18,
           "scaleX": 1.914,
           "scaleY": 2.138,
           "ease": "easeOut",
-          "at": [0.2539, 0.56]
+          "at": [0.2539, 0.56],
+          "bend": -0.4,
+          "bulge": 0.4
         },
         {
           "t": 0.55,
@@ -112,14 +121,18 @@
           "scaleY": 1.927,
           "at": [0.306, 0.555],
           "ease": "easeOut",
-          "wobble": 0.6
+          "wobble": 0.6,
+          "bend": 0.45,
+          "bulge": -0.2
         },
         {
           "t": 0.8,
           "rotation": 0.02,
           "scale": 2.046,
           "at": [0.3026, 0.56],
-          "ease": "outBack"
+          "ease": "outBack",
+          "bend": 0,
+          "bulge": 0
         },
         {
           "t": 1.22,
@@ -239,7 +252,8 @@
           "rotation": 0,
           "scale": 2.046,
           "ease": "easeIn",
-          "at": [0.73, 0.56]
+          "at": [0.73, 0.56],
+          "bend": 0
         },
         {
           "t": 1.18,
@@ -247,7 +261,10 @@
           "rotation": 0.22,
           "scaleX": 1.822,
           "scaleY": 2.218,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0.25,
+          "squash": 0.2,
+          "squashAngle": 0.4
         },
         {
           "t": 1.2,
@@ -265,7 +282,10 @@
           "tintAmount": 0.3,
           "wobble": 0.6,
           "glow": 0.4,
-          "glowColor": "#ffb3d1"
+          "glowColor": "#ffb3d1",
+          "bend": -0.3,
+          "bulge": 0.3,
+          "squash": 0
         },
         {
           "t": 1.6,
@@ -277,7 +297,9 @@
           "t": 1.75,
           "scale": 2.191,
           "ease": "easeInOut",
-          "at": [0.6844, 0.56]
+          "at": [0.6844, 0.56],
+          "bend": 0,
+          "bulge": 0.05
         },
         {
           "t": 2.15,
@@ -286,7 +308,8 @@
           "rotation": 0.04,
           "ease": "easeInOut",
           "swap": "blend",
-          "at": [0.6957, 0.56]
+          "at": [0.6957, 0.56],
+          "bulge": 0
         },
         {
           "t": 2.6,
@@ -301,6 +324,24 @@
           "at": [0.6947, 0.56]
         }
       ]
+    }
+  ],
+  "expressions": [
+    {
+      "character": "sender",
+      "expression": "expression.love.shy",
+      "start": 1.3,
+      "duration": 1.9,
+      "intensity": 0.6,
+      "acting": 1
+    },
+    {
+      "character": "receiver",
+      "expression": "expression.love.shy",
+      "start": 2.1,
+      "duration": 1.1,
+      "intensity": 0.5,
+      "acting": 0.8
     }
   ],
   "visual": {

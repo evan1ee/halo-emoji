@@ -8,6 +8,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Characters that touch ([ADR-0053](docs/decisions/ADR-0053-characters-that-touch.md), registry 35): two that have `contact` press on each other and flatten
+  where their outlines meet, instead of passing through, and a blow between them lands there. Without it nothing changes. Not yet run on a phone.
 - Expressions act with the whole body ([ADR-0052](docs/decisions/ADR-0052-expressions-act-with-the-whole-body.md), registry 34): `acting` on an expression gives each
   of the 26 its own bends, puffs and rhythm, and tears, sweat, hearts and stars come from the face. Without it nothing changes. Not yet run on a phone.
 - A part of a show can repeat ([ADR-0051](docs/decisions/ADR-0051-a-part-that-repeats.md), registry 32): `stage.loop` with `from`, `to` and `times`, up to
@@ -27,7 +29,10 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 ### Changed
 
 - `emoji_fight` (revision 5), `laugh_explosion` and `heart_explosion` (revision 4) are acted again: fighters wind up, throw their weight and fold when hit, laughter
-  shakes the whole face with tears from the eyes, and the heart swells with every beat. Their plans change; the other 31 do not.
+  shakes the whole face with tears from the eyes, and the heart swells with every beat.
+- Fifteen more shows are acted again: `bomb_explosion`, `celebration_burst`, `crying_rain`, `disco_dancer`, `firework_burst`, `frost_explosion`, `kiss_burst`,
+  `mind_blown`, `money_rain`, `rage_burst`, `rose_gift`, `royal_crown`, `surprise_party`, `tornado_chaos` and `warm_hug`. The crown sits on the head, the bomb's
+  sparks come from its fuse, the sleeper wakes when the light comes on, and the rose no longer covers an eye. The other 16 plans do not change.
 - A character with `jiggle` no longer bends while it only grows or shrinks.
 - The registry's Web column is measured, not planned (registry 33): 290 capabilities play in the web player as on iOS, each against a control. The player is still a
   development build. Validators now report such recipes as playable on the web; missing touch does not count against them.

@@ -164,6 +164,17 @@ test('registry 29: a named place on an emoji needs its capability and a characte
   assert.equal(validateRecipe(recipe, spec).ok, false);
 });
 
+test('registry 35: a character that touches others needs its capability', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 35;
+  recipe.characters[0].contact = 0;
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S13' && p.message.includes('`emoji.contact`')));
+  recipe.requires.capabilities.push('emoji.contact');
+  assert.equal(validateRecipe(recipe, spec).ok, true);
+  recipe.characters[0].contact = 1.2;
+  assert.equal(validateRecipe(recipe, spec).ok, false);
+});
+
 test('registry 34: whole-body acting needs its capability, and none at 0', () => {
   const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
   recipe.requires.registry = 34;
