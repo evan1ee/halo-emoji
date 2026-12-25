@@ -645,10 +645,8 @@
       "emoji.wobble",
       "emoji.flex",
       "emoji.jiggle",
+      "emoji.acting",
       "modifier.beats"
-     ],
-     "gaps": [
-      "gap.glyph-deform"
      ]
     },
     {
@@ -1028,6 +1026,7 @@
       "motion.spring",
       "emoji.wobble",
       "emoji.jiggle",
+      "emoji.acting",
       "emoji.extended-ease",
       "visual.chains"
      ],
@@ -1039,7 +1038,8 @@
      "capabilities": [
       "motion.bounce",
       "module.environment.accumulate",
-      "visual.colliders"
+      "visual.colliders",
+      "emoji.contact"
      ],
      "note": "Against floors, circles, capsules and slopes; not between particles."
     },
@@ -1338,12 +1338,11 @@
      "coverage": "partial",
      "capabilities": [
       "interaction.action.*",
-      "emoji.parts"
+      "emoji.parts",
+      "emoji.acting",
+      "emoji.contact"
      ],
-     "note": "Including absorb, merge, split, shield, carry and throw; their blind review is pending.",
-     "gaps": [
-      "gap.landmarks"
-     ]
+     "note": "Including absorb, merge, split, shield, carry and throw, whose blind review is pending. Two characters with `contact` press on each other where their outlines meet."
     },
     {
      "name": "protection",
@@ -1375,13 +1374,10 @@
       "fx.*",
       "visual.layerAnchors",
       "visual.sceneAnchors",
-      "emoji.parts"
+      "emoji.parts",
+      "emoji.acting"
      ],
-     "note": "26 expressions over 12 motion patterns.",
-     "gaps": [
-      "gap.glyph-deform",
-      "gap.landmarks"
-     ]
+     "note": "26 expressions, each with its own body language. All 34 catalogue shows act by bends, squash or expressions; names-hidden blind review is pending."
     }
    ]
   },
@@ -1889,32 +1885,6 @@
    "determinism": "holds",
    "performance": "HDR output not measured",
    "unlocks": "Truer mixing of light, and peaks brighter than white on HDR screens."
-  },
-  {
-   "id": "gap.glyph-deform",
-   "title": "Expressions that bend the face",
-   "type": "primitive",
-   "phase": "P5 (proposed)",
-   "value": 3,
-   "cost": "M",
-   "today": "A recipe can bend, puff and squash a character by keys, and let its body follow its feet loosely (`emoji.flex`, `emoji.jiggle`, ADR-0046). The 26 expressions do not use them: they still share 12 movement patterns, and no shipped recipe has them yet.",
-   "proposal": "Give expressions their own bend and puff, in a new version so that shipped shows do not change.",
-   "determinism": "holds: functions of time",
-   "performance": "a formula per pixel of the emoji",
-   "unlocks": "A face that acts on its own: it flinches, puffs up or leans in without hand-made keys."
-  },
-  {
-   "id": "gap.landmarks",
-   "title": "Expressions and blows that use an emoji's places",
-   "type": "primitive",
-   "phase": "P5 (proposed)",
-   "value": 2,
-   "cost": "S",
-   "today": "A recipe can place anything at an emoji's eyes, mouth, top, feet or sides (`emoji.parts`, ADR-0047), and shadows start at its feet. The cues of the 26 expressions still sit at a fixed corner, and blows between characters meet at their middles.",
-   "proposal": "Put an expression's tears and sweat at the eyes and the brow, and let actions meet at the outlines, in a new version so that shipped shows do not change.",
-   "determinism": "holds: data",
-   "performance": "none",
-   "unlocks": "Tears from the eyes and blows that meet the outline, without placing them."
   },
   {
    "id": "gap.smoke",

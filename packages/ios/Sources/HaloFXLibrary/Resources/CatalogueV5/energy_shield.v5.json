@@ -8,7 +8,7 @@
     "summary": "A 🛡️ locks into place and hexagonal cells snap into a humming cyan barrier around it; three bolts streak in from different sides and ricochet off in sparks and ripples as the shield braces against each hit, then the field relaxes.",
     "category": "elemental",
     "tags": ["emoji", "shield", "defense", "interaction", "elemental", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 29,
     "capabilities": [
       "audio.space.studio",
       "text.formation",
@@ -48,7 +48,13 @@
       "haptic.impact",
       "haptic.style.rigid",
       "haptic.style.medium",
-      "wash.backdrop"
+      "wash.backdrop",
+      "emoji.flex",
+      "emoji.parts",
+      "visual.layerAnchors",
+      "visual.sceneAnchors",
+      "shape.star",
+      "modifier.spin"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -101,9 +107,15 @@
       },
       "keyframes": [
         {
+          "t": 0,
+          "squash": 0,
+          "squashAngle": 1.571
+        },
+        {
           "t": 0.2,
           "scale": 2.325,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": 0.2
         },
         {
           "t": 0.25,
@@ -113,66 +125,200 @@
         {
           "t": 0.3,
           "scale": 2.7,
-          "ease": "outBack"
+          "ease": "outBack",
+          "squash": -0.16
+        },
+        {
+          "t": 0.4,
+          "squash": 0.08,
+          "ease": "easeInOut"
         },
         {
           "t": 0.5,
           "scale": 2.55,
+          "ease": "easeInOut",
+          "squash": 0
+        },
+        {
+          "t": 0.52,
+          "squashAngle": 1.09,
+          "ease": "linear"
+        },
+        {
+          "t": 0.75,
+          "at": [0.5, 0.56],
+          "rotation": 0,
+          "squash": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.91,
+          "at": [0.4929, 0.5537],
+          "rotation": 0.044000000000000004,
+          "squash": 0.05,
           "ease": "easeInOut"
         },
         {
           "t": 0.95,
-          "at": [0.5111, 0.5668],
-          "scaleX": 2.67,
-          "scaleY": 2.43,
+          "at": [0.5178, 0.5758],
           "ease": "easeOut",
           "glow": 1,
-          "wobble": 0.5
+          "wobble": 0.5,
+          "scale": 2.55,
+          "rotation": -0.11,
+          "squash": 0.2,
+          "squashAngle": 1.09
+        },
+        {
+          "t": 1.05,
+          "at": [0.492, 0.5529],
+          "rotation": 0.0495,
+          "squash": -0.1,
+          "ease": "easeInOut"
         },
         {
           "t": 1.15,
-          "at": [0.5, 0.56],
+          "at": [0.5032, 0.5628],
           "scale": 2.55,
           "ease": "easeInOut",
-          "glow": 0.55
+          "glow": 0.55,
+          "rotation": -0.019799999999999998,
+          "squash": 0.04000000000000001
+        },
+        {
+          "t": 1.24,
+          "at": [0.5, 0.56],
+          "rotation": 0,
+          "squash": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.25,
+          "squashAngle": 2.235,
+          "ease": "easeInOut",
+          "at": [0.5, 0.56],
+          "rotation": 0,
+          "squash": 0
+        },
+        {
+          "t": 1.41,
+          "at": [0.5101, 0.554],
+          "rotation": -0.048,
+          "squash": 0.05,
+          "ease": "easeInOut"
         },
         {
           "t": 1.45,
-          "at": [0.4872, 0.5652],
-          "scaleX": 2.67,
-          "scaleY": 2.43,
+          "at": [0.4747, 0.5749],
           "ease": "easeOut",
           "glow": 1,
-          "wobble": 0.5
+          "wobble": 0.5,
+          "scale": 2.55,
+          "rotation": 0.12,
+          "squash": 0.22,
+          "squashAngle": 2.235
+        },
+        {
+          "t": 1.55,
+          "at": [0.5114, 0.5533],
+          "rotation": -0.054,
+          "squash": -0.11,
+          "ease": "easeInOut"
         },
         {
           "t": 1.65,
-          "at": [0.5, 0.56],
+          "at": [0.4954, 0.5627],
           "scale": 2.55,
           "ease": "easeInOut",
-          "glow": 0.55
+          "glow": 0.55,
+          "rotation": 0.021599999999999998,
+          "squash": 0.044000000000000004
+        },
+        {
+          "t": 1.69,
+          "at": [0.5, 0.56],
+          "rotation": 0,
+          "squash": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.7,
+          "squashAngle": 1.51,
+          "ease": "easeInOut",
+          "at": [0.5, 0.56],
+          "rotation": 0,
+          "squash": 0
+        },
+        {
+          "t": 1.86,
+          "at": [0.4988, 0.5505],
+          "rotation": 0.020000000000000004,
+          "squash": 0.05,
+          "ease": "easeInOut"
         },
         {
           "t": 1.9,
-          "at": [0.5019, 0.5699],
-          "scaleX": 2.67,
-          "scaleY": 2.43,
+          "at": [0.5031, 0.5837],
           "ease": "easeOut",
           "glow": 1,
           "wobble": 0.6,
           "tint": "#9be7ff",
-          "tintAmount": 0.25
+          "tintAmount": 0.25,
+          "scale": 2.55,
+          "rotation": -0.05,
+          "squash": 0.3,
+          "squashAngle": 1.51
+        },
+        {
+          "t": 2.0,
+          "at": [0.4986, 0.5494],
+          "rotation": 0.022500000000000003,
+          "squash": -0.15,
+          "ease": "easeInOut"
         },
         {
           "t": 2.1,
-          "at": [0.5, 0.56],
+          "at": [0.5006, 0.5643],
           "scale": 2.55,
+          "ease": "easeInOut",
+          "rotation": -0.009,
+          "squash": 0.06
+        },
+        {
+          "t": 2.24,
+          "at": [0.5, 0.56],
+          "rotation": 0,
+          "squash": 0,
           "ease": "easeInOut"
         },
         {
           "t": 2.4,
           "glow": 0.6,
           "tintAmount": 0
+        },
+        {
+          "t": 2.45,
+          "at": [0.5, 0.566],
+          "squash": 0.1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.62,
+          "at": [0.5, 0.549],
+          "squash": -0.1,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.8,
+          "at": [0.5, 0.562],
+          "squash": 0.04,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 3,
+          "at": [0.5, 0.56],
+          "squash": 0,
+          "ease": "easeInOut"
         },
         {
           "t": 3.2,
@@ -203,7 +349,11 @@
         "colors": ["#0fb8ff"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.56]
+          "at": {
+            "character": "shield",
+            "offset": [0.0, 0.0]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.25,
@@ -490,7 +640,11 @@
         "colors": ["#9be7ff", "#e3fbff"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.56]
+          "at": {
+            "character": "shield",
+            "offset": [0.0, 0.0]
+          },
+          "follow": true
         },
         "velocity": {
           "speed": 0,
@@ -510,7 +664,11 @@
         "colors": ["#4ff3ff"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.4012]
+          "at": {
+            "character": "shield",
+            "offset": [0.0, -0.1588]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.2,
@@ -526,6 +684,9 @@
             [0, 0],
             [0.03, 1],
             [0.12, 0.4],
+            [0.615, 0.4],
+            [0.629, 1],
+            [0.745, 0.4],
             [0.9, 0.35],
             [1, 0]
           ],
@@ -533,6 +694,10 @@
             [0, 0.2],
             [0.05, 1.2],
             [0.1, 1],
+            [0.615, 1],
+            [0.633, 1.3],
+            [0.676, 0.92],
+            [0.72, 1],
             [1, 1]
           ]
         }
@@ -545,7 +710,11 @@
         "colors": ["#1ec8ff"],
         "emitter": {
           "type": "point",
-          "at": [0.6718, 0.4225]
+          "at": {
+            "character": "shield",
+            "offset": [0.1718, -0.1375]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.35,
@@ -561,6 +730,9 @@
             [0, 0],
             [0.03, 1],
             [0.12, 0.4],
+            [0.419, 0.4],
+            [0.435, 1],
+            [0.558, 0.4],
             [0.9, 0.35],
             [1, 0]
           ],
@@ -568,6 +740,10 @@
             [0, 0.2],
             [0.05, 1.2],
             [0.1, 1],
+            [0.419, 1],
+            [0.438, 1.3],
+            [0.485, 0.92],
+            [0.531, 1],
             [1, 1]
           ]
         }
@@ -580,7 +756,11 @@
         "colors": ["#4ff3ff"],
         "emitter": {
           "type": "point",
-          "at": [0.7976, 0.4806]
+          "at": {
+            "character": "shield",
+            "offset": [0.2976, -0.0794]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.5,
@@ -596,6 +776,9 @@
             [0, 0],
             [0.03, 1],
             [0.12, 0.4],
+            [0.384, 0.4],
+            [0.4, 1],
+            [0.531, 0.4],
             [0.9, 0.35],
             [1, 0]
           ],
@@ -603,6 +786,10 @@
             [0, 0.2],
             [0.05, 1.2],
             [0.1, 1],
+            [0.384, 1],
+            [0.404, 1.3],
+            [0.453, 0.92],
+            [0.502, 1],
             [1, 1]
           ]
         }
@@ -615,7 +802,11 @@
         "colors": ["#1ec8ff"],
         "emitter": {
           "type": "point",
-          "at": [0.8436, 0.56]
+          "at": {
+            "character": "shield",
+            "offset": [0.3436, 0.0]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.29,
@@ -650,7 +841,11 @@
         "colors": ["#4ff3ff"],
         "emitter": {
           "type": "point",
-          "at": [0.7976, 0.6394]
+          "at": {
+            "character": "shield",
+            "offset": [0.2976, 0.0794]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.44,
@@ -685,7 +880,11 @@
         "colors": ["#1ec8ff"],
         "emitter": {
           "type": "point",
-          "at": [0.6718, 0.6975]
+          "at": {
+            "character": "shield",
+            "offset": [0.1718, 0.1375]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.23,
@@ -720,7 +919,11 @@
         "colors": ["#4ff3ff"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.7188]
+          "at": {
+            "character": "shield",
+            "offset": [0.0, 0.1588]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.38,
@@ -755,7 +958,11 @@
         "colors": ["#1ec8ff"],
         "emitter": {
           "type": "point",
-          "at": [0.3282, 0.6975]
+          "at": {
+            "character": "shield",
+            "offset": [-0.1718, 0.1375]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.53,
@@ -790,7 +997,11 @@
         "colors": ["#4ff3ff"],
         "emitter": {
           "type": "point",
-          "at": [0.2024, 0.6394]
+          "at": {
+            "character": "shield",
+            "offset": [-0.2976, 0.0794]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.32,
@@ -825,7 +1036,11 @@
         "colors": ["#1ec8ff"],
         "emitter": {
           "type": "point",
-          "at": [0.1564, 0.56]
+          "at": {
+            "character": "shield",
+            "offset": [-0.3436, 0.0]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.47,
@@ -860,7 +1075,11 @@
         "colors": ["#4ff3ff"],
         "emitter": {
           "type": "point",
-          "at": [0.2024, 0.4806]
+          "at": {
+            "character": "shield",
+            "offset": [-0.2976, -0.0794]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.26,
@@ -876,6 +1095,9 @@
             [0, 0],
             [0.03, 1],
             [0.12, 0.4],
+            [0.253, 0.4],
+            [0.268, 1],
+            [0.387, 0.4],
             [0.9, 0.35],
             [1, 0]
           ],
@@ -883,6 +1105,10 @@
             [0, 0.2],
             [0.05, 1.2],
             [0.1, 1],
+            [0.253, 1],
+            [0.271, 1.3],
+            [0.316, 0.92],
+            [0.361, 1],
             [1, 1]
           ]
         }
@@ -895,7 +1121,11 @@
         "colors": ["#1ec8ff"],
         "emitter": {
           "type": "point",
-          "at": [0.3282, 0.4225]
+          "at": {
+            "character": "shield",
+            "offset": [-0.1718, -0.1375]
+          },
+          "follow": true
         },
         "timing": {
           "delay": 0.41,
@@ -911,6 +1141,9 @@
             [0, 0],
             [0.03, 1],
             [0.12, 0.4],
+            [0.209, 0.4],
+            [0.224, 1],
+            [0.35, 0.4],
             [0.9, 0.35],
             [1, 0]
           ],
@@ -918,7 +1151,50 @@
             [0, 0.2],
             [0.05, 1.2],
             [0.1, 1],
+            [0.209, 1],
+            [0.228, 1.3],
+            [0.276, 0.92],
+            [0.323, 1],
             [1, 1]
+          ]
+        }
+      },
+      {
+        "shape": "star",
+        "layer": "front",
+        "count": 1,
+        "fixedCount": true,
+        "colors": ["#ffffff"],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "shield",
+            "part": "top",
+            "offset": [-0.09, 0.02]
+          },
+          "follow": true
+        },
+        "timing": {
+          "delay": 2.58,
+          "life": 0.5
+        },
+        "size": 105,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        },
+        "modifiers": {
+          "spin": 1.2
+        },
+        "curves": {
+          "sizeOverLife": [
+            [0, 0],
+            [0.25, 1.2],
+            [1, 0]
+          ],
+          "opacityOverLife": [
+            [0, 1],
+            [1, 0]
           ]
         }
       }
@@ -926,7 +1202,9 @@
     "lights": [
       {
         "id": "field",
-        "at": [0.5, 0.56],
+        "at": {
+          "character": "shield"
+        },
         "color": "#36d6ff",
         "intensity": {
           "curve": [
@@ -954,7 +1232,10 @@
       {
         "kind": "ring",
         "target": "effect",
-        "at": [0.5, 0.56],
+        "at": {
+          "character": "shield",
+          "offset": [0, 0]
+        },
         "radius": 132,
         "width": 3,
         "strength": {

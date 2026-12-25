@@ -73,6 +73,8 @@ package struct CharacterOverlayPose: Sendable, Equatable {
     package var scale: Double
     package var rotation: Double
     package var opacity: Double
+    /// The place on the artwork the offset is from (`emoji.acting`); nil: the character's middle, by its scale alone.
+    package var part: EmojiPart?
 }
 
 /// Evaluative transform and cue delta produced by an active `ExpressionLayer` at show time `t`.
@@ -83,7 +85,9 @@ package struct ExpressionDelta: Sendable, Equatable {
     package var scaleYMul: Double
     package var dRotation: Double
     package var glyphOverride: String?
-    package var overlay: CharacterOverlayPose?
+    package var overlays: [CharacterOverlayPose] = []
+    /// The body's own play (`emoji.acting`).
+    package var flex = CharacterFlex()
 }
 
 package enum ExpressionLibrary {
@@ -165,6 +169,8 @@ package struct ExpressionLayer: Sendable, Equatable {
     package var glyphSwap: String?
     package var overlayEmoji: String?
     package var seed: UInt64
+    /// How much the whole body and face play it (`emoji.acting`); nil: only the motion every expression has.
+    package var acting: Double?
 
     package init(
         id: String? = nil,
@@ -176,7 +182,8 @@ package struct ExpressionLayer: Sendable, Equatable {
         blendOut: Double = 0.18,
         glyphSwap: String? = nil,
         overlayEmoji: String? = nil,
-        seed: UInt64 = 0
+        seed: UInt64 = 0,
+        acting: Double? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -188,6 +195,7 @@ package struct ExpressionLayer: Sendable, Equatable {
         self.glyphSwap = glyphSwap
         self.overlayEmoji = overlayEmoji
         self.seed = seed
+        self.acting = acting.map { min(max($0, 0), 1) }
     }
 
     package var end: Double { start + duration }
@@ -299,17 +307,22 @@ package struct ExpressionLayer: Sendable, Equatable {
             sy = 1 + sq
         }
 
-        var overlay: CharacterOverlayPose? = nil
-        if let emoji = overlayEmoji ?? p.defaultOverlay {
+        var overlays: [CharacterOverlayPose] = [], flex = CharacterFlex()
+        let played = acting ?? 0
+        if played > 0 {
+            let act = ExpressionActing.of(kind)
+            flex = act.body(at: age, phase: phase).scaled(played * w)
+            if let emoji = cueEmoji { overlays = act.cues(emoji, at: age, fade: envelope) }
+        } else if let emoji = cueEmoji {
             let pulse = 0.92 + 0.14 * sin(age * max(p.frequency, 3.0) * .pi)
-            overlay = CharacterOverlayPose(
+            overlays = [CharacterOverlayPose(
                 emoji: emoji,
                 offsetX: p.overlayOffsetX,
                 offsetY: p.overlayOffsetY - 0.04 * abs(sin(age * 4.0 * .pi)),
                 scale: 0.42 * pulse,
                 rotation: sin(age * 5.0 * .pi) * 0.14,
                 opacity: min(max(w, 0), 1)
-            )
+            )]
         }
 
         return ExpressionDelta(
@@ -319,7 +332,8 @@ package struct ExpressionLayer: Sendable, Equatable {
             scaleYMul: ExpressionLibrary.clampScale(sy),
             dRotation: rot,
             glyphOverride: glyphSwap,
-            overlay: overlay
+            overlays: overlays,
+            flex: flex
         )
     }
 }

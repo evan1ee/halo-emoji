@@ -8,7 +8,7 @@
     "summary": "🙏 bows slowly, twice, each bow answered by a singing-bowl tone; with the first a dawn of soft peach rays opens behind the hands, with the second a 🪷 lotus blooms below, and small warm lights rise like floating lanterns into the quiet.",
     "category": "reaction",
     "tags": ["emoji", "gratitude", "thanks", "reaction", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 29,
     "capabilities": [
       "audio.space.cathedral",
       "text.formation",
@@ -47,7 +47,10 @@
       "audio.sound.windChime",
       "haptic.swell",
       "haptic.tap",
-      "wash.backdrop"
+      "wash.backdrop",
+      "emoji.flex",
+      "emoji.parts",
+      "visual.layerAnchors"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -93,41 +96,49 @@
       "keyframes": [
         {
           "t": 0.45,
-          "rotation": 0.28,
+          "rotation": 0.17,
           "at": [0.5, 0.48],
           "scaleX": 2.7,
           "scaleY": 2.49,
           "ease": "easeInOut",
           "glow": 0.7,
           "glowColor": "#ffe9a8",
-          "wobble": 0.3
+          "wobble": 0.3,
+          "bend": 0.24,
+          "squash": 0.05
         },
         {
           "t": 0.8,
-          "rotation": 0.28,
-          "ease": "hold"
+          "rotation": 0.17,
+          "ease": "hold",
+          "bulge": 0
         },
         {
           "t": 1.2,
           "rotation": 0,
           "at": [0.5, 0.45],
           "scale": 2.7,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0,
+          "squash": 0,
+          "bulge": 0
         },
         {
           "t": 1.45,
-          "rotation": 0.28,
+          "rotation": 0.17,
           "at": [0.5, 0.48],
           "scaleX": 2.7,
           "scaleY": 2.49,
           "ease": "easeInOut",
           "glow": 1,
           "glowColor": "#fff6d6",
-          "wobble": 0.3
+          "wobble": 0.3,
+          "bend": 0.24,
+          "squash": 0.05
         },
         {
           "t": 1.8,
-          "rotation": 0.28,
+          "rotation": 0.17,
           "ease": "hold"
         },
         {
@@ -135,13 +146,21 @@
           "rotation": 0,
           "at": [0.5, 0.45],
           "scale": 2.7,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0,
+          "squash": 0,
+          "bulge": 0
+        },
+        {
+          "t": 2.7,
+          "bulge": 0.08
         },
         {
           "t": 3.2,
           "scale": 2.76,
           "ease": "easeInOut",
-          "glow": 0.5
+          "glow": 0.5,
+          "bulge": 0.02
         }
       ]
     },
@@ -167,17 +186,29 @@
           "t": 1.55,
           "opacity": 1,
           "scale": 0.64,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "squash": -0.1
         },
         {
           "t": 2,
           "glow": 0.6,
-          "glowColor": "#ffc2e2"
+          "glowColor": "#ffc2e2",
+          "scale": 2.06,
+          "at": [0.5, 0.772],
+          "squash": -0.06,
+          "ease": "easeOut"
         },
         {
-          "t": 2.15,
-          "scale": 2.08,
-          "ease": "outBack"
+          "t": 2.3,
+          "at": [0.5, 0.787],
+          "squash": 0.11,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.7,
+          "at": [0.5, 0.78],
+          "squash": 0,
+          "ease": "easeInOut"
         },
         {
           "t": 3,
@@ -349,7 +380,10 @@
         "colors": ["#ffb3c7", "#ffd6e0", "#ffffff"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.72]
+          "at": {
+            "character": "lotus",
+            "part": "top"
+          }
         },
         "timing": {
           "delay": [1.85, 2.35],
@@ -376,7 +410,10 @@
         "colors": ["#ffd6e8", "#fff1b8"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.74]
+          "at": {
+            "character": "lotus",
+            "part": "top"
+          }
         },
         "velocity": {
           "speed": [50, 80],

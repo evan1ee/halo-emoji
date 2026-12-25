@@ -25,7 +25,7 @@ extension EffectRenderer {
                 emojis.append(kf.emoji)
             }
             for exp in track.expressions {
-                if let ov = exp.overlayEmoji ?? ExpressionLibrary.preset(for: exp.kind).defaultOverlay {
+                if let ov = exp.cueEmoji {
                     emojis.append(ov)
                 }
             }

@@ -8,7 +8,7 @@
     "category": "celebration",
     "tags": ["surprise", "party", "confetti"],
     "origin": "ai",
-    "revision": 2,
+    "revision": 3,
     "author": {
       "kind": "creator",
       "id": "cr_0123456789abcdefghjkmnpqrs"
@@ -21,7 +21,7 @@
     "audio": "preferred",
     "haptics": "preferred",
     "fallback": "none",
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.sound.applause",
       "audio.sound.breeze",
@@ -53,7 +53,11 @@
       "shape.beam",
       "shape.flash",
       "stage.camera",
-      "wash.flash"
+      "wash.flash",
+      "emoji.flex",
+      "emoji.acting",
+      "emoji.overlay",
+      "expression.surprise.surprised"
     ]
   },
   "stage": {
@@ -98,13 +102,44 @@
           "t": 0.45,
           "scaleY": 2.211,
           "scaleX": 2.376,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.45,
+          "bulge": 0.15
+        },
+        {
+          "t": 0.62,
+          "bend": 0.62,
+          "bulge": -0.05,
+          "ease": "easeIn"
+        },
+        {
+          "t": 0.72,
+          "bend": 0.2,
+          "bulge": 0,
+          "ease": "easeOut"
         },
         {
           "t": 0.85,
           "scaleY": 2.376,
           "scaleX": 2.277,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.3,
+          "bulge": 0.2
+        },
+        {
+          "t": 1.07,
+          "emoji": "😴",
+          "at": [0.46, 0.735],
+          "scaleX": 2.5,
+          "scaleY": 2.08,
+          "bend": 0.15,
+          "bulge": 0.1,
+          "ease": "easeIn"
+        },
+        {
+          "t": 1.09,
+          "emoji": "😲",
+          "ease": "linear"
         },
         {
           "t": 1.25,
@@ -112,35 +147,49 @@
           "at": [0.46, 0.6],
           "scale": 2.64,
           "rotation": -0.1,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": -0.25,
+          "bulge": -0.1
         },
         {
           "t": 1.45,
           "at": [0.46, 0.72],
           "scale": 2.392,
           "rotation": 0.05,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.1,
+          "bulge": 0.1
+        },
+        {
+          "t": 1.7,
+          "bend": 0.05
         },
         {
           "t": 1.85,
           "emoji": "🥳",
           "scale": 2.475,
           "rotation": 0,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0,
+          "bulge": 0.35
         },
         {
           "t": 2.1,
           "at": [0.46, 0.66],
           "scaleX": 2.31,
           "scaleY": 2.64,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0.4,
+          "bulge": -0.05
         },
         {
           "t": 2.3,
           "at": [0.46, 0.72],
           "scaleX": 2.64,
           "scaleY": 2.277,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.1,
+          "bulge": 0.3
         },
         {
           "t": 2.55,
@@ -148,14 +197,18 @@
           "scaleX": 2.31,
           "scaleY": 2.64,
           "rotation": 0.15,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": -0.42,
+          "bulge": -0.05
         },
         {
           "t": 2.75,
           "at": [0.46, 0.72],
           "scaleX": 2.64,
           "scaleY": 2.277,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": -0.1,
+          "bulge": 0.3
         },
         {
           "t": 3,
@@ -163,14 +216,28 @@
           "scaleX": 2.31,
           "scaleY": 2.64,
           "rotation": -0.15,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0.42,
+          "bulge": -0.05
         },
         {
           "t": 3.2,
           "at": [0.46, 0.72],
           "scale": 2.475,
           "rotation": 0,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0,
+          "bulge": 0.2
+        },
+        {
+          "t": 3.45,
+          "bend": -0.25,
+          "bulge": 0.05
+        },
+        {
+          "t": 3.7,
+          "bend": 0.1,
+          "bulge": 0.1
         }
       ]
     },
@@ -231,6 +298,17 @@
           "ease": "easeInOut"
         }
       ]
+    }
+  ],
+  "expressions": [
+    {
+      "character": "friend",
+      "expression": "expression.surprise.surprised",
+      "start": 1.1,
+      "duration": 0.54,
+      "intensity": 0.7,
+      "acting": 1,
+      "blendIn": 0.06
     }
   ],
   "visual": {

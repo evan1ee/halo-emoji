@@ -164,6 +164,31 @@ test('registry 29: a named place on an emoji needs its capability and a characte
   assert.equal(validateRecipe(recipe, spec).ok, false);
 });
 
+test('registry 35: a character that touches others needs its capability', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 35;
+  recipe.characters[0].contact = 0;
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S13' && p.message.includes('`emoji.contact`')));
+  recipe.requires.capabilities.push('emoji.contact');
+  assert.equal(validateRecipe(recipe, spec).ok, true);
+  recipe.characters[0].contact = 1.2;
+  assert.equal(validateRecipe(recipe, spec).ok, false);
+});
+
+test('registry 34: whole-body acting needs its capability, and none at 0', () => {
+  const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
+  recipe.requires.registry = 34;
+  recipe.expressions = [{ character: recipe.characters[0].id, expression: 'expression.happy.joy', start: 0.2, duration: 1, acting: 0 }];
+  recipe.requires.capabilities = [...new Set([...recipe.requires.capabilities, 'expression.happy.joy'])];
+  assert.equal(validateRecipe(recipe, spec).ok, true);
+  recipe.expressions[0].acting = 0.8;
+  assert.ok(validateRecipe(recipe, spec).problems.some((p) => p.rule === 'S13' && p.message.includes('`emoji.acting`')));
+  recipe.requires.capabilities.push('emoji.acting');
+  assert.equal(validateRecipe(recipe, spec).ok, true);
+  recipe.expressions[0].acting = 1.2;
+  assert.equal(validateRecipe(recipe, spec).ok, false);
+});
+
 test('registry 28: bending a glyph and a loose body each need their capability', () => {
   const recipe = clone(readJSON('recipes/examples/emoji-hello.v5.json'));
   recipe.requires.registry = 28;

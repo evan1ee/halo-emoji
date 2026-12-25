@@ -89,6 +89,8 @@ package struct EffectRecipeV5: Sendable {
         package var shadow: ShadowSpec?
         /// How loosely the body follows the feet (`emoji.jiggle`).
         package var jiggle: Double?
+        /// How soft it is to the other characters that have one, which it presses on instead of passing through (`emoji.contact`).
+        package var contact: Double?
         /// The `visual.masks` shape it is cut to, and how far away it is (0 far, 0.5 the stage plane, 1 near).
         package var mask: String?
         package var depth: Double?
@@ -105,6 +107,8 @@ package struct EffectRecipeV5: Sendable {
         package var blendOut: Double?
         package var glyphSwap: String?
         package var overlayEmoji: String?
+        /// How much the whole body and face play it (`emoji.acting`).
+        package var acting: Double?
 
         package init(
             id: String? = nil,
@@ -116,10 +120,11 @@ package struct EffectRecipeV5: Sendable {
             blendIn: Double? = nil,
             blendOut: Double? = nil,
             glyphSwap: String? = nil,
-            overlayEmoji: String? = nil
+            overlayEmoji: String? = nil,
+            acting: Double? = nil
         ) {
             self.init(id: id, character: character, expression: expression, start: .seconds(start), duration: duration,
-                      intensity: intensity, blendIn: blendIn, blendOut: blendOut, glyphSwap: glyphSwap, overlayEmoji: overlayEmoji)
+                      intensity: intensity, blendIn: blendIn, blendOut: blendOut, glyphSwap: glyphSwap, overlayEmoji: overlayEmoji, acting: acting)
         }
 
         package init(
@@ -132,7 +137,8 @@ package struct EffectRecipeV5: Sendable {
             blendIn: Double? = nil,
             blendOut: Double? = nil,
             glyphSwap: String? = nil,
-            overlayEmoji: String? = nil
+            overlayEmoji: String? = nil,
+            acting: Double? = nil
         ) {
             self.id = id
             self.character = character
@@ -144,6 +150,7 @@ package struct EffectRecipeV5: Sendable {
             self.blendOut = blendOut
             self.glyphSwap = glyphSwap
             self.overlayEmoji = overlayEmoji
+            self.acting = acting
         }
     }
 

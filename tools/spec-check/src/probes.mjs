@@ -296,11 +296,12 @@ const FIELD_ROWS = [
   ['characters[].keyframes[].glowColor', 'keyed', `${K}/glowColor`, RED, BLUE, { [`${K}/glow`]: 1 }],
   ['characters[].keyframes[].squashAngle', 'keyed', `${K}/squashAngle`, 0, 0.8, { [`${K}/squash`]: 0.8 }],
   ['characters[].jiggle', 'keyed', `${C}/jiggle`, 0, 1],
+  ['characters[].contact', 'pair', `${C}/contact`, 0, 1, { '/characters/1': { ...FRIEND, at: [0.6, 0.5], contact: 0 } }],
   ['characters[].keyframes[].swap', 'keyed', `${K}/swap`, 'cut', 'blend', { [`${K}/emoji`]: '🌙' }],
   // expressions
   ['expressions[].id', 'express', `${E}/id`, 'one', 'two'],
   ['expressions[].character', 'express', `${E}/character`, 'hero', 'friend', { '/characters/1': FRIEND }],
-  ...[['expression', 'expression.happy.joy', 'expression.sad.crying'], ['start', 0.2, 1], ['duration', 0.5, 1.5], ['intensity', 0.2, 1], ['blendIn', 0, 0.6], ['blendOut', 0, 0.6], ['glyphSwap', null, '😀'], ['overlayEmoji', null, '💧']]
+  ...[['expression', 'expression.happy.joy', 'expression.sad.crying'], ['start', 0.2, 1], ['duration', 0.5, 1.5], ['intensity', 0.2, 1], ['blendIn', 0, 0.6], ['blendOut', 0, 0.6], ['glyphSwap', null, '😀'], ['overlayEmoji', null, '💧'], ['acting', null, 1]]
     .map(([k, a, b]) => [`expressions[].${k}`, 'express', `${E}/${k}`, a, b]),
   // actions
   ['actions[].id', 'act', `${A}/id`, 'go', 'other'],
@@ -569,7 +570,8 @@ export function capabilityProbes(registry) {
       case 'emoji': {
         const rows = {
           'emoji.character': ['pair', '/characters/1', null, FRIEND], 'emoji.keyframes': ['base', `${C}/keyframes`, null, KEYS], 'emoji.glyph-swap': ['keyed', `${K}/emoji`, null, '🌙'],
-          'emoji.overlay': ['express', `${E}/overlayEmoji`, null, '💧'], 'emoji.look': ['keyed', K, KEYS[1], { ...KEYS[1], glow: 1, tint: BLUE, tintAmount: 0.8, melt: 0.5 }], 'emoji.flex': ['keyed', K, KEYS[1], { ...KEYS[1], bend: 0.8, bulge: 0.6 }], 'emoji.jiggle': ['keyed', `${C}/jiggle`, null, 1],
+          'emoji.overlay': ['express', `${E}/overlayEmoji`, null, '💧'], 'emoji.acting': ['express', `${E}/acting`, null, 1], 'emoji.look': ['keyed', K, KEYS[1], { ...KEYS[1], glow: 1, tint: BLUE, tintAmount: 0.8, melt: 0.5 }], 'emoji.flex': ['keyed', K, KEYS[1], { ...KEYS[1], bend: 0.8, bulge: 0.6 }], 'emoji.jiggle': ['keyed', `${C}/jiggle`, null, 1],
+          'emoji.contact': ['pair', `${C}/contact`, null, 1, { '/characters/1': { ...FRIEND, at: [0.6, 0.5], contact: 1 } }],
           'emoji.parts': ['keyed', `${L}/emitter/at`, { character: 'hero' }, { character: 'hero', part: 'mouth' }, { '/visual': { layers: [ANCHORED] } }], 'emoji.wobble': ['keyed', `${K}/wobble`, null, 1],
           'emoji.glyph-blend': ['keyed', `${K}/swap`, 'cut', 'blend', { [`${K}/emoji`]: '🌙' }], 'emoji.smooth-path': ['keyed', `${C}/path`, 'linear', 'smooth'], 'emoji.ghost': ['keyed', `${C}/ghost`, null, { count: 4 }],
           'emoji.shadow': ['keyed', `${C}/shadow`, null, { opacity: 0.8 }], 'emoji.extended-ease': ['keyed', `${K}/ease`, 'linear', 'elastic'],

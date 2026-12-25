@@ -179,7 +179,13 @@
       "audio.tracks" : [
         "cues"
       ],
+      "emoji.acting" : [
+        "characters"
+      ],
       "emoji.character" : [
+        "characters"
+      ],
+      "emoji.contact" : [
         "characters"
       ],
       "emoji.extended-ease" : [
@@ -1958,6 +1964,9 @@
       "characters[].at" : [
         "characters"
       ],
+      "characters[].contact" : [
+        "characters"
+      ],
       "characters[].depth" : [
         "characters"
       ],
@@ -2102,6 +2111,9 @@
         "duration"
       ],
       "characters[].zIndex" : [
+        "characters"
+      ],
+      "expressions[].acting" : [
         "characters"
       ],
       "expressions[].blendIn" : [

@@ -8,7 +8,7 @@
     "category": "love",
     "tags": ["sadness", "loss", "hope"],
     "origin": "ai",
-    "revision": 2,
+    "revision": 3,
     "author": {
       "kind": "creator",
       "id": "cr_0123456789abcdefghjkmnpqrs"
@@ -21,7 +21,7 @@
     "audio": "preferred",
     "haptics": "preferred",
     "fallback": "none",
-    "registry": 27,
+    "registry": 29,
     "capabilities": [
       "audio.sound.chime",
       "audio.sound.harp",
@@ -53,7 +53,10 @@
       "timeline.curves",
       "visual.lights",
       "wash.backdrop",
-      "stage.camera"
+      "stage.camera",
+      "emoji.flex",
+      "emoji.parts",
+      "visual.layerAnchors"
     ]
   },
   "stage": {
@@ -96,38 +99,52 @@
       },
       "keyframes": [
         {
+          "t": 0.4,
+          "bend": 0,
+          "squash": 0
+        },
+        {
           "t": 0.8,
-          "rotation": 0.1,
-          "ease": "easeInOut"
+          "rotation": 0.04,
+          "ease": "easeInOut",
+          "bend": 0.07
         },
         {
           "t": 1.6,
-          "rotation": 0.35,
+          "rotation": 0.19,
           "scaleY": 2.34,
           "tint": "#6a7fa8",
           "tintAmount": 0.3,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.25
         },
         {
           "t": 2.2,
           "emoji": "🥀",
-          "rotation": 0.55,
+          "rotation": 0.29,
           "scaleY": 2.21,
           "tintAmount": 0.5,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": 0.25,
+          "at": [0.46, 0.48]
         },
         {
           "t": 2.8,
-          "rotation": 0.7,
+          "rotation": 0.42,
           "scaleY": 2.08,
           "tintAmount": 0.6,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bend": 0.26,
+          "squash": 0.1,
+          "at": [0.43, 0.485]
         },
         {
           "t": 3.5,
-          "rotation": 0.66,
+          "rotation": 0.39,
           "tintAmount": 0.45,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": 0.22,
+          "squash": 0.05
         }
       ]
     },
@@ -184,15 +201,19 @@
       {
         "shape": "confetti.petal",
         "layer": "front",
-        "count": 9,
+        "count": 5,
         "colors": ["#c2334f", "#8a1f38", "#a85068"],
         "emitter": {
           "type": "point",
-          "at": [0.53, 0.34],
+          "at": {
+            "character": "rose",
+            "part": "right",
+            "offset": [-0.03, -0.02]
+          },
           "offsetX": [-14, 14]
         },
         "timing": {
-          "delay": [0.9, 2.6],
+          "delay": [0.9, 1.6],
           "life": [1.6, 2]
         },
         "size": [9, 13],
@@ -201,7 +222,7 @@
           "angle": [0.6, 2.4]
         },
         "forces": {
-          "gravity": 70,
+          "gravity": 120,
           "drag": 1.6
         },
         "modifiers": {
@@ -218,7 +239,11 @@
         "colors": ["#9fd0ff"],
         "emitter": {
           "type": "point",
-          "at": [0.6, 0.42]
+          "at": {
+            "character": "rose",
+            "part": "right",
+            "offset": [-0.14, 0.05]
+          }
         },
         "timing": {
           "delay": [2.55, 2.55],
@@ -304,6 +329,40 @@
             [1, 0]
           ]
         }
+      },
+      {
+        "shape": "confetti.petal",
+        "layer": "front",
+        "count": 4,
+        "colors": ["#c2334f", "#8a1f38", "#a85068"],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "rose",
+            "part": "right",
+            "offset": [-0.09, 0.02]
+          },
+          "offsetX": [-14, 14]
+        },
+        "timing": {
+          "delay": [2.1, 2.6],
+          "life": [1.6, 2]
+        },
+        "size": [9, 13],
+        "velocity": {
+          "speed": [10, 40],
+          "angle": [0.6, 2.4]
+        },
+        "forces": {
+          "gravity": 120,
+          "drag": 1.6
+        },
+        "modifiers": {
+          "sway": [12, 22],
+          "swayRate": [0.7, 1.1],
+          "flip": [1, 2]
+        },
+        "material": "paper"
       }
     ],
     "lights": [

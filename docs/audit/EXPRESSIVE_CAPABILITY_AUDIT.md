@@ -74,7 +74,7 @@ alone equal frames drawn in sequence, and the Mac renderer is as fast as before.
 | Timeline | Acts, beats, tempo, curves, remap, events from actions, keyframes, FX, landings, captures and waves (P1.6) | Little |
 | Audio | 52 synthesized sounds, 4 rooms, per-send variation; they move, bend, filter and duck (P2) | Left and right only |
 | Haptics | 9 kinds, 5 styles, synchronized; curves (P2) | `light`, `medium` and `rigid` move the phone alike; how it feels is not judged |
-| Character expression | 26 expressions, squash, melt, glow, ghosts | 12 underlying patterns |
+| Character expression | 26 expressions, each with its own body language (`acting`), squash, melt, glow, ghosts | 3 of 34 shows act with it |
 | Multi-emoji | 12 characters, attack/block/dodge/give/hug, and hand-overs (P1.7) | Two-body staging |
 | Recipe schema | 681 documented parameters | Six are labels that play nothing by design |
 | Renderer, compiler | Metal compositor, Canvas fallback, WebGPU player | The web player is a development build, without touch, gestures, formed text or variation |
@@ -362,8 +362,6 @@ the engine lacks picture quality and acting, not effects. The gaps are recorded;
 | `gap.glyph-sharpness` Emoji as crisp as the screen, on every phone. **Mostly closed**, see [ADR-0043](../decisions/ADR-0043-emoji-edges-rebuilt-once.md) | P4 | 2 | S | The last 14 of 34 recipes, which need 3x drawing |
 | `gap.motion-blur` Motion blur on emoji particles. On characters it is **done**, see [ADR-0045](../decisions/ADR-0045-fast-characters-leave-a-streak.md) | P4 | 1 | S | Fast swarms of emoji |
 | `gap.highlights` Linear light, exposure and HDR output. The curve and the dither are **done**, see [ADR-0044](../decisions/ADR-0044-highlights-keep-their-colour.md) | P4 | 2 | M | Truer mixing of light, and brighter peaks on HDR screens |
-| `gap.glyph-deform` Expressions that bend the face. Bending itself is **done**, see [ADR-0046](../decisions/ADR-0046-emoji-bend-and-follow-through.md) | P5 | 3 | M | Acting without hand-made keys |
-| `gap.landmarks` Expressions and blows that use an emoji's places. Naming them is **done**, see [ADR-0047](../decisions/ADR-0047-places-on-an-emoji.md) | P5 | 2 | S | Tears and contact without hand-made placing |
 | `gap.smoke` Smoke that rolls on the fallback, and is measured on a phone | P6 | 1 | S | The same smoke on every phone |
 | `gap.room` A listening test of rooms and loudness | P6 | 1 | S | Sound a person has judged, not only a meter |
 | `gap.focus` Focus on everything, and measured on a phone | P6 | 1 | S | A focus pull over fire, grass and water |

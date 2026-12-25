@@ -2880,6 +2880,10 @@
           "$ref": "#/$defs/unit",
           "description": "How loosely the body follows its feet: it lags, swings past and settles as the character moves (`emoji.jiggle`)."
         },
+        "contact": {
+          "$ref": "#/$defs/unit",
+          "description": "Makes the character solid to the others that have `contact`: where their outlines meet they press on each other instead of passing through. 0 is held off whole, 1 flattens where it stands (`emoji.contact`)."
+        },
         "mask": {
           "$ref": "#/$defs/label",
           "description": "The `visual.masks` shape this is cut to (`visual.masks`)."
@@ -2940,6 +2944,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 32
+        },
+        "acting": {
+          "$ref": "#/$defs/unit",
+          "description": "How much the whole body and face play it: each expression bends, puffs and squashes in its own way, and its cue comes from the eyes, the brow, the crown or where a blow lands (`emoji.acting`). 0 or left out: only the motion every expression has."
         }
       }
     },

@@ -8,13 +8,13 @@
     "summary": "A real fight with two personalities: hot-headed 😡 swings first and lands it, cool 😤 shakes it off and answers with a headbutt; they charge and collide so hard the world stops for a beat, then one uppercut sends 😡 clean out of the frame, to a distant ✨, and back down flat as 😵.",
     "category": "power",
     "tags": ["emoji", "fight", "action", "interaction", "power", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {"kind": "creator", "id": "cr_0123456789abcdefghjkmnpqrs"},
     "sharing": {"permission": "public"}
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.studio",
       "text.formation",
@@ -60,7 +60,13 @@
       "shape.star",
       "visual.layerAnchors",
       "wash.backdrop",
-      "wash.flash"
+      "wash.flash",
+      "emoji.flex",
+      "emoji.jiggle",
+      "emoji.acting",
+      "expression.angry.furious",
+      "expression.pain.stunned",
+      "expression.confidence.proud"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -88,7 +94,9 @@
         ]
       },
       "panY": {"curve": [[2.3, 0], [2.62, -0.07, "easeOut"], [3.1, -0.05], [3.3, 0.02, "easeIn"], [4.6, 0.03]]},
-      "roll": {"curve": [[0.58, 0], [0.62, 0.03], [0.85, 0], [1.16, 0], [1.2, -0.03], [1.5, 0], [1.76, 0], [1.8, 0.02], [2.1, 0]]}
+      "roll": {
+        "curve": [[0.58, 0], [0.62, 0.03], [0.85, 0], [1.16, 0], [1.2, -0.03], [1.5, 0], [1.76, 0], [1.8, 0.02], [2.1, 0]]
+      }
     }
   },
   "quality": {"poster": 1.84},
@@ -107,15 +115,43 @@
       "shadow": {"ground": 0.7, "opacity": 0.4},
       "keyframes": [
         {"t": 0.12, "at": [0.27, 0.6], "tint": "#ff1f1f", "tintAmount": 0.1},
-        {"t": 0.24, "rotation": -0.05, "at": [0.27, 0.6]},
-        {"t": 0.42, "at": [0.2299, 0.61], "rotation": -0.32, "scaleX": 1.554, "scaleY": 1.806, "ease": "easeInOut"},
-        {"t": 0.56, "at": [0.42, 0.585], "rotation": 0.3, "scaleX": 1.974, "scaleY": 1.47, "ease": "easeIn"},
-        {"t": 0.66, "at": [0.42, 0.585]},
-        {"t": 0.9, "at": [0.32, 0.6], "rotation": 0, "scale": 1.68, "ease": "easeInOut"},
+        {"t": 0.24, "rotation": -0.05, "at": [0.27, 0.6], "bend": 0},
+        {
+          "t": 0.42,
+          "at": [0.2299, 0.61],
+          "rotation": -0.32,
+          "scaleX": 1.554,
+          "scaleY": 1.806,
+          "ease": "easeInOut",
+          "bend": -0.6,
+          "bulge": 0.2
+        },
+        {
+          "t": 0.56,
+          "at": [0.42, 0.585],
+          "rotation": 0.3,
+          "scaleX": 1.974,
+          "scaleY": 1.47,
+          "ease": "easeIn",
+          "bend": 0.7,
+          "bulge": 0
+        },
+        {"t": 0.66, "at": [0.42, 0.585], "bend": 0.35},
+        {"t": 0.9, "at": [0.32, 0.6], "rotation": 0, "scale": 1.68, "ease": "easeInOut", "bend": 0},
         {"t": 1.0, "at": [0.32, 0.595], "rotation": 0.06},
-        {"t": 1.15, "at": [0.33, 0.6], "ease": "linear"},
-        {"t": 1.19, "at": [0.3, 0.595], "scaleX": 1.26, "scaleY": 2.016, "rotation": -0.35, "ease": "easeOut", "wobble": 0.9},
-        {"t": 1.4, "at": [0.241, 0.62], "rotation": -0.6, "scale": 1.68, "ease": "outExpo"},
+        {"t": 1.15, "at": [0.33, 0.6], "ease": "linear", "bend": 0.05},
+        {
+          "t": 1.19,
+          "at": [0.3, 0.595],
+          "scaleX": 1.26,
+          "scaleY": 2.016,
+          "rotation": -0.35,
+          "ease": "easeOut",
+          "wobble": 0.9,
+          "bend": -0.9,
+          "bulge": -0.2
+        },
+        {"t": 1.4, "at": [0.241, 0.62], "rotation": -0.6, "scale": 1.68, "ease": "outExpo", "bend": -0.4, "bulge": 0},
         {
           "t": 1.6,
           "at": [0.2772, 0.61],
@@ -123,13 +159,25 @@
           "scaleX": 1.932,
           "scaleY": 1.47,
           "tintAmount": 0.6,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bend": -0.45,
+          "bulge": 0.45
         },
-        {"t": 1.76, "at": [0.385, 0.59], "rotation": 0.22, "scaleX": 1.428, "scaleY": 1.806, "ease": "easeIn"},
-        {"t": 1.9, "at": [0.39, 0.59], "scaleX": 1.344, "scaleY": 1.89, "ease": "linear"},
-        {"t": 2.02, "at": [0.24, 0.6], "rotation": -0.4, "scale": 1.68, "ease": "outExpo"},
-        {"t": 2.2, "at": [0.4, 0.6], "rotation": 0.1, "ease": "easeInOut"},
-        {"t": 2.34, "at": [0.44, 0.6], "ease": "easeIn"},
+        {
+          "t": 1.76,
+          "at": [0.385, 0.59],
+          "rotation": 0.22,
+          "scaleX": 1.428,
+          "scaleY": 1.806,
+          "ease": "easeIn",
+          "bend": 0.6,
+          "bulge": 0
+        },
+        {"t": 1.8, "squash": 0.55, "squashAngle": 0, "bend": 0.2, "ease": "easeOut"},
+        {"t": 1.9, "at": [0.39, 0.59], "scaleX": 1.344, "scaleY": 1.89, "ease": "linear", "squash": 0.7, "bend": 0.1},
+        {"t": 2.02, "at": [0.24, 0.6], "rotation": -0.4, "scale": 1.68, "ease": "outExpo", "squash": -0.15, "bend": -0.7},
+        {"t": 2.2, "at": [0.4, 0.6], "rotation": 0.1, "ease": "easeInOut", "squash": 0, "bend": 0.25},
+        {"t": 2.34, "at": [0.44, 0.6], "ease": "easeIn", "bend": 0.4},
         {
           "t": 2.38,
           "emoji": "😵",
@@ -138,9 +186,10 @@
           "scaleY": 2.016,
           "rotation": -0.3,
           "tintAmount": 0,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bend": -0.85
         },
-        {"t": 2.66, "at": [0.6, -0.0092], "scale": 0.84, "rotation": -5.5, "ease": "easeOut"},
+        {"t": 2.66, "at": [0.6, -0.0092], "scale": 0.84, "rotation": -5.5, "ease": "easeOut", "bend": 0},
         {"t": 2.75, "at": [0.64, -0.0421], "scale": 0.336, "opacity": 0, "rotation": -6.6, "ease": "linear"},
         {"t": 3.08, "at": [0.24, 0.0651], "scale": 1.68, "rotation": -1.5, "opacity": 0, "ease": "hold"},
         {"t": 3.1, "opacity": 1, "ease": "linear", "at": [0.2402, 0.0685]},
@@ -166,23 +215,80 @@
       "keyframes": [
         {"t": 0.12, "at": [0.73, 0.6]},
         {"t": 0.42, "at": [0.73, 0.6], "rotation": 0.04},
-        {"t": 0.55, "at": [0.72, 0.6]},
-        {"t": 0.58, "at": [0.74, 0.595], "scaleX": 1.218, "scaleY": 1.974, "rotation": 0.4, "ease": "easeOut", "wobble": 0.9},
-        {"t": 0.76, "at": [0.75, 0.62], "rotation": 0.62, "scale": 1.68, "ease": "outExpo"},
-        {"t": 0.92, "at": [0.7574, 0.605], "rotation": -0.12, "ease": "easeInOut"},
-        {"t": 0.98, "rotation": 0.12, "at": [0.751, 0.605]},
-        {"t": 1.04, "at": [0.7065, 0.61], "rotation": -0.05, "scaleX": 1.974, "scaleY": 1.428, "ease": "easeOut"},
-        {"t": 1.17, "at": [0.56, 0.59], "rotation": -0.42, "scaleX": 1.512, "scaleY": 1.848, "ease": "easeIn"},
-        {"t": 1.26, "at": [0.55, 0.59]},
-        {"t": 1.5, "at": [0.7642, 0.6], "rotation": 0.1, "scale": 1.68, "ease": "easeInOut"},
-        {"t": 1.6, "at": [0.7222, 0.61], "rotation": 0.2, "scaleX": 1.932, "scaleY": 1.47},
-        {"t": 1.76, "at": [0.615, 0.59], "rotation": -0.22, "scaleX": 1.428, "scaleY": 1.806, "ease": "easeIn"},
-        {"t": 1.9, "at": [0.61, 0.59], "scaleX": 1.344, "scaleY": 1.89, "ease": "linear"},
-        {"t": 2.02, "at": [0.76, 0.6], "rotation": 0.4, "scale": 1.68, "ease": "outExpo"},
-        {"t": 2.18, "at": [0.68, 0.635], "scaleX": 2.1, "scaleY": 1.218, "rotation": 0.1, "ease": "easeInOut"},
-        {"t": 2.32, "at": [0.67, 0.64], "scaleX": 2.184, "scaleY": 1.134},
-        {"t": 2.38, "at": [0.62, 0.55], "scaleX": 1.344, "scaleY": 2.184, "rotation": -0.2, "ease": "outExpo"},
-        {"t": 2.6, "at": [0.68, 0.6], "scale": 1.68, "rotation": 0, "ease": "easeInOut"},
+        {"t": 0.55, "at": [0.72, 0.6], "bend": 0},
+        {
+          "t": 0.58,
+          "at": [0.74, 0.595],
+          "scaleX": 1.218,
+          "scaleY": 1.974,
+          "rotation": 0.4,
+          "ease": "easeOut",
+          "wobble": 0.9,
+          "bend": 0.9,
+          "bulge": -0.2
+        },
+        {"t": 0.76, "at": [0.75, 0.62], "rotation": 0.62, "scale": 1.68, "ease": "outExpo", "bend": 0.5, "bulge": 0},
+        {"t": 0.92, "at": [0.7574, 0.605], "rotation": -0.12, "ease": "easeInOut", "bend": -0.3},
+        {"t": 0.98, "rotation": 0.12, "at": [0.751, 0.605], "bend": 0.3},
+        {
+          "t": 1.04,
+          "at": [0.7065, 0.61],
+          "rotation": -0.05,
+          "scaleX": 1.974,
+          "scaleY": 1.428,
+          "ease": "easeOut",
+          "bend": 0.5,
+          "bulge": 0.25
+        },
+        {
+          "t": 1.17,
+          "at": [0.56, 0.59],
+          "rotation": -0.42,
+          "scaleX": 1.512,
+          "scaleY": 1.848,
+          "ease": "easeIn",
+          "bend": -0.75,
+          "bulge": 0
+        },
+        {"t": 1.26, "at": [0.55, 0.59], "bend": -0.4},
+        {"t": 1.5, "at": [0.7642, 0.6], "rotation": 0.1, "scale": 1.68, "ease": "easeInOut", "bend": 0},
+        {"t": 1.6, "at": [0.7222, 0.61], "rotation": 0.2, "scaleX": 1.932, "scaleY": 1.47, "bend": 0.45, "bulge": 0.45},
+        {
+          "t": 1.76,
+          "at": [0.615, 0.59],
+          "rotation": -0.22,
+          "scaleX": 1.428,
+          "scaleY": 1.806,
+          "ease": "easeIn",
+          "bend": -0.6,
+          "bulge": 0
+        },
+        {"t": 1.8, "squash": 0.55, "squashAngle": 0, "bend": -0.2, "ease": "easeOut"},
+        {"t": 1.9, "at": [0.61, 0.59], "scaleX": 1.344, "scaleY": 1.89, "ease": "linear", "squash": 0.7, "bend": -0.1},
+        {"t": 2.02, "at": [0.76, 0.6], "rotation": 0.4, "scale": 1.68, "ease": "outExpo", "squash": -0.15, "bend": 0.7},
+        {
+          "t": 2.18,
+          "at": [0.68, 0.635],
+          "scaleX": 2.1,
+          "scaleY": 1.218,
+          "rotation": 0.1,
+          "ease": "easeInOut",
+          "squash": 0,
+          "bend": 0.15,
+          "bulge": 0.35
+        },
+        {"t": 2.32, "at": [0.67, 0.64], "scaleX": 2.184, "scaleY": 1.134, "bulge": 0.45},
+        {
+          "t": 2.38,
+          "at": [0.62, 0.55],
+          "scaleX": 1.344,
+          "scaleY": 2.184,
+          "rotation": -0.2,
+          "ease": "outExpo",
+          "bend": -0.45,
+          "bulge": -0.1
+        },
+        {"t": 2.6, "at": [0.68, 0.6], "scale": 1.68, "rotation": 0, "ease": "easeInOut", "bend": 0, "bulge": 0},
         {"t": 2.62, "emoji": "😮"},
         {"t": 2.7, "rotation": -0.16},
         {"t": 3.0, "emoji": "😮", "rotation": -0.16},
@@ -191,7 +297,8 @@
         {"t": 3.56, "at": [0.69, 0.6], "scaleX": 1.806, "scaleY": 1.554, "ease": "easeIn"},
         {"t": 3.7, "scale": 1.722, "rotation": 0.08, "ease": "outBack", "glow": 0.4, "glowColor": "#ffd60a"},
         {"t": 4.2, "rotation": -0.05}
-      ]
+      ],
+      "jiggle": 0.3
     },
     {
       "id": "hook",
@@ -296,10 +403,7 @@
       "enter": {"style": "none"},
       "exit": {"style": "fade", "duration": 0.08},
       "rotation": -0.1,
-      "keyframes": [
-        {"t": 2.42, "scale": 2, "ease": "outExpo"},
-        {"t": 2.57, "scale": 1.8, "rotation": 0.0}
-      ]
+      "keyframes": [{"t": 2.42, "scale": 2, "ease": "outExpo"}, {"t": 2.57, "scale": 1.8, "rotation": 0.0}]
     },
     {
       "id": "gone",
@@ -316,24 +420,40 @@
         {"t": 2.86, "scale": 1.5, "rotation": 0.5, "ease": "outExpo"},
         {"t": 3.05, "scale": 0.5, "rotation": 1.2}
       ]
+    }
+  ],
+  "expressions": [
+    {
+      "character": "red",
+      "expression": "expression.angry.furious",
+      "start": 0.12,
+      "duration": 0.34,
+      "intensity": 0.5,
+      "acting": 1
     },
     {
-      "id": "dizzy",
-      "role": "accent",
-      "emoji": "💫",
-      "at": [0.24, 0.55],
-      "scale": 0.2,
-      "zIndex": 4,
-      "start": 3.6,
-      "duration": 1.15,
-      "enter": {"style": "none"},
-      "exit": {"style": "fade", "duration": 0.4},
-      "keyframes": [
-        {"t": 3.72, "scale": 1, "ease": "outBack"},
-        {"t": 4.0, "at": [0.29, 0.55], "rotation": 0.8},
-        {"t": 4.3, "at": [0.2, 0.545], "rotation": 1.7},
-        {"t": 4.6, "at": [0.26, 0.55], "rotation": 2.4}
-      ]
+      "character": "red",
+      "expression": "expression.angry.furious",
+      "start": 1.44,
+      "duration": 0.34,
+      "intensity": 0.6,
+      "acting": 1
+    },
+    {
+      "character": "red",
+      "expression": "expression.pain.stunned",
+      "start": 3.7,
+      "duration": 0.95,
+      "intensity": 0.5,
+      "acting": 1
+    },
+    {
+      "character": "steam",
+      "expression": "expression.confidence.proud",
+      "start": 3.62,
+      "duration": 1.1,
+      "intensity": 0.8,
+      "acting": 1
     }
   ],
   "visual": {
