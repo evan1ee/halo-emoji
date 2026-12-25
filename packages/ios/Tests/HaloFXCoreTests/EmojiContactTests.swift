@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 @testable import HaloFXCore
 import HaloFXTestSupport
