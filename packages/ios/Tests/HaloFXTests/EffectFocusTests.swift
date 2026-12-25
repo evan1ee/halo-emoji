@@ -87,4 +87,93 @@ struct EffectFocusTests {
             #expect(far < 0.12 && near > 0.3, "\(backend): near \(near), far \(far)")
         }
     }
+
+    @Test("elemental materials, blades, chains, and liquids blur when out of focus and stay exact when sharp")
+    @MainActor func extendedKinds() throws {
+        let json = """
+        { "format": "halo-emoji.recipe", "schema": 5, "id": "ai.focus_ext", "meta": { "name": "Focus Ext", "origin": "ai" },
+          "stage": { "camera": { "focus": 0.9, "aperture": 0.8 } },
+          "characters": [ { "id": "a", "emoji": "😀", "at": [0.5, 0.5], "depth": 0.9, "start": 0, "duration": 3 } ],
+          "visual": {
+            "layers": [ { "shape": "glow", "material": "volumetricFire", "layer": "back", "count": 1, "colors": ["#ff8020"],
+              "emitter": { "type": "point", "at": [0.5, 0.5] }, "velocity": { "speed": 0, "angle": 0 },
+              "timing": { "delay": 0, "life": 3 }, "size": 40, "modifiers": { "depth": 0.1 } } ],
+            "shapes": [ { "shape": "bloom", "at": [0.5, 0.4], "radius": 60, "count": 6, "colors": ["#ff6090", "#ffffff"],
+              "layer": "front", "delay": 0, "life": 3 } ],
+            "chains": [ { "look": "rope", "at": [0.5, 0.2], "length": 140, "links": 8, "angle": 0, "width": 8 } ],
+            "liquids": [ { "colors": ["#1060d0"], "surface": { "level": 0.75, "amplitude": 0 } } ]
+          } }
+        """
+        let sharpJson = json.replacingOccurrences(of: #""aperture": 0.8"#, with: #""aperture": 0"#)
+        func build(_ text: String) throws -> EffectScript {
+            let object = try #require(try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+            var stage5 = EffectStage(seed: 9, size: Self.size)
+            try EffectRecipeReader.readV5(json: object).get().compile(into: &stage5)
+            return stage5.script
+        }
+        let blurredList = list(try build(json), at: 1.0)
+        let sharpList = list(try build(sharpJson), at: 1.0)
+
+        let fireBlur = try #require(blurredList.back.first { $0.kind == 10 })
+        let fireSharp = try #require(sharpList.back.first { $0.kind == 10 })
+        #expect(fireBlur.extra.y > 1.5 && fireSharp.extra.y == 1)
+
+        let bladeBlur = try #require(blurredList.front.first { $0.kind == 15 })
+        let bladeSharp = try #require(sharpList.front.first { $0.kind == 15 })
+        #expect(bladeBlur.mid.w > 0.5 && bladeSharp.mid.w == 0)
+
+        let chainBlur = try #require(blurredList.back.first { $0.kind >= 16 && $0.kind < 17 })
+        let chainSharp = try #require(sharpList.back.first { $0.kind >= 16 && $0.kind < 17 })
+        #expect(chainBlur.radius > 0.5 && chainSharp.radius == 0)
+
+        let liqBlur = try #require(blurredList.liquidsBehind.first ?? blurredList.liquidsInFront.first)
+        let liqSharp = try #require(sharpList.liquidsBehind.first ?? sharpList.liquidsInFront.first)
+        #expect(liqBlur.uniforms.edge.w > 0.5 && liqSharp.uniforms.edge.w == 0)
+
+        if let compositor = EffectMetalCompositor.shared {
+            let sharpPx = try #require(compositor.renderPixels(try build(sharpJson), at: 1.0, width: 390, height: 844, scale: 1))
+            let blurPx = try #require(compositor.renderPixels(try build(json), at: 1.0, width: 390, height: 844, scale: 1))
+            #expect(sharpPx != blurPx, "out-of-focus extended kinds must change rendered pixels")
+        }
+    }
+
+    @Test("includeText emits portable shapes for active text particles and leaves default FrameList untouched")
+    func textInstances() {
+        struct SolidGlyphs: GlyphRasterizer {
+            func rasterize(_ text: String, width: Int, height: Int, maxLines: Int) -> [UInt8]? {
+                var buf = [UInt8](repeating: 0, count: width * height)
+                for y in (height / 3)..<(2 * height / 3) {
+                    for x in (width / 3)..<(2 * width / 3) {
+                        buf[y * width + x] = 255
+                    }
+                }
+                return buf
+            }
+        }
+        let glyphs = SolidGlyphs()
+        let vp = SIMD2<Float>(390, 844)
+        for shape in EffectTextFormation.Shape.allCases {
+            let profile = EffectTextFormation.Profile(
+                shape: shape, spawn: .popIn, hold: .shimmer, disperse: .floatUp,
+                additive: false, colors: [.white], minBackdrop: 0, backdropColor: .black
+            )
+            let built = EffectTextFormation.build(
+                message: "HI", effect: "", seed: 7, size: Self.size,
+                intensity: .normal, density: 1, glyphs: glyphs, library: .empty, overrideProfile: profile
+            )
+            var s = EffectScript()
+            s.textParticles = built.particles
+            s.textAdditive = false
+            let without = FrameList(s, at: 1.5, size: Self.size, viewport: vp, scale: 1)
+            let withText = FrameList(s, at: 1.5, size: Self.size, viewport: vp, scale: 1, includeText: true)
+            #expect(without.front.isEmpty, "\(shape) should not draw without includeText")
+            #expect(!withText.front.isEmpty, "\(shape) should emit text shapes with includeText")
+            let softened = withText.front.map { $0.outOfFocus(4) }
+            #expect(
+                softened.map(\.extra.y) != withText.front.map(\.extra.y)
+                    || softened.map(\.radius) != withText.front.map(\.radius),
+                "\(shape) text shapes should respond to outOfFocus"
+            )
+        }
+    }
 }

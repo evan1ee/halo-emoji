@@ -99,9 +99,10 @@ package struct FrameList {
     package var liquidsBehind: [LiquidRules.Draw] = []
     package var liquidsInFront: [LiquidRules.Draw] = []
 
-    /// `size` is the stage in points; `viewport` the target in pixels.
+    /// `size` is the stage in points; `viewport` the target in pixels. `includeText` adds element-formed text particles to the
+    /// frame list (used by backends without a separate text overlay Canvas).
     package init(_ script: EffectScript, at time: Double, size: CGSize, viewport: SIMD2<Float>, scale: Double, lightMode: Bool = false,
-                 density: Double = 1, optionalPasses: Bool = true) {
+                 density: Double = 1, optionalPasses: Bool = true, includeText: Bool = false) {
         let active = script.passes.filter { $0.target == .effect && $0.isActive(at: time) && ($0.identity || optionalPasses) }
         let parallax = EffectScript.Parallax(script.camera, at: time, size: size)
         func uniforms(_ pass: EffectPass) -> PassUniforms {
@@ -135,9 +136,9 @@ package struct FrameList {
         below = ShapeBuilder.convertSoftShapes(EffectSoftShape.below(script, at: time, size: size, lightMode: lightMode), offset: .zero,
                                                scale: scale, hdrGain: 1.0, points: &points)
         let brightPage = script.isBrightPage(lightMode: lightMode)
-        back = ShapeBuilder.buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &backTags)
-        light = ShapeBuilder.buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &lightTags)
-        front = ShapeBuilder.buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &frontTags)
+        back = ShapeBuilder.buildLayerInstances(script.back, baseIndex: 0, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &backTags, size: size, shutter: optionalPasses)
+        light = ShapeBuilder.buildLayerInstances(script.light, baseIndex: 10_000, isLight: true, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &lightTags, size: size, shutter: optionalPasses)
+        front = ShapeBuilder.buildLayerInstances(script.front, baseIndex: 20_000, isLight: false, script: script, at: time, offset: shake, scale: scale, stageWidth: size.width, lightMode: brightPage, density: density, points: &points, glyphs: &glyphs, scene: scene, tags: &frontTags, size: size, shutter: optionalPasses)
         vignettes = ShapeBuilder.buildVignettes(script, at: time, size: size, scale: scale)
         if !scene {
             shadows = ShapeBuilder.convertSoftShapes(EffectSoftShape.characterShadows(script, at: time, size: size), offset: shake, scale: scale,
@@ -151,11 +152,56 @@ package struct FrameList {
         }
         characters = FrameRules.sprites(script, at: time, size: size, offset: shake, scale: scale, viewport: viewport,
                                         shutter: optionalPasses)
+        if includeText, !script.textParticles.isEmpty {
+            let textShapes = ShapeBuilder.buildTextInstances(script.textParticles, at: time, offset: shake, scale: scale,
+                                                             additive: script.textAdditive, points: &points)
+            if script.textAdditive {
+                light += textShapes
+                if scene { lightTags += Array(repeating: .plain, count: textShapes.count) }
+            } else {
+                front += textShapes
+                if scene { frontTags += Array(repeating: .plain, count: textShapes.count) }
+            }
+        }
         if scene, let lens = script.camera?.focus?.lens(at: time, size: size) { focus(through: lens, scale: scale) }
         if scene, script.camera?.parallax == nil { flatten() }
-        let lapping = FrameRules.lapping(back, script, at: time, size: size, offset: shake, scale: scale)
-        front.insert(contentsOf: lapping.map(\.shape), at: 0)
-        if scene { frontTags.insert(contentsOf: lapping.map { backTags[$0.index] }, at: 0) }
+        if optionalPasses {
+            let lapping = FrameRules.lapping(back, script, at: time, size: size, offset: shake, scale: scale)
+            front.insert(contentsOf: lapping.map(\.shape), at: 0)
+            if scene { frontTags.insert(contentsOf: lapping.map { backTags[$0.index] }, at: 0) }
+        } else {
+            // Skip the finer noise read in puff shaders when a device is short of time or reduced motion is active.
+            for i in back.indices where back[i].kind == 5 { back[i].extra.z = 1 }
+            for i in light.indices where light[i].kind == 5 { light[i].extra.z = 1 }
+            for i in front.indices where front[i].kind == 5 { front[i].extra.z = 1 }
+        }
+    }
+
+    /// Merges another frame list's points, shapes, and glyphs into this one, shifting polyline/polygon point offsets.
+    package mutating func append(_ other: FrameList) {
+        let basePoints = Float(points.count)
+        func shift(_ shapes: [ShapeInstance]) -> [ShapeInstance] {
+            guard basePoints > 0 else { return shapes }
+            var copy = shapes
+            for i in copy.indices {
+                let k = copy[i].kind
+                if (k < 4.5 || (k > 8.5 && k < 9.5)), copy[i].pad.y > 0 { copy[i].pad.x += basePoints }
+            }
+            return copy
+        }
+        let addedBack = shift(other.back)
+        let addedLight = shift(other.light)
+        let addedFront = shift(other.front)
+        points += other.points
+        back += addedBack
+        light += addedLight
+        front += addedFront
+        glyphs += other.glyphs
+        if scene != nil {
+            backTags += Array(repeating: .plain, count: addedBack.count)
+            lightTags += Array(repeating: .plain, count: addedLight.count)
+            frontTags += Array(repeating: .plain, count: addedFront.count)
+        }
     }
 }
 
@@ -338,19 +384,30 @@ extension FrameRules {
         for frag in script.emojiFragments {
             let age = time - frag.delay
             guard age >= 0, age <= frag.life else { continue }
-            let (pos, turn, shown) = frag.state(at: age)
             let side = Float(frag.size * scale)
-            let u = SpriteUniforms(
-                viewport: viewport,
-                center: SIMD2(Float((pos.x + offset.dx) * scale), Float((pos.y + offset.dy) * scale)),
-                size: SIMD2(side, side),
-                anchor: SIMD2(0.5, 0.5),
-                scale: SIMD2(frag.assembly?.flipX == true ? -1 : 1, 1),
-                rotation: Float(turn),
-                opacity: Float(shown),
-                tint: SIMD4(1, 1, 1, 1),
-                uvRect: SIMD4(frag.uvMin.x, frag.uvMin.y, frag.uvMax.x, frag.uvMax.y)
-            )
+            func piece(at a: Double) -> SpriteUniforms {
+                let (pos, turn, shown) = frag.state(at: a)
+                return SpriteUniforms(
+                    viewport: viewport,
+                    center: SIMD2(Float((pos.x + offset.dx) * scale), Float((pos.y + offset.dy) * scale)),
+                    size: SIMD2(side, side),
+                    anchor: SIMD2(0.5, 0.5),
+                    scale: SIMD2(frag.assembly?.flipX == true ? -1 : 1, 1),
+                    rotation: Float(turn),
+                    opacity: Float(shown),
+                    tint: SIMD4(1, 1, 1, 1),
+                    uvRect: SIMD4(frag.uvMin.x, frag.uvMin.y, frag.uvMax.x, frag.uvMax.y)
+                )
+            }
+            var u = piece(at: age)
+            if shutter {
+                let view0 = CharacterShutter.view(script, frag.planeDepth, at: time, size: size, scale: scale)
+                CharacterShutter.smear(&u, view: view0, at: 0, scale: scale) { by in
+                    let a2 = age + by
+                    guard a2 >= 0, a2 <= frag.life else { return nil }
+                    return (piece(at: a2), CharacterShutter.view(script, frag.planeDepth, at: time + by, size: size, scale: scale))
+                }
+            }
             out.append(SpriteDraw(emoji: frag.emoji, uniforms: u, tag: .init(frag)))
         }
         return out

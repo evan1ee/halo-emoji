@@ -3135,168 +3135,170 @@
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectInteraction.swift"
+        "packages/ios/Sources/HaloFXCore/EffectInteraction.swift",
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "interaction.tap",
       "kind" : "interaction",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "planned"
+        "web" : "recipe"
       },
       "summary" : "Gesture `tap` spawns a seeded response (particles, sound, tap) at the touch."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectInteraction.swift"
+        "packages/ios/Sources/HaloFXCore/EffectInteraction.swift",
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "interaction.longPress",
       "kind" : "interaction",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "planned"
+        "web" : "recipe"
       },
       "summary" : "Gesture `longPress` spawns a seeded response (particles, sound, tap) at the touch."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectInteraction.swift"
+        "packages/ios/Sources/HaloFXCore/EffectInteraction.swift",
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "interaction.drag",
       "kind" : "interaction",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "planned"
+        "web" : "recipe"
       },
       "summary" : "Gesture `drag` spawns a seeded response (particles, sound, tap) at the touch."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.profile.standard",
       "kind" : "variation-profile",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "recipe"
       },
       "summary" : "Variation family `standard`."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.profile.fire",
       "kind" : "variation-profile",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "recipe"
       },
       "summary" : "Variation family `fire`."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.profile.smoke",
       "kind" : "variation-profile",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "recipe"
       },
       "summary" : "Variation family `smoke`."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.profile.cosmic",
       "kind" : "variation-profile",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "recipe"
       },
       "summary" : "Variation family `cosmic`."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.profile.weather",
       "kind" : "variation-profile",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "recipe"
       },
       "summary" : "Variation family `weather`."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.profile.celebration",
       "kind" : "variation-profile",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "recipe"
       },
       "summary" : "Variation family `celebration`."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.profile.symbolic",
       "kind" : "variation-profile",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "recipe"
       },
       "summary" : "Variation family `symbolic`."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.profile.neutral",
       "kind" : "variation-profile",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "engine"
+        "web" : "recipe"
       },
       "summary" : "Variation family `neutral`."
     },
     {
       "evidence" : [
         "packages/ios/Sources/HaloFXCore/EffectVariation.swift",
-        "packages/web/core/src/experienceCore.ts",
-        "packages/web/core/src/performancePlan.ts"
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "variation.performance",
       "kind" : "variation",
-      "notes" : "@halo-fx/core derives the version 2 performance and applies it to a plan bit-exact with iOS (spec/conformance/send_seed_v1.json, including plan vectors); whole-plan composition on the Web waits for the Web planner (M3).",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "planned"
+        "web" : "recipe"
       },
       "summary" : "Per-send performance (variation version 2, ADR-0031): seeded, bounded drift heading, spin direction and rate, flutter tempo, fine-particle count, and each character's rock, size and mirror; `variation.performance` narrows or widens it within the ceilings."
     },
     {
       "evidence" : [
-        "packages/ios/Sources/HaloFXCore/EffectTextFormation.swift"
+        "packages/ios/Sources/HaloFXCore/EffectTextFormation.swift",
+        "packages/web/player/compare/capabilities.json"
       ],
       "id" : "text.formation",
       "kind" : "text",
       "platforms" : {
         "ios" : "recipe",
-        "web" : "planned"
+        "web" : "recipe"
       },
       "summary" : "Optional message formed from the effect's own particles (CoreText/Canvas rasterised)."
     },
@@ -4945,6 +4947,6 @@
     "unsupported" : "not available and not planned"
   },
   "recipeSchema" : 5,
-  "registry" : 35,
+  "registry" : 37,
   "status" : "Generated (ADR-0005): the iOS side from the runtime's capability export (packages/ios/Sources/HaloFXCore/EffectCapabilities.swift), the Web column from spec/capabilities/platforms/web.json until the Web runtime exports its own (M3), spec-only limits from spec/capabilities/spec-limits.json. Regenerate with HALO_WRITE_REGISTRY=1 (packages/ios/Tests/HaloFXCoreTests/CapabilityRegistryTests.swift)."
 }

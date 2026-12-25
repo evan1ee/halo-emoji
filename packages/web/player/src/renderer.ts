@@ -1,6 +1,11 @@
-// Draws one `FrameList` with WebGPU, in the order of HaloFXVisual/EffectMetalCompositor.swift. No rules of its own.
+// Draws one `FrameList` with WebGPU (preferred) or WebGL 2 fallback, in the order of
+// HaloFXVisual/EffectMetalCompositor.swift. No rules of its own.
 import type { Engine, Frame } from "./engine.ts";
 import { ARTWORK_SIDE, EMOJI_LEVELS, EMOJI_PIXELS, rasterize } from "./emoji.ts";
+import type { Renderer, RendererOptions } from "./renderer-types.ts";
+import { createWebGL2Renderer } from "./renderer-webgl2.ts";
+
+export type { Renderer, RendererBackend, RendererOptions } from "./renderer-types.ts";
 
 const HDR: GPUTextureFormat = "rgba16float";
 const SHAPE_WORDS = 20, SPRITE_WORDS = 52, PASS_WORDS = 20, POST_WORDS = 24;
@@ -10,10 +15,46 @@ const PLACE_WORDS = 48, SCENE_WORDS = 44, SCENE_BYTES = SCENE_WORDS * 4, SCENE_S
 /** `FrameList.Bloom.levels`. */
 const BLOOM_LEVELS = 5;
 
-export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, shaders: URL) {
+export async function selectRenderer<T>(
+  options: RendererOptions | undefined,
+  webgpu: () => Promise<T>,
+  webgl2: () => Promise<T>,
+): Promise<T> {
+  const mode = options?.backend ?? "auto";
+  if (mode === "webgl2") return webgl2();
+  if (mode === "webgpu") return webgpu();
+  try {
+    return await webgpu();
+  } catch (gpuError) {
+    try {
+      return await webgl2();
+    } catch (glError) {
+      const gpuMessage = gpuError instanceof Error ? gpuError.message : String(gpuError);
+      const glMessage = glError instanceof Error ? glError.message : String(glError);
+      throw new Error(`No supported GPU renderer available (WebGPU: ${gpuMessage}; WebGL 2: ${glMessage})`);
+    }
+  }
+}
+
+export async function createRenderer(
+  canvas: HTMLCanvasElement,
+  engine: Engine,
+  shaders: URL,
+  options?: RendererOptions,
+): Promise<Renderer> {
+  return selectRenderer(
+    options,
+    () => createWebGPURenderer(canvas, engine, shaders),
+    () => createWebGL2Renderer(canvas, engine, new URL("webgl2/", shaders)),
+  );
+}
+
+export async function createWebGPURenderer(canvas: HTMLCanvasElement, engine: Engine, shaders: URL): Promise<Renderer> {
   const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter) throw new Error("WebGPU is not available");
   const device = await adapter.requestDevice();
+  let errorCount = 0;
+  device.addEventListener("uncapturederror", () => errorCount++);
   const context = canvas.getContext("webgpu")!;
   const output = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format: output, alphaMode: "premultiplied" });
@@ -170,7 +211,10 @@ export async function createRenderer(canvas: HTMLCanvasElement, engine: Engine, 
   }
 
   return {
+    backend: "webgpu",
     device,
+    waitIdle: () => device.queue.onSubmittedWorkDone(),
+    getErrors: () => errorCount,
     draw(frame: Frame, width: number, height: number) {
       const target = sized(width, height);
       const use = { STORAGE: GPUBufferUsage.STORAGE, UNIFORM: GPUBufferUsage.UNIFORM };

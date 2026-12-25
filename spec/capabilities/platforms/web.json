@@ -1050,64 +1050,76 @@
    "status": "planned"
   },
   "interaction.tap": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.longPress": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "interaction.drag": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "variation.profile.standard": {
-   "status": "engine",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts"
+    "packages/web/player/compare/capabilities.json"
    ]
   },
   "variation.profile.fire": {
-   "status": "engine",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts"
+    "packages/web/player/compare/capabilities.json"
    ]
   },
   "variation.profile.smoke": {
-   "status": "engine",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts"
+    "packages/web/player/compare/capabilities.json"
    ]
   },
   "variation.profile.cosmic": {
-   "status": "engine",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts"
+    "packages/web/player/compare/capabilities.json"
    ]
   },
   "variation.profile.weather": {
-   "status": "engine",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts"
+    "packages/web/player/compare/capabilities.json"
    ]
   },
   "variation.profile.celebration": {
-   "status": "engine",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts"
+    "packages/web/player/compare/capabilities.json"
    ]
   },
   "variation.profile.symbolic": {
-   "status": "engine",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts"
+    "packages/web/player/compare/capabilities.json"
    ]
   },
   "variation.profile.neutral": {
-   "status": "engine",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts"
+    "packages/web/player/compare/capabilities.json"
    ]
   },
   "text.formation": {
-   "status": "planned"
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "tier.mobile": {
    "status": "planned"
@@ -1773,12 +1785,10 @@
    ]
   },
   "variation.performance": {
-   "status": "planned",
+   "status": "recipe",
    "evidence": [
-    "packages/web/core/src/experienceCore.ts",
-    "packages/web/core/src/performancePlan.ts"
-   ],
-   "notes": "@halo-fx/core derives the version 2 performance and applies it to a plan bit-exact with iOS (spec/conformance/send_seed_v1.json, including plan vectors); whole-plan composition on the Web waits for the Web planner (M3)."
+    "packages/web/player/compare/capabilities.json"
+   ]
   },
   "visual.sceneAnchors": {
    "status": "recipe",

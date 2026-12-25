@@ -139,7 +139,7 @@ package enum EffectTextFormation {
         }
 
         var rng = SplitMix(seed: seed ^ 0xA5A5_5A5A_1234_5678)
-        func nextUnit() -> Double { Double(rng.next() >> 11) / Double(1 << 53) }
+        func nextUnit() -> Double { Double(rng.next() >> 11) / Double(UInt64(1) << 53) }
         func range(_ low: Double, _ high: Double) -> Double { low + (high - low) * nextUnit() }
 
         let width = Double(size.width)

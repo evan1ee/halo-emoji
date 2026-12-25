@@ -101,5 +101,39 @@ struct CharacterShutterTests {
         }
         #expect(way(0.5, 0.5) < 0.001 && way(0.95, 0.5) > 0.1, "\(sprite.smear0) \(sprite.smear1)")
     }
+
+    @Test("fast glyph particles and emoji fragments leave a streak, slow ones and reduced motion do not")
+    func particlesAndFragments() throws {
+        var fastGlyph = EffectScript()
+        fastGlyph.glyphs = ["🔥"]
+        fastGlyph.front = [EffectScript.Particle(
+            kind: .glyph, color: .white, origin: CGPoint(x: 100, y: 400),
+            velocity: EffectVector(dx: 720, dy: 0), delay: 0, life: 1, size: 40
+        )]
+        var slowGlyph = EffectScript()
+        slowGlyph.glyphs = ["🔥"]
+        slowGlyph.front = [EffectScript.Particle(
+            kind: .glyph, color: .white, origin: CGPoint(x: 100, y: 400),
+            velocity: EffectVector(dx: 120, dy: 0), delay: 0, life: 1, size: 40
+        )]
+        let vp = SIMD2<Float>(390, 844)
+        let fastOn = try #require(FrameList(fastGlyph, at: 0.25, size: Self.size, viewport: vp, scale: 1, optionalPasses: true).glyphs.first)
+        let fastOff = try #require(FrameList(fastGlyph, at: 0.25, size: Self.size, viewport: vp, scale: 1, optionalPasses: false).glyphs.first)
+        let slowOn = try #require(FrameList(slowGlyph, at: 0.25, size: Self.size, viewport: vp, scale: 1, optionalPasses: true).glyphs.first)
+        #expect(fastOn.smear1.z > 9, "fast glyph should streak: \(fastOn.smear1.z)")
+        #expect(fastOff.smear1.z == 0, "optionalPasses false disables glyph streak")
+        #expect(slowOn.smear1.z == 0, "slow glyph should stay crisp")
+
+        var fragScript = EffectScript()
+        fragScript.emojiFragments = [EffectScript.EmojiFragment(
+            emoji: "😀", uvMin: SIMD2(0, 0), uvMax: SIMD2(0.5, 0.5),
+            origin: CGPoint(x: 150, y: 400), velocity: EffectVector(dx: 720, dy: 0),
+            gravity: 0, drag: 0, delay: 0, life: 1, size: 40, spin: 0
+        )]
+        let fragOn = try #require(FrameList(fragScript, at: 0.25, size: Self.size, viewport: vp, scale: 1, optionalPasses: true).characters.first)
+        let fragOff = try #require(FrameList(fragScript, at: 0.25, size: Self.size, viewport: vp, scale: 1, optionalPasses: false).characters.first)
+        #expect(fragOn.uniforms.smear1.z > 9, "fast fragment should streak: \(fragOn.uniforms.smear1.z)")
+        #expect(fragOff.uniforms.smear1.z == 0, "optionalPasses false disables fragment streak")
+    }
 }
 #endif

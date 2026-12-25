@@ -108,7 +108,9 @@ extension ShapeBuilder {
         points: inout [SIMD2<Float>],
         glyphs: inout [GlyphSprite],
         scene: Bool,
-        tags: inout [SceneTag]
+        tags: inout [SceneTag],
+        size: CGSize = CGSize(width: EffectLimits.designWidth, height: 844),
+        shutter: Bool = false
     ) -> [ShapeInstance] {
         var out: [ShapeInstance] = []
         out.reserveCapacity(particles.count)
@@ -235,6 +237,26 @@ extension ShapeBuilder {
             case .glyph:
                 guard var sprite = GlyphSprite(p, glyphs: script.glyphs, age: age, progress: progress, center: center, offset: offset,
                                                scale: scale) else { continue }
+                if shutter {
+                    var u = sprite.uniforms(viewport: SIMD2(1, 1))
+                    let view0 = CharacterShutter.view(script, raw.planeDepth, at: time, size: size, scale: scale)
+                    CharacterShutter.smear(&u, view: view0, at: 0, scale: scale) { by in
+                        let t2 = time + by
+                        let p2Base = ShapeBuilder.organic(raw, index: baseIndex + index, at: t2, variation: script.variation)
+                        let age2 = t2 - p2Base.delay
+                        guard age2 >= 0, age2 <= p2Base.life else { return nil }
+                        let progress2 = age2 / p2Base.life
+                        let center2 = p2Base.position(at: age2)
+                        let (grown2, opacityMult2) = ShapeBuilder.matured(p2Base, at: progress2)
+                        var p2 = grown2
+                        if opacityMult2 != 1 { p2.color.opacity *= opacityMult2 }
+                        guard let s2 = GlyphSprite(p2, glyphs: script.glyphs, age: age2, progress: progress2, center: center2,
+                                                   offset: offset, scale: scale) else { return nil }
+                        return (s2.uniforms(viewport: SIMD2(1, 1)), CharacterShutter.view(script, raw.planeDepth, at: t2, size: size, scale: scale))
+                    }
+                    sprite.smear0 = u.smear0
+                    sprite.smear1 = u.smear1
+                }
                 sprite.tag = .init(raw)
                 glyphs.append(sprite)
             case .blade:

@@ -112,7 +112,9 @@ package enum LiquidRules {
             let join = pair(liquid.joining * 0.45 * scale, liquid.scale * scale)
             let bending: Float = copy == nil ? 0 : 1
             let look = SIMD4<Float>(Float(liquid.opacity), Float(liquid.refraction), bending, Float(time))
-            let uniforms = Uniforms(viewport: viewport, span: span, counts: counts, join: join, look: look, body: rgba(body), edge: rgba(edge))
+            let bodyRGBA = rgba(body)
+            let edgeRGBA = SIMD4<Float>(Float(edge.red), Float(edge.green), Float(edge.blue), 0)
+            let uniforms = Uniforms(viewport: viewport, span: span, counts: counts, join: join, look: look, body: bodyRGBA, edge: edgeRGBA)
             var drops: [SIMD4<Float>] = pose.drops.isEmpty ? [.zero, .zero] : []
             for drop in pose.drops {
                 let long = hypot(drop.head.x - drop.tail.x, drop.head.y - drop.tail.y)

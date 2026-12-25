@@ -1867,8 +1867,8 @@
    "phase": "P4 (proposed)",
    "value": 1,
    "cost": "S",
-   "today": "A fast character is blurred along its way on screen for one frame (ADR-0045), and no catalogue recipe strobes. Emoji particles, shattered pieces and Canvas, the fallback, still show one sharp copy per frame.",
-   "proposal": "Give the emoji particles of a layer the same streak, from their ballistic path.",
+   "today": "A fast character, emoji particle, or shattered fragment is blurred along its way on screen for one frame (ADR-0045), and no catalogue recipe strobes. Canvas, the fallback, still shows one sharp copy per frame.",
+   "proposal": "Add the same streak to Canvas if the fallback needs parity.",
    "determinism": "holds: the pose is known at any time",
    "performance": "only while something is fast, over the area of that emoji",
    "unlocks": "Fast swarms of emoji that read as speed."
@@ -1881,7 +1881,7 @@
    "value": 2,
    "cost": "M",
    "today": "Bright light keeps its colour and gradients are dithered (ADR-0044): all 34 catalogue recipes are within the clipping limit, 25 before. Light is still added in gamma space, exposure is fixed at 1, and the output is 8-bit sRGB. Canvas, the fallback, still clips.",
-   "proposal": "Blending in linear light, an exposure curve, and wide colour or HDR output. Each changes every shipped look, so it needs an ADR and a person's review.",
+   "proposal": "See ADR-0054 (Proposed): blending in linear light, an optional `stage.camera.exposure` curve, and wide-colour/HDR output with SDR fallback. Changes every shipped look, so gated on ADR acceptance, side-by-side human review of all 34 catalogue recipes, and iPhone 16 measurements.",
    "determinism": "holds",
    "performance": "HDR output not measured",
    "unlocks": "Truer mixing of light, and peaks brighter than white on HDR screens."
@@ -1893,8 +1893,8 @@
    "phase": "P6 (proposed)",
    "value": 1,
    "cost": "S",
-   "today": "Closed on iOS and the web player (ADR-0048): puffs roll with moving noise, dissolve from their edge into wisps, and lap around a character's feet. It has not been run on a phone, where smoke is the most drawn material. Canvas, the fallback, only grows and fades its puffs.",
-   "proposal": "Run it on a phone, and take the finer noise out for a hot or slow one.",
+   "today": "Closed on iOS and the web player (ADR-0048): puffs roll with moving noise, dissolve from their edge into wisps, and lap around a character's feet. When optional passes are disabled (reduced motion or low quality/hot device), the finer noise read and lapping copies are skipped. It has not been run on a phone, where smoke is the most drawn material. Canvas, the fallback, only grows and fades its puffs.",
+   "proposal": "Measure full and simplified smoke on a phone.",
    "determinism": "holds: a function of age and seed",
    "performance": "two more reads per smoke pixel; about 3 % on a Mac with a whole screen of smoke",
    "unlocks": "The same smoke on every phone."
@@ -1919,8 +1919,8 @@
    "phase": "P6 (proposed)",
    "value": 1,
    "cost": "S",
-   "today": "Closed for emoji and most shapes (`stage.focus`, ADR-0050): a focus and an aperture, as curves, blur each thing by its own depth. Blades, chains, liquids, text and the elements drawn from noise stay sharp, and no phone has run it.",
-   "proposal": "Soften the remaining kinds, and measure an open aperture on a phone.",
+   "today": "Closed across emoji, shapes, elemental materials, blades, chains, liquids, and Canvas text (`stage.focus`, ADR-0050): a focus and an aperture, as curves, blur each thing by its own depth. No phone has run it.",
+   "proposal": "Measure an open aperture on a phone.",
    "determinism": "holds",
    "performance": "no extra pass; blurred things cover more pixels",
    "unlocks": "A focus pull over fire, grass and water."

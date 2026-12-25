@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
-const types = { ".html": "text/html", ".ts": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".wgsl": "text/plain" };
+const types = { ".html": "text/html", ".ts": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".wgsl": "text/plain", ".glsl": "text/plain" };
 
 createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);

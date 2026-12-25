@@ -1,0 +1,283 @@
+{
+  "$schema": "../../spec/recipe/v5/recipe.schema.json",
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "showcase.lantern_focus_loop",
+  "meta": {
+    "name": "Lantern Focus Loop",
+    "summary": "Warm paper lanterns float at near and far depths beneath a crescent moon as the camera smoothly racks focus back and forth inside a seamless repeating loop.",
+    "category": "calm",
+    "tags": ["emoji", "lantern", "depth", "focus", "loop", "showcase"],
+    "revision": 1,
+    "origin": "human"
+  },
+  "requires": {
+    "registry": 37,
+    "capabilities": [
+      "audio.space.outdoor",
+      "wash.backdrop",
+      "emoji.character",
+      "emoji.keyframes",
+      "shape.glow",
+      "shape.orb.skyLantern",
+      "modifier.bob",
+      "modifier.depth",
+      "pass.sky",
+      "pass.bloom",
+      "visual.lights",
+      "timeline.curves",
+      "stage.camera",
+      "stage.camera-depth",
+      "stage.focus",
+      "stage.loop",
+      "audio.tracks",
+      "audio.sound.chime",
+      "haptic.impact",
+      "haptic.style.soft"
+    ],
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none"
+  },
+  "stage": {
+    "space": "outdoor",
+    "loop": {
+      "from": 0.6,
+      "to": 2.6,
+      "times": 3
+    },
+    "backdrop": {
+      "opacity": 0.86,
+      "color": "#0d1630",
+      "holdEnd": 2.8
+    },
+    "camera": {
+      "depth": 0.45,
+      "aperture": 0.65,
+      "focus": {
+        "curve": [
+          [0.0, 0.90],
+          [0.6, 0.90],
+          [1.6, 0.14, "easeInOut"],
+          [2.6, 0.90, "easeInOut"],
+          [3.2, 0.90]
+        ]
+      },
+      "panX": {
+        "curve": [
+          [0.0, 0.0],
+          [0.6, 0.0],
+          [1.6, 0.035, "easeInOut"],
+          [2.6, 0.0, "easeInOut"],
+          [3.2, 0.0]
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "id": "moon",
+      "role": "backdrop",
+      "emoji": "🌙",
+      "at": [0.74, 0.24],
+      "scale": 1.15,
+      "depth": 0.50,
+      "zIndex": 1,
+      "start": 0.0,
+      "duration": 3.2,
+      "enter": { "style": "fade", "duration": 0.4 },
+      "exit": { "style": "fade", "duration": 0.45 },
+      "keyframes": [
+        { "t": 0.6, "at": [0.74, 0.24], "scale": 1.15, "opacity": 0.95 },
+        { "t": 1.6, "at": [0.74, 0.23], "scale": 1.17, "opacity": 1.0, "ease": "easeInOut" },
+        { "t": 2.6, "at": [0.74, 0.24], "scale": 1.15, "opacity": 0.95, "ease": "easeInOut" }
+      ]
+    },
+    {
+      "id": "far_lantern_left",
+      "role": "background",
+      "emoji": "🏮",
+      "at": [0.24, 0.36],
+      "scale": 0.85,
+      "depth": 0.14,
+      "zIndex": 2,
+      "start": 0.0,
+      "duration": 3.2,
+      "enter": { "style": "fade", "duration": 0.45 },
+      "exit": { "style": "fade", "duration": 0.45 },
+      "keyframes": [
+        { "t": 0.6, "at": [0.24, 0.36], "scale": 0.85, "rotation": -0.05 },
+        { "t": 1.6, "at": [0.26, 0.33], "scale": 0.88, "rotation": 0.06, "ease": "easeInOut" },
+        { "t": 2.6, "at": [0.24, 0.36], "scale": 0.85, "rotation": -0.05, "ease": "easeInOut" }
+      ]
+    },
+    {
+      "id": "far_lantern_right",
+      "role": "background",
+      "emoji": "🏮",
+      "at": [0.64, 0.42],
+      "scale": 0.78,
+      "depth": 0.18,
+      "zIndex": 2,
+      "start": 0.0,
+      "duration": 3.2,
+      "enter": { "style": "fade", "duration": 0.45 },
+      "exit": { "style": "fade", "duration": 0.45 },
+      "keyframes": [
+        { "t": 0.6, "at": [0.64, 0.42], "scale": 0.78, "rotation": 0.05 },
+        { "t": 1.6, "at": [0.62, 0.39], "scale": 0.81, "rotation": -0.05, "ease": "easeInOut" },
+        { "t": 2.6, "at": [0.64, 0.42], "scale": 0.78, "rotation": 0.05, "ease": "easeInOut" }
+      ]
+    },
+    {
+      "id": "near_lantern",
+      "role": "hero",
+      "emoji": "🏮",
+      "at": [0.42, 0.64],
+      "scale": 1.55,
+      "depth": 0.92,
+      "zIndex": 4,
+      "start": 0.0,
+      "duration": 3.2,
+      "enter": { "style": "fade", "duration": 0.4 },
+      "exit": { "style": "fade", "duration": 0.45 },
+      "keyframes": [
+        { "t": 0.6, "at": [0.42, 0.64], "scale": 1.55, "rotation": -0.04 },
+        { "t": 1.6, "at": [0.41, 0.60], "scale": 1.58, "rotation": 0.05, "ease": "easeInOut" },
+        { "t": 2.6, "at": [0.42, 0.64], "scale": 1.55, "rotation": -0.04, "ease": "easeInOut" }
+      ]
+    }
+  ],
+  "expressions": [],
+  "visual": {
+    "layers": [
+      {
+        "id": "far_lantern_orbs",
+        "shape": "orb.skyLantern",
+        "layer": "back",
+        "count": 10,
+        "colors": ["#ff9b42", "#ffd580"],
+        "emitter": {
+          "type": "area",
+          "x": [0.12, 0.88],
+          "y": [0.16, 0.58]
+        },
+        "timing": {
+          "delay": [0.0, 2.0],
+          "life": [1.4, 2.0]
+        },
+        "size": [14, 24],
+        "velocity": {
+          "x": [-6, 6],
+          "y": [-22, -10]
+        },
+        "modifiers": {
+          "depth": 0.14,
+          "bob": 10
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 0],
+            [0.2, 0.85],
+            [0.8, 0.85],
+            [1, 0]
+          ]
+        }
+      },
+      {
+        "id": "near_glow_motes",
+        "shape": "glow",
+        "layer": "front",
+        "count": 18,
+        "colors": ["#ffbe55", "#fff0b3"],
+        "emitter": {
+          "type": "area",
+          "x": [0.08, 0.92],
+          "y": [0.46, 0.82]
+        },
+        "timing": {
+          "delay": [0.0, 2.2],
+          "life": [1.1, 1.8]
+        },
+        "size": [7, 15],
+        "velocity": {
+          "x": [-10, 10],
+          "y": [-28, -12]
+        },
+        "modifiers": {
+          "depth": 0.90,
+          "bob": 12
+        },
+        "curves": {
+          "opacityOverLife": [
+            [0, 0],
+            [0.25, 0.75],
+            [0.75, 0.75],
+            [1, 0]
+          ]
+        }
+      }
+    ],
+    "lights": [
+      {
+        "id": "near_lantern_light",
+        "at": [0.42, 0.64],
+        "color": "#ff9e4a",
+        "intensity": 1.15,
+        "radius": 260,
+        "start": 0.0,
+        "end": 3.2,
+        "falloff": 1.2,
+        "rim": 0.8
+      },
+      {
+        "id": "moon_light",
+        "at": [0.74, 0.24],
+        "color": "#c9dcff",
+        "intensity": 0.55,
+        "radius": 240,
+        "start": 0.0,
+        "end": 3.2,
+        "falloff": 1.2,
+        "rim": 0.6
+      }
+    ],
+    "passes": [
+      {
+        "kind": "sky",
+        "target": "effect",
+        "colors": ["#101e42", "#2b2550"],
+        "strength": 0.72,
+        "start": 0.0,
+        "end": 3.2
+      },
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "strength": 0.48,
+        "start": 0.0,
+        "end": 3.2
+      }
+    ]
+  },
+  "audio": {
+    "tracks": [
+      {
+        "role": "detail",
+        "events": [
+          { "t": 0.6, "sound": "chime", "gain": 0.35 },
+          { "t": 1.6, "sound": "chime", "gain": 0.28 }
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          { "t": 0.6, "kind": "impact", "style": "soft", "intensity": 0.35 }
+        ]
+      }
+    ]
+  }
+}

@@ -13,26 +13,58 @@ const here = fileURLToPath(new URL(".", import.meta.url)), root = join(here, "..
 const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 const probes = read("spec/conformance/expressive/probes.json"), registry = read("spec/capabilities/registry.json");
 const kinds = new Map(registry.capabilities.map((c) => [c.id, c.kind]));
-/** The player has no touch output, answers no gesture and takes no message (README): a matching picture would prove nothing. */
-const ABSENT = new Set(["haptic", "haptic-style", "interaction", "text"]);
+/** The player has no touch output (README): a matching picture would prove nothing. */
+const ABSENT = new Set(["haptic", "haptic-style"]);
 const HEARD = new Set(["sound", "audio", "acoustic-space"]);
 /** Share of the sound that differs at most (16-bit rounding alone is about 0.0001 of a loud one). */
 const SOUND = 0.02;
 
-const folder = mkdtempSync(join(tmpdir(), "halo-capabilities-")), measured = join(folder, "rows.json");
+const VARIED = new Set(["variation", "variation-profile"]);
+const folder = mkdtempSync(join(tmpdir(), "halo-capabilities-"));
 try {
   const files = probes.capabilities.filter((p) => !ABSENT.has(kinds.get(p.id))).map((probe) => {
     const path = join(folder, `${probe.id}.json`);
+    let message, gesture;
     for (const [file, side] of [[path, "b"], [`${path}.without.json`, "a"]]) {
-      const { recipe } = probeRecipe(probes, probe, side);
+      const { recipe, options } = probeRecipe(probes, probe, side);
       if (probe.id === "emoji.shadow") recipe.stage = { backdrop: { opacity: 1, color: "#c8c0b0" } };  // black on black shows nothing
+      if (side === "b") {
+        if (options.message) message = options.message;
+        if (kinds.get(probe.id) === "interaction" && recipe.interaction?.[0]?.on) gesture = recipe.interaction[0].on;
+      }
       writeFileSync(file, JSON.stringify(recipe));
     }
-    return { id: probe.id, path, row: path.replace(/[/.]/g, "_") };
+    return {
+      id: probe.id,
+      path,
+      row: path.replace(/[/.]/g, "_"),
+      varied: VARIED.has(kinds.get(probe.id)),
+      message,
+      gesture,
+    };
   });
-  const run = spawnSync("node", [join(here, "compare.mjs"), ...files.map((f) => f.path)],
-    { env: { MOMENTS: "5", ...process.env, RESULTS: measured }, encoding: "utf8", maxBuffer: 1 << 26 });
-  const { limit, refused, rows } = JSON.parse(readFileSync(measured, "utf8"));
+  let limit = { mean: 0.25, over: 0.3 }, refused = [], rows = [], lastRun;
+  const runBatch = (tag, batch, extraEnv) => {
+    if (!batch.length) return;
+    const outFile = join(folder, `rows-${tag}.json`);
+    lastRun = spawnSync("node", [join(here, "compare.mjs"), ...batch.map((f) => f.path)],
+      { env: { MOMENTS: "5", ...process.env, RESULTS: outFile, ...extraEnv }, encoding: "utf8", maxBuffer: 1 << 26 });
+    const data = JSON.parse(readFileSync(outFile, "utf8"));
+    limit = data.limit;
+    refused.push(...data.refused);
+    rows.push(...data.rows);
+  };
+  runBatch("plain", files.filter((f) => !f.varied && !f.message && !f.gesture), { VARIATION: "0" });
+  runBatch("varied", files.filter((f) => f.varied), { VARIATION: "2" });
+  const gestures = [...new Set(files.map((f) => f.gesture).filter(Boolean))];
+  for (const g of gestures) {
+    runBatch(`interact-${g}`, files.filter((f) => f.gesture === g), { VARIATION: "0", INTERACT: `${g}@195,422,0.8,0.1` });
+  }
+  const messages = [...new Set(files.map((f) => f.message).filter(Boolean))];
+  for (const m of messages) {
+    runBatch(`text-${m}`, files.filter((f) => f.message === m), { VARIATION: "0", MESSAGE: m });
+  }
+  const run = lastRun ?? { stdout: "", stderr: "" };
   const by = new Map(rows.map((row) => [row.id, row])), results = {};
   for (const { id, row } of files) {
     const found = by.get(row), heard = HEARD.has(kinds.get(id));

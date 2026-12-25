@@ -2,7 +2,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { ancestorManifest, blockedBy, blocklistSigningBytes, canonicalJSON, contentHash, signedManifest, verifyBlocklist } from '../src/integrity.mjs';
+import {
+  ancestorManifest,
+  blockedBy,
+  blocklistSigningBytes,
+  canonicalJSON,
+  contentHash,
+  signedManifest,
+  signRecipeManifest,
+  verifyBlocklist,
+  verifyManifestSignature,
+  verifyRecipeAttribution,
+} from '../src/integrity.mjs';
 import { loadSpec, readJSON } from '../src/load.mjs';
 
 const makeOriginal = () => ({
@@ -138,4 +149,88 @@ test('blocklist updates are accepted only when signed by a pinned key and newer'
   const { signature, ...unsigned } = good;
   assert.equal(verifyBlocklist(unsigned, trusted, 0).reason, 'unsigned');
   assert.ok(!spec.validateBlocklistStructure(unsigned));
+});
+
+test('Ed25519 manifest signing verifies creator attribution and rejects tampering (ADR-0023)', () => {
+  const creatorA = generateKeyPairSync('ed25519');
+  const creatorB = generateKeyPairSync('ed25519');
+  const pubX = (kp) => kp.publicKey.export({ format: 'jwk' }).x;
+  const orig = makeOriginal();
+  const keyDirectory = {
+    'key_a1': { creatorId: orig.meta.author.id, publicKey: pubX(creatorA), status: 'active' },
+    'key_a_retired': { creatorId: orig.meta.author.id, publicKey: pubX(creatorA), status: 'retired' },
+    'key_a_revoked': { creatorId: orig.meta.author.id, publicKey: pubX(creatorA), revokedAt: '2026-06-01T00:00:00Z' },
+    'key_a_compromised': { creatorId: orig.meta.author.id, publicKey: pubX(creatorA), compromisedSince: '2026-06-01T00:00:00Z' },
+    'key_b1': { creatorId: 'cr_bbbbbbbbbbbbbbbbbbbbbbbbbb', publicKey: pubX(creatorB), status: 'active' },
+  };
+
+  // Sign and verify valid recipe
+  orig.signature = signRecipeManifest(orig, creatorA.privateKey, 'key_a1');
+  const valid = verifyRecipeAttribution(orig, keyDirectory);
+  assert.equal(valid.ok, true);
+  assert.equal(valid.top.status, 'verified');
+  assert.equal(valid.top.creatorId, orig.meta.author.id);
+  assert.equal(valid.top.claim, 'signed by registered creator key');
+
+  // Tampered content and tampered attribution fail
+  const tamperedContent = structuredClone(orig);
+  tamperedContent.visual.layers[0].count += 1;
+  assert.equal(verifyRecipeAttribution(tamperedContent, keyDirectory).top.reason, 'bad signature');
+  const tamperedAuthor = structuredClone(orig);
+  tamperedAuthor.meta.author = { kind: 'creator', id: 'cr_bbbbbbbbbbbbbbbbbbbbbbbbbb' };
+  assert.equal(verifyRecipeAttribution(tamperedAuthor, keyDirectory).top.reason, 'creator mismatch');
+
+  // Unsigned import is accepted as unverified
+  const { signature: _sig, ...unsigned } = orig;
+  const unsignedResult = verifyRecipeAttribution(unsigned, keyDirectory);
+  assert.equal(unsignedResult.ok, true);
+  assert.equal(unsignedResult.top.status, 'unsigned');
+
+  // Unknown key is accepted as unverified (offline cache tolerance)
+  const unknownKey = structuredClone(orig);
+  unknownKey.signature = signRecipeManifest(unknownKey, creatorA.privateKey, 'key_unknown');
+  const unknownResult = verifyRecipeAttribution(unknownKey, keyDirectory);
+  assert.equal(unknownResult.ok, true);
+  assert.equal(unknownResult.top.status, 'unverified');
+  assert.equal(unknownResult.top.reason, 'unknown key');
+
+  // Creator mismatch against directory key
+  const wrongCreator = structuredClone(orig);
+  wrongCreator.signature = signRecipeManifest(wrongCreator, creatorB.privateKey, 'key_b1');
+  assert.equal(verifyRecipeAttribution(wrongCreator, keyDirectory).top.reason, 'creator mismatch');
+
+  // Key rotation: retired key still verifies
+  const retiredSig = signRecipeManifest(orig, creatorA.privateKey, 'key_a_retired');
+  assert.equal(verifyManifestSignature(signedManifest(orig), retiredSig, keyDirectory).status, 'verified');
+
+  // Revoked (non-compromised) key accepts before revokedAt, rejects at/after revokedAt
+  const revokedSig = signRecipeManifest(orig, creatorA.privateKey, 'key_a_revoked');
+  assert.equal(verifyManifestSignature(signedManifest(orig), revokedSig, keyDirectory, { signedAt: '2026-05-01T00:00:00Z' }).status, 'verified');
+  assert.equal(verifyManifestSignature(signedManifest(orig), revokedSig, keyDirectory, { signedAt: '2026-06-01T00:00:00Z' }).reason, 'key revoked');
+
+  // Compromised key rejects without timestamp or at/after compromisedSince; accepts strictly earlier
+  const compSig = signRecipeManifest(orig, creatorA.privateKey, 'key_a_compromised');
+  assert.equal(verifyManifestSignature(signedManifest(orig), compSig, keyDirectory).reason, 'key compromised');
+  assert.equal(verifyManifestSignature(signedManifest(orig), compSig, keyDirectory, { signedAt: '2026-06-01T00:00:00Z' }).reason, 'key compromised');
+  assert.equal(verifyManifestSignature(signedManifest(orig), compSig, keyDirectory, { signedAt: '2026-05-31T23:59:59Z' }).status, 'verified');
+
+  // Malformed signature rejected
+  assert.equal(verifyManifestSignature(signedManifest(orig), { alg: 'RS256', keyId: 'key_a1', value: 'abc' }, keyDirectory).reason, 'malformed signature');
+
+  // Multi-hop remix lineage verification
+  const rmx = remix();
+  rmx.meta.lineage[0].signature = orig.signature;
+  rmx.signature = signRecipeManifest(rmx, creatorB.privateKey, 'key_b1');
+  const lineageOk = verifyRecipeAttribution(rmx, keyDirectory);
+  assert.equal(lineageOk.ok, true);
+  assert.equal(lineageOk.top.status, 'verified');
+  assert.equal(lineageOk.lineage.length, 1);
+  assert.equal(lineageOk.lineage[0].status, 'verified');
+
+  const lineageBad = structuredClone(rmx);
+  lineageBad.meta.lineage[0].revision = 99;
+  const badResult = verifyRecipeAttribution(lineageBad, keyDirectory);
+  assert.equal(badResult.ok, false);
+  assert.equal(badResult.lineage[0].status, 'invalid');
+  assert.equal(badResult.lineage[0].reason, 'bad signature');
 });

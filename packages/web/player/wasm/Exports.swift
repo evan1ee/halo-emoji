@@ -26,6 +26,14 @@ enum Web {
     nonisolated(unsafe) static var fallback: [UInt8] = []
     /// Reduce Motion: every time shows the still.
     nonisolated(unsafe) static var reduced = false
+    /// Gesture responses active for the current show (`hf_interact`).
+    nonisolated(unsafe) static var responses: [EffectInteraction.Response] = []
+    nonisolated(unsafe) static var responseCounts: [EffectInteraction.Gesture: Int] = [:]
+    nonisolated(unsafe) static var stageSize = CGSize(width: 390, height: 844)
+    nonisolated(unsafe) static var tier: EffectTier = .high
+    nonisolated(unsafe) static var message: [UInt8] = []
+    nonisolated(unsafe) static var textBitmap: [UInt8] = []
+    nonisolated(unsafe) static var textBitmapSize = (width: 0, height: 0)
     nonisolated(unsafe) static var out: [UInt32] = []
     nonisolated(unsafe) static var sound: (left: [Float], right: [Float]) = ([], [])
     nonisolated(unsafe) static var emoji: [[UInt8]] = []
@@ -42,19 +50,34 @@ enum Web {
     static func missing(_ script: EffectScript) -> Int32 {
         let all = script.back + script.light + script.front
         var missing: Int32 = 0
-        if !script.textParticles.isEmpty { missing |= 1 }
         if all.contains(where: { $0.kind == .emblem }) { missing |= 2 }
         if script.passes.contains(where: { $0.target != .effect }) { missing |= 4 }
         if all.contains(where: { $0.kind == .glyph }) && !script.glyphs.allSatisfy(GlyphSprite.isEmoji) { missing |= 8 }
         return missing
     }
 
+    struct WebGlyphRasterizer: GlyphRasterizer {
+        func rasterize(_ text: String, width: Int, height: Int, maxLines: Int) -> [UInt8]? {
+            guard width == Web.textBitmapSize.width, height == Web.textBitmapSize.height,
+                  Web.textBitmap.count == width * height else { return nil }
+            return Web.textBitmap
+        }
+    }
+
     static func frame(at time: Double, width: Int, height: Int, scale: Double) {
         let viewport = SIMD2<Float>(Float(width), Float(height))
         let size = CGSize(width: Double(width) / scale, height: Double(height) / scale)
         let (script, time) = reduced ? (script, script.stillTime) : playback.frame(at: time)
-        let list = FrameList(script, at: time, size: size, viewport: viewport, scale: scale,
-                             optionalPasses: !reduced)
+        var list = FrameList(script, at: time, size: size, viewport: viewport, scale: scale,
+                             optionalPasses: !reduced, includeText: true)
+        if !reduced && !responses.isEmpty {
+            for response in responses {
+                let local = time - response.start
+                guard local >= 0, local <= response.script.duration else { continue }
+                list.append(FrameList(response.script, at: local, size: size, viewport: viewport, scale: scale,
+                                      optionalPasses: !reduced))
+            }
+        }
         let sectionCount = 22
         // How each tag is cut and placed this frame: entry 0 leaves a thing as it is. Each entry is the window of pixels to
         // shade, then `SceneUniforms`.
@@ -123,11 +146,11 @@ enum Web {
 }
 
 /// Compiles recipe `index` of the catalogue for a stage in points, under the reader's preferences: `reduceMotion` (the
-/// system's or their own) and `visual` (0 subtle, 1 balanced, 2 full). Returns what is missing (0: it can be drawn).
-/// The browser has no haptics; sound is rendered apart, by `hf_sound`.
+/// system's or their own), `visual` (0 subtle, 1 balanced, 2 full), and `variationVersion` (0 neutral, 1 or 2 per-send).
+/// Returns what is missing (0: it can be drawn). The browser has no haptics; sound is rendered apart, by `hf_sound`.
 @_expose(wasm, "hf_prepare")
 @_cdecl("hf_prepare")
-func prepare(_ index: Int32, _ seed: UInt32, _ width: Double, _ height: Double, _ reduceMotion: Int32, _ visual: Int32) -> Int32 {
+func prepare(_ index: Int32, _ seed: UInt32, _ width: Double, _ height: Double, _ reduceMotion: Int32, _ visual: Int32, _ variationVersion: Int32) -> Int32 {
     let ids = HaloEmojiCatalogueBook.orderedIDs
     let levels = EffectSensoryPreferences.VisualLevel.allCases
     let source: (library: EffectLibrary, id: String)?
@@ -142,10 +165,95 @@ func prepare(_ index: Int32, _ seed: UInt32, _ width: Double, _ height: Double, 
     case .reduced: (tier, density, Web.reduced) = (.mobile, 1, true)
     case nil: return -1
     }
-    let script = EffectScript(effect: source.id, seed: UInt64(seed), size: CGSize(width: width, height: height),
-                              intensity: .normal, density: density, tier: tier, enforcesTier: !Web.reduced, in: source.library)
+    Web.stageSize = CGSize(width: width, height: height)
+    Web.tier = tier
+    Web.responses = []
+    Web.responseCounts = [:]
+    let variation: EffectVariation = variationVersion > 0
+        ? EffectVariation.resolve(effect: source.id, seed: UInt64(seed), version: Int(variationVersion), library: source.library)
+        : .neutral
+    let textMessage = Web.message.isEmpty ? nil : String(decoding: Web.message, as: UTF8.self)
+    let glyphs: (any GlyphRasterizer)? = (textMessage != nil && !Web.textBitmap.isEmpty) ? Web.WebGlyphRasterizer() : nil
+    let script = EffectScript(effect: source.id, seed: UInt64(seed), size: Web.stageSize,
+                              intensity: .normal, density: density, message: textMessage, glyphs: glyphs,
+                              tier: tier, variation: variation, enforcesTier: !Web.reduced, in: source.library)
     Web.script = Web.reduced ? script.stilled : script
     return Web.missing(Web.script)
+}
+
+@_expose(wasm, "hf_message_buffer")
+@_cdecl("hf_message_buffer")
+func messageBuffer(_ length: Int32) -> Int32 {
+    Web.message = [UInt8](repeating: 0, count: max(0, Int(length)))
+    return Web.address(Web.message)
+}
+
+@_expose(wasm, "hf_text_bitmap")
+@_cdecl("hf_text_bitmap")
+func textBitmapBuffer(_ width: Int32, _ height: Int32) -> Int32 {
+    let w = max(0, Int(width)), h = max(0, Int(height))
+    Web.textBitmapSize = (w, h)
+    Web.textBitmap = [UInt8](repeating: 0, count: w * h)
+    return Web.address(Web.textBitmap)
+}
+
+@_expose(wasm, "hf_clear_message")
+@_cdecl("hf_clear_message")
+func clearMessage() {
+    Web.message = []
+    Web.textBitmap = []
+    Web.textBitmapSize = (0, 0)
+}
+
+/// Dispatches a gesture (`0` tap, `1` longPress, `2` drag) at stage points `(x, y)` and show `time`.
+/// Returns the 1-based index of the added response, or `0` when ignored (reduced motion, no handler, or limit reached).
+@_expose(wasm, "hf_interact")
+@_cdecl("hf_interact")
+func interact(_ gestureCode: Int32, _ x: Double, _ y: Double, _ strength: Double, _ time: Double) -> Int32 {
+    let gesture: EffectInteraction.Gesture
+    switch gestureCode {
+    case 0: gesture = .tap
+    case 1: gesture = .longPress
+    case 2: gesture = .drag
+    default: return 0
+    }
+    guard !Web.reduced,
+          let interaction = Web.script.interactions.first(where: { $0.gesture == gesture }) else { return 0 }
+    let count = Web.responseCounts[gesture, default: 0]
+    guard count < interaction.limit else { return 0 }
+    Web.responseCounts[gesture] = count + 1
+    let response = interaction.respond(at: CGPoint(x: x, y: y), strength: strength, start: time, index: Web.responses.count,
+                                       seed: Web.script.seed, size: Web.stageSize, tier: Web.tier)
+    Web.responses.append(response)
+    return Int32(Web.responses.count)
+}
+
+/// Synthesises the sound cue for 1-based gesture response `index` into `Web.sound` (read via `hf_sound_channel`).
+@_expose(wasm, "hf_response_sound")
+@_cdecl("hf_response_sound")
+func responseSound(_ index: Int32, _ volume: Double) -> Int32 {
+    let i = Int(index) - 1
+    guard Web.responses.indices.contains(i), let cue = Web.responses[i].cue else { return 0 }
+    let preferences = EffectSensoryPreferences(haptics: false, volume: volume)
+    guard let gain = ExperiencePreferenceResolver.resolve(preferences, system: .init(hapticsSupported: false),
+                                                          defaults: Web.script.defaults).audio?.gain
+    else { return 0 }
+    var cueScript = EffectScript()
+    cueScript.cues = [cue]
+    cueScript.duration = 0.8
+    var channels = EffectSynth.show(cueScript).channels
+    for idx in channels.left.indices { channels.left[idx] *= Float(gain) }
+    for idx in channels.right.indices { channels.right[idx] *= Float(gain) }
+    Web.sound = (channels.left, channels.right)
+    return Int32(channels.left.count)
+}
+
+/// Clears active gesture responses (e.g. when restarting or scrubbing back to 0).
+@_expose(wasm, "hf_clear_responses")
+@_cdecl("hf_clear_responses")
+func clearResponses() {
+    Web.responses = []
+    Web.responseCounts = [:]
 }
 
 /// How opaque the picture is at `time`: the still dissolves in and out, motion is always opaque.

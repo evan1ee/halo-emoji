@@ -30,7 +30,7 @@ npm run build --workspace packages/web/player
 npm start --workspace packages/web/player
 ```
 
-Open <http://localhost:4173/>. `?t=1.2` holds a moment, `?seed=` picks a performance, `?scale=` sets the pixel ratio.
+Open <http://localhost:4173/>. `?t=1.2` holds a moment, `?seed=` picks a performance, `?scale=` sets the pixel ratio, and `?backend=webgl2` forces the WebGL 2 fallback (default `auto` prefers WebGPU and falls back to WebGL 2 when unavailable).
 
 ## How it fits together
 
@@ -39,14 +39,16 @@ Open <http://localhost:4173/>. `?t=1.2` holds a moment, `?seed=` picks a perform
 | Frame list | `packages/ios/Sources/HaloFXDraw` | Everything one frame draws, shared with the Metal compositor |
 | Wasm interface | `wasm/Exports.swift` | Reads and compiles a recipe; writes a frame as one buffer; renders sound |
 | Host | `src/engine.ts`, `src/wasi.ts`, `src/emoji.ts`, `src/preferences.ts`, `src/sound.ts` | Loads the engine; rasterises emoji; keeps preferences; plays sound |
-| GPU layer | `src/renderer.ts`, `shaders/*.wgsl` | Port of the Metal compositor and its shaders |
+| GPU layer | `src/renderer.ts`, `src/renderer-webgl2.ts`, `src/renderer-types.ts`, `shaders/*.wgsl`, `shaders/webgl2/*.glsl` | WebGPU-first port of the Metal compositor with automatic WebGL 2 fallback |
 
 A recipe the engine refuses plays its `requires.fallback` if it has one, else nothing. The player also refuses a whole
 show that needs something it does not draw:
 
-- text formed from a message (the player takes no message);
 - passes that move a host app's own content (there is none behind the player);
 - clip-art emblems and lettering glyphs (Schema 5 accepts neither).
+
+Per-send variation (`?variation=2` by default, `?variation=0` for neutral), pointer gestures (`tap`, `longPress`, `drag`),
+and optional message-formed text (`?message=...`) are wired into the player.
 
 ## What it can do
 
@@ -58,8 +60,7 @@ after adding a capability (about 1.5 minutes), then regenerate the registry:
 node packages/web/player/compare/capabilities.mjs
 ```
 
-292 of the 340 that an iOS recipe can use are proven. Missing: touch, gestures, text formed from a message, and per-send variation. Not measured: the
-drawn emblems that Schema 5 refuses, and the quality tiers.
+305 of the 340 that an iOS recipe can use are proven (including per-send variation, all eight variation profiles, live gestures, and message-formed text). Not measured: touch (no browser haptics), the drawn emblems that Schema 5 refuses, and the quality tiers.
 
 ## Compare with iOS
 
@@ -71,9 +72,11 @@ node packages/web/player/compare/compare.mjs
 
 It renders moments of each catalogue recipe with the iOS compositor (`HaloFXRender`), draws the same moments in headless
 Chrome, and fails when a mean difference passes 0.25 of 255 or more than 0.3% of pixels are over 24 levels off. Recipe
-ids or `.json` paths narrow it, and `MOMENTS=24` samples more densely. Pictures are left in `dist/compare`.
+ids or `.json` paths narrow it, `MOMENTS=24` samples more densely, and `BACKEND=webgl2` checks the WebGL 2 fallback. Pictures are left in `dist/compare`.
 
-Results on 2026-12-23, on one Mac: all 34 catalogue recipes within the limits at 24 moments each, and the 67 recipes in
+Results on 2026-12-23, on one Mac (WebGPU): all 34 catalogue recipes within the limits at 24 moments each, and the 67 recipes in
 `recipes/` and `spec/conformance` that iOS reads, at 8. Of the 26 concept probes, 24 are within them. `flyin` averages
 0.28 (grain across large emoji; no pixel over 24). `angler` averages 0.30 at 1.59 s: a simulated chain holds its fish
 at an angle 0.025 rad apart, because the two maths libraries round differently and the simulation is sensitive there.
+
+Results on 2026-12-25, on one Mac (`BACKEND=webgl2`, 8 moments each): all 34 catalogue recipes pass with 0 GPU errors (worst mean `0.033` on `gratitude_burst`, worst `over24` `0.002%` on `heartbreak`). WebGL 2 requires `EXT_color_buffer_float` and `OES_texture_float_linear`; browsers lacking both refuse playback rather than drawing half a recipe.

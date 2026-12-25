@@ -74,10 +74,10 @@ alone equal frames drawn in sequence, and the Mac renderer is as fast as before.
 | Timeline | Acts, beats, tempo, curves, remap, events from actions, keyframes, FX, landings, captures and waves (P1.6) | Little |
 | Audio | 52 synthesized sounds, 4 rooms, per-send variation; they move, bend, filter and duck (P2) | Left and right only |
 | Haptics | 9 kinds, 5 styles, synchronized; curves (P2) | `light`, `medium` and `rigid` move the phone alike; how it feels is not judged |
-| Character expression | 26 expressions, each with its own body language (`acting`), squash, melt, glow, ghosts | 3 of 34 shows act with it |
+| Character expression | 26 expressions, each with its own body language (`acting`), squash, melt, glow, ghosts | All 34 shows act with it |
 | Multi-emoji | 12 characters, attack/block/dodge/give/hug, and hand-overs (P1.7) | Two-body staging |
 | Recipe schema | 681 documented parameters | Six are labels that play nothing by design |
-| Renderer, compiler | Metal compositor, Canvas fallback, WebGPU player | The web player is a development build, without touch, gestures, formed text or variation |
+| Renderer, compiler | Metal compositor, Canvas fallback, WebGPU player | The web player is a development build, without touch; gestures, formed text and variation are wired |
 | Seed | Same seed, same performance; versioned per-send variation | None known |
 
 ## What is silently lost

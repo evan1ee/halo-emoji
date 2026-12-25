@@ -30,6 +30,12 @@ fn ramp(low: f32, high: f32, x: f32) -> f32 {
   return t * t * (3.0 - 2.0 * t);
 }
 
+fn edgeCover(inside: f32, width: f32) -> f32 {
+  if (width <= 1.0) { return clamp(inside + 0.5, 0.0, 1.0); }
+  let u = clamp(inside / width + 0.5, 0.0, 1.0);
+  return u * u * (3.0 - 2.0 * u);
+}
+
 @fragment
 fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) vec4f {
   let p = position.xy;
@@ -82,7 +88,8 @@ fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) vec4f {
     nearest = min(nearest, parts[near].x);
     near++;
   }
-  if (nearest > k * 2.0 + 2.0) { return under; }
+  let blur = u.edge.a;
+  if (nearest > k * 2.0 + 2.0 + blur) { return under; }
   let weight = exp((nearest - pool) / k);
   var sum = weight;
   var slope = poolSlope * weight;
@@ -93,7 +100,7 @@ fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) vec4f {
   }
   let d = nearest - k * log(sum);
   slope /= sum;
-  let cover = saturate(0.5 - d) * kept;
+  let cover = select(saturate(0.5 - d), edgeCover(-d, 1.0 + blur * 2.0), blur > 0.001) * kept;
   if (cover < 0.002) { return under; }
 
   // It bulges toward the viewer near its edge, and lies flat inside.
@@ -105,7 +112,8 @@ fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) vec4f {
   let t = u.look.w;
   let g = p / px * 0.030;
   let sway = sin(g.x * 1.3 + sin(g.y * 1.7 + t * 0.9) * 1.3 + t * 0.6) * sin(g.y * 1.1 - sin(g.x * 1.5 - t * 0.7) * 1.2);
-  let caustic = pow(saturate(1.0 - abs(sway)), 7.0);
+  let softDetail = 1.0 / (1.0 + blur / max(4.0 * px, 1.0));
+  let caustic = pow(saturate(1.0 - abs(sway)), 7.0) * softDetail;
 
   let deep = 1.0 - exp(-inside / (70.0 * px));
   var body = mix(mix(u.body.rgb, u.edge.rgb, 0.42), u.body.rgb * 0.72, deep);
@@ -120,7 +128,7 @@ fn fragmentMain(@builtin(position) position: vec4f) -> @location(0) vec4f {
   let line = ramp(0.0, 1.2 * px, inside) * (1.0 - ramp(1.2 * px, 4.2 * px, inside));
   let up = saturate(-n.y * 0.9 + 0.35);
   var shine = u.edge.rgb * line * (0.35 + 0.75 * up);
-  let spec = pow(saturate(dot(n, normalize(vec3f(-0.42, -0.62, 0.66)))), 42.0);
+  let spec = pow(saturate(dot(n, normalize(vec3f(-0.42, -0.62, 0.66)))), 42.0) * softDetail;
   shine += vec3f(1.0) * spec * 1.25 * ramp(0.02, 0.2, bulge);
 
   let opacity = u.look.x * u.body.a;

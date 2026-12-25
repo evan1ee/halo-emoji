@@ -2041,113 +2041,148 @@
     "sound": 0.1555
    }
   },
+  "interaction.tap": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.602,
+    "over24": 0.256,
+    "sound": 0
+   }
+  },
+  "interaction.longPress": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.602,
+    "over24": 0.256,
+    "sound": 0
+   }
+  },
+  "interaction.drag": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.602,
+    "over24": 0.256,
+    "sound": 0
+   }
+  },
   "variation.profile.standard": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
-    "sound": 0.0002
-   },
-   "why": "looks the same without it"
+    "mean": 0.638,
+    "over24": 0.744,
+    "sound": 0.0073
+   }
   },
   "variation.profile.fire": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
-    "sound": 0.0002
-   },
-   "why": "looks the same without it"
+    "mean": 1.726,
+    "over24": 1.547,
+    "sound": 0.0088
+   }
   },
   "variation.profile.smoke": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
-    "sound": 0.0002
-   },
-   "why": "looks the same without it"
+    "mean": 2.138,
+    "over24": 1.792,
+    "sound": 0.0076
+   }
   },
   "variation.profile.cosmic": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
-    "sound": 0.0002
-   },
-   "why": "looks the same without it"
+    "mean": 0.685,
+    "over24": 0.793,
+    "sound": 0.0091
+   }
   },
   "variation.profile.weather": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
-    "sound": 0.0002
-   },
-   "why": "looks the same without it"
+    "mean": 2.511,
+    "over24": 1.971,
+    "sound": 0.0115
+   }
   },
   "variation.profile.celebration": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
-    "sound": 0.0002
-   },
-   "why": "looks the same without it"
+    "mean": 1.246,
+    "over24": 1.191,
+    "sound": 0.0062
+   }
   },
   "variation.profile.symbolic": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
-    "sound": 0.0002
-   },
-   "why": "looks the same without it"
+    "mean": 1.048,
+    "over24": 1.059,
+    "sound": 0.0059
+   }
   },
   "variation.profile.neutral": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
-    "sound": 0.0002
-   },
-   "why": "looks the same without it"
+    "mean": 0.638,
+    "over24": 0.744,
+    "sound": 0.0073
+   }
   },
   "variation.performance": {
-   "plays": false,
+   "plays": true,
    "mean": 0,
    "over24": 0,
    "sound": 0.0002,
    "without": {
-    "mean": 0,
-    "over24": 0,
+    "mean": 0.936,
+    "over24": 0.959,
     "sound": 0.0002
-   },
-   "why": "looks the same without it"
+   }
+  },
+  "text.formation": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 16.045,
+    "over24": 1.722,
+    "sound": 0
+   }
   },
   "emoji.character": {
    "plays": true,
@@ -2980,8 +3015,8 @@
    "over24": 0,
    "sound": 0,
    "without": {
-    "mean": 8.651,
-    "over24": 4.505,
+    "mean": 8.708,
+    "over24": 5.288,
     "sound": 0
    }
   },
@@ -3020,12 +3055,12 @@
   },
   "interaction.fx.assemble": {
    "plays": true,
-   "mean": 0.001,
+   "mean": 0,
    "over24": 0,
    "sound": 0,
    "without": {
-    "mean": 8.838,
-    "over24": 4.165,
+    "mean": 9.258,
+    "over24": 4.89,
     "sound": 0
    }
   },

@@ -8,6 +8,14 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Drafted [ADR-0054](docs/decisions/ADR-0054-linear-light-exposure-and-hdr.md) (`Proposed`) for `gap.highlights`: linear-light `rgba16float` accumulation, optional `stage.camera.exposure` curve, and wide-colour/HDR output with SDR fallback. No shader or shipped recipe is altered while status remains `Proposed`.
+- Faithful WebGL 2 fallback backend in `packages/web/player` (`src/renderer-webgl2.ts`, `src/renderer-types.ts`, `shaders/webgl2/*.glsl`) with automatic WebGPU → WebGL 2 selection (`?backend=auto|webgpu|webgl2`, `BACKEND=webgl2`). Requires `EXT_color_buffer_float` and `OES_texture_float_linear`; all 34 catalogue recipes pass headless Chrome comparison against iOS (`worst mean 0.033`, `worst over24 0.002%`, 0 GPU errors).
+- Offline Creator Directory cache (`CreatorDirectoryCache`), signed Trust & Safety blocklist store with rollback protection (`RecipeBlocklistStore`), and public app-facing import verification facade (`HaloFXAttribution.verifyImport`) in `packages/ios/Sources/HaloFXRuntime/CreatorDirectoryCache.swift`, with `RecipeIntegrity` and `RecipeAttribution` promoted to `public` (`ADR-0023`, `ADR-0024`).
+- Showcase example recipe `recipes/examples/lantern-focus-loop.v5.json` (`showcase.lantern_focus_loop`) demonstrating `stage.loop` (ADR-0051) and `stage.focus` (ADR-0050) across near and far depth planes (`ios:true web:true`).
+- Swift-side Ed25519 manifest attribution signing, Creator Directory verification, multi-hop `meta.lineage` verification, and blocklist verification in `packages/ios/Sources/HaloFXRuntime/RecipeAttribution.swift` (`CryptoKit`, matching `tools/spec-check/src/integrity.mjs`, [ADR-0023](docs/decisions/ADR-0023-ed25519-attribution-signatures.md)).
+- `HaloFXRender` now accepts `--message`, `--gpu-text`, `--dump-text-bitmap`, and `--interact`, and `FrameList.append(_:)` shares gesture-response merging across Metal and WebGPU.
+- Ed25519 manifest attribution signing and Creator Directory verification in `tools/spec-check/src/integrity.mjs` ([ADR-0023](docs/decisions/ADR-0023-ed25519-attribution-signatures.md)): signing, verification with retired/revoked/compromised keys, and multi-hop `meta.lineage` verification. Valid signatures bind a Creator ID to a manifest only and do not prove originality or rights.
+- Web player parity updates: per-send performance variation (`?variation=2` default, all 9 `variation.*` capabilities now measured as 301/301 passing against iOS), pointer gestures (`tap`, `longPress`, `drag` with sound cues), and optional message-formed text (`?message=...` via portable `ShapeBuilder+Text.swift`).
 - Characters that touch ([ADR-0053](docs/decisions/ADR-0053-characters-that-touch.md), registry 35): two that have `contact` press on each other and flatten
   where their outlines meet, instead of passing through, and a blow between them lands there. Without it nothing changes. Not yet run on a phone.
 - Expressions act with the whole body ([ADR-0052](docs/decisions/ADR-0052-expressions-act-with-the-whole-body.md), registry 34): `acting` on an expression gives each
@@ -38,7 +46,10 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   `victory_burst` and `wilting_rose`. The surfer lands on the wave, the rocket's flame stays at its tail, the wand taps with its star, the rose drops petals from
   its head, and fire and ice press on each other before they burst. Hard things get weight, not bends.
 - A character with `jiggle` no longer bends while it only grows or shrinks.
-- The registry's Web column is measured, not planned (registry 33): 290 capabilities play in the web player as on iOS, each against a control. The player is still a
+- Motion streaks now cover fast `.glyph` emoji particles and shattered `EmojiFragment` pieces as well as characters (`HaloFXDraw`). Not yet run on a phone.
+- Depth of field (`stage.focus`) now also blurs elemental materials (kinds 10–14), blades, chains, liquids, and Canvas text particles on iOS and the web player. Sharp frames (`aperture: 0`) remain unchanged. Not yet run on a phone.
+- Rolling smoke skips the finer noise read and lapping copies when `optionalPasses` is false (reduced motion or low-quality/hot devices). Full-quality smoke is unchanged. Not yet run on a phone.
+- The registry's Web column is measured, not planned (registry 37): 305 capabilities play in the web player as on iOS, each against a control (including per-send variation, `interaction.tap`, `interaction.longPress`, `interaction.drag`, and `text.formation`). The player is still a
   development build. Validators now report such recipes as playable on the web; missing touch does not count against them.
 - Sparkles fade out at the ends of their rays instead of stopping in a square, and blurred emoji show no stripes.
 - Rooms have a dense tail that rings out after the picture, and shows are about equally loud: 4 dB apart, from 15
@@ -55,6 +66,11 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 - Emoji are drawn with crisp edges, on iOS and the web ([ADR-0043](docs/decisions/ADR-0043-emoji-edges-rebuilt-once.md)): each one is
   enlarged once from its own artwork, and a phone with room to spare draws the next show at its full 3x resolution
   (`EffectQualitySettings.renderScale` can now be 1.5). Every frame with an emoji changes; no plan does. Not yet run on a phone.
+
+### Fixed
+
+- `EffectTextFormation.swift` used `Double(1 << 53)` instead of `Double(UInt64(1) << 53)`, overflowing 32-bit `Int` to `0` on `wasm32` and clamping formed text delays to `4.15 s`.
+- `EffectInteraction.respond(...)` now sets `stage.script.duration` from its generated particle end times (previously left at `0`, causing gesture responses to be skipped when checked against `duration`).
 
 ## [0.6.0] - 2026-12-24
 

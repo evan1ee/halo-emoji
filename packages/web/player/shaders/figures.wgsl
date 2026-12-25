@@ -15,7 +15,7 @@ fn bladeVertex(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u3
   along /= len;
   let across = vec2f(-along.y, along.x);
   // Room for the soft shadow under the blade, and for a panel's round outer edge.
-  let room = 2.0 + 3.0 * s.extra.w;
+  let room = 2.0 + 3.0 * s.extra.w + s.mid.a;
   let lo = min(s.pad.x, 0.0) - s.radius - room;
   let hi = max(s.pad.x, 0.0) + s.radius + room;
   let corner = s.from_ + along * select(-room, len + room, (vid & 1u) != 0u) + across * select(lo, hi, (vid & 2u) != 0u);
@@ -64,11 +64,12 @@ fn bladeColor(v: Varying) -> vec4f {
     if (form > 2.5) { ends = max(length(q) - len, -x); }
     d = max(side - breadth, ends);
   }
+  let blur = s.mid.a;
   let fine1 = max(fwidth(d), 1e-3);
-  let cover = saturate(0.5 - d / fine1);
+  let cover = select(saturate(0.5 - d / fine1), edgeCover(-d, max(fine1, 1.0) + blur * 2.0), blur > 0.001);
   // The shadow keeps blades of one colour apart.
   var shade = 0.0;
-  if (s.extra.z <= 0.5) { shade = 0.32 * exp(-max(d, 0.0) / (1.3 * unit)) * ramp(3.0 * unit + 1.0, 0.0, d); }
+  if (s.extra.z <= 0.5) { shade = 0.32 * exp(-max(d, 0.0) / (1.3 * unit + blur)) * ramp(3.0 * unit + 1.0 + blur * 2.0, 0.0, d); }
   if (cover <= 0.0 && shade < 0.004) { return vec4f(0.0); }
 
   let w = clamp(off / breadth, -1.0, 1.0);
@@ -104,6 +105,10 @@ fn bladeColor(v: Varying) -> vec4f {
     glint = 0.55 * exp(-side / (breadth * 0.35 + 0.3)) + 0.2 * exp(-inside / (0.7 * unit));
     cup = 0.2;
   }
+  if (blur > 0.001) {
+    mark = mix(mark, 1.0, saturate(blur / max(hw, 1.0)));
+    glint *= 1.0 / (1.0 + blur / max(unit * 2.0, 1.0));
+  }
   let normal = normalize(vec3f(across * (w * cup) + along * (u - 0.45) * 0.5, 1.0));
   let key = dot(normal, normalize(vec3f(-0.45, -0.65, 0.75)));
   var light = 0.66 + 0.5 * max(key, 0.0);
@@ -135,12 +140,13 @@ fn chainVertex(@builtin(vertex_index) vid: u32, @builtin(instance_index) iid: u3
   let along = vec2f(cos(way), sin(way));
   let across = vec2f(-along.y, along.x);
   // Neighbouring tiles meet on one edge, so nothing is drawn twice and nothing is left open.
-  let reach = (select(s.extra.z, s.extra.w, far) + 1.5) / max(0.5, dot(across, vec2f(-d.y, d.x)));
+  let blur = s.radius;
+  let reach = (select(s.extra.z, s.extra.w, far) + 1.5 + blur) / max(0.5, dot(across, vec2f(-d.y, d.x)));
   let ends = fract(s.kind);
   var cap = (ends > 0.2 && ends < 0.3) || ends > 0.7;
   if (far) { cap = ends > 0.4; }
   var corner = select(s.from_, s.to, far) + across * select(-reach, reach, (vid & 2u) != 0u);
-  if (cap) { corner += along * (select(-s.extra.z, s.extra.w, far) + select(-1.5, 1.5, far)); }
+  if (cap) { corner += along * (select(-s.extra.z, s.extra.w, far) + select(-1.5, 1.5, far) + select(-blur, blur, far)); }
   return figureVarying(corner, iid);
 }
 
@@ -205,7 +211,12 @@ fn chainColor(v: Varying) -> vec4f {
       d += fine * hw * 0.05 * hair;
     }
   }
-  let cover = saturate(0.5 - d / max(fwidth(d), 1e-3));
+  let blur = s.radius;
+  if (blur > 0.001) {
+    mark = mix(mark, 1.0, saturate(blur / max(hw, 1.0)));
+    glint *= 1.0 / (1.0 + blur / max(hw, 1.0));
+  }
+  let cover = select(saturate(0.5 - d / max(fwidth(d), 1e-3)), edgeCover(-d, max(fwidth(d), 1.0) + blur * 2.0), blur > 0.001);
   let key = max(dot(normal, normalize(vec3f(-0.45, -0.65, 0.75))), 0.0);
   var rgb = col * (0.62 + 0.52 * key) * mark + mix(col, vec3f(1.0), 0.7) * glint;
   if (lights.count > 0u) { rgb += col * dynamicLights(pixel, normal, 0.6) * 0.85; }

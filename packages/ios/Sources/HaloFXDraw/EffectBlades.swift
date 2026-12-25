@@ -69,7 +69,7 @@ package enum EffectBlades {
         return .init(from: pt(pose.base), to: pt(pose.tip), radius: Float(pose.halfBreadth * scale), kind: 15,
                      pad: SIMD2(Float(sideways(pose) * scale), form),
                      inner: SIMD4(Float(a.red), Float(a.green), Float(a.blue), Float(opacity)),
-                     mid: SIMD4(Float(b.red), Float(b.green), Float(b.blue), Float(opacity)),
+                     mid: SIMD4(Float(b.red), Float(b.green), Float(b.blue), 0),
                      extra: SIMD4(isLight ? 1.4 : 1, Float(pose.facing), isLight ? 1 : 0, Float(scale)))
     }
 

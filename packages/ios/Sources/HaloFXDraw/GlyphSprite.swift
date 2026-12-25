@@ -21,6 +21,9 @@ package struct GlyphSprite {
     package var tag = SceneTag.plain
     /// Pixels out of focus.
     package var blur: Float = 0
+    /// Shutter streak coefficients (`CharacterShutter.smear`).
+    package var smear0: SIMD4<Float> = .zero
+    package var smear1: SIMD4<Float> = .zero
 
     /// Nil when the glyph is lettering rather than an emoji (lettering stays on Canvas, `EffectBackend.isComposited`).
     package init?(_ p: EffectScript.Particle, glyphs: [String], age: Double, progress: Double, center: CGPoint, offset: EffectVector,
@@ -49,6 +52,8 @@ package struct GlyphSprite {
         var u = SpriteUniforms(viewport: viewport, center: center, size: SIMD2(side, side), anchor: SIMD2(0.5, 0.5),
                                scale: SIMD2(flip ? -1 : 1, 1), rotation: rotation, opacity: opacity, tint: SIMD4(1, 1, 1, 1),
                                uvRect: SIMD4(0, 0, 1, 1))
+        u.smear0 = smear0
+        u.smear1 = smear1
         u.defocus(blur)
         return u
     }

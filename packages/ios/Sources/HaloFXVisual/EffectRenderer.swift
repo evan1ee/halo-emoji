@@ -128,6 +128,10 @@ package enum EffectRenderer {
         EffectLiquids.draw(script, behind: false, at: time, in: scene, size: size, scene: place)
         if !script.textParticles.isEmpty {
             var textContext = scene
+            if let lens = script.camera?.focus?.lens(at: time, size: size) {
+                let b = lens.blur(0.5)
+                if b > 0.05 { textContext.addFilter(.blur(radius: b)) }
+            }
             if script.textAdditive { textContext.blendMode = .plusLighter }
             for particle in script.textParticles { drawTextParticle(particle, at: time, in: textContext) }
         }

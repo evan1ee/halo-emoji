@@ -1,7 +1,7 @@
 // Recipe integrity: canonical serialisation, content hashes, the signed manifest and the hash blocklist.
 // See docs/security/RECIPE_INTEGRITY.md. These detect changed bytes and support moderation. They do not prove who
 // made a recipe, and they cannot stop a modified client from stripping attribution.
-import { createHash, createPublicKey, verify } from 'node:crypto';
+import { createHash, createPublicKey, sign, verify } from 'node:crypto';
 
 /** Canonical JSON (RFC 8785 for the values recipes use): sorted keys, no whitespace, ECMAScript number form. */
 export function canonicalJSON(value) {
@@ -48,6 +48,80 @@ export function ancestorManifest(entry) {
     contentHash: entry.hash,
     parentHash: entry.parentHash ?? null,
     rootHash: entry.rootHash ?? null,
+  };
+}
+
+/** Canonical UTF-8 bytes a creator's Ed25519 signature covers (ADR-0023). */
+export function manifestSigningBytes(manifest) {
+  return Buffer.from(canonicalJSON(manifest), 'utf8');
+}
+
+/** Sign a recipe's attribution manifest with an Ed25519 private key. */
+export function signRecipeManifest(recipe, privateKey, keyId) {
+  const message = manifestSigningBytes(signedManifest(recipe));
+  return {
+    alg: 'Ed25519',
+    keyId,
+    value: sign(null, message, privateKey).toString('base64url'),
+  };
+}
+
+/**
+ * Verify an Ed25519 signature over a recipe or lineage ancestor manifest against a Creator Directory map
+ * (`keyId -> { creatorId, publicKey, status?, revokedAt?, compromisedSince? }`).
+ * A valid signature confirms signing by the registered key only; it never proves originality or rights (ADR-0023).
+ */
+export function verifyManifestSignature(manifest, signature, keyDirectory = {}, options = {}) {
+  if (!signature) return { status: 'unsigned', creatorId: manifest.creatorId ?? null };
+  if (signature.alg !== 'Ed25519' || typeof signature.keyId !== 'string' || !signature.keyId || typeof signature.value !== 'string' || !signature.value) {
+    return { status: 'invalid', reason: 'malformed signature' };
+  }
+  const entry = keyDirectory[signature.keyId];
+  if (!entry) {
+    return { status: 'unverified', reason: 'unknown key', keyId: signature.keyId, creatorId: manifest.creatorId ?? null };
+  }
+  if (entry.creatorId && manifest.creatorId && entry.creatorId !== manifest.creatorId) {
+    return { status: 'invalid', reason: 'creator mismatch', keyId: signature.keyId };
+  }
+  const signedMs = options.signedAt ? Date.parse(options.signedAt) : NaN;
+  if (entry.compromisedSince) {
+    const compMs = Date.parse(entry.compromisedSince);
+    if (!Number.isFinite(signedMs) || signedMs >= compMs) {
+      return { status: 'invalid', reason: 'key compromised', keyId: signature.keyId };
+    }
+  }
+  if (entry.revokedAt && Number.isFinite(signedMs) && signedMs >= Date.parse(entry.revokedAt)) {
+    return { status: 'invalid', reason: 'key revoked', keyId: signature.keyId };
+  }
+  try {
+    const key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: entry.publicKey }, format: 'jwk' });
+    const sigBytes = Buffer.from(signature.value, 'base64url');
+    if (!verify(null, manifestSigningBytes(manifest), key, sigBytes)) {
+      return { status: 'invalid', reason: 'bad signature', keyId: signature.keyId };
+    }
+  } catch {
+    return { status: 'invalid', reason: 'bad signature', keyId: signature.keyId };
+  }
+  return {
+    status: 'verified',
+    creatorId: entry.creatorId ?? manifest.creatorId ?? null,
+    keyId: signature.keyId,
+    claim: 'signed by registered creator key',
+  };
+}
+
+/** Verify a recipe's top-level signature and every copied ancestor signature in `meta.lineage`. */
+export function verifyRecipeAttribution(recipe, keyDirectory = {}, options = {}) {
+  const top = verifyManifestSignature(signedManifest(recipe), recipe.signature, keyDirectory, options);
+  const lineage = (recipe.meta?.lineage ?? []).map((entry) =>
+    verifyManifestSignature(ancestorManifest(entry), entry.signature, keyDirectory, {
+      signedAt: options.ancestorSignedAt?.[entry.id] ?? entry.signedAt,
+    }),
+  );
+  return {
+    ok: top.status !== 'invalid' && lineage.every((result) => result.status !== 'invalid'),
+    top,
+    lineage,
   };
 }
 
