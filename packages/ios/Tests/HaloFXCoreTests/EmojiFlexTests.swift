@@ -61,7 +61,8 @@ struct EmojiFlexTests {
         let bend = { (t: Double) in loose.pose(at: t)?.flex.bend ?? .nan }
         #expect(bend(0) == 0)
         #expect(bend(0.07) < -0.2, "moving right, its top is still on the left")
-        #expect((40...70).map { bend(Double($0) / 100) }.max() ?? 0 > 0.15, "stopped, it swings on to the right")
+        let after: [Double] = (40...70).map { bend(Double($0) / 100) }
+        #expect((after.max() ?? 0) > 0.15, "stopped, it swings on to the right")
         #expect(abs(bend(2.9)) < 0.02, "and comes to rest")
         for t in [0.12, 0.4, 0.7] { #expect(loose.pose(at: t)?.x == stiff.pose(at: t)?.x, "the feet are where the recipe put them") }
     }
