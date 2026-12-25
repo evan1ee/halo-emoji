@@ -90,12 +90,16 @@ package struct CharacterSway: Sendable, Equatable {
     /// Follows `feet`, in sides of the glyph's square.
     package init(from start: Double, to end: Double, feet: (Double) -> SIMD2<Double>) {
         let steps = 4, dt = 1 / (Self.rate * Double(steps)), w = 2 * Double.pi * Self.frequency
+        let stiffness = w * w, drag = 2 * Self.damping * w
         var at = feet(start), body = at, speed = SIMD2(0.0, 0.0), offsets = [SIMD2<Float>.zero]
         for i in 1...max(1, Int(((end - start) * Self.rate).rounded(.up)) * steps) {
             let next = feet(min(end, start + Double(i) * dt)), moved = next - at
             at = next
             if (moved * moved).sum() > Self.cut * Self.cut { body += moved; if i % steps == 0 { offsets.append(SIMD2<Float>(body - at)) }; continue }
-            speed += ((at - body) * (w * w) + (moved / dt - speed) * (2 * Self.damping * w)) * dt
+            // In steps: Swift 6.3 cannot type-check it as one expression.
+            let pull: SIMD2<Double> = (at - body) * stiffness
+            let brake: SIMD2<Double> = (moved / dt - speed) * drag
+            speed += (pull + brake) * dt
             body += speed * dt
             if i % steps == 0 { offsets.append(SIMD2<Float>(body - at)) }
         }

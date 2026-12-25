@@ -52,7 +52,10 @@ struct EffectLoopTests {
             let before = pieces(playback, at: seam - 0.0005), after = pieces(playback, at: seam + 0.0005)
             #expect(before.count > 10)
             // One may be born or die in that millisecond.
-            let kept = before.filter { a in after.contains { b in abs(a.from.x - b.from.x) + abs(a.from.y - b.from.y) < 1.5 && ((a.inner - b.inner) * (a.inner - b.inner)).sum() < 1e-4 } }
+            let kept = before.filter { a in after.contains { b in
+                let moved = abs(a.from.x - b.from.x) + abs(a.from.y - b.from.y), tint = a.inner - b.inner
+                return moved < 1.5 && (tint * tint).sum() < 1e-4
+            } }
             #expect(kept.count >= before.count - 1 && abs(after.count - before.count) <= 1, "\(seam): \(before.count) to \(after.count), \(kept.count) kept")
         }
         #expect(pieces(playback, at: playback.length).isEmpty, "all of it ends")

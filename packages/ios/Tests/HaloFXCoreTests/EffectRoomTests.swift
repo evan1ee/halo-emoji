@@ -70,7 +70,9 @@ struct EffectRoomTests {
         #expect(abs(try #require(EffectSynth.loudness(.init(left: tone, right: none))) + 3.01) < 0.05)
         #expect(abs(try #require(EffectSynth.loudness(.init(left: tone, right: tone)))) < 0.05)
         // Silence around it is left out, but for the blocks it shares with the tone's end.
-        #expect(abs(try #require(EffectSynth.loudness(.init(left: tone + none + none, right: none + none + none))) + 3.01) < 0.3)
+        let long: [Float] = tone + none + none, silent: [Float] = none + none + none
+        let gated = try #require(EffectSynth.loudness(.init(left: long, right: silent)))
+        #expect(abs(gated + 3.01) < 0.3)
         #expect(EffectSynth.loudness(.init(left: none, right: none)) == nil)
     }
 
