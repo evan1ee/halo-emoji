@@ -21,7 +21,10 @@ struct ExpressionActingTests {
 
     /// Where an overlay is drawn, in points: the renderers' own sum.
     private func place(_ overlay: CharacterOverlayPose, on pose: CharacterPose) -> SIMD2<Double> {
-        SIMD2(pose.x * 390 + overlay.offsetX * 96 * pose.scaleX * (pose.flipX ? -1 : 1), pose.y * 844 + overlay.offsetY * 96 * pose.scaleY)
+        let side: Double = pose.flipX ? -1 : 1
+        let across: Double = overlay.offsetX * 96 * pose.scaleX * side
+        let down: Double = overlay.offsetY * 96 * pose.scaleY
+        return SIMD2<Double>(pose.x * 390 + across, pose.y * 844 + down)
     }
 
     @Test("without `acting`, or at 0, an expression plays as it always has")
@@ -46,11 +49,15 @@ struct ExpressionActingTests {
                 #expect(abs(body.bend) <= 1.1 && abs(body.bulge) <= 1.1 && abs(body.squash) <= 0.9, "\(kind) at \(age)")
                 line += [body.bend, body.bulge, body.squash]
                 for cue in act.cues("💧", at: age, fade: 1) {
-                    #expect(cue.offsetX.isFinite && cue.offsetY.isFinite && cue.scale > 0 && (0...1).contains(cue.opacity) && cue.part != nil)
+                    #expect(cue.offsetX.isFinite && cue.offsetY.isFinite)
+                    #expect(cue.scale > 0 && cue.part != nil)
+                    #expect((0...1).contains(cue.opacity))
                 }
             }
             for (i, other) in seen.enumerated() {
-                let apart = zip(line, other).map { abs($0 - $1) }.reduce(0, +) / Double(line.count)
+                var total: Double = 0
+                for (mine, theirs) in zip(line, other) { total += abs(mine - theirs) }
+                let apart: Double = total / Double(line.count)
                 #expect(apart > 0.03, "\(kind) moves like \(ExpressionKind.allCases[i])")
             }
             seen.append(line)
@@ -63,8 +70,12 @@ struct ExpressionActingTests {
             let acted = try track(#""expression": "expression.sad.crying", "acting": 1"#, character: turned)
             let pose = try #require(acted.pose(at: 0.2)), later = try #require(acted.pose(at: 0.7))
             #expect(pose.overlays.count == 1 && later.overlays.count == 2)
-            let eye = SIMD2(pose.x * 390, pose.y * 844) + pose.reach(to: .eyeLeft, on: Self.size), tear = place(pose.overlays[0], on: pose)
-            #expect(abs(tear.x - eye.x) < 12 && (0...30).contains(tear.y - eye.y), "\(turned): \(tear) from \(eye)")
+            let middle = SIMD2<Double>(pose.x * 390, pose.y * 844)
+            let eye: SIMD2<Double> = middle + pose.reach(to: .eyeLeft, on: Self.size)
+            let tear = place(pose.overlays[0], on: pose)
+            let gap: SIMD2<Double> = tear - eye
+            #expect(abs(gap.x) < 12, "\(turned): \(tear) from \(eye)")
+            #expect(gap.y >= 0 && gap.y <= 30, "\(turned): \(tear) from \(eye)")
             #expect(place(later.overlays[0], on: later).y > tear.y + 30, "it has run down")
         }
     }
@@ -74,8 +85,12 @@ struct ExpressionActingTests {
         for (turned, tolerance) in [("", 40.0), (#", "rotation": -1.57"#, 40)] {
             let pose = try #require(try track(#""expression": "expression.pain.stunned", "acting": 1"#, face: "😵", character: turned).pose(at: 1.5))
             #expect(pose.overlays.count == 3)
-            let middle = pose.overlays.map { place($0, on: pose) }.reduce(SIMD2(0, 0), +) / 3, centre = SIMD2(pose.x * 390, pose.y * 844)
-            #expect(abs(middle.x - centre.x) < tolerance && centre.y - middle.y > 60, "\(turned): \(middle - centre)")
+            var sum = SIMD2<Double>(0, 0)
+            for overlay in pose.overlays { sum += place(overlay, on: pose) }
+            let centre = SIMD2<Double>(pose.x * 390, pose.y * 844)
+            let gap: SIMD2<Double> = sum / 3 - centre
+            #expect(abs(gap.x) < tolerance, "\(turned): \(gap)")
+            #expect(gap.y < -60, "\(turned): \(gap)")
         }
     }
 
@@ -86,7 +101,9 @@ struct ExpressionActingTests {
         #expect(pose.flex.bend == 1)
         let half = try #require(try track(#""expression": "expression.sad.disappointed", "acting": 0.5"#).pose(at: 1))
         let full = try #require(try track(#""expression": "expression.sad.disappointed", "acting": 1"#).pose(at: 1))
-        #expect(abs(full.flex.bend - 2 * half.flex.bend) < 1e-9 && full.flex.bend > 0.4)
+        let off: Double = full.flex.bend - 2 * half.flex.bend
+        #expect(abs(off) < 1e-9)
+        #expect(full.flex.bend > 0.4)
     }
 
     @Test("the emoji a cue draws is known before the show")

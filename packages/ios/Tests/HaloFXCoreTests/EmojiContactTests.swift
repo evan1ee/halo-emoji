@@ -24,8 +24,11 @@ struct EmojiContactTests {
     /// Points by which two outlines overlap; below 0, the gap between them.
     private func overlap(_ a: CharacterPose, _ b: CharacterPose, on size: CGSize = Self.size) -> Double {
         let p = CharacterPress.Outline(a, on: size), q = CharacterPress.Outline(b, on: size), d = q.middle - p.middle
-        let length = (d * d).sum().squareRoot(), n = d / length
-        return p.extent(n) + q.extent(n) - length
+        let squared: SIMD2<Double> = d * d
+        let length: Double = squared.sum().squareRoot()
+        let n: SIMD2<Double> = d / length
+        let reach: Double = p.extent(n) + q.extent(n)
+        return reach - length
     }
 
     /// `b` walks into `a` and out again.
@@ -44,8 +47,10 @@ struct EmojiContactTests {
     /// How far two of `softness` stay sunk into each other.
     private func sunk(_ a: CharacterPose, _ b: CharacterPose, _ softness: Double, on size: CGSize = Self.size) -> Double {
         let p = CharacterPress.Outline(a, on: size), q = CharacterPress.Outline(b, on: size), d = q.middle - p.middle
-        let n = d / (d * d).sum().squareRoot()
-        return (p.extent(n) + q.extent(n)) * CharacterPress.sink * softness
+        let squared: SIMD2<Double> = d * d
+        let n: SIMD2<Double> = d / squared.sum().squareRoot()
+        let reach: Double = p.extent(n) + q.extent(n)
+        return reach * CharacterPress.sink * softness
     }
 
     @Test("they meet at their outlines, the soft ones a little sunk in, and are left alone before and after", arguments: [0, 0.5, 1.0])
@@ -55,7 +60,8 @@ struct EmojiContactTests {
         let before = overlap(try #require(plain["a"]?.pose(at: 1)), try #require(plain["b"]?.pose(at: 1)))
         #expect(before > 40)
         let a = try #require(solid["a"]?.pose(at: 1)), b = try #require(solid["b"]?.pose(at: 1))
-        #expect(abs(overlap(a, b) - sunk(a, b, softness)) < 2)
+        let off: Double = overlap(a, b) - sunk(a, b, softness)
+        #expect(abs(off) < 2)
         #expect(solid["b"]?.pose(at: 0.2) == plain["b"]?.pose(at: 0.2))
         #expect(solid["b"]?.pose(at: 2.8) == plain["b"]?.pose(at: 2.8))
         // Hard ones keep their shape and give way; soft ones stay and are flattened between them.
@@ -74,7 +80,8 @@ struct EmojiContactTests {
             for flip in ["right", "left"] {
                 let tracks = try cast(c + #", "rotation": \#(turn), "facing": "\#(flip)""#, c + into).tracks
                 let a = try #require(tracks["a"]?.pose(at: 1)), b = try #require(tracks["b"]?.pose(at: 1))
-                #expect(abs(overlap(a, b) - sunk(a, b, 1)) < 4, "turned \(turn), facing \(flip): \(overlap(a, b))")
+                let off: Double = overlap(a, b) - sunk(a, b, 1)
+                #expect(abs(off) < 4, "turned \(turn), facing \(flip): \(off)")
             }
         }
     }
@@ -84,7 +91,14 @@ struct EmojiContactTests {
         let c = #", "contact": 0.5"#
         let plain = try #require(try cast("", into).tracks["b"]), solid = try #require(try cast(c, c + into).tracks["b"])
         func largest(_ track: CharacterTrack) -> Double {
-            stride(from: 0.0, to: 2.9, by: 1.0 / 60).map { t in abs((track.pose(at: t + 1.0 / 60)?.x ?? 0) - (track.pose(at: t)?.x ?? 0)) }.max() ?? 0
+            let step: Double = 1.0 / 60
+            var most: Double = 0
+            for time in stride(from: 0.0, to: 2.9, by: step) {
+                let now: Double = track.pose(at: time)?.x ?? 0
+                let next: Double = track.pose(at: time + step)?.x ?? 0
+                most = max(most, abs(next - now))
+            }
+            return most
         }
         #expect(largest(solid) <= largest(plain) * 1.2)
     }
@@ -96,7 +110,9 @@ struct EmojiContactTests {
         let plain = try cast("", "", actions: attack), solid = try cast(c, c, actions: attack)
         let hit = try #require(solid.events["hit"]), a = try #require(solid.tracks["a"]?.pose(at: hit.time)), b = try #require(solid.tracks["b"]?.pose(at: hit.time))
         let edge = CharacterPress.Outline(b, on: Self.size)
-        #expect(abs(hit.x * 390 - (edge.middle.x - edge.extent(SIMD2(-1, 0)))) < 8)
+        let left: Double = edge.middle.x - edge.extent(SIMD2<Double>(-1, 0))
+        let off: Double = hit.x * 390 - left
+        #expect(abs(off) < 8)
         #expect(a.x < hit.x && hit.x < b.x)
         #expect(b.x > (try #require(plain.tracks["b"]?.pose(at: hit.time))).x)
         #expect(plain.events["hit"]?.time == hit.time)
@@ -108,6 +124,9 @@ struct EmojiContactTests {
         let over = #", "keyframes": [ { "t": 1, "at": [0.25, 0.5] } ]"#
         let tracks = try cast(c, c + over, size: wide).tracks
         let a = try #require(tracks["a"]?.pose(at: 2)), b = try #require(tracks["b"]?.pose(at: 2))
-        #expect(abs(overlap(a, b, on: wide) - sunk(a, b, 0.5, on: wide)) < 3 && a.x.isFinite && b.x.isFinite && a.x != b.x)
+        let off: Double = overlap(a, b, on: wide) - sunk(a, b, 0.5, on: wide)
+        #expect(abs(off) < 3)
+        #expect(a.x.isFinite && b.x.isFinite)
+        #expect(a.x != b.x)
     }
 }
