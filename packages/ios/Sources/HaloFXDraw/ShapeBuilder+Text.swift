@@ -77,13 +77,16 @@ extension ShapeBuilder {
                                          offset: offset, scale: scale, hdrGain: hdrGain, points: &points)
 
             case .heart:
-                let beat = 1 + 0.07 * sin(time * 5 + particle.phase)
-                let s = side * 0.575 * beat
-                let heartPts = (0..<14).map { i -> CGPoint in
-                    let t = Double(i) / 14 * 2 * .pi
-                    let hx = 16 * pow(sin(t), 3) / 17
-                    let hy = -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)) / 17
-                    return CGPoint(x: pos.x + hx * s, y: pos.y + hy * s)
+                let beat: Double = 1.0 + 0.07 * sin(time * 5.0 + particle.phase)
+                let s: Double = side * 0.575 * beat
+                let px = Double(pos.x), py = Double(pos.y)
+                let heartPts: [CGPoint] = (0..<14).map { i in
+                    let t: Double = Double(i) * (2.0 * .pi / 14.0)
+                    let s1: Double = sin(t)
+                    let hx: Double = 16.0 * s1 * s1 * s1 / 17.0
+                    let hyNum: Double = 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)
+                    let hy: Double = -hyNum / 17.0
+                    return CGPoint(x: px + hx * s, y: py + hy * s)
                 }
                 fillPoly(heartPts, stop)
 
