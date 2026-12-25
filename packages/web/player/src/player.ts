@@ -30,7 +30,9 @@ async function start() {
   const width = Math.round(STAGE.width * scale), height = Math.round(STAGE.height * scale);
   canvas.width = width;
   canvas.height = height;
-  const renderer = await createRenderer(canvas, engine, new URL("../shaders/", import.meta.url));
+  const backendParam = query.get("backend");
+  const backend = backendParam === "webgpu" || backendParam === "webgl2" || backendParam === "auto" ? backendParam : "auto";
+  const renderer = await createRenderer(canvas, engine, new URL("../shaders/", import.meta.url), { backend });
   const system = matchMedia("(prefers-reduced-motion: reduce)");
   const preferences = loadPreferences(localStorage);
   const reduce = element<HTMLInputElement>("reduce");
@@ -146,7 +148,7 @@ async function start() {
   };
   speaker.disabled = picker.disabled = play.disabled = scrub.disabled = false;
   draw(Number(query.get("t") ?? 0));
-  Object.assign(window, { halo: { draw, times, device: renderer.device, get duration() { return show.duration; } } });
+  Object.assign(window, { halo: { draw, times, backend: renderer.backend, device: renderer.device, get duration() { return show.duration; } } });
 }
 
 // A show that cannot be drawn whole is not drawn.

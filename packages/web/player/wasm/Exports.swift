@@ -71,32 +71,11 @@ enum Web {
         var list = FrameList(script, at: time, size: size, viewport: viewport, scale: scale,
                              optionalPasses: !reduced, includeText: true)
         if !reduced && !responses.isEmpty {
-            func shift(_ shapes: inout [ShapeInstance], by base: Float) {
-                guard base > 0 else { return }
-                for i in shapes.indices {
-                    let k = shapes[i].kind
-                    if (k < 4.5 || (k > 8.5 && k < 9.5)), shapes[i].pad.y > 0 { shapes[i].pad.x += base }
-                }
-            }
             for response in responses {
                 let local = time - response.start
                 guard local >= 0, local <= response.script.duration else { continue }
-                var rList = FrameList(response.script, at: local, size: size, viewport: viewport, scale: scale,
-                                      optionalPasses: !reduced)
-                let basePoints = Float(list.points.count)
-                shift(&rList.back, by: basePoints)
-                shift(&rList.light, by: basePoints)
-                shift(&rList.front, by: basePoints)
-                list.points += rList.points
-                list.back += rList.back
-                list.light += rList.light
-                list.front += rList.front
-                list.glyphs += rList.glyphs
-                if list.scene != nil {
-                    list.backTags += Array(repeating: .plain, count: rList.back.count)
-                    list.lightTags += Array(repeating: .plain, count: rList.light.count)
-                    list.frontTags += Array(repeating: .plain, count: rList.front.count)
-                }
+                list.append(FrameList(response.script, at: local, size: size, viewport: viewport, scale: scale,
+                                      optionalPasses: !reduced))
             }
         }
         let sectionCount = 22

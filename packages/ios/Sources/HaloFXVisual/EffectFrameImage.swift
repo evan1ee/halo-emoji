@@ -22,14 +22,16 @@ package enum EffectFrameImage {
     /// of time does, the streak of a fast emoji included.
     @MainActor
     package static func render(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
-                               backend: EffectBackend, optionalPasses: Bool = true) -> CGImage? {
+                               backend: EffectBackend, optionalPasses: Bool = true,
+                               responses: [EffectInteraction.Response] = [], includeText: Bool = false) -> CGImage? {
         let page = lightMode ? Color.white : Color.black
         let view: AnyView
         if backend == .compositor {
             #if canImport(Metal)
             let width = Int((size.width * scale).rounded()), height = Int((size.height * scale).rounded())
             guard var pixels = EffectMetalCompositor.shared?.renderPixels(script, at: time, width: width, height: height, scale: scale,
-                                                                          lightMode: lightMode, optionalPasses: optionalPasses) else { return nil }
+                                                                          lightMode: lightMode, optionalPasses: optionalPasses,
+                                                                          responses: responses, includeText: includeText) else { return nil }
             // Over the page by hand, as the display does: added light leaves colour above its alpha, which Core Graphics
             // does not composite reliably.
             for i in stride(from: 0, to: pixels.count, by: 4) {
@@ -40,7 +42,7 @@ package enum EffectFrameImage {
             guard let picture = image(pixels, width: width, height: height) else { return nil }
             view = AnyView(ZStack {
                 Image(decorative: picture, scale: scale)
-                if !script.textParticles.isEmpty {
+                if !includeText && !script.textParticles.isEmpty {
                     Canvas { context, size in EffectRenderer.drawMessage(script, at: time, in: &context, size: size) }
                 }
             })
@@ -50,7 +52,14 @@ package enum EffectFrameImage {
         } else {
             view = AnyView(EffectPassLayer(passes: EffectShaders.isAvailable ? script.passes : [], time: time, size: size,
                                            camera: script.camera) {
-                Canvas { context, size in EffectRenderer.draw(script, at: time, in: &context, size: size, lightMode: lightMode) }
+                Canvas { context, size in
+                    EffectRenderer.draw(script, at: time, in: &context, size: size, lightMode: lightMode)
+                    for response in responses {
+                        let local = time - response.start
+                        guard local >= 0, local <= response.script.duration else { continue }
+                        EffectRenderer.draw(response.script, at: local, in: &context, size: size, lightMode: lightMode)
+                    }
+                }
             })
         }
         let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height).background(page))

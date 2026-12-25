@@ -2,6 +2,7 @@
 <script type="module">
 import { loadEngine } from "../src/engine.ts";
 import { createRenderer } from "../src/renderer.ts";
+import { rasterizeMessage, textBitmapSize } from "../src/text.ts";
 
 // Draws each moment the iOS tool rendered and measures the difference; compare.mjs reads `window.result`.
 const W = 780, H = 1688, scale = 2;
@@ -11,9 +12,9 @@ window.result = (async () => {
   const canvas = document.getElementById("stage");
   canvas.width = W;
   canvas.height = H;
-  const renderer = await createRenderer(canvas, engine, new URL("../shaders/", location.href));
-  let lost = 0;
-  renderer.device.addEventListener("uncapturederror", () => lost++);
+  const params = new URLSearchParams(location.search);
+  const backend = params.get("backend") ?? "webgpu";
+  const renderer = await createRenderer(canvas, engine, new URL("../shaders/", location.href), { backend });
   const read = new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true });
   const pixels = (source) => {
     read.fillStyle = "#000";
@@ -41,18 +42,30 @@ window.result = (async () => {
   };
   const rows = [];
   // Given by compare.mjs: a moment past these keeps its web picture, to look at beside the iOS one.
-  const limit = JSON.parse(new URLSearchParams(location.search).get("limit"));
+  const limit = JSON.parse(params.get("limit"));
   /** Draws one recipe at `times` against the iOS frames. */
-  async function measure(id, load, sound, variation, times, frames) {
+  async function measure(id, load, sound, variation, message, textBitmap, interact, times, frames) {
+    engine.clearMessage();
+    engine.clearResponses();
+    if (message && load !== "without.json") {
+      const bmp = textBitmapSize(H / scale);
+      const browserMask = rasterizeMessage(message, bmp.width, bmp.height);
+      if (!browserMask.some((v) => v > 130)) throw new Error("browser text rasterizer produced empty mask");
+      const mask = textBitmap
+        ? new Uint8Array(await (await fetch(`../dist/compare/${id}/text_bitmap.bin`)).arrayBuffer())
+        : browserMask;
+      engine.setMessage(message, bmp.width, bmp.height, mask);
+    }
     let show = { missing: -1 };
     if (!load) show = engine.prepare(id, 42, W / scale, H / scale, false, 2, variation);
     else if (engine.load(new Uint8Array(await (await fetch(`../dist/compare/${id}/${load}`)).arrayBuffer())).ok)
       show = engine.prepareLoaded(42, W / scale, H / scale, false, 2, variation);
     const row = { id, missing: show.missing, mean: 0, over: 0, worstAt: 0, errors: 0 };
     if (show.missing) return row;
+    if (interact) engine.interact(interact.gesture, interact.x, interact.y, interact.strength, interact.time);
     if (sound) row.sound = heard(engine.sound(1), await (await fetch(`../dist/compare/${id}/sound.wav`)).arrayBuffer());
     for (let i = 0; i < times.length; i++) {
-      const before = lost;
+      const before = renderer.getErrors();
       renderer.draw(engine.frame(times[i], W, H, scale), W, H);
       // Read in the task that drew, while the canvas still holds the picture.
       const web = pixels(canvas), ios = await frames[i];
@@ -62,8 +75,8 @@ window.result = (async () => {
         sum += d;
         if (d > 24) over++;
       }
-      await renderer.device.queue.onSubmittedWorkDone();
-      row.errors += lost - before;
+      await renderer.waitIdle();
+      row.errors += renderer.getErrors() - before;
       const mean = sum / (W * H), share = (100 * over) / (W * H);
       if (mean > row.mean) {
         (row.mean = mean), (row.worstAt = times[i]);
@@ -73,11 +86,11 @@ window.result = (async () => {
     }
     return row;
   }
-  for (const { id, loaded, control, variation = 0, sound, times, frames } of jobs) {
+  for (const { id, loaded, control, variation = 0, message, textBitmap, interact, sound, times, frames } of jobs) {
     const ios = [];
     for (const frame of frames) ios.push(pixels(await createImageBitmap(await (await fetch(`../dist/compare/${id}/${frame}`)).blob())));
-    const row = await measure(id, loaded && "recipe.json", sound, variation, times, ios);
-    if (control) row.without = await measure(id, "without.json", sound, variation, times, ios);
+    const row = await measure(id, loaded && "recipe.json", sound, variation, message, textBitmap, interact, times, ios);
+    if (control) row.without = await measure(id, "without.json", sound, variation, message, textBitmap, interact, times, ios);
     rows.push(row);
   }
   return rows;

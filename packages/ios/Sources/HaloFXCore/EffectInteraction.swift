@@ -67,6 +67,8 @@ package struct EffectInteraction: Sendable {
             let host = EffectRecipeV5(id: "", characters: [])
             host.compose(layer, extras: layerExtras ?? .init(), layerIndex: 0x180, into: &stage) { $0.perform(layer: layer) }
         }
+        let ends = (stage.script.back + stage.script.light + stage.script.front).map { $0.delay + $0.life }
+        stage.script.duration = min(ends.max() ?? 0, EffectLimits.maximumDuration)
         let cue = sound.map {
             EffectScript.Cue(time: 0, kind: $0, intensity: min(1, soundIntensity * (0.6 + 0.4 * strength)),
                              pan: Double(point.x / max(size.width, 1)) * 2 - 1, variation: stage.random.next())

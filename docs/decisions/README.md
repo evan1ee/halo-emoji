@@ -60,5 +60,6 @@ Status values: **Proposed** (not yet agreed; work may not depend on it), **Accep
 | [0051](ADR-0051-a-part-that-repeats.md) | A part of the show can repeat, past 5 s in all | Proposed |
 | [0052](ADR-0052-expressions-act-with-the-whole-body.md) | Each expression bends, puffs and squashes in its own rhythm, and its cue comes from the face | Accepted |
 | [0053](ADR-0053-characters-that-touch.md) | Two characters with `contact` press on each other where their outlines meet instead of passing through | Accepted |
+| [0054](ADR-0054-linear-light-exposure-and-hdr.md) | Linear-light accumulation, exposure curve, and HDR output | Proposed |
 
 Template: copy any ADR and keep its headings (Status, Date, Context, Decision, Consequences, Alternatives considered).

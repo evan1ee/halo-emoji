@@ -127,7 +127,7 @@ package enum HaloFXVersion {
 extension EffectCapabilities {
     /// The Capability Registry revision this runtime's export corresponds to (`registry` in the generated file; the
     /// registry test checks they agree).
-    package static let registryRevision = 36
+    package static let registryRevision = 37
 
     /// Every capability id of the registry, whatever its status here.
     package static let known: Set<String> = Set(entries.map(\.id))

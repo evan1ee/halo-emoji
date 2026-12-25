@@ -349,6 +349,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         lightMode: Bool = false,
         density: Double = 1.0,
         optionalPasses: Bool = true,
+        responses: [EffectInteraction.Response] = [],
+        includeText: Bool = false,
         into target: any MTLTexture,
         commandBuffer: any MTLCommandBuffer
     ) -> FrameResources {
@@ -362,8 +364,15 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         }
         res.textures.append(hdrA)
 
-        let list = FrameList(script, at: time, size: size, viewport: SIMD2(Float(width), Float(height)), scale: scale,
-                             lightMode: lightMode, density: density, optionalPasses: optionalPasses)
+        let viewport = SIMD2<Float>(Float(width), Float(height))
+        var list = FrameList(script, at: time, size: size, viewport: viewport, scale: scale,
+                             lightMode: lightMode, density: density, optionalPasses: optionalPasses, includeText: includeText)
+        for response in responses {
+            let local = time - response.start
+            guard local >= 0, local <= response.script.duration else { continue }
+            list.append(FrameList(response.script, at: local, size: size, viewport: viewport, scale: scale,
+                                  lightMode: lightMode, density: density, optionalPasses: optionalPasses))
+        }
         let scene = list.scene
         var lightUniforms = list.lights
         let points = list.points
@@ -559,7 +568,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         scale: Double,
         lightMode: Bool = false,
         density: Double = 1.0,
-        optionalPasses: Bool = true
+        optionalPasses: Bool = true,
+        responses: [EffectInteraction.Response] = [],
+        includeText: Bool = false
     ) -> [UInt8]? {
         guard let target = gpu.texture(width: width, height: height, format: Self.outputFormat, usage: [.renderTarget, .shaderRead]),
               let readback = gpu.device.makeBuffer(length: width * height * 4, options: .storageModeShared),
@@ -568,7 +579,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         defer { gpu.recycle(target) }
         let logicalSize = CGSize(width: Double(width) / max(scale, 1e-3), height: Double(height) / max(scale, 1e-3))
         let res = encode(script, at: time, size: logicalSize, scale: scale, lightMode: lightMode,
-                         density: density, optionalPasses: optionalPasses, into: target, commandBuffer: commandBuffer)
+                         density: density, optionalPasses: optionalPasses, responses: responses,
+                         includeText: includeText, into: target, commandBuffer: commandBuffer)
         guard let blit = commandBuffer.makeBlitCommandEncoder() else {
             res.recycle(to: gpu)
             return nil

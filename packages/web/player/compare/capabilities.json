@@ -2041,6 +2041,39 @@
     "sound": 0.1555
    }
   },
+  "interaction.tap": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.602,
+    "over24": 0.256,
+    "sound": 0
+   }
+  },
+  "interaction.longPress": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.602,
+    "over24": 0.256,
+    "sound": 0
+   }
+  },
+  "interaction.drag": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 0.602,
+    "over24": 0.256,
+    "sound": 0
+   }
+  },
   "variation.profile.standard": {
    "plays": true,
    "mean": 0,
@@ -2138,6 +2171,17 @@
     "mean": 0.936,
     "over24": 0.959,
     "sound": 0.0002
+   }
+  },
+  "text.formation": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 16.045,
+    "over24": 1.722,
+    "sound": 0
    }
   },
   "emoji.character": {

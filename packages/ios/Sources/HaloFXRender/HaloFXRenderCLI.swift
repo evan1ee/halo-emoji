@@ -74,6 +74,14 @@ struct HaloFXRenderCLI {
         var picturesOnly = false
         /// `--renderer canvas` draws the Canvas fallback; nil draws with the player's own choice.
         var backend: EffectBackend?
+        /// `--message <text>` forms text particles via CoreTextGlyphRasterizer.
+        var message: String?
+        /// `--gpu-text` renders textParticles through FrameList (`includeText: true`) rather than Canvas overlay.
+        var gpuText = false
+        /// `--dump-text-bitmap <path>` writes the raw 8-bit alpha mask used for `--message`.
+        var dumpTextBitmap: String?
+        /// `--interact <gesture>@<x>,<y>,<strength>,<time>` adds a live gesture response over the show.
+        var interacts: [(gesture: EffectInteraction.Gesture, x: Double, y: Double, strength: Double, time: Double)] = []
     }
 
     private static func parseOptions(_ args: [String], requireOut: Bool) -> Options? {
@@ -137,6 +145,33 @@ struct HaloFXRenderCLI {
                     return nil
                 }
                 opts.backend = raw == "canvas" ? .canvas : nil
+            case "--message":
+                guard let raw = nextValue() else {
+                    emitError("--message requires text.")
+                    return nil
+                }
+                opts.message = raw
+            case "--gpu-text":
+                opts.gpuText = true
+            case "--dump-text-bitmap":
+                guard let raw = nextValue() else {
+                    emitError("--dump-text-bitmap requires a file path.")
+                    return nil
+                }
+                opts.dumpTextBitmap = raw
+            case "--interact":
+                guard let raw = nextValue(),
+                      let atIndex = raw.firstIndex(of: "@"),
+                      let gesture = EffectInteraction.Gesture(rawValue: String(raw[..<atIndex])) else {
+                    emitError("--interact takes '<gesture>@<x>,<y>,<strength>,<time>'.")
+                    return nil
+                }
+                let coords = raw[raw.index(after: atIndex)...].split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+                guard coords.count == 4 else {
+                    emitError("--interact takes '<gesture>@<x>,<y>,<strength>,<time>'.")
+                    return nil
+                }
+                opts.interacts.append((gesture: gesture, x: coords[0], y: coords[1], strength: coords[2], time: coords[3]))
             default:
                 emitError("Unknown option '\(flag)'.")
                 return nil
@@ -180,8 +215,21 @@ struct HaloFXRenderCLI {
             let size = CGSize(width: opts.width, height: opts.height)
             let variation = opts.variation == 0 ? EffectVariation.neutral
                 : EffectVariation.resolve(effect: definition.id, seed: opts.seed, version: opts.variation, library: library)
+            let rasterizer: (any GlyphRasterizer)? = opts.message != nil ? CoreTextGlyphRasterizer() : nil
+            if let dumpPath = opts.dumpTextBitmap, let msg = opts.message {
+                let trimmed = msg.trimmingCharacters(in: .whitespacesAndNewlines)
+                let compact = opts.height < 360
+                if !trimmed.isEmpty,
+                   let pixels = CoreTextGlyphRasterizer().rasterize(trimmed, width: 360, height: compact ? 190 : 240, maxLines: compact ? 2 : 3) {
+                    do {
+                        try Data(pixels).write(to: URL(fileURLWithPath: dumpPath))
+                    } catch {
+                        return .ioError("Could not write text bitmap to \(dumpPath): \(error.localizedDescription)")
+                    }
+                }
+            }
             let script = EffectScript(effect: definition.id, seed: opts.seed, size: size, intensity: opts.intensity,
-                                      variation: variation, in: library)
+                                      message: opts.message, glyphs: rasterizer, variation: variation, in: library)
             return .success(definition, script)
         }
     }
@@ -345,9 +393,11 @@ struct HaloFXRenderCLI {
             let playback = EffectPlayback(script), still = EffectPlayback(artwork)
 
             // Sample full duration at `opts.step` for Q1/Q2/Q4a/Q4b frame metrics.
+            let responses = buildResponses(script, opts: opts, size: size)
             var t = 0.0
             while !opts.picturesOnly, t <= script.playLength + 1e-9 {
-                guard let image = renderCGImage(playback, at: t, size: size, scale: 1.0, lightMode: opts.lightMode, backend: backend),
+                guard let image = renderCGImage(playback, at: t, size: size, scale: 1.0, lightMode: opts.lightMode, backend: backend,
+                                                responses: responses, includeText: opts.gpuText),
                       let px = downsampleRGBA(image, width: metricWidth, height: metricHeight) else {
                     emitError("Failed to rasterize frame at t=\(t)")
                     exit(1)
@@ -390,7 +440,8 @@ struct HaloFXRenderCLI {
             let keyTimes = selectKeyframeTimes(duration: script.playLength, count: opts.keyframes, explicit: opts.times, peakTime: peakTime)
             var exportedKeyframes: [[String: Any]] = []
             for (idx, kt) in keyTimes.enumerated() {
-                guard let image = renderCGImage(playback, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode, backend: backend) else {
+                guard let image = renderCGImage(playback, at: kt, size: size, scale: opts.scale, lightMode: opts.lightMode, backend: backend,
+                                                responses: responses, includeText: opts.gpuText) else {
                     emitError("Failed to render keyframe \(idx) at t=\(kt)")
                     exit(1)
                 }
@@ -456,16 +507,35 @@ struct HaloFXRenderCLI {
     // MARK: - Real Engine Rendering
 
     #if os(macOS)
+    private static func buildResponses(_ script: EffectScript, opts: Options, size: CGSize) -> [EffectInteraction.Response] {
+        guard !opts.interacts.isEmpty else { return [] }
+        var counts: [EffectInteraction.Gesture: Int] = [:]
+        var out: [EffectInteraction.Response] = []
+        for req in opts.interacts {
+            guard let interaction = script.interactions.first(where: { $0.gesture == req.gesture }) else { continue }
+            let count = counts[req.gesture, default: 0]
+            guard count < interaction.limit else { continue }
+            counts[req.gesture] = count + 1
+            out.append(interaction.respond(at: CGPoint(x: req.x, y: req.y), strength: req.strength, start: req.time,
+                                           index: out.count, seed: script.seed, size: size, tier: script.tier))
+        }
+        return out
+    }
+
     /// The frame `play` seconds after the start.
     private static func renderCGImage(_ show: EffectPlayback, at play: Double, size: CGSize, scale: Double, lightMode: Bool,
-                                      backend: EffectBackend) -> CGImage? {
+                                      backend: EffectBackend, responses: [EffectInteraction.Response] = [],
+                                      includeText: Bool = false) -> CGImage? {
         let (script, time) = show.frame(at: play)
-        return renderCGImage(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend)
+        return renderCGImage(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend,
+                             responses: responses, includeText: includeText)
     }
 
     private static func renderCGImage(_ script: EffectScript, at time: Double, size: CGSize, scale: Double, lightMode: Bool,
-                                      backend: EffectBackend, optionalPasses: Bool = true) -> CGImage? {
-        EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend, optionalPasses: optionalPasses)
+                                      backend: EffectBackend, optionalPasses: Bool = true,
+                                      responses: [EffectInteraction.Response] = [], includeText: Bool = false) -> CGImage? {
+        EffectFrameImage.render(script, at: time, size: size, scale: scale, lightMode: lightMode, backend: backend,
+                                optionalPasses: optionalPasses, responses: responses, includeText: includeText)
     }
 
     /// How soft the emoji are as the player draws them, and how far they jump between frames (`EffectImageQuality`). The same

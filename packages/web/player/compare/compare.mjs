@@ -22,8 +22,19 @@ const LIMIT = { mean: 0.25, over: 0.3 };
 const MOMENTS = process.env.MOMENTS
   ? Array.from({ length: Number(process.env.MOMENTS) }, (_, i) => (i + 0.5) / Number(process.env.MOMENTS))
   : [0.08, 0.17, 0.25, 0.33, 0.42, 0.53, 0.67, 0.85];
+const BACKEND = process.env.BACKEND ?? "webgpu";
 const VARIATION = Number(process.env.VARIATION ?? 0);
 const variationArgs = VARIATION ? ["--variation", String(VARIATION)] : [];
+const MESSAGE = process.env.MESSAGE ?? "";
+const INTERACT = process.env.INTERACT ?? "";
+function parseInteract(spec) {
+  if (!spec) return undefined;
+  const at = spec.indexOf("@");
+  if (at <= 0) return undefined;
+  const [x, y, strength, time] = spec.slice(at + 1).split(",").map(Number);
+  return { gesture: spec.slice(0, at), x, y, strength, time };
+}
+const interactObj = parseInteract(INTERACT);
 
 const swift = (...args) => execFileSync("swift", args, { cwd: root, encoding: "utf8" });
 swift("build", "-c", "release", "--product", "HaloFXRender");
@@ -41,9 +52,10 @@ mkdirSync(out, { recursive: true });
 const refused = [];
 const run = async (...args) => (await promisify(execFile)(tool, args, { encoding: "utf8", maxBuffer: 1 << 26 })).stdout;
 async function reference({ id, path: recipe, loaded }) {
+  const messageArgs = MESSAGE ? ["--message", MESSAGE] : [];
   let inspected;
   try {
-    inspected = JSON.parse(await run("inspect", recipe, "--seed", "42", "--width", "390", "--height", "844", ...variationArgs));
+    inspected = JSON.parse(await run("inspect", recipe, "--seed", "42", "--width", "390", "--height", "844", ...variationArgs, ...messageArgs));
   } catch {
     inspected = { ok: false };
   }
@@ -53,13 +65,22 @@ async function reference({ id, path: recipe, loaded }) {
   const times = MOMENTS.map((m) => Math.round(m * duration * 100) / 100);
   const dir = join(out, id);
   mkdirSync(dir, { recursive: true });
+  const renderExtras = [
+    ...(MESSAGE ? ["--message", MESSAGE, "--gpu-text", "--dump-text-bitmap", join(dir, "text_bitmap.bin")] : []),
+    ...(INTERACT ? ["--interact", INTERACT] : []),
+  ];
   await run("render", recipe, "--out", dir, "--seed", "42", "--width", "390", "--height", "844", "--scale", "2",
-    "--theme", "dark", "--pictures-only", "--times", times.join(","), ...variationArgs);
-  if (process.env.RESULTS && loaded) await run("sound", recipe, "--out", dir, "--seed", "42", ...variationArgs);
+    "--theme", "dark", "--pictures-only", "--times", times.join(","), ...variationArgs, ...renderExtras);
+  if (process.env.RESULTS && loaded) await run("sound", recipe, "--out", dir, "--seed", "42", ...variationArgs, ...messageArgs);
   if (loaded) copyFileSync(recipe, join(dir, "recipe.json"));
   const control = Boolean(process.env.RESULTS && loaded && existsSync(`${recipe}.without.json`));
   if (control) copyFileSync(`${recipe}.without.json`, join(dir, "without.json"));
-  return { id, loaded, control, variation: VARIATION, sound: Boolean(process.env.RESULTS && loaded), times, frames: readdirSync(dir).filter((f) => f.endsWith(".png")).sort() };
+  return {
+    id, loaded, control, variation: VARIATION,
+    ...(MESSAGE ? { message: MESSAGE, textBitmap: true } : {}),
+    ...(interactObj ? { interact: interactObj } : {}),
+    sound: Boolean(process.env.RESULTS && loaded), times, frames: readdirSync(dir).filter((f) => f.endsWith(".png")).sort(),
+  };
 }
 // Four at a time, in the order given.
 const drawn = [], waiting = recipes.entries();
@@ -74,7 +95,8 @@ let browser;
 try {
   await new Promise((done, fail) => (server.stdout.once("data", done), server.once("exit", fail)));
   browser = spawn(chrome, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
-    "--enable-unsafe-webgpu", "--use-angle=metal", `http://127.0.0.1:${port}/compare/compare.html?limit=${encodeURIComponent(JSON.stringify(LIMIT))}`],
+    "--enable-unsafe-webgpu", "--use-angle=metal",
+    `http://127.0.0.1:${port}/compare/compare.html?backend=${encodeURIComponent(BACKEND)}&limit=${encodeURIComponent(JSON.stringify(LIMIT))}`],
   { stdio: ["ignore", "ignore", "pipe"] });
   const debugPort = await new Promise((done, fail) => {
     let log = "";

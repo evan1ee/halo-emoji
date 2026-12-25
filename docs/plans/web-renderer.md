@@ -111,8 +111,8 @@ Each step ends with a check that can fail. Stop and rethink if it does.
    A recipe is enabled only when everything it needs is drawn; otherwise it plays its fallback or nothing.
    *Implemented* (`packages/web/player`): all 34 draw, as do masks, depth, liquids, blades, chains and elemental
    materials, which only other recipes use. Per-send variation, pointer gestures (`tap`, `longPress`, `drag`), and
-   optional message-formed text (`?message=...`) are wired; `compare/capabilities.mjs` now proves 301 of 301 tested
-   capabilities against iOS (missing automated measurement: touch, live gestures, and message-formed text). Still refused:
+   optional message-formed text (`?message=...`) are wired; `compare/capabilities.mjs` now proves 305 of 305 tested
+   capabilities against iOS. Still unmeasured: touch (no browser haptics), deprecated emblems, and quality tiers. Still refused:
    passes that move a host app's content, emblems and lettering glyphs. The slowest of the 34 averaged 4.8 ms a frame at 780×1688 and the worst
    single frame took 20 ms, in the desktop app's browser on a Mac.
 6. **Image comparison gate.** Render fixed times for all 34 on both platforms and compare with a tolerance set from
@@ -134,7 +134,7 @@ Each step ends with a check that can fail. Stop and rethink if it does.
 |---|---|---|
 | Per-frame Wasm work is too slow | approach fails | low after step 0; recheck on a phone after step 2 |
 | Download size on mobile | slow first effect | preload, cache, serve Brotli; consider splitting later |
-| Browsers without WebGPU | nothing plays | WebGL 2 later (ADR-0002); until then play the fallback or nothing |
+| Browsers without WebGPU | nothing plays | *Implemented* WebGL 2 fallback (`packages/web/player/src/renderer-webgl2.ts` + `shaders/webgl2/*.glsl`, requiring `EXT_color_buffer_float` and `OES_texture_float_linear`); otherwise play the fallback or nothing |
 | Refactor changes iOS output | regression in the shipping platform | step 2's before-and-after frames |
 | Emoji differ between operating systems | frames never match exactly off Apple devices | expected; compare on macOS |
 | Swift Wasm toolchain changes | build breaks | pin the Swift and SDK versions |

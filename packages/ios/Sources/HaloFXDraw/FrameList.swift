@@ -176,6 +176,33 @@ package struct FrameList {
             for i in front.indices where front[i].kind == 5 { front[i].extra.z = 1 }
         }
     }
+
+    /// Merges another frame list's points, shapes, and glyphs into this one, shifting polyline/polygon point offsets.
+    package mutating func append(_ other: FrameList) {
+        let basePoints = Float(points.count)
+        func shift(_ shapes: [ShapeInstance]) -> [ShapeInstance] {
+            guard basePoints > 0 else { return shapes }
+            var copy = shapes
+            for i in copy.indices {
+                let k = copy[i].kind
+                if (k < 4.5 || (k > 8.5 && k < 9.5)), copy[i].pad.y > 0 { copy[i].pad.x += basePoints }
+            }
+            return copy
+        }
+        let addedBack = shift(other.back)
+        let addedLight = shift(other.light)
+        let addedFront = shift(other.front)
+        points += other.points
+        back += addedBack
+        light += addedLight
+        front += addedFront
+        glyphs += other.glyphs
+        if scene != nil {
+            backTags += Array(repeating: .plain, count: addedBack.count)
+            lightTags += Array(repeating: .plain, count: addedLight.count)
+            frontTags += Array(repeating: .plain, count: addedFront.count)
+        }
+    }
 }
 
 extension FrameRules {

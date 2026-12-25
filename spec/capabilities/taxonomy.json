@@ -1881,7 +1881,7 @@
    "value": 2,
    "cost": "M",
    "today": "Bright light keeps its colour and gradients are dithered (ADR-0044): all 34 catalogue recipes are within the clipping limit, 25 before. Light is still added in gamma space, exposure is fixed at 1, and the output is 8-bit sRGB. Canvas, the fallback, still clips.",
-   "proposal": "Blending in linear light, an exposure curve, and wide colour or HDR output. Each changes every shipped look, so it needs an ADR and a person's review.",
+   "proposal": "See ADR-0054 (Proposed): blending in linear light, an optional `stage.camera.exposure` curve, and wide-colour/HDR output with SDR fallback. Changes every shipped look, so gated on ADR acceptance, side-by-side human review of all 34 catalogue recipes, and iPhone 16 measurements.",
    "determinism": "holds",
    "performance": "HDR output not measured",
    "unlocks": "Truer mixing of light, and peaks brighter than white on HDR screens."
