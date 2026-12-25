@@ -29,7 +29,7 @@ sneeze or wobble to rest, which is most of what acting is made of.
 
 ## Consequences
 
-- No shipped recipe changes; none uses the new fields yet, and the 26 expressions still move in 12 patterns without them.
+- No shipped recipe changed with this. [ADR-0052](ADR-0052-expressions-act-with-the-whole-body.md) brings bends into the expressions and three shows.
 - What is fixed to a character (a hat, an aura's light, a mask) follows its place, scale and turn, not its bend. The contact shadow is of the
   unbent glyph.
 - At full bend a wide emoji folds tightly on its inner side.

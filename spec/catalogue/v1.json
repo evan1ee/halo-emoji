@@ -133,7 +133,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 3,
+      "recipeVersion": 4,
       "recipePath": "recipes/library/heart_explosion.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -223,7 +223,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 3,
+      "recipeVersion": 4,
       "recipePath": "recipes/library/laugh_explosion.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -331,7 +331,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/emoji_fight.v5.json",
       "decision": "replaced:impact_explosion",
       "status": "implemented"

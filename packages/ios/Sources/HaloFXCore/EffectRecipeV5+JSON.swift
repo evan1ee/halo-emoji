@@ -528,7 +528,8 @@ extension EffectRecipeV5 {
             blendIn: num(d["blendIn"]),
             blendOut: num(d["blendOut"]),
             glyphSwap: d["glyphSwap"] as? String,
-            overlayEmoji: d["overlayEmoji"] as? String
+            overlayEmoji: d["overlayEmoji"] as? String,
+            acting: num(d["acting"])
         )
     }
 

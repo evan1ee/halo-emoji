@@ -55,6 +55,12 @@ package struct CharacterFlex: Sendable, Equatable {
         (look.skewX, look.skewY) = (m12 / m11, m21 / m22)
     }
 
+    package func scaled(_ k: Double) -> Self {
+        var out = self
+        (out.bend, out.bulge, out.squash) = (bend * k, bulge * k, squash * k)
+        return out
+    }
+
     package static func mix(_ a: Self, _ b: Self, _ u: Double) -> Self {
         func m(_ x: Double, _ y: Double) -> Double { x + (y - x) * u }
         var out = Self()
@@ -87,21 +93,24 @@ package struct CharacterSway: Sendable, Equatable {
     /// Body less feet, in sides of the glyph's square, `rate` times a second from `start`.
     package var offsets: [SIMD2<Float>]
 
-    /// Follows `feet`, in sides of the glyph's square.
-    package init(from start: Double, to end: Double, feet: (Double) -> SIMD2<Double>) {
+    /// Follows the feet at `pose(t)`: where they are, and how large the glyph is, in the same unit. Only a move throws the body; growing
+    /// on the spot does not.
+    package init(from start: Double, to end: Double, pose: (Double) -> (feet: SIMD2<Double>, side: Double)) {
         let steps = 4, dt = 1 / (Self.rate * Double(steps)), w = 2 * Double.pi * Self.frequency
         let stiffness = w * w, drag = 2 * Self.damping * w
-        var at = feet(start), body = at, speed = SIMD2(0.0, 0.0), offsets = [SIMD2<Float>.zero]
+        var at = pose(start).feet, lag = SIMD2(0.0, 0.0), speed = SIMD2(0.0, 0.0), offsets = [SIMD2<Float>.zero]
         for i in 1...max(1, Int(((end - start) * Self.rate).rounded(.up)) * steps) {
-            let next = feet(min(end, start + Double(i) * dt)), moved = next - at
-            at = next
-            if (moved * moved).sum() > Self.cut * Self.cut { body += moved; if i % steps == 0 { offsets.append(SIMD2<Float>(body - at)) }; continue }
-            // In steps: Swift 6.3 cannot type-check it as one expression.
-            let pull: SIMD2<Double> = (at - body) * stiffness
-            let brake: SIMD2<Double> = (moved / dt - speed) * drag
-            speed += (pull + brake) * dt
-            body += speed * dt
-            if i % steps == 0 { offsets.append(SIMD2<Float>(body - at)) }
+            let next = pose(min(end, start + Double(i) * dt)), moved: SIMD2<Double> = (next.feet - at) / next.side
+            at = next.feet
+            if (moved * moved).sum() <= Self.cut * Self.cut {
+                // In steps: Swift 6.3 cannot type-check it as one expression.
+                lag -= moved
+                let pull: SIMD2<Double> = lag * -stiffness
+                let brake: SIMD2<Double> = (moved / dt - speed) * drag
+                speed += (pull + brake) * dt
+                lag += speed * dt
+            }
+            if i % steps == 0 { offsets.append(SIMD2<Float>(lag)) }
         }
         (self.start, self.offsets) = (start, offsets)
     }
@@ -133,8 +142,8 @@ extension CharacterTrack {
         let side = max(1, CharacterPose.side(on: size))
         let still = self
         var swing = CharacterSway(from: start, to: end) { time in
-            guard let pose = still.pose(at: time) else { return .zero }
-            return SIMD2(pose.x * size.width, pose.y * size.height) / (side * max(0.2, abs(pose.scaleY)))
+            guard let pose = still.pose(at: time) else { return (.zero, side) }
+            return (SIMD2(pose.x * size.width, pose.y * size.height), side * max(0.2, abs(pose.scaleY)))
         }
         for i in swing.offsets.indices { swing.offsets[i] *= Float(amount) }
         sway = swing

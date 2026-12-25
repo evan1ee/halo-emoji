@@ -58,7 +58,7 @@ after adding a capability (about 1.5 minutes), then regenerate the registry:
 node packages/web/player/compare/capabilities.mjs
 ```
 
-290 of the 338 that an iOS recipe can use are proven. Missing: touch, gestures, text formed from a message, and per-send variation. Not measured: the
+291 of the 339 that an iOS recipe can use are proven. Missing: touch, gestures, text formed from a message, and per-send variation. Not measured: the
 drawn emblems that Schema 5 refuses, and the quality tiers.
 
 ## Compare with iOS

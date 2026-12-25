@@ -76,6 +76,8 @@ struct EmojiFlexTests {
         #expect(abs((right.pose(at: 0.12)?.flex.bend ?? 0) + (mirrored.pose(at: 0.12)?.flex.bend ?? 0)) < 1e-6)
         let cut = try #require(try track(#""at": [0.2, 0.6], "jiggle": 1, "keyframes": [ { "t": 0.5, "at": [0.2, 0.6] }, { "t": 0.501, "at": [0.8, 0.2] } ]"#).sway)
         #expect(cut.offsets.allSatisfy { abs($0.x) < 0.1 && abs($0.y) < 0.1 })
+        let grown = try #require(try track(#""at": [0.5, 0.6], "scale": 0.5, "jiggle": 1, "keyframes": [ { "t": 0.4, "scale": 2.5 } ]"#).sway)
+        #expect(grown.offsets.allSatisfy { $0 == .zero }, "growing on the spot is not a move")
     }
 
     @Test("a phone and a tablet bend alike, and a plan without either is what it was")

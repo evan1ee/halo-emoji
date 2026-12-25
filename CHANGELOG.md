@@ -8,6 +8,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Expressions act with the whole body ([ADR-0052](docs/decisions/ADR-0052-expressions-act-with-the-whole-body.md), registry 34): `acting` on an expression gives each
+  of the 26 its own bends, puffs and rhythm, and tears, sweat, hearts and stars come from the face. Without it nothing changes. Not yet run on a phone.
 - A part of a show can repeat ([ADR-0051](docs/decisions/ADR-0051-a-part-that-repeats.md), registry 32): `stage.loop` with `from`, `to` and `times`, up to
   10 s longer, on iOS and in the web player. No shipped recipe uses it yet. Not yet run on a phone.
 - Depth of field ([ADR-0050](docs/decisions/ADR-0050-depth-of-field.md), registry 31): `focus` and `aperture` on `stage.camera` blur layers and
@@ -15,15 +17,18 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   shipped recipe uses it yet. Not yet run on a phone.
 - Emoji that bend ([ADR-0046](docs/decisions/ADR-0046-emoji-bend-and-follow-through.md), registry 28), on iOS and in the web player: `bend`, `bulge`,
   `squash` with `squashAngle` on a character's keys (`emoji.flex`), and `jiggle` on a character (`emoji.jiggle`), a body that lags,
-  swings past and settles. No shipped recipe uses them yet. Not yet run on a phone.
+  swings past and settles. Not yet run on a phone.
 - Places on an emoji ([ADR-0047](docs/decisions/ADR-0047-places-on-an-emoji.md), registry 29): `part` on a character anchor names its eyes, mouth,
-  top, feet or sides, and the place moves, turns and bends with the artwork. No shipped recipe uses it yet.
+  top, feet or sides, and the place moves, turns and bends with the artwork.
 - Image quality advice in `evaluate_recipe`, `compare_recipes` and `npm run check`: sharpness, clipping and strobing, measured on
   rendered frames. It never blocks and enters no score. Eight gaps in picture quality,
   acting and sound are recorded in the capability catalogue (P4 to P6, proposed).
 
 ### Changed
 
+- `emoji_fight` (revision 5), `laugh_explosion` and `heart_explosion` (revision 4) are acted again: fighters wind up, throw their weight and fold when hit, laughter
+  shakes the whole face with tears from the eyes, and the heart swells with every beat. Their plans change; the other 31 do not.
+- A character with `jiggle` no longer bends while it only grows or shrinks.
 - The registry's Web column is measured, not planned (registry 33): 290 capabilities play in the web player as on iOS, each against a control. The player is still a
   development build. Validators now report such recipes as playable on the web; missing touch does not count against them.
 - Sparkles fade out at the ends of their rays instead of stopping in a square, and blurred emoji show no stripes.

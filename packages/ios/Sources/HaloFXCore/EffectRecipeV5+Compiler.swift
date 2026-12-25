@@ -247,7 +247,7 @@ extension EffectRecipeV5 {
                 return ExpressionLayer(
                     id: ex.id, kind: kind, start: startT, duration: ex.duration,
                     intensity: ex.intensity ?? 1.0, blendIn: ex.blendIn ?? 0.12, blendOut: ex.blendOut ?? 0.18,
-                    glyphSwap: ex.glyphSwap, overlayEmoji: ex.overlayEmoji, seed: stream.next()
+                    glyphSwap: ex.glyphSwap, overlayEmoji: ex.overlayEmoji, seed: stream.next(), acting: ex.acting.flatMap { $0 > 0 ? $0 : nil }
                 )
             }
             track.expressions = charExpressions

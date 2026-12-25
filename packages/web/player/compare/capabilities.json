@@ -2232,8 +2232,8 @@
    "over24": 0,
    "sound": 0,
    "without": {
-    "mean": 4.873,
-    "over24": 2.707,
+    "mean": 0.724,
+    "over24": 0.434,
     "sound": 0
    }
   },
@@ -2245,6 +2245,17 @@
    "without": {
     "mean": 0.929,
     "over24": 0.46,
+    "sound": 0
+   }
+  },
+  "emoji.acting": {
+   "plays": true,
+   "mean": 0,
+   "over24": 0,
+   "sound": 0,
+   "without": {
+    "mean": 3.411,
+    "over24": 1.835,
     "sound": 0
    }
   },

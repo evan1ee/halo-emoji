@@ -179,6 +179,9 @@
       "audio.tracks" : [
         "cues"
       ],
+      "emoji.acting" : [
+        "characters"
+      ],
       "emoji.character" : [
         "characters"
       ],
@@ -2102,6 +2105,9 @@
         "duration"
       ],
       "characters[].zIndex" : [
+        "characters"
+      ],
+      "expressions[].acting" : [
         "characters"
       ],
       "expressions[].blendIn" : [

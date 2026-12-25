@@ -2940,6 +2940,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 32
+        },
+        "acting": {
+          "$ref": "#/$defs/unit",
+          "description": "How much the whole body and face play it: each expression bends, puffs and squashes in its own way, and its cue comes from the eyes, the brow, the crown or where a blow lands (`emoji.acting`). 0 or left out: only the motion every expression has."
         }
       }
     },

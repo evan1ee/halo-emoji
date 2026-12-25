@@ -8,7 +8,7 @@
     "summary": "A 😀 snickers, can't hold it in and cracks up: it bounces faster and faster through 😆 and 😂, tears squirting out sideways, then topples into 🤣 and thumps back and forth on the floor, setting others off around it, before it wipes its eyes and catches its breath.",
     "category": "reaction",
     "tags": ["emoji", "laugh", "reaction", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.studio",
       "text.formation",
@@ -45,7 +45,14 @@
       "haptic.style.soft",
       "haptic.tap",
       "stage.camera",
-      "wash.shake"
+      "wash.shake",
+      "visual.layerAnchors",
+      "emoji.parts",
+      "emoji.flex",
+      "emoji.jiggle",
+      "emoji.acting",
+      "expression.happy.laughing",
+      "expression.happy.joy"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -90,25 +97,37 @@
           "at": [0.5, 0.555],
           "scaleX": 1.84,
           "scaleY": 1.76,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bulge": 0.35,
+          "bend": 0.1
         },
         {
           "t": 0.3,
           "at": [0.5, 0.56],
           "scale": 1.8,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.1
         },
         {
           "t": 0.38,
           "at": [0.5, 0.555],
           "scaleX": 1.84,
           "scaleY": 1.76,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bulge": 0.5,
+          "bend": -0.1
         },
         {
           "t": 0.46,
           "at": [0.5, 0.56],
           "scale": 1.8,
+          "ease": "easeIn",
+          "bulge": 0.35
+        },
+        {
+          "t": 0.52,
+          "bulge": 0.7,
+          "squash": 0.12,
           "ease": "easeIn"
         },
         {
@@ -119,14 +138,20 @@
           "scaleY": 1.92,
           "rotation": -0.1,
           "ease": "easeOut",
-          "wobble": 0.6
+          "wobble": 0.6,
+          "bulge": -0.2,
+          "squash": -0.2,
+          "bend": -0.4
         },
         {
           "t": 0.67,
           "at": [0.5, 0.565],
           "scaleX": 1.95,
           "scaleY": 1.7,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.1,
+          "squash": 0,
+          "bend": 0
         },
         {
           "t": 0.76,
@@ -272,7 +297,8 @@
       ],
       "shadow": {
         "opacity": 0.3
-      }
+      },
+      "jiggle": 0.4
     },
     {
       "id": "ha0",
@@ -348,7 +374,7 @@
       "id": "ha2",
       "role": "accent",
       "emoji": "😆",
-      "at": [0.5, 0.29],
+      "at": [0.5, 0.31],
       "scale": 0.2,
       "zIndex": 2,
       "start": 2.1,
@@ -374,9 +400,52 @@
         {
           "t": 2.6,
           "rotation": 0.25,
-          "at": [0.5, 0.2674]
+          "at": [0.5, 0.29]
         }
       ]
+    }
+  ],
+  "expressions": [
+    {
+      "character": "laugher",
+      "expression": "expression.happy.laughing",
+      "start": 0.58,
+      "duration": 2.1,
+      "intensity": 0.6,
+      "acting": 1,
+      "blendOut": 0.3
+    },
+    {
+      "character": "laugher",
+      "expression": "expression.happy.joy",
+      "start": 2.8,
+      "duration": 0.75,
+      "intensity": 0.5,
+      "acting": 0.7
+    },
+    {
+      "character": "ha0",
+      "expression": "expression.happy.laughing",
+      "start": 1.72,
+      "duration": 0.65,
+      "intensity": 0.4,
+      "acting": 1
+    },
+    {
+      "character": "ha1",
+      "expression": "expression.happy.laughing",
+      "start": 1.96,
+      "duration": 0.65,
+      "intensity": 0.4,
+      "acting": 1
+    },
+    {
+      "character": "ha2",
+      "expression": "expression.happy.laughing",
+      "start": 2.2,
+      "duration": 0.65,
+      "intensity": 0.4,
+      "acting": 1
     }
   ],
   "visual": {
@@ -400,7 +469,10 @@
         "colors": ["#5ec8ff", "#a8e4ff", "#ffffff"],
         "emitter": {
           "type": "point",
-          "at": [0.43, 0.52]
+          "at": {
+            "character": "laugher",
+            "part": "eyeLeft"
+          }
         },
         "timing": {
           "delay": [1.05, 1.17],
@@ -427,7 +499,10 @@
         "colors": ["#5ec8ff", "#a8e4ff", "#ffffff"],
         "emitter": {
           "type": "point",
-          "at": [0.57, 0.52]
+          "at": {
+            "character": "laugher",
+            "part": "eyeRight"
+          }
         },
         "timing": {
           "delay": [1.05, 1.17],
@@ -454,7 +529,10 @@
         "colors": ["#5ec8ff", "#a8e4ff", "#ffffff"],
         "emitter": {
           "type": "point",
-          "at": [0.43, 0.52]
+          "at": {
+            "character": "laugher",
+            "part": "eyeLeft"
+          }
         },
         "timing": {
           "delay": [1.23, 1.35],
@@ -481,7 +559,10 @@
         "colors": ["#5ec8ff", "#a8e4ff", "#ffffff"],
         "emitter": {
           "type": "point",
-          "at": [0.57, 0.52]
+          "at": {
+            "character": "laugher",
+            "part": "eyeRight"
+          }
         },
         "timing": {
           "delay": [1.23, 1.35],
@@ -508,7 +589,10 @@
         "colors": ["#5ec8ff", "#a8e4ff", "#ffffff"],
         "emitter": {
           "type": "point",
-          "at": [0.43, 0.52]
+          "at": {
+            "character": "laugher",
+            "part": "eyeLeft"
+          }
         },
         "timing": {
           "delay": [1.41, 1.53],
@@ -535,7 +619,10 @@
         "colors": ["#5ec8ff", "#a8e4ff", "#ffffff"],
         "emitter": {
           "type": "point",
-          "at": [0.57, 0.52]
+          "at": {
+            "character": "laugher",
+            "part": "eyeRight"
+          }
         },
         "timing": {
           "delay": [1.41, 1.53],

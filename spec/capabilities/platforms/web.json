@@ -1938,6 +1938,12 @@
    "evidence": [
     "packages/web/player/compare/capabilities.json"
    ]
+  },
+  "emoji.acting": {
+   "status": "recipe",
+   "evidence": [
+    "packages/web/player/compare/capabilities.json"
+   ]
   }
  }
 }

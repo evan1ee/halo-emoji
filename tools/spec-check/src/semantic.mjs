@@ -447,6 +447,7 @@ export function validateSemantics(source, index) {
         need('emoji.glyph-swap', `${p}/glyphSwap`, 'emoji capability');
         if (!isSingleNativeEmoji(ex.glyphSwap)) report('S18', `${p}/glyphSwap`, `\`${ex.glyphSwap}\` is not a single native emoji`);
       }
+      if (ex.acting > 0) need('emoji.acting', `${p}/acting`, 'emoji capability');
       if (ex.overlayEmoji !== undefined) {
         need('emoji.overlay', `${p}/overlayEmoji`, 'emoji capability');
         if (!isSingleNativeEmoji(ex.overlayEmoji)) report('S18', `${p}/overlayEmoji`, `\`${ex.overlayEmoji}\` is not a single native emoji`);

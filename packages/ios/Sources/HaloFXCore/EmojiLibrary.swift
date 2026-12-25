@@ -274,6 +274,7 @@ package struct CharacterTrack: Sendable, Equatable {
         // Compose active expression layers deterministically with clamped squash/stretch deltas.
         var exprSX = 1.0
         var exprSY = 1.0
+        var played = CharacterFlex()
         for layer in expressions {
             guard let delta = layer.evaluate(at: time) else { continue }
             x += delta.dx
@@ -282,7 +283,10 @@ package struct CharacterTrack: Sendable, Equatable {
             exprSY *= delta.scaleYMul
             rot += delta.dRotation
             if let swap = delta.glyphOverride { activeEmoji = swap }
-            if let ov = delta.overlay { overlays.append(ov) }
+            overlays += delta.overlays
+            played.bend += delta.flex.bend
+            played.bulge += delta.flex.bulge
+            played.squash += delta.flex.squash
         }
         sx *= ExpressionLibrary.clampScale(exprSX)
         sy *= ExpressionLibrary.clampScale(exprSY)
@@ -338,9 +342,13 @@ package struct CharacterTrack: Sendable, Equatable {
         var look = looks.isEmpty ? CharacterLook.plain : look(at: time)
         var flex = flex(at: time)
         flex.squashed(&sx, &sy, &look)
+        // An expression's body play is on top of the recipe's own keys.
+        played.squashed(&sx, &sy, &look)
+        flex.bend = min(max(flex.bend + played.bend, -1), 1)
+        flex.bulge = min(max(flex.bulge + played.bulge, -1), 1)
         swing(&flex, &sx, &sy, rotation: rot, flipped: base.flipX, at: time)
 
-        return CharacterPose(
+        var pose = CharacterPose(
             id: id,
             emoji: activeEmoji,
             x: x,
@@ -359,5 +367,7 @@ package struct CharacterTrack: Sendable, Equatable {
             blendFrom: blendFrom,
             blend: blend
         )
+        pose.pinOverlays()
+        return pose
     }
 }

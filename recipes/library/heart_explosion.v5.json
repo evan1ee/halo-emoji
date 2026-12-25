@@ -8,7 +8,7 @@
     "summary": "A love-struck 😍 throbs with a heartbeat that quickens and swells until it can no longer contain itself, bursting into a fountain of tumbling hearts that rain and float back down while it melts into a blissful 🥰.",
     "category": "love",
     "tags": ["emoji", "love", "heart", "interaction", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 34,
     "capabilities": [
       "audio.space.intimate",
       "text.formation",
@@ -50,7 +50,11 @@
       "audio.sound.shimmer",
       "haptic.pulse",
       "haptic.impact",
-      "haptic.style.heavy"
+      "haptic.style.heavy",
+      "emoji.flex",
+      "emoji.acting",
+      "expression.love.loving",
+      "expression.love.affectionate"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -99,7 +103,8 @@
         {
           "t": 0.22,
           "scale": 1.9,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bulge": 0
         },
         {
           "t": 0.3,
@@ -107,70 +112,83 @@
           "ease": "easeOut",
           "wobble": 0.6,
           "glow": 0.4,
-          "glowColor": "#ff5c8a"
+          "glowColor": "#ff5c8a",
+          "bulge": 0.45
         },
         {
           "t": 0.4,
           "scale": 1.92,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0
         },
         {
           "t": 0.47,
           "scale": 2.02,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bulge": 0.3
         },
         {
           "t": 0.62,
           "scale": 1.9,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bulge": 0
         },
         {
           "t": 0.95,
           "scale": 2.16,
           "ease": "easeOut",
           "wobble": 0.7,
-          "glow": 0.6
+          "glow": 0.6,
+          "bulge": 0.65
         },
         {
           "t": 1.03,
           "scale": 1.96,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.1
         },
         {
           "t": 1.09,
           "scale": 2.12,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bulge": 0.45
         },
         {
           "t": 1.22,
           "scale": 1.98,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bulge": 0.15
         },
         {
           "t": 1.45,
           "scale": 2.26,
           "ease": "easeOut",
-          "wobble": 0.85,
+          "wobble": 0.35,
           "glow": 0.8,
           "tint": "#ff7aa8",
-          "tintAmount": 0.2
+          "tintAmount": 0.2,
+          "bulge": 0.7
         },
         {
           "t": 1.5,
           "scale": 2.1,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.35
         },
         {
           "t": 1.55,
           "scale": 2.3,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bulge": 0.75
         },
         {
           "t": 1.7,
           "scaleX": 2.62,
           "scaleY": 2.38,
           "rotation": 0.04,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.8,
+          "squash": -0.12
         },
         {
           "t": 1.74,
@@ -179,7 +197,9 @@
           "scaleY": 1.86,
           "rotation": 0,
           "ease": "easeOut",
-          "swap": "blend"
+          "swap": "blend",
+          "bulge": -0.3,
+          "squash": -0.12
         },
         {
           "t": 1.8,
@@ -189,13 +209,16 @@
         {
           "t": 1.98,
           "scale": 1.96,
-          "ease": "outBack"
+          "ease": "outBack",
+          "bulge": 0.2,
+          "squash": 0
         },
         {
           "t": 2.4,
           "scale": 1.9,
           "rotation": -0.07,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bulge": 0
         },
         {
           "t": 2.85,
@@ -214,6 +237,25 @@
           "ease": "easeInOut"
         }
       ]
+    }
+  ],
+  "expressions": [
+    {
+      "character": "smitten",
+      "expression": "expression.love.loving",
+      "start": 0.4,
+      "duration": 1.25,
+      "intensity": 0.2,
+      "acting": 1
+    },
+    {
+      "character": "smitten",
+      "expression": "expression.love.affectionate",
+      "start": 1.95,
+      "duration": 1.2,
+      "intensity": 0.8,
+      "acting": 1,
+      "blendIn": 0.25
     }
   ],
   "visual": {
