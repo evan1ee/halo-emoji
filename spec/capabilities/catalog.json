@@ -120,9 +120,6 @@
       "emoji.jiggle",
       "emoji.acting",
       "modifier.beats"
-     ],
-     "gaps": [
-      "gap.glyph-deform"
      ]
     },
     {
@@ -853,10 +850,7 @@
       "emoji.parts",
       "emoji.acting"
      ],
-     "note": "26 expressions, each with its own body language.",
-     "gaps": [
-      "gap.glyph-deform"
-     ]
+     "note": "26 expressions, each with its own body language. All 34 catalogue shows act by bends, squash or expressions; names-hidden blind review is pending."
     }
    ]
   },
@@ -1364,19 +1358,6 @@
    "determinism": "holds",
    "performance": "HDR output not measured",
    "unlocks": "Truer mixing of light, and peaks brighter than white on HDR screens."
-  },
-  {
-   "id": "gap.glyph-deform",
-   "title": "Shipped shows that act with the whole body",
-   "type": "primitive",
-   "phase": "P5 (proposed)",
-   "value": 3,
-   "cost": "M",
-   "today": "A recipe can bend, puff and squash a character by keys, and let its body follow its feet loosely (`emoji.flex`, `emoji.jiggle`, ADR-0046). With `acting`, each of the 26 expressions bends, puffs and squashes in its own rhythm (`emoji.acting`, ADR-0052). 18 of the 34 catalogue shows act with bends or expressions; the others still move by scale, turn and glyph changes.",
-   "proposal": "Rework the other shows with it where it helps, a few at a time, each seen by a person.",
-   "determinism": "holds: functions of time",
-   "performance": "a formula per pixel of the emoji",
-   "unlocks": "A face that acts on its own: it flinches, puffs up or leans in without hand-made keys."
   },
   {
    "id": "gap.smoke",

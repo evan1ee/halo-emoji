@@ -362,7 +362,6 @@ the engine lacks picture quality and acting, not effects. The gaps are recorded;
 | `gap.glyph-sharpness` Emoji as crisp as the screen, on every phone. **Mostly closed**, see [ADR-0043](../decisions/ADR-0043-emoji-edges-rebuilt-once.md) | P4 | 2 | S | The last 14 of 34 recipes, which need 3x drawing |
 | `gap.motion-blur` Motion blur on emoji particles. On characters it is **done**, see [ADR-0045](../decisions/ADR-0045-fast-characters-leave-a-streak.md) | P4 | 1 | S | Fast swarms of emoji |
 | `gap.highlights` Linear light, exposure and HDR output. The curve and the dither are **done**, see [ADR-0044](../decisions/ADR-0044-highlights-keep-their-colour.md) | P4 | 2 | M | Truer mixing of light, and brighter peaks on HDR screens |
-| `gap.glyph-deform` Shipped shows that act with the whole body. Bending and acting are **done**, see [ADR-0046](../decisions/ADR-0046-emoji-bend-and-follow-through.md) and [ADR-0052](../decisions/ADR-0052-expressions-act-with-the-whole-body.md); 18 of 34 shows use them | P5 | 3 | M | Acting without hand-made keys |
 | `gap.smoke` Smoke that rolls on the fallback, and is measured on a phone | P6 | 1 | S | The same smoke on every phone |
 | `gap.room` A listening test of rooms and loudness | P6 | 1 | S | Sound a person has judged, not only a meter |
 | `gap.focus` Focus on everything, and measured on a phone | P6 | 1 | S | A focus pull over fire, grass and water |

@@ -57,7 +57,7 @@ Coverage is a judgement about expressive range, kept in [taxonomy.json](../../sp
 | attraction | strong | `interaction.relation.attract`, `motion.homing`, `motion.spring`, `visual.forceFields`, `visual.capture` | Pulls, and swallows what comes inside a `capture` radius. |  |
 | repulsion | partial | `interaction.relation.repel`, `visual.forceFields`, `interaction.force.impulse` | `repel`, `impulse` and force fields push; nothing reacts to who comes near. |  |
 | collision | strong | `motion.bounce`, `module.environment.accumulate`, `visual.colliders` | Floors, circles, capsules and slopes, which may move with a character; particles do not touch each other. |  |
-| deformation | strong | `emoji.look`, `emoji.wobble`, `emoji.flex`, `emoji.jiggle`, `emoji.acting`, `modifier.beats` |  | `gap.glyph-deform` |
+| deformation | strong | `emoji.look`, `emoji.wobble`, `emoji.flex`, `emoji.jiggle`, `emoji.acting`, `modifier.beats` |  |  |
 | fluid | strong | `visual.liquid`, `visual.colliders` | Drops that join, part, fall in and strike waves; one body has one surface, and it does not fill a container. |  |
 | combustion | strong | `fx.fire.*`, `interaction.fx.ignite`, `material.combustion`, `material.volumetricFire` |  |  |
 | dissipation | strong | `interaction.fx.dissolve`, `pass.dissolve`, `fx.fire.smoke`, `material.billow` |  |  |
@@ -150,7 +150,7 @@ Coverage is a judgement about expressive range, kept in [taxonomy.json](../../sp
 | interaction | partial | `interaction.action.*`, `emoji.parts`, `emoji.acting`, `emoji.contact` | Including absorb, merge, split, shield, carry and throw, whose blind review is pending. Two characters with `contact` press on each other where their outlines meet. |  |
 | protection | strong | `interaction.action.block`, `interaction.action.shield`, `visual.colliders` | `shield` steps in and takes the blow, and a collider on the actor stops the particles. |  |
 | empowerment | strong | `visual.layerAnchors`, `emoji.look`, `visual.lights`, `module.shapes.helix`, `visual.sceneAnchors` | Particles, passes and helices follow a moving character. |  |
-| emotion through surrounding FX | partial | `expression.*`, `fx.*`, `visual.layerAnchors`, `visual.sceneAnchors`, `emoji.parts`, `emoji.acting` | 26 expressions, each with its own body language. | `gap.glyph-deform` |
+| emotion through surrounding FX | partial | `expression.*`, `fx.*`, `visual.layerAnchors`, `visual.sceneAnchors`, `emoji.parts`, `emoji.acting` | 26 expressions, each with its own body language. All 34 catalogue shows act by bends, squash or expressions; names-hidden blind review is pending. |  |
 
 ### G. Advanced interactions
 

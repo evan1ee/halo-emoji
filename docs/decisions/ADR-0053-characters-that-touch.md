@@ -29,7 +29,7 @@ actions, so a fix in the actions alone would have reached none of them.
 
 ## Consequences
 
-- `warm_hug` uses it. Its emoji edges measure 13 % softer (advisory).
+- `warm_hug` and `fire_and_ice_fight` use it. Their emoji edges measure 13 % and 6 % softer (advisory).
 - An ellipse is wrong for a thin or hollow emoji: 🤗 is as wide as its hands, so faces beside it stop a little early at eye height.
 - A character on a chain can be pushed off its hook; do not give both to one character.
 - The owner accepted the look from rendered frames on 2026-12-25. Not run on a phone.

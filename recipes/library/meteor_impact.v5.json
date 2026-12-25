@@ -8,7 +8,7 @@
     "summary": "A spark high in the night grows into ☄️, fire and smoke torn back across the sky; it hits, the ground splits in glowing cracks, rock is thrown up and two walls of dust race apart to uncover a 🪨 still white-hot, ticking and steaming as it cools.",
     "category": "elemental",
     "tags": ["emoji", "meteor", "impact", "elemental", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 29,
     "capabilities": [
       "audio.space.outdoor",
       "wash.backdrop",
@@ -68,7 +68,9 @@
       "shape.star",
       "variation.profile.fire",
       "visual.layerAnchors",
-      "visual.subEmitters"
+      "visual.subEmitters",
+      "emoji.flex",
+      "emoji.parts"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -134,20 +136,80 @@
           "tintAmount": 0.95,
           "glow": 1,
           "glowColor": "#ffb35a",
-          "scaleX": 2.3,
-          "scaleY": 1.4,
-          "ease": "easeOut"
+          "scaleX": 2.15,
+          "scaleY": 1.6,
+          "ease": "easeOut",
+          "at": [0.46, 0.765]
         },
         {
           "t": 1.4,
           "scale": 1.9,
-          "ease": "outBack"
+          "ease": "easeOut",
+          "at": [0.46, 0.715],
+          "rotation": -0.12,
+          "tintAmount": 0.897,
+          "glow": 0.94
+        },
+        {
+          "t": 1.56,
+          "at": [0.46, 0.75],
+          "rotation": 0.05,
+          "scaleX": 2.0,
+          "scaleY": 1.78,
+          "ease": "easeIn",
+          "tintAmount": 0.844,
+          "glow": 0.879
+        },
+        {
+          "t": 1.68,
+          "at": [0.46, 0.742],
+          "rotation": -0.025,
+          "scale": 1.9,
+          "ease": "easeOut",
+          "tintAmount": 0.805,
+          "glow": 0.834
+        },
+        {
+          "t": 1.8,
+          "at": [0.46, 0.745],
+          "rotation": 0,
+          "ease": "easeIn",
+          "tintAmount": 0.765,
+          "glow": 0.789
+        },
+        {
+          "t": 1.95,
+          "rotation": 0,
+          "tintAmount": 0.716,
+          "glow": 0.732
+        },
+        {
+          "t": 2.08,
+          "at": [0.462, 0.739],
+          "rotation": 0.09,
+          "ease": "easeInOut",
+          "tintAmount": 0.673,
+          "glow": 0.683
+        },
+        {
+          "t": 2.2,
+          "at": [0.46, 0.753],
+          "rotation": -0.03,
+          "scaleX": 1.95,
+          "scaleY": 1.84,
+          "ease": "easeIn",
+          "tintAmount": 0.633,
+          "glow": 0.638
         },
         {
           "t": 2.3,
           "tintAmount": 0.6,
           "glow": 0.6,
-          "glowColor": "#ff5a1a"
+          "glowColor": "#ff5a1a",
+          "at": [0.46, 0.75],
+          "rotation": -0.02,
+          "scale": 1.9,
+          "ease": "easeOut"
         },
         {
           "t": 3.7,
@@ -180,13 +242,16 @@
           "scale": 0.5,
           "glow": 0.8,
           "glowColor": "#ffb066",
-          "ease": "linear"
+          "ease": "linear",
+          "squash": 0,
+          "squashAngle": 0.78
         },
         {
           "t": 0.6,
           "at": [0.72, 0.33],
           "scale": 1.25,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": -0.12
         },
         {
           "t": 1.0,
@@ -194,13 +259,22 @@
           "scale": 2.5,
           "glow": 1,
           "glowColor": "#ffe0a0",
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": -0.26
+        },
+        {
+          "t": 1.12,
+          "squash": -0.3,
+          "at": [0.4788, 0.71],
+          "scale": 2.95,
+          "ease": "linear"
         },
         {
           "t": 1.16,
           "at": [0.46, 0.74],
           "scale": 3.1,
-          "ease": "linear"
+          "ease": "linear",
+          "squash": 0.3
         }
       ]
     }
@@ -590,7 +664,10 @@
         "colors": ["#b8a89c", "#9a8a7e"],
         "emitter": {
           "type": "point",
-          "at": [0.46, 0.71],
+          "at": {
+            "character": "rock",
+            "part": "top"
+          },
           "offsetX": [-26, 26]
         },
         "timing": {

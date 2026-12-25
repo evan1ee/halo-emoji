@@ -8,7 +8,7 @@
     "summary": "A red heart beats strongly, then weaker, then barely; on the last faltering beat it cracks into 💔 with a sharp snap, shudders, and sinks as red shards fall away, the warmth drains to a cold grey-blue and wilted petals drift down to a low, slow music box.",
     "category": "love",
     "tags": ["emoji", "heartbreak", "sad", "love", "catalogue-v1"],
-    "revision": 3,
+    "revision": 4,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -19,7 +19,7 @@
     }
   },
   "requires": {
-    "registry": 27,
+    "registry": 29,
     "capabilities": [
       "audio.space.studio",
       "text.formation",
@@ -51,7 +51,10 @@
       "modifier.trail",
       "shape.spark",
       "wash.backdrop",
-      "wash.shake"
+      "wash.shake",
+      "emoji.flex",
+      "emoji.parts",
+      "visual.layerAnchors"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -108,64 +111,80 @@
       },
       "keyframes": [
         {
+          "t": 0.22,
+          "squash": 0
+        },
+        {
           "t": 0.28,
           "scale": 2.32,
           "ease": "easeOut",
           "glow": 0.6,
           "glowColor": "#ff2d55",
-          "wobble": 0.5
+          "wobble": 0.5,
+          "squash": 0.08
         },
         {
           "t": 0.38,
           "scale": 2,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": -0.07
         },
         {
           "t": 0.45,
           "scale": 2.192,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "squash": 0.05
         },
         {
           "t": 0.62,
           "scale": 2,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "squash": 0
         },
         {
           "t": 0.92,
           "scale": 2.2,
           "ease": "easeOut",
           "glow": 0.7,
-          "wobble": 0.5
+          "wobble": 0.5,
+          "squash": 0.07
         },
         {
           "t": 1.02,
           "scale": 2,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": -0.06
         },
         {
           "t": 1.09,
           "scale": 2.12,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "squash": 0.04
         },
         {
           "t": 1.26,
           "scale": 2,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "squash": 0
         },
         {
           "t": 1.58,
           "scale": 2.1,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "squash": 0.05
         },
         {
           "t": 1.68,
           "scale": 2,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": -0.04
         },
         {
           "t": 1.75,
           "scale": 2.06,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "squash": 0,
+          "bulge": 0
         },
         {
           "t": 1.85,
@@ -175,7 +194,9 @@
           "t": 1.88,
           "scale": 1.96,
           "rotation": 0,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": -0.07,
+          "bulge": 0.32
         },
         {
           "t": 1.9,
@@ -185,12 +206,18 @@
           "ease": "easeOut",
           "glow": 0,
           "tint": "#8e8ea0",
-          "tintAmount": 0
+          "tintAmount": 0,
+          "squash": 0.03,
+          "bulge": 0
         },
         {
           "t": 1.92,
           "scale": 2,
           "ease": "easeInOut"
+        },
+        {
+          "t": 1.94,
+          "squash": 0.12
         },
         {
           "t": 1.96,
@@ -211,13 +238,15 @@
           "t": 2.2,
           "rotation": 0,
           "scale": 1.98,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "squash": 0
         },
         {
           "t": 2.6,
           "tintAmount": 0.6,
           "melt": 0.25,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": 0.08
         },
         {
           "t": 3.5,
@@ -225,7 +254,8 @@
           "scale": 1.8,
           "rotation": -0.1,
           "opacity": 0.75,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "squash": 0.22
         },
         {
           "t": 3.6,
@@ -259,7 +289,10 @@
         "colors": ["#e0183c"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.46]
+          "at": {
+            "character": "heart",
+            "part": "middle"
+          }
         },
         "timing": {
           "delay": 0.28,
@@ -289,7 +322,10 @@
         "colors": ["#e0183c"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.46]
+          "at": {
+            "character": "heart",
+            "part": "middle"
+          }
         },
         "timing": {
           "delay": 0.92,
@@ -319,7 +355,10 @@
         "colors": ["#e0183c"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.46]
+          "at": {
+            "character": "heart",
+            "part": "middle"
+          }
         },
         "timing": {
           "delay": 1.58,
@@ -349,7 +388,10 @@
         "colors": ["#c8102e", "#8a0a1e", "#e0183c"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.45],
+          "at": {
+            "character": "heart",
+            "part": "middle"
+          },
           "offsetY": [-30, 30]
         },
         "timing": {
@@ -383,7 +425,10 @@
         "colors": ["#7d8597", "#a3aab8"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.45]
+          "at": {
+            "character": "heart",
+            "part": "middle"
+          }
         },
         "timing": {
           "delay": [1.9, 1.98],
@@ -490,7 +535,10 @@
         "colors": ["#ff5a72", "#ffd0d6"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.46]
+          "at": {
+            "character": "heart",
+            "part": "middle"
+          }
         },
         "timing": {
           "delay": [1.9, 1.92],
@@ -516,7 +564,10 @@
         "colors": ["#8a0a1e", "#c8102e"],
         "emitter": {
           "type": "point",
-          "at": [0.5, 0.5],
+          "at": {
+            "character": "heart",
+            "part": "middle"
+          },
           "offsetX": [-34, 34]
         },
         "timing": {
@@ -539,7 +590,10 @@
     "lights": [
       {
         "id": "pulse",
-        "at": [0.5, 0.46],
+        "at": {
+          "character": "heart",
+          "part": "middle"
+        },
         "color": "#ff2a44",
         "intensity": {
           "curve": [
@@ -562,7 +616,10 @@
       },
       {
         "id": "cold",
-        "at": [0.5, 0.5],
+        "at": {
+          "character": "heart",
+          "part": "middle"
+        },
         "color": "#6f86b0",
         "intensity": {
           "curve": [
