@@ -11,5 +11,5 @@
 ## Explicit Non-Guarantees (ADR-0022, ADR-0023)
 - Attribution (`meta.lineage`) and sharing permissions are enforced by compliant apps and validators, **not cryptographically**. A modified client can strip or forge metadata.
 - Canonical RFC 8785 SHA-256 content hashes identify content; they **do not prove authorship, originality, or rights**.
-- Ed25519 manifest signatures (planned M5+) bind a Creator ID to a manifest; they **do not prove originality or copyright ownership**.
+- Ed25519 manifest signing and Creator Directory verification (including key rotation, `revokedAt`, `compromisedSince`, and multi-hop lineage checks) are implemented in `tools/spec-check/src/integrity.mjs` (`ADR-0023`). A valid signature binds a Creator ID to a manifest; **it does not prove originality or copyright ownership**.
 - Prompt and evaluation retention follows Halo's Privacy Policy (`ADR-0019`); no raw prompts are committed at rest by default.

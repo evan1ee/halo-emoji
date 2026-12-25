@@ -19,7 +19,8 @@ const HEARD = new Set(["sound", "audio", "acoustic-space"]);
 /** Share of the sound that differs at most (16-bit rounding alone is about 0.0001 of a loud one). */
 const SOUND = 0.02;
 
-const folder = mkdtempSync(join(tmpdir(), "halo-capabilities-")), measured = join(folder, "rows.json");
+const VARIED = new Set(["variation", "variation-profile"]);
+const folder = mkdtempSync(join(tmpdir(), "halo-capabilities-")), measured = join(folder, "rows.json"), measuredVaried = join(folder, "rows-varied.json");
 try {
   const files = probes.capabilities.filter((p) => !ABSENT.has(kinds.get(p.id))).map((probe) => {
     const path = join(folder, `${probe.id}.json`);
@@ -28,11 +29,21 @@ try {
       if (probe.id === "emoji.shadow") recipe.stage = { backdrop: { opacity: 1, color: "#c8c0b0" } };  // black on black shows nothing
       writeFileSync(file, JSON.stringify(recipe));
     }
-    return { id: probe.id, path, row: path.replace(/[/.]/g, "_") };
+    return { id: probe.id, path, row: path.replace(/[/.]/g, "_"), varied: VARIED.has(kinds.get(probe.id)) };
   });
-  const run = spawnSync("node", [join(here, "compare.mjs"), ...files.map((f) => f.path)],
-    { env: { MOMENTS: "5", ...process.env, RESULTS: measured }, encoding: "utf8", maxBuffer: 1 << 26 });
-  const { limit, refused, rows } = JSON.parse(readFileSync(measured, "utf8"));
+  const plainFiles = files.filter((f) => !f.varied);
+  const variedFiles = files.filter((f) => f.varied);
+  const run = spawnSync("node", [join(here, "compare.mjs"), ...plainFiles.map((f) => f.path)],
+    { env: { MOMENTS: "5", ...process.env, RESULTS: measured, VARIATION: "0" }, encoding: "utf8", maxBuffer: 1 << 26 });
+  const plainData = JSON.parse(readFileSync(measured, "utf8"));
+  let limit = plainData.limit, refused = [...plainData.refused], rows = [...plainData.rows];
+  if (variedFiles.length) {
+    spawnSync("node", [join(here, "compare.mjs"), ...variedFiles.map((f) => f.path)],
+      { env: { MOMENTS: "5", ...process.env, RESULTS: measuredVaried, VARIATION: "2" }, encoding: "utf8", maxBuffer: 1 << 26 });
+    const variedData = JSON.parse(readFileSync(measuredVaried, "utf8"));
+    refused.push(...variedData.refused);
+    rows.push(...variedData.rows);
+  }
   const by = new Map(rows.map((row) => [row.id, row])), results = {};
   for (const { id, row } of files) {
     const found = by.get(row), heard = HEARD.has(kinds.get(id));

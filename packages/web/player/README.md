@@ -44,9 +44,11 @@ Open <http://localhost:4173/>. `?t=1.2` holds a moment, `?seed=` picks a perform
 A recipe the engine refuses plays its `requires.fallback` if it has one, else nothing. The player also refuses a whole
 show that needs something it does not draw:
 
-- text formed from a message (the player takes no message);
 - passes that move a host app's own content (there is none behind the player);
 - clip-art emblems and lettering glyphs (Schema 5 accepts neither).
+
+Per-send variation (`?variation=2` by default, `?variation=0` for neutral), pointer gestures (`tap`, `longPress`, `drag`),
+and optional message-formed text (`?message=...`) are wired into the player.
 
 ## What it can do
 
@@ -58,8 +60,7 @@ after adding a capability (about 1.5 minutes), then regenerate the registry:
 node packages/web/player/compare/capabilities.mjs
 ```
 
-292 of the 340 that an iOS recipe can use are proven. Missing: touch, gestures, text formed from a message, and per-send variation. Not measured: the
-drawn emblems that Schema 5 refuses, and the quality tiers.
+301 of the 340 that an iOS recipe can use are proven (including per-send variation and all eight variation profiles). Missing from automated measurement: touch (no browser haptics), live gestures, and message-formed text (both wired in the player, not yet driven by `compare.mjs`). Not measured: the drawn emblems that Schema 5 refuses, and the quality tiers.
 
 ## Compare with iOS
 

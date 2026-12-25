@@ -71,7 +71,7 @@ package enum EffectChains {
             func half(_ u: Double) -> Float { Float((chain.width + (chain.tipWidth - chain.width) * u) / 2 * scale) }
             let from = linked || i == 0 ? ways[i] : between(ways[i - 1], ways[i]), to = linked || i == n - 1 ? ways[i] : between(ways[i], ways[i + 1])
             let kind: Float = linked ? 16.75 : 16 + (i == 0 ? 0.25 : 0) + (i == n - 1 ? 0.5 : 0)
-            out.append(.init(from: line[i], to: line[i + 1], radius: max(half(u0), half(u1)), kind: kind, pad: SIMD2(from, to),
+            out.append(.init(from: line[i], to: line[i + 1], radius: 0, kind: kind, pad: SIMD2(from, to),
                              inner: SIMD4(Float(a.red), Float(a.green), Float(a.blue), Float(shown)),
                              mid: SIMD4(Float(b.red), Float(b.green), Float(b.blue), along),
                              extra: SIMD4(isLight ? 1.4 : 1, look + (linked && i % 2 == 1 ? 0.5 : 0), half(u0), half(u1))))

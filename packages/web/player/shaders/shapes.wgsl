@@ -110,15 +110,20 @@ fn puffColor(v: Varying) -> vec4f {
   // Rolling, wearing and wisps: EffectCompositor.metal explains them.
   let wear = s.mid.z;
   let roll = uv + vec2f(s.mid.x * 5.3, s.mid.w * 0.17);
+  let simple = s.extra.z > 0.5;
   let broad = smoothNoise4(roll * 2.6);
-  let fine = smoothNoise4((roll + broad.xy * 0.18) * 7.0 + 17.0);
-  let n4 = (broad * 0.62 + fine.gbra * 0.38) * 2.0 - 1.0;
+  var fine = vec4f(0.5);
+  var n4 = broad * 2.0 - 1.0;
+  if (!simple) {
+    fine = smoothNoise4((roll + broad.xy * 0.18) * 7.0 + 17.0);
+    n4 = (broad * 0.62 + fine.gbra * 0.38) * 2.0 - 1.0;
+  }
   let out = uv * 2.0 - 1.0;
   uv += n4.xy * (0.09 + 0.12 * wear) * saturate(1.15 - dot(out, out));
   var t = textureSampleLevel(puffs, smp, uv, u32(s.mid.x), 0.0);
   t *= smoothstep(-0.5, 0.15 + 0.75 * wear, t.a + n4.z * (0.5 + 0.4 * wear) - wear * (0.35 + 1.1 * dot(out, out)));
   t = min(t * (1.0 + wear * 1.1 * n4.w), vec4f(1.0));
-  t = vec4f(t.rgb * (1.0 + 0.5 * (fine.a * 1.2 + broad.r * 0.8 - 1.0)), t.a);
+  if (!simple) { t = vec4f(t.rgb * (1.0 + 0.5 * (fine.a * 1.2 + broad.r * 0.8 - 1.0)), t.a); }
   if (s.extra.w > 0.0) {
     let off = (pixel - s.pad) / s.extra.y;
     t *= s.extra.w * (1.0 - smoothstep(0.2, 1.0, length(off * vec2f(1.0, 3.2)) + 0.25 * n4.z));

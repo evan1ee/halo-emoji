@@ -75,4 +75,23 @@ struct EffectSmokeTests {
         let young = try raggedness(0.4), old = try raggedness(2.2)
         #expect(old > young * 1.3, "\(young) to \(old)")
     }
+
+    @Test("without optional passes, smoke drops finer noise and lapping copies")
+    @MainActor func adaptiveDetail() throws {
+        let here = #"[ { "id": "a", "emoji": "😀", "at": [0.5, 0.5], "start": 0, "duration": 3, "enter": { "style": "none" } } ]"#
+        let near = try script(here, smokeAt: "[0.5, 0.55]")
+        let full = FrameList(near, at: 1, size: Self.size, viewport: SIMD2(780, 1688), scale: 2, optionalPasses: true)
+        let fast = FrameList(near, at: 1, size: Self.size, viewport: SIMD2(780, 1688), scale: 2, optionalPasses: false)
+        #expect(full.back.filter { $0.kind == 5 }.allSatisfy { $0.extra.z == 0 })
+        #expect(!full.front.filter { $0.kind == 5 }.isEmpty)
+        #expect(fast.back.filter { $0.kind == 5 }.allSatisfy { $0.extra.z == 1 })
+        #expect(fast.front.filter { $0.kind == 5 }.isEmpty)
+
+        if let compositor = EffectMetalCompositor.shared {
+            let show = try script()
+            let fullPx = try #require(compositor.renderPixels(show, at: 1.0, width: 390, height: 844, scale: 1, lightMode: false, optionalPasses: true))
+            let fastPx = try #require(compositor.renderPixels(show, at: 1.0, width: 390, height: 844, scale: 1, lightMode: false, optionalPasses: false))
+            #expect(fullPx != fastPx)
+        }
+    }
 }

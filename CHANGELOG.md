@@ -8,6 +8,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- Ed25519 manifest attribution signing and Creator Directory verification in `tools/spec-check/src/integrity.mjs` ([ADR-0023](docs/decisions/ADR-0023-ed25519-attribution-signatures.md)): signing, verification with retired/revoked/compromised keys, and multi-hop `meta.lineage` verification. Valid signatures bind a Creator ID to a manifest only and do not prove originality or rights.
+- Web player parity updates: per-send performance variation (`?variation=2` default, all 9 `variation.*` capabilities now measured as 301/301 passing against iOS), pointer gestures (`tap`, `longPress`, `drag` with sound cues), and optional message-formed text (`?message=...` via portable `ShapeBuilder+Text.swift`).
 - Characters that touch ([ADR-0053](docs/decisions/ADR-0053-characters-that-touch.md), registry 35): two that have `contact` press on each other and flatten
   where their outlines meet, instead of passing through, and a blow between them lands there. Without it nothing changes. Not yet run on a phone.
 - Expressions act with the whole body ([ADR-0052](docs/decisions/ADR-0052-expressions-act-with-the-whole-body.md), registry 34): `acting` on an expression gives each
@@ -38,7 +40,10 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
   `victory_burst` and `wilting_rose`. The surfer lands on the wave, the rocket's flame stays at its tail, the wand taps with its star, the rose drops petals from
   its head, and fire and ice press on each other before they burst. Hard things get weight, not bends.
 - A character with `jiggle` no longer bends while it only grows or shrinks.
-- The registry's Web column is measured, not planned (registry 33): 290 capabilities play in the web player as on iOS, each against a control. The player is still a
+- Motion streaks now cover fast `.glyph` emoji particles and shattered `EmojiFragment` pieces as well as characters (`HaloFXDraw`). Not yet run on a phone.
+- Depth of field (`stage.focus`) now also blurs elemental materials (kinds 10–14), blades, chains, liquids, and Canvas text particles on iOS and the web player. Sharp frames (`aperture: 0`) remain unchanged. Not yet run on a phone.
+- Rolling smoke skips the finer noise read and lapping copies when `optionalPasses` is false (reduced motion or low-quality/hot devices). Full-quality smoke is unchanged. Not yet run on a phone.
+- The registry's Web column is measured, not planned (registry 33): 301 capabilities play in the web player as on iOS, each against a control (up from 292 after enabling per-send variation). The player is still a
   development build. Validators now report such recipes as playable on the web; missing touch does not count against them.
 - Sparkles fade out at the ends of their rays instead of stopping in a square, and blurred emoji show no stripes.
 - Rooms have a dense tail that rings out after the picture, and shows are about equally loud: 4 dB apart, from 15

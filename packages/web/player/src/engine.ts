@@ -16,10 +16,16 @@ type Exports = {
   hf_fallback(): number;
   hf_fallback_length(): number;
   hf_find(length: number): number;
-  hf_prepare(index: number, seed: number, width: number, height: number, reduceMotion: number, visual: number): number;
+  hf_prepare(index: number, seed: number, width: number, height: number, reduceMotion: number, visual: number, variationVersion: number): number;
   hf_opacity(time: number): number;
   hf_sound(volume: number): number;
   hf_sound_channel(channel: number): number;
+  hf_interact(gesture: number, x: number, y: number, strength: number, time: number): number;
+  hf_response_sound(index: number, volume: number): number;
+  hf_clear_responses(): void;
+  hf_message_buffer(length: number): number;
+  hf_text_bitmap(width: number, height: number): number;
+  hf_clear_message(): void;
   hf_duration(): number;
   hf_frame(time: number, width: number, height: number, scale: number): number;
   hf_buffer(): number;
@@ -46,8 +52,8 @@ export async function loadEngine(base: URL) {
   exports._initialize();
   const bytes = (at: number, length: number) => new Uint8Array(exports.memory.buffer as ArrayBuffer, at, length);
 
-  function compile(index: number, seed: number, width: number, height: number, reduceMotion: boolean, visual: number) {
-    const missing = exports.hf_prepare(index, seed, width, height, Number(reduceMotion), visual);
+  function compile(index: number, seed: number, width: number, height: number, reduceMotion: boolean, visual: number, variation = 0) {
+    const missing = exports.hf_prepare(index, seed, width, height, Number(reduceMotion), visual, variation);
     return { missing, duration: exports.hf_duration() };
   }
 
@@ -55,12 +61,12 @@ export async function loadEngine(base: URL) {
     /** The catalogue's recipe ids. */
     recipes: names.filter((name) => name.startsWith("CatalogueV5/")).map((name) => name.slice(12).split(".")[0]).sort(),
     /** Compiles a catalogue recipe. `missing` is 0 when everything it needs can be drawn. */
-    prepare(id: string, seed: number, width: number, height: number, reduceMotion: boolean, visual: number) {
+    prepare(id: string, seed: number, width: number, height: number, reduceMotion: boolean, visual: number, variation = 0) {
       const name = new TextEncoder().encode(id);
       bytes(exports.hf_name(), name.length).set(name);
       const index = exports.hf_find(name.length);
       if (index < 0) throw new Error(`unknown recipe ${id}`);
-      return compile(index, seed, width, height, reduceMotion, visual);
+      return compile(index, seed, width, height, reduceMotion, visual, variation);
     },
     /** Reads a recipe's JSON. When it is refused, `fallback` is the recipe it asks for instead, if any. */
     load(json: Uint8Array) {
@@ -71,8 +77,8 @@ export async function loadEngine(base: URL) {
       return { ok: false as const, fallback: fallback || undefined };
     },
     /** `prepare` for the recipe last loaded. */
-    prepareLoaded(seed: number, width: number, height: number, reduceMotion: boolean, visual: number) {
-      return compile(-1, seed, width, height, reduceMotion, visual);
+    prepareLoaded(seed: number, width: number, height: number, reduceMotion: boolean, visual: number, variation = 0) {
+      return compile(-1, seed, width, height, reduceMotion, visual, variation);
     },
     /** One frame; the views are good until the next call. */
     frame(time: number, width: number, height: number, scale: number): Frame {
@@ -91,6 +97,32 @@ export async function loadEngine(base: URL) {
       if (!frames) return undefined;
       const memory = exports.memory.buffer as ArrayBuffer;
       return [0, 1].map((channel) => new Float32Array(memory, exports.hf_sound_channel(channel), frames).slice());
+    },
+    /** Triggers a gesture response; returns its 1-based index, or 0 if ignored. */
+    interact(gesture: "tap" | "longPress" | "drag", x: number, y: number, strength: number, time: number) {
+      const code = gesture === "tap" ? 0 : gesture === "longPress" ? 1 : 2;
+      return exports.hf_interact(code, x, y, strength, time);
+    },
+    /** Renders the sound cue for a 1-based gesture response index, or undefined if silent. */
+    responseSound(index: number, volume = 1) {
+      const frames = exports.hf_response_sound(index, volume);
+      if (!frames) return undefined;
+      const memory = exports.memory.buffer as ArrayBuffer;
+      return [0, 1].map((channel) => new Float32Array(memory, exports.hf_sound_channel(channel), frames).slice());
+    },
+    clearResponses() {
+      exports.hf_clear_responses();
+    },
+    /** Supplies an optional message and its 8-bit alpha mask for `text.formation`. */
+    setMessage(text: string, width: number, height: number, alphaMask: Uint8Array) {
+      const encoded = new TextEncoder().encode(text);
+      const msgPtr = exports.hf_message_buffer(encoded.length);
+      bytes(msgPtr, encoded.length).set(encoded);
+      const bmpPtr = exports.hf_text_bitmap(width, height);
+      bytes(bmpPtr, alphaMask.length).set(alphaMask);
+    },
+    clearMessage() {
+      exports.hf_clear_message();
     },
     emoji(index: number) {
       return new TextDecoder().decode(bytes(exports.hf_emoji(index), exports.hf_emoji_length(index)).slice());

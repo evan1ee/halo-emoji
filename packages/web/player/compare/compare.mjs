@@ -22,6 +22,8 @@ const LIMIT = { mean: 0.25, over: 0.3 };
 const MOMENTS = process.env.MOMENTS
   ? Array.from({ length: Number(process.env.MOMENTS) }, (_, i) => (i + 0.5) / Number(process.env.MOMENTS))
   : [0.08, 0.17, 0.25, 0.33, 0.42, 0.53, 0.67, 0.85];
+const VARIATION = Number(process.env.VARIATION ?? 0);
+const variationArgs = VARIATION ? ["--variation", String(VARIATION)] : [];
 
 const swift = (...args) => execFileSync("swift", args, { cwd: root, encoding: "utf8" });
 swift("build", "-c", "release", "--product", "HaloFXRender");
@@ -41,7 +43,7 @@ const run = async (...args) => (await promisify(execFile)(tool, args, { encoding
 async function reference({ id, path: recipe, loaded }) {
   let inspected;
   try {
-    inspected = JSON.parse(await run("inspect", recipe, "--seed", "42", "--width", "390", "--height", "844"));
+    inspected = JSON.parse(await run("inspect", recipe, "--seed", "42", "--width", "390", "--height", "844", ...variationArgs));
   } catch {
     inspected = { ok: false };
   }
@@ -52,12 +54,12 @@ async function reference({ id, path: recipe, loaded }) {
   const dir = join(out, id);
   mkdirSync(dir, { recursive: true });
   await run("render", recipe, "--out", dir, "--seed", "42", "--width", "390", "--height", "844", "--scale", "2",
-    "--theme", "dark", "--pictures-only", "--times", times.join(","));
-  if (process.env.RESULTS && loaded) await run("sound", recipe, "--out", dir, "--seed", "42");
+    "--theme", "dark", "--pictures-only", "--times", times.join(","), ...variationArgs);
+  if (process.env.RESULTS && loaded) await run("sound", recipe, "--out", dir, "--seed", "42", ...variationArgs);
   if (loaded) copyFileSync(recipe, join(dir, "recipe.json"));
   const control = Boolean(process.env.RESULTS && loaded && existsSync(`${recipe}.without.json`));
   if (control) copyFileSync(`${recipe}.without.json`, join(dir, "without.json"));
-  return { id, loaded, control, sound: Boolean(process.env.RESULTS && loaded), times, frames: readdirSync(dir).filter((f) => f.endsWith(".png")).sort() };
+  return { id, loaded, control, variation: VARIATION, sound: Boolean(process.env.RESULTS && loaded), times, frames: readdirSync(dir).filter((f) => f.endsWith(".png")).sort() };
 }
 // Four at a time, in the order given.
 const drawn = [], waiting = recipes.entries();

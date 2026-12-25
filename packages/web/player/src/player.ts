@@ -2,9 +2,11 @@
 // nothing starts by itself. Sound is off until
 // the reader turns it on, and is never remembered as on.
 import { loadEngine } from "./engine.ts";
+import { createGestureTracker } from "./interactions.ts";
 import { loadPreferences, savePreferences, visualIndex, wantsStill } from "./preferences.ts";
 import { createRenderer } from "./renderer.ts";
 import { createSound } from "./sound.ts";
+import { rasterizeMessage, textBitmapSize } from "./text.ts";
 
 // Every catalogue recipe is offered: compare/compare.mjs holds each to the iOS picture. One that needs something not
 // drawn here is refused by the engine (`missing`), never drawn in part.
@@ -40,10 +42,18 @@ async function start() {
     reduce.disabled = system.matches;
     visual.value = preferences.visual;
     visual.disabled = still;
+    const variation = Number(query.get("variation") ?? 2);
     const next = engine.prepare(recipe, Number(query.get("seed") ?? 42), STAGE.width, STAGE.height, still,
-      visualIndex(preferences.visual));
+      visualIndex(preferences.visual), variation);
     if (next.missing) throw new Error(`${recipe} needs something the web cannot draw yet (${next.missing})`);
     return { ...next, still };
+  }
+  const message = query.get("message")?.trim();
+  if (message) {
+    const bmp = textBitmapSize(STAGE.height);
+    engine.setMessage(message, bmp.width, bmp.height, rasterizeMessage(message, bmp.width, bmp.height));
+  } else {
+    engine.clearMessage();
   }
   let show = prepare();
   const sound = createSound(() => new AudioContext(), () => engine.sound());
@@ -62,11 +72,39 @@ async function start() {
   }
   /** `ringOut`: the picture ended by itself, and its sound may finish in its room. */
   function stop(ringOut = false) {
-    if (!ringOut) sound.stop();
+    if (!ringOut) {
+      sound.stop();
+      engine.clearResponses();
+    }
     cancelAnimationFrame(running);
     running = 0;
     play.textContent = "Play";
   }
+  const stagePoint = (event: PointerEvent) => {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / Math.max(rect.width, 1)) * STAGE.width,
+      y: ((event.clientY - rect.top) / Math.max(rect.height, 1)) * STAGE.height,
+    };
+  };
+  const gestures = createGestureTracker(({ kind, x, y, strength }) => {
+    if (!running || show.still) return;
+    const responseId = engine.interact(kind, x, y, strength, time);
+    if (responseId) sound.playBuffer(engine.responseSound(responseId));
+  });
+  canvas.addEventListener("pointerdown", (event) => {
+    const pt = stagePoint(event);
+    gestures.down(pt.x, pt.y, event.timeStamp);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    const pt = stagePoint(event);
+    gestures.move(pt.x, pt.y, event.timeStamp);
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    const pt = stagePoint(event);
+    gestures.up(pt.x, pt.y, event.timeStamp);
+  });
+  canvas.addEventListener("pointercancel", () => gestures.cancel());
   scrub.max = String(show.duration);
   scrub.oninput = () => (stop(), draw(Number(scrub.value)));
   play.onclick = () => {

@@ -110,8 +110,10 @@ Each step ends with a check that can fail. Stop and rethink if it does.
 5. **Cover the rest in groups:** common particles, then emoji looks, then less common particles, then screen effects.
    A recipe is enabled only when everything it needs is drawn; otherwise it plays its fallback or nothing.
    *Implemented* (`packages/web/player`): all 34 draw, as do masks, depth, liquids, blades, chains and elemental
-   materials, which only other recipes use. Not drawn, and refused: text formed from a message, passes that move a host
-   app's content, emblems and lettering glyphs. The slowest of the 34 averaged 4.8 ms a frame at 780×1688 and the worst
+   materials, which only other recipes use. Per-send variation, pointer gestures (`tap`, `longPress`, `drag`), and
+   optional message-formed text (`?message=...`) are wired; `compare/capabilities.mjs` now proves 301 of 301 tested
+   capabilities against iOS (missing automated measurement: touch, live gestures, and message-formed text). Still refused:
+   passes that move a host app's content, emblems and lettering glyphs. The slowest of the 34 averaged 4.8 ms a frame at 780×1688 and the worst
    single frame took 20 ms, in the desktop app's browser on a Mac.
 6. **Image comparison gate.** Render fixed times for all 34 on both platforms and compare with a tolerance set from
    the reviewed frames. *Pass:* runs in CI.

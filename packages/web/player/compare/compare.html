@@ -43,11 +43,11 @@ window.result = (async () => {
   // Given by compare.mjs: a moment past these keeps its web picture, to look at beside the iOS one.
   const limit = JSON.parse(new URLSearchParams(location.search).get("limit"));
   /** Draws one recipe at `times` against the iOS frames. */
-  async function measure(id, load, sound, times, frames) {
+  async function measure(id, load, sound, variation, times, frames) {
     let show = { missing: -1 };
-    if (!load) show = engine.prepare(id, 42, W / scale, H / scale, false, 2);
+    if (!load) show = engine.prepare(id, 42, W / scale, H / scale, false, 2, variation);
     else if (engine.load(new Uint8Array(await (await fetch(`../dist/compare/${id}/${load}`)).arrayBuffer())).ok)
-      show = engine.prepareLoaded(42, W / scale, H / scale, false, 2);
+      show = engine.prepareLoaded(42, W / scale, H / scale, false, 2, variation);
     const row = { id, missing: show.missing, mean: 0, over: 0, worstAt: 0, errors: 0 };
     if (show.missing) return row;
     if (sound) row.sound = heard(engine.sound(1), await (await fetch(`../dist/compare/${id}/sound.wav`)).arrayBuffer());
@@ -73,11 +73,11 @@ window.result = (async () => {
     }
     return row;
   }
-  for (const { id, loaded, control, sound, times, frames } of jobs) {
+  for (const { id, loaded, control, variation = 0, sound, times, frames } of jobs) {
     const ios = [];
     for (const frame of frames) ios.push(pixels(await createImageBitmap(await (await fetch(`../dist/compare/${id}/${frame}`)).blob())));
-    const row = await measure(id, loaded && "recipe.json", sound, times, ios);
-    if (control) row.without = await measure(id, "without.json", sound, times, ios);
+    const row = await measure(id, loaded && "recipe.json", sound, variation, times, ios);
+    if (control) row.without = await measure(id, "without.json", sound, variation, times, ios);
     rows.push(row);
   }
   return rows;

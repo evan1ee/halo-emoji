@@ -62,6 +62,24 @@ extension ShapeInstance {
             let wide = kind == 5 ? blur * 0.6 : blur, r = max(radius, 0.5)
             out.radius = radius + wide
             thin(pow(r / (r + wide), 2))
+        case 10, 11, 12, 13, 14:
+            // Elemental materials: widen and thin while signalling blur in `extra.y`.
+            let r = max(radius, 0.5)
+            out.extra.y = 1 + 2 * blur
+            out.radius = radius + blur
+            out.inner.w *= pow(r / (r + blur), 2)
+        case 15:
+            // Blades: store blur in unread `mid.w`.
+            let d = to - from
+            let halfLen = (d * d).sum().squareRoot() * 0.5
+            out.mid.w = blur
+            out.inner.w *= spread(halfLen, max(radius, 0.5))
+        case let k where k >= 16 && k < 17:
+            // Chains: store blur in unread `radius` (half-widths live in `extra.z`/`extra.w`).
+            let d = to - from
+            let halfLen = (d * d).sum().squareRoot() * 0.5
+            out.radius = blur
+            out.inner.w *= spread(halfLen, max(extra.z, extra.w))
         default: break
         }
         return out
@@ -93,6 +111,28 @@ extension FrameList {
         soften(&shadows, shadowTags)
         for i in characters.indices { characters[i].uniforms.defocus(blur(characters[i].tag)) }
         for i in glyphs.indices { glyphs[i].blur = blur(glyphs[i].tag) }
+        let lBlur = Float(lens.blur(0.5) * scale)
+        if lBlur > 0 {
+            let expand = Int(ceil(Double(lBlur)))
+            func widen(_ r: PixelRect, viewport: SIMD2<Float>) -> PixelRect {
+                let vw = Int(viewport.x), vh = Int(viewport.y)
+                let x0 = max(0, r.x - expand), y0 = max(0, r.y - expand)
+                let x1 = min(vw, r.x + r.width + expand), y1 = min(vh, r.y + r.height + expand)
+                return PixelRect(x: x0, y: y0, width: max(0, x1 - x0), height: max(0, y1 - y0))
+            }
+            for i in liquidsBehind.indices {
+                liquidsBehind[i].uniforms.edge.w = lBlur
+                let vp = liquidsBehind[i].uniforms.viewport
+                liquidsBehind[i].area = widen(liquidsBehind[i].area, viewport: vp)
+                if let copy = liquidsBehind[i].copy { liquidsBehind[i].copy = widen(copy, viewport: vp) }
+            }
+            for i in liquidsInFront.indices {
+                liquidsInFront[i].uniforms.edge.w = lBlur
+                let vp = liquidsInFront[i].uniforms.viewport
+                liquidsInFront[i].area = widen(liquidsInFront[i].area, viewport: vp)
+                if let copy = liquidsInFront[i].copy { liquidsInFront[i].copy = widen(copy, viewport: vp) }
+            }
+        }
     }
 
     /// Forgets depths nothing else asks for: things with one tag are drawn in one go.
