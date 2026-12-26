@@ -107,10 +107,10 @@
       "role": "lead",
       "emoji": "🛢️",
       "at": [
-        0.56,
-        0.74
+        0.52,
+        0.71
       ],
-      "scale": 2.054,
+      "scale": 2.711,
       "zIndex": 3,
       "start": 0,
       "duration": 3.7,
@@ -128,20 +128,20 @@
       "keyframes": [
         {
           "t": 0.45,
-          "scaleX": 2.149,
-          "scaleY": 1.991,
+          "scaleX": 2.837,
+          "scaleY": 2.628,
           "ease": "easeInOut"
         },
         {
           "t": 0.7,
-          "scaleX": 2.054,
-          "scaleY": 2.054,
+          "scaleX": 2.711,
+          "scaleY": 2.711,
           "ease": "easeInOut"
         },
         {
           "t": 0.95,
-          "scaleX": 2.244,
-          "scaleY": 1.928,
+          "scaleX": 2.962,
+          "scaleY": 2.545,
           "tint": "#ff5a1f",
           "tintAmount": 0.25,
           "ease": "easeInOut",
@@ -149,16 +149,16 @@
         },
         {
           "t": 1.15,
-          "scaleX": 2.054,
-          "scaleY": 2.086,
+          "scaleX": 2.711,
+          "scaleY": 2.754,
           "rotation": 0.05,
           "ease": "easeInOut",
           "bulge": 0.1
         },
         {
           "t": 1.35,
-          "scaleX": 2.37,
-          "scaleY": 1.864,
+          "scaleX": 3.128,
+          "scaleY": 2.46,
           "rotation": -0.06,
           "tintAmount": 0.55,
           "glow": 0.6,
@@ -168,8 +168,8 @@
         },
         {
           "t": 1.5,
-          "scaleX": 2.465,
-          "scaleY": 1.801,
+          "scaleX": 3.254,
+          "scaleY": 2.377,
           "rotation": 0.04,
           "wobble": 0.8,
           "ease": "easeIn",
@@ -178,11 +178,11 @@
         {
           "t": 1.6,
           "at": [
-            0.56,
-            0.7
+            0.52,
+            0.67
           ],
-          "scaleX": 1.896,
-          "scaleY": 1.896,
+          "scaleX": 2.503,
+          "scaleY": 2.503,
           "rotation": 0.6,
           "glow": 1,
           "ease": "easeOut",
@@ -191,10 +191,10 @@
         {
           "t": 2.05,
           "at": [
-            0.46,
-            0.26
+            0.47,
+            0.25
           ],
-          "scale": 1.5,
+          "scale": 2.1,
           "rotation": 5.2,
           "tintAmount": 0.3,
           "glow": 0.3,
@@ -203,10 +203,10 @@
         {
           "t": 2.75,
           "at": [
-            0.34,
-            0.76
+            0.39,
+            0.75
           ],
-          "scale": 1.75,
+          "scale": 2.4,
           "rotation": 9.6,
           "tintAmount": 0.15,
           "glow": 0,
@@ -215,22 +215,22 @@
         {
           "t": 2.9,
           "at": [
-            0.31,
-            0.72
+            0.375,
+            0.71
           ],
           "rotation": 10.3,
-          "scaleX": 1.817,
-          "scaleY": 1.501,
+          "scaleX": 2.55,
+          "scaleY": 2.2,
           "ease": "easeOut"
         },
         {
           "t": 3.05,
           "at": [
-            0.3,
-            0.76
+            0.37,
+            0.75
           ],
           "rotation": 10.99,
-          "scale": 1.75,
+          "scale": 2.4,
           "ease": "easeIn"
         }
       ]
@@ -265,8 +265,8 @@
         "emitter": {
           "type": "point",
           "at": [
-            0.72,
-            0.7
+            0.76,
+            0.67
           ]
         },
         "timing": {
@@ -331,8 +331,8 @@
         "emitter": {
           "type": "point",
           "at": [
-            0.4,
-            0.7
+            0.28,
+            0.67
           ]
         },
         "timing": {
@@ -418,8 +418,8 @@
           ]
         },
         "size": [
-          44,
-          84
+          53,
+          101
         ],
         "velocity": {
           "speed": [
@@ -773,8 +773,8 @@
         "emitter": {
           "type": "area",
           "x": [
-            0.34,
-            0.78
+            0.4,
+            0.9
           ],
           "y": [
             0.79,
@@ -792,8 +792,8 @@
           ]
         },
         "size": [
-          20,
-          36
+          24,
+          43
         ],
         "velocity": {
           "x": [

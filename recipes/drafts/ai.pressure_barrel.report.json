@@ -1,7 +1,7 @@
 {
   "format": "halo-emoji.generation-report",
   "id": "ai.pressure_barrel",
-  "contentHash": "sha256:bd2e9b2939b71399a8a9858795f9a568e52f5ad10f2548842f75982d433565d3",
+  "contentHash": "sha256:2b2a349d8ff34eaaad5f4507af6c3cc7febf4290310e477996e5c8f26e8d05ec",
   "prompt": "Make this emoji feel like a real explosion.",
   "accepted": true,
   "renderer": {
@@ -75,9 +75,9 @@
     }
   ],
   "creative": {
-    "mean": 4.66,
+    "mean": 4.75,
     "scores": {
-      "screen_presence": 4.3,
+      "screen_presence": 5,
       "emoji_identity": 5,
       "motion": 5,
       "temporal_arc": 5,
@@ -101,18 +101,16 @@
       },
       {
         "id": "rage_burst",
-        "composition": 0.653,
+        "composition": 0.661,
         "shared": [
           "temporal",
           "text"
         ]
       },
       {
-        "id": "meteor_impact",
-        "composition": 0.604,
+        "id": "bomb_explosion",
+        "composition": 0.607,
         "shared": [
-          "vocabulary",
-          "spatial",
           "palette"
         ]
       }
@@ -121,20 +119,20 @@
   "archetypes": [],
   "rendered": {
     "duration": 4.0618,
-    "peakEnergy": 0.2454,
+    "peakEnergy": 0.2536,
     "peakTime": 1.6,
     "peakLit": 1,
-    "startRatio": 0.161,
+    "startRatio": 0.201,
     "endRatio": 0,
-    "bodyMotion": 0.025,
-    "maxEmojiPx": 204.7,
-    "bodyEmojiPx": 168,
-    "bodyLit": 0.2614,
-    "emptyShare": 0.033,
-    "bodyEnergy": 0.1201,
-    "bodySpan": 0.402,
-    "maxMotion": 0.1788,
-    "emojiAtPeak": 181.3
+    "bodyMotion": 0.0275,
+    "maxEmojiPx": 270.2,
+    "bodyEmojiPx": 230.4,
+    "bodyLit": 0.3167,
+    "emptyShare": 0,
+    "bodyEnergy": 0.1286,
+    "bodySpan": 0.446,
+    "maxMotion": 0.1695,
+    "emojiAtPeak": 239.3
   },
   "budget": {
     "peakParticles": 153,
