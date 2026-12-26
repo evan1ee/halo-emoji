@@ -75,7 +75,7 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 ### Fixed
 
 - Sounds meant for the right of the screen came from left of centre in `emoji_fight`, `fire_and_ice_fight` and `firework_burst` (and the
-  draft `ai.loud_finale`): their `x` was written from -1 to 1, but it runs from 0 to 1. A test now refuses it in the catalogue.
+  drafts `ai.loud_finale`, `ai.contagious_laugh`, `ai.pressure_barrel` and `ai.quiet_wish`, the last three also redrawn to fill the screen): their `x` was written from -1 to 1, but it runs from 0 to 1. A test now refuses it in the catalogue.
 - The Swift tests build for iOS again: the comparison with Node in `RecipeAttributionTests` runs on macOS only.
 - `EffectTextFormation.swift` used `Double(1 << 53)` instead of `Double(UInt64(1) << 53)`, overflowing 32-bit `Int` to `0` on `wasm32` and clamping formed text delays to `4.15 s`.
 - `EffectInteraction.respond(...)` now sets `stage.script.duration` from its generated particle end times (previously left at `0`, causing gesture responses to be skipped when checked against `duration`).

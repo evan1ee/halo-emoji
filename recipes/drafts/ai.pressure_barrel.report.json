@@ -1,7 +1,7 @@
 {
   "format": "halo-emoji.generation-report",
   "id": "ai.pressure_barrel",
-  "contentHash": "sha256:8f6b920be6e6be6164f1ae335103e7c7be4511dab681cb0442eda604bd7bd9d5",
+  "contentHash": "sha256:bd2e9b2939b71399a8a9858795f9a568e52f5ad10f2548842f75982d433565d3",
   "prompt": "Make this emoji feel like a real explosion.",
   "accepted": true,
   "renderer": {
@@ -26,12 +26,12 @@
     {
       "id": "T3-compiles",
       "pass": true,
-      "detail": "EffectRecipeReader + EffectScript compiled (3.9688s)"
+      "detail": "EffectRecipeReader + EffectScript compiled (4.0618s)"
     },
     {
       "id": "T4-budget",
       "pass": true,
-      "detail": "peak particles 90/500, soft fill 0.6013/12"
+      "detail": "peak particles 153/500, soft fill 3.5595/12"
     },
     {
       "id": "T5-visual-gates-dark",
@@ -75,8 +75,9 @@
     }
   ],
   "creative": {
-    "mean": 4.71,
+    "mean": 4.66,
     "scores": {
+      "screen_presence": 4.3,
       "emoji_identity": 5,
       "motion": 5,
       "temporal_arc": 5,
@@ -88,49 +89,56 @@
   },
   "diversity": {
     "verdict": "distinct",
-    "maxSimilarity": 0.638,
+    "maxSimilarity": 0.677,
     "nearest": [
       {
         "id": "inferno_burst",
-        "composition": 0.638,
+        "composition": 0.677,
         "shared": [
           "spatial",
           "palette"
         ]
       },
       {
-        "id": "meteor_impact",
-        "composition": 0.594,
+        "id": "rage_burst",
+        "composition": 0.653,
         "shared": [
-          "vocabulary",
-          "spatial",
-          "haptic"
+          "temporal",
+          "text"
         ]
       },
       {
-        "id": "rage_burst",
-        "composition": 0.593,
+        "id": "meteor_impact",
+        "composition": 0.604,
         "shared": [
-          "text"
+          "vocabulary",
+          "spatial",
+          "palette"
         ]
       }
     ]
   },
   "archetypes": [],
   "rendered": {
-    "duration": 3.9688,
-    "peakEnergy": 0.1716,
+    "duration": 4.0618,
+    "peakEnergy": 0.2454,
     "peakTime": 1.6,
-    "peakLit": 0.9135,
-    "startRatio": 0.125,
+    "peakLit": 1,
+    "startRatio": 0.161,
     "endRatio": 0,
-    "bodyMotion": 0.0081,
-    "maxEmojiPx": 129.5,
-    "emojiAtPeak": 114.7
+    "bodyMotion": 0.025,
+    "maxEmojiPx": 204.7,
+    "bodyEmojiPx": 168,
+    "bodyLit": 0.2614,
+    "emptyShare": 0.033,
+    "bodyEnergy": 0.1201,
+    "bodySpan": 0.402,
+    "maxMotion": 0.1788,
+    "emojiAtPeak": 181.3
   },
   "budget": {
-    "peakParticles": 90,
-    "peakSoftFill": 0.6013
+    "peakParticles": 153,
+    "peakSoftFill": 3.5595
   },
   "humanReview": {
     "status": "pending",

@@ -12,22 +12,28 @@
       "physical"
     ],
     "origin": "ai",
-    "revision": 1
+    "revision": 2
   },
   "requires": {
     "audio": "preferred",
     "haptics": "preferred",
     "fallback": "none",
-    "registry": 20,
+    "registry": 37,
     "capabilities": [
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.bang",
       "audio.sound.bassDrop",
       "audio.sound.boom",
       "audio.sound.clink",
       "audio.sound.crackle",
+      "audio.sound.fire",
+      "audio.sound.gong",
       "audio.sound.steamHiss",
       "audio.space.outdoor",
       "audio.tracks",
       "emoji.character",
+      "emoji.flex",
       "emoji.keyframes",
       "emoji.look",
       "emoji.shadow",
@@ -45,6 +51,8 @@
       "pass.bloom",
       "pass.ripple",
       "shape.flame",
+      "shape.flash",
+      "shape.glow",
       "shape.shard",
       "shape.smoke",
       "shape.spark",
@@ -102,7 +110,7 @@
         0.56,
         0.74
       ],
-      "scale": 1.3,
+      "scale": 2.054,
       "zIndex": 3,
       "start": 0,
       "duration": 3.7,
@@ -120,48 +128,52 @@
       "keyframes": [
         {
           "t": 0.45,
-          "scaleX": 1.36,
-          "scaleY": 1.26,
+          "scaleX": 2.149,
+          "scaleY": 1.991,
           "ease": "easeInOut"
         },
         {
           "t": 0.7,
-          "scaleX": 1.3,
-          "scaleY": 1.3,
+          "scaleX": 2.054,
+          "scaleY": 2.054,
           "ease": "easeInOut"
         },
         {
           "t": 0.95,
-          "scaleX": 1.42,
-          "scaleY": 1.22,
+          "scaleX": 2.244,
+          "scaleY": 1.928,
           "tint": "#ff5a1f",
           "tintAmount": 0.25,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bulge": 0.25
         },
         {
           "t": 1.15,
-          "scaleX": 1.3,
-          "scaleY": 1.32,
+          "scaleX": 2.054,
+          "scaleY": 2.086,
           "rotation": 0.05,
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bulge": 0.1
         },
         {
           "t": 1.35,
-          "scaleX": 1.5,
-          "scaleY": 1.18,
+          "scaleX": 2.37,
+          "scaleY": 1.864,
           "rotation": -0.06,
           "tintAmount": 0.55,
           "glow": 0.6,
           "glowColor": "#ff7a2a",
-          "ease": "easeInOut"
+          "ease": "easeInOut",
+          "bulge": 0.45
         },
         {
           "t": 1.5,
-          "scaleX": 1.56,
-          "scaleY": 1.14,
+          "scaleX": 2.465,
+          "scaleY": 1.801,
           "rotation": 0.04,
           "wobble": 0.8,
-          "ease": "easeIn"
+          "ease": "easeIn",
+          "bulge": 0.6
         },
         {
           "t": 1.6,
@@ -169,19 +181,20 @@
             0.56,
             0.7
           ],
-          "scaleX": 1.2,
-          "scaleY": 1.2,
+          "scaleX": 1.896,
+          "scaleY": 1.896,
           "rotation": 0.6,
           "glow": 1,
-          "ease": "easeOut"
+          "ease": "easeOut",
+          "bulge": 0
         },
         {
           "t": 2.05,
           "at": [
             0.46,
-            0.22
+            0.26
           ],
-          "scale": 0.85,
+          "scale": 1.5,
           "rotation": 5.2,
           "tintAmount": 0.3,
           "glow": 0.3,
@@ -193,7 +206,7 @@
             0.34,
             0.76
           ],
-          "scale": 1.05,
+          "scale": 1.75,
           "rotation": 9.6,
           "tintAmount": 0.15,
           "glow": 0,
@@ -206,8 +219,8 @@
             0.72
           ],
           "rotation": 10.3,
-          "scaleX": 1.15,
-          "scaleY": 0.95,
+          "scaleX": 1.817,
+          "scaleY": 1.501,
           "ease": "easeOut"
         },
         {
@@ -217,7 +230,7 @@
             0.76
           ],
           "rotation": 10.99,
-          "scale": 1.05,
+          "scale": 1.75,
           "ease": "easeIn"
         }
       ]
@@ -244,7 +257,7 @@
       {
         "shape": "smoke",
         "layer": "front",
-        "count": 10,
+        "count": 30,
         "colors": [
           "#d8d2c8",
           "#a39a8f"
@@ -252,28 +265,28 @@
         "emitter": {
           "type": "point",
           "at": [
-            0.63,
-            0.72
+            0.72,
+            0.7
           ]
         },
         "timing": {
           "delay": [
-            0.45,
+            0.3,
             1.5
           ],
           "life": [
-            0.35,
-            0.6
+            0.5,
+            0.9
           ]
         },
         "size": [
-          5,
-          9
+          16,
+          30
         ],
         "velocity": {
           "speed": [
-            90,
-            160
+            130,
+            260
           ],
           "angle": [
             -0.35,
@@ -288,7 +301,7 @@
           "opacityOverLife": [
             [
               0,
-              0.7
+              0.85
             ],
             [
               1,
@@ -310,7 +323,7 @@
       {
         "shape": "smoke",
         "layer": "front",
-        "count": 7,
+        "count": 26,
         "colors": [
           "#d8d2c8",
           "#a39a8f"
@@ -318,28 +331,28 @@
         "emitter": {
           "type": "point",
           "at": [
-            0.49,
-            0.71
+            0.4,
+            0.7
           ]
         },
         "timing": {
           "delay": [
-            0.9,
+            0.6,
             1.5
           ],
           "life": [
-            0.35,
-            0.55
+            0.5,
+            0.9
           ]
         },
         "size": [
-          5,
-          8
+          16,
+          30
         ],
         "velocity": {
           "speed": [
-            80,
-            140
+            130,
+            260
           ],
           "angle": [
             -3.3,
@@ -354,7 +367,7 @@
           "opacityOverLife": [
             [
               0,
-              0.7
+              0.85
             ],
             [
               1,
@@ -376,7 +389,7 @@
       {
         "shape": "flame",
         "layer": "front",
-        "count": 30,
+        "count": 64,
         "colors": [
           "#fff4c2",
           "#ffb347",
@@ -387,31 +400,31 @@
           "type": "point",
           "at": [
             0.56,
-            0.7
+            0.76
           ],
           "offsetX": [
-            -18,
-            18
+            -34,
+            34
           ]
         },
         "timing": {
           "delay": [
-            1.6,
-            1.78
+            1.58,
+            1.92
           ],
           "life": [
-            0.55,
-            0.9
+            0.6,
+            1
           ]
         },
         "size": [
-          30,
-          52
+          44,
+          84
         ],
         "velocity": {
           "speed": [
-            220,
-            460
+            240,
+            820
           ],
           "angle": [
             -1.85,
@@ -422,7 +435,37 @@
           "drag": 2.8,
           "gravity": -160
         },
-        "material": "volumetricFire"
+        "material": "volumetricFire",
+        "curves": {
+          "sizeOverLife": [
+            [
+              0,
+              0.9
+            ],
+            [
+              0.25,
+              1.15
+            ],
+            [
+              1,
+              0.6
+            ]
+          ],
+          "emissionRate": [
+            [
+              0,
+              3
+            ],
+            [
+              0.3,
+              1
+            ],
+            [
+              1,
+              0.3
+            ]
+          ]
+        }
       },
       {
         "shape": "shard",
@@ -529,7 +572,7 @@
       {
         "shape": "smoke",
         "layer": "back",
-        "count": 14,
+        "count": 20,
         "colors": [
           "#6e6257",
           "#8f8174",
@@ -557,8 +600,8 @@
           ]
         },
         "size": [
-          20,
-          32
+          30,
+          50
         ],
         "velocity": {
           "x": [
@@ -628,8 +671,8 @@
           ]
         },
         "size": [
-          26,
-          40
+          34,
+          56
         ],
         "velocity": {
           "speed": [
@@ -715,6 +758,223 @@
         "material": "ember",
         "modifiers": {
           "twinkle": true
+        }
+      },
+      {
+        "shape": "flame",
+        "layer": "light",
+        "count": 22,
+        "colors": [
+          "#fff4c2",
+          "#ffb347",
+          "#ff6a1f",
+          "#b8300c"
+        ],
+        "emitter": {
+          "type": "area",
+          "x": [
+            0.34,
+            0.78
+          ],
+          "y": [
+            0.79,
+            0.83
+          ]
+        },
+        "timing": {
+          "delay": [
+            1.66,
+            2.7
+          ],
+          "life": [
+            0.6,
+            1
+          ]
+        },
+        "size": [
+          20,
+          36
+        ],
+        "velocity": {
+          "x": [
+            -25,
+            25
+          ],
+          "y": [
+            -150,
+            -50
+          ]
+        },
+        "forces": {
+          "drag": 1.4,
+          "gravity": -90
+        },
+        "material": "volumetricFire"
+      },
+      {
+        "shape": "glow",
+        "layer": "back",
+        "count": 1,
+        "colors": [
+          "#ff6a1f"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.56,
+            0.74
+          ]
+        },
+        "timing": {
+          "delay": [
+            0,
+            0
+          ],
+          "life": [
+            1.6,
+            1.6
+          ]
+        },
+        "size": [
+          330,
+          330
+        ],
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ]
+        },
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              0
+            ],
+            [
+              0.15,
+              0.5
+            ],
+            [
+              0.6,
+              0.75
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "sizeOverLife": [
+            [
+              0,
+              0.7
+            ],
+            [
+              1,
+              1.15
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "glow",
+        "layer": "back",
+        "count": 1,
+        "colors": [
+          "#ffb347",
+          "#ff6a1f"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.56,
+            0.6
+          ]
+        },
+        "timing": {
+          "delay": [
+            1.6,
+            1.6
+          ],
+          "life": [
+            2,
+            2
+          ]
+        },
+        "size": [
+          460,
+          460
+        ],
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ]
+        },
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              1
+            ],
+            [
+              0.25,
+              0.8
+            ],
+            [
+              0.7,
+              0.45
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "sizeOverLife": [
+            [
+              0,
+              0.7
+            ],
+            [
+              1,
+              1.15
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "flash",
+        "layer": "light",
+        "count": 1,
+        "colors": [
+          "#ffd98a"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.56,
+            0.68
+          ]
+        },
+        "timing": {
+          "delay": [
+            1.6,
+            1.6
+          ],
+          "life": [
+            0.3,
+            0.3
+          ]
+        },
+        "size": [
+          300,
+          300
+        ],
+        "velocity": {
+          "speed": [
+            0,
+            0
+          ]
         }
       }
     ],
@@ -909,11 +1169,90 @@
               0.55,
               0.6
             ],
-            "x": -0.3
+            "x": 0.35
+          }
+        ]
+      },
+      {
+        "role": "ambient",
+        "events": [
+          {
+            "t": 1.7,
+            "sound": "fire",
+            "gain": 0.4,
+            "pitch": [
+              0.75,
+              0.8
+            ],
+            "loop": {
+              "until": 3.2
+            },
+            "envelope": {
+              "attack": 0.1,
+              "release": 0.5
+            }
+          }
+        ]
+      },
+      {
+        "role": "detail",
+        "events": [
+          {
+            "t": 0.45,
+            "sound": "gong",
+            "gain": 0.2,
+            "pitch": [
+              0.42,
+              0.46
+            ],
+            "at": {
+              "character": "barrel"
+            }
+          },
+          {
+            "t": 1.2,
+            "sound": "gong",
+            "gain": 0.2,
+            "pitch": [
+              0.42,
+              0.46
+            ],
+            "at": {
+              "character": "barrel"
+            }
+          },
+          {
+            "t": 2.76,
+            "sound": "bang",
+            "gain": 0.4,
+            "pitch": [
+              0.6,
+              0.64
+            ],
+            "at": {
+              "character": "barrel"
+            }
+          },
+          {
+            "t": 3.02,
+            "sound": "clink",
+            "gain": 0.3,
+            "pitch": [
+              0.62,
+              0.68
+            ],
+            "at": {
+              "character": "barrel"
+            }
           }
         ]
       }
-    ]
+    ],
+    "duck": {
+      "amount": 0.5,
+      "attack": 0.015,
+      "release": 0.5
+    }
   },
   "haptics": {
     "tracks": [
