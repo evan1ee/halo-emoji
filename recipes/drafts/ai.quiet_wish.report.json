@@ -1,7 +1,7 @@
 {
   "format": "halo-emoji.generation-report",
   "id": "ai.quiet_wish",
-  "contentHash": "sha256:38a2d951daa461e92605f0c0eb955624e78cf2f339b9dc415080009cc8414762",
+  "contentHash": "sha256:703e990510dfe71b66ee5a4a3dec597b42eaec4ad2a97670b736c9ca2233c64a",
   "prompt": "Fireworks for a quiet New Year's wish.",
   "accepted": true,
   "renderer": {
@@ -26,12 +26,12 @@
     {
       "id": "T3-compiles",
       "pass": true,
-      "detail": "EffectRecipeReader + EffectScript compiled (4.5693s)"
+      "detail": "EffectRecipeReader + EffectScript compiled (4.7426s)"
     },
     {
       "id": "T4-budget",
       "pass": true,
-      "detail": "peak particles 108/500, soft fill 0.0022/12"
+      "detail": "peak particles 117/500, soft fill 3.259/12"
     },
     {
       "id": "T5-visual-gates-dark",
@@ -75,41 +75,45 @@
     }
   ],
   "creative": {
-    "mean": 4.71,
+    "mean": 4.63,
     "scores": {
+      "screen_presence": 5,
       "emoji_identity": 5,
       "motion": 5,
       "temporal_arc": 5,
       "visual_impact": 5,
       "composition": 4,
       "sensory": 5,
-      "originality": 4
+      "originality": 3
     }
   },
   "diversity": {
     "verdict": "distinct",
-    "maxSimilarity": 0.553,
+    "maxSimilarity": 0.625,
     "nearest": [
       {
         "id": "firework_burst",
-        "composition": 0.553,
+        "composition": 0.625,
         "shared": [
+          "vocabulary",
           "spatial",
           "palette"
         ]
       },
       {
-        "id": "ai.loud_finale",
-        "composition": 0.507,
+        "id": "ai.breath_of_wishes",
+        "composition": 0.593,
         "shared": [
-          "vocabulary"
+          "vocabulary",
+          "spatial",
+          "palette"
         ]
       },
       {
-        "id": "lightning_strike",
-        "composition": 0.476,
+        "id": "royal_crown",
+        "composition": 0.521,
         "shared": [
-          "vocabulary"
+          "palette"
         ]
       }
     ]
@@ -118,19 +122,25 @@
     "sparkle-halo"
   ],
   "rendered": {
-    "duration": 4.5693,
-    "peakEnergy": 0.0526,
-    "peakTime": 2,
-    "peakLit": 0.0874,
-    "startRatio": 0.274,
-    "endRatio": 0.02,
-    "bodyMotion": 0.006,
-    "maxEmojiPx": 163.2,
-    "emojiAtPeak": 157.7
+    "duration": 4.7426,
+    "peakEnergy": 0.2488,
+    "peakTime": 2.1,
+    "peakLit": 0.8235,
+    "startRatio": 0.174,
+    "endRatio": 0,
+    "bodyMotion": 0.0296,
+    "maxEmojiPx": 272.1,
+    "bodyEmojiPx": 254,
+    "bodyLit": 0.5167,
+    "emptyShare": 0.028,
+    "bodyEnergy": 0.1692,
+    "bodySpan": 0.879,
+    "maxMotion": 0.0582,
+    "emojiAtPeak": 255.8
   },
   "budget": {
-    "peakParticles": 108,
-    "peakSoftFill": 0.0022
+    "peakParticles": 117,
+    "peakSoftFill": 3.259
   },
   "humanReview": {
     "status": "pending",

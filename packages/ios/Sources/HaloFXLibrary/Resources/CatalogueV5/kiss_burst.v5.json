@@ -8,7 +8,7 @@
     "summary": "😘 winds up and blows a kiss: a 💋 sails across in a high arc, trailing tiny hearts, and lands on 😊 with a smack; the receiver puckers back into 😚 and is left wearing the lipstick mark while hearts pop off the cheek.",
     "category": "love",
     "tags": ["emoji", "kiss", "love", "interaction", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -52,7 +52,16 @@
       "haptic.style.soft",
       "emoji.flex",
       "emoji.acting",
-      "expression.love.shy"
+      "expression.love.shy",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.breeze",
+      "audio.sound.chime",
+      "audio.sound.harp",
+      "audio.sound.heartbeat",
+      "audio.sound.notePluck",
+      "audio.sound.padSwell",
+      "audio.sound.squeeze"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -582,49 +591,37 @@
     ]
   },
   "audio": {
+    "duck": { "amount": 0.35, "attack": 0.015, "release": 0.3 },
     "tracks": [
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 0.55,
-            "sound": "kissPop",
-            "gain": 0.7,
-            "pitch": [0.92, 0.98]
-          },
-          {
-            "t": 0.59,
-            "sound": "flutter",
-            "gain": 0.35,
-            "pitch": [1.1, 1.18],
-            "loop": {
-              "until": 1.08
-            },
-            "envelope": {
-              "attack": 0.05,
-              "release": 0.08
-            }
-          },
-          {
-            "t": 1.12,
-            "sound": "kissPop",
-            "gain": 0.92,
-            "pitch": [1.14, 1.2]
-          },
-          {
-            "t": 1.24,
-            "sound": "bubblePop",
-            "gain": 0.45,
-            "pitch": [1.2, 1.3]
-          },
-          {
-            "t": 1.45,
-            "sound": "kissPop",
-            "gain": 0.4,
-            "pitch": [1.35, 1.42]
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 1.12, "sound": "kissPop", "gain": 0.92, "pitch": [1.14, 1.2] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "padSwell", "gain": 0.24, "pitch": [1.189, 1.189] },
+        { "t": 1.2, "sound": "padSwell", "gain": 0.3, "pitch": [0.794, 0.794] },
+        { "t": 2.1, "sound": "padSwell", "gain": 0.28, "pitch": [0.595, 0.595] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.12, "sound": "breeze", "gain": 0.3, "pitch": [1.8, 1.9], "at": { "character": "sender" }, "loop": { "until": 0.5 }, "envelope": { "attack": 0.25, "release": 0.06 } },
+        { "t": 0.3, "sound": "squeeze", "gain": 0.16, "pitch": [1.5, 1.6], "at": { "character": "sender" } },
+        { "t": 0.55, "sound": "kissPop", "gain": 0.7, "pitch": [0.92, 0.98] },
+        { "t": 0.59, "sound": "flutter", "gain": 0.35, "pitch": [1.1, 1.18], "loop": { "until": 1.08 }, "envelope": { "attack": 0.05, "release": 0.08 }, "at": { "character": "lips" } },
+        { "t": 0.67, "sound": "notePluck", "gain": 0.24, "pitch": [1.189, 1.189], "at": { "character": "lips" } },
+        { "t": 0.79, "sound": "notePluck", "gain": 0.24, "pitch": [1.335, 1.335], "at": { "character": "lips" } },
+        { "t": 0.91, "sound": "notePluck", "gain": 0.24, "pitch": [1.498, 1.498], "at": { "character": "lips" } },
+        { "t": 1.03, "sound": "notePluck", "gain": 0.24, "pitch": [1.782, 1.782], "at": { "character": "lips" } },
+        { "t": 1.16, "sound": "chime", "gain": 0.32, "pitch": [1, 1], "at": { "character": "receiver" } },
+        { "t": 1.24, "sound": "bubblePop", "gain": 0.45, "pitch": [1.2, 1.3] },
+        { "t": 1.38, "sound": "heartbeat", "gain": 0.36, "pitch": [1.02, 1.0506], "at": { "character": "receiver" } },
+        { "t": 1.45, "sound": "kissPop", "gain": 0.4, "pitch": [1.35, 1.42] },
+        { "t": 1.53, "sound": "heartbeat", "gain": 0.24, "pitch": [0.9, 0.927], "at": { "character": "receiver" } },
+        { "t": 1.68, "sound": "bubblePop", "gain": 0.24, "pitch": [1.3, 1.3], "x": 0.64 },
+        { "t": 1.92, "sound": "bubblePop", "gain": 0.22, "pitch": [1.45, 1.45], "x": 0.78 },
+        { "t": 1.98, "sound": "heartbeat", "gain": 0.3, "pitch": [0.98, 1.0094], "at": { "character": "receiver" } },
+        { "t": 2.1, "sound": "harp", "gain": 0.24, "pitch": [0.595, 0.595] },
+        { "t": 2.13, "sound": "heartbeat", "gain": 0.2, "pitch": [0.88, 0.9064], "at": { "character": "receiver" } },
+        { "t": 2.2, "sound": "bubblePop", "gain": 0.19, "pitch": [1.6, 1.6], "x": 0.7 }
+      ] }
     ]
   },
   "haptics": {

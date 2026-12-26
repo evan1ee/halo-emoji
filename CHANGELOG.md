@@ -8,6 +8,11 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- All 34 catalogue shows are scored in layers: a tell, a body under the hit, details that follow the characters, and an ending,
+  with `audio.motion` and `audio.ducking` where they help. Silence falls from 26% to 6.5% of the running time and the shows keep
+  their length and pictures. No new voice or capability. Measured, and approved by ear by the maintainer; not yet heard on a phone.
+- `references/acting.md` and `references/sound.md` in the authoring Skill, and three drafts made with them (`ai.second_heartbeat`,
+  `ai.waiting_at_the_door`, `ai.breath_of_wishes`).
 - Drafted [ADR-0054](docs/decisions/ADR-0054-linear-light-exposure-and-hdr.md) (`Proposed`) for `gap.highlights`: linear-light `rgba16float` accumulation, optional `stage.camera.exposure` curve, and wide-colour/HDR output with SDR fallback. No shader or shipped recipe is altered while status remains `Proposed`.
 - Faithful WebGL 2 fallback backend in `packages/web/player` (`src/renderer-webgl2.ts`, `src/renderer-types.ts`, `shaders/webgl2/*.glsl`) with automatic WebGPU → WebGL 2 selection (`?backend=auto|webgpu|webgl2`, `BACKEND=webgl2`). Requires `EXT_color_buffer_float` and `OES_texture_float_linear`; all 34 catalogue recipes pass headless Chrome comparison against iOS (`worst mean 0.033`, `worst over24 0.002%`, 0 GPU errors).
 - Offline Creator Directory cache (`CreatorDirectoryCache`), signed Trust & Safety blocklist store with rollback protection (`RecipeBlocklistStore`), and public app-facing import verification facade (`HaloFXAttribution.verifyImport`) in `packages/ios/Sources/HaloFXRuntime/CreatorDirectoryCache.swift`, with `RecipeIntegrity` and `RecipeAttribution` promoted to `public` (`ADR-0023`, `ADR-0024`).
@@ -69,6 +74,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- Sounds meant for the right of the screen came from left of centre in `emoji_fight`, `fire_and_ice_fight` and `firework_burst` (and the
+  drafts `ai.loud_finale`, `ai.contagious_laugh`, `ai.pressure_barrel` and `ai.quiet_wish`, the last three also redrawn to fill the screen): their `x` was written from -1 to 1, but it runs from 0 to 1. A test now refuses it in the catalogue.
+- The Swift tests build for iOS again: the comparison with Node in `RecipeAttributionTests` runs on macOS only.
 - `EffectTextFormation.swift` used `Double(1 << 53)` instead of `Double(UInt64(1) << 53)`, overflowing 32-bit `Int` to `0` on `wasm32` and clamping formed text delays to `4.15 s`.
 - `EffectInteraction.respond(...)` now sets `stage.script.duration` from its generated particle end times (previously left at `0`, causing gesture responses to be skipped when checked against `duration`).
 

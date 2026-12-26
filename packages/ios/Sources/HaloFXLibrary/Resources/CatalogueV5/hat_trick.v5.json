@@ -8,7 +8,7 @@
     "category": "reaction",
     "tags": ["magic", "trick", "rabbit"],
     "origin": "ai",
-    "revision": 3,
+    "revision": 4,
     "author": {
       "kind": "creator",
       "id": "cr_0123456789abcdefghjkmnpqrs"
@@ -60,7 +60,13 @@
       "stage.camera",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.chime",
+      "audio.sound.honk",
+      "audio.sound.squeeze",
+      "audio.sound.windChime"
     ]
   },
   "stage": {
@@ -633,85 +639,35 @@
     ]
   },
   "audio": {
+    "duck": { "amount": 0.45, "attack": 0.015, "release": 0.4 },
     "tracks": [
-      {
-        "role": "buildup",
-        "events": [
-          {
-            "t": 0,
-            "sound": "drumroll",
-            "gain": 0.35,
-            "loop": {
-              "until": 1.6
-            },
-            "envelope": {
-              "attack": 0.4,
-              "release": 0.05
-            }
-          },
-          {
-            "t": 0.55,
-            "sound": "lockClick",
-            "gain": 0.5
-          },
-          {
-            "t": 0.6,
-            "sound": "fizz",
-            "gain": 0.25
-          },
-          {
-            "t": 1.1,
-            "sound": "lockClick",
-            "gain": 0.5
-          },
-          {
-            "t": 1.15,
-            "sound": "fizz",
-            "gain": 0.25
-          }
-        ]
-      },
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 1.62,
-            "sound": "pop",
-            "gain": 0.9
-          },
-          {
-            "t": 1.65,
-            "sound": "sparklePing",
-            "gain": 0.6
-          },
-          {
-            "t": 1.7,
-            "sound": "fanfare",
-            "gain": 0.55
-          },
-          {
-            "t": 2.3,
-            "sound": "sparklePing",
-            "gain": 0.4,
-            "pitch": [1.2, 1.22]
-          },
-          {
-            "t": 2.7,
-            "sound": "boing",
-            "gain": 0.4,
-            "pitch": [1.3, 1.35]
-          },
-          {
-            "t": 3,
-            "sound": "applause",
-            "gain": 0.4,
-            "envelope": {
-              "attack": 0.2,
-              "release": 0.6
-            }
-          }
-        ]
-      }
+      { "role": "buildup", "events": [
+        { "t": 0, "sound": "drumroll", "gain": 0.35, "loop": { "until": 1.6 }, "envelope": { "attack": 0.4, "release": 0.05 } },
+        { "t": 0.55, "sound": "lockClick", "gain": 0.5 },
+        { "t": 0.6, "sound": "fizz", "gain": 0.25 },
+        { "t": 1.1, "sound": "lockClick", "gain": 0.5 },
+        { "t": 1.15, "sound": "fizz", "gain": 0.25 }
+      ] },
+      { "role": "impact", "events": [
+        { "t": 1.62, "sound": "pop", "gain": 0.9 },
+        { "t": 1.7, "sound": "fanfare", "gain": 0.55 }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 1.75, "sound": "windChime", "gain": 0.24, "pitch": [1, 1], "x": 0.5 }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.68, "sound": "honk", "gain": 0.16, "pitch": [0.62, 0.64], "at": { "character": "hat" } },
+        { "t": 0.84, "sound": "honk", "gain": 0.14, "pitch": [0.54, 0.56], "at": { "character": "hat" } },
+        { "t": 1.23, "sound": "honk", "gain": 0.18, "pitch": [0.58, 0.6], "at": { "character": "hat" } },
+        { "t": 1.39, "sound": "honk", "gain": 0.16, "pitch": [0.48, 0.5], "at": { "character": "hat" } },
+        { "t": 1.65, "sound": "sparklePing", "gain": 0.6 },
+        { "t": 2.08, "sound": "squeeze", "gain": 0.2, "pitch": [1.6, 1.7], "at": { "character": "rabbit" } },
+        { "t": 2.3, "sound": "sparklePing", "gain": 0.4, "pitch": [1.2, 1.22] },
+        { "t": 2.7, "sound": "boing", "gain": 0.4, "pitch": [1.3, 1.35] },
+        { "t": 2.72, "sound": "lockClick", "gain": 0.2, "pitch": [0.6, 0.66], "at": { "character": "rabbit" } },
+        { "t": 3, "sound": "applause", "gain": 0.4, "envelope": { "attack": 0.2, "release": 0.6 } },
+        { "t": 3.05, "sound": "chime", "gain": 0.34, "pitch": [1, 1] }
+      ] }
     ]
   },
   "haptics": {

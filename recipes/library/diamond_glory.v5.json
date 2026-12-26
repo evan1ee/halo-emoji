@@ -8,7 +8,7 @@
     "summary": "A 💎 turns slowly in a single shaft of white light; each time a facet faces you it flashes a hard glint with a crystal ping, and the light passing through it splits into a fanned rainbow spectrum that sweeps across the dark as the gem rotates.",
     "category": "wealth",
     "tags": ["emoji", "diamond", "luxury", "wealth", "catalogue-v1"],
-    "revision": 5,
+    "revision": 6,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -48,7 +48,12 @@
       "wash.backdrop",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.motion",
+      "audio.sound.chime",
+      "audio.sound.clink",
+      "audio.sound.padSwell",
+      "audio.sound.windChime"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -855,39 +860,24 @@
   },
   "audio": {
     "tracks": [
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 0.4,
-            "sound": "crystalChoir",
-            "gain": 0.5,
-            "pitch": [1, 1.02],
-            "envelope": {
-              "attack": 0.4,
-              "release": 0.8
-            }
-          },
-          {
-            "t": 0.75,
-            "sound": "sparklePing",
-            "gain": 0.6,
-            "pitch": [1, 1.02]
-          },
-          {
-            "t": 1.55,
-            "sound": "sparklePing",
-            "gain": 0.7,
-            "pitch": [1.12, 1.14]
-          },
-          {
-            "t": 2.35,
-            "sound": "sparklePing",
-            "gain": 0.8,
-            "pitch": [1.24, 1.26]
-          }
-        ]
-      }
+      { "role": "ambient", "events": [
+        { "t": 0.2, "sound": "padSwell", "gain": 0.3, "pitch": [1, 1] },
+        { "t": 2.1, "sound": "padSwell", "gain": 0.32, "pitch": [1.189, 1.189] },
+        { "t": 2.35, "sound": "crystalChoir", "gain": 0.38, "pitch": [1.189, 1.189], "envelope": { "attack": 0.2, "release": 0.9 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.4, "sound": "crystalChoir", "gain": 0.5, "pitch": [1, 1.02], "envelope": { "attack": 0.4, "release": 0.8 } },
+        { "t": 0.75, "sound": "sparklePing", "gain": 0.6, "pitch": [1, 1.02] },
+        { "t": 0.76, "sound": "clink", "gain": 0.14, "pitch": [1.5, 1.5], "x": 0.46 },
+        { "t": 0.92, "sound": "windChime", "gain": 0.18, "pitch": [1, 1], "curves": { "pan": { "curve": [[0.92, 0.6], [2.2, 0.95]] } } },
+        { "t": 1.55, "sound": "sparklePing", "gain": 0.7, "pitch": [1.12, 1.14] },
+        { "t": 1.56, "sound": "clink", "gain": 0.18, "pitch": [1.65, 1.65], "x": 0.4 },
+        { "t": 1.72, "sound": "windChime", "gain": 0.22, "pitch": [1.122, 1.122], "curves": { "pan": { "curve": [[1.72, 0.55], [3, 0.95]] } } },
+        { "t": 2.35, "sound": "sparklePing", "gain": 0.8, "pitch": [1.24, 1.26] },
+        { "t": 2.36, "sound": "clink", "gain": 0.22, "pitch": [1.8, 1.8], "x": 0.44 },
+        { "t": 2.52, "sound": "windChime", "gain": 0.3, "pitch": [1.189, 1.189], "curves": { "pan": { "curve": [[2.52, 0.5], [3.8, 1]] } } },
+        { "t": 3.15, "sound": "chime", "gain": 0.24, "pitch": [0.595, 0.595] }
+      ] }
     ]
   },
   "haptics": {

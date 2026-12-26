@@ -8,7 +8,7 @@
     "category": "celebration",
     "tags": ["dance", "disco", "music"],
     "origin": "ai",
-    "revision": 3,
+    "revision": 4,
     "author": {
       "kind": "creator",
       "id": "cr_0123456789abcdefghjkmnpqrs"
@@ -59,7 +59,14 @@
       "shape.glow",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.applause",
+      "audio.sound.clap",
+      "audio.sound.laughChime",
+      "audio.sound.notePluck",
+      "audio.sound.windChime"
     ]
   },
   "stage": {
@@ -1320,105 +1327,52 @@
     }
   },
   "audio": {
+    "duck": { "amount": 0.35, "attack": 0.015, "release": 0.18 },
     "tracks": [
-      {
-        "role": "buildup",
-        "events": [
-          {
-            "t": 0.3,
-            "sound": "discoBeat",
-            "gain": 0.55
-          },
-          {
-            "t": 0.55,
-            "sound": "discoBeat",
-            "gain": 0.55
-          },
-          {
-            "t": 0.8,
-            "sound": "discoBeat",
-            "gain": 0.55
-          },
-          {
-            "t": 1.05,
-            "sound": "discoBeat",
-            "gain": 0.55
-          },
-          {
-            "t": 1.3,
-            "sound": "discoBeat",
-            "gain": 0.55
-          },
-          {
-            "t": 1.55,
-            "sound": "discoBeat",
-            "gain": 0.55
-          },
-          {
-            "t": 1.8,
-            "sound": "drumroll",
-            "gain": 0.5,
-            "loop": {
-              "until": 2.28
-            }
-          }
-        ]
-      },
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 2.3,
-            "sound": "bassDrop",
-            "gain": 0.8
-          },
-          {
-            "t": 2.3099999999999996,
-            "sound": "fanfare",
-            "gain": 0.5
-          },
-          {
-            "t": 2.5,
-            "sound": "shimmer",
-            "gain": 0.3
-          },
-          {
-            "t": 2.55,
-            "sound": "sparklePing",
-            "gain": 0.4
-          },
-          {
-            "t": 2.8,
-            "sound": "discoBeat",
-            "gain": 0.6
-          },
-          {
-            "t": 3.05,
-            "sound": "discoBeat",
-            "gain": 0.6
-          },
-          {
-            "t": 3.3,
-            "sound": "discoBeat",
-            "gain": 0.6
-          },
-          {
-            "t": 3.55,
-            "sound": "discoBeat",
-            "gain": 0.6
-          },
-          {
-            "t": 3.8,
-            "sound": "discoBeat",
-            "gain": 0.6
-          },
-          {
-            "t": 4.05,
-            "sound": "discoBeat",
-            "gain": 0.6
-          }
-        ]
-      }
+      { "role": "buildup", "events": [
+        { "t": 0.3, "sound": "discoBeat", "gain": 0.55 },
+        { "t": 0.55, "sound": "discoBeat", "gain": 0.55 },
+        { "t": 0.8, "sound": "discoBeat", "gain": 0.55 },
+        { "t": 1.05, "sound": "discoBeat", "gain": 0.55 },
+        { "t": 1.3, "sound": "discoBeat", "gain": 0.55 },
+        { "t": 1.55, "sound": "discoBeat", "gain": 0.55 },
+        { "t": 1.8, "sound": "drumroll", "gain": 0.5, "loop": { "until": 2.28 } }
+      ] },
+      { "role": "impact", "events": [
+        { "t": 2.3, "sound": "bassDrop", "gain": 0.8 },
+        { "t": 2.3099999999999996, "sound": "fanfare", "gain": 0.5 },
+        { "t": 2.5, "sound": "shimmer", "gain": 0.3 },
+        { "t": 2.55, "sound": "sparklePing", "gain": 0.4 },
+        { "t": 2.8, "sound": "discoBeat", "gain": 0.6 },
+        { "t": 3.05, "sound": "discoBeat", "gain": 0.6 },
+        { "t": 3.3, "sound": "discoBeat", "gain": 0.6 },
+        { "t": 3.55, "sound": "discoBeat", "gain": 0.6 },
+        { "t": 3.8, "sound": "discoBeat", "gain": 0.6 },
+        { "t": 4.05, "sound": "discoBeat", "gain": 0.6 }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 2.4, "sound": "applause", "gain": 0.3, "pitch": [1, 1.05], "envelope": { "attack": 0.3, "release": 1 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.55, "sound": "clap", "gain": 0.3, "pitch": [1.05, 1.12], "x": 0.62 },
+        { "t": 1.05, "sound": "clap", "gain": 0.3, "pitch": [1.05, 1.12], "x": 0.4 },
+        { "t": 1.55, "sound": "clap", "gain": 0.3, "pitch": [1.05, 1.12], "x": 0.62 },
+        { "t": 1.62, "sound": "windChime", "gain": 0.26, "pitch": [1, 1], "at": { "character": "ball" } },
+        { "t": 1.82, "sound": "laughChime", "gain": 0.3, "pitch": [1.189, 1.189], "x": 0.5 },
+        { "t": 2.55, "sound": "notePluck", "gain": 0.3, "pitch": [1.498, 1.498], "x": 0.35 },
+        { "t": 2.675, "sound": "notePluck", "gain": 0.27, "pitch": [1.782, 1.782], "x": 0.6 },
+        { "t": 2.8, "sound": "clap", "gain": 0.3, "pitch": [1.05, 1.12], "x": 0.4 },
+        { "t": 2.8, "sound": "notePluck", "gain": 0.33, "pitch": [2, 2], "x": 0.5 },
+        { "t": 3.05, "sound": "notePluck", "gain": 0.27, "pitch": [1.782, 1.782], "x": 0.65 },
+        { "t": 3.175, "sound": "notePluck", "gain": 0.27, "pitch": [1.498, 1.498], "x": 0.35 },
+        { "t": 3.3, "sound": "clap", "gain": 0.3, "pitch": [1.05, 1.12], "x": 0.4 },
+        { "t": 3.3, "sound": "notePluck", "gain": 0.3, "pitch": [1.335, 1.335], "x": 0.5 },
+        { "t": 3.55, "sound": "notePluck", "gain": 0.27, "pitch": [1.498, 1.498], "x": 0.35 },
+        { "t": 3.675, "sound": "notePluck", "gain": 0.27, "pitch": [1.782, 1.782], "x": 0.65 },
+        { "t": 3.8, "sound": "clap", "gain": 0.3, "pitch": [1.05, 1.12], "x": 0.4 },
+        { "t": 3.8, "sound": "notePluck", "gain": 0.33, "pitch": [2.378, 2.378], "x": 0.5 },
+        { "t": 4.05, "sound": "notePluck", "gain": 0.33, "pitch": [2, 2], "x": 0.5 }
+      ] }
     ]
   },
   "haptics": {

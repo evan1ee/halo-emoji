@@ -8,7 +8,7 @@
     "summary": "😠 trembles, steam leaks from its ears, it swells into 😡 as a kettle whistle climbs, sucks everything in for one beat and blows its top as 🤬: a column of fire out of its head, steam screaming out both sides, before it sags into a huffing 😤.",
     "category": "reaction",
     "tags": ["emoji", "angry", "rage", "reaction", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -67,7 +67,11 @@
       "wash.flash",
       "visual.layerAnchors",
       "emoji.parts",
-      "emoji.flex"
+      "emoji.flex",
+      "audio.sound.bassDrop",
+      "audio.sound.crackle",
+      "audio.sound.swoosh",
+      "audio.sound.thunder"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -1273,110 +1277,34 @@
     }
   },
   "audio": {
-    "duck": {
-      "amount": 0.5,
-      "attack": 0.01,
-      "release": 0.4
-    },
+    "duck": { "amount": 0.5, "attack": 0.01, "release": 0.4 },
     "tracks": [
-      {
-        "role": "buildup",
-        "events": [
-          {
-            "t": 0.36,
-            "sound": "steamHiss",
-            "gain": 0.3,
-            "pitch": [1.1, 1.15]
-          },
-          {
-            "t": 0.78,
-            "sound": "whistle",
-            "gain": 0.5,
-            "pitch": [1, 1.04],
-            "loop": {
-              "until": 1.5
-            },
-            "envelope": {
-              "attack": 0.3,
-              "release": 0.01
-            },
-            "curves": {
-              "pitch": {
-                "curve": [
-                  [0.78, 0.8],
-                  [1.36, 1.35, "easeIn"],
-                  [1.5, 1.6]
-                ]
-              },
-              "gain": {
-                "curve": [
-                  [0.78, 0.3],
-                  [1.5, 1]
-                ]
-              }
-            }
-          },
-          {
-            "t": 0.8,
-            "sound": "heartbeat",
-            "gain": 0.4,
-            "pitch": [1.5, 1.55]
-          }
-        ]
-      },
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 1.55,
-            "sound": "roar",
-            "gain": 1,
-            "pitch": [0.8, 0.84]
-          },
-          {
-            "t": 1.55,
-            "sound": "boom",
-            "gain": 0.75,
-            "pitch": [0.95, 1]
-          },
-          {
-            "t": 1.58,
-            "sound": "steamHiss",
-            "gain": 0.8,
-            "pitch": [0.75, 0.8]
-          },
-          {
-            "t": 1.6,
-            "sound": "fire",
-            "gain": 0.7,
-            "pitch": [0.9, 0.95],
-            "loop": {
-              "until": 2.35
-            },
-            "envelope": {
-              "attack": 0.05,
-              "release": 0.3
-            }
-          }
-        ]
-      },
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 2.88,
-            "sound": "steamHiss",
-            "gain": 0.35,
-            "pitch": [1.3, 1.35]
-          },
-          {
-            "t": 3.3,
-            "sound": "steamHiss",
-            "gain": 0.25,
-            "pitch": [1.4, 1.45]
-          }
-        ]
-      }
+      { "role": "buildup", "events": [
+        { "t": 0.36, "sound": "steamHiss", "gain": 0.3, "pitch": [1.1, 1.15] },
+        { "t": 0.78, "sound": "whistle", "gain": 0.5, "pitch": [1, 1.04], "loop": { "until": 1.5 }, "envelope": { "attack": 0.3, "release": 0.01 }, "curves": { "pitch": { "curve": [[0.78, 0.8], [1.36, 1.35, "easeIn"], [1.5, 1.6]] }, "gain": { "curve": [[0.78, 0.3], [1.5, 1]] } } },
+        { "t": 0.8, "sound": "heartbeat", "gain": 0.4, "pitch": [1.5, 1.55] }
+      ] },
+      { "role": "impact", "events": [
+        { "t": 1.55, "sound": "roar", "gain": 1, "pitch": [0.8, 0.84] },
+        { "t": 1.55, "sound": "boom", "gain": 0.75, "pitch": [0.95, 1] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "thunder", "gain": 0.2, "pitch": [0.5, 0.54] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 1.06, "sound": "heartbeat", "gain": 0.46, "pitch": [1.65, 1.6995] },
+        { "t": 1.26, "sound": "heartbeat", "gain": 0.52, "pitch": [1.8, 1.854] },
+        { "t": 1.36, "sound": "swoosh", "gain": 0.44, "pitch": [0.62, 0.68], "envelope": { "attack": 0.12, "release": 0.03 } },
+        { "t": 1.56, "sound": "bassDrop", "gain": 0.55, "pitch": [0.85, 0.9] },
+        { "t": 1.58, "sound": "steamHiss", "gain": 0.8, "pitch": [0.75, 0.8] },
+        { "t": 1.6, "sound": "fire", "gain": 0.7, "pitch": [0.9, 0.95], "loop": { "until": 2.35 }, "envelope": { "attack": 0.05, "release": 0.3 } },
+        { "t": 2.35, "sound": "crackle", "gain": 0.22, "pitch": [0.9, 1], "x": 0.38 },
+        { "t": 2.62, "sound": "crackle", "gain": 0.15, "pitch": [1, 1.1], "x": 0.64 },
+        { "t": 2.88, "sound": "steamHiss", "gain": 0.35, "pitch": [1.3, 1.35] },
+        { "t": 2.9, "sound": "roar", "gain": 0.12, "pitch": [1.6, 1.7], "at": { "character": "face" } },
+        { "t": 3.3, "sound": "steamHiss", "gain": 0.25, "pitch": [1.4, 1.45] },
+        { "t": 3.55, "sound": "steamHiss", "gain": 0.12, "pitch": [1.5, 1.6], "at": { "character": "face" } }
+      ] }
     ]
   },
   "haptics": {

@@ -8,7 +8,7 @@
     "summary": "A spark high in the night grows into ☄️, fire and smoke torn back across the sky; it hits, the ground splits in glowing cracks, rock is thrown up and two walls of dust race apart to uncover a 🪨 still white-hot, ticking and steaming as it cools.",
     "category": "elemental",
     "tags": ["emoji", "meteor", "impact", "elemental", "catalogue-v1"],
-    "revision": 5,
+    "revision": 6,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -70,7 +70,11 @@
       "visual.layerAnchors",
       "visual.subEmitters",
       "emoji.flex",
-      "emoji.parts"
+      "emoji.parts",
+      "audio.sound.bassDrop",
+      "audio.sound.breeze",
+      "audio.sound.clink",
+      "audio.sound.lockClick"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -883,103 +887,34 @@
     ]
   },
   "audio": {
-    "duck": {
-      "amount": 0.6,
-      "attack": 0.01,
-      "release": 0.7
-    },
+    "duck": { "amount": 0.6, "attack": 0.01, "release": 0.7 },
     "tracks": [
-      {
-        "role": "buildup",
-        "events": [
-          {
-            "t": 0.05,
-            "sound": "whistle",
-            "gain": 0.5,
-            "pitch": [0.8, 0.84],
-            "loop": {
-              "until": 1.14
-            },
-            "envelope": {
-              "attack": 0.25,
-              "release": 0.02
-            },
-            "curves": {
-              "pitch": {
-                "curve": [
-                  [0.05, 1.25],
-                  [1.14, 0.7, "easeIn"]
-                ]
-              },
-              "gain": {
-                "curve": [
-                  [0.05, 0.3],
-                  [1.14, 1]
-                ]
-              }
-            }
-          },
-          {
-            "t": 0.45,
-            "sound": "fire",
-            "gain": 0.6,
-            "pitch": [0.75, 0.8],
-            "loop": {
-              "until": 1.15
-            },
-            "envelope": {
-              "attack": 0.3,
-              "release": 0.02
-            }
-          }
-        ]
-      },
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 1.16,
-            "sound": "cannon",
-            "gain": 1,
-            "pitch": [0.6, 0.64]
-          },
-          {
-            "t": 1.17,
-            "sound": "boom",
-            "gain": 0.9,
-            "pitch": [0.55, 0.59]
-          },
-          {
-            "t": 1.2,
-            "sound": "thunder",
-            "gain": 0.55,
-            "pitch": [0.7, 0.74]
-          }
-        ]
-      },
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 1.85,
-            "sound": "crackle",
-            "gain": 0.45,
-            "pitch": [0.65, 0.7]
-          },
-          {
-            "t": 2.3,
-            "sound": "steamHiss",
-            "gain": 0.3,
-            "pitch": [0.8, 0.85]
-          },
-          {
-            "t": 3.0,
-            "sound": "steamHiss",
-            "gain": 0.18,
-            "pitch": [1.05, 1.1]
-          }
-        ]
-      }
+      { "role": "buildup", "events": [
+        { "t": 0.05, "sound": "whistle", "gain": 0.5, "pitch": [0.8, 0.84], "loop": { "until": 1.14 }, "envelope": { "attack": 0.25, "release": 0.02 }, "curves": { "pitch": { "curve": [[0.05, 1.25], [1.14, 0.7, "easeIn"]] }, "gain": { "curve": [[0.05, 0.3], [1.14, 1]] } }, "at": { "character": "meteor" } },
+        { "t": 0.45, "sound": "fire", "gain": 0.6, "pitch": [0.75, 0.8], "loop": { "until": 1.15 }, "envelope": { "attack": 0.3, "release": 0.02 }, "at": { "character": "meteor" } }
+      ] },
+      { "role": "impact", "events": [
+        { "t": 1.16, "sound": "cannon", "gain": 1, "pitch": [0.6, 0.64] },
+        { "t": 1.17, "sound": "boom", "gain": 0.9, "pitch": [0.55, 0.59] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 1.5, "sound": "breeze", "gain": 0.18, "pitch": [0.62, 0.66], "loop": { "until": 3.8 }, "envelope": { "attack": 0.5, "release": 0.8 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 1.17, "sound": "bassDrop", "gain": 0.55, "pitch": [0.7, 0.75] },
+        { "t": 1.2, "sound": "thunder", "gain": 0.55, "pitch": [0.7, 0.74] },
+        { "t": 1.72, "sound": "clink", "gain": 0.2, "pitch": [0.5, 0.56], "x": 0.16 },
+        { "t": 1.85, "sound": "crackle", "gain": 0.45, "pitch": [0.65, 0.7] },
+        { "t": 1.92, "sound": "clink", "gain": 0.18, "pitch": [0.56, 0.62], "x": 0.84 },
+        { "t": 2.14, "sound": "clink", "gain": 0.12, "pitch": [0.62, 0.7], "x": 0.3 },
+        { "t": 2.3, "sound": "steamHiss", "gain": 0.3, "pitch": [0.8, 0.85] },
+        { "t": 2.65, "sound": "lockClick", "gain": 0.14, "pitch": [1.5, 1.5], "at": { "character": "rock" } },
+        { "t": 2.88, "sound": "lockClick", "gain": 0.11, "pitch": [1.65, 1.65], "at": { "character": "rock" } },
+        { "t": 3, "sound": "steamHiss", "gain": 0.18, "pitch": [1.05, 1.1] },
+        { "t": 3.3, "sound": "lockClick", "gain": 0.1, "pitch": [1.45, 1.45], "at": { "character": "rock" } },
+        { "t": 3.45, "sound": "crackle", "gain": 0.12, "pitch": [0.9, 1], "at": { "character": "rock" } },
+        { "t": 3.62, "sound": "lockClick", "gain": 0.07, "pitch": [1.7, 1.7], "at": { "character": "rock" } }
+      ] }
     ]
   },
   "haptics": {

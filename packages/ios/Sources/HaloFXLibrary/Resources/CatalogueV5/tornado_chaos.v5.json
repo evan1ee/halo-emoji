@@ -8,7 +8,7 @@
     "summary": "A 🌪️ spins up out of the dust and wanders across the stage, leaning and wobbling, sucking leaves and dirt into a whirling skirt; a startled 🐄 gets swept up and circles it twice, and when the twister unravels the cow drops out of the sky and bounces, dazed.",
     "category": "elemental",
     "tags": ["emoji", "tornado", "wind", "elemental", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -51,7 +51,16 @@
       "modifier.spin",
       "shape.shard",
       "wash.shake",
-      "emoji.flex"
+      "emoji.flex",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.bell",
+      "audio.sound.boom",
+      "audio.sound.clink",
+      "audio.sound.flutter",
+      "audio.sound.honk",
+      "audio.sound.thunder",
+      "audio.sound.whistle"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -709,43 +718,31 @@
     }
   },
   "audio": {
+    "duck": { "amount": 0.35, "attack": 0.015, "release": 0.4 },
     "tracks": [
-      {
-        "role": "ambient",
-        "events": [
-          {
-            "t": 0.25,
-            "sound": "vortex",
-            "gain": 0.7,
-            "pitch": [0.85, 0.9],
-            "loop": {
-              "until": 2.55
-            },
-            "envelope": {
-              "attack": 0.4,
-              "release": 0.4
-            }
-          },
-          {
-            "t": 0.75,
-            "sound": "breeze",
-            "gain": 0.5,
-            "pitch": [1.1, 1.16]
-          },
-          {
-            "t": 1.6,
-            "sound": "breeze",
-            "gain": 0.45,
-            "pitch": [0.9, 0.96]
-          },
-          {
-            "t": 2.95,
-            "sound": "boing",
-            "gain": 0.6,
-            "pitch": [0.8, 0.85]
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 2.95, "sound": "boing", "gain": 0.6, "pitch": [0.8, 0.85] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "breeze", "gain": 0.32, "pitch": [0.85, 0.9], "loop": { "until": 3.3 }, "envelope": { "attack": 0.4, "release": 0.7 }, "curves": { "gain": { "curve": [[0, 0.4], [1.4, 1.3], [2.6, 0.7], [3.3, 0.3]] } } },
+        { "t": 0.25, "sound": "vortex", "gain": 0.7, "pitch": [0.85, 0.9], "loop": { "until": 2.55 }, "envelope": { "attack": 0.4, "release": 0.4 }, "at": { "character": "twister" } },
+        { "t": 0.3, "sound": "thunder", "gain": 0.24, "pitch": [0.5, 0.54], "at": { "character": "twister" } },
+        { "t": 0.4, "sound": "flutter", "gain": 0.24, "pitch": [0.7, 0.76], "at": { "character": "twister" }, "loop": { "until": 2.5 }, "envelope": { "attack": 0.4, "release": 0.4 } },
+        { "t": 0.75, "sound": "breeze", "gain": 0.5, "pitch": [1.1, 1.16] },
+        { "t": 1.6, "sound": "breeze", "gain": 0.45, "pitch": [0.9, 0.96] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.72, "sound": "honk", "gain": 0.36, "pitch": [0.46, 0.5], "at": { "character": "cow" } },
+        { "t": 1.1, "sound": "clink", "gain": 0.12, "pitch": [0.6, 0.7], "x": 0.25 },
+        { "t": 1.35, "sound": "honk", "gain": 0.34, "pitch": [0.5, 0.54], "at": { "character": "cow" }, "curves": { "pitch": { "curve": [[1.35, 1.15], [1.75, 0.85]] } } },
+        { "t": 1.85, "sound": "clink", "gain": 0.12, "pitch": [0.7, 0.8], "x": 0.75 },
+        { "t": 2.05, "sound": "honk", "gain": 0.28, "pitch": [0.54, 0.58], "at": { "character": "cow" }, "curves": { "pitch": { "curve": [[2.05, 1.2], [2.45, 0.85]] } } },
+        { "t": 2.58, "sound": "whistle", "gain": 0.24, "pitch": [1, 1.04], "at": { "character": "cow" }, "loop": { "until": 2.92 }, "envelope": { "attack": 0.05, "release": 0.01 }, "curves": { "pitch": { "curve": [[2.58, 1.7], [2.92, 0.7]] } } },
+        { "t": 2.95, "sound": "boom", "gain": 0.42, "pitch": [1.25, 1.3], "at": { "character": "cow" } },
+        { "t": 2.97, "sound": "clink", "gain": 0.36, "pitch": [0.4, 0.42], "at": { "character": "cow" } },
+        { "t": 3.2, "sound": "bell", "gain": 0.16, "pitch": [1.6, 1.6], "at": { "character": "cow" } },
+        { "t": 3.42, "sound": "bell", "gain": 0.13, "pitch": [1.8, 1.8], "at": { "character": "cow" } }
+      ] }
     ]
   },
   "haptics": {

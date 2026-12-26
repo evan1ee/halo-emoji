@@ -13,6 +13,8 @@ and say what you decided.
 **Sources of truth.** Everything technical comes from the `halo-emoji` MCP server, which reads `spec/` and drives the
 real engine: never from memory or from this file. This skill holds creative knowledge only:
 [creative-direction.md](references/creative-direction.md) (how to interpret, explore and compose),
+[acting.md](references/acting.md) (how the emoji performs: body, feeling, timing, a library of moves),
+[sound.md](references/sound.md) (how to score a show: layers, movement, place, tuning),
 [craft.md](references/craft.md) (size, staging, light, layered materials: what makes it look finished) and
 [refinement.md](references/refinement.md) (what to change when a dimension fails). Hard rules from `AGENTS.md` always
 hold: emoji glyphs are the artwork, recipes are data only, never play half a recipe, sound and haptics stay
@@ -75,12 +77,16 @@ fields, enums and ranges. Copy techniques, never compositions.
 
 A table with one row per beat (3–6 beats inside the 5-second limit):
 
-| t (s) | Beat | Hero does | Particles / light | Sound | Haptic |
-|---|---|---|---|---|---|
+| t (s) | Beat | Hero wants → does (verb) | Body: bend, bulge, squash, expression | Particles / light | Sound | Haptic |
+|---|---|---|---|---|---|---|
 
 Rules: something happens before the climax (anticipation); the climax is earned and lands on sound + haptic together;
 something happens after it (aftermath, settle, or a final gesture); the emoji is on stage and legible at the climax;
 the message text (`visual.text`) has its own clean space and moment.
+
+**The acting comes first.** Read [acting.md](references/acting.md) and fill the body column before any particle: a tell, a hold, an
+action, an overshoot and a settled pose. A face plays its feeling with an expression that has `acting`; an object acts with
+`squash`, `bend` and `rotation`. The show must be understandable from the hero alone.
 
 **The layer plan.** Read [craft.md](references/craft.md) before writing one. For the climax, list its core, body, fragments
 and residue, with size, speed, life and start of each; then the light that belongs to it, the camera move into and out of it,
@@ -90,7 +96,7 @@ two **library** recipes with a similar material; recipes in `recipes/drafts` are
 ### 6. Compose with `patch_recipe`
 
 Build in sections, validating as you go: identity and meta → cast and hero keyframes → particle layers → lights,
-passes, washes, camera → audio tracks → haptic tracks → `visual.text` → `quality.poster`. `syncRequires` keeps
+passes, washes, camera → audio tracks → haptic tracks → `visual.text` → `quality.poster`. Score the audio from [sound.md](references/sound.md), not as one cue per hit. `syncRequires` keeps
 `requires.capabilities` correct; keep `requires.audio`/`haptics` at `preferred` (or `optional`) and set
 `requires.fallback`. Use a namespaced id (`ai.<concept>`), `meta.origin: "ai"`, `meta.summary` describing what
 happens, and no personal data or the user's raw words in the recipe.
@@ -102,7 +108,7 @@ value: remove it or express the idea another way before rendering.
 
 Call `fingerprint_recipe` as soon as the composition exists, before polishing: a `similar` or `duplicate` verdict means
 the strategy is wrong, and polishing will not fix it. Then `evaluate_recipe`. **Look at the strips first**
-and answer the questions under "Judge the strip" in craft.md: the whole show on a dark page, on a light page, and a polished
+and answer the questions under "Check the acting" in acting.md and "Judge the strip" in craft.md: the whole show on a dark page, on a light page, and a polished
 catalogue recipe to hold it against. Then read `blocking` → `technical.gates` → `weakest` → `diversity`. For a closer look at
 a moment, call `render_recipe` with `times`. `imageQuality` is advice: act on `clipping` if the
 strip shows it, and leave findings with `cause: engine` alone. Scores are evidence, not taste; if the frames contradict the scores, trust the frames and say so.

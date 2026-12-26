@@ -27,7 +27,7 @@ Technical gate failures (`T*`) come before any creative work; a high creative sc
 
 | Strategy | Symptom | What to change | What to keep |
 |---|---|---|---|
-| `emoji-behaviour` | The effect happens around a static emoji; no emotional beat | Hero keyframes: travel, squash/stretch, turn, a face change at the turning point, a look (tint, glow, wobble) that follows the feeling | Particles that already support the action |
+| `emoji-behaviour` | The effect happens around a static emoji; no emotional beat | Hero keyframes: a tell, an action and a settled pose from the moves in [acting.md](acting.md); an expression with `acting`; a face change at the turning point, a look (tint, glow, wobble) that follows the feeling | Particles that already support the action |
 | `screen-presence` | Small emoji, mostly black frame, dead stretches, a climax that changes little | Hero scale first, then missing materials: a body behind the core, dust or spray at the contact, embers or smoke after it; a light with a long decay; the camera push and snap. See "Fill the frame" in craft.md. Never haze or a bigger glow to move the number | The idea and the beats |
 | `hero-staging` | Hero small, clipped, or off stage at the peak | Hero scale, position, start/duration, z-order; move peak FX out of its silhouette | Timing of the beats |
 | `motion-language` | Lifeless; all particles move one way; purely ballistic | Particle directions, forces (drag, wind, vortex), motion types, sub-emitters; camera or shake as secondary motion | Palette and sound |
@@ -36,7 +36,7 @@ Technical gate failures (`T*`) come before any creative work; a high creative sc
 | `impact` | Dim or small peak | A light source at the peak, a pass or wash, a brighter core, more coverage at the climax only | The quiet parts: contrast is impact |
 | `composition-hierarchy` | Crowded, hazy, one depth layer, generic layout | Remove or merge layers, establish one focal point, use back/light/front depth, replace generic rain/halo with a caused source | The hero's action |
 | `palette` | Scattered hues | Two or three related hues plus a neutral, chosen from the subject's material | Shapes and motion |
-| `sound-identity` | Too few cues, nothing on the peak, one sound family | A phrase (tell → build → hit → tail) from two or more families chosen by meaning; a cue on the peak | Visual timing (move sound to the picture, not the reverse) |
+| `sound-identity` | Too few cues, nothing on the peak, one sound family | A phrase (tell → build → hit → tail) from two or more families chosen by meaning; a cue on the peak; the missing layer from [sound.md](sound.md) | Visual timing (move sound to the picture, not the reverse) |
 | `haptic-meaning` | No haptic on the peak; buzz away from the beats | One strong haptic at the climax, lighter ones on sound beats, none in silence | Audio |
 | `plays-as-written` | A value the engine ignores; the same text is in `warnings` | Correct the value, use a field that plays, or remove it. Never leave it in as a wish | Everything that plays |
 | `image-quality` | Advice in `imageQuality`, never blocking | `clipping` only: overlap fewer bright layers at that moment, or lower their light and bloom. `sharpness` has `cause: engine`: change nothing. `strobing`: an emoji jumps between keys with no time between them for its streak; give that way time | Hero scale and speed. Never shrink or slow the emoji to pass these |

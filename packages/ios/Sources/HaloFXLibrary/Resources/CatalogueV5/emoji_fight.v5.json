@@ -8,7 +8,7 @@
     "summary": "A real fight with two personalities: hot-headed 😡 swings first and lands it, cool 😤 shakes it off and answers with a headbutt; they charge and collide so hard the world stops for a beat, then one uppercut sends 😡 clean out of the frame, to a distant ✨, and back down flat as 😵.",
     "category": "power",
     "tags": ["emoji", "fight", "action", "interaction", "power", "catalogue-v1"],
-    "revision": 5,
+    "revision": 6,
     "origin": "human",
     "author": {"kind": "creator", "id": "cr_0123456789abcdefghjkmnpqrs"},
     "sharing": {"permission": "public"}
@@ -66,7 +66,14 @@
       "emoji.acting",
       "expression.angry.furious",
       "expression.pain.stunned",
-      "expression.confidence.proud"
+      "expression.confidence.proud",
+      "audio.ducking",
+      "audio.sound.applause",
+      "audio.sound.bassDrop",
+      "audio.sound.clink",
+      "audio.sound.drumroll",
+      "audio.sound.roar",
+      "audio.sound.steamHiss"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -748,44 +755,40 @@
     }
   },
   "audio": {
+    "duck": { "amount": 0.45, "attack": 0.015, "release": 0.3 },
     "tracks": [
-      {
-        "role": "impact",
-        "events": [
-          {"t": 0.48, "sound": "swoosh", "gain": 0.5, "pitch": [1.1, 1.15], "x": -0.3},
-          {"t": 0.57, "sound": "clap", "gain": 0.95, "pitch": [0.7, 0.74]},
-          {"t": 0.58, "sound": "bang", "gain": 0.5, "pitch": [1.1, 1.15], "x": 0.2},
-          {"t": 1.08, "sound": "swoosh", "gain": 0.5, "pitch": [0.9, 0.95], "x": 0.3},
-          {"t": 1.18, "sound": "bang", "gain": 0.8, "pitch": [0.8, 0.84], "x": -0.2},
-          {"t": 1.62, "sound": "swoosh", "gain": 0.6, "pitch": [0.75, 0.8]},
-          {"t": 1.77, "sound": "clap", "gain": 0.8, "pitch": [0.6, 0.64]},
-          {"t": 1.9, "sound": "boom", "gain": 0.95, "pitch": [1.05, 1.1]},
-          {"t": 2.2, "sound": "squeeze", "gain": 0.4, "pitch": [0.8, 0.84], "x": 0.2},
-          {"t": 2.37, "sound": "bang", "gain": 1, "pitch": [0.9, 0.94]},
-          {
-            "t": 2.4,
-            "sound": "whistle",
-            "gain": 0.45,
-            "pitch": [1, 1.04],
-            "loop": {"until": 2.76},
-            "envelope": {"attack": 0.02, "release": 0.1},
-            "curves": {"pitch": {"curve": [[2.4, 0.9], [2.76, 1.8]]}}
-          },
-          {"t": 2.8, "sound": "sparklePing", "gain": 0.55, "pitch": [1.3, 1.36], "x": 0.2},
-          {
-            "t": 3.1,
-            "sound": "whistle",
-            "gain": 0.35,
-            "pitch": [1.2, 1.24],
-            "loop": {"until": 3.32},
-            "envelope": {"attack": 0.05, "release": 0.01},
-            "curves": {"pitch": {"curve": [[3.1, 1.5], [3.32, 0.7]]}}
-          },
-          {"t": 3.33, "sound": "cannon", "gain": 0.6, "pitch": [1.2, 1.25], "x": -0.4},
-          {"t": 3.5, "sound": "boing", "gain": 0.4, "pitch": [0.8, 0.84], "x": -0.4},
-          {"t": 3.9, "sound": "bell", "gain": 0.5, "pitch": [1.2, 1.22]}
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 0.57, "sound": "clap", "gain": 0.95, "pitch": [0.7, 0.74] },
+        { "t": 0.58, "sound": "bang", "gain": 0.5, "pitch": [1.1, 1.15], "x": 0.6 },
+        { "t": 1.18, "sound": "bang", "gain": 0.8, "pitch": [0.8, 0.84], "x": 0.4 },
+        { "t": 1.77, "sound": "clap", "gain": 0.8, "pitch": [0.6, 0.64] },
+        { "t": 1.9, "sound": "boom", "gain": 0.95, "pitch": [1.05, 1.1] },
+        { "t": 2.37, "sound": "bang", "gain": 1, "pitch": [0.9, 0.94] },
+        { "t": 3.33, "sound": "cannon", "gain": 0.6, "pitch": [1.2, 1.25], "x": 0.3 }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 1.3, "sound": "drumroll", "gain": 0.3, "pitch": [0.8, 0.84], "loop": { "until": 1.75 }, "envelope": { "attack": 0.2, "release": 0.01 }, "curves": { "gain": { "curve": [[1.3, 0.35], [1.75, 1.2]] } } },
+        { "t": 3.5, "sound": "applause", "gain": 0.26, "pitch": [0.95, 1], "envelope": { "attack": 0.4, "release": 1 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.06, "sound": "roar", "gain": 0.2, "pitch": [1.5, 1.6], "at": { "character": "red" } },
+        { "t": 0.48, "sound": "swoosh", "gain": 0.5, "pitch": [1.1, 1.15], "x": 0.35 },
+        { "t": 0.86, "sound": "steamHiss", "gain": 0.24, "pitch": [1.25, 1.35], "at": { "character": "steam" } },
+        { "t": 1.08, "sound": "swoosh", "gain": 0.5, "pitch": [0.9, 0.95], "x": 0.65 },
+        { "t": 1.62, "sound": "swoosh", "gain": 0.6, "pitch": [0.75, 0.8] },
+        { "t": 2.2, "sound": "squeeze", "gain": 0.4, "pitch": [0.8, 0.84], "x": 0.6 },
+        { "t": 2.38, "sound": "bassDrop", "gain": 0.5, "pitch": [0.98, 1.04] },
+        { "t": 2.4, "sound": "whistle", "gain": 0.45, "pitch": [1, 1.04], "loop": { "until": 2.76 }, "envelope": { "attack": 0.02, "release": 0.1 }, "curves": { "pitch": { "curve": [[2.4, 0.9], [2.76, 1.8]] } } },
+        { "t": 2.8, "sound": "sparklePing", "gain": 0.55, "pitch": [1.3, 1.36], "x": 0.6 },
+        { "t": 3.1, "sound": "whistle", "gain": 0.35, "pitch": [1.2, 1.24], "loop": { "until": 3.32 }, "envelope": { "attack": 0.05, "release": 0.01 }, "curves": { "pitch": { "curve": [[3.1, 1.5], [3.32, 0.7]] } } },
+        { "t": 3.4, "sound": "clink", "gain": 0.18, "pitch": [0.7, 0.8], "x": 0.2 },
+        { "t": 3.5, "sound": "boing", "gain": 0.4, "pitch": [0.8, 0.84], "x": 0.3 },
+        { "t": 3.56, "sound": "sparklePing", "gain": 0.18, "pitch": [0.95, 0.95], "x": 0.2 },
+        { "t": 3.75, "sound": "sparklePing", "gain": 0.16, "pitch": [1.1, 1.1], "x": 0.42 },
+        { "t": 3.9, "sound": "bell", "gain": 0.5, "pitch": [1.2, 1.22] },
+        { "t": 3.94, "sound": "sparklePing", "gain": 0.14, "pitch": [0.95, 0.95], "x": 0.2 },
+        { "t": 4.13, "sound": "sparklePing", "gain": 0.11, "pitch": [1.1, 1.1], "x": 0.42 }
+      ] }
     ]
   },
   "haptics": {

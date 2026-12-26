@@ -8,7 +8,7 @@
     "summary": "A drumroll builds as a 🏆 is lifted up from below the stage, two spotlights snapping on to find it; at the top it is thrust overhead and shaken in triumph, confetti cannons fire gold and silver streamers from both corners and the crowd roars.",
     "category": "celebration",
     "tags": ["emoji", "trophy", "victory", "celebration", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -61,7 +61,15 @@
       "wash.backdrop",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.bassDrop",
+      "audio.sound.bell",
+      "audio.sound.cameraSnap",
+      "audio.sound.chime",
+      "audio.sound.fanfare",
+      "audio.sound.sparklePing"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -934,41 +942,26 @@
     }
   },
   "audio": {
+    "duck": { "amount": 0.4, "attack": 0.015, "release": 0.5 },
     "tracks": [
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 0,
-            "sound": "drumroll",
-            "gain": 0.6,
-            "pitch": [1, 1],
-            "loop": {
-              "until": 1.03
-            },
-            "envelope": {
-              "attack": 0.3,
-              "release": 0.03
-            }
-          },
-          {
-            "t": 1.05,
-            "sound": "cannon",
-            "gain": 0.85,
-            "pitch": [1, 1.06]
-          },
-          {
-            "t": 1.13,
-            "sound": "applause",
-            "gain": 0.7,
-            "pitch": [1, 1.02],
-            "envelope": {
-              "attack": 0.1,
-              "release": 0.8
-            }
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 1.05, "sound": "cannon", "gain": 0.85, "pitch": [1, 1.06] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 1.95, "sound": "applause", "gain": 0.6, "pitch": [0.95, 1], "envelope": { "attack": 0.5, "release": 1.1 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0, "sound": "drumroll", "gain": 0.6, "pitch": [1, 1], "loop": { "until": 1.03 }, "envelope": { "attack": 0.3, "release": 0.03 } },
+        { "t": 0.1, "sound": "cameraSnap", "gain": 0.32, "pitch": [1, 1.05], "x": 0.2 },
+        { "t": 0.24, "sound": "cameraSnap", "gain": 0.3, "pitch": [1.1, 1.15], "x": 0.8 },
+        { "t": 1.06, "sound": "bassDrop", "gain": 0.46, "pitch": [0.95, 1] },
+        { "t": 1.07, "sound": "cannon", "gain": 0.5, "pitch": [1.2, 1.25], "x": 0.85 },
+        { "t": 1.13, "sound": "applause", "gain": 0.7, "pitch": [1, 1.02], "envelope": { "attack": 0.1, "release": 0.8 } },
+        { "t": 1.14, "sound": "fanfare", "gain": 0.62, "pitch": [1, 1] },
+        { "t": 2.06, "sound": "chime", "gain": 0.32, "pitch": [1, 1] },
+        { "t": 2.5, "sound": "bell", "gain": 0.34, "pitch": [0.891, 0.891] },
+        { "t": 2.76, "sound": "sparklePing", "gain": 0.26, "pitch": [1.05, 1.1], "at": { "character": "trophy" } }
+      ] }
     ]
   },
   "haptics": {

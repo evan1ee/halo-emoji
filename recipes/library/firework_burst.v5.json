@@ -8,7 +8,7 @@
     "summary": "Night falls and a 🤩 looks up: one gold shell climbs and opens into a willow that weeps to the ground, a blue peony with a ruby heart answers, then three at once break into crackling chrysanthemums that light the face in each colour before the last glitter drifts down.",
     "category": "celebration",
     "tags": ["emoji", "fireworks", "celebration", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -60,7 +60,12 @@
       "wash.shake",
       "emoji.flex",
       "emoji.acting",
-      "expression.surprise.amazed"
+      "expression.surprise.amazed",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.applause",
+      "audio.sound.bassDrop",
+      "audio.sound.breeze"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -1035,103 +1040,33 @@
     }
   },
   "audio": {
+    "duck": { "amount": 0.4, "attack": 0.015, "release": 0.5 },
     "tracks": [
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 0.02,
-            "sound": "launch",
-            "gain": 0.7,
-            "pitch": [0.95, 1]
-          },
-          {
-            "t": 0.1,
-            "sound": "whistle",
-            "gain": 0.3,
-            "pitch": [0.95, 1],
-            "loop": {
-              "until": 0.58
-            },
-            "envelope": {
-              "attack": 0.05,
-              "release": 0.05
-            }
-          },
-          {
-            "t": 0.62,
-            "sound": "boom",
-            "gain": 0.95,
-            "pitch": [0.85, 0.9]
-          },
-          {
-            "t": 0.76,
-            "sound": "launch",
-            "gain": 0.5,
-            "pitch": [1.1, 1.16],
-            "x": -0.4
-          },
-          {
-            "t": 0.95,
-            "sound": "crackle",
-            "gain": 0.35,
-            "pitch": [0.85, 0.9]
-          },
-          {
-            "t": 1.32,
-            "sound": "boom",
-            "gain": 0.8,
-            "pitch": [1.05, 1.1],
-            "x": -0.4
-          },
-          {
-            "t": 1.66,
-            "sound": "launch",
-            "gain": 0.6,
-            "pitch": [0.95, 1],
-            "x": 0.4
-          },
-          {
-            "t": 2.2,
-            "sound": "boom",
-            "gain": 0.85,
-            "pitch": [1, 1.05],
-            "x": 0.4
-          },
-          {
-            "t": 2.3200000000000003,
-            "sound": "boom",
-            "gain": 0.75,
-            "pitch": [1.12, 1.18],
-            "x": -0.4
-          },
-          {
-            "t": 2.46,
-            "sound": "cannon",
-            "gain": 1,
-            "pitch": [0.75, 0.8]
-          },
-          {
-            "t": 3.0,
-            "sound": "crackle",
-            "gain": 0.85,
-            "pitch": [1.1, 1.18]
-          },
-          {
-            "t": 3.35,
-            "sound": "crackle",
-            "gain": 0.5,
-            "pitch": [1.25, 1.32],
-            "x": 0.3
-          },
-          {
-            "t": 3.5,
-            "sound": "shimmer",
-            "gain": 0.3,
-            "pitch": [1, 1.04]
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 0.62, "sound": "boom", "gain": 0.95, "pitch": [0.85, 0.9] },
+        { "t": 1.32, "sound": "boom", "gain": 0.8, "pitch": [1.05, 1.1], "x": 0.3 },
+        { "t": 2.2, "sound": "boom", "gain": 0.85, "pitch": [1, 1.05], "x": 0.7 },
+        { "t": 2.3200000000000003, "sound": "boom", "gain": 0.75, "pitch": [1.12, 1.18], "x": 0.3 },
+        { "t": 2.46, "sound": "cannon", "gain": 1, "pitch": [0.75, 0.8] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "breeze", "gain": 0.11, "pitch": [0.7, 0.735], "loop": { "until": 4.3 }, "envelope": { "attack": 0.4, "release": 0.8 } },
+        { "t": 3, "sound": "applause", "gain": 0.32, "pitch": [0.95, 1], "envelope": { "attack": 0.5, "release": 1 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.02, "sound": "launch", "gain": 0.7, "pitch": [0.95, 1] },
+        { "t": 0.1, "sound": "whistle", "gain": 0.3, "pitch": [0.95, 1], "loop": { "until": 0.58 }, "envelope": { "attack": 0.05, "release": 0.05 } },
+        { "t": 0.76, "sound": "launch", "gain": 0.5, "pitch": [1.1, 1.16], "x": 0.3 },
+        { "t": 0.78, "sound": "whistle", "gain": 0.2, "pitch": [1.05, 1.1], "x": 0.3, "loop": { "until": 1.28 }, "envelope": { "attack": 0.05, "release": 0.04 }, "curves": { "pitch": { "curve": [[0.78, 0.8], [1.28, 1.35]] } } },
+        { "t": 0.95, "sound": "crackle", "gain": 0.35, "pitch": [0.85, 0.9] },
+        { "t": 1.66, "sound": "launch", "gain": 0.6, "pitch": [0.95, 1], "x": 0.7 },
+        { "t": 1.68, "sound": "whistle", "gain": 0.18, "pitch": [1, 1.05], "x": 0.7, "loop": { "until": 2.15 }, "envelope": { "attack": 0.05, "release": 0.04 }, "curves": { "pitch": { "curve": [[1.68, 0.8], [2.15, 1.5]] } } },
+        { "t": 2.47, "sound": "bassDrop", "gain": 0.42, "pitch": [0.8, 0.85] },
+        { "t": 3, "sound": "crackle", "gain": 0.85, "pitch": [1.1, 1.18] },
+        { "t": 3.35, "sound": "crackle", "gain": 0.5, "pitch": [1.25, 1.32], "x": 0.65 },
+        { "t": 3.5, "sound": "shimmer", "gain": 0.3, "pitch": [1, 1.04] },
+        { "t": 3.75, "sound": "crackle", "gain": 0.24, "pitch": [1.35, 1.45], "x": 0.3 }
+      ] }
     ]
   },
   "haptics": {

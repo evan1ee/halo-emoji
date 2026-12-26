@@ -8,7 +8,7 @@
     "category": "love",
     "tags": ["sadness", "loss", "hope"],
     "origin": "ai",
-    "revision": 3,
+    "revision": 4,
     "author": {
       "kind": "creator",
       "id": "cr_0123456789abcdefghjkmnpqrs"
@@ -56,7 +56,11 @@
       "stage.camera",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.motion",
+      "audio.sound.bubblePop",
+      "audio.sound.squeeze",
+      "audio.sound.windChime"
     ]
   },
   "stage": {
@@ -445,61 +449,23 @@
   },
   "audio": {
     "tracks": [
-      {
-        "role": "ambient",
-        "events": [
-          {
-            "t": 0.2,
-            "sound": "lullaby",
-            "gain": 0.4,
-            "pitch": [0.8, 0.8],
-            "envelope": {
-              "attack": 0.6,
-              "release": 1.2
-            }
-          },
-          {
-            "t": 1,
-            "sound": "notePluck",
-            "gain": 0.35,
-            "pitch": [0.75, 0.75]
-          },
-          {
-            "t": 1.7,
-            "sound": "notePluck",
-            "gain": 0.3,
-            "pitch": [0.67, 0.67]
-          },
-          {
-            "t": 2.2,
-            "sound": "padSwell",
-            "gain": 0.3,
-            "pitch": [0.7, 0.72]
-          }
-        ]
-      },
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 3.05,
-            "sound": "splash",
-            "gain": 0.35,
-            "pitch": [1.6, 1.65]
-          },
-          {
-            "t": 3.3,
-            "sound": "harp",
-            "gain": 0.45,
-            "pitch": [1, 1]
-          },
-          {
-            "t": 3.7,
-            "sound": "chime",
-            "gain": 0.35
-          }
-        ]
-      }
+      { "role": "ambient", "events": [
+        { "t": 0.2, "sound": "lullaby", "gain": 0.4, "pitch": [0.8, 0.8], "envelope": { "attack": 0.6, "release": 1.2 } },
+        { "t": 1, "sound": "notePluck", "gain": 0.35, "pitch": [0.75, 0.75] },
+        { "t": 1.7, "sound": "notePluck", "gain": 0.3, "pitch": [0.67, 0.67] },
+        { "t": 2.2, "sound": "padSwell", "gain": 0.3, "pitch": [0.7, 0.72] },
+        { "t": 3.35, "sound": "padSwell", "gain": 0.3, "pitch": [0.595, 0.595] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 2.1, "sound": "squeeze", "gain": 0.15, "pitch": [0.5, 0.55], "at": { "character": "rose" } },
+        { "t": 3.05, "sound": "splash", "gain": 0.35, "pitch": [1.6, 1.65] },
+        { "t": 3.06, "sound": "bubblePop", "gain": 0.26, "pitch": [1.3, 1.4], "at": { "character": "sprout" } },
+        { "t": 3.3, "sound": "harp", "gain": 0.45, "pitch": [1, 1] },
+        { "t": 3.55, "sound": "windChime", "gain": 0.2, "pitch": [1, 1], "at": { "character": "sprout" } },
+        { "t": 3.7, "sound": "chime", "gain": 0.35 },
+        { "t": 3.88, "sound": "notePluck", "gain": 0.22, "pitch": [1.189, 1.189], "at": { "character": "sprout" } },
+        { "t": 4.04, "sound": "notePluck", "gain": 0.2, "pitch": [1.498, 1.498], "at": { "character": "sprout" } }
+      ] }
     ]
   },
   "haptics": {

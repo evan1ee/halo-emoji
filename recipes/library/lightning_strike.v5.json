@@ -8,7 +8,7 @@
     "summary": "Rain drives under a brooding 🌩️ that flickers from inside; a bolt rips down and ⚡ slams in where it lands, light first, thunder a beat behind; just as the ground settles a second, wider bolt answers and the storm mutters off.",
     "category": "power",
     "tags": ["emoji", "lightning", "electric", "power", "catalogue-v1"],
-    "revision": 5,
+    "revision": 6,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -61,7 +61,11 @@
       "shape.flash",
       "shape.ring",
       "variation.profile.weather",
-      "emoji.flex"
+      "emoji.flex",
+      "audio.motion",
+      "audio.sound.bassDrop",
+      "audio.sound.fizz",
+      "audio.sound.splash"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -1040,94 +1044,30 @@
     }
   },
   "audio": {
-    "duck": {
-      "amount": 0.5,
-      "attack": 0.01,
-      "release": 0.5
-    },
+    "duck": { "amount": 0.5, "attack": 0.01, "release": 0.5 },
     "tracks": [
-      {
-        "role": "ambient",
-        "events": [
-          {
-            "t": 0,
-            "sound": "rain",
-            "gain": 0.4,
-            "pitch": [0.95, 1],
-            "loop": {
-              "until": 3.7
-            },
-            "envelope": {
-              "attack": 0.3,
-              "release": 0.4
-            }
-          }
-        ]
-      },
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 0.66,
-            "sound": "thunder",
-            "gain": 0.2,
-            "pitch": [1.3, 1.35]
-          },
-          {
-            "t": 1.0,
-            "sound": "zap",
-            "gain": 0.95,
-            "pitch": [0.9, 0.95]
-          },
-          {
-            "t": 1.17,
-            "sound": "zap",
-            "gain": 0.5,
-            "pitch": [1.2, 1.25]
-          },
-          {
-            "t": 1.32,
-            "sound": "thunder",
-            "gain": 0.9,
-            "pitch": [0.9, 0.94]
-          },
-          {
-            "t": 2.35,
-            "sound": "zap",
-            "gain": 1,
-            "pitch": [0.75, 0.8]
-          },
-          {
-            "t": 2.36,
-            "sound": "boom",
-            "gain": 0.6,
-            "pitch": [0.8, 0.84]
-          },
-          {
-            "t": 2.42,
-            "sound": "thunder",
-            "gain": 1,
-            "pitch": [0.72, 0.76]
-          }
-        ]
-      },
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 1.5,
-            "sound": "crackle",
-            "gain": 0.25,
-            "pitch": [1.5, 1.6]
-          },
-          {
-            "t": 3.4,
-            "sound": "thunder",
-            "gain": 0.16,
-            "pitch": [0.6, 0.64]
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 1, "sound": "zap", "gain": 0.95, "pitch": [0.9, 0.95] },
+        { "t": 1.17, "sound": "zap", "gain": 0.5, "pitch": [1.2, 1.25] },
+        { "t": 1.32, "sound": "thunder", "gain": 0.9, "pitch": [0.9, 0.94] },
+        { "t": 2.35, "sound": "zap", "gain": 1, "pitch": [0.75, 0.8] },
+        { "t": 2.36, "sound": "boom", "gain": 0.6, "pitch": [0.8, 0.84] },
+        { "t": 2.42, "sound": "thunder", "gain": 1, "pitch": [0.72, 0.76] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "rain", "gain": 0.4, "pitch": [0.95, 1], "loop": { "until": 3.7 }, "envelope": { "attack": 0.3, "release": 0.4 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.55, "sound": "fizz", "gain": 0.26, "pitch": [1.2, 1.25], "at": { "character": "cloud" }, "loop": { "until": 0.98 }, "envelope": { "attack": 0.2, "release": 0.01 }, "curves": { "gain": { "curve": [[0.55, 0.2], [0.98, 1.2]] } } },
+        { "t": 0.66, "sound": "thunder", "gain": 0.2, "pitch": [1.3, 1.35] },
+        { "t": 1.5, "sound": "crackle", "gain": 0.25, "pitch": [1.5, 1.6] },
+        { "t": 1.86, "sound": "fizz", "gain": 0.3, "pitch": [1.05, 1.1], "at": { "character": "cloud" }, "loop": { "until": 2.33 }, "envelope": { "attack": 0.2, "release": 0.01 }, "curves": { "gain": { "curve": [[1.86, 0.2], [2.33, 1.4]] } } },
+        { "t": 2.36, "sound": "bassDrop", "gain": 0.55, "pitch": [0.75, 0.8] },
+        { "t": 2.62, "sound": "crackle", "gain": 0.26, "pitch": [1.4, 1.5], "at": { "character": "bolt" } },
+        { "t": 3.12, "sound": "splash", "gain": 0.13, "pitch": [1.7, 1.8], "x": 0.24 },
+        { "t": 3.4, "sound": "thunder", "gain": 0.16, "pitch": [0.6, 0.64] },
+        { "t": 3.44, "sound": "splash", "gain": 0.1, "pitch": [1.85, 1.95], "x": 0.74 }
+      ] }
     ]
   },
   "haptics": {

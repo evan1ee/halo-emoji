@@ -8,7 +8,7 @@
     "summary": "A 🚀 sits on the pad venting steam and trembling harder through the countdown; ignition throws a ground-hugging exhaust cloud out to both sides, then it claws upward on a roaring flame, banks toward a waiting 🌙 and shrinks into the night, leaving a smoke column and a twinkle.",
     "category": "wealth",
     "tags": ["emoji", "rocket", "launch", "wealth", "ambition", "catalogue-v1"],
-    "revision": 5,
+    "revision": 6,
     "origin": "ai",
     "author": {
       "kind": "creator",
@@ -58,7 +58,15 @@
       "material.ember",
       "visual.layerAnchors",
       "wash.backdrop",
-      "emoji.flex"
+      "emoji.flex",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.boom",
+      "audio.sound.breeze",
+      "audio.sound.crackle",
+      "audio.sound.crystalChoir",
+      "audio.sound.notePluck",
+      "audio.sound.windChime"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -1165,49 +1173,30 @@
     }
   },
   "audio": {
+    "duck": { "amount": 0.35, "attack": 0.015, "release": 0.5 },
     "tracks": [
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 0.2,
-            "sound": "steamHiss",
-            "gain": 0.4,
-            "pitch": [1, 1.05]
-          },
-          {
-            "t": 0.75,
-            "sound": "steamHiss",
-            "gain": 0.5,
-            "pitch": [0.92, 0.96]
-          },
-          {
-            "t": 0.85,
-            "sound": "roar",
-            "gain": 0.75,
-            "pitch": [0.86, 0.9],
-            "loop": {
-              "until": 2.3
-            },
-            "envelope": {
-              "attack": 0.08,
-              "release": 0.4
-            }
-          },
-          {
-            "t": 1.1,
-            "sound": "launch",
-            "gain": 0.9,
-            "pitch": [0.85, 0.9]
-          },
-          {
-            "t": 2.42,
-            "sound": "sparklePing",
-            "gain": 0.5,
-            "pitch": [1.2, 1.26]
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 1.1, "sound": "launch", "gain": 0.9, "pitch": [0.85, 0.9] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "breeze", "gain": 0.13, "pitch": [0.65, 0.7], "loop": { "until": 3.5 }, "envelope": { "attack": 0.3, "release": 0.8 } },
+        { "t": 2.45, "sound": "crystalChoir", "gain": 0.28, "pitch": [0.749, 0.749], "envelope": { "attack": 0.3, "release": 0.8 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.2, "sound": "steamHiss", "gain": 0.4, "pitch": [1, 1.05] },
+        { "t": 0.25, "sound": "notePluck", "gain": 0.34, "pitch": [1, 1] },
+        { "t": 0.45, "sound": "notePluck", "gain": 0.34, "pitch": [1, 1] },
+        { "t": 0.65, "sound": "notePluck", "gain": 0.34, "pitch": [1, 1] },
+        { "t": 0.75, "sound": "steamHiss", "gain": 0.5, "pitch": [0.92, 0.96] },
+        { "t": 0.85, "sound": "roar", "gain": 0.75, "pitch": [0.86, 0.9], "loop": { "until": 2.3 }, "envelope": { "attack": 0.08, "release": 0.4 }, "at": { "character": "rocket" }, "curves": { "gain": { "curve": [[0.85, 0.7], [1.1, 1], [2.3, 0.4]] }, "cutoff": { "curve": [[1.1, 12000], [1.6, 5000], [2.3, 700]] } } },
+        { "t": 0.85, "sound": "notePluck", "gain": 0.41, "pitch": [2, 2] },
+        { "t": 1.11, "sound": "boom", "gain": 0.6, "pitch": [0.78, 0.82] },
+        { "t": 1.5, "sound": "crackle", "gain": 0.28, "pitch": [0.8, 0.86], "at": { "character": "rocket" } },
+        { "t": 2.42, "sound": "sparklePing", "gain": 0.5, "pitch": [1.2, 1.26] },
+        { "t": 2.68, "sound": "windChime", "gain": 0.24, "pitch": [1.122, 1.122], "x": 0.28 },
+        { "t": 2.92, "sound": "notePluck", "gain": 0.2, "pitch": [1.498, 1.498], "x": 0.28 },
+        { "t": 3.12, "sound": "notePluck", "gain": 0.16, "pitch": [2.245, 2.245], "x": 0.28 }
+      ] }
     ]
   },
   "haptics": {

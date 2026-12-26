@@ -89,7 +89,8 @@ struct RecipeAttributionTests {
         r["signature"] = ["alg": "Ed25519", "keyId": "key_" + String(repeating: "a", count: 26), "value": String(repeating: "A", count: 86)]
         #expect(try RecipeIntegrity.contentHash(recipeJSON: r) == h)
 
-        // Compare against Node's contentHash when available on the host.
+        #if os(macOS)
+        // Compare against Node's contentHash when available on the host. `Process` does not exist on iOS.
         let node = Process()
         node.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         let repoRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -104,6 +105,7 @@ struct RecipeAttributionTests {
             let nodeHash = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
             #expect(try RecipeIntegrity.contentHash(recipeJSON: Self.makeOriginal()) == nodeHash)
         }
+        #endif
     }
 
     @Test("Ed25519 manifest signing verifies creator attribution and rejects tampering")

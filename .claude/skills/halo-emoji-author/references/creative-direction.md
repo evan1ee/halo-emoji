@@ -13,7 +13,7 @@ Ask: what would this object or face physically do, if it were alive for four sec
 |---|---|
 | A container of energy (💣 🧨 🍾 🎁) | Pressure builds visibly (tremble, swell, fuse, cork strain) before it releases |
 | A living body (❤️ 🦋 🐦 🌱) | Breathing, beating, flapping, growing; it reacts to forces (wind, gravity) |
-| A face (😂 😭 😡 😍) | The expression escalates through glyph changes and body language (squash, topple, shake, melt). Bend it: `bend` leans a face into a run or away from a blow, `bulge` puffs it up before a sneeze or a burst, `squash` with `squashAngle` flattens it against what it hits, and `jiggle` on the character lets a soft body lag and settle. An expression with `acting` (0 to 1) does this by itself, in the rhythm of its feeling, with tears, sweat or stars at the right place on the face. Two characters that touch (a hug, a headbutt, a landing) press on each other instead of overlapping when both have `contact`: 0 is hard, 1 is soft. Bring them just into each other, and keep the pair level |
+| A face (😂 😭 😡 😍) | The expression escalates through glyph changes and body language (squash, topple, shake, melt), played with the whole body: see [acting.md](acting.md) |
 | A natural force (⚡ 🌊 🌪️ ☄️) | It travels and has a direction, a contact point and consequences where it lands |
 | A symbol of an occasion (🎂 🏮 🎆 🎉) | It performs the ritual of the occasion (candles lit and blown, lanterns released, a launch and bloom) |
 | A gesture (🙏 🫶 👏 🤝) | It performs the gesture with weight and timing, and something answers it |
@@ -90,7 +90,8 @@ hero's action.
 
 ## Sound design
 
-- Build a **phrase**, not a single hit: tell → build → hit → tail. Three or more cues across two or more sound families.
+- Build a **phrase**, not a single hit: tell → build → hit → tail, over a bed and with an ending. How to layer, move, place and
+  tune it is in [sound.md](sound.md).
 - Choose sounds by **meaning** (a singing bowl for gratitude, a kettle whistle for rage), not by genre defaults.
   `list_capabilities` with `kind: "sound"` lists what exists.
 - The acoustic space (`stage.space`) is part of the identity: intimate for feelings, studio for comedy, cathedral for

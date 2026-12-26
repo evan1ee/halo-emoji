@@ -8,7 +8,7 @@
     "category": "celebration",
     "tags": ["surprise", "party", "confetti"],
     "origin": "ai",
-    "revision": 3,
+    "revision": 4,
     "author": {
       "kind": "creator",
       "id": "cr_0123456789abcdefghjkmnpqrs"
@@ -56,8 +56,14 @@
       "wash.flash",
       "emoji.flex",
       "emoji.acting",
-      "emoji.overlay",
-      "expression.surprise.surprised"
+      "expression.surprise.surprised",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.boing",
+      "audio.sound.cameraSnap",
+      "audio.sound.flutter",
+      "audio.sound.notePluck",
+      "audio.sound.squeeze"
     ]
   },
   "stage": {
@@ -556,68 +562,36 @@
     }
   },
   "audio": {
+    "duck": { "amount": 0.4, "attack": 0.015, "release": 0.25 },
     "tracks": [
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 0.3,
-            "sound": "breeze",
-            "gain": 0.25,
-            "pitch": [0.7, 0.72]
-          },
-          {
-            "t": 1.05,
-            "sound": "lockClick",
-            "gain": 0.7
-          },
-          {
-            "t": 1.25,
-            "sound": "corkPop",
-            "gain": 0.9
-          },
-          {
-            "t": 1.28,
-            "sound": "honk",
-            "gain": 0.6,
-            "pitch": [1, 1.05]
-          },
-          {
-            "t": 1.4,
-            "sound": "applause",
-            "gain": 0.55,
-            "envelope": {
-              "attack": 0.1,
-              "release": 0.8
-            }
-          }
-        ]
-      },
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 2.1,
-            "sound": "discoBeat",
-            "gain": 0.6
-          },
-          {
-            "t": 2.55,
-            "sound": "discoBeat",
-            "gain": 0.6
-          },
-          {
-            "t": 2.7,
-            "sound": "clap",
-            "gain": 0.45
-          },
-          {
-            "t": 3,
-            "sound": "discoBeat",
-            "gain": 0.6
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 1.25, "sound": "corkPop", "gain": 0.9 }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 1.42, "sound": "flutter", "gain": 0.22, "pitch": [0.85, 0.92], "at": { "character": "ball" }, "loop": { "until": 2.8 }, "envelope": { "attack": 0.2, "release": 0.6 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.2, "sound": "squeeze", "gain": 0.14, "pitch": [0.5, 0.54], "at": { "character": "friend" } },
+        { "t": 0.3, "sound": "breeze", "gain": 0.25, "pitch": [0.7, 0.72] },
+        { "t": 0.72, "sound": "squeeze", "gain": 0.16, "pitch": [0.45, 0.48], "at": { "character": "friend" } },
+        { "t": 1.05, "sound": "lockClick", "gain": 0.7 },
+        { "t": 1.06, "sound": "cameraSnap", "gain": 0.5, "pitch": [1, 1.05] },
+        { "t": 1.28, "sound": "honk", "gain": 0.6, "pitch": [1, 1.05] },
+        { "t": 1.32, "sound": "boing", "gain": 0.3, "pitch": [1.2, 1.26], "at": { "character": "friend" } },
+        { "t": 1.4, "sound": "applause", "gain": 0.55, "envelope": { "attack": 0.1, "release": 0.8 } },
+        { "t": 2.1, "sound": "discoBeat", "gain": 0.6 },
+        { "t": 2.1, "sound": "notePluck", "gain": 0.3, "pitch": [1, 1], "x": 0.4 },
+        { "t": 2.32, "sound": "notePluck", "gain": 0.27, "pitch": [1.26, 1.26], "x": 0.6 },
+        { "t": 2.55, "sound": "discoBeat", "gain": 0.6 },
+        { "t": 2.55, "sound": "notePluck", "gain": 0.3, "pitch": [1.498, 1.498], "x": 0.4 },
+        { "t": 2.7, "sound": "clap", "gain": 0.45 },
+        { "t": 2.77, "sound": "notePluck", "gain": 0.27, "pitch": [1.26, 1.26], "x": 0.6 },
+        { "t": 3, "sound": "discoBeat", "gain": 0.6 },
+        { "t": 3, "sound": "notePluck", "gain": 0.3, "pitch": [1.498, 1.498], "x": 0.4 },
+        { "t": 3.22, "sound": "notePluck", "gain": 0.27, "pitch": [1.682, 1.682], "x": 0.6 },
+        { "t": 3.4, "sound": "notePluck", "gain": 0.36, "pitch": [2, 2], "x": 0.5 },
+        { "t": 3.4, "sound": "honk", "gain": 0.36, "pitch": [1.12, 1.18], "at": { "character": "friend" } }
+      ] }
     ]
   },
   "haptics": {

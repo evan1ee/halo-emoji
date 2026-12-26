@@ -1,7 +1,7 @@
 {
   "format": "halo-emoji.generation-report",
   "id": "ai.contagious_laugh",
-  "contentHash": "sha256:7eb1c86b75c638ceb44dad2b09d983dc97386951ce05a2e9108087056952550f",
+  "contentHash": "sha256:e65311c974b9d2fdbbee9c258f6fffebef41f9dd6b2bef4251000e7e8fa02116",
   "prompt": "Laughing.",
   "accepted": true,
   "renderer": {
@@ -31,7 +31,7 @@
     {
       "id": "T4-budget",
       "pass": true,
-      "detail": "peak particles 15/500, soft fill 0/12"
+      "detail": "peak particles 119/500, soft fill 2.1427/12"
     },
     {
       "id": "T5-visual-gates-dark",
@@ -75,60 +75,62 @@
     }
   ],
   "creative": {
-    "mean": 4.86,
+    "mean": 5,
     "scores": {
+      "screen_presence": 5,
       "emoji_identity": 5,
       "motion": 5,
       "temporal_arc": 5,
       "visual_impact": 5,
       "composition": 5,
       "sensory": 5,
-      "originality": 4
+      "originality": 5
     }
   },
   "diversity": {
     "verdict": "distinct",
-    "maxSimilarity": 0.574,
+    "maxSimilarity": 0.507,
     "nearest": [
       {
         "id": "laugh_explosion",
-        "composition": 0.574,
-        "shared": [
-          "spatial",
-          "palette"
-        ]
-      },
-      {
-        "id": "ai.jack_in_the_box",
-        "composition": 0.485,
+        "composition": 0.507,
         "shared": [
           "palette"
         ]
       },
       {
-        "id": "ai.jack_in_the_box",
-        "composition": 0.485,
-        "shared": [
-          "palette"
-        ]
+        "id": "celebration_burst",
+        "composition": 0.499,
+        "shared": []
+      },
+      {
+        "id": "disco_dancer",
+        "composition": 0.494,
+        "shared": []
       }
     ]
   },
   "archetypes": [],
   "rendered": {
     "duration": 4.1,
-    "peakEnergy": 0.0972,
-    "peakTime": 2.5,
-    "peakLit": 0.1108,
-    "startRatio": 0.587,
-    "endRatio": 0.428,
-    "bodyMotion": 0.0126,
-    "maxEmojiPx": 182.4,
-    "emojiAtPeak": 182.4
+    "peakEnergy": 0.2175,
+    "peakTime": 2.8,
+    "peakLit": 0.4678,
+    "startRatio": 0.397,
+    "endRatio": 0.323,
+    "bodyMotion": 0.026,
+    "maxEmojiPx": 237.1,
+    "bodyEmojiPx": 205.4,
+    "bodyLit": 0.2959,
+    "emptyShare": 0,
+    "bodyEnergy": 0.1627,
+    "bodySpan": 0.649,
+    "maxMotion": 0.0501,
+    "emojiAtPeak": 237.1
   },
   "budget": {
-    "peakParticles": 15,
-    "peakSoftFill": 0
+    "peakParticles": 119,
+    "peakSoftFill": 2.1427
   },
   "humanReview": {
     "status": "pending",
