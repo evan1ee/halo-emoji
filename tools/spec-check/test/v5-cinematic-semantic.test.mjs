@@ -232,5 +232,6 @@ test('a recipe asks for exactly the scene capabilities it uses', () => {
   for (const id of ['visual.colliders', 'visual.masks', 'visual.liquid', 'stage.camera-depth']) assert.ok(used(scene).includes(id), id);
   for (const id of ['visual.chains', 'visual.liquid', 'stage.camera-depth']) assert.ok(used(angler).includes(id), id);
   for (const id of ['audio.motion', 'audio.ducking', 'haptics.curves']) assert.ok(used(flyby).includes(id), id);
-  for (const id of ['visual.colliders', 'visual.masks', 'visual.liquid', 'visual.chains', 'stage.camera-depth', 'audio.motion', 'audio.ducking', 'haptics.curves']) assert.ok(!used(base()).includes(id), id);
+  const plain = { ...base(), audio: { tracks: [{ role: 'impact', events: [{ t: 1, sound: 'boom', gain: 0.5 }] }] } };
+  for (const id of ['visual.colliders', 'visual.masks', 'visual.liquid', 'visual.chains', 'stage.camera-depth', 'audio.motion', 'audio.ducking', 'haptics.curves']) assert.ok(!used(plain).includes(id), id);
 });

@@ -12,7 +12,7 @@
       "finale"
     ],
     "origin": "ai",
-    "revision": 1
+    "revision": 2
   },
   "requires": {
     "audio": "preferred",
@@ -899,13 +899,13 @@
             "t": 0.15,
             "sound": "launch",
             "gain": 0.5,
-            "x": -0.5
+            "x": 0.25
           },
           {
             "t": 0.7,
             "sound": "launch",
             "gain": 0.55,
-            "x": 0.5
+            "x": 0.75
           },
           {
             "t": 1.2,
@@ -931,13 +931,13 @@
             "t": 1.82,
             "sound": "cannon",
             "gain": 0.8,
-            "x": -0.4
+            "x": 0.3
           },
           {
             "t": 1.88,
             "sound": "bang",
             "gain": 0.8,
-            "x": 0.4
+            "x": 0.7
           },
           {
             "t": 2.1,

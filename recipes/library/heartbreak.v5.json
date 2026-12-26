@@ -8,7 +8,7 @@
     "summary": "A red heart beats strongly, then weaker, then barely; on the last faltering beat it cracks into 💔 with a sharp snap, shudders, and sinks as red shards fall away, the warmth drains to a cold grey-blue and wilted petals drift down to a low, slow music box.",
     "category": "love",
     "tags": ["emoji", "heartbreak", "sad", "love", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -54,7 +54,13 @@
       "wash.shake",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.ducking",
+      "audio.sound.bassDrop",
+      "audio.sound.breeze",
+      "audio.sound.clink",
+      "audio.sound.ice",
+      "audio.sound.notePluck"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -670,46 +676,27 @@
     }
   },
   "audio": {
+    "duck": { "amount": 0.4, "attack": 0.015, "release": 0.5 },
     "tracks": [
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 0.28,
-            "sound": "heartbeat",
-            "gain": 0.85,
-            "pitch": [1, 1.02]
-          },
-          {
-            "t": 0.92,
-            "sound": "heartbeat",
-            "gain": 0.62,
-            "pitch": [0.93, 0.95]
-          },
-          {
-            "t": 1.58,
-            "sound": "heartbeat",
-            "gain": 0.4,
-            "pitch": [0.85, 0.87]
-          },
-          {
-            "t": 1.9,
-            "sound": "snip",
-            "gain": 0.95,
-            "pitch": [0.78, 0.84]
-          },
-          {
-            "t": 2.02,
-            "sound": "lullaby",
-            "gain": 0.42,
-            "pitch": [0.78, 0.8],
-            "envelope": {
-              "attack": 0.2,
-              "release": 0.6
-            }
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 1.9, "sound": "snip", "gain": 0.95, "pitch": [0.78, 0.84] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 1.98, "sound": "breeze", "gain": 0.26, "pitch": [0.6, 0.64], "loop": { "until": 3.6 }, "envelope": { "attack": 0.4, "release": 0.8 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.28, "sound": "heartbeat", "gain": 0.85, "pitch": [1, 1.02] },
+        { "t": 0.44, "sound": "heartbeat", "gain": 0.5, "pitch": [0.86, 0.8858] },
+        { "t": 0.92, "sound": "heartbeat", "gain": 0.62, "pitch": [0.93, 0.95] },
+        { "t": 1.09, "sound": "heartbeat", "gain": 0.32, "pitch": [0.8, 0.8240000000000001] },
+        { "t": 1.58, "sound": "heartbeat", "gain": 0.4, "pitch": [0.85, 0.87] },
+        { "t": 1.9, "sound": "ice", "gain": 0.36, "pitch": [1.3, 1.36] },
+        { "t": 1.91, "sound": "bassDrop", "gain": 0.4, "pitch": [0.78, 0.82] },
+        { "t": 2.02, "sound": "lullaby", "gain": 0.42, "pitch": [0.78, 0.8], "envelope": { "attack": 0.2, "release": 0.6 } },
+        { "t": 2.32, "sound": "clink", "gain": 0.2, "pitch": [0.85, 0.92], "x": 0.34 },
+        { "t": 2.62, "sound": "clink", "gain": 0.14, "pitch": [0.95, 1.05], "x": 0.66 },
+        { "t": 3.3, "sound": "notePluck", "gain": 0.28, "pitch": [0.47, 0.47] }
+      ] }
     ]
   },
   "haptics": {

@@ -1,0 +1,1793 @@
+{
+  "format": "halo-emoji.recipe",
+  "schema": 5,
+  "id": "ai.breath_of_wishes",
+  "meta": {
+    "name": "Breath of Wishes",
+    "summary": "A 😊 leans in to a 🎂, fills up with air until it is round and blows: the cake bends in the gust and the candle light tears off, curls up and gathers overhead. One dark beat while both look up, then the wish bursts open and they jump for joy under it.",
+    "category": "celebration",
+    "tags": [
+      "birthday",
+      "wish",
+      "candles",
+      "magic"
+    ],
+    "origin": "ai",
+    "revision": 1
+  },
+  "requires": {
+    "audio": "preferred",
+    "haptics": "preferred",
+    "fallback": "none",
+    "registry": 37,
+    "capabilities": [
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.applause",
+      "audio.sound.bassDrop",
+      "audio.sound.boing",
+      "audio.sound.boom",
+      "audio.sound.breeze",
+      "audio.sound.chime",
+      "audio.sound.crackle",
+      "audio.sound.crystalChoir",
+      "audio.sound.fanfare",
+      "audio.sound.flutter",
+      "audio.sound.pop",
+      "audio.sound.shimmer",
+      "audio.sound.squeeze",
+      "audio.sound.swoosh",
+      "audio.sound.windChime",
+      "audio.space.outdoor",
+      "audio.tracks",
+      "emoji.acting",
+      "emoji.character",
+      "emoji.contact",
+      "emoji.extended-ease",
+      "emoji.flex",
+      "emoji.glyph-swap",
+      "emoji.keyframes",
+      "emoji.look",
+      "emoji.parts",
+      "emoji.shadow",
+      "emoji.wobble",
+      "expression.happy.excited",
+      "haptic.flutter",
+      "haptic.impact",
+      "haptic.style.heavy",
+      "haptic.swell",
+      "haptic.thud",
+      "material.billow",
+      "modifier.depth",
+      "modifier.flip",
+      "modifier.spin",
+      "modifier.sway",
+      "modifier.trail",
+      "modifier.twinkle",
+      "pass.bloom",
+      "shape.confetti.rectangle",
+      "shape.flash",
+      "shape.glow",
+      "shape.orb",
+      "shape.smoke",
+      "shape.spark",
+      "shape.star",
+      "stage.camera",
+      "text.formation",
+      "timeline.curves",
+      "variation.profile.neutral",
+      "visual.forceFields",
+      "visual.layerAnchors",
+      "visual.lights",
+      "wash.backdrop",
+      "wash.flash"
+    ]
+  },
+  "stage": {
+    "space": "outdoor",
+    "backdrop": {
+      "opacity": 0.84,
+      "color": "#0c0a22",
+      "holdEnd": 4.5
+    },
+    "camera": {
+      "zoom": {
+        "curve": [
+          [
+            0,
+            1.04
+          ],
+          [
+            1.25,
+            1.08,
+            "easeInOut"
+          ],
+          [
+            1.42,
+            1.04,
+            "easeOut"
+          ],
+          [
+            2.3,
+            1.08,
+            "easeInOut"
+          ],
+          [
+            2.46,
+            1,
+            "outExpo"
+          ],
+          [
+            4.6,
+            1.04
+          ]
+        ]
+      },
+      "panY": {
+        "curve": [
+          [
+            1.4,
+            0
+          ],
+          [
+            2.2,
+            0.05,
+            "easeInOut"
+          ],
+          [
+            3.2,
+            0,
+            "easeInOut"
+          ]
+        ]
+      }
+    }
+  },
+  "quality": {
+    "poster": 2.75
+  },
+  "characters": [
+    {
+      "id": "face",
+      "role": "lead",
+      "emoji": "😊",
+      "at": [
+        0.29,
+        0.64
+      ],
+      "scale": 1.95,
+      "zIndex": 4,
+      "facing": "right",
+      "start": 0,
+      "duration": 4.75,
+      "contact": 0.6,
+      "shadow": {
+        "ground": 0.755,
+        "opacity": 0.4
+      },
+      "enter": {
+        "style": "bounce",
+        "duration": 0.3
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0,
+          "bend": 0,
+          "bulge": 0,
+          "squash": 0
+        },
+        {
+          "t": 0.32,
+          "at": [
+            0.29,
+            0.64
+          ],
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.55,
+          "at": [
+            0.29,
+            0.64
+          ],
+          "rotation": 0.1,
+          "bend": 0.4,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.72,
+          "bend": 0.42
+        },
+        {
+          "t": 0.86,
+          "emoji": "😮",
+          "rotation": -0.02,
+          "bend": -0.05,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.2,
+          "at": [
+            0.31,
+            0.625
+          ],
+          "scale": 1.9,
+          "rotation": -0.12,
+          "bend": -0.36,
+          "bulge": 0.7,
+          "squash": -0.06,
+          "ease": "easeIn"
+        },
+        {
+          "t": 1.3,
+          "scale": 1.92,
+          "bulge": 0.74
+        },
+        {
+          "t": 1.38,
+          "emoji": "😗",
+          "at": [
+            0.31,
+            0.64
+          ],
+          "scaleX": 2.05,
+          "scaleY": 1.85,
+          "rotation": 0.16,
+          "bend": 0.62,
+          "bulge": -0.05,
+          "squash": 0,
+          "ease": "outExpo"
+        },
+        {
+          "t": 1.76,
+          "at": [
+            0.32,
+            0.645
+          ],
+          "scaleX": 1.9,
+          "scaleY": 1.85,
+          "bend": 0.5,
+          "bulge": -0.42,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.95,
+          "emoji": "😮",
+          "at": [
+            0.29,
+            0.64
+          ],
+          "scale": 1.95,
+          "rotation": -0.05,
+          "bend": -0.12,
+          "bulge": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.12,
+          "rotation": -0.12,
+          "bend": -0.24,
+          "squash": -0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.26,
+          "squash": -0.12
+        },
+        {
+          "t": 2.4,
+          "at": [
+            0.32,
+            0.66
+          ],
+          "rotation": 0,
+          "bend": 0,
+          "squash": 0.24,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.58,
+          "emoji": "🥳",
+          "at": [
+            0.3,
+            0.52
+          ],
+          "scale": 1.95,
+          "rotation": -0.08,
+          "squash": -0.24,
+          "wobble": 0.6,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.68,
+          "at": [
+            0.3,
+            0.515
+          ],
+          "ease": "linear"
+        },
+        {
+          "t": 2.86,
+          "at": [
+            0.3,
+            0.655
+          ],
+          "scale": 1.9,
+          "rotation": 0.03,
+          "squash": 0.32,
+          "ease": "easeIn"
+        },
+        {
+          "t": 3.06,
+          "at": [
+            0.29,
+            0.57
+          ],
+          "rotation": 0.12,
+          "bend": 0.2,
+          "squash": -0.16,
+          "ease": "easeOut"
+        },
+        {
+          "t": 3.24,
+          "at": [
+            0.295,
+            0.65
+          ],
+          "rotation": 0,
+          "bend": 0,
+          "squash": 0.22,
+          "ease": "easeIn"
+        },
+        {
+          "t": 3.42,
+          "at": [
+            0.29,
+            0.61
+          ],
+          "rotation": -0.08,
+          "bend": -0.12,
+          "squash": -0.1,
+          "ease": "easeOut"
+        },
+        {
+          "t": 3.58,
+          "at": [
+            0.295,
+            0.645
+          ],
+          "rotation": 0,
+          "bend": 0,
+          "squash": 0.1,
+          "ease": "easeIn"
+        },
+        {
+          "t": 3.75,
+          "squash": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 4.1,
+          "at": [
+            0.3,
+            0.64
+          ],
+          "rotation": 0.08,
+          "bend": 0.2,
+          "ease": "easeInOut"
+        }
+      ]
+    },
+    {
+      "id": "cake",
+      "role": "support",
+      "emoji": "🎂",
+      "at": [
+        0.71,
+        0.64
+      ],
+      "scale": 1.85,
+      "zIndex": 3,
+      "start": 0,
+      "duration": 4.75,
+      "contact": 0.6,
+      "shadow": {
+        "ground": 0.755,
+        "opacity": 0.4
+      },
+      "enter": {
+        "style": "pop",
+        "duration": 0.25
+      },
+      "exit": {
+        "style": "fade",
+        "duration": 0.4
+      },
+      "keyframes": [
+        {
+          "t": 0,
+          "bend": 0,
+          "bulge": 0,
+          "squash": 0
+        },
+        {
+          "t": 0.4,
+          "squash": 0
+        },
+        {
+          "t": 0.6,
+          "squash": 0.1,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 0.8,
+          "squash": -0.06,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1,
+          "squash": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.25,
+          "bend": -0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.46,
+          "at": [
+            0.7,
+            0.64
+          ],
+          "bend": 0.5,
+          "rotation": 0.03,
+          "tint": "#3b3d78",
+          "tintAmount": 0,
+          "ease": "easeOut"
+        },
+        {
+          "t": 1.55,
+          "bend": 0.38,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.64,
+          "bend": 0.48,
+          "tintAmount": 0.4,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.74,
+          "bend": 0.44,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 1.9,
+          "at": [
+            0.71,
+            0.64
+          ],
+          "bend": -0.26,
+          "rotation": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.04,
+          "bend": 0.12,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.16,
+          "bend": 0,
+          "squash": -0.06,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 2.4,
+          "tintAmount": 0.4
+        },
+        {
+          "t": 2.46,
+          "at": [
+            0.7,
+            0.66
+          ],
+          "squash": 0.3,
+          "tintAmount": 0,
+          "ease": "easeIn"
+        },
+        {
+          "t": 2.66,
+          "at": [
+            0.71,
+            0.545
+          ],
+          "scale": 1.9,
+          "rotation": 0.06,
+          "squash": -0.2,
+          "ease": "easeOut"
+        },
+        {
+          "t": 2.74,
+          "at": [
+            0.71,
+            0.542
+          ],
+          "ease": "linear"
+        },
+        {
+          "t": 2.92,
+          "at": [
+            0.71,
+            0.655
+          ],
+          "scale": 1.85,
+          "rotation": 0,
+          "squash": 0.22,
+          "bulge": 0.1,
+          "ease": "easeIn"
+        },
+        {
+          "t": 3.12,
+          "at": [
+            0.71,
+            0.6
+          ],
+          "rotation": -0.08,
+          "squash": -0.12,
+          "bulge": 0,
+          "ease": "easeOut"
+        },
+        {
+          "t": 3.3,
+          "at": [
+            0.71,
+            0.648
+          ],
+          "rotation": 0,
+          "squash": 0.18,
+          "ease": "easeIn"
+        },
+        {
+          "t": 3.5,
+          "at": [
+            0.71,
+            0.625
+          ],
+          "squash": -0.06,
+          "ease": "easeOut"
+        },
+        {
+          "t": 3.66,
+          "at": [
+            0.71,
+            0.642
+          ],
+          "squash": 0.05,
+          "ease": "easeIn"
+        },
+        {
+          "t": 3.85,
+          "squash": 0,
+          "ease": "easeInOut"
+        },
+        {
+          "t": 4.15,
+          "at": [
+            0.71,
+            0.64
+          ],
+          "bend": -0.12,
+          "ease": "easeInOut"
+        }
+      ]
+    }
+  ],
+  "expressions": [
+    {
+      "character": "face",
+      "expression": "expression.happy.excited",
+      "start": 2.95,
+      "duration": 1.2,
+      "intensity": 0.4,
+      "acting": 0.6,
+      "blendIn": 0.2,
+      "blendOut": 0.3
+    }
+  ],
+  "visual": {
+    "forceFields": [
+      {
+        "id": "gather",
+        "curl": {
+          "scale": 90,
+          "strength": 150
+        },
+        "attractors": [
+          {
+            "at": [
+              0.5,
+              0.25
+            ],
+            "strength": 900,
+            "radius": 420
+          }
+        ]
+      }
+    ],
+    "layers": [
+      {
+        "shape": "star",
+        "layer": "light",
+        "count": 26,
+        "colors": [
+          "#ffffff",
+          "#b9c8ff"
+        ],
+        "emitter": {
+          "type": "area",
+          "x": [
+            0,
+            1
+          ],
+          "y": [
+            0.02,
+            0.5
+          ]
+        },
+        "timing": {
+          "delay": [
+            0,
+            0.5
+          ],
+          "life": [
+            3.2,
+            4.2
+          ]
+        },
+        "size": [
+          1.2,
+          3
+        ],
+        "velocity": {
+          "x": [
+            0,
+            0
+          ],
+          "y": [
+            0,
+            0
+          ]
+        },
+        "modifiers": {
+          "twinkle": true
+        }
+      },
+      {
+        "shape": "glow",
+        "layer": "back",
+        "count": 1,
+        "fixedCount": true,
+        "colors": [
+          "#ffb347"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "cake",
+            "part": "top"
+          },
+          "follow": true
+        },
+        "timing": {
+          "delay": 0.1,
+          "life": 1.35
+        },
+        "size": 260,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        },
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              0
+            ],
+            [
+              0.2,
+              0.9
+            ],
+            [
+              0.9,
+              0.85
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "smoke",
+        "layer": "front",
+        "count": 16,
+        "colors": [
+          "#dfe8ff",
+          "#ffffff",
+          "#b8c6ee"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "face",
+            "part": "mouth"
+          }
+        },
+        "timing": {
+          "delay": [
+            1.36,
+            1.72
+          ],
+          "life": [
+            0.5,
+            0.8
+          ]
+        },
+        "size": [
+          15,
+          30
+        ],
+        "velocity": {
+          "speed": [
+            380,
+            620
+          ],
+          "angle": [
+            -0.3,
+            0.02
+          ]
+        },
+        "forces": {
+          "gravity": -20,
+          "drag": 2.2
+        },
+        "material": "billow",
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              0.5
+            ],
+            [
+              0.55,
+              0.3
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "sizeOverLife": [
+            [
+              0,
+              0.45
+            ],
+            [
+              1,
+              1.7
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "spark",
+        "layer": "light",
+        "count": 44,
+        "colors": [
+          "#fff6d0",
+          "#ffd36b",
+          "#ff9d3c"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "cake",
+            "part": "top"
+          },
+          "offsetX": [
+            -34,
+            34
+          ]
+        },
+        "timing": {
+          "delay": [
+            1.4,
+            1.76
+          ],
+          "life": [
+            0.75,
+            1.02
+          ]
+        },
+        "size": [
+          1.6,
+          3.4
+        ],
+        "velocity": {
+          "speed": [
+            240,
+            520
+          ],
+          "angle": [
+            -2.5,
+            -1
+          ]
+        },
+        "forces": {
+          "gravity": -260,
+          "drag": 1
+        },
+        "forceField": "gather",
+        "modifiers": {
+          "trail": 0.05
+        }
+      },
+      {
+        "shape": "smoke",
+        "layer": "back",
+        "count": 7,
+        "colors": [
+          "#9aa0c8",
+          "#c9cdea"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": {
+            "character": "cake",
+            "part": "top"
+          }
+        },
+        "timing": {
+          "delay": [
+            1.62,
+            2.1
+          ],
+          "life": [
+            0.9,
+            1.4
+          ]
+        },
+        "size": [
+          9,
+          17
+        ],
+        "velocity": {
+          "speed": [
+            30,
+            60
+          ],
+          "angle": [
+            -1.8,
+            -1.3
+          ]
+        },
+        "forces": {
+          "gravity": -30,
+          "drag": 1.8
+        },
+        "material": "billow",
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              0.5
+            ],
+            [
+              0.55,
+              0.3
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "sizeOverLife": [
+            [
+              0,
+              0.45
+            ],
+            [
+              1,
+              1.7
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "glow",
+        "layer": "back",
+        "count": 1,
+        "fixedCount": true,
+        "colors": [
+          "#ffd98a"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.25
+          ]
+        },
+        "timing": {
+          "delay": 1.6,
+          "life": 0.88
+        },
+        "size": 150,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        },
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0.7
+            ],
+            [
+              0.9,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "flash",
+        "layer": "light",
+        "count": 1,
+        "fixedCount": true,
+        "colors": [
+          "#fff1c4"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.25
+          ]
+        },
+        "timing": {
+          "delay": 2.44,
+          "life": 0.22
+        },
+        "size": 170,
+        "velocity": {
+          "speed": 0,
+          "angle": 0
+        }
+      },
+      {
+        "shape": "spark",
+        "layer": "light",
+        "count": 60,
+        "colors": [
+          "#ffe08a",
+          "#ffb347",
+          "#fff6d0"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.25
+          ]
+        },
+        "timing": {
+          "delay": [
+            2.44,
+            2.48
+          ],
+          "life": [
+            1.1,
+            1.7
+          ]
+        },
+        "size": [
+          1.8,
+          3.6
+        ],
+        "velocity": {
+          "speed": [
+            190,
+            520
+          ],
+          "angle": [
+            0,
+            6.283185307179586
+          ]
+        },
+        "forces": {
+          "gravity": 150,
+          "drag": 1.7
+        },
+        "modifiers": {
+          "trail": 0.2
+        }
+      },
+      {
+        "shape": "spark",
+        "layer": "light",
+        "count": 40,
+        "colors": [
+          "#ff7ac6",
+          "#ffb3e2"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.25
+          ]
+        },
+        "timing": {
+          "delay": [
+            2.44,
+            2.48
+          ],
+          "life": [
+            0.9,
+            1.4
+          ]
+        },
+        "size": [
+          1.8,
+          3.6
+        ],
+        "velocity": {
+          "speed": [
+            110,
+            250
+          ],
+          "angle": [
+            0,
+            6.283185307179586
+          ]
+        },
+        "forces": {
+          "gravity": 150,
+          "drag": 1.7
+        },
+        "modifiers": {
+          "trail": 0.14
+        }
+      },
+      {
+        "shape": "spark",
+        "layer": "light",
+        "count": 30,
+        "colors": [
+          "#7fd8ff",
+          "#d3f3ff"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.25
+          ]
+        },
+        "timing": {
+          "delay": [
+            2.44,
+            2.48
+          ],
+          "life": [
+            0.9,
+            1.3
+          ]
+        },
+        "size": [
+          1.8,
+          3.6
+        ],
+        "velocity": {
+          "speed": [
+            330,
+            430
+          ],
+          "angle": [
+            0,
+            6.283185307179586
+          ]
+        },
+        "forces": {
+          "gravity": 150,
+          "drag": 1.7
+        },
+        "modifiers": {
+          "trail": 0.16
+        }
+      },
+      {
+        "shape": "confetti.rectangle",
+        "layer": "front",
+        "count": 40,
+        "colors": [
+          "#ff7ac6",
+          "#ffd36b",
+          "#7fd8ff",
+          "#ffffff",
+          "#a58bff"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.5,
+            0.27
+          ]
+        },
+        "timing": {
+          "delay": [
+            2.46,
+            2.6
+          ],
+          "life": [
+            1.8,
+            2.3
+          ]
+        },
+        "size": [
+          7,
+          12
+        ],
+        "velocity": {
+          "speed": [
+            150,
+            520
+          ],
+          "angle": [
+            -3.14,
+            3.14
+          ]
+        },
+        "forces": {
+          "gravity": 230,
+          "drag": 1.5
+        },
+        "modifiers": {
+          "flip": [
+            3,
+            7
+          ],
+          "spin": [
+            -4,
+            4
+          ],
+          "sway": [
+            6,
+            14
+          ],
+          "depth": [
+            0.2,
+            1
+          ]
+        }
+      },
+      {
+        "shape": "smoke",
+        "layer": "back",
+        "count": 8,
+        "colors": [
+          "#6d6796",
+          "#8f89b8"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.27,
+            0.75
+          ]
+        },
+        "timing": {
+          "delay": [
+            2.86,
+            2.92
+          ],
+          "life": [
+            0.5,
+            0.9
+          ]
+        },
+        "size": [
+          14,
+          26
+        ],
+        "velocity": {
+          "speed": [
+            80,
+            220
+          ],
+          "angle": [
+            -3.14,
+            0
+          ]
+        },
+        "forces": {
+          "gravity": -20,
+          "drag": 2.6
+        },
+        "material": "billow",
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              0.45
+            ],
+            [
+              0.55,
+              0.27
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "sizeOverLife": [
+            [
+              0,
+              0.45
+            ],
+            [
+              1,
+              1.7
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "smoke",
+        "layer": "back",
+        "count": 8,
+        "colors": [
+          "#6d6796",
+          "#8f89b8"
+        ],
+        "emitter": {
+          "type": "point",
+          "at": [
+            0.73,
+            0.75
+          ]
+        },
+        "timing": {
+          "delay": [
+            2.92,
+            2.98
+          ],
+          "life": [
+            0.5,
+            0.9
+          ]
+        },
+        "size": [
+          14,
+          26
+        ],
+        "velocity": {
+          "speed": [
+            80,
+            220
+          ],
+          "angle": [
+            -3.14,
+            0
+          ]
+        },
+        "forces": {
+          "gravity": -20,
+          "drag": 2.6
+        },
+        "material": "billow",
+        "curves": {
+          "opacityOverLife": [
+            [
+              0,
+              0.45
+            ],
+            [
+              0.55,
+              0.27
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "sizeOverLife": [
+            [
+              0,
+              0.45
+            ],
+            [
+              1,
+              1.7
+            ]
+          ]
+        }
+      },
+      {
+        "shape": "orb",
+        "layer": "light",
+        "count": 26,
+        "colors": [
+          "#ffe08a",
+          "#ffb3e2",
+          "#b6e8ff"
+        ],
+        "emitter": {
+          "type": "area",
+          "x": [
+            0.05,
+            0.95
+          ],
+          "y": [
+            0.2,
+            0.7
+          ]
+        },
+        "timing": {
+          "delay": [
+            2.8,
+            3.5
+          ],
+          "life": [
+            1,
+            1.4
+          ]
+        },
+        "size": [
+          2,
+          5
+        ],
+        "velocity": {
+          "x": [
+            -12,
+            12
+          ],
+          "y": [
+            12,
+            40
+          ]
+        },
+        "modifiers": {
+          "twinkle": true,
+          "depth": [
+            0,
+            1
+          ]
+        }
+      }
+    ],
+    "lights": [
+      {
+        "id": "candles",
+        "at": {
+          "character": "cake",
+          "part": "top"
+        },
+        "color": "#ffb04a",
+        "intensity": {
+          "curve": [
+            [
+              0,
+              0.2
+            ],
+            [
+              0.3,
+              1.9,
+              "easeOut"
+            ],
+            [
+              0.7,
+              1.6
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1.4,
+              1.8
+            ],
+            [
+              1.62,
+              0
+            ]
+          ]
+        },
+        "radius": 420,
+        "start": 0,
+        "end": 1.7,
+        "falloff": 0.9,
+        "rim": 0.9
+      },
+      {
+        "id": "wish",
+        "at": [
+          0.5,
+          0.25
+        ],
+        "color": "#ffdf9a",
+        "intensity": {
+          "curve": [
+            [
+              1.6,
+              0
+            ],
+            [
+              2.35,
+              0.9,
+              "easeInOut"
+            ],
+            [
+              2.4,
+              0.4
+            ],
+            [
+              2.47,
+              2.8,
+              "easeOut"
+            ],
+            [
+              3.1,
+              1.2,
+              "easeOut"
+            ],
+            [
+              4.6,
+              0
+            ]
+          ]
+        },
+        "radius": 620,
+        "start": 1.6,
+        "end": 4.6,
+        "falloff": 0.8,
+        "rim": 0.9
+      }
+    ],
+    "passes": [
+      {
+        "kind": "bloom",
+        "target": "effect",
+        "radius": 18,
+        "strength": 0.6,
+        "start": 0,
+        "end": 4.6
+      }
+    ],
+    "washes": {
+      "flashes": [
+        {
+          "t": 2.45,
+          "color": "#ffe6b0",
+          "strength": 0.14,
+          "life": 0.25
+        }
+      ]
+    },
+    "text": {
+      "position": "bottom",
+      "anchorY": 0.82,
+      "delay": 2.5,
+      "shape": "spark",
+      "spawn": "burst",
+      "hold": "shimmer",
+      "disperse": "floatUp",
+      "colors": [
+        "#ffffff",
+        "#ffe08a",
+        "#ffb3e2"
+      ],
+      "additive": true,
+      "minBackdrop": 0.2
+    }
+  },
+  "audio": {
+    "tracks": [
+      {
+        "role": "buildup",
+        "events": [
+          {
+            "t": 0.86,
+            "sound": "breeze",
+            "gain": 0.4,
+            "pitch": [
+              1.4,
+              1.45
+            ]
+          },
+          {
+            "t": 1.38,
+            "sound": "swoosh",
+            "gain": 0.8,
+            "pitch": [
+              0.8,
+              0.84
+            ]
+          },
+          {
+            "t": 1.45,
+            "sound": "flutter",
+            "gain": 0.4
+          },
+          {
+            "t": 1.7,
+            "sound": "shimmer",
+            "gain": 0.45,
+            "pitch": [
+              1.1,
+              1.14
+            ]
+          }
+        ]
+      },
+      {
+        "role": "impact",
+        "events": [
+          {
+            "t": 2.44,
+            "sound": "boom",
+            "gain": 0.7,
+            "pitch": [
+              1.1,
+              1.16
+            ]
+          },
+          {
+            "t": 2.47,
+            "sound": "crackle",
+            "gain": 0.5
+          },
+          {
+            "t": 2.5,
+            "sound": "fanfare",
+            "gain": 0.6,
+            "pitch": [
+              1.2,
+              1.2
+            ]
+          }
+        ]
+      },
+      {
+        "role": "detail",
+        "events": [
+          {
+            "t": 0.12,
+            "sound": "crackle",
+            "gain": 0.08,
+            "pitch": [
+              1.5,
+              1.6
+            ],
+            "at": {
+              "character": "cake"
+            }
+          },
+          {
+            "t": 1.08,
+            "sound": "squeeze",
+            "gain": 0.2,
+            "pitch": [
+              1.5,
+              1.6
+            ],
+            "at": {
+              "character": "face"
+            }
+          },
+          {
+            "t": 1.47,
+            "sound": "pop",
+            "gain": 0.2,
+            "pitch": [
+              1.3,
+              1.4
+            ],
+            "at": {
+              "character": "cake"
+            }
+          },
+          {
+            "t": 1.72,
+            "sound": "windChime",
+            "gain": 0.34,
+            "pitch": [
+              1.2,
+              1.2
+            ],
+            "curves": {
+              "pan": {
+                "curve": [
+                  [
+                    1.72,
+                    0.75
+                  ],
+                  [
+                    2.3,
+                    0.5
+                  ]
+                ]
+              },
+              "gain": {
+                "curve": [
+                  [
+                    1.72,
+                    0.5
+                  ],
+                  [
+                    2.3,
+                    1.3
+                  ]
+                ]
+              }
+            },
+            "envelope": {
+              "attack": 0.02,
+              "release": 0.1
+            }
+          },
+          {
+            "t": 2.45,
+            "sound": "bassDrop",
+            "gain": 0.5,
+            "pitch": [
+              1,
+              1.05
+            ]
+          },
+          {
+            "t": 2.86,
+            "sound": "boing",
+            "gain": 0.3,
+            "pitch": [
+              1,
+              1.05
+            ]
+          },
+          {
+            "t": 2.94,
+            "sound": "boing",
+            "gain": 0.3,
+            "pitch": [
+              0.8,
+              0.84
+            ]
+          },
+          {
+            "t": 3.05,
+            "sound": "chime",
+            "gain": 0.3,
+            "pitch": [
+              1.2,
+              1.2
+            ]
+          },
+          {
+            "t": 3.1,
+            "sound": "crackle",
+            "gain": 0.2,
+            "pitch": [
+              1.3,
+              1.4
+            ],
+            "x": 0.75
+          },
+          {
+            "t": 3.2,
+            "sound": "applause",
+            "gain": 0.35,
+            "envelope": {
+              "attack": 0.15,
+              "release": 0.8
+            }
+          },
+          {
+            "t": 3.2,
+            "sound": "crystalChoir",
+            "gain": 0.34,
+            "pitch": [
+              0.7071,
+              0.7071
+            ],
+            "envelope": {
+              "attack": 0.05,
+              "release": 0.7
+            }
+          }
+        ]
+      },
+      {
+        "role": "ambient",
+        "events": [
+          {
+            "t": 0.08,
+            "sound": "crystalChoir",
+            "gain": 0.32,
+            "pitch": [
+              0.7071,
+              0.7071
+            ],
+            "envelope": {
+              "attack": 0.2,
+              "release": 0.4
+            }
+          }
+        ]
+      }
+    ],
+    "duck": {
+      "amount": 0.45,
+      "attack": 0.015,
+      "release": 0.5
+    }
+  },
+  "haptics": {
+    "tracks": [
+      {
+        "events": [
+          {
+            "t": 0.86,
+            "kind": "swell",
+            "intensity": 0.3,
+            "duration": 0.4
+          },
+          {
+            "t": 1.38,
+            "kind": "flutter",
+            "intensity": 0.4
+          },
+          {
+            "t": 1.7,
+            "kind": "flutter",
+            "intensity": 0.2
+          },
+          {
+            "t": 2.44,
+            "kind": "impact",
+            "style": "heavy",
+            "intensity": 0.95
+          },
+          {
+            "t": 2.86,
+            "kind": "thud",
+            "intensity": 0.45
+          },
+          {
+            "t": 2.94,
+            "kind": "thud",
+            "intensity": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  "variation": {
+    "profile": "neutral"
+  }
+}

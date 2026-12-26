@@ -44,6 +44,8 @@ for the composition. Fields and ranges come from `get_recipe_schema`.
 
 ## Act
 
+The moves themselves, with keys and timings, are in [acting.md](acting.md). In short:
+
 - **Anticipate against the move:** squash before a jump, lean back before a punch, shrink before a swell. Then overshoot
   and settle. A hold of 0.1–0.2 s just before the hit makes it feel harder.
 - Squash and stretch with `scaleX` and `scaleY` moving opposite ways (for example 2.95 × 2.3, then 2.1 × 2.95).
@@ -68,6 +70,9 @@ One layer is never a fire. Give every event **a core, a body, fragments and a re
   colours after fire; near-white for steam and spray. Several values, never one grey.
 - **Fire:** `volumetricFire`, colours from near-white to deep red, negative gravity.
 - **Sparks:** `ember` with `trail` 0.03–0.06 for debris; size 1.2–3.4; ranges for speed, life and size.
+- `ember` cools every colour to orange and red. Leave the material out for coloured or golden sparks that must keep their colour.
+- A `spring` to one point draws particles into a single bright line. For a swirl that gathers, use a `visual.forceFields` entry with
+  `curl` and an attractor, and name it in the layer's `forceField`.
 - **Water:** `drop` with `orient` and `stretch`, gravity about 1100, plus white spray smoke where it hits, ribbons for a
   surface. See `tidal_wave`.
 - **Lightning:** strike on two or three beats of different strength, light the cloud and the ground, leave smoke. See `lightning_strike`.

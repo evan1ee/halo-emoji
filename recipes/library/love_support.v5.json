@@ -8,7 +8,7 @@
     "summary": "Two steady 🫶 heart-hands breathe slowly while hearts are offered up from them one at a time, each rising a little higher on its own plucked note, until a gentle drift of tiny hearts lifts out of the cupped hands like lanterns.",
     "category": "love",
     "tags": ["emoji", "support", "solidarity", "love", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -47,7 +47,11 @@
       "haptic.swell",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.sound.crystalChoir",
+      "audio.sound.harp",
+      "audio.sound.heartbeat",
+      "audio.sound.padSwell"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -666,41 +670,27 @@
   },
   "audio": {
     "tracks": [
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 0.5,
-            "sound": "notePluck",
-            "gain": 0.55,
-            "pitch": [1, 1.01]
-          },
-          {
-            "t": 0.88,
-            "sound": "notePluck",
-            "gain": 0.61,
-            "pitch": [1.122, 1.1332]
-          },
-          {
-            "t": 1.26,
-            "sound": "notePluck",
-            "gain": 0.67,
-            "pitch": [1.26, 1.2726]
-          },
-          {
-            "t": 1.64,
-            "sound": "notePluck",
-            "gain": 0.73,
-            "pitch": [1.498, 1.513]
-          },
-          {
-            "t": 2,
-            "sound": "windChime",
-            "gain": 0.45,
-            "pitch": [1, 1.04]
-          }
-        ]
-      }
+      { "role": "ambient", "events": [
+        { "t": 0.1, "sound": "padSwell", "gain": 0.3, "pitch": [1, 1] },
+        { "t": 1.4, "sound": "padSwell", "gain": 0.34, "pitch": [0.6675, 0.6675] },
+        { "t": 1.9, "sound": "crystalChoir", "gain": 0.2, "pitch": [1, 1] },
+        { "t": 2.35, "sound": "padSwell", "gain": 0.32, "pitch": [0.5, 0.5] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.28, "sound": "heartbeat", "gain": 0.26, "pitch": [0.9, 0.927] },
+        { "t": 0.43, "sound": "heartbeat", "gain": 0.16, "pitch": [0.8, 0.8240000000000001] },
+        { "t": 0.5, "sound": "notePluck", "gain": 0.55, "pitch": [1, 1.01] },
+        { "t": 0.88, "sound": "notePluck", "gain": 0.61, "pitch": [1.122, 1.1332] },
+        { "t": 1.26, "sound": "notePluck", "gain": 0.67, "pitch": [1.26, 1.2726] },
+        { "t": 1.45, "sound": "heartbeat", "gain": 0.24, "pitch": [0.9, 0.927] },
+        { "t": 1.6, "sound": "heartbeat", "gain": 0.15, "pitch": [0.8, 0.8240000000000001] },
+        { "t": 1.64, "sound": "notePluck", "gain": 0.73, "pitch": [1.498, 1.513] },
+        { "t": 2, "sound": "windChime", "gain": 0.45, "pitch": [1, 1.04] },
+        { "t": 2.02, "sound": "harp", "gain": 0.3, "pitch": [0.841, 0.841] },
+        { "t": 2.5, "sound": "notePluck", "gain": 0.36, "pitch": [2, 2], "x": 0.4 },
+        { "t": 2.85, "sound": "notePluck", "gain": 0.27, "pitch": [1.498, 1.498], "x": 0.6 },
+        { "t": 3.2, "sound": "notePluck", "gain": 0.31, "pitch": [1, 1], "x": 0.5 }
+      ] }
     ]
   },
   "haptics": {

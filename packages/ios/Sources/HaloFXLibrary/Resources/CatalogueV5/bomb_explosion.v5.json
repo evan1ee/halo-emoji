@@ -8,7 +8,7 @@
     "summary": "A 💣 trembles harder as its fuse spits; the fuse goes in, everything holds its breath, then 💥: a fireball tears open, dust races along the ground, smoking chunks arc out and a dark column rolls up lit from below, until only embers and a glowing scorch are left.",
     "category": "power",
     "tags": ["emoji", "bomb", "explosion", "power", "catalogue-v1"],
-    "revision": 5,
+    "revision": 6,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -73,7 +73,12 @@
       "wash.backdrop",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.sound.clink",
+      "audio.sound.heartbeat",
+      "audio.sound.squeeze",
+      "audio.sound.steamHiss",
+      "audio.sound.thunder"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -894,97 +899,31 @@
     }
   },
   "audio": {
-    "duck": {
-      "amount": 0.6,
-      "attack": 0.01,
-      "release": 0.6
-    },
+    "duck": { "amount": 0.6, "attack": 0.01, "release": 0.6 },
     "tracks": [
-      {
-        "role": "buildup",
-        "events": [
-          {
-            "t": 0.1,
-            "sound": "fizz",
-            "gain": 0.5,
-            "pitch": [1, 1.04],
-            "loop": {
-              "until": 1.2
-            },
-            "envelope": {
-              "attack": 0.05,
-              "release": 0.015
-            },
-            "curves": {
-              "gain": {
-                "curve": [
-                  [0.1, 0.35],
-                  [1.2, 1]
-                ]
-              },
-              "pitch": {
-                "curve": [
-                  [0.1, 0.95],
-                  [1.2, 1.3]
-                ]
-              }
-            }
-          }
-        ]
-      },
-      {
-        "role": "impact",
-        "events": [
-          {
-            "t": 1.4,
-            "sound": "boom",
-            "gain": 1,
-            "pitch": [0.72, 0.76]
-          },
-          {
-            "t": 1.4,
-            "sound": "cannon",
-            "gain": 0.8,
-            "pitch": [0.6, 0.64]
-          },
-          {
-            "t": 1.42,
-            "sound": "bassDrop",
-            "gain": 0.6,
-            "pitch": [0.8, 0.84]
-          }
-        ]
-      },
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 1.62,
-            "sound": "fire",
-            "gain": 0.5,
-            "pitch": [0.7, 0.74],
-            "loop": {
-              "until": 2.9
-            },
-            "envelope": {
-              "attack": 0.1,
-              "release": 0.9
-            }
-          },
-          {
-            "t": 2.05,
-            "sound": "crackle",
-            "gain": 0.42,
-            "pitch": [0.7, 0.76]
-          },
-          {
-            "t": 2.6,
-            "sound": "crackle",
-            "gain": 0.24,
-            "pitch": [0.9, 0.98]
-          }
-        ]
-      }
+      { "role": "buildup", "events": [
+        { "t": 0.1, "sound": "fizz", "gain": 0.5, "pitch": [1, 1.04], "loop": { "until": 1.2 }, "envelope": { "attack": 0.05, "release": 0.015 }, "curves": { "gain": { "curve": [[0.1, 0.35], [1.2, 1]] }, "pitch": { "curve": [[0.1, 0.95], [1.2, 1.3]] } } }
+      ] },
+      { "role": "impact", "events": [
+        { "t": 1.4, "sound": "boom", "gain": 1, "pitch": [0.72, 0.76] },
+        { "t": 1.4, "sound": "cannon", "gain": 0.8, "pitch": [0.6, 0.64] },
+        { "t": 1.42, "sound": "bassDrop", "gain": 0.6, "pitch": [0.8, 0.84] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.45, "sound": "heartbeat", "gain": 0.3, "pitch": [1.1, 1.1330000000000002] },
+        { "t": 0.8, "sound": "heartbeat", "gain": 0.38, "pitch": [1.2, 1.236] },
+        { "t": 0.98, "sound": "squeeze", "gain": 0.28, "pitch": [1.35, 1.45], "at": { "character": "bomb" } },
+        { "t": 1.02, "sound": "heartbeat", "gain": 0.3, "pitch": [1.32, 1.3596000000000001] },
+        { "t": 1.62, "sound": "fire", "gain": 0.5, "pitch": [0.7, 0.74], "loop": { "until": 2.9 }, "envelope": { "attack": 0.1, "release": 0.9 } },
+        { "t": 1.72, "sound": "thunder", "gain": 0.32, "pitch": [0.52, 0.56] },
+        { "t": 1.95, "sound": "clink", "gain": 0.2, "pitch": [0.5, 0.56], "x": 0.2 },
+        { "t": 2.05, "sound": "crackle", "gain": 0.42, "pitch": [0.7, 0.76] },
+        { "t": 2.24, "sound": "clink", "gain": 0.17, "pitch": [0.58, 0.66], "x": 0.82 },
+        { "t": 2.48, "sound": "clink", "gain": 0.12, "pitch": [0.62, 0.7], "x": 0.36 },
+        { "t": 2.6, "sound": "crackle", "gain": 0.24, "pitch": [0.9, 0.98] },
+        { "t": 3.1, "sound": "crackle", "gain": 0.17, "pitch": [1.05, 1.15], "x": 0.62 },
+        { "t": 3.3, "sound": "steamHiss", "gain": 0.12, "pitch": [0.7, 0.76] }
+      ] }
     ]
   },
   "haptics": {

@@ -8,7 +8,7 @@
     "summary": "A grey 🌧️ cloud drifts in and parks over a 😢; rain falls on that one head alone, splashing off it, until the face crumples into 😭 and two streams of tears arc out and puddle on the floor, rings spreading in the puddle as the rain thins.",
     "category": "reaction",
     "tags": ["emoji", "crying", "tears", "reaction", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -52,7 +52,13 @@
       "emoji.parts",
       "emoji.flex",
       "emoji.acting",
-      "expression.sad.sad"
+      "expression.sad.sad",
+      "audio.motion",
+      "audio.sound.bubblePop",
+      "audio.sound.lullaby",
+      "audio.sound.notePluck",
+      "audio.sound.padSwell",
+      "audio.sound.squeeze"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -792,42 +798,23 @@
   },
   "audio": {
     "tracks": [
-      {
-        "role": "ambient",
-        "events": [
-          {
-            "t": 0.75,
-            "sound": "rain",
-            "gain": 0.45,
-            "pitch": [0.96, 1],
-            "loop": {
-              "until": 2.85
-            },
-            "envelope": {
-              "attack": 0.3,
-              "release": 0.5
-            }
-          },
-          {
-            "t": 1.25,
-            "sound": "splash",
-            "gain": 0.4,
-            "pitch": [1.15, 1.2]
-          },
-          {
-            "t": 1.6,
-            "sound": "splash",
-            "gain": 0.3,
-            "pitch": [1.25, 1.3]
-          },
-          {
-            "t": 2.3,
-            "sound": "splash",
-            "gain": 0.25,
-            "pitch": [1.3, 1.35]
-          }
-        ]
-      }
+      { "role": "ambient", "events": [
+        { "t": 0.2, "sound": "lullaby", "gain": 0.26, "pitch": [0.75, 0.75], "envelope": { "attack": 0.4, "release": 1 } },
+        { "t": 0.75, "sound": "rain", "gain": 0.45, "pitch": [0.96, 1], "loop": { "until": 2.85 }, "envelope": { "attack": 0.3, "release": 0.5 } },
+        { "t": 1.2, "sound": "padSwell", "gain": 0.24, "pitch": [0.4455, 0.4455] },
+        { "t": 1.25, "sound": "splash", "gain": 0.4, "pitch": [1.15, 1.2] },
+        { "t": 1.6, "sound": "splash", "gain": 0.3, "pitch": [1.25, 1.3] },
+        { "t": 2.3, "sound": "splash", "gain": 0.25, "pitch": [1.3, 1.35] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 1.28, "sound": "squeeze", "gain": 0.17, "pitch": [1.5, 1.6], "at": { "character": "crier" } },
+        { "t": 1.75, "sound": "bubblePop", "gain": 0.24, "pitch": [1.25, 1.25], "x": 0.38 },
+        { "t": 2.12, "sound": "bubblePop", "gain": 0.22, "pitch": [1.1, 1.1], "x": 0.6 },
+        { "t": 2.5, "sound": "bubblePop", "gain": 0.19, "pitch": [0.98, 0.98], "x": 0.42 },
+        { "t": 2.55, "sound": "notePluck", "gain": 0.2, "pitch": [0.6675, 0.6675] },
+        { "t": 2.76, "sound": "bubblePop", "gain": 0.19, "pitch": [1.3, 1.3], "x": 0.55 },
+        { "t": 3.02, "sound": "bubblePop", "gain": 0.14, "pitch": [1.1, 1.1], "x": 0.47 }
+      ] }
     ]
   },
   "haptics": {

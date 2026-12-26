@@ -8,7 +8,7 @@
     "summary": "A love-struck 😍 throbs with a heartbeat that quickens and swells until it can no longer contain itself, bursting into a fountain of tumbling hearts that rain and float back down while it melts into a blissful 🥰.",
     "category": "love",
     "tags": ["emoji", "love", "heart", "interaction", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -54,7 +54,14 @@
       "emoji.flex",
       "emoji.acting",
       "expression.love.loving",
-      "expression.love.affectionate"
+      "expression.love.affectionate",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.bassDrop",
+      "audio.sound.bubblePop",
+      "audio.sound.chime",
+      "audio.sound.harp",
+      "audio.sound.padSwell"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -563,42 +570,34 @@
     ]
   },
   "audio": {
+    "duck": { "amount": 0.4, "attack": 0.015, "release": 0.4 },
     "tracks": [
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 0.3,
-            "sound": "heartbeat",
-            "gain": 0.62,
-            "pitch": [0.96, 1]
-          },
-          {
-            "t": 0.95,
-            "sound": "heartbeat",
-            "gain": 0.74,
-            "pitch": [1.06, 1.1]
-          },
-          {
-            "t": 1.45,
-            "sound": "heartbeat",
-            "gain": 0.86,
-            "pitch": [1.18, 1.22]
-          },
-          {
-            "t": 1.72,
-            "sound": "pop",
-            "gain": 0.9,
-            "pitch": [0.9, 0.96]
-          },
-          {
-            "t": 1.8,
-            "sound": "shimmer",
-            "gain": 0.55,
-            "pitch": [1, 1.06]
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 1.72, "sound": "pop", "gain": 0.9, "pitch": [0.9, 0.96] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "padSwell", "gain": 0.24, "pitch": [0.595, 0.595] },
+        { "t": 0.7, "sound": "padSwell", "gain": 0.4, "pitch": [1, 1], "envelope": { "attack": 0.4, "release": 0.02 }, "loop": { "until": 1.7 }, "curves": { "pitch": { "curve": [[0.7, 0.595], [1.7, 1.189, "easeIn"]] }, "gain": { "curve": [[0.7, 0.3], [1.7, 1.3]] }, "cutoff": { "curve": [[0.7, 300], [1.7, 3000]] } } },
+        { "t": 1.74, "sound": "padSwell", "gain": 0.42, "pitch": [1.189, 1.189] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.3, "sound": "heartbeat", "gain": 0.62, "pitch": [0.96, 1] },
+        { "t": 0.46, "sound": "heartbeat", "gain": 0.34, "pitch": [0.84, 0.8652] },
+        { "t": 0.95, "sound": "heartbeat", "gain": 0.74, "pitch": [1.06, 1.1] },
+        { "t": 1.1, "sound": "heartbeat", "gain": 0.42, "pitch": [0.92, 0.9476000000000001] },
+        { "t": 1.45, "sound": "heartbeat", "gain": 0.86, "pitch": [1.18, 1.22] },
+        { "t": 1.58, "sound": "heartbeat", "gain": 0.5, "pitch": [1.02, 1.0506] },
+        { "t": 1.73, "sound": "bassDrop", "gain": 0.46, "pitch": [1.1, 1.15] },
+        { "t": 1.8, "sound": "shimmer", "gain": 0.55, "pitch": [1, 1.06] },
+        { "t": 1.8, "sound": "harp", "gain": 0.4, "pitch": [1, 1] },
+        { "t": 2.02, "sound": "bubblePop", "gain": 0.24, "pitch": [1, 1], "x": 0.28 },
+        { "t": 2.22, "sound": "bubblePop", "gain": 0.24, "pitch": [1.12, 1.12], "x": 0.72 },
+        { "t": 2.46, "sound": "bubblePop", "gain": 0.22, "pitch": [1.26, 1.26], "x": 0.42 },
+        { "t": 2.6, "sound": "heartbeat", "gain": 0.32, "pitch": [0.88, 0.9064] },
+        { "t": 2.72, "sound": "bubblePop", "gain": 0.19, "pitch": [1.4, 1.4], "x": 0.62 },
+        { "t": 2.77, "sound": "heartbeat", "gain": 0.2, "pitch": [0.76, 0.7828] },
+        { "t": 2.85, "sound": "chime", "gain": 0.2, "pitch": [0.595, 0.595] }
+      ] }
     ]
   },
   "haptics": {

@@ -8,7 +8,7 @@
     "summary": "In a hush of royal purple, a 👑 is lowered slowly from above, swaying stately and shedding gold dust; it settles onto 😎 with a click and a little wobble, the new monarch sits up tall, a slow golden coronet of stars turns behind the head and trumpets sound.",
     "category": "wealth",
     "tags": ["emoji", "crown", "royal", "wealth", "interaction", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -51,7 +51,18 @@
       "audio.sound.lockClick",
       "audio.sound.fanfare",
       "haptic.thud",
-      "emoji.flex"
+      "emoji.flex",
+      "audio.ducking",
+      "audio.motion",
+      "audio.sound.applause",
+      "audio.sound.bell",
+      "audio.sound.chime",
+      "audio.sound.clink",
+      "audio.sound.crystalChoir",
+      "audio.sound.drumroll",
+      "audio.sound.gong",
+      "audio.sound.sparklePing",
+      "audio.sound.windChime"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -601,30 +612,27 @@
     ]
   },
   "audio": {
+    "duck": { "amount": 0.4, "attack": 0.015, "release": 0.5 },
     "tracks": [
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 0.25,
-            "sound": "shimmer",
-            "gain": 0.35,
-            "pitch": [0.8, 0.84]
-          },
-          {
-            "t": 1.5,
-            "sound": "lockClick",
-            "gain": 0.75,
-            "pitch": [0.9, 0.95]
-          },
-          {
-            "t": 1.54,
-            "sound": "fanfare",
-            "gain": 0.85,
-            "pitch": [1, 1.02]
-          }
-        ]
-      }
+      { "role": "impact", "events": [
+        { "t": 1.54, "sound": "fanfare", "gain": 0.85, "pitch": [1, 1.02] }
+      ] },
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "gong", "gain": 0.3, "pitch": [0.4455, 0.4455] },
+        { "t": 0.1, "sound": "crystalChoir", "gain": 0.26, "pitch": [0.595, 0.595], "envelope": { "attack": 0.3, "release": 0.4 } },
+        { "t": 0.6, "sound": "drumroll", "gain": 0.22, "pitch": [0.6, 0.64], "loop": { "until": 1.48 }, "envelope": { "attack": 0.4, "release": 0.01 }, "curves": { "gain": { "curve": [[0.6, 0.2], [1.48, 1.2]] } } },
+        { "t": 2.05, "sound": "applause", "gain": 0.34, "pitch": [0.95, 1], "envelope": { "attack": 0.4, "release": 1 } }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.25, "sound": "shimmer", "gain": 0.35, "pitch": [0.8, 0.84] },
+        { "t": 0.5, "sound": "windChime", "gain": 0.2, "pitch": [1, 1], "at": { "character": "crown" } },
+        { "t": 1.5, "sound": "lockClick", "gain": 0.75, "pitch": [0.9, 0.95] },
+        { "t": 1.51, "sound": "gong", "gain": 0.5, "pitch": [0.595, 0.595] },
+        { "t": 1.52, "sound": "clink", "gain": 0.24, "pitch": [0.8, 0.86], "at": { "character": "crown" } },
+        { "t": 2.02, "sound": "chime", "gain": 0.3, "pitch": [1, 1] },
+        { "t": 2.8, "sound": "bell", "gain": 0.36, "pitch": [0.891, 0.891] },
+        { "t": 2.95, "sound": "sparklePing", "gain": 0.2, "pitch": [1.1, 1.15], "x": 0.6 }
+      ] }
     ]
   },
   "haptics": {

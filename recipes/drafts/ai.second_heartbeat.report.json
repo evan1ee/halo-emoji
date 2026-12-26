@@ -1,0 +1,150 @@
+{
+  "format": "halo-emoji.generation-report",
+  "id": "ai.second_heartbeat",
+  "contentHash": "sha256:2421a7bcfb454bcaf8fd8f99ae2c7991e456552d65f067fac8d52d048a7c5834",
+  "prompt": "Make this heart feel deeply emotional and alive.",
+  "accepted": true,
+  "renderer": {
+    "bin": ".build/release/HaloFXRender"
+  },
+  "seed": 42,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "technical": [
+    {
+      "id": "T1-valid",
+      "pass": true,
+      "detail": "schema 5 and semantic rules S1–S21 pass"
+    },
+    {
+      "id": "T2-playable-ios",
+      "pass": true,
+      "detail": "every capability is playable on iOS"
+    },
+    {
+      "id": "T3-compiles",
+      "pass": true,
+      "detail": "EffectRecipeReader + EffectScript compiled (4.8s)"
+    },
+    {
+      "id": "T4-budget",
+      "pass": true,
+      "detail": "peak particles 86/500, soft fill 1.9567/12"
+    },
+    {
+      "id": "T5-visual-gates-dark",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T5-visual-gates-light",
+      "pass": true,
+      "detail": "passes Q1, Q2, Q4a, Q4b"
+    },
+    {
+      "id": "T6-deterministic",
+      "pass": true,
+      "detail": "same seed gives an identical plan and identical rendered frames"
+    },
+    {
+      "id": "T7-variation-stable",
+      "pass": true,
+      "detail": "cue drift across per-send seeds 0s (limit 0.25s)"
+    },
+    {
+      "id": "T8-flash-comfort",
+      "pass": true,
+      "detail": "brightest flash 0 (ceiling 0.2)"
+    },
+    {
+      "id": "T9-av-sync",
+      "pass": true,
+      "detail": "0 flash/shake peak(s), each with an audio cue within 0.06s"
+    },
+    {
+      "id": "T10-preferences",
+      "pass": true,
+      "detail": "sound and haptics stay optional/preferred and defer to reader and system settings"
+    },
+    {
+      "id": "T11-wire-size",
+      "pass": true,
+      "detail": "fits the 32 KB wire limit"
+    }
+  ],
+  "creative": {
+    "mean": 4.75,
+    "scores": {
+      "screen_presence": 5,
+      "emoji_identity": 5,
+      "motion": 5,
+      "temporal_arc": 5,
+      "visual_impact": 5,
+      "composition": 5,
+      "sensory": 5,
+      "originality": 3
+    }
+  },
+  "diversity": {
+    "verdict": "distinct",
+    "maxSimilarity": 0.631,
+    "nearest": [
+      {
+        "id": "heart_explosion",
+        "composition": 0.631,
+        "shared": [
+          "spatial",
+          "temporal",
+          "haptic",
+          "palette"
+        ]
+      },
+      {
+        "id": "heartbreak",
+        "composition": 0.588,
+        "shared": [
+          "spatial",
+          "palette"
+        ]
+      },
+      {
+        "id": "love_support",
+        "composition": 0.559,
+        "shared": [
+          "spatial",
+          "palette"
+        ]
+      }
+    ]
+  },
+  "archetypes": [],
+  "rendered": {
+    "duration": 4.8,
+    "peakEnergy": 0.1455,
+    "peakTime": 3.1,
+    "peakLit": 0.3644,
+    "startRatio": 0.426,
+    "endRatio": 0.169,
+    "bodyMotion": 0.0141,
+    "maxEmojiPx": 301.4,
+    "bodyEmojiPx": 248.8,
+    "bodyLit": 0.2234,
+    "emptyShare": 0,
+    "bodyEnergy": 0.1075,
+    "bodySpan": 0.426,
+    "maxMotion": 0.0646,
+    "emojiAtPeak": 273.4
+  },
+  "budget": {
+    "peakParticles": 86,
+    "peakSoftFill": 1.9567
+  },
+  "humanReview": {
+    "status": "pending",
+    "required": [
+      "blind_recognizability"
+    ]
+  }
+}

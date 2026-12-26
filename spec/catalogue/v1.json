@@ -43,7 +43,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/firework_burst.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -61,7 +61,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/celebration_burst.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -79,7 +79,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/firecracker_burst.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -97,7 +97,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/red_envelope_rain.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -115,7 +115,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/victory_burst.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -133,7 +133,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/heart_explosion.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -151,7 +151,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/kiss_burst.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -169,7 +169,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/warm_hug.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -187,7 +187,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/heartbreak.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -205,7 +205,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/love_support.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -223,7 +223,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/laugh_explosion.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -241,7 +241,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/crying_rain.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -259,7 +259,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/rage_burst.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -277,7 +277,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/mind_blown.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -295,7 +295,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/gratitude_burst.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -313,7 +313,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/bomb_explosion.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -331,7 +331,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/emoji_fight.v5.json",
       "decision": "replaced:impact_explosion",
       "status": "implemented"
@@ -349,7 +349,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/lightning_strike.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -367,7 +367,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/inferno_burst.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -385,7 +385,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/tidal_wave.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -403,7 +403,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/fire_and_ice_fight.v5.json",
       "decision": "replaced:freeze_blast",
       "status": "implemented"
@@ -421,7 +421,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/tornado_chaos.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -439,7 +439,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/meteor_impact.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -457,7 +457,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/energy_shield.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -475,7 +475,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/frost_explosion.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -493,7 +493,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/rocket_launch.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -511,7 +511,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/royal_crown.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -529,7 +529,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/money_rain.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -547,7 +547,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 5,
+      "recipeVersion": 6,
       "recipePath": "recipes/library/diamond_glory.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -565,7 +565,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 4,
+      "recipeVersion": 5,
       "recipePath": "recipes/library/rose_gift.v5.json",
       "decision": "redesigned",
       "status": "implemented"
@@ -583,7 +583,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 3,
+      "recipeVersion": 4,
       "recipePath": "recipes/library/surprise_party.v5.json",
       "decision": "added",
       "status": "implemented"
@@ -601,7 +601,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 3,
+      "recipeVersion": 4,
       "recipePath": "recipes/library/wilting_rose.v5.json",
       "decision": "added",
       "status": "implemented"
@@ -619,7 +619,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 3,
+      "recipeVersion": 4,
       "recipePath": "recipes/library/hat_trick.v5.json",
       "decision": "added",
       "status": "implemented"
@@ -637,7 +637,7 @@
         "haptic"
       ],
       "recipeSchema": 5,
-      "recipeVersion": 3,
+      "recipeVersion": 4,
       "recipePath": "recipes/library/disco_dancer.v5.json",
       "decision": "added",
       "status": "implemented"

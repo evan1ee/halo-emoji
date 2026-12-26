@@ -8,7 +8,7 @@
     "summary": "🙏 bows slowly, twice, each bow answered by a singing-bowl tone; with the first a dawn of soft peach rays opens behind the hands, with the second a 🪷 lotus blooms below, and small warm lights rise like floating lanterns into the quiet.",
     "category": "reaction",
     "tags": ["emoji", "gratitude", "thanks", "reaction", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -50,7 +50,12 @@
       "wash.backdrop",
       "emoji.flex",
       "emoji.parts",
-      "visual.layerAnchors"
+      "visual.layerAnchors",
+      "audio.sound.crystalChoir",
+      "audio.sound.gong",
+      "audio.sound.harp",
+      "audio.sound.notePluck",
+      "audio.sound.padSwell"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -468,29 +473,23 @@
   },
   "audio": {
     "tracks": [
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 0.45,
-            "sound": "bell",
-            "gain": 0.7,
-            "pitch": [0.92, 0.94]
-          },
-          {
-            "t": 1.45,
-            "sound": "bell",
-            "gain": 0.6,
-            "pitch": [0.84, 0.86]
-          },
-          {
-            "t": 1.95,
-            "sound": "windChime",
-            "gain": 0.35,
-            "pitch": [1, 1.04]
-          }
-        ]
-      }
+      { "role": "ambient", "events": [
+        { "t": 0.42, "sound": "padSwell", "gain": 0.32, "pitch": [1.241, 1.241] },
+        { "t": 0.46, "sound": "gong", "gain": 0.24, "pitch": [0.62, 0.62] },
+        { "t": 1.42, "sound": "padSwell", "gain": 0.34, "pitch": [1.134, 1.134] },
+        { "t": 1.9, "sound": "crystalChoir", "gain": 0.18, "pitch": [0.62, 0.62] },
+        { "t": 2.5, "sound": "padSwell", "gain": 0.34, "pitch": [0.62, 0.62] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.45, "sound": "bell", "gain": 0.7, "pitch": [0.92, 0.94] },
+        { "t": 1.45, "sound": "bell", "gain": 0.6, "pitch": [0.84, 0.86] },
+        { "t": 1.95, "sound": "windChime", "gain": 0.35, "pitch": [1, 1.04] },
+        { "t": 1.98, "sound": "harp", "gain": 0.24, "pitch": [1.043, 1.043] },
+        { "t": 2.62, "sound": "bell", "gain": 0.4, "pitch": [0.462, 0.468] },
+        { "t": 2.75, "sound": "notePluck", "gain": 0.18, "pitch": [1.241, 1.241], "x": 0.35 },
+        { "t": 3, "sound": "notePluck", "gain": 0.16, "pitch": [1.393, 1.393], "x": 0.62 },
+        { "t": 3.25, "sound": "notePluck", "gain": 0.16, "pitch": [1.861, 1.861], "x": 0.45 }
+      ] }
     ]
   },
   "haptics": {

@@ -8,7 +8,7 @@
     "summary": "A lonely, trembling 🥺 waits on its own until 🤗 shuffles over and wraps it in a slow, squeezing hug; the two rock together as an amber warmth spreads outward like a held breath and dust-mote bokeh drifts up, and 🥺 melts into a teary, relieved 🥹.",
     "category": "love",
     "tags": ["emoji", "hug", "comfort", "love", "interaction", "catalogue-v1"],
-    "revision": 4,
+    "revision": 5,
     "origin": "human",
     "author": {
       "kind": "creator",
@@ -49,7 +49,12 @@
       "emoji.flex",
       "emoji.acting",
       "emoji.contact",
-      "expression.sad.sad"
+      "expression.sad.sad",
+      "audio.motion",
+      "audio.sound.breeze",
+      "audio.sound.heartbeat",
+      "audio.sound.lullaby",
+      "audio.sound.notePluck"
     ],
     "audio": "preferred",
     "haptics": "preferred",
@@ -483,41 +488,26 @@
   },
   "audio": {
     "tracks": [
-      {
-        "role": "detail",
-        "events": [
-          {
-            "t": 0.6,
-            "sound": "pop",
-            "gain": 0.12,
-            "pitch": [0.7, 0.75]
-          },
-          {
-            "t": 1,
-            "sound": "pop",
-            "gain": 0.14,
-            "pitch": [0.66, 0.7]
-          },
-          {
-            "t": 1.12,
-            "sound": "squeeze",
-            "gain": 0.75,
-            "pitch": [0.92, 0.98]
-          },
-          {
-            "t": 1.18,
-            "sound": "padSwell",
-            "gain": 0.55,
-            "pitch": [0.94, 0.98]
-          },
-          {
-            "t": 1.34,
-            "sound": "squeeze",
-            "gain": 0.4,
-            "pitch": [1.08, 1.14]
-          }
-        ]
-      }
+      { "role": "ambient", "events": [
+        { "t": 0, "sound": "breeze", "gain": 0.2, "pitch": [0.6, 0.64], "loop": { "until": 1.05 }, "envelope": { "attack": 0.3, "release": 0.4 } },
+        { "t": 2.05, "sound": "lullaby", "gain": 0.3, "pitch": [0.807, 0.807], "envelope": { "attack": 0.05, "release": 0.7 } },
+        { "t": 2.1, "sound": "padSwell", "gain": 0.42, "pitch": [0.72, 0.72] }
+      ] },
+      { "role": "detail", "events": [
+        { "t": 0.15, "sound": "notePluck", "gain": 0.22, "pitch": [0.64, 0.64], "at": { "character": "lonely" } },
+        { "t": 0.42, "sound": "notePluck", "gain": 0.18, "pitch": [0.605, 0.605], "at": { "character": "lonely" } },
+        { "t": 0.6, "sound": "pop", "gain": 0.12, "pitch": [0.7, 0.75] },
+        { "t": 1, "sound": "pop", "gain": 0.14, "pitch": [0.66, 0.7] },
+        { "t": 1.12, "sound": "squeeze", "gain": 0.75, "pitch": [0.92, 0.98] },
+        { "t": 1.18, "sound": "padSwell", "gain": 0.55, "pitch": [0.94, 0.98] },
+        { "t": 1.34, "sound": "squeeze", "gain": 0.4, "pitch": [1.08, 1.14] },
+        { "t": 1.4, "sound": "heartbeat", "gain": 0.42, "pitch": [0.94, 0.9682] },
+        { "t": 1.5699999999999998, "sound": "heartbeat", "gain": 0.26, "pitch": [0.82, 0.8446] },
+        { "t": 2, "sound": "heartbeat", "gain": 0.36, "pitch": [0.94, 0.9682] },
+        { "t": 2.17, "sound": "heartbeat", "gain": 0.22, "pitch": [0.82, 0.8446] },
+        { "t": 2.65, "sound": "heartbeat", "gain": 0.3, "pitch": [0.94, 0.9682] },
+        { "t": 2.82, "sound": "heartbeat", "gain": 0.19, "pitch": [0.82, 0.8446] }
+      ] }
     ]
   },
   "haptics": {
