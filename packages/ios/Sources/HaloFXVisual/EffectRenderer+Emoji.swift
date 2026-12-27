@@ -49,7 +49,7 @@ extension EffectRenderer {
     }
 
     static func drawCharacters(_ script: EffectScript, at time: TimeInterval, in context: GraphicsContext, size: CGSize,
-                               lights: [ActiveLight] = [], scene: EffectScene? = nil) {
+                               lights: [ActiveLight] = [], scene: EffectScene? = nil, optionalPasses: Bool = true) {
         guard !script.characters.isEmpty else { return }
         let stageScale = min(size.width, size.height) / EffectLimits.designWidth
         let baseSide = emojiBaseDesignSize * stageScale
@@ -76,7 +76,20 @@ extension EffectRenderer {
                     drawPose(echo, time: time, baseSide: baseSide, size: size, lights: [], in: context)
                 }
             }
-            drawPose(pose, time: time, baseSide: baseSide, size: size, lights: lights, in: context)
+            if optionalPasses, let offsets = characterShutterOffsets(track, at: time, size: size) {
+                var streak = context
+                streak.opacity = pose.opacity
+                streak.drawLayer { avg in
+                    for (k, dt) in offsets.enumerated() {
+                        guard var samplePose = track.pose(at: time + dt) else { continue }
+                        samplePose.opacity = 1.0 / Double(k + 1)
+                        samplePose.overlays = []
+                        drawPose(samplePose, time: time + dt, baseSide: baseSide, size: size, lights: lights, in: avg)
+                    }
+                }
+            } else {
+                drawPose(pose, time: time, baseSide: baseSide, size: size, lights: lights, in: context)
+            }
 
             // Draw anchored emotional overlay cues (e.g. 💢, 💦, ❤️, 💫) in screen orientation around the character.
             for overlay in pose.overlays where overlay.opacity > 0.002 {
@@ -101,6 +114,30 @@ extension EffectRenderer {
                 ovCtx.draw(ovFallback, at: .zero)
             }
         }
+    }
+
+    /// Evenly spaced shutter offsets across `[time - open/2, time + open/2]` for fast-moving items, or `nil` when slow or cut (ADR-0045).
+    static func shutterOffsets(positions: [CGPoint]) -> [Double]? {
+        guard positions.count == 5 else { return nil }
+        let whole = hypot(positions[4].x - positions[0].x, positions[4].y - positions[0].y)
+        guard whole > CharacterShutter.slow else { return nil }
+        let most = zip(positions, positions.dropFirst()).map { hypot($1.x - $0.x, $1.y - $0.y) }.max() ?? 0
+        guard most <= CharacterShutter.cut * whole else { return nil }
+        let share = CharacterShutter.share(whole)
+        guard share > 0.01 else { return nil }
+        let count = min(7, max(3, Int(ceil(whole * share / 4.0))))
+        return (0..<count).map { i in ((Double(i) + 0.5) / Double(count) - 0.5) * share * CharacterShutter.open }
+    }
+
+    private static func characterShutterOffsets(_ track: CharacterTrack, at time: Double, size: CGSize) -> [Double]? {
+        let shares = [-0.5, -0.25, 0.0, 0.25, 0.5]
+        var points: [CGPoint] = []
+        points.reserveCapacity(5)
+        for s in shares {
+            guard let p = track.pose(at: time + s * CharacterShutter.open) else { return nil }
+            points.append(CGPoint(x: p.x * size.width, y: p.y * size.height))
+        }
+        return shutterOffsets(positions: points)
     }
 
     private static func drawPose(_ pose: CharacterPose, time: Double, baseSide: Double, size: CGSize, lights: [ActiveLight],

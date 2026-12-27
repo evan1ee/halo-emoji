@@ -226,11 +226,18 @@ public final class HaloFXEngine {
     public private(set) var library: EffectLibrary
     /// This engine's quality governor (ADR-0020); its state spans every show the engine plays.
     public let governor: HaloFXQualityGovernor
+    /// Optional attribution and blocklist verification policy (ADR-0022, ADR-0023, ADR-0024).
+    public let integrity: HaloFXIntegrityPolicy?
 
     /// `library` is what `play(_:)` looks ids up in: the release presets unless the app passes its own.
-    public init(configuration: HaloFXConfiguration = .default, library: EffectLibrary = .standard) {
+    public init(
+        configuration: HaloFXConfiguration = .default,
+        library: EffectLibrary = .standard,
+        integrity: HaloFXIntegrityPolicy? = nil
+    ) {
         self.configuration = configuration
         self.library = library
+        self.integrity = integrity
         governor = HaloFXQualityGovernor(highFrameRate: configuration.highFrameRate)
     }
 
@@ -328,6 +335,109 @@ public final class HaloFXEngine {
         case .success: return ValidationReport(id: id, problems: [], fallback: nil)
         case let .failure(refusal): return ValidationReport(id: id, problems: refusal.problems, fallback: refusal.fallback)
         }
+    }
+
+    /// Synchronous validation combined with attribution and blocklist checks against explicit snapshots.
+    public func validate(
+        _ data: Data,
+        directory: [String: RecipeAttribution.CreatorKeyRecord],
+        blocklist: RecipeBlocklist? = nil,
+        signedAt: Date? = nil,
+        ancestorSignedAt: [String: Date] = [:]
+    ) -> (validation: ValidationReport, verification: RecipeImportVerification?) {
+        let report = validate(data)
+        guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            return (report, nil)
+        }
+        let verification = try? HaloFXAttribution.verifyImport(
+            recipeJSON: json,
+            directory: directory,
+            blocklist: blocklist,
+            signedAt: signedAt,
+            ancestorSignedAt: ancestorSignedAt
+        )
+        return (report, verification)
+    }
+
+    /// Verifies content hash, Ed25519 manifest attribution, and blocklist status using this engine's `integrity` policy.
+    public func verifyIntegrity(
+        _ data: Data,
+        signedAt: Date? = nil,
+        ancestorSignedAt: [String: Date] = [:]
+    ) async throws -> RecipeImportVerification {
+        guard let recipeJSON = (try JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            throw HaloFXAttribution.VerificationError.invalidJSONObject
+        }
+        let keys = await integrity?.directory?.keyDirectory() ?? [:]
+        let activeBlocklist = await integrity?.blocklist?.current()
+        return try HaloFXAttribution.verifyImport(
+            recipeJSON: recipeJSON,
+            directory: keys,
+            blocklist: activeBlocklist,
+            signedAt: signedAt,
+            ancestorSignedAt: ancestorSignedAt
+        )
+    }
+
+    /// Verifies attribution and blocklist before registering an inline recipe.
+    /// Blocked or invalidly signed recipes are always refused without mutating the library.
+    public func registerVerified(
+        _ recipe: HaloFXRecipe,
+        as id: String? = nil,
+        signedAt: Date? = nil,
+        ancestorSignedAt: [String: Date] = [:]
+    ) async throws(RecipeProblems) -> RecipeImportVerification {
+        let verification: RecipeImportVerification
+        do {
+            verification = try await verifyIntegrity(recipe.data, signedAt: signedAt, ancestorSignedAt: ancestorSignedAt)
+        } catch {
+            throw RecipeProblems(problems: ["invalid recipe JSON for integrity verification"], fallback: nil)
+        }
+        if let reason = integrityRefusalReason(verification) {
+            throw RecipeProblems(problems: [reason], fallback: nil)
+        }
+        try register(recipe, as: id)
+        return verification
+    }
+
+    /// Verifies attribution and blocklist before playing an inline recipe.
+    /// Blocked or invalidly signed recipes are refused immediately and NEVER play a fallback.
+    @discardableResult
+    public func playVerifiedRecipe(
+        _ recipe: HaloFXRecipe,
+        options: PlayOptions = .init(),
+        signedAt: Date? = nil,
+        ancestorSignedAt: [String: Date] = [:],
+        in surface: HaloFXSurface
+    ) async -> (handle: EffectHandle, verification: RecipeImportVerification?) {
+        let seed = options.seed ?? Self.newSeed()
+        guard integrity != nil else {
+            return (playRecipe(recipe, options: options, in: surface), nil)
+        }
+        let verification: RecipeImportVerification
+        do {
+            verification = try await verifyIntegrity(recipe.data, signedAt: signedAt, ancestorSignedAt: ancestorSignedAt)
+        } catch {
+            return (EffectHandle(seed: seed, effect: "", phase: .refused("invalid recipe JSON for integrity verification")), nil)
+        }
+        if let reason = integrityRefusalReason(verification) {
+            return (EffectHandle(seed: seed, effect: "", phase: .refused(reason)), verification)
+        }
+        return (playRecipe(recipe, options: options, in: surface), verification)
+    }
+
+    private func integrityRefusalReason(_ verification: RecipeImportVerification) -> String? {
+        if let blocked = verification.blockedBy {
+            return "blocked by Trust & Safety blocklist (\(blocked.scope.rawValue): \(blocked.reason))"
+        }
+        if !verification.attribution.ok {
+            let reason = verification.attribution.top.reason ?? "invalid signature"
+            return "attribution verification failed (\(reason))"
+        }
+        if integrity?.requireVerifiedSignature == true, verification.attribution.top.status != .verified {
+            return "verified creator signature required (status: \(verification.attribution.top.status.rawValue))"
+        }
+        return nil
     }
 
     // MARK: Internals

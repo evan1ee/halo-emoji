@@ -39,3 +39,22 @@ public struct HaloFXConfiguration: Sendable, Equatable {
     /// Whether a Metal show over the GPU budget falls back to Canvas (`EffectMetalHealth`, ADR-0039).
     package var metalFallsBackOverBudget: Bool { renderer == .automatic }
 }
+
+/// Optional attribution and Trust & Safety moderation policy wired into `HaloFXEngine` (ADR-0022, ADR-0023, ADR-0024).
+/// Invalid signatures and blocklist hits are always refused. By default (`requireVerifiedSignature == false`),
+/// unsigned and unknown-key recipes remain allowed.
+public struct HaloFXIntegrityPolicy: Sendable {
+    public var directory: CreatorDirectoryCache?
+    public var blocklist: RecipeBlocklistStore?
+    public var requireVerifiedSignature: Bool
+
+    public init(
+        directory: CreatorDirectoryCache? = nil,
+        blocklist: RecipeBlocklistStore? = nil,
+        requireVerifiedSignature: Bool = false
+    ) {
+        self.directory = directory
+        self.blocklist = blocklist
+        self.requireVerifiedSignature = requireVerifiedSignature
+    }
+}

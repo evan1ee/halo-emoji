@@ -1,4 +1,5 @@
 #if os(macOS)
+import CoreGraphics
 import Foundation
 import HaloFXCore
 import HaloFXDraw
@@ -135,5 +136,59 @@ struct CharacterShutterTests {
         #expect(fragOn.uniforms.smear1.z > 9, "fast fragment should streak: \(fragOn.uniforms.smear1.z)")
         #expect(fragOff.uniforms.smear1.z == 0, "optionalPasses false disables fragment streak")
     }
+
+    #if canImport(Metal)
+    @MainActor
+    private func canvasAlphaSpanX(_ script: EffectScript, at time: Double, optionalPasses: Bool = true) throws -> Int {
+        let img = try #require(EffectFrameImage.render(script, at: time, size: Self.size, scale: 1, lightMode: false,
+                                                       backend: .canvas, optionalPasses: optionalPasses))
+        var bytes = [UInt8](repeating: 0, count: img.width * img.height * 4)
+        let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+        let ctx = try #require(CGContext(data: &bytes, width: img.width, height: img.height, bitsPerComponent: 8,
+                                         bytesPerRow: img.width * 4, space: space,
+                                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        ctx.draw(img, in: CGRect(x: 0, y: 0, width: img.width, height: img.height))
+        var minX = img.width, maxX = -1
+        for y in 0..<img.height {
+            for x in 0..<img.width {
+                let i = (y * img.width + x) * 4
+                let lit = Int(bytes[i]) + Int(bytes[i + 1]) + Int(bytes[i + 2])
+                if lit > 30 {
+                    if x < minX { minX = x }
+                    if x > maxX { maxX = x }
+                }
+            }
+        }
+        return maxX >= minX ? (maxX - minX + 1) : 0
+    }
+
+    @MainActor
+    @Test("Canvas fallback streaks fast characters, glyph particles, and fragments while keeping reduced motion sharp")
+    func canvasShutterParity() throws {
+        let fast = Self.moving(12)
+        let streakedChar = try canvasAlphaSpanX(fast, at: 0.25, optionalPasses: true)
+        let sharpChar = try canvasAlphaSpanX(fast, at: 0.25, optionalPasses: false)
+        #expect(streakedChar > sharpChar + 4, "Canvas character should streak: \(streakedChar) vs \(sharpChar)")
+
+        let slow = Self.moving(2.0)
+        #expect(try canvasAlphaSpanX(slow, at: 0.25, optionalPasses: true) == canvasAlphaSpanX(slow, at: 0.25, optionalPasses: false))
+
+        var fastGlyph = EffectScript()
+        fastGlyph.glyphs = ["🔥"]
+        fastGlyph.front = [EffectScript.Particle(
+            kind: .glyph, color: .white, origin: CGPoint(x: 100, y: 400),
+            velocity: EffectVector(dx: 900, dy: 0), delay: 0, life: 1, size: 48
+        )]
+        #expect(try canvasAlphaSpanX(fastGlyph, at: 0.2, optionalPasses: true) > canvasAlphaSpanX(fastGlyph, at: 0.2, optionalPasses: false) + 4)
+
+        var fragScript = EffectScript()
+        fragScript.emojiFragments = [EffectScript.EmojiFragment(
+            emoji: "😀", uvMin: SIMD2(0, 0), uvMax: SIMD2(0.5, 0.5),
+            origin: CGPoint(x: 120, y: 400), velocity: EffectVector(dx: 900, dy: 0),
+            gravity: 0, drag: 0, delay: 0, life: 1, size: 48, spin: 0
+        )]
+        #expect(try canvasAlphaSpanX(fragScript, at: 0.2, optionalPasses: true) > canvasAlphaSpanX(fragScript, at: 0.2, optionalPasses: false) + 4)
+    }
+    #endif
 }
 #endif

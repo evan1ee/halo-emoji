@@ -17,9 +17,9 @@ package enum CharacterShutter {
     package static let open = 1.0 / 60
     /// Points an emoji moves in that time before it streaks at all, and from which it does so in full. The eye follows anything
     /// slower, and it must stay crisp.
-    static let slow = 3.0, fast = 9.0
+    package static let slow = 3.0, fast = 9.0
     /// A move with more than this share of its way in a quarter of the time is a cut: it leaves no streak.
-    static let cut = 0.85
+    package static let cut = 0.85
 
     /// `p` goes to `x * p.x + y * p.y + at`.
     struct Affine {

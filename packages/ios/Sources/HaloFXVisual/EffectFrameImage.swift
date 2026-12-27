@@ -53,11 +53,13 @@ package enum EffectFrameImage {
             view = AnyView(EffectPassLayer(passes: EffectShaders.isAvailable ? script.passes : [], time: time, size: size,
                                            camera: script.camera) {
                 Canvas { context, size in
-                    EffectRenderer.draw(script, at: time, in: &context, size: size, lightMode: lightMode)
+                    EffectRenderer.draw(script, at: time, in: &context, size: size, lightMode: lightMode,
+                                        optionalPasses: optionalPasses)
                     for response in responses {
                         let local = time - response.start
                         guard local >= 0, local <= response.script.duration else { continue }
-                        EffectRenderer.draw(response.script, at: local, in: &context, size: size, lightMode: lightMode)
+                        EffectRenderer.draw(response.script, at: local, in: &context, size: size, lightMode: lightMode,
+                                            optionalPasses: optionalPasses)
                     }
                 }
             })

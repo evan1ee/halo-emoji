@@ -8,6 +8,9 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Added
 
+- ETag/6-hour HTTP refresh clients (`CreatorDirectorySyncClient`, `BlocklistSyncClient`) in `packages/ios/Sources/HaloFXRuntime/IntegritySyncClient.swift` and optional `HaloFXIntegrityPolicy` enforcement on `HaloFXEngine` (`verifyIntegrity`, `registerVerified`, `playVerifiedRecipe`, `validate(_:directory:blocklist:)`) refusing invalid signatures and blocklist hits without playing fallbacks ([ADR-0024](docs/decisions/ADR-0024-identity-and-safety-operations.md)).
+- Programmatic embeddable `HaloEmojiPlayer` SDK (`packages/web/player/src/sdk.ts`, `src/index.ts`), `package.json` `"exports"`, explicit GPU resource teardown (`dispose()`), and WebGPU `device.lost` / WebGL 2 `webglcontextlost` handling across both web backends.
+- Canvas fallback motion-blur streaks for fast characters, `.glyph` particles, and `EmojiFragment` pieces (`EffectRenderer+Emoji.swift`, `EffectRenderer+Cinematic.swift`, `EffectRenderer.swift`), gated by `optionalPasses` and matching `CharacterShutter` rules ([ADR-0045](docs/decisions/ADR-0045-fast-characters-leave-a-streak.md)). Not yet run on a phone.
 - All 34 catalogue shows are scored in layers: a tell, a body under the hit, details that follow the characters, and an ending,
   with `audio.motion` and `audio.ducking` where they help. Silence falls from 26% to 6.5% of the running time and the shows keep
   their length and pictures. No new voice or capability. Measured, and approved by ear by the maintainer; not yet heard on a phone.
