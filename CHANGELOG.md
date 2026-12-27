@@ -74,6 +74,11 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ### Fixed
 
+- Blocklist on iOS: a recipe is now blocked when an ancestor's own `parentHash` or `rootHash` is listed, as the Node reference always did.
+- Content hashes on iOS equal Node's for every number: long decimals lost their last digit (`energy_shield` had another hash), and numbers
+  under 0.0001 or integers past 2^53 were written differently. A signed recipe holding one was refused as "bad signature".
+- Attribution, on iOS and in Node, no longer reads an ancestor's `signedAt` from the recipe, where the holder of a stolen key could backdate
+  it. Dates come only from the caller. Both are tested against `spec/conformance/integrity_v1.json`, recorded from the Node reference.
 - Sounds meant for the right of the screen came from left of centre in `emoji_fight`, `fire_and_ice_fight` and `firework_burst` (and the
   drafts `ai.loud_finale`, `ai.contagious_laugh`, `ai.pressure_barrel` and `ai.quiet_wish`, the last three also redrawn to fill the screen): their `x` was written from -1 to 1, but it runs from 0 to 1. A test now refuses it in the catalogue.
 - The Swift tests build for iOS again: the comparison with Node in `RecipeAttributionTests` runs on macOS only.

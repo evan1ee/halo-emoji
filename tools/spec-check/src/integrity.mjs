@@ -110,12 +110,16 @@ export function verifyManifestSignature(manifest, signature, keyDirectory = {}, 
   };
 }
 
-/** Verify a recipe's top-level signature and every copied ancestor signature in `meta.lineage`. */
+/**
+ * Verify a recipe's top-level signature and every copied ancestor signature in `meta.lineage`. `options.signedAt` and
+ * `options.ancestorSignedAt` (by ancestor id) must come from a source the caller trusts. A date inside the recipe is never
+ * used: no ancestor's signature covers it, so whoever holds a stolen key could backdate it.
+ */
 export function verifyRecipeAttribution(recipe, keyDirectory = {}, options = {}) {
   const top = verifyManifestSignature(signedManifest(recipe), recipe.signature, keyDirectory, options);
   const lineage = (recipe.meta?.lineage ?? []).map((entry) =>
     verifyManifestSignature(ancestorManifest(entry), entry.signature, keyDirectory, {
-      signedAt: options.ancestorSignedAt?.[entry.id] ?? entry.signedAt,
+      signedAt: options.ancestorSignedAt?.[entry.id],
     }),
   );
   return {
