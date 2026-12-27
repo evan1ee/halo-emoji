@@ -26,12 +26,15 @@ public enum RecipeIntegrity {
             }
             let objCType = String(cString: number.objCType)
             switch objCType {
+            // JSON numbers are doubles (RFC 8785), so an integer past 2^53 is written as the double it stands for.
             case "c", "i", "s", "l", "q":
-                return String(number.int64Value)
+                let integer = number.int64Value
+                return integer.magnitude <= 1 << 53 ? String(integer) : try formatNumber(Double(integer))
             case "C", "I", "S", "L", "Q":
-                return String(number.uint64Value)
+                let integer = number.uint64Value
+                return integer <= 1 << 53 ? String(integer) : try formatNumber(Double(integer))
             default:
-                return try formatNumber(number.doubleValue)
+                return try formatNumber(exactDouble(number))
             }
         }
         if let intVal = value as? Int { return String(intVal) }
@@ -138,24 +141,53 @@ public enum RecipeIntegrity {
         return "sha256:" + digest.map { String(format: "%02x", $0) }.joined()
     }
 
+    /// The double nearest the number as written. `JSONSerialization` keeps long decimals as `NSDecimalNumber`, whose
+    /// `doubleValue` can miss the nearest double (-0.019799999999999998 becomes -0.0198); its digits are exact.
+    private static func exactDouble(_ number: NSNumber) -> Double {
+        guard number is NSDecimalNumber else { return number.doubleValue }
+        return Double(number.stringValue) ?? number.doubleValue
+    }
+
+    /// ECMAScript `Number::toString`, as RFC 8785 asks: the shortest digits that read back as `value`, plain from 1e-6 up
+    /// to 1e21 and with an exponent outside that.
     private static func formatNumber(_ value: Double) throws -> String {
         guard value.isFinite else { throw IntegrityError.nonFiniteNumber }
         if value == 0 { return "0" }
-        let absVal = abs(value)
-        if value.rounded(.towardZero) == value, absVal < 1e21 {
-            if absVal <= Double(Int64.max) - 512 {
-                return String(Int64(value))
+        // Swift's description has the same shortest digits; only their layout differs.
+        let parts = "\(value.magnitude)".split(separator: "e")
+        let mantissa = parts[0].split(separator: ".", omittingEmptySubsequences: false)
+        let whole = mantissa[0], fraction = mantissa.count > 1 ? mantissa[1] : ""
+        var digits = String(whole + fraction)
+        // The value is 0.digits × 10^point.
+        var point = whole.count + (parts.count > 1 ? Int(parts[1]) ?? 0 : 0)
+        while digits.hasPrefix("0") { digits.removeFirst(); point -= 1 }
+        while digits.hasSuffix("0") { digits.removeLast() }
+
+        // In steps: the CI compiler gives up on long string expressions.
+        let count = digits.count
+        var text = value < 0 ? "-" : ""
+        if count <= point, point <= 21 {
+            text += digits
+            text += String(repeating: "0", count: point - count)
+        } else if point > 0, point <= 21 {
+            text += digits.prefix(point)
+            text += "."
+            text += digits.dropFirst(point)
+        } else if point > -6, point <= 0 {
+            text += "0."
+            text += String(repeating: "0", count: -point)
+            text += digits
+        } else {
+            let exponent = point - 1
+            text += digits.prefix(1)
+            if count > 1 {
+                text += "."
+                text += digits.dropFirst()
             }
+            text += exponent < 0 ? "e-" : "e+"
+            text += String(exponent.magnitude)
         }
-        // Match ECMAScript Number.prototype.toString for standard decimal and scientific ranges.
-        if absVal >= 1e-6, absVal < 1e21 {
-            let text = String(value)
-            if text.hasSuffix(".0") { return String(text.dropLast(2)) }
-            if !text.contains("e") && !text.contains("E") { return text }
-            // Expand small scientific notation (e.g. 1e-05) into plain decimal to match JS JSON.stringify.
-            return String(format: "%.15g", locale: Locale(identifier: "en_US_POSIX"), value)
-        }
-        return String(value).replacingOccurrences(of: "e-0", with: "e-").replacingOccurrences(of: "e+0", with: "e+")
+        return text
     }
 
     private static func escapeString(_ string: String) -> String {
@@ -331,6 +363,8 @@ public enum RecipeAttribution {
     }
 
     /// Verify a recipe's top-level signature and every copied ancestor signature in `meta.lineage`.
+    /// `signedAt` and `ancestorSignedAt` (by ancestor id) must come from a source the caller trusts, such as Halo's records.
+    /// A date inside the recipe is never used: no ancestor's signature covers it, so whoever holds a stolen key could backdate it.
     public static func verifyRecipeAttribution(
         recipeJSON: [String: Any],
         keyDirectory: [String: CreatorKeyRecord],
@@ -352,7 +386,6 @@ public enum RecipeAttribution {
         )
         let meta = recipeJSON["meta"] as? [String: Any]
         let entries = meta?["lineage"] as? [[String: Any]] ?? []
-        let formatter = ISO8601DateFormatter()
         let lineageResults = entries.map { entry -> VerificationResult in
             let sig: RecipeSignature?
             if let rawSig = entry["signature"] {
@@ -361,14 +394,11 @@ public enum RecipeAttribution {
             } else {
                 sig = nil
             }
-            let entryId = entry["id"] as? String
-            let entryDate = entryId.flatMap { ancestorSignedAt[$0] }
-                ?? (entry["signedAt"] as? String).flatMap { formatter.date(from: $0) }
             return verifyManifestSignature(
                 manifest: RecipeIntegrity.ancestorManifest(entry: entry),
                 signature: sig,
                 keyDirectory: keyDirectory,
-                signedAt: entryDate
+                signedAt: (entry["id"] as? String).flatMap { ancestorSignedAt[$0] }
             )
         }
         let ok = top.status != .invalid && lineageResults.allSatisfy { $0.status != .invalid }

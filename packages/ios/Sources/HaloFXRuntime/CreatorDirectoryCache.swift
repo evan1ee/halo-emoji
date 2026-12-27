@@ -148,7 +148,10 @@ public struct RecipeBlocklist: Codable, Sendable, Equatable {
         if let root = meta?["rootHash"] as? String { ancestorHashes.insert(root) }
         if let lineage = meta?["lineage"] as? [[String: Any]] {
             for entry in lineage {
-                if let hash = entry["hash"] as? String { ancestorHashes.insert(hash) }
+                // An ancestor's own parent and root count too: they may name a recipe the lineage no longer lists.
+                for field in ["hash", "parentHash", "rootHash"] {
+                    if let hash = entry[field] as? String { ancestorHashes.insert(hash) }
+                }
             }
         }
         return entries.first { entry in
