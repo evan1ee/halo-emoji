@@ -50,7 +50,8 @@ recipe → [Swift/Wasm: plan] → [Swift/Wasm: shapes for time t] → [TypeScrip
 
 *Implemented:* `packages/ios/Sources/HaloFXDraw` turns a plan and a time into one `FrameList` (shapes, emoji quads,
 lights, screen passes, bloom, camera, masks, depth and liquids), and both the Metal compositor and
-`packages/web/player` draw from it.
+`packages/web/player` draw from it. `packages/web/player/src/sdk.ts` (`src/index.ts`) provides the programmatic
+`HaloEmojiPlayer` lifecycle API with explicit GPU `dispose()` and WebGPU/WebGL 2 context-loss handling.
 
 **Alternative:** send the plan to TypeScript and rewrite the drawing rules there. It avoids touching iOS code, but
 keeps two copies of the rules, which is how the current web player drifted.

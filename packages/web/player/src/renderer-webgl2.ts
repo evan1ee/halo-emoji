@@ -469,13 +469,65 @@ export async function createWebGL2Renderer(canvas: HTMLCanvasElement, engine: En
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
 
+  let disposed = false;
+  let lost = false;
+  const lossListeners = new Set<(reason: string) => void>();
+  const handleContextLost = (event: Event) => {
+    event.preventDefault();
+    if (disposed) return;
+    lost = true;
+    for (const listener of lossListeners) listener("WebGL 2 context lost");
+  };
+  const handleContextRestored = () => {
+    if (!disposed) lost = false;
+  };
+  canvas.addEventListener("webglcontextlost", handleContextLost);
+  canvas.addEventListener("webglcontextrestored", handleContextRestored);
+
   return {
     backend: "webgl2",
     getErrors: () => errorCount,
+    isLost: () => lost,
+    onContextLost(listener: (reason: string) => void) {
+      lossListeners.add(listener);
+      return () => { lossListeners.delete(listener); };
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      canvas.removeEventListener("webglcontextrestored", handleContextRestored);
+      lossListeners.clear();
+      targets?.scene.concat(targets.bloom).forEach(destroyTarget);
+      targets = undefined;
+      for (const entry of ubos.values()) gl.deleteBuffer(entry.buf);
+      ubos.clear();
+      gl.deleteBuffer(darkLightsUBO);
+      for (const entry of dataTextures.values()) gl.deleteTexture(entry.tex);
+      dataTextures.clear();
+      for (const tex of [puffsTex, puffNormalsTex, flamesTex, noiseTex, glyphScratchTex, artworkTex]) {
+        gl.deleteTexture(tex);
+      }
+      for (const tex of emojiTextures) {
+        if (tex) gl.deleteTexture(tex);
+      }
+      emojiTextures.length = 0;
+      for (const fbo of [glyphWorkFbo, glyphScratchFbo]) gl.deleteFramebuffer(fbo);
+      for (const s of [clampSampler, clampMipSampler, mirrorSampler, wrapSampler, nearestSampler]) gl.deleteSampler(s);
+      for (const p of Object.values(shapePrograms)) gl.deleteProgram(p.program);
+      gl.deleteProgram(spriteProgram);
+      gl.deleteProgram(liquidProgram);
+      for (const p of Object.values(passPrograms)) gl.deleteProgram(p);
+      gl.deleteProgram(enlargeProgram);
+      gl.deleteProgram(halveProgram);
+      gl.deleteVertexArray(vao);
+    },
     async waitIdle() {
+      if (disposed || lost) return;
       gl.finish();
     },
     draw(frame: Frame, width: number, height: number) {
+      if (disposed || lost) return;
       gl.bindVertexArray(vao);
       gl.disable(gl.CULL_FACE);
       gl.disable(gl.DEPTH_TEST);

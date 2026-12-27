@@ -154,6 +154,7 @@ export async function createWebGPURenderer(canvas: HTMLCanvasElement, engine: En
   const noise = image(64, 64, 1, engine.texture(3, 64 * 64 * 4));
 
   const emoji: GPUBindGroup[] = [];
+  const emojiTextures: GPUTexture[] = [];
   function emojiGroup(index: number) {
     if (!emoji[index]) {
       const usage = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT;
@@ -173,6 +174,7 @@ export async function createWebGPURenderer(canvas: HTMLCanvasElement, engine: En
       }
       device.queue.submit([commands.finish()]);
       artwork.destroy();
+      emojiTextures[index] = made;
       emoji[index] = device.createBindGroup({ layout: emojiLayout, entries: [{ binding: 0, resource: made.createView() }] });
     }
     return emoji[index];
@@ -210,12 +212,42 @@ export async function createWebGPURenderer(canvas: HTMLCanvasElement, engine: En
     return targets;
   }
 
+  let disposed = false;
+  let lost = false;
+  const lossListeners = new Set<(reason: string) => void>();
+  void device.lost.then((info) => {
+    if (disposed) return;
+    lost = true;
+    const reason = info.message || info.reason || "WebGPU device lost";
+    for (const listener of lossListeners) listener(reason);
+  });
+
   return {
     backend: "webgpu",
     device,
-    waitIdle: () => device.queue.onSubmittedWorkDone(),
+    waitIdle: () => (disposed || lost ? Promise.resolve() : device.queue.onSubmittedWorkDone()),
     getErrors: () => errorCount,
+    isLost: () => lost,
+    onContextLost(listener: (reason: string) => void) {
+      lossListeners.add(listener);
+      return () => { lossListeners.delete(listener); };
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      lossListeners.clear();
+      targets?.scene.concat(targets.bloom).forEach((each) => each.destroy());
+      targets = undefined;
+      for (const buffer of buffers.values()) buffer.destroy();
+      buffers.clear();
+      for (const tex of [puffs, puffNormals, flames, noise]) tex.destroy();
+      for (const tex of emojiTextures) tex?.destroy();
+      emojiTextures.length = 0;
+      emoji.length = 0;
+      try { context.unconfigure(); } catch {}
+    },
     draw(frame: Frame, width: number, height: number) {
+      if (disposed || lost) return;
       const target = sized(width, height);
       const use = { STORAGE: GPUBufferUsage.STORAGE, UNIFORM: GPUBufferUsage.UNIFORM };
       const layers = [frame.below, frame.back, frame.light, frame.shadows, frame.front, frame.vignettes];

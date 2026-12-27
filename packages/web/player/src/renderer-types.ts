@@ -12,4 +12,7 @@ export interface Renderer {
   draw(frame: Frame, width: number, height: number): void;
   waitIdle(): Promise<void>;
   getErrors(): number;
+  isLost(): boolean;
+  onContextLost(listener: (reason: string) => void): () => void;
+  dispose(): void;
 }

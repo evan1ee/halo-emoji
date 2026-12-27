@@ -38,7 +38,7 @@ Open <http://localhost:4173/>. `?t=1.2` holds a moment, `?seed=` picks a perform
 |---|---|---|
 | Frame list | `packages/ios/Sources/HaloFXDraw` | Everything one frame draws, shared with the Metal compositor |
 | Wasm interface | `wasm/Exports.swift` | Reads and compiles a recipe; writes a frame as one buffer; renders sound |
-| Host | `src/engine.ts`, `src/wasi.ts`, `src/emoji.ts`, `src/preferences.ts`, `src/sound.ts` | Loads the engine; rasterises emoji; keeps preferences; plays sound |
+| Host | `src/engine.ts`, `src/wasi.ts`, `src/emoji.ts`, `src/preferences.ts`, `src/sound.ts`, `src/sdk.ts`, `src/index.ts` | Loads the engine; rasterises emoji; keeps preferences; plays sound; embeddable `HaloEmojiPlayer` SDK |
 | GPU layer | `src/renderer.ts`, `src/renderer-webgl2.ts`, `src/renderer-types.ts`, `shaders/*.wgsl`, `shaders/webgl2/*.glsl` | WebGPU-first port of the Metal compositor with automatic WebGL 2 fallback |
 
 A recipe the engine refuses plays its `requires.fallback` if it has one, else nothing. The player also refuses a whole

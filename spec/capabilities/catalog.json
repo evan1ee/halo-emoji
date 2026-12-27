@@ -1340,8 +1340,8 @@
    "phase": "P4 (proposed)",
    "value": 1,
    "cost": "S",
-   "today": "A fast character, emoji particle, or shattered fragment is blurred along its way on screen for one frame (ADR-0045), and no catalogue recipe strobes. Canvas, the fallback, still shows one sharp copy per frame.",
-   "proposal": "Add the same streak to Canvas if the fallback needs parity.",
+   "today": "A fast character, emoji particle, or shattered fragment is blurred along its way on screen for one frame (ADR-0045) on Metal, Web, and the Canvas fallback (`EffectRenderer+Emoji.swift`, `EffectRenderer+Cinematic.swift`, `EffectRenderer.swift`), and no catalogue recipe strobes. Not yet run on a phone.",
+   "proposal": "Measure shutter streaks on a phone across both Metal and Canvas.",
    "determinism": "holds: the pose is known at any time",
    "performance": "only while something is fast, over the area of that emoji",
    "unlocks": "Fast swarms of emoji that read as speed."

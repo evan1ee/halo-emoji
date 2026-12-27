@@ -61,8 +61,8 @@ package enum EffectRenderer {
             drawBloom(bloom, at: time, in: light, layer: lightLayer)
         }
         EffectLiquids.draw(script, behind: true, at: time, in: scene, size: size, scene: place)
-        drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, density: density, lights: lights,
-                  place: place, organic: organic)
+        drawAbove(script, at: time, scene: &scene, size: size, screen: screen, env: env, density: density,
+                  optionalPasses: optionalPasses, lights: lights, place: place, organic: organic)
     }
 
     /// Bloom: the light layer again, blurred, brightened and added, so bright light spreads into a halo. A display can't
@@ -97,16 +97,16 @@ package enum EffectRenderer {
 
     /// The front layer, vignettes and the message, shaken with the scene.
     private static func drawAbove(_ script: EffectScript, at time: TimeInterval, scene: inout GraphicsContext, size: CGSize,
-                                  screen: Path, env: FrameEnv, density: Double, lights: [ActiveLight],
+                                  screen: Path, env: FrameEnv, density: Double, optionalPasses: Bool, lights: [ActiveLight],
                                   place: EffectScene?, organic: (EffectScript.Particle, Int) -> EffectScript.Particle) {
-        drawCharacters(script, at: time, in: scene, size: size, lights: lights, scene: place)
-        drawFragments(script, at: time, lights: lights, in: scene, size: size, scene: place)
+        drawCharacters(script, at: time, in: scene, size: size, lights: lights, scene: place, optionalPasses: optionalPasses)
+        drawFragments(script, at: time, lights: lights, in: scene, size: size, scene: place, optionalPasses: optionalPasses)
         let glyphs = script.glyphs.map { scene.resolve(Self.glyphText($0)) }
         for (slot, particle) in script.front.enumerated() where EffectScript.keeps(particle.kind, index: particle.copyOf ?? slot, density: density) {
             let index = particle.copyOf ?? slot
             drawCinematic(organic(particle, 20_000 + index), index: 20_000 + index, at: time, lights: lights,
                           in: place?.context(.init(particle), in: scene, size: size) ?? scene) {
-                drawFront($0, glyphs: glyphs, at: time, in: $1, env: env)
+                drawFront($0, glyphs: glyphs, at: time, in: $1, env: env, optionalPasses: optionalPasses)
             }
         }
         for vignette in script.vignettes {
@@ -246,7 +246,7 @@ package enum EffectRenderer {
     }
 
     private static func drawFront(_ particle: EffectScript.Particle, glyphs: [GraphicsContext.ResolvedText], at time: TimeInterval,
-                                  in context: GraphicsContext, env: FrameEnv) {
+                                  in context: GraphicsContext, env: FrameEnv, optionalPasses: Bool = true) {
         let age = time - particle.delay
         guard age >= 0, age <= particle.life else { return }
         let progress = age / particle.life
@@ -283,6 +283,24 @@ package enum EffectRenderer {
             let shapes = EffectSoftShape.star(particle, age: age, progress: progress, center: point,
                                               turn: heading(particle, age: age), light: env.dust(particle, at: point))
             EffectSoftShape.draw(shapes, in: context)
+            return
+        }
+        if particle.kind == .glyph, optionalPasses,
+           let offsets = shutterOffsets(positions: [-0.5, -0.25, 0.0, 0.25, 0.5].map {
+               particle.position(at: min(particle.life, max(0, age + $0 * CharacterShutter.open)))
+           }) {
+            context.drawLayer { avg in
+                for (k, dt) in offsets.enumerated() {
+                    let sAge = min(particle.life, max(0, age + dt))
+                    let sPoint = particle.position(at: sAge)
+                    let sTurn = heading(particle, age: sAge)
+                    var local = avg
+                    local.opacity = 1.0 / Double(k + 1)
+                    local.translateBy(x: sPoint.x, y: sPoint.y)
+                    if sTurn != 0 { local.rotate(by: .radians(sTurn)) }
+                    drawGlyph(particle, age: sAge, progress: sAge / particle.life, glyphs: glyphs, in: local)
+                }
+            }
             return
         }
         var local = context

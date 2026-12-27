@@ -190,7 +190,7 @@ extension EffectRenderer {
 
     /// The pieces of a shattered emoji: each shows its own part of the glyph.
     static func drawFragments(_ script: EffectScript, at time: TimeInterval, lights: [ActiveLight], in stage: GraphicsContext,
-                              size: CGSize = .zero, scene: EffectScene? = nil) {
+                              size: CGSize = .zero, scene: EffectScene? = nil, optionalPasses: Bool = true) {
         #if canImport(CoreText) && canImport(CoreGraphics)
         for piece in script.emojiFragments {
             let age = time - piece.delay
@@ -200,14 +200,36 @@ extension EffectRenderer {
                               width: Double(piece.uvMax.x - piece.uvMin.x) * w, height: Double(piece.uvMax.y - piece.uvMin.y) * h)
             guard let cropped = glyph.cropping(to: part) else { continue }
             let (center, turn, shown) = piece.state(at: age)
-            var fading = scene?.context(.init(piece), in: stage, size: size) ?? stage
-            fading.opacity = shown
-            drawLit(lights, center: center, side: piece.size, in: fading) { target in
-                var local = target
-                local.translateBy(x: center.x, y: center.y)
-                local.rotate(by: .radians(turn))
-                if piece.assembly?.flipX == true { local.scaleBy(x: -1, y: 1) }
-                local.draw(Image(decorative: cropped, scale: 1), in: CGRect(x: -piece.size / 2, y: -piece.size / 2, width: piece.size, height: piece.size))
+            let baseContext = scene?.context(.init(piece), in: stage, size: size) ?? stage
+            func drawSingle(_ c: CGPoint, _ r: Double, _ ctx: GraphicsContext) {
+                drawLit(lights, center: c, side: piece.size, in: ctx) { target in
+                    var local = target
+                    local.translateBy(x: c.x, y: c.y)
+                    local.rotate(by: .radians(r))
+                    if piece.assembly?.flipX == true { local.scaleBy(x: -1, y: 1) }
+                    local.draw(Image(decorative: cropped, scale: 1), in: CGRect(x: -piece.size / 2, y: -piece.size / 2, width: piece.size, height: piece.size))
+                }
+            }
+            let offsets: [Double]? = optionalPasses ? shutterOffsets(positions: [-0.5, -0.25, 0.0, 0.25, 0.5].map {
+                let sampleAge = min(piece.life, max(0, age + $0 * CharacterShutter.open))
+                return piece.state(at: sampleAge).center
+            }) : nil
+            if let offsets {
+                var streak = baseContext
+                streak.opacity = shown
+                streak.drawLayer { avg in
+                    for (k, dt) in offsets.enumerated() {
+                        let sampleAge = min(piece.life, max(0, age + dt))
+                        let (sc, sr, _) = piece.state(at: sampleAge)
+                        var sample = avg
+                        sample.opacity = 1.0 / Double(k + 1)
+                        drawSingle(sc, sr, sample)
+                    }
+                }
+            } else {
+                var fading = baseContext
+                fading.opacity = shown
+                drawSingle(center, turn, fading)
             }
         }
         #endif
