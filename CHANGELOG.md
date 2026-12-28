@@ -6,6 +6,8 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
 ### Added
 
 - ETag/6-hour HTTP refresh clients (`CreatorDirectorySyncClient`, `BlocklistSyncClient`) in `packages/ios/Sources/HaloFXRuntime/IntegritySyncClient.swift` and optional `HaloFXIntegrityPolicy` enforcement on `HaloFXEngine` (`verifyIntegrity`, `registerVerified`, `playVerifiedRecipe`, `validate(_:directory:blocklist:)`) refusing invalid signatures and blocklist hits without playing fallbacks ([ADR-0024](docs/decisions/ADR-0024-identity-and-safety-operations.md)).
