@@ -35,6 +35,6 @@ also showed bands in slow, dark gradients.
 - Pixels in bands went from 2 to 26 % to none in the same frames.
 - Every frame with bright light changes, and most others by one level at most. No recipe, plan, sound or haptic does. Bright scenes are
   a little less bright.
-- GPU time on a Mac shows no steady change over three recipes. **Not measured on a phone.**
+- GPU time on a Mac shows no steady change over three recipes. **Measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json), [report](../quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md)):** the final tone-map/dither pass (FP16 texture sampling) ran on all 34 catalogue recipes (34/34 deterministic, median p95 `6.76 / 6.61 ms`); note 14/34 recipes remain over 8 ms (down from 17 pre-fix) and 7 drop to `l1` (down from 8) alongside other P4–P6 and recipe changes.
 - The owner accepted the look on 2026-12-24 from before and after frames of all 34 recipes, rendered on a Mac.
 - Canvas, the fallback, has no such pass and still clips.

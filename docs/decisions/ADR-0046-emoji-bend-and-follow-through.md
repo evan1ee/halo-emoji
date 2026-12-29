@@ -33,4 +33,4 @@ sneeze or wobble to rest, which is most of what acting is made of.
 - What is fixed to a character (a hat, an aura's light, a mask) follows its place, scale and turn, not its bend. The contact shadow is of the
   unbent glyph.
 - At full bend a wide emoji folds tightly on its inner side.
-- Not run on a phone, and no person outside this work has reviewed the look.
+- Measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json)): acting/flex/jiggle catalogue recipes ran deterministically (8/8 distinct frames); `laugh_explosion` 4.19–4.42 ms, `heart_explosion` 4.69–4.87 ms, `emoji_fight` 6.38–6.51 ms, `warm_hug` 3.51–3.54 ms (all `l0`, `60.1 fps`, 0 hitches). No person outside this work has reviewed the look.

@@ -31,4 +31,4 @@ still ended at 5 s.
 
 - The render tool and the web player now also obey `timeline.remap`, which only the iOS player did.
 - Nothing checks that a character ends the part as it began it; a jump there is the author's mistake.
-- No shipped recipe loops. Longer shows were not measured on a phone for heat or battery.
+- No shipped recipe loops. **Measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json), [report](../quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md#v070-p4p6-measurements)):** a 120 s back-to-back endurance run of `showcase.lantern_focus_loop` (`15` consecutive `7.2 s` plays with audio + haptics) held median p95 **`2.90 ms`** (`2.88–2.90 ms`, worst `2.93 ms`), `0` hitches, `1` late display frame, thermal **`0` (nominal)**, and flat memory at **`149.4 MB`** (down from `322.3 MB` pre-fix).

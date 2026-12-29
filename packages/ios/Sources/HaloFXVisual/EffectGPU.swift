@@ -47,10 +47,10 @@ package final class EffectGPU: @unchecked Sendable {
         self.queue = queue
         let families: [(MTLGPUFamily, Int)] = [(.apple9, 9), (.apple8, 8), (.apple7, 7), (.apple6, 6)]
         gpuFamily = families.first { device.supportsFamily($0.0) }?.1 ?? 0
-        buffers = EffectResourcePool { [device] length in
+        buffers = EffectResourcePool(maxIdlePerKey: 8) { [device] length in
             device.makeBuffer(length: length, options: .storageModeShared)
         } bytes: { $0.length }
-        textures = EffectResourcePool { [device] key in
+        textures = EffectResourcePool(maxIdlePerKey: 3) { [device] key in
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(
                 pixelFormat: MTLPixelFormat(rawValue: key.pixelFormat) ?? .bgra8Unorm,
                 width: key.width, height: key.height, mipmapped: false)
@@ -97,10 +97,12 @@ package final class EffectResourcePool<Key: Hashable & Sendable, Resource>: @unc
     private var outstandingCount = 0
     private var idleByteCount = 0
     private var madeCount = 0
+    private let maxIdlePerKey: Int
     private let make: (Key) -> Resource?
     private let bytes: (Resource) -> Int
 
-    package init(make: @escaping (Key) -> Resource?, bytes: @escaping (Resource) -> Int) {
+    package init(maxIdlePerKey: Int = .max, make: @escaping (Key) -> Resource?, bytes: @escaping (Resource) -> Int) {
+        self.maxIdlePerKey = maxIdlePerKey
         self.make = make
         self.bytes = bytes
     }
@@ -121,9 +123,11 @@ package final class EffectResourcePool<Key: Hashable & Sendable, Resource>: @unc
 
     package func release(_ resource: Resource, as key: Key) {
         lock.withLock {
+            outstandingCount = max(0, outstandingCount - 1)
+            let count = idle[key]?.count ?? 0
+            guard count < maxIdlePerKey else { return }
             idle[key, default: []].append(resource)
             idleByteCount += bytes(resource)
-            outstandingCount = max(0, outstandingCount - 1)
         }
     }
 

@@ -62,8 +62,8 @@ package final class EmojiTextureCache: @unchecked Sendable {
     private var textures: [String: any MTLTexture] = [:]
     /// The least recently used first.
     private var order: [String] = []
-    /// Pictures kept, at 3 MB each. A catalogue show uses at most 9.
-    package static let limit = 24
+    /// Pictures kept, at ~3 MB each. A catalogue show uses at most 9.
+    package static let limit = 12
 
     package init(queue: any MTLCommandQueue, enlarge: any MTLRenderPipelineState) {
         (self.queue, self.enlarge) = (queue, enlarge)
@@ -326,8 +326,13 @@ package final class EffectCompositorPresenter {
 
     private func applySize() {
         let scale = EffectBackend.scale(screen: screenScale, renderScale: renderScale)
+        let nextSize = CGSize(width: size.width * scale, height: size.height * scale)
+        let sizeChanged = metalLayer.map { $0.drawableSize != nextSize } ?? false
         metalLayer?.contentsScale = scale
-        metalLayer?.drawableSize = CGSize(width: size.width * scale, height: size.height * scale)
+        metalLayer?.drawableSize = nextSize
+        if sizeChanged, nextSize.width > 0, nextSize.height > 0 {
+            compositor?.gpu.textures.purge()
+        }
     }
 
     package func render(_ script: EffectScript, at time: TimeInterval, lightMode: Bool, density: Double, optionalPasses: Bool) {
@@ -344,35 +349,37 @@ package final class EffectCompositorPresenter {
             report(.skipped)
             return
         }
-        guard let drawable = metalLayer.nextDrawable(), let commandBuffer = compositor.gpu.queue.makeCommandBuffer() else {
-            gate.end()
-            report(.noDrawable)
-            return
-        }
-        let resources = compositor.encode(script, at: time, size: size, scale: metalLayer.contentsScale,
-                                          lightMode: lightMode, density: density, optionalPasses: optionalPasses,
-                                          into: drawable.texture, commandBuffer: commandBuffer)
-        commandBuffer.present(drawable)
-        let gpu = compositor.gpu
-        commandBuffer.addCompletedHandler { [weak self] buffer in
-            resources.recycle(to: gpu)
-            let failed = buffer.status == .error
-            let milliseconds = (buffer.gpuEndTime - buffer.gpuStartTime) * 1000
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    guard let self else { return }
-                    self.gate.end()
-                    if failed {
-                        self.report(.gpuError)
-                    } else {
-                        self.stats.record(milliseconds)
-                        self.onStats?(self.stats)
-                        self.report(milliseconds > EffectMetalHealth.gpuBudget ? .slow : .ok)
+        autoreleasepool {
+            guard let drawable = metalLayer.nextDrawable(), let commandBuffer = compositor.gpu.queue.makeCommandBuffer() else {
+                gate.end()
+                report(.noDrawable)
+                return
+            }
+            let resources = compositor.encode(script, at: time, size: size, scale: metalLayer.contentsScale,
+                                              lightMode: lightMode, density: density, optionalPasses: optionalPasses,
+                                              into: drawable.texture, commandBuffer: commandBuffer)
+            commandBuffer.present(drawable)
+            let gpu = compositor.gpu
+            commandBuffer.addCompletedHandler { [weak self] buffer in
+                resources.recycle(to: gpu)
+                let failed = buffer.status == .error
+                let milliseconds = (buffer.gpuEndTime - buffer.gpuStartTime) * 1000
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated {
+                        guard let self else { return }
+                        self.gate.end()
+                        if failed {
+                            self.report(.gpuError)
+                        } else {
+                            self.stats.record(milliseconds)
+                            self.onStats?(self.stats)
+                            self.report(milliseconds > EffectMetalHealth.gpuBudget ? .slow : .ok)
+                        }
                     }
                 }
             }
+            commandBuffer.commit()
         }
-        commandBuffer.commit()
     }
 
     private func report(_ outcome: EffectMetalHealth.Outcome) {

@@ -31,8 +31,7 @@ and frames are drawn at 2x at most. Edges came out 2.7 times as soft as the artw
 ## Consequences
 
 - Median softness is 1.5 at 2x, where 20 of 34 recipes pass, and 1.0 at 3x, where all do. Drawn perfectly, 2x measures about 1.5.
-- GPU time per frame at 2x, on a busy Mac over four recipes: from no change to about a tenth more. **Not measured on a phone:** frame time, the cost of the first
-  use of an emoji, memory at 3x, and whether shows reach 3x.
+- GPU time per frame at 2x, on a busy Mac over four recipes: from no change to about a tenth more. **Measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json), [report](../quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md#v070-p4p6-measurements)):** 3× (`1170×2532`) costs **1.68–2.72×** the 2× GPU time across 16 measured recipes (light recipes fit, e.g. `lantern_focus_loop_sharp` 0.53→1.27 ms, `heartbreak` 0.80→1.72 ms, `showcase.lantern_focus_loop` 1.18→1.98 ms; heavy recipes blow past 60 Hz, e.g. `bomb_explosion` 10.10→22.17 ms, `fire_and_ice_fight` 10.53→21.33 ms, `mind_blown` 8.72→18.41 ms). Earned 3× (`sharp`) **never triggered on any catalogue recipe** because even the lightest (`love_support` 2.56–3.26 ms, `rose_gift` 3.06–3.54 ms) exceeds the `2.49 ms` headroom threshold (`5.6 / 2.25`). Bounding `EmojiTextureCache.limit = 12` lowered baseline sweep memory from ~190–242 MB to ~132–161 MB. Unconditional 3× from the first show is not viable.
 - A thin line that follows an outline, as on 💣, can still show faint beads when magnified.
 - Rim light and an emoji's own blur read smaller, softer copies of the picture; from the crisp one the rim broke into dots
   and the blur into stacked outlines.

@@ -31,5 +31,4 @@ another's: measured with ITU-R BS.1770, the 34 catalogue recipes went from -29.8
 
 - Catalogue recipes now lie between -22.4 and -18.0 LUFS, 4.4 dB apart. Every show sounds different; no plan changes.
 - `HaloFXRender sound <recipe.json> --out <dir>` writes `sound.wav` and its loudness, so sound can be heard and checked without a phone.
-- Tests check decay, density and width of the tails, and the loudness of all shows. They cannot say whether it sounds good: **nobody has listened to
-  the catalogue yet**, and it has not been played on a phone.
+- Tests check decay, density and width of the tails, and the loudness of all shows. **Digital output measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json)):** all 34 catalogue recipes left `AVAudioEngine` with **0 gaps**, worst `|lagMs| = 0.042 ms`, and waveform correlation **0.959–1.000**. Tests cannot say whether it sounds good: **nobody has listened to the catalogue yet** (an accelerometer-only speaker check at `volume: 0.20` stayed below baseline noise).

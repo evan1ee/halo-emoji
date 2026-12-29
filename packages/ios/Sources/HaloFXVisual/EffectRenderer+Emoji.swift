@@ -42,9 +42,16 @@ extension EffectRenderer {
             layer.contains { $0.kind == .flame && $0.material == .combustion }
         }
         if usesSpriteFlames { _ = EffectFlameSprites.images }
-        prewarmCharacters(in: script)
         #if canImport(Metal)
-        EffectMetalCompositor.shared?.prewarm(script, emojis: characterEmojis(script) + script.glyphs.filter(GlyphSprite.isEmoji))
+        let usesCompositor = EffectBackend.pick(script, passes: script.passes, allowsMetal: true,
+                                                compositorAvailable: EffectMetalCompositor.shared != nil) == .compositor
+        if usesCompositor {
+            EffectMetalCompositor.shared?.prewarm(script, emojis: characterEmojis(script) + script.glyphs.filter(GlyphSprite.isEmoji))
+        } else {
+            prewarmCharacters(in: script)
+        }
+        #else
+        prewarmCharacters(in: script)
         #endif
     }
 

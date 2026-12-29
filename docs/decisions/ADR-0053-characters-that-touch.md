@@ -32,4 +32,4 @@ actions, so a fix in the actions alone would have reached none of them.
 - `warm_hug` and `fire_and_ice_fight` use it. Their emoji edges measure 13 % and 6 % softer (advisory).
 - An ellipse is wrong for a thin or hollow emoji: 🤗 is as wide as its hands, so faces beside it stop a little early at eye height.
 - A character on a chain can be pushed off its hook; do not give both to one character.
-- The owner accepted the look from rendered frames on 2026-12-25. Not run on a phone.
+- The owner accepted the look from rendered frames on 2026-12-25. **Measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json)):** `warm_hug` ran at `3.51–3.54 ms` (`l0`, `60.1 fps`, `0` hitches, `133 MB`); `fire_and_ice_fight` ran at `16.75–18.69 ms` with `5` hitches, `0` late frames, and `324 MB` peak memory (`456 MB` in endurance, D9/D10). Both were deterministic (`8/8`). Human visual review on a real phone remains open.

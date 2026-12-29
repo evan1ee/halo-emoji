@@ -33,7 +33,6 @@ apart: 11 of 34 catalogue recipes had such a stretch of 0.1 s or longer.
 
 - Strobing: 11 of 34 recipes before, none now. `emoji_fight` also just passes the recorded screen presence bar (0.111 of the show nearly
   empty, 0.139 before, 0.12 allowed). No plan, sound or haptic changes.
-- Rendering 30 frames of three busy recipes on a Mac took about 2 % longer. **Not measured on a phone.** No person outside this work has
-  reviewed the look.
+- Rendering 30 frames of three busy recipes on a Mac took about 2 % longer. **Measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json), [report](../quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md#v070-p4p6-measurements)):** disabling `optionalPasses` (which turns off shutter streaks, finer rolling smoke, and optional passes) cut peak Metal GPU time by **2.3–50.6%** (`emoji_fight` 3.33→1.65 ms −50.6%, `laugh_explosion` 1.09→0.62 ms −43.7%, `rocket_launch` 2.66→1.85 ms −30.4%, `rage_burst` 3.62→2.58 ms −28.9%). On the **Canvas fallback** across 8 shows (with streaks on characters, glyphs, and fragments), all 8 ran at `l0` with **0 hitches** and CPU recording p95 **0.67–5.02 ms** (3 heaviest had display late frames: `emoji_fight` 6, `lightning_strike` 12, `bomb_explosion` 13). No person outside this work has reviewed the look.
 - The way is straight within one frame, so a very fast spin streaks along chords.
 - Not streaked: emoji particles, shattered pieces, shadows, and Canvas, the fallback.

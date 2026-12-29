@@ -46,7 +46,7 @@ final class Recorder: NSObject {
 /// `-acceptance <suite>`: `sweep` (with `-mode both|sound|haptics|none`), `swell`, `toggle`, `replay`, `frames`,
 /// `gpu`, `anchors` (layers attached to a character, against fixed ones), `scenes` (a scene for
 /// each capability since registry 22), `feel` (the same touch with a curve, without, and silence), `senses` (scenes with sound and touch),
-/// `touches` (every kind, style and curve of touch against silence, for the capability catalog), `output` (sound against its plan, digitally), `speaker` (sound against its plan, physically; needs a loud phone).
+/// `touches` (every kind, style and curve of touch against silence, for the capability catalog), `output` (sound against its plan, digitally), `speaker` (sound against its plan, physically; needs a loud phone), `v070` (P4–P6: earned 3x sharp, GPU mode compare, Canvas fallback, focus & loop endurance).
 /// `-only <ids>` restricts recipes. Raw data goes to Documents/acceptance, one line per result to the console.
 struct AcceptanceView: View {
     static func arg(_ name: String) -> String? {
@@ -54,12 +54,12 @@ struct AcceptanceView: View {
         return a.firstIndex(of: name).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil }
     }
     static let suite = arg("-acceptance") ?? "sweep"
-    /// The shipped recipes, and for `anchors` and `scenes` the probe recipes that only those suites play.
-    private static let library: EffectLibrary = suite == "anchors" ? anchorLibrary() : suite == "touches" ? touchLibrary() : ["scenes", "feel", "senses"].contains(suite) ? sceneLibrary() : .haloEmoji
+    /// The shipped recipes, and for `anchors`, `scenes`, and `v070` the probe/showcase recipes that only those suites play.
+    private static let library: EffectLibrary = suite == "anchors" ? anchorLibrary() : suite == "touches" ? touchLibrary() : suite == "v070" ? v070Library() : ["scenes", "feel", "senses"].contains(suite) ? sceneLibrary() : .haloEmoji
     static let mode = arg("-mode") ?? "both"
     static let ids = arg("-only")?.split(separator: ",").map(String.init) ?? EffectLibrary.haloEmoji.ids
 
-    private struct Show { let id: String; let round: Int; var sound: Bool; var haptics: Bool }
+    private struct Show { let id: String; let round: Int; var sound: Bool; var haptics: Bool; var configuration: HaloFXConfiguration = .default }
     @State private var show: Show?
     @State private var governor = HaloFXQualityGovernor()
     @State private var done: CheckedContinuation<Void, Never>?
@@ -71,7 +71,7 @@ struct AcceptanceView: View {
             Color.black.ignoresSafeArea()
             if let show {
                 EffectPlayer(effect: show.id, seed: 42, preferences: EffectSensoryPreferences(sound: show.sound, haptics: show.haptics),
-                             library: Self.library, governor: governor) { done?.resume(); done = nil }
+                             library: Self.library, configuration: show.configuration, governor: governor) { done?.resume(); done = nil }
                     .id("\(show.id)-\(show.round)").ignoresSafeArea()
             }
             VStack { Spacer(); Text(status).font(.caption).foregroundStyle(.gray) }
@@ -93,6 +93,7 @@ struct AcceptanceView: View {
             case "output": await output()
             case "lead": await lead()
             case "toggle": await toggle()
+            case "v070": await v070()
             case "anchors": await probes(Self.anchorProbes)
             case "scenes": await probes(Self.arg("-only") == nil ? Self.sceneProbes : Self.ids)
             case "feel": await feel()
@@ -123,9 +124,11 @@ struct AcceptanceView: View {
         }
     }
 
+    @discardableResult
     private func play(_ id: String, round: Int, sound: Bool, haptics: Bool, name: String, offAt: Double? = nil,
-                      off: (sound: Bool, haptics: Bool) = (false, false)) async {
-        governor = HaloFXQualityGovernor()
+                      off: (sound: Bool, haptics: Bool) = (false, false),
+                      configuration: HaloFXConfiguration = .default, resetGovernor: Bool = true) async -> [String: Any] {
+        if resetGovernor { governor = HaloFXQualityGovernor() }
         var origin = 0.0, made = (false, false)
         HaloFXProfiler.observeStarts { origin = $0; made = ($1, $2) }
         status = "\(id) · \(name)"
@@ -139,7 +142,7 @@ struct AcceptanceView: View {
                 if off.haptics { show?.haptics = false }
             }
         }
-        await withCheckedContinuation { c in done = c; show = Show(id: id, round: round, sound: sound, haptics: haptics) }
+        await withCheckedContinuation { c in done = c; show = Show(id: id, round: round, sound: sound, haptics: haptics, configuration: configuration) }
         let ended = CACurrentMediaTime()
         show = nil
         try? await Task.sleep(for: .milliseconds(700))  // let the sound ring out and the phone settle
@@ -150,7 +153,9 @@ struct AcceptanceView: View {
         let line: [String: Any] = [
             "effect": id, "name": name, "madeSound": made.0, "madeTouch": made.1, "startDelayMs": (origin - asked) * 1000,
             "seconds": ended - origin, "frames": state.framesRecorded, "peakP95": state.peakP95, "worstFrameMs": state.worstFrame,
-            "hitches": state.hitches, "rung": "\(state.rung)", "screenFPS": Double(gaps.count) / max(0.001, (shown.last ?? 0) - (shown.first ?? 0)),
+            "hitches": state.hitches, "rung": "\(state.rung)", "stepsDown": state.stepsDown,
+            "renderScale": state.settings.renderScale, "sharp": state.sharp,
+            "screenFPS": Double(gaps.count) / max(0.001, (shown.last ?? 0) - (shown.first ?? 0)),
             "worstGapMs": gaps.last ?? 0, "lateFrames": gaps.filter { $0 > 25 }.count, "cpuSeconds": data.cpu,
             "thermal": ProcessInfo.processInfo.thermalState.rawValue, "memoryMB": HarnessApp.residentMemoryMB(),
             "volume": AVAudioSession.sharedInstance().outputVolume,
@@ -165,6 +170,7 @@ struct AcceptanceView: View {
             ["t": e.relativeTime, "transient": e.type == .hapticTransient, "duration": e.duration,
              "intensity": Double(e.eventParameters.first { $0.parameterID == .hapticIntensity }?.value ?? 0)] as [String: Any] }
         Self.save("\(name)_\(id)", file)
+        return line
     }
 
     /// Does the intensity curve of a swell change touches outside it? The same taps with no swell, with a swell that has the
@@ -306,6 +312,137 @@ struct AcceptanceView: View {
             recipe["id"] = id
             return try! JSONSerialization.data(withJSONObject: recipe)
         })
+    }
+
+    /// Library for `-acceptance v070`: catalogue + `showcase.lantern_focus_loop` + sharp control + `lagoon` + `lagoon_focus`.
+    private static func v070Library() -> EffectLibrary {
+        let lanternURL = Bundle.main.url(forResource: "lantern-focus-loop", withExtension: "v5.json", subdirectory: "examples")
+            ?? Bundle.main.url(forResource: "lantern-focus-loop.v5", withExtension: "json", subdirectory: "examples")!
+        let lanternData = try! Data(contentsOf: lanternURL)
+        var lanternSharp = try! JSONSerialization.jsonObject(with: lanternData) as! [String: Any]
+        lanternSharp["id"] = "lantern_focus_loop_sharp"
+        var lStage = lanternSharp["stage"] as! [String: Any]
+        var lCam = lStage["camera"] as! [String: Any]
+        lCam["aperture"] = 0
+        lStage["camera"] = lCam
+        lanternSharp["stage"] = lStage
+
+        let lagoonURL = Bundle.main.url(forResource: "lagoon", withExtension: "json", subdirectory: "concepts")!
+        var lagoon = try! JSONSerialization.jsonObject(with: Data(contentsOf: lagoonURL)) as! [String: Any]
+        lagoon["id"] = "lagoon"
+        var lagoonFocus = lagoon
+        lagoonFocus["id"] = "lagoon_focus"
+        var gStage = lagoonFocus["stage"] as! [String: Any]
+        var gCam = gStage["camera"] as! [String: Any]
+        gCam["focus"] = 0.55
+        gCam["aperture"] = 0.65
+        gStage["camera"] = gCam
+        lagoonFocus["stage"] = gStage
+        if var req = lagoonFocus["requires"] as? [String: Any] {
+            req["registry"] = max(req["registry"] as? Int ?? 0, 31)
+            var caps = req["capabilities"] as? [String] ?? []
+            if !caps.contains("stage.focus") { caps.append("stage.focus") }
+            req["capabilities"] = caps
+            lagoonFocus["requires"] = req
+        }
+
+        let extras: [Data] = [
+            lanternData,
+            try! JSONSerialization.data(withJSONObject: lanternSharp),
+            try! JSONSerialization.data(withJSONObject: lagoon),
+            try! JSONSerialization.data(withJSONObject: lagoonFocus),
+        ]
+        return try! HaloFXProfiler.library(.haloEmoji, adding: extras)
+    }
+
+    /// `-acceptance v070`: measures P4–P6 features added since 2026-12-19 on the real phone:
+    /// 1) ADR-0043 cold/warm and earned 3x (`sharp`) persistent governor sequence.
+    /// 2) ADR-0043/0045/0048/0050 peak-frame Metal GPU time across 2x full, 2x simple, and 3x full.
+    /// 3) ADR-0045 live Canvas fallback sweep (with shutter streaks on characters, glyphs, and fragments).
+    /// 4) ADR-0050 (`stage.focus`) & ADR-0051 (`stage.loop`) determinism, paired comparison, and 120s loop endurance.
+    private func v070() async {
+        // 1. ADR-0043 cold vs warm & earned 3x sharp governor sequence.
+        governor = HaloFXQualityGovernor()
+        let sharpSeq = ["rose_gift", "rose_gift", "heart_explosion", "laugh_explosion", "emoji_fight", "lightning_strike", "bomb_explosion"]
+        var step = 0
+        var sawSharp = false
+        for id in sharpSeq {
+            let line = await play(id, round: 100 + step, sound: false, haptics: false, name: "sharp\(step)", resetGovernor: false)
+            if (line["sharp"] as? Bool) == true { sawSharp = true }
+            Self.emit("V070_SHARP", [
+                "step": step, "effect": id, "renderScale": line["renderScale"] ?? 1, "sharp": line["sharp"] ?? false,
+                "rung": line["rung"] ?? "l0", "stepsDown": line["stepsDown"] ?? 0,
+                "peakP95": line["peakP95"] ?? 0, "worstFrameMs": line["worstFrameMs"] ?? 0,
+                "hitches": line["hitches"] ?? 0, "lateFrames": line["lateFrames"] ?? 0,
+                "screenFPS": line["screenFPS"] ?? 0, "memoryMB": line["memoryMB"] ?? 0, "thermal": line["thermal"] ?? 0,
+            ])
+            step += 1
+        }
+        // If rose_gift didn't have enough headroom for 3x, run one lighter show to observe the 2x→3x transition.
+        if !sawSharp {
+            for id in ["crying_rain", "crying_rain", "heart_explosion"] {
+                let line = await play(id, round: 100 + step, sound: false, haptics: false, name: "sharp\(step)", resetGovernor: false)
+                Self.emit("V070_SHARP", [
+                    "step": step, "effect": id, "renderScale": line["renderScale"] ?? 1, "sharp": line["sharp"] ?? false,
+                    "rung": line["rung"] ?? "l0", "stepsDown": line["stepsDown"] ?? 0,
+                    "peakP95": line["peakP95"] ?? 0, "worstFrameMs": line["worstFrameMs"] ?? 0,
+                    "hitches": line["hitches"] ?? 0, "lateFrames": line["lateFrames"] ?? 0,
+                    "screenFPS": line["screenFPS"] ?? 0, "memoryMB": line["memoryMB"] ?? 0, "thermal": line["thermal"] ?? 0,
+                ])
+                step += 1
+            }
+        }
+
+        // 2. ADR-0043/0045/0048/0050 peak-frame Metal GPU mode comparison.
+        let gpuEffects = [
+            "bomb_explosion", "meteor_impact", "fire_and_ice_fight", "mind_blown", "rage_burst",
+            "emoji_fight", "lightning_strike", "rocket_launch", "heartbreak", "laugh_explosion", "heart_explosion", "warm_hug",
+            "showcase.lantern_focus_loop", "lantern_focus_loop_sharp", "lagoon", "lagoon_focus",
+        ]
+        for id in gpuEffects {
+            status = "\(id) · gpuCompare"
+            if let r = HaloFXProfiler.gpuCompare(id, library: Self.library) {
+                Self.emit("V070_GPU", [
+                    "effect": id, "time": r.time,
+                    "scale2Full": r.scale2Full, "scale2Simple": r.scale2Simple, "scale3Full": r.scale3Full,
+                ])
+            }
+            await Task.yield()
+        }
+
+        // 3. ADR-0045 Canvas fallback sweep (warmup + measured per effect).
+        let canvasEffects = [
+            "emoji_fight", "lightning_strike", "rocket_launch", "heartbreak",
+            "laugh_explosion", "bomb_explosion", "warm_hug", "showcase.lantern_focus_loop",
+        ]
+        let canvasConfig = HaloFXConfiguration(renderer: .canvas)
+        for id in canvasEffects {
+            _ = await play(id, round: 200, sound: false, haptics: false, name: "canvasWarm", configuration: canvasConfig)
+            _ = await play(id, round: 201, sound: false, haptics: false, name: "canvas", configuration: canvasConfig)
+        }
+
+        // 4. ADR-0050 (stage.focus) & ADR-0051 (stage.loop) determinism, paired runs, and 120s loop endurance.
+        let focusLoopIDs = ["showcase.lantern_focus_loop", "lantern_focus_loop_sharp", "lagoon", "lagoon_focus"]
+        for id in focusLoopIDs {
+            let duration = HaloFXProfiler.duration(id, library: Self.library)
+            let times = (0..<8).map { (Double($0) + 0.5) / 8 * duration }
+            let inOrder = HaloFXProfiler.frameHashes(id, times: times, library: Self.library)
+            let reversed = HaloFXProfiler.frameHashes(id, times: times.reversed(), library: Self.library)
+            Self.emit("V070_FRAMES", ["effect": id, "same": inOrder == reversed.reversed(), "drawn": inOrder.filter { $0 != 0 }.count, "distinct": Set(inOrder).count])
+            await Task.yield()
+        }
+        for round in 0..<3 {
+            for id in focusLoopIDs {
+                let sensory = id.contains("lantern")
+                _ = await play(id, round: 300 + round, sound: sensory, haptics: sensory, name: "focusLoop\(round)")
+            }
+        }
+        let loopStart = CACurrentMediaTime()
+        var loopRound = 0
+        while CACurrentMediaTime() - loopStart < 120 {
+            _ = await play("showcase.lantern_focus_loop", round: 400 + loopRound, sound: true, haptics: true, name: "loopEndurance")
+            loopRound += 1
+        }
     }
 
     /// Cost and repeatability of probe recipes; `-rounds` repeats the plays (a long run shows memory and heat).
