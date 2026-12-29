@@ -366,6 +366,16 @@ the engine lacks picture quality and acting, not effects. The gaps are recorded;
 | `gap.room` A listening test of rooms and loudness | P6 | 1 | S | Sound a person has judged, not only a meter |
 | `gap.focus` Focus on everything, and measured on a phone | P6 | 1 | S | A focus pull over fire, grass and water |
 
+**Measured on iPhone 16 (2026-12-29, v0.7.0 `1203df0` + D9/D10 optimizations).** Evidence:
+[iphone16_2026-12-29.json](../quality/evidence/device/iphone16_2026-12-29.json), report:
+[HALO_EMOJI_DEVICE_ACCEPTANCE.md](../quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md#v070-p4p6-measurements).
+
+- **Determinism & digital audio:** 34/34 catalogue recipes and 4/4 focus/loop pairs reproducible (`8/8` distinct frames); 34/34 audio outputs left `AVAudioEngine` with 0 gaps, worst `|lagMs|` `0.042 ms`, correlation `0.959–1.000`. Human listening (ADR-0049) remains open.
+- **ADR-0043 (`sharp` 3×):** 3× GPU costs `1.68–2.72×` of 2× (`bomb_explosion` `22.17 ms`, `fire_and_ice_fight` `21.33 ms`, `mind_blown` `18.41 ms` at 3×); earned 3× never triggers on any catalogue recipe (`love_support` `2.56–3.26 ms` > `2.49 ms` threshold).
+- **ADR-0045 / ADR-0048 (`optionalPasses: false`):** cuts peak Metal GPU time `2.3–50.6%` (`emoji_fight` −50.6%, `laugh_explosion` −43.7%, `rocket_launch` −30.4%, `rage_burst` −28.9%, `bomb_explosion` −9.0%, `mind_blown` −10.0%). Canvas fallback ran 8 shows with 0 hitches (`0.67–5.02 ms` CPU recording p95; late display frames on 3 heaviest).
+- **ADR-0050 (`stage.focus`) & ADR-0051 (`stage.loop`):** `showcase.lantern_focus_loop` `2.90–3.55 ms` vs `1.41–1.50 ms` sharp; `lagoon_focus` `5.31–5.36 ms` vs `5.32–6.00 ms` sharp (0 hitches, 0 late on focus). 120 s back-to-back loop endurance held median `2.90 ms`, 0 hitches, 1 late frame, thermal nominal, flat `149.4 MB` (down from `322.3 MB`).
+- **D9/D10 status after optimizations:** 27/34 recipes faster, median p95 `8.21/8.26 → 6.76/6.61 ms`, over-8 ms `17 → 14` (vs 9 on 2026-12-19), `l1` drops `8 → 7` (`disco_dancer` stays `l0`), late frames `20/18 → 10/14`, hitches `6/5 → 3/5`, sweep memory peak `449.3 → 323.7 MB`, 304 s endurance `505.1 → 455.8 MB` (`17 → 13` hitches).
+
 ### Not planned
 
 | Item | Value | Cost | Unlocks | After |

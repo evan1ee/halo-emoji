@@ -33,4 +33,4 @@ language. Their cue emoji sat at a fixed corner beside the head. No catalogue sh
 - The fast shake of anger and fear is still the old pattern under the new body.
 - Blows between characters still met at their middles; [ADR-0053](ADR-0053-characters-that-touch.md) gives that an option.
 - Emoji edges measure softer (advisory): about 10 % in `laugh_explosion` and `heart_explosion`, 2 % in `emoji_fight`.
-- The owner accepted the look from rendered frames on 2026-12-25. Not run on a phone.
+- The owner accepted the look from rendered frames on 2026-12-25. **Measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json)):** `emoji_fight` (`6.38–6.51 ms`), `laugh_explosion` (`4.19–4.42 ms`), and `heart_explosion` (`4.69–4.87 ms`) all ran at `l0`, `60.1 fps`, `0` hitches, deterministic `8/8`. Human visual review on a real phone remains open.

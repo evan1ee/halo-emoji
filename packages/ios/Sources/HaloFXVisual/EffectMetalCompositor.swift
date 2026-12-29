@@ -17,6 +17,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
     package let emojiTextures: EmojiTextureCache
 
     let shapePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
+    let discPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
+    let rampPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
+    let firePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     let elementalPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     let puffPipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
     let bladePipelines: [EffectCompositorBlendMode: any MTLRenderPipelineState]
@@ -141,6 +144,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         if let scenePipelines { return scenePipelines }
         guard let shapeV = Self.sceneFunction(library, name: "haloCompShapeVertex", useScene: true),
               let shapeF = Self.shapeFragment(library, puffs: false, useScene: true),
+              let discF = Self.sceneFunction(library, name: "haloCompDiscFragment", useScene: true),
+              let rampF = Self.sceneFunction(library, name: "haloCompRampFragment", useScene: true),
+              let fireF = Self.sceneFunction(library, name: "haloCompFireFragment", useScene: true),
               let puffF = Self.shapeFragment(library, puffs: true, useScene: true),
               let elemF = Self.sceneFunction(library, name: "haloCompElementalFragment", useScene: true),
               let bladeV = Self.sceneFunction(library, name: "haloCompBladeVertex", useScene: true),
@@ -156,8 +162,8 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         var shapes: [EffectCompositorBlendMode: [any MTLRenderPipelineState]] = [:]
         for mode in [EffectCompositorBlendMode.normal, .plusLighter] {
             // In the order of `family` in `drawShapes`.
-            let states = [(shapeV, shapeF), (shapeV, puffF), (shapeV, elemF), (bladeV, bladeF), (chainV, chainF)].compactMap { make($0.0, $0.1, mode) }
-            guard states.count == 5 else { return nil }
+            let states = [(shapeV, shapeF), (shapeV, puffF), (shapeV, elemF), (bladeV, bladeF), (chainV, chainF), (shapeV, discF), (shapeV, rampF), (shapeV, fireF)].compactMap { make($0.0, $0.1, mode) }
+            guard states.count == 8 else { return nil }
             shapes[mode] = states
         }
         guard let sprite = make(spriteV, spriteF, .normal), let liquid = EffectLiquids.pipelines(library, make) else { return nil }
@@ -170,6 +176,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         guard let library = try? gpu.device.makeDefaultLibrary(bundle: Bundle.module),
               let shapeV = Self.sceneFunction(library, name: "haloCompShapeVertex", useScene: false),
               let shapeF = Self.shapeFragment(library, puffs: false, useScene: false),
+              let discF = Self.sceneFunction(library, name: "haloCompDiscFragment", useScene: false),
+              let rampF = Self.sceneFunction(library, name: "haloCompRampFragment", useScene: false),
+              let fireF = Self.sceneFunction(library, name: "haloCompFireFragment", useScene: false),
               let puffF = Self.shapeFragment(library, puffs: true, useScene: false),
               let elemF = Self.sceneFunction(library, name: "haloCompElementalFragment", useScene: false),
               let bladeV = Self.sceneFunction(library, name: "haloCompBladeVertex", useScene: false),
@@ -197,6 +206,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         }
 
         var sPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
+        var dPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
+        var rPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
+        var fPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         var elPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         var pPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         var bPipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
@@ -204,6 +216,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         var ePipes: [EffectCompositorBlendMode: any MTLRenderPipelineState] = [:]
         for mode in EffectCompositorBlendMode.allCases {
             guard let sp = makePipeline(vertex: shapeV, fragment: shapeF, format: Self.hdrFormat, blend: mode),
+                  let dp = makePipeline(vertex: shapeV, fragment: discF, format: Self.hdrFormat, blend: mode),
+                  let rp = makePipeline(vertex: shapeV, fragment: rampF, format: Self.hdrFormat, blend: mode),
+                  let fp = makePipeline(vertex: shapeV, fragment: fireF, format: Self.hdrFormat, blend: mode),
                   let pp = makePipeline(vertex: shapeV, fragment: puffF, format: Self.hdrFormat, blend: mode),
                   let elp = makePipeline(vertex: shapeV, fragment: elemF, format: Self.hdrFormat, blend: mode),
                   let bp = makePipeline(vertex: bladeV, fragment: bladeF, format: Self.hdrFormat, blend: mode),
@@ -211,6 +226,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
                   let ep = makePipeline(vertex: spriteV, fragment: spriteF, format: Self.hdrFormat, blend: mode)
             else { return nil }
             sPipes[mode] = sp
+            dPipes[mode] = dp
+            rPipes[mode] = rp
+            fPipes[mode] = fp
             elPipes[mode] = elp
             pPipes[mode] = pp
             bPipes[mode] = bp
@@ -271,6 +289,9 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         self.flames = Self.buildFlameTextureArray(device: gpu.device)
         self.noiseTexture = noiseTex
         self.shapePipelines = sPipes
+        self.discPipelines = dPipes
+        self.rampPipelines = rPipes
+        self.firePipelines = fPipes
         self.elementalPipelines = elPipes
         self.puffPipelines = pPipes
         self.bladePipelines = bPipes
@@ -286,6 +307,13 @@ package final class EffectMetalCompositor: @unchecked Sendable {
         self.toneMapPipeline = toneP
         self.puffs = puffs
         self.puffNormals = puffNormals
+        #if canImport(UIKit)
+        NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil) { [weak self] _ in
+            guard let self else { return }
+            self.gpu.purge()
+            self.emojiTextures.purge()
+        }
+        #endif
     }
 
     private static func buildNoiseTexture(device: any MTLDevice) -> (any MTLTexture)? {

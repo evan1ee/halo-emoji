@@ -28,4 +28,4 @@ led from one character to another the way a film does it.
 
 - An exact blur for discs, lines and glyphs; for other outlines a close one. Smoke only gets wider.
 - **Not blurred:** blades, chains, liquids, text, passes, and the elements drawn from noise (fire, ice, water, plasma, light shafts).
-- A blurred thing covers more pixels, so an open aperture costs fill. Not measured on a phone.
+- A blurred thing covers more pixels, so an open aperture costs fill. **Measured on iPhone 16 (2026-12-29, final optimized build, [evidence](../quality/evidence/device/iphone16_2026-12-29.json), [report](../quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md#v070-p4p6-measurements)):** all 4 focus/sharp pairs were deterministic (`8/8` distinct frames). `showcase.lantern_focus_loop` (`aperture: 0.65`) vs `lantern_focus_loop_sharp` (`aperture: 0`): peak GPU `1.18` vs `0.53 ms`, live 3-round p95 `2.90–3.55` vs `1.41–1.50 ms` (`0` hitches; `0 / 1` late frame). `lagoon_focus` (`aperture: 0.65`) vs `lagoon`: live 3-round p95 `5.31–5.36` vs `5.32–6.00 ms` (`0` hitches, `0` late).

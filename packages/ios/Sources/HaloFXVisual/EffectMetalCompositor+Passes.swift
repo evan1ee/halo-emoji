@@ -48,8 +48,10 @@ extension EffectMetalCompositor {
         encoder: any MTLRenderCommandEncoder,
         resources: inout FrameResources
     ) {
-        guard !items.isEmpty, let shapePipe = shapePipelines[mode], let elemPipe = elementalPipelines[mode],
-              let puffPipe = puffPipelines[mode], let bladePipe = bladePipelines[mode], let chainPipe = chainPipelines[mode] else { return }
+        guard !items.isEmpty, let shapePipe = shapePipelines[mode], let discPipe = discPipelines[mode],
+              let rampPipe = rampPipelines[mode], let firePipe = firePipelines[mode],
+              let elemPipe = elementalPipelines[mode], let puffPipe = puffPipelines[mode],
+              let bladePipe = bladePipelines[mode], let chainPipe = chainPipelines[mode] else { return }
         let length = items.count * MemoryLayout<ShapeInstance>.stride
         guard let buf = gpu.buffer(length: length) else { return }
         items.withUnsafeBytes { raw in
@@ -73,8 +75,17 @@ extension EffectMetalCompositor {
         encoder.setFragmentTexture(puffNormals, index: 2)
         encoder.setFragmentTexture(noiseTexture, index: 3)
 
-        // Dispatch contiguous runs of standard shapes, smoke and elemental shaders to keep each one's register pressure low.
-        func family(_ item: ShapeInstance) -> Int { item.kind > 15.5 ? 4 : item.kind > 14.5 ? 3 : item.kind > 9.5 ? 2 : item.kind > 4.5 && item.kind < 5.5 ? 1 : 0 }
+        // Dispatch contiguous runs of standard shapes, lightweight discs, gradient ramps, fire, smoke and elemental shaders to keep register pressure low.
+        func family(_ item: ShapeInstance) -> Int {
+            if item.kind > 15.5 { return 4 }
+            if item.kind > 14.5 { return 3 }
+            if item.kind > 9.5 && item.kind < 10.5 { return 7 }
+            if item.kind > 10.5 { return 2 }
+            if item.kind > 8.5 && item.kind < 9.5 { return 6 }
+            if item.kind > 4.5 && item.kind < 5.5 { return 1 }
+            if item.kind > 0.5 && item.kind < 3.5 && item.pad.y < 0.5 { return 5 }
+            return 0
+        }
         let placed = scene != nil && tags.count == items.count ? sceneStates()?.shapes[mode] : nil
         var runStart = 0
         while runStart < items.count {
@@ -87,7 +98,17 @@ extension EffectMetalCompositor {
                 encoder.setVertexBytes(&place, length: MemoryLayout<EffectScene.Uniforms>.stride, index: 5)
                 encoder.setFragmentBytes(&place, length: MemoryLayout<EffectScene.Uniforms>.stride, index: 5)
             } else {
-                encoder.setRenderPipelineState(kind == 4 ? chainPipe : kind == 3 ? bladePipe : kind == 2 ? elemPipe : kind == 1 ? puffPipe : shapePipe)
+                let pipe: any MTLRenderPipelineState = switch kind {
+                case 7: firePipe
+                case 6: rampPipe
+                case 5: discPipe
+                case 4: chainPipe
+                case 3: bladePipe
+                case 2: elemPipe
+                case 1: puffPipe
+                default: shapePipe
+                }
+                encoder.setRenderPipelineState(pipe)
                 if placed != nil { window(nil, .plain, scale: scale, viewport, encoder) }
             }
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4,

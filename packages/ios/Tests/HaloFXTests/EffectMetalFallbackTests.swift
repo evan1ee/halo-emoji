@@ -69,13 +69,16 @@ struct EffectMetalFallbackTests {
         #expect(declined == [.stalled])
     }
 
-    @Test("the frame gate skips a frame instead of queueing a fourth")
+    @Test("the frame gate skips a frame instead of queueing past the limit")
     func gate() {
         var gate = EffectFrameGate()
-        #expect(gate.begin() && gate.begin() && gate.begin())
+        for _ in 0..<EffectFrameGate.limit {
+            let started = gate.begin()
+            #expect(started)
+        }
         #expect(!gate.begin() && gate.skipped == 1 && gate.inFlight == EffectFrameGate.limit)
         gate.end()
-        #expect(gate.begin() && gate.inFlight == 3)
+        #expect(gate.begin() && gate.inFlight == EffectFrameGate.limit)
         for _ in 0..<5 { gate.end() }
         #expect(gate.inFlight == 0)
     }

@@ -112,5 +112,41 @@ extension HaloFXProfiler {
         for _ in 0..<rounds { for (name, script) in variants { samples[name, default: []].append(cost(script, peak)) } }
         return (peak, samples.mapValues { $0.sorted()[rounds / 2] })
     }
+
+    /// Compares peak-frame Metal GPU time (ms) across 2x full quality, 2x simplified (`optionalPasses: false`, skipping
+    /// rolling smoke's finer noise/lapping and shutter streaks), and 3x full quality (ADR-0043).
+    @MainActor public static func gpuCompare(_ effect: String, seed: UInt64 = 42, library: EffectLibrary, rounds: Int = 7)
+        -> (time: Double, scale2Full: Double, scale2Simple: Double, scale3Full: Double)? {
+        guard let compositor = EffectMetalCompositor.shared,
+              let target2 = compositor.gpu.texture(width: 780, height: 1688, format: EffectMetalCompositor.outputFormat, usage: [.renderTarget, .shaderRead]),
+              let target3 = compositor.gpu.texture(width: 1170, height: 2532, format: EffectMetalCompositor.outputFormat, usage: [.renderTarget, .shaderRead])
+        else { return nil }
+        defer {
+            compositor.gpu.recycle(target2)
+            compositor.gpu.recycle(target3)
+        }
+        let full = script(effect, seed: seed, size: stage, library: library)
+        func cost(at time: Double, scale: Double, optionalPasses: Bool, target: any MTLTexture) -> Double {
+            guard let buffer = compositor.gpu.queue.makeCommandBuffer() else { return 0 }
+            let used = compositor.encode(full, at: time, size: stage, scale: scale, optionalPasses: optionalPasses,
+                                         into: target, commandBuffer: buffer)
+            buffer.commit()
+            buffer.waitUntilCompleted()
+            used.recycle(to: compositor.gpu)
+            return (buffer.gpuEndTime - buffer.gpuStartTime) * 1000
+        }
+        let times = (1..<40).map { Double($0) / 40 * full.duration }
+        for time in times { _ = cost(at: time, scale: 2, optionalPasses: true, target: target2) }
+        let peak = times.map { t in (t, min(cost(at: t, scale: 2, optionalPasses: true, target: target2),
+                                            cost(at: t, scale: 2, optionalPasses: true, target: target2))) }.max { $0.1 < $1.1 }!.0
+        var s2Full: [Double] = [], s2Simple: [Double] = [], s3Full: [Double] = []
+        for _ in 0..<rounds {
+            s2Full.append(cost(at: peak, scale: 2, optionalPasses: true, target: target2))
+            s2Simple.append(cost(at: peak, scale: 2, optionalPasses: false, target: target2))
+            s3Full.append(cost(at: peak, scale: 3, optionalPasses: true, target: target3))
+        }
+        let mid = rounds / 2
+        return (peak, s2Full.sorted()[mid], s2Simple.sorted()[mid], s3Full.sorted()[mid])
+    }
 }
 #endif

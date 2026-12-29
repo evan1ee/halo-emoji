@@ -1,258 +1,225 @@
 # Halo Emoji on a real iPhone
 
-2026-12-19 · iPhone 16 (iPhone17,3) · iOS 27.2.1 (24B156) · working tree on `7c79067` with the P0 fixes, uncommitted.
+2026-12-29 · iPhone 16 (`iPhone17,3`) · iOS 27.2.1 (24B156) · Release build of v0.7.0 (`1203df0`) + D9/D10 Metal & cache optimizations + `-acceptance v070` harness.
+
+Previous baseline: [iphone16_2026-12-19.json](evidence/device/iphone16_2026-12-19.json) (working tree on `7c79067`, pre-v0.6.0/v0.7.0).
+Current evidence: [iphone16_2026-12-29.json](evidence/device/iphone16_2026-12-29.json) (includes `beforeFix` summary from the unoptimized `1203df0` pass earlier the same day). How it was measured:
+[device harness](../../tools/device-harness/README.md).
 
 ## Recommendation: do not release yet
 
-Every measurement on this phone passes, except the frame budget of a few recipes. Still missing:
+Determinism, 60 fps display pacing (`60.09 fps` median), digital audio output timing, mid-show sensory isolation, Canvas fallback stability, focus pull, and 120 s looping endurance all pass on iPhone 16. The D9/D10 optimization pass cut peak sweep memory from `449.3` to **`323.7 MB`**, improved **27 of 34** recipes, restored `disco_dancer` to `l0`, dropped `wilting_rose`/`crying_rain`/`hat_trick` below 8 ms, and cut 120 s loop memory from `322.3` to **`149.4 MB`** flat. Release remains blocked by:
 
-1. **The review, which blocks release.** 3 of 10 blind touch questions are answered, 0 of 34 recipes are rated, 0 of 34 are accepted.
-   The current state is in the [release acceptance](HALO_EMOJI_RELEASE_ACCEPTANCE.md).
-2. **Decisions** on the recipes over the frame budget and on the `ai.battery_bolt` proposal ([list](#outstanding-decisions)).
+1. **Human review on the phone.** Still 3 of 10 blind touch questions answered, 0 of 34 recipes rated, 0 of 34 accepted ([review state](HALO_EMOJI_RELEASE_ACCEPTANCE.md)). `review.json` pulled on 2026-12-29 is byte-for-byte identical to [review_2026-12-20.json](evidence/device/review/review_2026-12-20.json).
+2. **Remaining v0.7.0 frame-budget and memory pressure (D9, D10).** **14 of 34 recipes** still exceed 8 ms p95 (down from 17 pre-fix, up from 9 on `2026-12-19`), **7 still drop to `l1`** (down from 8, up from 0), heavy shows still hit transient spikes up to **`323.7 MB`** in sweep and **`455.8 MB`** in 304 s endurance (`fire_and_ice_fight`, `rocket_launch`, `lightning_strike`, `bomb_explosion`).
+3. **Decisions** on the remaining over-budget recipes, ADR-0043 3× policy, the `ai.battery_bolt` draft, and ADR-0054 ([list](#outstanding-decisions)).
 
-Evidence: [iphone16_2026-12-19.json](evidence/device/iphone16_2026-12-19.json). How it was measured:
-[device harness](../../tools/device-harness/README.md).
+## D9/D10 optimizations applied (2026-12-29)
+
+All changes are pixel-faithful (no recipe/schema/registry edits; 65/65 macOS pixel/Metal tests passed):
+
+- **Bounded caches & pools:** `EmojiTextureCache.limit = 12` (purge `gpu.textures` on `drawableSize` change), `EmojiGlyphCache.limit = 24`, `EffectGPU` idle pool caps (`8` buffers, `3` textures per key), `UIApplication.didReceiveMemoryWarningNotification` purge, `autoreleasepool` around `render(...)`, and removed redundant CPU `prewarmCharacters` when the Metal compositor is active.
+- **Frame gate:** kept `EffectFrameGate.limit = 3` (`CAMetalLayer.maximumDrawableCount = 3` — setting it to `2` during diagnostics locked CoreAnimation to `30.0 fps` and was reverted before the final run).
+- **Metal shaders (`EffectCompositor.metal`):** invisible-shape vertex culling, foot-lapping smoke quad clamping, `haloPuffs` early-out (`r2 > 1.08`, foot ellipse) + `half` math, sprite zero-alpha lighting guard + UV guard, FP16 texture sampling (`texture2d<half>` / `texture2d_array<half>`), and dedicated lightweight pipelines `haloCompDiscFragment` (Kinds 1–3), `haloCompRampFragment` (Kind 9), and `haloCompFireFragment` (Kind 10).
+
+### Before vs after (same iPhone 16, same day)
+
+| Metric | Pre-fix (`1203df0`) | Post-fix (final) | Change |
+|---|--:|--:|--:|
+| Recipes over 8 ms p95 (either sweep) | 17 / 34 | **14 / 34** | **−3** (`wilting_rose`, `crying_rain`, `hat_trick`) |
+| Recipes dropping to `l1` | 8 / 34 | **7 / 34** | **−1** (`disco_dancer` stays `l0`) |
+| Faster than pre-fix (max of S1/S2) | — | **27 / 34** | Up to `−3.50 ms` (`wilting_rose`) |
+| Sweep median p95 (S1 / S2) | 8.21 / 8.26 ms | **6.76 / 6.61 ms** | **−1.45 / −1.65 ms** |
+| Sweep hitches (S1 / S2) | 6 / 5 | **3 / 5** | **−27%** |
+| Sweep late frames (S1 / S2) | 20 / 18 | **10 / 14** | **−37%** |
+| Sweep median / min FPS | 60.09 / 53.9 fps | **60.09 / 53.7 fps** | 60 fps maintained |
+| Sweep resident memory | 102.6–449.3 MB | **102.8–323.7 MB** | **−125.6 MB peak** |
+| 304 s endurance hitches | 17 | **13** | **−4** |
+| 304 s endurance mean p95 (H1 / H2) | 13.75 / 13.93 ms | **13.14 / 12.83 ms** | **−0.61 / −1.10 ms** |
+| 304 s endurance memory | 117.9–505.1 MB | **117.7–455.8 MB** | **−49.3 MB peak** |
+| 120 s loop endurance p95 / mem | 3.68 ms / 322.3 MB | **2.90 ms / 149.4 MB** | **−21% / −172.9 MB** |
+| Digital audio match range | 0.921–1.000 | **0.959–1.000** | 0 gaps, `|lagMs| ≤ 0.042 ms` |
 
 ## Issues
 
-| Id | Class | Issue | Evidence | Fix |
+| Id | Class | Issue | Evidence | Status |
 |---|---|---|---|---|
-| D1 | **Blocker, fixed** | A swell silenced every touch after it. `EffectHapticsEngine` gave each swell an intensity curve that ended at 8 %; Core Haptics applies a curve to the whole pattern, and the last value stays | Full-strength taps after such a swell measured 1–3 mg, the noise of a still phone, 8 of 8 times. Without the curve they measured 4–13 mg. `bomb_explosion`, `meteor_impact` and `rocket_launch` lose their main impact | *Implemented:* the curve is gone from `EffectHapticsEngine.swift`; the swell's own attack and decay shape it. No recipe changed. See [D1 before and after](#d1-before-and-after) |
-| D2 | Required refinement, **partly fixed** | 13 recipes exceeded the 8 ms frame-work budget in at least one of four sweeps, `victory_burst` by most (15.9 ms) | Cause found, see [D2](#d2-frame-budget) | *Implemented* in `EffectMetalCompositor.swift`: 11 over in the sweep before; 7 over in both sweeps after, 2 more on the line. The rest is what the recipes draw and stays as it is for now: [trade-offs](#recipes-over-the-budget) |
-| D3 | Resolved | `victory_burst` was late on the display twice in the sweep before the fix | Later sweeps: 0 late frames, 0 hitches, no drop in quality level | With D2 |
-| D4 | Accepted limitation | Quiet touches cannot be seen by the accelerometer with the phone on a table; only a person can say whether they are felt | Movement near noise in `crying_rain`, `diamond_glory`, `love_support` | Judge in the review |
-| D5 | Resolved | After a reinstall iOS refused to start the harness: "profile has not been explicitly trusted". The signature is valid | Launch error | Trusted on the phone; the harness starts again |
-| D6 | Required refinement, **fixed** | Rings showed a column of bright or dark specks where their ends meet (`mind_blown`, `firework_burst`, `energy_shield`). Present since the P0 joint fix; found while proving D2 | Up to 21 rows of the centre line in one frame | *Implemented:* both sides of a joint now settle a tie the same way. Test: `RuntimeIntegrityPixelTests.ringSeam`, which fails without the fix |
-| D7 | Required refinement, open | Draft `ai.battery_bolt`: its lightning does not reach the battery | [Bolt drafts](#bolt-drafts) | Proposed, not applied |
-| D8 | Required refinement, **fixed** | Sound left the engine 20–50 ms late, by a different amount in each show. Shows gave the sound hardware 50 ms of notice; it needs about 100 | [Sound timing](#sound-timing) | *Implemented:* 120 ms of notice (`ExperienceSession.lead`). All 34 recipes on schedule. Shows begin 70 ms later |
+| D1 | **Blocker, fixed (2026-12-19)** | A swell silenced every touch after it | Core Haptics curve removed from `EffectHapticsEngine.swift` | Fixed; verified in `2026-12-19` swell test |
+| D2 | Required refinement, **improved, still open (see D9)** | Recipes over the 8 ms frame-work budget | 11 → 9 (`2026-12-19`) → 17 (`1203df0`) → **14 of 34 (post-fix)** | Open — [trade-offs](#recipes-over-the-budget) |
+| D3 | Resolved (2026-12-19), **improved but open with D9** | Late display frames / hitches | 11 hitches / 38 late pre-fix → **8 hitches / 24 late post-fix** across two sweeps | Open with D9 |
+| D4 | Accepted limitation | Quiet touches stay near accelerometer noise | `wilting_rose` 2.0 mg, `crying_rain` 2.2 mg, `rose_gift` 2.2 mg, `diamond_glory` 2.4 mg, `love_support` 2.5 mg | Judge in the review |
+| D5 | Resolved | iOS reinstall trust prompt | Harnesses launched directly on 2026-12-29 | Resolved |
+| D6 | Required refinement, fixed (2026-12-19) | Ring seam specks | `RuntimeIntegrityPixelTests.ringSeam` | Fixed |
+| D7 | Required refinement, open | Draft `ai.battery_bolt`: bolt ends halfway to battery | [Proposal](evidence/device/drafts/battery_bolt_proposal.jpg) | Proposed, not applied |
+| D8 | Required refinement, fixed (2026-12-19) | Sound left engine 20–50 ms late | `ExperienceSession.lead` = 120 ms; **2026-12-29: 34/34 within 0.042 ms, 0 gaps** | Fixed, re-verified |
+| D9 | **Blocker, mitigated, still open** | Remaining frame-budget regression vs 2026-12-19 | **14/34 > 8 ms** (was 17); **7 step down to `l1`** (was 8); `bomb_explosion` `53.7 fps`; `fire_and_ice_fight` `16.75–18.69 ms` (5 hitches) | **Open** — heavier re-directed recipes + remaining fill/smoke cost |
+| D10 | **Blocker, mitigated, still open** | Memory baseline improved, transient spikes remain on 4 heavy shows | Most recipes now `104–161 MB` (was `190–242 MB`); spikes remain on `fire_and_ice_fight` `323.7 MB` (`455.8 MB` endurance), `rocket_launch` `303.8 MB`, `lightning_strike` `267.5 MB`, `bomb_explosion` `208.4 MB` | **Open** — profile driver/TBDR spikes on slow `l0` frames |
+| D11 | Finding (ADR-0043) | Earned 3× (`sharp`, `renderScale = 1.5`) never triggers on any catalogue recipe | Lightest post-fix recipe `love_support` is `2.56–3.26 ms` p95 (`2.56 × 2.25 = 5.76 > 5.6 ms`); `rose_gift` is `3.06–3.54 ms` | **Open** — policy/perf decision |
 
-## What was checked
+## What was checked (2026-12-29, final post-fix build)
 
 | Area | Finding | Status |
 |---|---|---|
-| Build, signing, installation | Two independent Release builds, one from a clean copy of the working tree. Both installed and run. A later reinstall may need trust again (D5) | Done |
-| All 34 recipes, final build | Each played with sound and touch: at least 60.1 fps on the 60 Hz display, 0 late frames, 0 hitches, full quality throughout, worst frame 10.9 ms | Pass |
-| Heat and endurance, final build | 10 min nonstop with sound and touch, 146 shows of the nine heaviest recipes: thermal state nominal, 0 hitches, worst frame 12.8 ms, memory 100–111 MB, mean p95 8.3 ms in the first half and 8.1 ms in the second | Pass |
-| Memory | Up to 147 MB in a full sweep (207 MB before D2) | Pass |
-| Responsiveness | From request to show time 0 with sound and touch: 246 ms median, 275 ms at worst (179 ms median before D8) | Pass |
-| Reproducibility | 8 frames of each recipe: identical in order and shuffled, and identical between the two builds, in 34 of 34 | Pass |
-| Replay | Three plays each of five recipes: the same touches each time, similar strength | Pass |
-| Haptics off, sound on | Mid-show, vibration drops to noise: clear in `firecracker_burst` and `tornado_chaos`; the other four tried have little touch left after the switch to compare | Pass, 2 recipes |
-| Sound off, haptics on | Mid-show, vibration goes on as before, clear in the same two | Pass, 2 recipes |
-| Haptic timing | Averaged over 78 taps and thuds in 33 recipes, movement starts 7 ms after the planned moment (90 % range 6–9 ms) | Pass |
-| Sound timing, leaving the engine | 34 of 34 recipes within 0.1 ms of plan, no gaps | Pass |
-| Sound timing, leaving the speaker | Test tones heard by the phone's own microphone 1.4 ms before their planned moment (median of 64, 5th to 95th percentile 1.3–1.5 ms early). See the [uncertainty](#sound-timing) | Pass, built-in speaker |
-| Sound by ear | No answers recorded | Not verified |
-| Identity, rhythm, comfort, strength, coherence without sound | Needs a person. 3 blind answers, 0 ratings | **Not done** |
-
-Once during the first sweep the phone was moved (`hat_trick`, `disco_dancer`); their touch numbers are not used.
-
-## Review so far
-
-The answers are kept as they were given: [first answer](evidence/device/review/review_2026-12-19_1759.json),
-[all three](evidence/device/review/review_2026-12-20.json). Until 2026-12-20 this page wrongly counted one.
-
-- **Workflow:** works. The answers were saved on the phone and survived reinstalls.
-- **Touch only:** three answers, none right. `lightning_strike` was taken for `crying_rain`, `laugh_explosion` for `disco_dancer` and
-  `bomb_explosion` for `heart_explosion`. The first came before the D1 fix, which does not affect that recipe. Three are too few to conclude from.
-- **Sound, touch and picture together:** no ratings, so no conclusion about quality.
+| Build, signing, installation | Release build with `DEVELOPMENT_TEAM=RN9SLQ2637`, installed over existing app (`review.json` SHA-256 unchanged) | Done |
+| Frame reproducibility (`frames`) | 34 of 34 recipes identical in order and reversed (`8/8` distinct frames each) | Pass |
+| All 34 recipes, two full sweeps (`sweep` × 2) | Sound + haptics on (`volume: 0.20`); median p95 **`6.76 / 6.61 ms`**; **14/34 over 8 ms**; **7/34 dropped to `l1`**; hitches `3 / 5`; late frames `10 / 14`; median FPS `60.09`, lowest `53.66 fps` (`bomb_explosion`); worst frame `20.59 ms` | **Partial (D9)** |
+| Memory (sweeps + endurance) | Sweeps: **`102.8–323.7 MB`** (most ≤ 161 MB); 304 s endurance: **`117.7–455.8 MB`** | **Partial (D10)** |
+| Responsiveness | Request to show time 0 with sound & haptics: `256.98 ms` median, `334.52 ms` worst | Pass |
+| Endurance (304.2 s, 9 heaviest recipes) | 68 shows, audio + haptics on; thermal state `0` (nominal) throughout; mean p95 `13.14 ms` (first half) vs `12.83 ms` (second half); `13` hitches; `l0/l1` | Pass thermal, **Partial D9/D10** |
+| Mid-show toggle (`toggle`) | `firecracker_burst`: haptics off dropped `3.27 → 2.39 mg`, sound off kept `3.36 → 4.11 mg`. `tornado_chaos`: haptics off dropped `3.54 → 2.14 mg`, sound off kept `2.87 → 2.80 mg` | Pass |
+| Sound timing, leaving the engine (`output`) | **34 of 34** recipes: worst `|lagMs| = 0.042 ms`, `0` gaps, waveform correlation **`0.959–1.000`** (48 kHz, `15.35 ms` reported output latency) | Pass |
+| Sound timing, leaving the speaker | `speaker.json` recorded at `volume: 0.20` (`96` bursts, `3365` samples) stayed below accelerometer noise floor (`1.69 mg` burst median vs `1.96 mg` baseline p95). `2026-12-19` mic measurement (`1.35 ms` early median, [speaker_timing_2026-12-19.json](evidence/device/speaker_timing_2026-12-19.json)) remains the reference | Prior pass, built-in speaker |
+| v0.7.0 P4–P6 suite (`v070`) | ADR-0043 3× sequence, 16-recipe GPU mode compare, 8-recipe Canvas fallback sweep, ADR-0050 focus & ADR-0051 120 s loop endurance | Measured — [details](#v070-p4p6-measurements) |
+| Sound by ear (ADR-0049 rooms & loudness) | No human answers recorded yet | **Not verified** |
+| Visual, acting, contact, touch judgement | Still 3 blind touch answers, 0 recipe ratings | **Not done** |
 
 ## Sound timing
 
-Two different things were measured. Neither changed a recipe or its sound.
+- **Leaving the engine (2026-12-29, final build, v0.7.0 layered audio + ADR-0049 rooms & loudness):** all 34 catalogue recipes tapped digitally as they leave `AVAudioEngine` matched their synthesised sound with **0 gaps**, lag **`-0.042` to `0.000 ms`**, and correlation **`0.959–1.000`**.
+- **Leaving the speaker:** at `volume: 0.20`, the accelerometer-only `speaker` check saw `1.69 mg` burst median vs `1.96 mg` baseline p95 (below noise floor). The 2026-12-19 microphone test ([speaker_timing_2026-12-19.json](evidence/device/speaker_timing_2026-12-19.json)) measured test tones `1.35 ms` early median (p5–p95 `−1.48` to `−1.31 ms`).
+- **Still open:** listening to all 34 shows on a phone speaker and headphones at normal volume (ADR-0049 `gap.room`).
 
-### Leaving the engine (audio API), all 34 recipes
+## v0.7.0 P4–P6 measurements
 
-The harness taps each show's mixed sound as it leaves the engine and finds the shift that best matches the sound the recipe should
-make, on the clock picture and touch use. Checked with a known signal: with enough notice it reads −0.1 to 0.0 ms, and with 30 ms
-added it reads 29.9 ms, eight times each.
+All measured via `-acceptance v070` on the final Release build ([iphone16_2026-12-29.json](evidence/device/iphone16_2026-12-29.json)).
 
-| | Before D8 | After | After, repeated |
-|---|--:|--:|--:|
-| Shift from plan, smallest / median / largest | 19.9 / 25.4 / 49.8 ms | 0.0 / 0.0 / 0.0 ms | 0.0 / 0.0 / 0.0 ms |
-| Gaps in the sound | 0 | 0 | 0 |
+### ADR-0043: GPU edge rebuild & earned 3× (`sharp`)
 
-The sound itself is unchanged: recipes and synthesiser are byte for byte those of the baseline, and all 34 synthesise the same samples
-each time. The output matches them with a correlation of at least 0.89; it stays below 1 because the hardware resamples the sound, which
-shifts bright noise most.
+Persistent governor sequence (`rose_gift` ×2, `heart_explosion`, `laugh_explosion`, `emoji_fight`, `lightning_strike`, `bomb_explosion`, plus fallback `crying_rain` ×2, `heart_explosion`):
 
-### Leaving the speaker, test tones
+- `rose_gift` ran at **`3.04–3.55 ms`** p95 (and the lightest catalogue recipe `love_support` runs at `2.56–3.26 ms`). Because `sharp` requires `p95 × 2.25 ≤ 5.6 ms` (`p95 ≤ 2.49 ms`), **earned 3× (`renderScale = 1.5`) still never triggered on any catalogue recipe** on iPhone 16.
+- Offscreen Metal `gpuCompare` shows 3× (`1170 × 2532`) costs **`1.68–2.72×`** the 2× (`780 × 1688`) peak GPU time:
+  - Light recipes fit comfortably at 3×: `lantern_focus_loop_sharp` `0.53 → 1.27 ms`, `heartbreak` `0.80 → 1.72 ms`, `showcase.lantern_focus_loop` `1.18 → 1.98 ms`, `laugh_explosion` `1.09 → 2.34 ms`, `lagoon_focus` `1.26 → 2.77 ms`, `heart_explosion` `1.38 → 3.27 ms`, `rocket_launch` `2.66 → 5.99 ms` (at `0.85 s`), `lagoon` `3.53 → 6.11 ms`.
+  - Heavy recipes exceed 60 Hz at 3×: `bomb_explosion` `10.10 → 22.17 ms`, `fire_and_ice_fight` `10.53 → 21.33 ms`, `mind_blown` `8.72 → 18.41 ms`, `lightning_strike` `7.51 → 15.92 ms`, `emoji_fight` `3.33 → 9.06 ms`, `meteor_impact` `3.98 → 8.76 ms`, `rage_burst` `3.62 → 8.55 ms`.
+- **Conclusion:** 3× must **not** start unconditionally on the first show.
 
-40 ms chirps, scheduled the way the engine schedules a show, were heard by the iPhone's own microphone. Each of 16 separate starts
-mixed chirps on time, chirps played 30 ms late and silent slots at scattered times. Negative means early.
+### ADR-0044, ADR-0045, ADR-0048: peak GPU comparison (`optionalPasses: true` vs `false`)
 
-| Microphone mode | Tones | n | Median | p5 to p95 | p95 of error | Spread (sd) |
-|---|---|--:|--:|--:|--:|--:|
-| Default | On time | 64 | −1.35 ms | −1.48 to −1.31 | 1.48 ms | 0.05 ms |
-| Default | 30 ms late | 32 | 28.66 ms | 28.50 to 28.69 | 1.50 ms | 0.06 ms |
-| Measurement | On time | 64 | −1.74 ms | −1.79 to −1.64 | 1.79 ms | 0.05 ms |
-| Measurement | 30 ms late | 32 | 28.26 ms | 28.20 to 28.34 | 1.80 ms | 0.05 ms |
+Median peak-frame Metal GPU time (ms) across 7 interleaved rounds (`2× Full` vs `2× Simple` with `optionalPasses: false`). Note that isolated offscreen bursts can pick slightly different peak timestamps (`t`) and DVFS states than the pre-fix run (e.g. `warm_hug` measured `2.95 ms` offscreen here even though its live sweep improved `3.97 → 3.54 ms`), while dedicated shaders gave large wins such as `rocket_launch` (`5.20 → 2.66 ms` at `0.85 s`), `lantern_focus_loop_sharp` (`1.00 → 0.53 ms`), `heartbreak` (`1.24 → 0.80 ms`), and `meteor_impact` (`5.73 → 3.98 ms`).
 
-The added 30 ms reads as 30.0 ms in both modes. All 192 tones were far louder to the microphone than any of the 64 silent slots.
+| Recipe | Peak `t` | 2× Full | 2× Simple | Δ Simple | 3× Full | 3× / 2× |
+|---|--:|--:|--:|--:|--:|--:|
+| `bomb_explosion` | 2.72 s | 10.10 ms | 9.19 ms | −9.0% | 22.17 ms | 2.19× |
+| `meteor_impact` | 2.43 s | 3.98 ms | 3.40 ms | −14.8% | 8.76 ms | 2.20× |
+| `fire_and_ice_fight` | 3.76 s | 10.53 ms | 8.98 ms | −14.7% | 21.33 ms | 2.03× |
+| `mind_blown` | 2.48 s | 8.72 ms | 7.85 ms | −10.0% | 18.41 ms | 2.11× |
+| `rage_burst` | 1.36 s | 3.62 ms | 2.58 ms | −28.9% | 8.55 ms | 2.36× |
+| `emoji_fight` | 1.90 s | 3.33 ms | 1.65 ms | −50.6% | 9.06 ms | 2.72× |
+| `lightning_strike` | 2.56 s | 7.51 ms | 6.47 ms | −13.9% | 15.92 ms | 2.12× |
+| `rocket_launch` | 0.85 s | 2.66 ms | 1.85 ms | −30.4% | 5.99 ms | 2.26× |
+| `heartbreak` | 2.76 s | 0.80 ms | 0.61 ms | −24.5% | 1.72 ms | 2.15× |
+| `laugh_explosion` | 1.98 s | 1.09 ms | 0.62 ms | −43.7% | 2.34 ms | 2.14× |
+| `heart_explosion` | 2.19 s | 1.38 ms | 1.23 ms | −11.0% | 3.27 ms | 2.37× |
+| `warm_hug` | 3.07 s | 2.95 ms | 2.56 ms | −12.9% | 6.66 ms | 2.26× |
+| `showcase.lantern_focus_loop` | 2.31 s | 1.18 ms | 1.09 ms | −7.6% | 1.98 ms | 1.68× |
+| `lantern_focus_loop_sharp` | 1.87 s | 0.53 ms | 0.51 ms | −3.4% | 1.27 ms | 2.42× |
+| `lagoon` | 1.91 s | 3.53 ms | 2.76 ms | −22.0% | 6.11 ms | 1.73× |
+| `lagoon_focus` | 1.75 s | 1.26 ms | 1.23 ms | −2.3% | 2.77 ms | 2.20× |
 
-**Uncertainty.**
+### ADR-0045: live Canvas fallback sweep (with shutter streaks)
 
-- *Random:* small. The medians of single starts stay within 0.2 ms of each other.
-- *Systematic:* larger, and it decides the accuracy. The microphone has its own delay. iOS reports 1.6 ms (default) and 0.6 ms
-  (measurement), which is taken off but could not be checked separately. Without it the tones read 0.3 ms late in default mode. If the
-  real delay is longer than reported, the sound is earlier than shown by the difference.
-- *Cross-check:* the two modes report different speaker delays (15.4 and 9.7 ms), yet agree within 0.4 ms.
+All 8 Canvas fallback runs stayed at `l0` with **0 hitches**:
 
-**What this does not show.** Recipes were not recorded; that they leave the speaker on time follows from both measurements together.
-Shows play in the `ambient` audio mode, which cannot use a microphone; iOS reports the same speaker, rate and 15.4 ms delay there as in
-the default test. Bluetooth and headphones were not tested.
+| Recipe | p95 | Worst | FPS | Late | Memory |
+|---|--:|--:|--:|--:|--:|
+| `emoji_fight` | 3.08 ms | 5.13 ms | 58.8 | 6 | 283.0 MB |
+| `lightning_strike` | 4.40 ms | 4.44 ms | 56.4 | 12 | 341.4 MB |
+| `rocket_launch` | 3.50 ms | 3.55 ms | 60.1 | 0 | 445.9 MB |
+| `heartbreak` | 1.92 ms | 1.97 ms | 60.1 | 0 | 289.1 MB |
+| `laugh_explosion` | 2.94 ms | 2.99 ms | 60.1 | 0 | 269.9 MB |
+| `bomb_explosion` | 5.02 ms | 5.87 ms | 55.9 | 13 | 259.0 MB |
+| `warm_hug` | 2.53 ms | 2.63 ms | 60.1 | 0 | 292.3 MB |
+| `showcase.lantern_focus_loop` | 0.67 ms | 0.68 ms | 60.1 | 0 | 262.0 MB |
 
-**Privacy.** The test ran once, after Start was tapped and the microphone allowed on the phone. About 80 seconds were heard, in 16 short batches. The
-audio stayed in memory and was erased after each batch. Only [timings](evidence/device/speaker_timing_2026-12-19.json) were kept.
+Note: Canvas `p95` measures CPU recording time only (SwiftUI asynchronous rasterisation is reflected in display late frames on the 3 heaviest shows). Memory reflects the process watermark carried from the preceding Metal GPU comparison run.
 
-An earlier try with the motion sensor gave no valid figure: at 20 % volume it could not tell tones from silence.
+### ADR-0050 (`stage.focus`) & ADR-0051 (`stage.loop`)
 
-## D2 frame budget
+- **Frame-order determinism:** 4 of 4 pass (`showcase.lantern_focus_loop`, `lantern_focus_loop_sharp`, `lagoon`, `lagoon_focus`, `8/8` distinct frames each).
+- **Focus pull overhead (3 live rounds each, Metal):**
+  - `showcase.lantern_focus_loop` (`aperture: 0.65`) vs `lantern_focus_loop_sharp` (`aperture: 0`): p95 **`2.90–3.55 ms`** vs **`1.41–1.50 ms`** (0 hitches; 0 / 1 late frame), memory `149.4–178.0 MB`.
+  - `lagoon_focus` (`aperture: 0.65`, liquid + masks + characters + particles) vs `lagoon`: p95 **`5.31–5.36 ms`** vs **`5.32–6.00 ms`** (0 hitches, 0 late frames), memory `178.6–184.2 MB`.
+- **Loop endurance (120 s back-to-back):** `15` consecutive `7.2 s` plays of `showcase.lantern_focus_loop` with audio + haptics: p95 **`2.88–2.90 ms`** (median **`2.90 ms`**, worst `2.93 ms`), **0 hitches**, **`1` late display frame** (down from 4), thermal **`0` (nominal)**, memory completely flat at **`149.4 MB`** (down from `322.3 MB`).
 
-The same phone, on the same day, ran commit `002fa58`, the one the last performance record was made with: `victory_burst` took
-2.3 ms there and `lightning_strike` 3.0 ms. The cost came with later versions of the recipes and the renderer, not with the phone or
-iOS. Leaving out one part of the frame at a time showed where it goes:
+### ADR-0046 / ADR-0052 / ADR-0053 (flex, jiggle, acting, contact)
 
-| Cause | Recipes | Done |
-|---|---|---|
-| Slanted beams, rays and shards were drawn in an upright box. In `victory_burst` those boxes covered 18 screens for shapes that fill about a tenth of one | `victory_burst`, `diamond_glory` | Boxes turn with the shape |
-| Smoke over smoke: 7 to 15 screens' worth per frame | `bomb_explosion`, `fire_and_ice_fight`, `meteor_impact`, `mind_blown` | A shader of its own; the layers stay |
-| Auras around large emoji, repeated for each afterimage | `lightning_strike`, `rocket_launch`, `royal_crown` | Not computed under the emoji or beyond the aura's reach |
+All acting/contact catalogue recipes except `fire_and_ice_fight` ran cleanly at `l0`, `60.1 fps`, `0` hitches, deterministic `8/8`: `emoji_fight` `6.38–6.51 ms`, `laugh_explosion` `4.19–4.42 ms`, `heart_explosion` `4.69–4.87 ms`, `warm_hug` `3.51–3.54 ms`. `fire_and_ice_fight` (`16.75–18.69 ms`, 5 hitches, `324 MB` peak in sweep / `456 MB` in endurance) remains the heaviest acting show under D9/D10. Human visual review of the acting/contact motion on a real phone remains open.
 
-| Recipe, p95 ms | `002fa58` | Before | After | After, 2nd sweep |
-|---|--:|--:|--:|--:|
-| `victory_burst` | 2.2 | 15.9 | 7.3 | 7.2 |
-| `lightning_strike` | 3.0 | 13.9 | 11.0 | 9.7 |
-| `fire_and_ice_fight` | 9.7 | 11.8 | 7.8 | 8.3 |
-| `bomb_explosion` | 7.3 | 11.8 | 11.0 | 10.8 |
-| `rocket_launch` | 4.7 | 10.2 | 8.8 | 8.3 |
-| `meteor_impact` | 4.4 | 10.0 | 9.3 | 9.3 |
-| `mind_blown` | 4.1 | 9.5 | 9.5 | 9.1 |
-| `frost_explosion` | 2.5 | 9.0 | 8.4 | 8.7 |
-| `firecracker_burst` | 7.5 | 8.5 | 7.8 | 7.4 |
-| `tidal_wave` | 2.6 | 8.3 | 8.1 | 8.0 |
-| `rage_burst` | 2.9 | 8.3 | 7.4 | 6.8 |
-| `emoji_fight` | 2.7 | 7.8 | 8.0 | 7.1 |
-| `inferno_burst` | 4.8 | 7.8 | 6.8 | 6.3 |
-| `royal_crown` | 2.9 | 7.7 | 6.8 | 6.2 |
-| `diamond_glory` | 2.7 | 5.9 | 3.2 | 3.3 |
+## Recipes over the budget
 
-Across 34 recipes and 8 frames each, 134 pixels changed by more than 2 of 255, mostly along line joints (D6). Values are from one sweep
-per build; repeated sweeps of one build differed by up to about 1.8 ms. So `victory_burst`, `fire_and_ice_fight`, `lightning_strike`
-and `diamond_glory` clearly improved; smaller differences, and recipes near 8 ms, may fall either way.
+The budget is `8 ms` (half of a `60 Hz` frame). After the D9/D10 optimization pass, **14 of 34 recipes** exceeded `8 ms` in both sweeps (down from **17** pre-fix; up from 9 on `2026-12-19`), and **7 stepped down to `l1`** (down from **8**; `disco_dancer` now stays `l0`):
 
-### Recipes over the budget
+| Recipe | 2026-12-19 p95 | Pre-fix S1 / S2 | Post-fix S1 / S2 | Rung | Max mem | Notes |
+|---|--:|--:|--:|---|--:|---|
+| `fire_and_ice_fight` | 11.8 | 15.45 / 16.26 | **18.69 / 16.75** | `l0` | 324 MB | 5 hitches, 0 late; `456 MB` endurance peak |
+| `bomb_explosion` | 11.8 | 17.55 / 16.90 | **16.41 / 15.50** | `l1` | 208 MB | 0 hitches, 10 late (`53.7 fps`); 3× GPU `22.17 ms` |
+| `lightning_strike` | 13.9 | 16.18 / 13.78 | **16.12 / 16.34** | `l0` | 267 MB | 1 hitch, 6 late (`58.1 fps`) |
+| `rocket_launch` | 10.2 | 15.10 / 15.09 | **15.48 / 16.25** | `l0` | 304 MB | 1 hitch, 2 late (`59.0 fps`) |
+| `frost_explosion` | 9.0 | 14.37 / 16.74 | **11.83 / 15.77** | `l0` | 180 MB | 1 hitch; mem `348 → 180 MB` |
+| `meteor_impact` | 10.0 | 16.69 / 15.77 | **13.43 / 14.41** | `l1` | 198 MB | 0 hitches (`−2.28 ms` max vs pre-fix) |
+| `inferno_burst` | 7.8 | 16.27 / 15.16 | **14.33 / 13.32** | `l1` | 169 MB | 0 hitches, 0 late (`−1.93 ms` max) |
+| `mind_blown` | 9.5 | 12.69 / 11.60 | **12.53 / 12.99** | `l0` | 137 MB | 3× GPU `18.41 ms` |
+| `tornado_chaos` | 3.1 | 12.23 / 12.08 | **12.30 / 11.64** | `l1` | 158 MB | 2 late; heavier v0.6/v0.7 recipe |
+| `tidal_wave` | 8.3 | 11.15 / 10.61 | **11.10 / 9.97** | `l1` | 154 MB | Stepped down to `l1` |
+| `rage_burst` | 8.3 | 12.08 / 11.72 | **10.42 / 10.50** | `l1` | 145 MB | `−1.58 ms` max vs pre-fix |
+| `firecracker_burst` | 8.5 | 11.06 / 10.67 | **9.51 / 9.64** | `l0` | 134 MB | `−1.42 ms` max vs pre-fix |
+| `victory_burst` | 15.9 | 12.67 / 12.14 | **9.34 / 9.51** | `l1` | 145 MB | `−3.16 ms` max vs pre-fix |
+| `disco_dancer` | 3.9 | 10.41 / 10.70 | **8.56 / 8.46** | **`l0`** | 148 MB | `−2.14 ms` max; no longer drops to `l1` |
 
-Left unchanged on purpose. The budget is 8 ms, half of a 60 Hz frame; the frame itself is 16.7 ms. None of these dropped a frame,
-heated the phone or lost quality here. [Heavy moments](evidence/device/over_budget_heaviest.jpg), from the Mac renderer.
+Now **under 8 ms** (dropped out of the over-budget list after optimization): `wilting_rose` (`10.03 → 6.52 ms`), `crying_rain` (`8.93 → 6.99 ms`), `hat_trick` (`8.56 → 7.30 ms`), and `energy_shield` (`8.00 → 7.28 ms`).
 
-| Recipe | p95, two sweeps | What costs | What cutting it would lose |
-|---|---|---|---|
-| `bomb_explosion` | 11.0 / 10.8 | 250 smoke puffs, about 15 screens of overlap | The volume and slow roll of the mushroom cloud, which is the aftermath of the story |
-| `lightning_strike` | 11.0 / 9.8 | Aura of the ⚡ and its three afterimages | The electric glow and the slam of the ⚡ |
-| `mind_blown` | 9.5 / 9.1 | 80 nebula puffs, about 7 screens | The cosmic plume, the recipe's main image |
-| `meteor_impact` | 9.3 / 9.4 | 155 dust puffs, about 8 screens | The wall of dust along the horizon |
-| `rocket_launch` | 8.8 / 8.3 | Aura of the 🚀 and its four afterimages | Engine glow and the sense of speed |
-| `frost_explosion` | 8.4 / 8.7 | Frost at the edges, about 450 shards | How dense the frost and the shatter look |
-| `tidal_wave` | 8.1 / 8.0 | Water body and foam | Depth of the wave |
-| `emoji_fight` | 8.1 / 7.1 | Dust, auras and afterimages | Little; on the line already |
-| `fire_and_ice_fight` | 7.8 / 8.3 | 140 steam puffs, about 10 screens | Little; on the line already |
-
-Costs come from leaving parts out of one heavy frame. The losses are a reading of the recipes, not a viewer's judgement.
-
-- **Ship as they are (recommended on this evidence):** the intended look stays, and the worst frame leaves about 4 ms spare on iPhone 16. The
-  risk is slower phones, which were not tested; there the quality governor steps down by itself.
-- **Make lighter versions:** more room for slower phones and battery, at the cost of the losses above. Each would need before and
-  after frames and your approval.
-
-## Bolt drafts
-
-`bolt` layers draw since P0, so these three look different from when they were scored.
-[Frames](evidence/device/drafts/bolt_drafts.jpg), from the Mac renderer. All stay drafts.
-
-| Draft | What the bolt does | Assessment |
-|---|---|---|
-| `ai.battery_bolt` | Two thick bolts start on top of the ⚡ and end halfway to the 🪫 | **Needs a change.** The story is an arc into the battery, and it never arrives. [Proposal](evidence/device/drafts/battery_bolt_proposal.jpg): both bolts at `[0.5, 0.455]`, size 300. It passes the gates (creative mean 4.71) and is not applied; the draft is unchanged and the [proposed recipe](evidence/device/drafts/battery_bolt_proposal.v5.json) is kept apart from the drafts |
-| `ai.stomping_tantrum` | A thin vertical crack under the face at the last stomp | Reads as a crack and fits the story, but is small. No change needed; decide by eye |
-| `ai.storms_off` | Two short flashes under the cloud | Fits. No change needed; decide by eye |
-
-## D1 before and after
-
-Movement at the strongest touch that follows a swell, in mg. A still phone measures about 2.
-
-| Recipe | Before | After |
-|---|--:|--:|
-| `bomb_explosion` | 2.0 | 8.7 |
-| `disco_dancer` | phone was moved | 14.5 |
-| `gratitude_burst` | 1.9 | 4.1 |
-| `inferno_burst` | 1.7 | 14.1 |
-| `meteor_impact` | 1.9 | 13.5 |
-| `mind_blown` | 2.2 | 10.1 |
-| `rage_burst` | 1.6 | 14.9 |
-| `rocket_launch` | 1.7 | 13.5 |
-| `tidal_wave` | 1.6 | 9.2 |
-| `victory_burst` | 1.8 | 10.3 |
-| `wilting_rose` | 1.6 | 2.7 |
-
-`wilting_rose` is written softly (0.40 at most) and stays near what the sensor can see. A swell itself now rises and falls only by
-its own envelope, and moved the phone as much or more than before; whether it still feels like a swell is for the review.
-
-No automated test guards this: Core Haptics plays only on a phone, and the plan was right all along. The engine no longer makes
-curves, and the harness's `swell` and `sweep` suites repeat the measurement.
+Note: the remaining gap vs `2026-12-19` mixes **recipe re-direction/re-acting** (`recipes/library/*.v5.json` added many more smoke/fire/particle layers since `951e5f6`, e.g. `tornado_chaos` 6→44 smoke puffs, `rocket_launch` 18→169 `volumetricFire`, `lightning_strike` 94→248 particles) and **new per-pixel renderer features** (`optionalPasses: false` saves `2.3–50.6%` peak GPU time).
 
 ## Per recipe
 
-Touch is from the first run; for recipes marked "fixed after swell" see the table above.
+Final post-fix Sweep 1 / Sweep 2 p95 (ms), highest rung reached, total hitches / late frames across both sweeps, max resident memory, digital audio output lag (waveform match), and high-passed peak accelerometer movement in Sweep 2 (still phone noise ≈ 1–3 mg). No recipe is accepted without human review.
 
-Frame work is the p95 before the D2 fix and the higher of two sweeps after it, in ms. Sound leaves the engine on time in all 34. Touch is the strongest movement and the median delay (number
-of touches the sensor could time). "Measured" covers measurements only. No recipe is accepted without a person's review.
-
-| Recipe | Before | After | Touch | Swell | Measured | Status |
-|---|---|---|---|---|---|---|
-| `bomb_explosion` | 11.8 | 11.0 over | 6.4 mg, none on time | fixed after swell | Over budget (D2) | Pending review |
-| `celebration_burst` | 3.0 | 2.7 | 11.4 mg, 27 ms (2) | no swell | Pass | Pending review |
-| `crying_rain` | 3.1 | 2.3 | 2.8 mg, none on time | no swell | Pass, touch open (D4) | Pending review |
-| `diamond_glory` | 5.9 | 3.3 | 3.4 mg, none on time | no swell | Pass, touch open (D4) | Pending review |
-| `disco_dancer` | 3.9 | 3.3 | not measured (phone was moved) | fixed after swell | Pass | Pending review |
-| `emoji_fight` | 7.8 | 8.0 over | 6.7 mg, 19 ms (4) | no swell | Over budget (D2) | Pending review |
-| `energy_shield` | 5.1 | 4.4 | 7.0 mg, 16 ms (2) | no swell | Pass | Pending review |
-| `fire_and_ice_fight` | 11.8 | 8.3 over | 8.4 mg, none on time | no swell | Over budget (D2) | Pending review |
-| `firecracker_burst` | 8.5 | 7.8 | 9.1 mg, 20 ms (7) | no swell | Pass | Pending review |
-| `firework_burst` | 2.5 | 3.3 | 9.7 mg, 20 ms (3) | no swell | Pass | Pending review |
-| `frost_explosion` | 9.0 | 8.7 over | 9.4 mg, 14 ms (3) | no swell | Over budget (D2) | Pending review |
-| `gratitude_burst` | 5.0 | 3.3 | 2.5 mg, none on time | fixed after swell | Pass | Pending review |
-| `hat_trick` | 5.6 | 5.6 | not measured (phone was moved) | no swell | Pass | Pending review |
-| `heart_explosion` | 5.0 | 4.5 | 15.4 mg, 28 ms (3) | no swell | Pass | Pending review |
-| `heartbreak` | 3.3 | 3.4 | 16.6 mg, 21 ms (4) | no swell | Pass | Pending review |
-| `inferno_burst` | 7.8 | 6.8 | 2.5 mg, none on time | fixed after swell | Pass | Pending review |
-| `kiss_burst` | 4.3 | 4.1 | 11.8 mg, 24 ms (1) | no swell | Pass | Pending review |
-| `laugh_explosion` | 3.4 | 3.1 | 7.5 mg, 16 ms (1) | no swell | Pass | Pending review |
-| `lightning_strike` | 13.9 | 11.0 over | 28.3 mg, 14 ms (3) | no swell | Over budget (D2) | Pending review |
-| `love_support` | 3.7 | 3.5 | 3.0 mg, none on time | swell comes last | Pass, touch open (D4) | Pending review |
-| `meteor_impact` | 10.0 | 9.3 over | 8.0 mg, none on time | fixed after swell | Over budget (D2) | Pending review |
-| `mind_blown` | 9.5 | 9.5 over | 2.5 mg, none on time | fixed after swell | Over budget (D2) | Pending review |
-| `money_rain` | 4.4 | 3.6 | 8.6 mg, 18 ms (3) | no swell | Pass | Pending review |
-| `rage_burst` | 8.3 | 7.4 | 7.6 mg, none on time | fixed after swell | Pass | Pending review |
-| `red_envelope_rain` | 5.7 | 4.7 | 6.5 mg, 18 ms (1) | no swell | Pass | Pending review |
-| `rocket_launch` | 10.2 | 8.8 over | 3.0 mg, none on time | fixed after swell | Over budget (D2) | Pending review |
-| `rose_gift` | 2.4 | 2.8 | 7.1 mg, 29 ms (1) | no swell | Pass | Pending review |
-| `royal_crown` | 7.7 | 6.8 | 6.8 mg, 13 ms (1) | no swell | Pass | Pending review |
-| `surprise_party` | 2.5 | 2.4 | 9.2 mg, 19 ms (1) | no swell | Pass | Pending review |
-| `tidal_wave` | 8.3 | 8.1 over | 2.9 mg, none on time | fixed after swell | Over budget (D2) | Pending review |
-| `tornado_chaos` | 3.1 | 3.0 | 12.0 mg, 23 ms (2) | no swell | Pass | Pending review |
-| `victory_burst` | 15.9 | 7.3 | 5.4 mg, none on time | fixed after swell | Pass | Pending review |
-| `warm_hug` | 4.7 | 4.1 | 6.5 mg, 45 ms (1) | swell comes last | Pass | Pending review |
-| `wilting_rose` | 6.3 | 6.1 | 2.8 mg, none on time | fixed after swell | Pass | Pending review |
+| Recipe | p95 S1 / S2 (ms) | Rung | Hitches / Late | Max Mem | Audio Lag (Match) | Touch Peak | Status |
+|---|--:|---|--:|--:|--:|--:|---|
+| `bomb_explosion` | 16.41 / 15.50 **over** | `l1` | 0 / 10 | 208 MB | +0.00 ms (0.996) | 5.1 mg | Over budget (D2/D9) |
+| `celebration_burst` | 3.73 / 3.35 | `l0` | 0 / 1 | 112 MB | -0.02 ms (0.993) | 3.6 mg | Pass |
+| `crying_rain` | 6.99 / 6.81 | `l0` | 0 / 0 | 134 MB | -0.02 ms (0.983) | 2.2 mg | Pass, touch weak (D4) |
+| `diamond_glory` | 5.96 / 5.93 | `l0` | 0 / 0 | 150 MB | -0.02 ms (0.998) | 2.4 mg | Pass, touch weak (D4) |
+| `disco_dancer` | 8.56 / 8.46 **over** | `l0` | 0 / 0 | 148 MB | -0.02 ms (0.997) | 7.4 mg | Over budget (D2/D9) |
+| `emoji_fight` | 6.38 / 6.51 | `l0` | 0 / 1 | 161 MB | -0.02 ms (0.995) | 5.8 mg | Pass |
+| `energy_shield` | 7.28 / 6.69 | `l0` | 0 / 0 | 153 MB | -0.02 ms (0.987) | 4.3 mg | Pass |
+| `fire_and_ice_fight` | 18.69 / 16.75 **over** | `l0` | 5 / 0 | 324 MB | -0.02 ms (0.993) | 9.6 mg | Over budget (D2/D9/D10) |
+| `firecracker_burst` | 9.51 / 9.64 **over** | `l0` | 0 / 0 | 134 MB | +0.00 ms (0.979) | 4.6 mg | Over budget (D2/D9) |
+| `firework_burst` | 6.02 / 6.03 | `l0` | 0 / 2 | 104 MB | +0.00 ms (0.996) | 4.5 mg | Pass |
+| `frost_explosion` | 11.83 / 15.77 **over** | `l0` | 1 / 0 | 180 MB | -0.02 ms (0.966) | 3.4 mg | Over budget (D2/D9) |
+| `gratitude_burst` | 5.83 / 5.79 | `l0` | 0 / 0 | 138 MB | -0.02 ms (1.000) | 2.7 mg | Pass |
+| `hat_trick` | 7.24 / 7.30 | `l0` | 0 / 0 | 161 MB | +0.00 ms (0.959) | 3.0 mg | Pass |
+| `heart_explosion` | 4.87 / 4.69 | `l0` | 0 / 0 | 132 MB | -0.02 ms (0.999) | 6.0 mg | Pass |
+| `heartbreak` | 3.54 / 3.57 | `l0` | 0 / 0 | 144 MB | +0.00 ms (0.992) | 8.5 mg | Pass |
+| `inferno_burst` | 14.33 / 13.32 **over** | `l1` | 0 / 0 | 169 MB | +0.00 ms (0.998) | 7.9 mg | Over budget (D2/D9) |
+| `kiss_burst` | 5.58 / 5.51 | `l0` | 0 / 0 | 132 MB | -0.02 ms (0.997) | 3.6 mg | Pass |
+| `laugh_explosion` | 4.42 / 4.19 | `l0` | 0 / 0 | 134 MB | +0.00 ms (0.996) | 3.1 mg | Pass |
+| `lightning_strike` | 16.12 / 16.34 **over** | `l0` | 1 / 6 | 267 MB | +0.00 ms (0.994) | 7.8 mg | Over budget (D2/D9/D10) |
+| `love_support` | 3.26 / 2.56 | `l0` | 0 / 0 | 133 MB | +0.00 ms (0.999) | 2.5 mg | Pass, touch weak (D4) |
+| `meteor_impact` | 13.43 / 14.41 **over** | `l1` | 0 / 0 | 198 MB | +0.00 ms (0.996) | 6.8 mg | Over budget (D2/D9) |
+| `mind_blown` | 12.53 / 12.99 **over** | `l0` | 0 / 0 | 137 MB | -0.02 ms (1.000) | 7.8 mg | Over budget (D2/D9) |
+| `money_rain` | 4.86 / 5.04 | `l0` | 0 / 0 | 148 MB | +0.00 ms (0.996) | 3.9 mg | Pass |
+| `rage_burst` | 10.42 / 10.50 **over** | `l1` | 0 / 0 | 145 MB | -0.02 ms (0.996) | 8.0 mg | Over budget (D2/D9) |
+| `red_envelope_rain` | 5.34 / 5.32 | `l0` | 0 / 0 | 130 MB | -0.02 ms (0.999) | 2.8 mg | Pass |
+| `rocket_launch` | 15.48 / 16.25 **over** | `l0` | 1 / 2 | 304 MB | +0.00 ms (0.998) | 4.2 mg | Over budget (D2/D9/D10) |
+| `rose_gift` | 3.54 / 3.06 | `l0` | 0 / 0 | 160 MB | -0.02 ms (0.999) | 2.2 mg | Pass, touch weak (D4) |
+| `royal_crown` | 6.17 / 5.60 | `l0` | 0 / 0 | 158 MB | -0.02 ms (0.998) | 2.7 mg | Pass |
+| `surprise_party` | 6.13 / 6.13 | `l0` | 0 / 0 | 149 MB | -0.02 ms (0.991) | 4.9 mg | Pass |
+| `tidal_wave` | 11.10 / 9.97 **over** | `l1` | 0 / 0 | 154 MB | +0.00 ms (0.994) | 3.2 mg | Over budget (D2/D9) |
+| `tornado_chaos` | 12.30 / 11.64 **over** | `l1` | 0 / 2 | 158 MB | +0.00 ms (0.994) | 3.3 mg | Over budget (D2/D9) |
+| `victory_burst` | 9.34 / 9.51 **over** | `l1` | 0 / 0 | 145 MB | -0.04 ms (0.972) | 4.9 mg | Over budget (D2/D9) |
+| `warm_hug` | 3.51 / 3.54 | `l0` | 0 / 0 | 133 MB | +0.00 ms (1.000) | 6.5 mg | Pass |
+| `wilting_rose` | 6.52 / 6.52 | `l0` | 0 / 0 | 159 MB | +0.00 ms (0.997) | 2.0 mg | Pass, touch weak (D4) |
 
 ## Outstanding decisions
 
 | | Decision or action | Who | Blocks release |
 |---|---|---|---|
-| 1 | Finish the review on the phone at normal volume: hand button in the harness, ten blind questions, then one card per recipe | You | **Yes** |
-| 2 | Recipes over the budget: ship as they are, or ask for lighter proposals | You | Yes, as a decision |
-| 3 | `ai.battery_bolt`: take the proposal or not | You | No, it is a draft |
-| 4 | Try a slower supported phone | Open | Recommended before release |
+| 1 | Finish the human review on the installed iPhone 16 harness (hand button, normal volume): 10 blind touch questions, then 34 recipe cards | You | **Yes** |
+| 2 | Decide next step for remaining 14 over-budget recipes (**D9**: e.g. trim particle/smoke counts in `recipes/library/*.v5.json` or accept `l1` on the 7 heaviest) and remaining transient memory spikes (**D10**: `fire_and_ice_fight` / `rocket_launch` / `lightning_strike`) | Engineering + You | **Yes** |
+| 3 | Listen to all 34 shows on speaker and headphones (ADR-0049 `gap.room`) | You | Yes (audio quality) |
+| 4 | ADR-0043 3× resolution policy: earned 3× never triggers on catalogue recipes (`D11`), and unconditional 3× blows past 60 Hz on heavy shows | You | No (keep 2× default) |
+| 5 | `ai.battery_bolt` proposal and ADR-0054 HDR proposal | You | No |
+| 6 | Test a slower supported phone (ADR-0016 reference) | Open | Recommended before release |
 
-Recipes marked "adjust" in the review get a proposal with before and after, reviewed separately.
-
-No library recipe was changed for this acceptance. [ADR-0033](../decisions/ADR-0033-expressive-capability-catalog.md) was reviewed separately on 2026-12-20.
+Historical 2026-12-19 data (D1 swell fix, D6 ring seam, D8 sound-lead fix, speaker microphone timing) stays preserved in [iphone16_2026-12-19.json](evidence/device/iphone16_2026-12-19.json) and [speaker_timing_2026-12-19.json](evidence/device/speaker_timing_2026-12-19.json).

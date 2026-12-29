@@ -18,6 +18,8 @@ package final class EmojiGlyphCache: @unchecked Sendable {
 
     private let lock = NSLock()
     private var cache: [String: CGImage] = [:]
+    private var order: [String] = []
+    package static let limit = 24
 
     private init() {}
 
@@ -35,6 +37,7 @@ package final class EmojiGlyphCache: @unchecked Sendable {
     package func image(for emoji: String) -> CGImage? {
         lock.lock()
         if let existing = cache[emoji] {
+            if order.last != emoji { order.removeAll { $0 == emoji }; order.append(emoji) }
             lock.unlock()
             return existing
         }
@@ -42,8 +45,11 @@ package final class EmojiGlyphCache: @unchecked Sendable {
 
         guard let rendered = Self.rasterize(emoji) else { return nil }
         lock.lock()
+        defer { lock.unlock() }
+        if let existing = cache[emoji] { return existing }
         cache[emoji] = rendered
-        lock.unlock()
+        order.append(emoji)
+        if order.count > Self.limit { cache[order.removeFirst()] = nil }
         return rendered
     }
 

@@ -6,6 +6,15 @@ All notable changes to Halo FX. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Added
+
+- Device harness `-acceptance v070` suite (`tools/device-harness/Sources/Acceptance.swift`) and `@_spi(Profiling) HaloFXProfiler.gpuCompare` (`packages/ios/Sources/HaloFXUI/HaloFXProfiler+Device.swift`) to measure P4–P6 features on a physical iPhone (ADR-0043 earned 3× sequence, 2× full vs 2× simplified vs 3× full Metal GPU compare, live Canvas fallback sweep, ADR-0050 focus pull comparisons, and 120 s ADR-0051 loop endurance).
+- Recorded 2026-12-29 iPhone 16 (`iPhone17,3`, iOS `27.2.1`) v0.7.0 device acceptance evidence in `docs/quality/evidence/device/iphone16_2026-12-29.json` (with `beforeFix` summary) and refreshed `docs/quality/HALO_EMOJI_DEVICE_ACCEPTANCE.md`, `docs/quality/HALO_EMOJI_RELEASE_ACCEPTANCE.md`, `docs/audit/EXPRESSIVE_CAPABILITY_AUDIT.md`, `spec/capabilities/taxonomy.json` (and generated catalog/matrix), and ADRs `0043`–`0053` (excluding `0047`). Passes: 34/34 frame determinism, `60.09 fps` median, 34/34 digital audio output (`0` gaps, `|lagMs| ≤ 0.042 ms`, correlation `0.959–1.000`), mid-show sensory toggle isolation, Canvas fallback (`0` hitches), focus pull (`0` hitches, `0` late on focus), and 120 s loop endurance (`2.90 ms` median p95, thermal nominal, flat `149.4 MB`). Remaining open items: **14/34 recipes over 8 ms** (down from 17 pre-fix, up from 9 on 2026-12-19), **7 dropping to `l1`** (down from 8), transient memory spikes to **323.7 MB** (sweep) / **455.8 MB** (endurance), earned 3× (`sharp`) never triggering on any catalogue recipe, and human review/listening.
+
+### Changed
+
+- Pixel-faithful Metal compositor and cache optimizations (`EffectCompositor.metal`, `EffectMetalCompositor.swift`, `EffectMetalCompositor+Passes.swift`, `EffectCompositorSurface.swift`, `EffectGPU.swift`, `EmojiGlyphCache.swift`, `EffectRenderer+Emoji.swift`, `EffectPlayer.swift`) addressing D9/D10 on iPhone 16: bounded `EmojiTextureCache` (`limit = 12`, purged on resize), `EmojiGlyphCache` (`limit = 24`), and `EffectGPU` idle pools (`8` buffers / `3` textures per key), memory-warning purge, `autoreleasepool` per frame, removed redundant CPU `prewarmCharacters`, invisible-shape vertex culling, foot-lapping quad clamping, `haloPuffs` early-out + `half` math, sprite zero-alpha lighting guard, FP16 texture sampling (`texture2d<half>` / `texture2d_array<half>`), and dedicated lightweight `haloCompDiscFragment` (Kinds 1–3), `haloCompRampFragment` (Kind 9), and `haloCompFireFragment` (Kind 10) pipelines (keeping `EffectFrameGate.limit = 3` for triple-buffered 60 fps pacing). On iPhone 16: **27/34 recipes faster**, median p95 `8.21/8.26 → 6.76/6.61 ms`, over-8 ms `17 → 14`, `l1` drops `8 → 7` (`disco_dancer` stays `l0`), sweep late frames `20/18 → 10/14`, hitches `6/5 → 3/5`, sweep peak memory `449.3 → 323.7 MB`, 304 s endurance hitches `17 → 13` / peak `505.1 → 455.8 MB`, and 120 s loop endurance `3.68 ms / 322.3 MB → 2.90 ms / 149.4 MB`.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added
