@@ -64,7 +64,7 @@ node packages/web/player/compare/capabilities.mjs
 
 ## Pack for a host app
 
-An app that can't install this private package carries a built copy:
+The built engine is neither in git nor published, so an app that plays it carries a copy:
 
 ```bash
 npm run pack:host --workspace packages/web/player -- <code folder> <assets folder>

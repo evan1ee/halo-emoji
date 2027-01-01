@@ -1,4 +1,4 @@
-// Writes a copy of the player for another repository to keep (it cannot fetch this private one in its CI):
+// Writes a copy of the player for another repository to keep (the built engine is neither in git nor published):
 //   node packages/web/player/pack.mjs <code folder> <assets folder>
 // The code is JavaScript with its types; the assets are the engine (gzip), the recipes and the shaders. Both folders are
 // replaced. The assets sit in a folder named after their contents (`digest` in manifest.json), so a browser cannot pair new
