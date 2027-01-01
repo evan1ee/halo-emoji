@@ -16,8 +16,8 @@ window.result = (async () => {
   const backend = params.get("backend") ?? "webgpu";
   const renderer = await createRenderer(canvas, engine, new URL("../shaders/", location.href), { backend });
   const read = new OffscreenCanvas(W, H).getContext("2d", { willReadFrequently: true });
-  const pixels = (source) => {
-    read.fillStyle = "#000";
+  const pixels = (source, light = false) => {
+    read.fillStyle = light ? "#fff" : "#000";
     read.fillRect(0, 0, W, H);
     read.drawImage(source, 0, 0);
     return read.getImageData(0, 0, W, H).data;
@@ -44,7 +44,7 @@ window.result = (async () => {
   // Given by compare.mjs: a moment past these keeps its web picture, to look at beside the iOS one.
   const limit = JSON.parse(params.get("limit"));
   /** Draws one recipe at `times` against the iOS frames. */
-  async function measure(id, load, sound, variation, message, textBitmap, interact, times, frames) {
+  async function measure(id, load, sound, variation, message, textBitmap, interact, times, frames, light, intensity, seed) {
     engine.clearMessage();
     engine.clearResponses();
     if (message && load !== "without.json") {
@@ -57,18 +57,18 @@ window.result = (async () => {
       engine.setMessage(message, bmp.width, bmp.height, mask);
     }
     let show = { missing: -1 };
-    if (!load) show = engine.prepare(id, 42, W / scale, H / scale, false, 2, variation);
+    if (!load) show = engine.prepare(id, seed, W / scale, H / scale, false, 2, variation, intensity);
     else if (engine.load(new Uint8Array(await (await fetch(`../dist/compare/${id}/${load}`)).arrayBuffer())).ok)
-      show = engine.prepareLoaded(42, W / scale, H / scale, false, 2, variation);
+      show = engine.prepareLoaded(seed, W / scale, H / scale, false, 2, variation, intensity);
     const row = { id, missing: show.missing, mean: 0, over: 0, worstAt: 0, errors: 0 };
     if (show.missing) return row;
     if (interact) engine.interact(interact.gesture, interact.x, interact.y, interact.strength, interact.time);
     if (sound) row.sound = heard(engine.sound(1), await (await fetch(`../dist/compare/${id}/sound.wav`)).arrayBuffer());
     for (let i = 0; i < times.length; i++) {
       const before = renderer.getErrors();
-      renderer.draw(engine.frame(times[i], W, H, scale), W, H);
+      renderer.draw(engine.frame(times[i], W, H, scale, light), W, H);
       // Read in the task that drew, while the canvas still holds the picture.
-      const web = pixels(canvas), ios = await frames[i];
+      const web = pixels(canvas, light), ios = await frames[i];
       let sum = 0, over = 0;
       for (let p = 0; p < ios.length; p += 4) {
         const d = Math.max(Math.abs(ios[p] - web[p]), Math.abs(ios[p + 1] - web[p + 1]), Math.abs(ios[p + 2] - web[p + 2]));
@@ -86,11 +86,11 @@ window.result = (async () => {
     }
     return row;
   }
-  for (const { id, loaded, control, variation = 0, message, textBitmap, interact, sound, times, frames } of jobs) {
-    const ios = [];
-    for (const frame of frames) ios.push(pixels(await createImageBitmap(await (await fetch(`../dist/compare/${id}/${frame}`)).blob())));
-    const row = await measure(id, loaded && "recipe.json", sound, variation, message, textBitmap, interact, times, ios);
-    if (control) row.without = await measure(id, "without.json", sound, variation, message, textBitmap, interact, times, ios);
+  for (const { id, loaded, control, variation = 0, message, textBitmap, interact, sound, times, frames, light, intensity, seed: digits } of jobs) {
+    const ios = [], seed = BigInt(digits);
+    for (const frame of frames) ios.push(pixels(await createImageBitmap(await (await fetch(`../dist/compare/${id}/${frame}`)).blob()), light));
+    const row = await measure(id, loaded && "recipe.json", sound, variation, message, textBitmap, interact, times, ios, light, intensity, seed);
+    if (control) row.without = await measure(id, "without.json", sound, variation, message, textBitmap, interact, times, ios, light, intensity, seed);
     rows.push(row);
   }
   return rows;

@@ -7,7 +7,10 @@ export const SAMPLE_RATE = 44_100;
 export function createSound(makeContext: () => AudioContext, render: () => Float32Array[] | undefined) {
   let context: AudioContext | undefined, enabled = false;
   let buffer: AudioBuffer | undefined, source: AudioBufferSourceNode | undefined;
+  /** Counts plays and stops, so that a start the browser held back knows whether it is still wanted. */
+  let turn = 0;
   function stop() {
+    turn++;
     source?.stop();
     source = undefined;
   }
@@ -37,11 +40,18 @@ export function createSound(makeContext: () => AudioContext, render: () => Float
         buffer = context.createBuffer(2, channels[0].length, SAMPLE_RATE);
         channels.forEach((samples, i) => buffer!.copyToChannel(samples as Float32Array<ArrayBuffer>, i));
       }
-      if (offset >= buffer.duration) return;
-      source = context.createBufferSource();
-      source.buffer = buffer;
-      source.connect(context.destination);
-      source.start(0, offset);
+      const output = context, samples = buffer;
+      const start = (at: number) => {
+        if (at >= samples.duration) return;
+        source = output.createBufferSource();
+        source.buffer = samples;
+        source.connect(output.destination);
+        source.start(0, at);
+      };
+      if (output.state !== "suspended") return start(offset);
+      // Browsers hold sound back until the reader has touched the page: join the picture where it is by then.
+      const mine = turn, asked = performance.now();
+      void output.resume().then(() => { if (mine === turn) start(offset + (performance.now() - asked) / 1000); });
     },
     /** Plays a short one-shot buffer (e.g. a gesture response) when sound is enabled. */
     playBuffer(channels: Float32Array[] | undefined) {

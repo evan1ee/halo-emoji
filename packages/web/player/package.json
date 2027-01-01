@@ -10,6 +10,7 @@
   "scripts": {
     "build": "./build-wasm.sh",
     "start": "node --no-warnings=ExperimentalWarning serve.mjs",
+    "pack:host": "node --experimental-strip-types --no-warnings=ExperimentalWarning pack.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test test/*.test.ts"
   },

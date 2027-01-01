@@ -26,6 +26,8 @@ enum Web {
     nonisolated(unsafe) static var fallback: [UInt8] = []
     /// Reduce Motion: every time shows the still.
     nonisolated(unsafe) static var reduced = false
+    /// The page behind the show is light: smoke and out-of-focus flakes darken to stay visible, as on iOS.
+    nonisolated(unsafe) static var lightMode = false
     /// Gesture responses active for the current show (`hf_interact`).
     nonisolated(unsafe) static var responses: [EffectInteraction.Response] = []
     nonisolated(unsafe) static var responseCounts: [EffectInteraction.Gesture: Int] = [:]
@@ -69,13 +71,13 @@ enum Web {
         let size = CGSize(width: Double(width) / scale, height: Double(height) / scale)
         let (script, time) = reduced ? (script, script.stillTime) : playback.frame(at: time)
         var list = FrameList(script, at: time, size: size, viewport: viewport, scale: scale,
-                             optionalPasses: !reduced, includeText: true)
+                             lightMode: lightMode, optionalPasses: !reduced, includeText: true)
         if !reduced && !responses.isEmpty {
             for response in responses {
                 let local = time - response.start
                 guard local >= 0, local <= response.script.duration else { continue }
                 list.append(FrameList(response.script, at: local, size: size, viewport: viewport, scale: scale,
-                                      optionalPasses: !reduced))
+                                      lightMode: lightMode, optionalPasses: !reduced))
             }
         }
         let sectionCount = 22
@@ -147,15 +149,19 @@ enum Web {
 
 /// Compiles recipe `index` of the catalogue for a stage in points, under the reader's preferences: `reduceMotion` (the
 /// system's or their own), `visual` (0 subtle, 1 balanced, 2 full), and `variationVersion` (0 neutral, 1 or 2 per-send).
+/// `intensity` is the message's (0 subtle, 1 normal, 2 epic); `seedHigh` the upper half of a seed derived from an event id.
 /// Returns what is missing (0: it can be drawn). The browser has no haptics; sound is rendered apart, by `hf_sound`.
 @_expose(wasm, "hf_prepare")
 @_cdecl("hf_prepare")
-func prepare(_ index: Int32, _ seed: UInt32, _ width: Double, _ height: Double, _ reduceMotion: Int32, _ visual: Int32, _ variationVersion: Int32) -> Int32 {
+func prepare(_ index: Int32, _ seed: UInt32, _ width: Double, _ height: Double, _ reduceMotion: Int32, _ visual: Int32, _ variationVersion: Int32,
+             _ intensity: Int32, _ seedHigh: UInt32) -> Int32 {
     let ids = HaloEmojiCatalogueBook.orderedIDs
     let levels = EffectSensoryPreferences.VisualLevel.allCases
     let source: (library: EffectLibrary, id: String)?
     if index < 0 { source = Web.loaded } else { source = ids.indices.contains(Int(index)) ? (.haloEmoji, ids[Int(index)]) : nil }
-    guard let source, levels.indices.contains(Int(visual)) else { return -1 }
+    let intensities = EffectIntensity.allCases
+    guard let source, levels.indices.contains(Int(visual)), intensities.indices.contains(Int(intensity)) else { return -1 }
+    let seed = UInt64(seedHigh) << 32 | UInt64(seed)
     let preferences = EffectSensoryPreferences(sound: false, haptics: false, reduceMotion: reduceMotion != 0,
                                                visual: levels[Int(visual)])
     let resolved = ExperiencePreferenceResolver.resolve(preferences, system: .init(hapticsSupported: false))
@@ -170,12 +176,12 @@ func prepare(_ index: Int32, _ seed: UInt32, _ width: Double, _ height: Double, 
     Web.responses = []
     Web.responseCounts = [:]
     let variation: EffectVariation = variationVersion > 0
-        ? EffectVariation.resolve(effect: source.id, seed: UInt64(seed), version: Int(variationVersion), library: source.library)
+        ? EffectVariation.resolve(effect: source.id, seed: seed, version: Int(variationVersion), library: source.library)
         : .neutral
     let textMessage = Web.message.isEmpty ? nil : String(decoding: Web.message, as: UTF8.self)
     let glyphs: (any GlyphRasterizer)? = (textMessage != nil && !Web.textBitmap.isEmpty) ? Web.WebGlyphRasterizer() : nil
-    let script = EffectScript(effect: source.id, seed: UInt64(seed), size: Web.stageSize,
-                              intensity: .normal, density: density, message: textMessage, glyphs: glyphs,
+    let script = EffectScript(effect: source.id, seed: seed, size: Web.stageSize,
+                              intensity: intensities[Int(intensity)], density: density, message: textMessage, glyphs: glyphs,
                               tier: tier, variation: variation, enforcesTier: !Web.reduced, in: source.library)
     Web.script = Web.reduced ? script.stilled : script
     return Web.missing(Web.script)
@@ -338,10 +344,12 @@ func sound(_ volume: Double) -> Int32 {
 @_cdecl("hf_sound_channel")
 func soundChannel(_ channel: Int32) -> Int32 { Web.address(channel == 0 ? Web.sound.left : Web.sound.right) }
 
-/// Builds the frame at `time` seconds for a target of `width` × `height` pixels; returns the buffer's length in words.
+/// Builds the frame at `time` seconds for a target of `width` × `height` pixels over a light or dark page; returns the
+/// buffer's length in words.
 @_expose(wasm, "hf_frame")
 @_cdecl("hf_frame")
-func frame(_ time: Double, _ width: Int32, _ height: Int32, _ scale: Double) -> Int32 {
+func frame(_ time: Double, _ width: Int32, _ height: Int32, _ scale: Double, _ light: Int32) -> Int32 {
+    Web.lightMode = light != 0
     Web.frame(at: time, width: Int(width), height: Int(height), scale: scale)
     return Int32(Web.out.count)
 }

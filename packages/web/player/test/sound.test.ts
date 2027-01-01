@@ -56,3 +56,34 @@ test("a show the rules give no sound plays none", () => {
   sound.enable();
   sound.play(0);
 });
+
+test("held back by the browser, it joins the picture where it is, and not at all once stopped", async () => {
+  const log: number[] = [];
+  let release = () => {};
+  const context = {
+    state: "suspended",
+    resume: () => new Promise<void>((done) => (release = done)),
+    destination: {},
+    createBuffer: (_: number, length: number, rate: number) => ({ duration: length / rate, copyToChannel: () => {} }),
+    createBufferSource: () => ({ connect: () => {}, start: (_: number, offset: number) => log.push(offset), stop: () => {} }),
+  } as unknown as AudioContext;
+  const sound = createSound(() => context, () => [new Float32Array(441_000), new Float32Array(441_000)]);
+  sound.enable();
+  const now = performance.now;
+  let clock = 1000;
+  performance.now = () => clock;
+  try {
+    sound.play(0.5);
+    clock += 2000;
+    release();
+    await new Promise((done) => setImmediate(done));
+    assert.deepEqual(log, [2.5]);
+    sound.play(0);
+    sound.stop();
+    release();
+    await new Promise((done) => setImmediate(done));
+    assert.deepEqual(log, [2.5]);
+  } finally {
+    performance.now = now;
+  }
+});

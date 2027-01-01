@@ -19,8 +19,8 @@ function makeMocks(opts?: {
 
   const engine = {
     recipes: ["lightning_strike", "fallback_show"],
-    prepare(id: string, _seed: number, _w: number, _h: number, still: boolean) {
-      calls.push(`prepare:${id}:${still}`);
+    prepare(id: string, seed: number | bigint, w: number, h: number, still: boolean, _visual: number, variation: number, intensity: string) {
+      calls.push(`prepare:${id}:${still}`, `asked:${seed}:${w}x${h}:${variation}:${intensity}`);
       return { missing: opts?.missing ?? 0, duration: 2.0 };
     },
     load() {
@@ -31,8 +31,8 @@ function makeMocks(opts?: {
       calls.push(`prepareLoaded:${still}`);
       return { missing: opts?.missing ?? 0, duration: 1.5 };
     },
-    frame(time: number) {
-      calls.push(`frame:${time.toFixed(2)}`);
+    frame(time: number, w: number, h: number, scale: number, light: boolean) {
+      calls.push(`frame:${time.toFixed(2)}`, `target:${w}x${h}@${scale}:${light ? "light" : "dark"}`);
       return {} as Frame;
     },
     opacity: () => 1,
@@ -187,5 +187,21 @@ test("HaloEmojiPlayer honors system Reduce Motion and stops cleanly on context l
   assert.equal(lostReason, "GPU reset");
   assert.equal(player.getState().contextLost, true);
   assert.equal(player.getState().playing, false);
+  player.dispose();
+});
+
+test("HaloEmojiPlayer passes the message's seed and intensity, the theme and a new stage size to the engine", async () => {
+  const m = makeMocks();
+  const player = await createHaloEmojiPlayer({ ...m.options, scale: 2, lightMode: true });
+  player.loadCatalogue("lightning_strike", { seed: 0xf37bb03bd207b27cn, variation: 1, intensity: "epic" });
+  assert.ok(m.calls.includes(`asked:${0xf37bb03bd207b27cn}:390x844:1:epic`));
+  assert.ok(m.calls.includes("target:780x1688@2:light"));
+  player.setLightMode(false);
+  assert.equal(m.calls.filter((call) => call.startsWith("target")).at(-1), "target:780x1688@2:dark");
+  player.seek(0.5);
+  player.setStage(600, 400, 1);
+  assert.equal(m.canvas.width, 600);
+  assert.ok(m.calls.includes(`asked:${0xf37bb03bd207b27cn}:600x400:1:epic`));
+  assert.equal(player.getState().time, 0.5);
   player.dispose();
 });
