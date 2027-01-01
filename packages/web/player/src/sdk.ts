@@ -1,7 +1,7 @@
 // Embeddable programmatic SDK for the Halo Emoji web player (ADR-0040).
 // Never plays half a recipe: missing capabilities refuse playback (or fall back via `requires.fallback`).
 // Sound is always off until explicitly enabled by a user gesture and is never persisted as on.
-import type { Engine } from "./engine.ts";
+import type { Engine, Intensity } from "./engine.ts";
 import { loadEngine } from "./engine.ts";
 import { createGestureTracker } from "./interactions.ts";
 import { visualIndex, wantsStill, type Preferences } from "./preferences.ts";
@@ -19,8 +19,10 @@ export interface SoundController {
 }
 
 export interface HaloEmojiLoadOptions {
-  seed?: number;
+  /** Up to 64 bits: a seed derived from an event id needs a bigint. */
+  seed?: number | bigint;
   variation?: number;
+  intensity?: Intensity;
   message?: string;
 }
 
@@ -43,6 +45,8 @@ export interface HaloEmojiPlayerOptions {
   stageWidth?: number;
   stageHeight?: number;
   scale?: number;
+  /** The page behind the canvas is light. */
+  lightMode?: boolean;
   rendererOptions?: RendererOptions;
   preferences?: Partial<Preferences>;
   onStateChange?: (state: HaloEmojiPlayerState) => void;
@@ -70,6 +74,9 @@ export interface HaloEmojiPlayer {
   setPreferences(partial: Partial<Preferences>): void;
   setSoundEnabled(enabled: boolean): void;
   setMessage(message: string | undefined): void;
+  setLightMode(light: boolean): void;
+  /** A new stage size in points; the show is laid out again at the same moment. */
+  setStage(width: number, height: number, scale?: number): void;
   triggerGesture(kind: "tap" | "longPress" | "drag", x: number, y: number, strength?: number): number;
   attachPointerGestures(): () => void;
   getState(): HaloEmojiPlayerState;
@@ -77,15 +84,15 @@ export interface HaloEmojiPlayer {
 }
 
 export async function createHaloEmojiPlayer(options: HaloEmojiPlayerOptions): Promise<HaloEmojiPlayer> {
-  const stageWidth = options.stageWidth ?? 390;
-  const stageHeight = options.stageHeight ?? 844;
-  const scale = Math.min(options.scale ?? (typeof devicePixelRatio === "number" ? devicePixelRatio : 2), 3);
+  let stageWidth = options.stageWidth ?? 390;
+  let stageHeight = options.stageHeight ?? 844;
+  let scale = Math.min(options.scale ?? (typeof devicePixelRatio === "number" ? devicePixelRatio : 2), 3);
   const baseURL = options.baseURL ?? new URL("../dist/", import.meta.url);
   const shadersURL = options.shadersURL ?? new URL("../shaders/", import.meta.url);
 
   const engine = options.engine ?? await loadEngine(baseURL);
-  const pixelWidth = Math.round(stageWidth * scale);
-  const pixelHeight = Math.round(stageHeight * scale);
+  let pixelWidth = Math.round(stageWidth * scale);
+  let pixelHeight = Math.round(stageHeight * scale);
   options.canvas.width = pixelWidth;
   options.canvas.height = pixelHeight;
 
@@ -104,7 +111,9 @@ export async function createHaloEmojiPlayer(options: HaloEmojiPlayerOptions): Pr
   let preferences: Preferences = { reduceMotion: false, visual: "full", ...options.preferences };
   let recipeId: string | undefined;
   let loadedSource: { kind: "catalogue"; id: string } | { kind: "inline"; bytes: Uint8Array } | undefined;
-  let seed = 42;
+  let seed: number | bigint = 42;
+  let intensity: Intensity = "normal";
+  let lightMode = options.lightMode ?? false;
   let variation = 2;
   let duration = 0;
   let still = false;
@@ -159,7 +168,7 @@ export async function createHaloEmojiPlayer(options: HaloEmojiPlayerOptions): Pr
   function draw(at: number) {
     if (disposed || contextLost || !loadedSource) return;
     time = Math.max(0, Math.min(at, duration));
-    renderer.draw(engine.frame(time, pixelWidth, pixelHeight, scale), pixelWidth, pixelHeight);
+    renderer.draw(engine.frame(time, pixelWidth, pixelHeight, scale, lightMode), pixelWidth, pixelHeight);
     if (options.canvas.style) {
       options.canvas.style.opacity = String(engine.opacity(time));
     }
@@ -185,8 +194,8 @@ export async function createHaloEmojiPlayer(options: HaloEmojiPlayerOptions): Pr
     if (!loadedSource) return;
     still = wantsStill(preferences, systemReduced());
     const result = loadedSource.kind === "catalogue"
-      ? engine.prepare(loadedSource.id, seed, stageWidth, stageHeight, still, visualIndex(preferences.visual), variation)
-      : engine.prepareLoaded(seed, stageWidth, stageHeight, still, visualIndex(preferences.visual), variation);
+      ? engine.prepare(loadedSource.id, seed, stageWidth, stageHeight, still, visualIndex(preferences.visual), variation, intensity)
+      : engine.prepareLoaded(seed, stageWidth, stageHeight, still, visualIndex(preferences.visual), variation, intensity);
     if (result.missing) {
       throw new Error(`${recipeId ?? "recipe"} needs capabilities the web player cannot draw yet (${result.missing})`);
     }
@@ -200,6 +209,7 @@ export async function createHaloEmojiPlayer(options: HaloEmojiPlayerOptions): Pr
     sound.forget();
     seed = loadOptions?.seed ?? seed;
     variation = loadOptions?.variation ?? variation;
+    intensity = loadOptions?.intensity ?? intensity;
     if (loadOptions && "message" in loadOptions) applyMessage(loadOptions.message);
     recipeId = id;
     loadedSource = { kind: "catalogue", id };
@@ -214,12 +224,13 @@ export async function createHaloEmojiPlayer(options: HaloEmojiPlayerOptions): Pr
     sound.forget();
     seed = loadOptions?.seed ?? seed;
     variation = loadOptions?.variation ?? variation;
+    intensity = loadOptions?.intensity ?? intensity;
     if (loadOptions && "message" in loadOptions) applyMessage(loadOptions.message);
     const bytes = typeof json === "string" ? new TextEncoder().encode(json) : json;
     const loaded = engine.load(bytes);
     if (!loaded.ok) {
       if (loaded.fallback) {
-        const fb = loadCatalogue(loaded.fallback, { seed, variation });
+        const fb = loadCatalogue(loaded.fallback, { seed, variation, intensity });
         return { ...fb, fellBackFrom: "inline" };
       }
       throw new Error("Recipe was rejected by the engine and declared no playable fallback");
@@ -294,6 +305,27 @@ export async function createHaloEmojiPlayer(options: HaloEmojiPlayerOptions): Pr
       prepareCurrent();
       draw(Math.min(wasAt, duration));
     }
+  }
+
+  function setLightMode(light: boolean) {
+    assertAlive();
+    if (light === lightMode) return;
+    lightMode = light;
+    if (!playing) draw(time);
+  }
+
+  function setStage(width: number, height: number, nextScale = scale) {
+    assertAlive();
+    const capped = Math.min(nextScale, 3);
+    if (width === stageWidth && height === stageHeight && capped === scale) return;
+    [stageWidth, stageHeight, scale] = [width, height, capped];
+    pixelWidth = options.canvas.width = Math.round(width * scale);
+    pixelHeight = options.canvas.height = Math.round(height * scale);
+    if (!loadedSource) return;
+    const wasAt = time;
+    if (messageText) applyMessage(messageText);
+    prepareCurrent();
+    draw(Math.min(wasAt, duration));
   }
 
   function triggerGesture(kind: "tap" | "longPress" | "drag", x: number, y: number, strength = 1) {
@@ -373,6 +405,8 @@ export async function createHaloEmojiPlayer(options: HaloEmojiPlayerOptions): Pr
     setPreferences,
     setSoundEnabled,
     setMessage,
+    setLightMode,
+    setStage,
     triggerGesture,
     attachPointerGestures,
     getState,

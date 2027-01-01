@@ -6,8 +6,8 @@ export type {
   HaloEmojiPlayerState,
   SoundController,
 } from "./sdk.ts";
-export { loadEngine, SECTIONS } from "./engine.ts";
-export type { Engine, Frame } from "./engine.ts";
+export { INTENSITIES, loadEngine, SECTIONS } from "./engine.ts";
+export type { Engine, Frame, Intensity } from "./engine.ts";
 export { createRenderer, createWebGPURenderer, selectRenderer } from "./renderer.ts";
 export { createWebGL2Renderer } from "./renderer-webgl2.ts";
 export type { Renderer, RendererBackend, RendererOptions } from "./renderer-types.ts";

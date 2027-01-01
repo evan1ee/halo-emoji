@@ -16,7 +16,8 @@ type Exports = {
   hf_fallback(): number;
   hf_fallback_length(): number;
   hf_find(length: number): number;
-  hf_prepare(index: number, seed: number, width: number, height: number, reduceMotion: number, visual: number, variationVersion: number): number;
+  hf_prepare(index: number, seed: number, width: number, height: number, reduceMotion: number, visual: number, variationVersion: number,
+    intensity: number, seedHigh: number): number;
   hf_opacity(time: number): number;
   hf_sound(volume: number): number;
   hf_sound_channel(channel: number): number;
@@ -27,16 +28,21 @@ type Exports = {
   hf_text_bitmap(width: number, height: number): number;
   hf_clear_message(): void;
   hf_duration(): number;
-  hf_frame(time: number, width: number, height: number, scale: number): number;
+  hf_frame(time: number, width: number, height: number, scale: number, light: number): number;
   hf_buffer(): number;
   hf_emoji(index: number): number;
   hf_emoji_length(index: number): number;
   hf_texture(which: number): number;
 };
 
-export async function loadEngine(base: URL) {
+/** How big the message asks the show to be, in the order of the engine's `EffectIntensity`. */
+export const INTENSITIES = ["subtle", "normal", "epic"] as const;
+export type Intensity = (typeof INTENSITIES)[number];
+
+/** `load` replaces `fetch` for a host that keeps the engine's files its own way (compressed, say). */
+export async function loadEngine(base: URL, load: (url: URL) => Promise<Response> = (url) => fetch(url)) {
   const get = async (path: string) => {
-    const response = await fetch(new URL(path, base));
+    const response = await load(new URL(path, base));
     if (!response.ok) throw new Error(`${path}: ${response.status}`);
     return response;
   };
@@ -50,23 +56,32 @@ export async function loadEngine(base: URL) {
   });
   exports = instance.exports as unknown as Exports;
   exports._initialize();
+  // WebAssembly drops arguments it does not know, so an older build would quietly play the wrong theme and intensity.
+  const current = exports.hf_prepare.length === 9 && exports.hf_frame.length === 5;
+  if (!current) console.warn("halo.wasm is older than this player: it ignores the theme, the intensity and long seeds. Rebuild it.");
   const bytes = (at: number, length: number) => new Uint8Array(exports.memory.buffer as ArrayBuffer, at, length);
 
-  function compile(index: number, seed: number, width: number, height: number, reduceMotion: boolean, visual: number, variation = 0) {
-    const missing = exports.hf_prepare(index, seed, width, height, Number(reduceMotion), visual, variation);
+  function compile(index: number, seed: number | bigint, width: number, height: number, reduceMotion: boolean, visual: number,
+    variation = 0, intensity: Intensity = "normal") {
+    const whole = BigInt.asUintN(64, BigInt(seed));
+    const missing = exports.hf_prepare(index, Number(whole & 0xffffffffn), width, height, Number(reduceMotion), visual, variation,
+      INTENSITIES.indexOf(intensity), Number(whole >> 32n));
     return { missing, duration: exports.hf_duration() };
   }
 
   return {
+    /** False when the WebAssembly build predates this player and ignores part of what it is asked. */
+    current,
     /** The catalogue's recipe ids. */
     recipes: names.filter((name) => name.startsWith("CatalogueV5/")).map((name) => name.slice(12).split(".")[0]).sort(),
     /** Compiles a catalogue recipe. `missing` is 0 when everything it needs can be drawn. */
-    prepare(id: string, seed: number, width: number, height: number, reduceMotion: boolean, visual: number, variation = 0) {
+    prepare(id: string, seed: number | bigint, width: number, height: number, reduceMotion: boolean, visual: number, variation = 0,
+      intensity?: Intensity) {
       const name = new TextEncoder().encode(id);
       bytes(exports.hf_name(), name.length).set(name);
       const index = exports.hf_find(name.length);
       if (index < 0) throw new Error(`unknown recipe ${id}`);
-      return compile(index, seed, width, height, reduceMotion, visual, variation);
+      return compile(index, seed, width, height, reduceMotion, visual, variation, intensity);
     },
     /** Reads a recipe's JSON. When it is refused, `fallback` is the recipe it asks for instead, if any. */
     load(json: Uint8Array) {
@@ -77,12 +92,13 @@ export async function loadEngine(base: URL) {
       return { ok: false as const, fallback: fallback || undefined };
     },
     /** `prepare` for the recipe last loaded. */
-    prepareLoaded(seed: number, width: number, height: number, reduceMotion: boolean, visual: number, variation = 0) {
-      return compile(-1, seed, width, height, reduceMotion, visual, variation);
+    prepareLoaded(seed: number | bigint, width: number, height: number, reduceMotion: boolean, visual: number, variation = 0,
+      intensity?: Intensity) {
+      return compile(-1, seed, width, height, reduceMotion, visual, variation, intensity);
     },
-    /** One frame; the views are good until the next call. */
-    frame(time: number, width: number, height: number, scale: number): Frame {
-      exports.hf_frame(time, width, height, scale);
+    /** One frame, over a light or dark page; the views are good until the next call. */
+    frame(time: number, width: number, height: number, scale: number, light = false): Frame {
+      exports.hf_frame(time, width, height, scale, Number(light));
       const at = exports.hf_buffer(), memory = exports.memory.buffer as ArrayBuffer;
       const table = new Uint32Array(memory, at, SECTIONS.length * 2);
       return Object.fromEntries(SECTIONS.map((name, i) =>

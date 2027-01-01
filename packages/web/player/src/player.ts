@@ -1,7 +1,7 @@
 // The development player: a catalogue recipe, played and scrubbed, under the reader's preferences. It makes no sound yet, and
 // nothing starts by itself. Sound is off until
 // the reader turns it on, and is never remembered as on.
-import { loadEngine } from "./engine.ts";
+import { INTENSITIES, loadEngine } from "./engine.ts";
 import { createGestureTracker } from "./interactions.ts";
 import { loadPreferences, savePreferences, visualIndex, wantsStill } from "./preferences.ts";
 import { createRenderer } from "./renderer.ts";
@@ -27,6 +27,9 @@ async function start() {
   const picker = element<HTMLSelectElement>("recipe");
   picker.append(...engine.recipes.map((id) => new Option(id.replaceAll("_", " "), id)));
   picker.value = recipe;
+  const intensity = INTENSITIES.find((each) => each === query.get("intensity")) ?? "normal";
+  const light = query.get("theme") === "light";
+  if (light) canvas.style.background = "#fff";
   const width = Math.round(STAGE.width * scale), height = Math.round(STAGE.height * scale);
   canvas.width = width;
   canvas.height = height;
@@ -46,7 +49,7 @@ async function start() {
     visual.disabled = still;
     const variation = Number(query.get("variation") ?? 2);
     const next = engine.prepare(recipe, Number(query.get("seed") ?? 42), STAGE.width, STAGE.height, still,
-      visualIndex(preferences.visual), variation);
+      visualIndex(preferences.visual), variation, intensity);
     if (next.missing) throw new Error(`${recipe} needs something the web cannot draw yet (${next.missing})`);
     return { ...next, still };
   }
@@ -66,7 +69,7 @@ async function start() {
   function draw(at: number) {
     time = at;
     const before = performance.now();
-    renderer.draw(engine.frame(at, width, height, scale), width, height);
+    renderer.draw(engine.frame(at, width, height, scale, light), width, height);
     times.push(performance.now() - before);
     canvas.style.opacity = String(engine.opacity(at));
     scrub.value = String(at);

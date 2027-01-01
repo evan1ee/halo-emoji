@@ -16,8 +16,6 @@ const catalogue = join(root, "packages/ios/Sources/HaloFXLibrary/Resources/Catal
 const out = join(player, "dist/compare");
 const chrome = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const port = 4174;
-/** A recipe passes when no moment is further off than this: mean of 255, and share of pixels over 24 levels. */
-const LIMIT = { mean: 0.25, over: 0.3 };
 /** Shares of each show's duration; MOMENTS=24 samples that many evenly instead. */
 const MOMENTS = process.env.MOMENTS
   ? Array.from({ length: Number(process.env.MOMENTS) }, (_, i) => (i + 0.5) / Number(process.env.MOMENTS))
@@ -25,6 +23,14 @@ const MOMENTS = process.env.MOMENTS
 const BACKEND = process.env.BACKEND ?? "webgpu";
 const VARIATION = Number(process.env.VARIATION ?? 0);
 const variationArgs = VARIATION ? ["--variation", String(VARIATION)] : [];
+/** THEME=light and INTENSITY=subtle|epic compare a light page and the other sizes of show. */
+const THEME = process.env.THEME ?? "dark", INTENSITY = process.env.INTENSITY ?? "normal";
+/** SEED=12345678901234567890 compares another performance; hosts seed from 64 bits. */
+const SEED = process.env.SEED ?? "42";
+/** A recipe passes when no moment is further off than this: mean of 255, and share of pixels over 24 levels. On a light
+ * page iOS flattens its picture onto white before rounding, and the web rounds once more when the page shows through its
+ * canvas: up to 2 levels, which black hides. */
+const LIMIT = { mean: THEME === "light" ? 0.5 : 0.25, over: 0.3 };
 const MESSAGE = process.env.MESSAGE ?? "";
 const INTERACT = process.env.INTERACT ?? "";
 function parseInteract(spec) {
@@ -55,7 +61,7 @@ async function reference({ id, path: recipe, loaded }) {
   const messageArgs = MESSAGE ? ["--message", MESSAGE] : [];
   let inspected;
   try {
-    inspected = JSON.parse(await run("inspect", recipe, "--seed", "42", "--width", "390", "--height", "844", ...variationArgs, ...messageArgs));
+    inspected = JSON.parse(await run("inspect", recipe, "--seed", SEED, "--width", "390", "--height", "844", "--intensity", INTENSITY, ...variationArgs, ...messageArgs));
   } catch {
     inspected = { ok: false };
   }
@@ -69,14 +75,14 @@ async function reference({ id, path: recipe, loaded }) {
     ...(MESSAGE ? ["--message", MESSAGE, "--gpu-text", "--dump-text-bitmap", join(dir, "text_bitmap.bin")] : []),
     ...(INTERACT ? ["--interact", INTERACT] : []),
   ];
-  await run("render", recipe, "--out", dir, "--seed", "42", "--width", "390", "--height", "844", "--scale", "2",
-    "--theme", "dark", "--pictures-only", "--times", times.join(","), ...variationArgs, ...renderExtras);
-  if (process.env.RESULTS && loaded) await run("sound", recipe, "--out", dir, "--seed", "42", ...variationArgs, ...messageArgs);
+  await run("render", recipe, "--out", dir, "--seed", SEED, "--width", "390", "--height", "844", "--scale", "2",
+    "--theme", THEME, "--intensity", INTENSITY, "--pictures-only", "--times", times.join(","), ...variationArgs, ...renderExtras);
+  if (process.env.RESULTS && loaded) await run("sound", recipe, "--out", dir, "--seed", SEED, ...variationArgs, ...messageArgs);
   if (loaded) copyFileSync(recipe, join(dir, "recipe.json"));
   const control = Boolean(process.env.RESULTS && loaded && existsSync(`${recipe}.without.json`));
   if (control) copyFileSync(`${recipe}.without.json`, join(dir, "without.json"));
   return {
-    id, loaded, control, variation: VARIATION,
+    id, loaded, control, seed: SEED, variation: VARIATION, light: THEME === "light", intensity: INTENSITY,
     ...(MESSAGE ? { message: MESSAGE, textBitmap: true } : {}),
     ...(interactObj ? { interact: interactObj } : {}),
     sound: Boolean(process.env.RESULTS && loaded), times, frames: readdirSync(dir).filter((f) => f.endsWith(".png")).sort(),

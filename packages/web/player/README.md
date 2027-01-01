@@ -62,6 +62,18 @@ node packages/web/player/compare/capabilities.mjs
 
 305 of the 340 that an iOS recipe can use are proven (including per-send variation, all eight variation profiles, live gestures, and message-formed text). Not measured: touch (no browser haptics), the drawn emblems that Schema 5 refuses, and the quality tiers.
 
+## Pack for a host app
+
+The built engine is neither in git nor published, so an app that plays it carries a copy:
+
+```bash
+npm run pack:host --workspace packages/web/player -- <code folder> <assets folder>
+```
+
+It writes the SDK's JavaScript and types to the first folder, and the engine (gzipped), recipes and shaders to a folder named by
+their digest in the second. `manifest.json` records the version, commit and digest. It refuses a `dist` older than its sources;
+`--allow-outdated` packs anyway and lists what is old in `manifest.json`. Pack at the version the host's iOS app pins.
+
 ## Compare with iOS
 
 No workflow runs this: do it before merging a change to drawing. On a Mac with Chrome, after a build:
@@ -72,7 +84,7 @@ node packages/web/player/compare/compare.mjs
 
 It renders moments of each catalogue recipe with the iOS compositor (`HaloFXRender`), draws the same moments in headless
 Chrome, and fails when a mean difference passes 0.25 of 255 or more than 0.3% of pixels are over 24 levels off. Recipe
-ids or `.json` paths narrow it, `MOMENTS=24` samples more densely, and `BACKEND=webgl2` checks the WebGL 2 fallback. Pictures are left in `dist/compare`.
+ids or `.json` paths narrow it, `MOMENTS=24` samples more densely, and `BACKEND=webgl2` checks the WebGL 2 fallback. `THEME=light` and `INTENSITY=subtle|epic` compare a light page and the other sizes of show, and `SEED=` another performance. Pictures are left in `dist/compare`.
 
 Results on 2026-12-23, on one Mac (WebGPU): all 34 catalogue recipes within the limits at 24 moments each, and the 67 recipes in
 `recipes/` and `spec/conformance` that iOS reads, at 8. Of the 26 concept probes, 24 are within them. `flyin` averages
